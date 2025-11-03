@@ -1,0 +1,16 @@
+services:
+  jekyll:
+    build:
+      context: ./
+    ports:
+      - "4001:4000"
+    volumes:
+      - .:/usr/src/app
+      - bundle_cache:/usr/local/bundle
+    stdin_open: true
+    tty: true
+    command: bash -c "bundle install && bundle exec jekyll serve -H 0.0.0.0 -t"
+
+
+volumes:
+  bundle_cache:
