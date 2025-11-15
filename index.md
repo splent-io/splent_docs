@@ -13,8 +13,7 @@ Welcome to the official documentation for {% include splent.html %} (Software Pr
 
 Built upon principles of **modularity**, **reusability**, and **automation**, {% include splent.html %} enables organizations and developers to manage complex software ecosystems through an extensible toolkit composed of:
 
-- **{% include splent_framework.html %}** – the core framework for SPL definition and orchestration.  
-- **{% include splent_app.html %}** – the reference web application layer, integrating SPLENT principles into real systems.  
+- **{% include splent_framework.html %}** – the core framework for SPL definition and orchestration.
 - **{% include splent_cli.html %}** – the command-line interface for product derivation, feature composition, and CI/CD automation.  
 
 SPLENT is being developed by **DiversoLab (University of Seville)** to support modular software engineering practices and reproducible architectures for digital services.

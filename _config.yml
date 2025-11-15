@@ -13,11 +13,11 @@
 # you will see them accessed via {{ site.title }}, {{ site.github_repo }}, and so on.
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
-title: UVLHub docs
-description: Repository of feature models in UVL format integrated with Zenodo and FlamaPy - Developed by DiversoLab
+title: SPLENT official docs
+description: A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)
 baseurl: "" # the subpath of your site, e.g. /blog
-url: "https://docs.uvlhub.io" # the base hostname & protocol for your site, e.g. http://example.com
-repository: diverso-lab/uvlhub-docs # for github-metadata
+url: "https://docs.splent.io" # the base hostname & protocol for your site, e.g. http://example.com
+repository: diverso-lab/splent_docs # for github-metadata
 
 permalink: pretty
 
@@ -51,7 +51,7 @@ exclude:
    - fixtures/
 
 # Set a path/url to a logo that will be displayed instead of the title
-logo: "/assets/images/docs.uvlhub.io.svg"
+logo: "/assets/images/docs.splent.io.svg"
 
 # Enable or disable the site search
 # Supports true (default) or false
@@ -104,8 +104,8 @@ heading_anchors: true
 
 # Aux links for the upper right navigation
 aux_links:
-  "uvlhub on GitHub":
-    - "https://github.com/diverso-lab/uvlhub"
+  "SPLENT on GitHub":
+    - "https://github.com/splent-io"
 
 # Makes Aux links open in a new tab. Default is false
 aux_links_new_tab: false
@@ -134,7 +134,7 @@ liquid:
 back_to_top: true
 back_to_top_text: "Back to top"
 
-footer_content: "<span class='uvlhub'>uvlhub</span>. Distributed by an <a href='https://www.gnu.org/licenses/lgpl-3.0.en.html'>LGPL license v3.</a> Contact us: <a href='mailto:support@uvlhub.io'>support@uvlhub.io</a>"
+footer_content: "<span class='splent'>splent</span>. Distributed by an <a href='https://www.gnu.org/licenses/lgpl-3.0.en.html'>LGPL license v3.</a> Contact us: <a href='mailto:drorganvidez@us.es'>drorganvidez@us.es</a>"
 
 # Footer last edited timestamp
 last_edit_timestamp: true # show or hide edit time - page must have `last_modified_date` defined in the frontmatter
