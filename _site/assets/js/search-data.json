@@ -71,7 +71,7 @@
   },"10": {
     "doc": "Getting started",
     "title": "Start product",
-    "content": "Finally, we must start the product’s Docker container. splent product:run . To find out which port our product is running on, we launch: . splent product:port . We open the browser and navigate to localhost:&lt;port&gt;. If you use Vagrant as your development environment, you will need to find out the machine’s IP address. ",
+    "content": "Finally, we must start the product’s Docker container. splent product:run . To find out which port our product is running on, we launch: . splent product:port . We open the browser and navigate to localhost:&lt;port&gt;. When running inside the Vagrant development environment, SPLENT automatically uses the fixed host IP 10.10.10.10. You don’t need to look it up or configure anything. ",
     "url": "/getting-started/#start-product",
     
     "relUrl": "/getting-started/#start-product"

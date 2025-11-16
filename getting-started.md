@@ -186,4 +186,5 @@ splent product:port
 We open the browser and navigate to `localhost:<port>`.
 
 {: .important }
-If you use Vagrant as your development environment, you will need to find out the machine's IP address.
+When running inside the Vagrant development environment, SPLENT automatically uses the fixed host IP 10.10.10.10. 
+You don’t need to look it up or configure anything.
