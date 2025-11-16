@@ -158,7 +158,13 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/cli" class="nav-list-link">SPLENT CLI</a></li></ul>
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li></ul>
 
   <ul class="nav-list"><li class="nav-list-item external">
           <a href="https://github.com/diverso-lab/uvlhub" class="nav-list-link external"
@@ -230,6 +236,9 @@
   
 </h1>
     
+
+<p class="fs-4 fw-300">This section explains how to set up the SPLENT work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product.
+In just a few steps, you will have a functional environment ready to develop with SPLENT.</p>
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -242,9 +251,13 @@
 <ol id="markdown-toc">
   <li><a href="#workspace" id="markdown-toc-workspace">Workspace</a></li>
   <li><a href="#linux-environment" id="markdown-toc-linux-environment">Linux environment</a></li>
-  <li><a href="#clone-splent-repositories" id="markdown-toc-clone-splent-repositories">Clone SPLENT repositories</a></li>
-  <li><a href="#levantar-entorno-docker" id="markdown-toc-levantar-entorno-docker">Levantar entorno Docker</a></li>
-  <li><a href="#crear-un-producto-como-ejemplo" id="markdown-toc-crear-un-producto-como-ejemplo">Crear un producto como ejemplo</a></li>
+  <li><a href="#clone-repositories" id="markdown-toc-clone-repositories">Clone repositories</a></li>
+  <li><a href="#setting-up-the-docker-environment" id="markdown-toc-setting-up-the-docker-environment">Setting up the Docker environment</a></li>
+  <li><a href="#create-a-sample-product" id="markdown-toc-create-a-sample-product">Create a sample product</a></li>
+  <li><a href="#synchronize-features" id="markdown-toc-synchronize-features">Synchronize features</a></li>
+  <li><a href="#generate-environment-variables" id="markdown-toc-generate-environment-variables">Generate environment variables</a></li>
+  <li><a href="#launch-product-and-features" id="markdown-toc-launch-product-and-features">Launch product and features</a></li>
+  <li><a href="#start-product" id="markdown-toc-start-product">Start product</a></li>
 </ol>
 <h2 id="workspace">
   
@@ -255,12 +268,12 @@
 </h2>
     
 
-<p>SPLENT no es un único repositorio, sino un ecosistema formado por varios componentes: el framework, la CLI y el entorno Docker.
-Para que todo funcione de forma coherente, es necesario tener un único directorio raíz donde se colocan todos los repositorios y donde vivirán también los productos y las features que vayas creando.</p>
+<p>SPLENT is not a single repository, but rather an ecosystem made up of several components: the framework, the CLI, and the Docker environment.
+For everything to work coherently, you need to have a single root directory where all the repositories are placed and where the products and features you create will also live.</p>
 
-<p>Ese directorio raíz es el <code class="language-plaintext highlighter-rouge">workspace</code>.</p>
+<p>That root directory is the <code class="language-plaintext highlighter-rouge">workspace</code>.</p>
 
-<p>Primero créalo:</p>
+<p>First, create it:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mkdir splent_workspace
 cd splent_workspace
@@ -274,170 +287,189 @@ cd splent_workspace
 </h2>
     
 
-<p>SPLENT está concebido para ejecutarse en un entorno Linux real.
-La CLI, los contenedores, las rutas internas y la integración con Docker están diseñadas para comportarse de forma predecible únicamente en sistemas Linux.</p>
+<p>SPLENT is designed to run in a real Linux environment.
+The CLI, containers, internal paths, and integration with Docker are designed to behave predictably only on Linux systems.</p>
 
-<p>Si trabajas en Windows o macOS, lo más estable es crear una máquina virtual Linux dentro del propio workspace para asegurar que SPLENT funciona como debe. La forma más sencilla de conseguirlo es con Vagrant.</p>
+<p>If you work on Windows or macOS, the most stable option is to create a Linux virtual machine within the workspace itself to ensure that SPLENT works as it should. The easiest way to do this is with Vagrant.</p>
 
-<p>Coloca este <code class="language-plaintext highlighter-rouge">Vagrantfile</code> en la raíz del workspace:</p>
+<p>At the root of the workspace, download the official <code class="language-plaintext highlighter-rouge">Vagrantfile</code>:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vagrant.configure("2") do |config|
-  config.vm.box = "ubuntu/jammy64"
-  config.vm.hostname = "splent-dev"
-  config.vm.network "public_network"
-  config.vm.synced_folder ".", "/workspace"
-  config.vm.provider "virtualbox" do |vb|
-    vb.customize ["modifyvm", :id, "--memory", "4096"]
-    vb.customize ["modifyvm", :id, "--cpus", "2"]
-  end
-  if File.exist?(File.expand_path("~/.ssh/id_rsa"))
-    config.vm.provision "file",
-      source: "~/.ssh/id_rsa",
-      destination: "/home/vagrant/.ssh/id_rsa"
-    config.vm.provision "file",
-      source: "~/.ssh/id_rsa.pub",
-      destination: "/home/vagrant/.ssh/id_rsa.pub"
-  end
-  if File.exist?(File.expand_path("~/.gitconfig"))
-    config.vm.provision "file",
-      source: "~/.gitconfig",
-      destination: "/home/vagrant/.gitconfig"
-  end
-  config.vm.provision "shell", inline: &lt;&lt;-SHELL
-    set -e
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update -y
-    apt-get install -y ca-certificates curl gnupg lsb-release build-essential
-    install -m 0755 -d /etc/apt/keyrings
-    curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
-      &gt; /etc/apt/keyrings/docker.asc
-    chmod a+r /etc/apt/keyrings/docker.asc
-    echo "deb [arch=$(dpkg --print-architecture) \
-      signed-by=/etc/apt/keyrings/docker.asc] \
-      https://download.docker.com/linux/ubuntu \
-      $(lsb_release -cs) stable" \
-      &gt; /etc/apt/sources.list.d/docker.list
-    apt-get update -y
-    apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
-    usermod -aG docker vagrant
-    if [ -f /home/vagrant/.ssh/id_rsa ]; then
-      chmod 600 /home/vagrant/.ssh/id_rsa
-      chmod 644 /home/vagrant/.ssh/id_rsa.pub
-      chown vagrant:vagrant /home/vagrant/.ssh/id_rsa*
-    fi
-    mkdir -p /home/vagrant/.ssh
-    cat &lt;&lt;'EOF' &gt; /home/vagrant/.ssh/config
-Host github.com
-    IdentityFile ~/.ssh/id_rsa
-    IdentitiesOnly yes
-EOF
-    chmod 600 /home/vagrant/.ssh/config
-    chown vagrant:vagrant /home/vagrant/.ssh/config
-    cat &lt;&lt;'EOF' &gt; /home/vagrant/.bashrc_workspace
-# Entrar en /workspace al usar vagrant ssh
-if [ -d /workspace ]; then
-  cd /workspace
-fi
-EOF
-    echo 'source ~/.bashrc_workspace' &gt;&gt; /home/vagrant/.bashrc
-    chown vagrant:vagrant /home/vagrant/.bashrc_workspace
-    echo "✔ SPLENT VM lista con Docker + GitHub + workspace."
-  SHELL
-end
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl -fsSL https://docs.splent.io/assets/Vagrantfile -o Vagrantfile
 </code></pre></div></div>
 
-<p>Una vez tengas el <code class="language-plaintext highlighter-rouge">Vagrantfile</code> en la raíz del workspace, levanta la máquina y accede a ella:</p>
+<p>Now run the machine:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vagrant up
 vagrant ssh
 </code></pre></div></div>
 
-<p>Esta máquina ya está preparada para trabajar con SPLENT, con Docker y con tu configuración de Git.</p>
-<h2 id="clone-splent-repositories">
+<blockquote class="important">
+  <p>The machine automatically includes:</p>
+
+  <ul>
+    <li>Ubuntu Linux</li>
+    <li>Docker + Docker Compose plugin</li>
+    <li>Git configured with your SSH keys (if any)</li>
+    <li><code class="language-plaintext highlighter-rouge">/workspace</code> synchronized with your project</li>
+    <li>Environment prepared to run SPLENT identically to native Linux.</li>
+  </ul>
+</blockquote>
+<h2 id="clone-repositories">
   
   
-    <a href="#clone-splent-repositories" class="anchor-heading" aria-labelledby="clone-splent-repositories"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Clone SPLENT repositories
+    <a href="#clone-repositories" class="anchor-heading" aria-labelledby="clone-repositories"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Clone repositories
   
   
 </h2>
     
 
-<p>SPLENT está dividido en tres repositorios independientes. Cada uno cumple un rol distinto dentro del ecosistema, y todos deben estar presentes en el workspace para que la CLI, el framework y el entorno Docker funcionen correctamente.</p>
+<p>SPLENT is divided into three separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the CLI, framework, and Docker environment to function correctly.</p>
 
-<p>Clónalos dentro del workspace:</p>
+<p>Clone them into the workspace:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/diverso-lab/splent_framework.git
 git clone https://github.com/diverso-lab/splent_cli.git
 git clone https://github.com/diverso-lab/splent_docker.git
 </code></pre></div></div>
 
-<p>Una vez clonados, tu workspace tendrá esta estructura mínima:</p>
+<p>Once cloned, your workspace will have this minimal structure:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent_workspace/
   splent_framework/
   splent_cli/
   splent_docker/
 </code></pre></div></div>
-<h2 id="levantar-entorno-docker">
+<h2 id="setting-up-the-docker-environment">
   
   
-    <a href="#levantar-entorno-docker" class="anchor-heading" aria-labelledby="levantar-entorno-docker"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Levantar entorno Docker
+    <a href="#setting-up-the-docker-environment" class="anchor-heading" aria-labelledby="setting-up-the-docker-environment"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Setting up the Docker environment
   
   
 </h2>
     
 
-<p>El ecosistema SPLENT utiliza un entorno Docker propio para ejecutar la CLI y los productos de forma aislada y consistente.
-Para activarlo por primera vez, entra en el repositorio <code class="language-plaintext highlighter-rouge">splent_docker</code> y ejecuta:</p>
+<p>The SPLENT ecosystem uses its own Docker environment to run the CLI and products in an isolated and consistent manner.
+To activate it for the first time, enter the <code class="language-plaintext highlighter-rouge">splent_docker</code> repository and run:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cd splent_docker
 make setup
 </code></pre></div></div>
 
-<p>Estas acciones levantan todo el ecosistema SPLENT en Docker y nos sitúe en la CLI. Una vez dentro, verás un prompt similar a:</p>
+<p>These actions set up the entire SPLENT ecosystem in Docker and take us to the CLI. Once inside, you will see a prompt similar to:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(detached) /workspace$
 </code></pre></div></div>
 
-<p>En ese punto ya estás trabajando dentro del entorno oficial de SPLENT, con Python, Docker y todas las rutas configuradas correctamente. Desde ahí podrás crear productos, features y ejecutar cualquier comando de SPLENT.</p>
-<h2 id="crear-un-producto-como-ejemplo">
+<p>At that point, you are already working within the official SPLENT environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any SPLENT command.</p>
+<h2 id="create-a-sample-product">
   
   
-    <a href="#crear-un-producto-como-ejemplo" class="anchor-heading" aria-labelledby="crear-un-producto-como-ejemplo"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Crear un producto como ejemplo
+    <a href="#create-a-sample-product" class="anchor-heading" aria-labelledby="create-a-sample-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Create a sample product
   
   
 </h2>
     
 
-<p>Cuando entras por primera vez en la CLI de SPLENT, verás que aparece en modo <code class="language-plaintext highlighter-rouge">detached</code>.
-Esto simplemente significa que la CLI no está asociada todavía a ningún producto dentro del workspace.</p>
+<p>When you first enter the SPLENT CLI, you will see that it appears in <code class="language-plaintext highlighter-rouge">detached</code> mode.
+This simply means that the CLI is not yet associated with any product within the workspace.</p>
 
-<p>Para crear un producto de prueba llamado <code class="language-plaintext highlighter-rouge">sample_splent_app</code>, ejecuta:</p>
+<p>To create a test product called <code class="language-plaintext highlighter-rouge">sample_splent_app</code>, run:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:create sample_splent_app
 </code></pre></div></div>
 
-<p>Este comando genera el scaffolding básico del producto dentro del workspace:</p>
+<blockquote class="important">
+  <p>This command generates the basic scaffolding for the product within the workspace:</p>
 
-<ul>
-  <li>Estructura de carpetas estándar</li>
-  <li>Archivo <code class="language-plaintext highlighter-rouge">pyproject.toml</code> del producto</li>
-  <li>Plantillas iniciales</li>
-  <li>Registro vacío de features</li>
-  <li>Configuración mínima para que el producto pueda ejecutarse</li>
-</ul>
+  <ul>
+    <li>Standard folder structure</li>
+    <li>Product <code class="language-plaintext highlighter-rouge">pyproject.toml</code> file</li>
+    <li>Initial templates</li>
+    <li>Empty feature registry</li>
+    <li>Minimum configuration for the product to run</li>
+  </ul>
+</blockquote>
 
-<p>Una vez creado, debes indicarle a la CLI que ese será el producto activo:</p>
+<p>Once created, you must tell the CLI that this will be the active product:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:select sample_splent_app
 </code></pre></div></div>
 
-<p>A partir de ese momento, el prompt cambiará y reflejará que estás trabajando dentro del producto:</p>
+<p>From that moment on, the prompt will change to reflect that you are working within the product:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(sample_splent_app) /workspace$
 </code></pre></div></div>
 
-<p>Todo lo que hagas con la CLI (crear features, configurar el producto, generar builds, etc.) se aplicará ahora a <code class="language-plaintext highlighter-rouge">sample_splent_app</code>. Si quieres cambiar de producto en el futuro, solo necesitas volver a usar <code class="language-plaintext highlighter-rouge">splent product:select &lt;product_name&gt;</code>.</p>
+<p>Everything you do with the CLI (create features, configure the product, generate builds, etc.) will now apply to <code class="language-plaintext highlighter-rouge">sample_splent_app</code>. If you want to switch products in the future, you just need to use <code class="language-plaintext highlighter-rouge">splent product:select &lt;product_name&gt;</code> again.</p>
+<h2 id="synchronize-features">
+  
+  
+    <a href="#synchronize-features" class="anchor-heading" aria-labelledby="synchronize-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Synchronize features
+  
+  
+</h2>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:sync
+</code></pre></div></div>
+
+<p>This command downloads the features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> using their namespace and stores them in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</p>
+<h2 id="generate-environment-variables">
+  
+  
+    <a href="#generate-environment-variables" class="anchor-heading" aria-labelledby="generate-environment-variables"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Generate environment variables
+  
+  
+</h2>
+    
+
+<p>Each feature can provide a <code class="language-plaintext highlighter-rouge">.env.example.dev</code>, and the product also has its own.
+For development work, SPLENT allows you to generate and unify all these variables into a single <code class="language-plaintext highlighter-rouge">.env</code>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:env --generate --all --dev
+</code></pre></div></div>
+
+<p>This creates (or updates) the <code class="language-plaintext highlighter-rouge">.env.example.dev</code> files generated from all features and the product.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:env --merge --dev
+</code></pre></div></div>
+
+<p>This creates the final <code class="language-plaintext highlighter-rouge">.env</code> file for development by combining all variables, respecting the correct order (product &gt; features).</p>
+<h2 id="launch-product-and-features">
+  
+  
+    <a href="#launch-product-and-features" class="anchor-heading" aria-labelledby="launch-product-and-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Launch product and features
+  
+  
+</h2>
+    
+
+<p>Both the product and features can have associated <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> files. The following command launches everything:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:up
+</code></pre></div></div>
+<h2 id="start-product">
+  
+  
+    <a href="#start-product" class="anchor-heading" aria-labelledby="start-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Start product
+  
+  
+</h2>
+    
+
+<p>Finally, we must start the product’s Docker container.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:run
+</code></pre></div></div>
+
+<p>To find out which port our product is running on, we launch:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:port
+</code></pre></div></div>
+
+<p>We open the browser and navigate to <code class="language-plaintext highlighter-rouge">localhost:&lt;port&gt;</code>.</p>
+
+<p class="important">If you use Vagrant as your development environment, you will need to find out the machine’s IP address.</p>
           
 
           

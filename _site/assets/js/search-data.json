@@ -1,72 +1,114 @@
 {"0": {
     "doc": "Getting started",
     "title": "Getting started",
-    "content": " ",
+    "content": "This section explains how to set up the SPLENT work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product. In just a few steps, you will have a functional environment ready to develop with SPLENT. ",
     "url": "/getting-started/",
     
     "relUrl": "/getting-started/"
   },"1": {
     "doc": "Getting started",
     "title": "Table of contents",
-    "content": ". | Workspace | Linux environment | Clone SPLENT repositories | Levantar entorno Docker | Crear un producto como ejemplo | . ",
+    "content": ". | Workspace | Linux environment | Clone repositories | Setting up the Docker environment | Create a sample product | Synchronize features | Generate environment variables | Launch product and features | Start product | . ",
     "url": "/getting-started/#table-of-contents",
     
     "relUrl": "/getting-started/#table-of-contents"
   },"2": {
     "doc": "Getting started",
     "title": "Workspace",
-    "content": "SPLENT no es un único repositorio, sino un ecosistema formado por varios componentes: el framework, la CLI y el entorno Docker. Para que todo funcione de forma coherente, es necesario tener un único directorio raíz donde se colocan todos los repositorios y donde vivirán también los productos y las features que vayas creando. Ese directorio raíz es el workspace. Primero créalo: . mkdir splent_workspace cd splent_workspace . ",
+    "content": "SPLENT is not a single repository, but rather an ecosystem made up of several components: the framework, the CLI, and the Docker environment. For everything to work coherently, you need to have a single root directory where all the repositories are placed and where the products and features you create will also live. That root directory is the workspace. First, create it: . mkdir splent_workspace cd splent_workspace . ",
     "url": "/getting-started/#workspace",
     
     "relUrl": "/getting-started/#workspace"
   },"3": {
     "doc": "Getting started",
     "title": "Linux environment",
-    "content": "SPLENT está concebido para ejecutarse en un entorno Linux real. La CLI, los contenedores, las rutas internas y la integración con Docker están diseñadas para comportarse de forma predecible únicamente en sistemas Linux. Si trabajas en Windows o macOS, lo más estable es crear una máquina virtual Linux dentro del propio workspace para asegurar que SPLENT funciona como debe. La forma más sencilla de conseguirlo es con Vagrant. Coloca este Vagrantfile en la raíz del workspace: . Vagrant.configure(\"2\") do |config| config.vm.box = \"ubuntu/jammy64\" config.vm.hostname = \"splent-dev\" config.vm.network \"public_network\" config.vm.synced_folder \".\", \"/workspace\" config.vm.provider \"virtualbox\" do |vb| vb.customize [\"modifyvm\", :id, \"--memory\", \"4096\"] vb.customize [\"modifyvm\", :id, \"--cpus\", \"2\"] end if File.exist?(File.expand_path(\"~/.ssh/id_rsa\")) config.vm.provision \"file\", source: \"~/.ssh/id_rsa\", destination: \"/home/vagrant/.ssh/id_rsa\" config.vm.provision \"file\", source: \"~/.ssh/id_rsa.pub\", destination: \"/home/vagrant/.ssh/id_rsa.pub\" end if File.exist?(File.expand_path(\"~/.gitconfig\")) config.vm.provision \"file\", source: \"~/.gitconfig\", destination: \"/home/vagrant/.gitconfig\" end config.vm.provision \"shell\", inline: &lt;&lt;-SHELL set -e export DEBIAN_FRONTEND=noninteractive apt-get update -y apt-get install -y ca-certificates curl gnupg lsb-release build-essential install -m 0755 -d /etc/apt/keyrings curl -fsSL https://download.docker.com/linux/ubuntu/gpg \\ &gt; /etc/apt/keyrings/docker.asc chmod a+r /etc/apt/keyrings/docker.asc echo \"deb [arch=$(dpkg --print-architecture) \\ signed-by=/etc/apt/keyrings/docker.asc] \\ https://download.docker.com/linux/ubuntu \\ $(lsb_release -cs) stable\" \\ &gt; /etc/apt/sources.list.d/docker.list apt-get update -y apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin usermod -aG docker vagrant if [ -f /home/vagrant/.ssh/id_rsa ]; then chmod 600 /home/vagrant/.ssh/id_rsa chmod 644 /home/vagrant/.ssh/id_rsa.pub chown vagrant:vagrant /home/vagrant/.ssh/id_rsa* fi mkdir -p /home/vagrant/.ssh cat &lt;&lt;'EOF' &gt; /home/vagrant/.ssh/config Host github.com IdentityFile ~/.ssh/id_rsa IdentitiesOnly yes EOF chmod 600 /home/vagrant/.ssh/config chown vagrant:vagrant /home/vagrant/.ssh/config cat &lt;&lt;'EOF' &gt; /home/vagrant/.bashrc_workspace # Entrar en /workspace al usar vagrant ssh if [ -d /workspace ]; then cd /workspace fi EOF echo 'source ~/.bashrc_workspace' &gt;&gt; /home/vagrant/.bashrc chown vagrant:vagrant /home/vagrant/.bashrc_workspace echo \"✔ SPLENT VM lista con Docker + GitHub + workspace.\" SHELL end . Una vez tengas el Vagrantfile en la raíz del workspace, levanta la máquina y accede a ella: . vagrant up vagrant ssh . Esta máquina ya está preparada para trabajar con SPLENT, con Docker y con tu configuración de Git. ",
+    "content": "SPLENT is designed to run in a real Linux environment. The CLI, containers, internal paths, and integration with Docker are designed to behave predictably only on Linux systems. If you work on Windows or macOS, the most stable option is to create a Linux virtual machine within the workspace itself to ensure that SPLENT works as it should. The easiest way to do this is with Vagrant. At the root of the workspace, download the official Vagrantfile: . curl -fsSL https://docs.splent.io/assets/Vagrantfile -o Vagrantfile . Now run the machine: . vagrant up vagrant ssh . The machine automatically includes: . | Ubuntu Linux | Docker + Docker Compose plugin | Git configured with your SSH keys (if any) | /workspace synchronized with your project | Environment prepared to run SPLENT identically to native Linux. | . ",
     "url": "/getting-started/#linux-environment",
     
     "relUrl": "/getting-started/#linux-environment"
   },"4": {
     "doc": "Getting started",
-    "title": "Clone SPLENT repositories",
-    "content": "SPLENT está dividido en tres repositorios independientes. Cada uno cumple un rol distinto dentro del ecosistema, y todos deben estar presentes en el workspace para que la CLI, el framework y el entorno Docker funcionen correctamente. Clónalos dentro del workspace: . git clone https://github.com/diverso-lab/splent_framework.git git clone https://github.com/diverso-lab/splent_cli.git git clone https://github.com/diverso-lab/splent_docker.git . Una vez clonados, tu workspace tendrá esta estructura mínima: . splent_workspace/ splent_framework/ splent_cli/ splent_docker/ . ",
-    "url": "/getting-started/#clone-splent-repositories",
+    "title": "Clone repositories",
+    "content": "SPLENT is divided into three separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the CLI, framework, and Docker environment to function correctly. Clone them into the workspace: . git clone https://github.com/diverso-lab/splent_framework.git git clone https://github.com/diverso-lab/splent_cli.git git clone https://github.com/diverso-lab/splent_docker.git . Once cloned, your workspace will have this minimal structure: . splent_workspace/ splent_framework/ splent_cli/ splent_docker/ . ",
+    "url": "/getting-started/#clone-repositories",
     
-    "relUrl": "/getting-started/#clone-splent-repositories"
+    "relUrl": "/getting-started/#clone-repositories"
   },"5": {
     "doc": "Getting started",
-    "title": "Levantar entorno Docker",
-    "content": "El ecosistema SPLENT utiliza un entorno Docker propio para ejecutar la CLI y los productos de forma aislada y consistente. Para activarlo por primera vez, entra en el repositorio splent_docker y ejecuta: . cd splent_docker make setup . Estas acciones levantan todo el ecosistema SPLENT en Docker y nos sitúe en la CLI. Una vez dentro, verás un prompt similar a: . (detached) /workspace$ . En ese punto ya estás trabajando dentro del entorno oficial de SPLENT, con Python, Docker y todas las rutas configuradas correctamente. Desde ahí podrás crear productos, features y ejecutar cualquier comando de SPLENT. ",
-    "url": "/getting-started/#levantar-entorno-docker",
+    "title": "Setting up the Docker environment",
+    "content": "The SPLENT ecosystem uses its own Docker environment to run the CLI and products in an isolated and consistent manner. To activate it for the first time, enter the splent_docker repository and run: . cd splent_docker make setup . These actions set up the entire SPLENT ecosystem in Docker and take us to the CLI. Once inside, you will see a prompt similar to: . (detached) /workspace$ . At that point, you are already working within the official SPLENT environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any SPLENT command. ",
+    "url": "/getting-started/#setting-up-the-docker-environment",
     
-    "relUrl": "/getting-started/#levantar-entorno-docker"
+    "relUrl": "/getting-started/#setting-up-the-docker-environment"
   },"6": {
     "doc": "Getting started",
-    "title": "Crear un producto como ejemplo",
-    "content": "Cuando entras por primera vez en la CLI de SPLENT, verás que aparece en modo detached. Esto simplemente significa que la CLI no está asociada todavía a ningún producto dentro del workspace. Para crear un producto de prueba llamado sample_splent_app, ejecuta: . splent product:create sample_splent_app . Este comando genera el scaffolding básico del producto dentro del workspace: . | Estructura de carpetas estándar | Archivo pyproject.toml del producto | Plantillas iniciales | Registro vacío de features | Configuración mínima para que el producto pueda ejecutarse | . Una vez creado, debes indicarle a la CLI que ese será el producto activo: . splent product:select sample_splent_app . A partir de ese momento, el prompt cambiará y reflejará que estás trabajando dentro del producto: . (sample_splent_app) /workspace$ . Todo lo que hagas con la CLI (crear features, configurar el producto, generar builds, etc.) se aplicará ahora a sample_splent_app. Si quieres cambiar de producto en el futuro, solo necesitas volver a usar splent product:select &lt;product_name&gt;. ",
-    "url": "/getting-started/#crear-un-producto-como-ejemplo",
+    "title": "Create a sample product",
+    "content": "When you first enter the SPLENT CLI, you will see that it appears in detached mode. This simply means that the CLI is not yet associated with any product within the workspace. To create a test product called sample_splent_app, run: . splent product:create sample_splent_app . This command generates the basic scaffolding for the product within the workspace: . | Standard folder structure | Product pyproject.toml file | Initial templates | Empty feature registry | Minimum configuration for the product to run | . Once created, you must tell the CLI that this will be the active product: . splent product:select sample_splent_app . From that moment on, the prompt will change to reflect that you are working within the product: . (sample_splent_app) /workspace$ . Everything you do with the CLI (create features, configure the product, generate builds, etc.) will now apply to sample_splent_app. If you want to switch products in the future, you just need to use splent product:select &lt;product_name&gt; again. ",
+    "url": "/getting-started/#create-a-sample-product",
     
-    "relUrl": "/getting-started/#crear-un-producto-como-ejemplo"
+    "relUrl": "/getting-started/#create-a-sample-product"
   },"7": {
+    "doc": "Getting started",
+    "title": "Synchronize features",
+    "content": "splent product:sync . This command downloads the features declared in pyproject.toml using their namespace and stores them in .splent_cache. ",
+    "url": "/getting-started/#synchronize-features",
+    
+    "relUrl": "/getting-started/#synchronize-features"
+  },"8": {
+    "doc": "Getting started",
+    "title": "Generate environment variables",
+    "content": "Each feature can provide a .env.example.dev, and the product also has its own. For development work, SPLENT allows you to generate and unify all these variables into a single .env. splent product:env --generate --all --dev . This creates (or updates) the .env.example.dev files generated from all features and the product. splent product:env --merge --dev . This creates the final .env file for development by combining all variables, respecting the correct order (product &gt; features). ",
+    "url": "/getting-started/#generate-environment-variables",
+    
+    "relUrl": "/getting-started/#generate-environment-variables"
+  },"9": {
+    "doc": "Getting started",
+    "title": "Launch product and features",
+    "content": "Both the product and features can have associated docker-compose.yml files. The following command launches everything: . splent product:up . ",
+    "url": "/getting-started/#launch-product-and-features",
+    
+    "relUrl": "/getting-started/#launch-product-and-features"
+  },"10": {
+    "doc": "Getting started",
+    "title": "Start product",
+    "content": "Finally, we must start the product’s Docker container. splent product:run . To find out which port our product is running on, we launch: . splent product:port . We open the browser and navigate to localhost:&lt;port&gt;. If you use Vagrant as your development environment, you will need to find out the machine’s IP address. ",
+    "url": "/getting-started/#start-product",
+    
+    "relUrl": "/getting-started/#start-product"
+  },"11": {
     "doc": "Home",
     "title": "Welcome to SPLENT docs!",
     "content": "Welcome to the official documentation for splent (Software Product Line Engineering Toolkit), a modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPLs) in Python. Built upon principles of modularity, reusability, and automation, splent enables organizations and developers to manage complex software ecosystems through an extensible toolkit composed of: . | ** splent ** – the core framework for SPL definition and orchestration. | ** splent ** – the command-line interface for product derivation, feature composition, and CI/CD automation. | . SPLENT is being developed by DiversoLab (University of Seville) to support modular software engineering practices and reproducible architectures for digital services. Get started now View it on GitHub . Changelog . Detailed updates for each release are documented in the release notes. ",
     "url": "/#welcome-to-splent-docs",
     
     "relUrl": "/#welcome-to-splent-docs"
-  },"8": {
+  },"12": {
     "doc": "Home",
     "title": "Home",
     "content": " ",
     "url": "/",
     
     "relUrl": "/"
-  },"9": {
+  },"13": {
+    "doc": "Production deployment",
+    "title": "Production deployment",
+    "content": " ",
+    "url": "/production_deployment",
+    
+    "relUrl": "/production_deployment"
+  },"14": {
     "doc": "SPLENT CLI",
     "title": "SPLENT CLI",
     "content": " ",
     "url": "/cli",
     
     "relUrl": "/cli"
+  },"15": {
+    "doc": "SPLENT Framework",
+    "title": "SPLENT Framework",
+    "content": " ",
+    "url": "/framework",
+    
+    "relUrl": "/framework"
   }
 }
