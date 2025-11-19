@@ -60,8 +60,8 @@
 <meta name="generator" content="Jekyll v4.3.3" />
 <meta property="og:title" content="Home" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" content="SPLENT is a modular ecosystem for Software Product Line development, deployment, and automation in Python." />
-<meta property="og:description" content="SPLENT is a modular ecosystem for Software Product Line development, deployment, and automation in Python." />
+<meta name="description" content="{% include splent.html %} is a modular ecosystem for Software Product Line development, deployment, and automation in Python." />
+<meta property="og:description" content="{% include splent.html %} is a modular ecosystem for Software Product Line development, deployment, and automation in Python." />
 <link rel="canonical" href="http://0.0.0.0:4000/" />
 <meta property="og:url" content="http://0.0.0.0:4000/" />
 <meta property="og:site_name" content="SPLENT official docs" />
@@ -69,7 +69,7 @@
 <meta name="twitter:card" content="summary" />
 <meta property="twitter:title" content="Home" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","description":"SPLENT is a modular ecosystem for Software Product Line development, deployment, and automation in Python.","headline":"Home","name":"SPLENT official docs","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/"}</script>
+{"@context":"https://schema.org","@type":"WebSite","description":"{% include splent.html %} is a modular ecosystem for Software Product Line development, deployment, and automation in Python.","headline":"Home","name":"SPLENT official docs","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/"}</script>
 <!-- End Jekyll SEO tag -->
 
 
@@ -167,7 +167,7 @@
     </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li></ul>
 
   <ul class="nav-list"><li class="nav-list-item external">
-          <a href="https://github.com/diverso-lab/uvlhub" class="nav-list-link external"
+          <a href="https://github.com/splent-io" class="nav-list-link external"
             
           >
             Official GitHub
@@ -182,7 +182,7 @@
     <footer class="site-footer"> 
     
     <!-- _includes/splent.html -->
-<span class="splent">splent</span>
+<span class="splent">SPLENT</span>
  is sponsored by <a href="https://www.us.es/">University of Seville</a>
 
 </footer>
@@ -238,26 +238,42 @@
     
 
 <p>Welcome to the official documentation for <!-- _includes/splent.html -->
-<span class="splent">splent</span>
- (Software Product Line Engineering Toolkit), a modular ecosystem designed to streamline the development, deployment, and evolution of <strong>Software Product Lines (SPLs)</strong> in Python.</p>
-
-<p>Built upon principles of <strong>modularity</strong>, <strong>reusability</strong>, and <strong>automation</strong>, <!-- _includes/splent.html -->
-<span class="splent">splent</span>
- enables organizations and developers to manage complex software ecosystems through an extensible toolkit composed of:</p>
-
-<ul>
-  <li>**<!-- _includes/splent.html -->
-<span class="splent">splent</span>
-** – the core framework for SPL definition and orchestration.</li>
-  <li>**<!-- _includes/splent.html -->
-<span class="splent">splent</span>
-** – the command-line interface for product derivation, feature composition, and CI/CD automation.</li>
-</ul>
-
-<p>SPLENT is being developed by <strong>DiversoLab (University of Seville)</strong> to support modular software engineering practices and reproducible architectures for digital services.</p>
+<span class="splent">SPLENT</span>
+ (Software Product Line Engineering Toolkit), an integrated ecosystem designed to support the complete lifecycle of feature-based software products. <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ enables organizations and developers to structure, compose, distribute, and evolve Software Product Lines (SPLs) in Python through a modular and reproducible architecture.</p>
 
 <p><a href="getting-started" class="btn btn-primary fs-5 mb-4 mb-md-0 mr-2">Get started now</a>
-<a href="https://github.com/diverso-lab/splent" class="btn fs-5 mb-4 mb-md-0">View it on GitHub</a></p><hr />
+<a href="https://github.com/diverso-lab/splent" class="btn fs-5 mb-4 mb-md-0">View it on GitHub</a></p>
+
+<!-- _includes/splent.html -->
+<p><span class="splent">SPLENT</span>
+ is built around three core ideas: modularity, feature lifecycle management, and traceable automation. Each feature behaves as an independent module with its own code, templates, configuration, migrations, documentation, and assets. These features can be versioned, tested, distributed, reused, updated, or deprecated, following a clear lifecycle aligned with modern software engineering practices.</p>
+
+<p>Features in <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ are distributed through both GitHub and PyPI, allowing teams to publish stable releases, manage experimental branches, fork and adapt existing features, and integrate them into products with full transparency. This makes it possible to maintain large families of related applications with minimal duplication, while ensuring centralized evolution and decentralized extension.</p>
+
+<!-- _includes/splent.html -->
+<p><span class="splent">SPLENT</span>
+ includes multiple components, each addressing a specific part of the SPL workflow:</p>
+
+<ul>
+  <li>
+    <!-- _includes/splent.html -->
+    <p><span class="splent">SPLENT Framework</span>
+ – the core framework that defines how features are structured, discovered, composed, and orchestrated at runtime. It provides the conventions for feature modules, configuration layering, template overrides, dependency management, and the execution model for feature-specific code such as migrations or background tasks.</p>
+  </li>
+  <li>
+    <!-- _includes/splent.html -->
+    <p><span class="splent">SPLENT CLI</span>
+ – the command-line interface that automates product creation, feature composition, dependency resolution, environment setup, container orchestration, and continuous integration tasks. The CLI manages build pipelines, generates product scaffolding, validates configurations, and ensures derivations are reproducible.</p>
+  </li>
+</ul>
+
+<p>By combining versioned feature modules, formal composition rules, and automated product generation, <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ offers a unified approach for developing, deploying, and evolving software ecosystems. The toolkit is being developed by DiversoLab (University of Seville) to promote modular architectures, reduce long-term maintenance costs, and support reproducible digital services across different domains.</p><hr />
 <h3 id="changelog">
   
   

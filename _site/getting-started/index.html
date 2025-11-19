@@ -167,7 +167,7 @@
     </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li></ul>
 
   <ul class="nav-list"><li class="nav-list-item external">
-          <a href="https://github.com/diverso-lab/uvlhub" class="nav-list-link external"
+          <a href="https://github.com/splent-io" class="nav-list-link external"
             
           >
             Official GitHub
@@ -182,7 +182,7 @@
     <footer class="site-footer"> 
     
     <!-- _includes/splent.html -->
-<span class="splent">splent</span>
+<span class="splent">SPLENT</span>
  is sponsored by <a href="https://www.us.es/">University of Seville</a>
 
 </footer>
@@ -237,8 +237,11 @@
 </h1>
     
 
-<p class="fs-4 fw-300">This section explains how to set up the SPLENT work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product.
-In just a few steps, you will have a functional environment ready to develop with SPLENT.</p>
+<p class="fs-4 fw-300">This section explains how to set up the <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product. In just a few steps, you will have a functional environment ready to develop with <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+.</p>
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -268,8 +271,13 @@ In just a few steps, you will have a functional environment ready to develop wit
 </h2>
     
 
-<p>SPLENT is not a single repository, but rather an ecosystem made up of several components: the framework, the CLI, and the Docker environment.
-For everything to work coherently, you need to have a single root directory where all the repositories are placed and where the products and features you create will also live.</p>
+<!-- _includes/splent.html -->
+<p><span class="splent">SPLENT</span>
+ is not a single repository, but rather an ecosystem composed of two basic components: the <!-- _includes/splent.html -->
+<span class="splent">SPLENT Framework</span>
+ and the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+. For everything to work coherently, it is necessary to have a single root directory where all repositories are placed and where the products and functions that are created are also stored.</p>
 
 <p>That root directory is the <code class="language-plaintext highlighter-rouge">workspace</code>.</p>
 
@@ -287,10 +295,14 @@ cd splent_workspace
 </h2>
     
 
-<p>SPLENT is designed to run in a real Linux environment.
+<!-- _includes/splent.html -->
+<p><span class="splent">SPLENT</span>
+ is designed to run in a real Linux environment.
 The CLI, containers, internal paths, and integration with Docker are designed to behave predictably only on Linux systems.</p>
 
-<p>If you work on Windows or macOS, the most stable option is to create a Linux virtual machine within the workspace itself to ensure that SPLENT works as it should. The easiest way to do this is with Vagrant.</p>
+<p>If you work on Windows or macOS, the most stable option is to create a Linux virtual machine within the workspace itself to ensure that <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ works as it should. The easiest way to do this is with Vagrant.</p>
 
 <p>At the root of the workspace, download the official <code class="language-plaintext highlighter-rouge">Vagrantfile</code>:</p>
 
@@ -307,11 +319,13 @@ vagrant ssh
   <p>The machine automatically includes:</p>
 
   <ul>
-    <li>Ubuntu Linux</li>
+    <li>Ubuntu 22.04 LTS</li>
     <li>Docker + Docker Compose plugin</li>
     <li>Git configured with your SSH keys (if any)</li>
     <li><code class="language-plaintext highlighter-rouge">/workspace</code> synchronized with your project</li>
-    <li>Environment prepared to run SPLENT identically to native Linux.</li>
+    <li>Environment prepared to run <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ identically to native Linux</li>
   </ul>
 </blockquote>
 <h2 id="clone-repositories">
@@ -323,13 +337,18 @@ vagrant ssh
 </h2>
     
 
-<p>SPLENT is divided into three separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the CLI, framework, and Docker environment to function correctly.</p>
+<!-- _includes/splent.html -->
+<p><span class="splent">SPLENT</span>
+ is divided into two separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+ and <!-- _includes/splent.html -->
+<span class="splent">SPLENT Framework</span>
+ to function correctly.</p>
 
 <p>Clone them into the workspace:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/diverso-lab/splent_framework.git
 git clone https://github.com/diverso-lab/splent_cli.git
-git clone https://github.com/diverso-lab/splent_docker.git
 </code></pre></div></div>
 
 <p>Once cloned, your workspace will have this minimal structure:</p>
@@ -337,7 +356,6 @@ git clone https://github.com/diverso-lab/splent_docker.git
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent_workspace/
   splent_framework/
   splent_cli/
-  splent_docker/
 </code></pre></div></div>
 <h2 id="setting-up-the-docker-environment">
   
@@ -348,19 +366,31 @@ git clone https://github.com/diverso-lab/splent_docker.git
 </h2>
     
 
-<p>The SPLENT ecosystem uses its own Docker environment to run the CLI and products in an isolated and consistent manner.
-To activate it for the first time, enter the <code class="language-plaintext highlighter-rouge">splent_docker</code> repository and run:</p>
+<p>The <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ ecosystem uses its own Docker environment to run the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+ and products in an isolated and consistent manner.
+To activate it for the first time, enter the <code class="language-plaintext highlighter-rouge">splent_cli</code> repository and run:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cd splent_docker
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cd splent_cli
 make setup
 </code></pre></div></div>
 
-<p>These actions set up the entire SPLENT ecosystem in Docker and take us to the CLI. Once inside, you will see a prompt similar to:</p>
+<p>These actions set up the entire <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ ecosystem in Docker and take us to the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+. Once inside, you will see a prompt similar to:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(detached) /workspace$
 </code></pre></div></div>
 
-<p>At that point, you are already working within the official SPLENT environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any SPLENT command.</p>
+<p>At that point, you are already working within the official <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ command.</p>
 <h2 id="create-a-sample-product">
   
   
@@ -370,8 +400,12 @@ make setup
 </h2>
     
 
-<p>When you first enter the SPLENT CLI, you will see that it appears in <code class="language-plaintext highlighter-rouge">detached</code> mode.
-This simply means that the CLI is not yet associated with any product within the workspace.</p>
+<p>When you first enter the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+, you will see that it appears in <code class="language-plaintext highlighter-rouge">detached</code> mode.
+This simply means that the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+ is not yet associated with any product within the workspace.</p>
 
 <p>To create a test product called <code class="language-plaintext highlighter-rouge">sample_splent_app</code>, run:</p>
 
@@ -390,7 +424,9 @@ This simply means that the CLI is not yet associated with any product within the
   </ul>
 </blockquote>
 
-<p>Once created, you must tell the CLI that this will be the active product:</p>
+<p>Once created, you must tell the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+ that this will be the active product:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:select sample_splent_app
 </code></pre></div></div>
@@ -400,7 +436,9 @@ This simply means that the CLI is not yet associated with any product within the
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(sample_splent_app) /workspace$
 </code></pre></div></div>
 
-<p>Everything you do with the CLI (create features, configure the product, generate builds, etc.) will now apply to <code class="language-plaintext highlighter-rouge">sample_splent_app</code>. If you want to switch products in the future, you just need to use <code class="language-plaintext highlighter-rouge">splent product:select &lt;product_name&gt;</code> again.</p>
+<p>Everything you do with the <!-- _includes/splent.html -->
+<span class="splent">SPLENT CLI</span>
+ (create features, configure the product, generate builds, etc.) will now apply to <code class="language-plaintext highlighter-rouge">sample_splent_app</code>. If you want to switch products in the future, you just need to use <code class="language-plaintext highlighter-rouge">splent product:select &lt;product_name&gt;</code> again.</p>
 <h2 id="synchronize-features">
   
   
@@ -424,7 +462,9 @@ This simply means that the CLI is not yet associated with any product within the
     
 
 <p>Each feature can provide a <code class="language-plaintext highlighter-rouge">.env.example.dev</code>, and the product also has its own.
-For development work, SPLENT allows you to generate and unify all these variables into a single <code class="language-plaintext highlighter-rouge">.env</code>.</p>
+For development work, <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ allows you to generate and unify all these variables into a single <code class="language-plaintext highlighter-rouge">.env</code>.</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:env --generate --all --dev
 </code></pre></div></div>
@@ -459,7 +499,7 @@ For development work, SPLENT allows you to generate and unify all these variable
 
 <p>Finally, we must start the product’s Docker container.</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:run
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:run --dev
 </code></pre></div></div>
 
 <p>To find out which port our product is running on, we launch:</p>
@@ -469,7 +509,9 @@ For development work, SPLENT allows you to generate and unify all these variable
 
 <p>We open the browser and navigate to <code class="language-plaintext highlighter-rouge">localhost:&lt;port&gt;</code>.</p>
 
-<p class="important">When running inside the Vagrant development environment, SPLENT automatically uses the fixed host IP 10.10.10.10. 
+<p class="important">When running inside the Vagrant development environment, <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>
+ automatically uses the fixed host IP 10.10.10.10. 
 You don’t need to look it up or configure anything.</p>
           
 

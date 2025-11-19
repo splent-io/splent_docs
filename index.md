@@ -2,24 +2,30 @@
 layout: default
 title: Home
 nav_order: 1
-description: "SPLENT is a modular ecosystem for Software Product Line development, deployment, and automation in Python."
+description: "{% include splent.html %} is a modular ecosystem for Software Product Line development, deployment, and automation in Python."
 permalink: /
 ---
 
 # Welcome to SPLENT docs!
 {: .fs-9 }
 
-Welcome to the official documentation for {% include splent.html %} (Software Product Line Engineering Toolkit), a modular ecosystem designed to streamline the development, deployment, and evolution of **Software Product Lines (SPLs)** in Python.  
-
-Built upon principles of **modularity**, **reusability**, and **automation**, {% include splent.html %} enables organizations and developers to manage complex software ecosystems through an extensible toolkit composed of:
-
-- **{% include splent_framework.html %}** – the core framework for SPL definition and orchestration.
-- **{% include splent_cli.html %}** – the command-line interface for product derivation, feature composition, and CI/CD automation.  
-
-SPLENT is being developed by **DiversoLab (University of Seville)** to support modular software engineering practices and reproducible architectures for digital services.
+Welcome to the official documentation for {% include splent.html %} (Software Product Line Engineering Toolkit), an integrated ecosystem designed to support the complete lifecycle of feature-based software products. {% include splent.html %} enables organizations and developers to structure, compose, distribute, and evolve Software Product Lines (SPLs) in Python through a modular and reproducible architecture.
 
 [Get started now](getting-started){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [View it on GitHub][splent repo]{: .btn .fs-5 .mb-4 .mb-md-0 }
+
+{% include splent.html %} is built around three core ideas: modularity, feature lifecycle management, and traceable automation. Each feature behaves as an independent module with its own code, templates, configuration, migrations, documentation, and assets. These features can be versioned, tested, distributed, reused, updated, or deprecated, following a clear lifecycle aligned with modern software engineering practices.
+
+Features in {% include splent.html %} are distributed through both GitHub and PyPI, allowing teams to publish stable releases, manage experimental branches, fork and adapt existing features, and integrate them into products with full transparency. This makes it possible to maintain large families of related applications with minimal duplication, while ensuring centralized evolution and decentralized extension.
+
+{% include splent.html %} includes multiple components, each addressing a specific part of the SPL workflow:
+
+- {% include splent_framework.html %} – the core framework that defines how features are structured, discovered, composed, and orchestrated at runtime. It provides the conventions for feature modules, configuration layering, template overrides, dependency management, and the execution model for feature-specific code such as migrations or background tasks.
+- {% include splent_cli.html %} – the command-line interface that automates product creation, feature composition, dependency resolution, environment setup, container orchestration, and continuous integration tasks. The CLI manages build pipelines, generates product scaffolding, validates configurations, and ensures derivations are reproducible.
+
+By combining versioned feature modules, formal composition rules, and automated product generation, {% include splent.html %} offers a unified approach for developing, deploying, and evolving software ecosystems. The toolkit is being developed by DiversoLab (University of Seville) to promote modular architectures, reduce long-term maintenance costs, and support reproducible digital services across different domains.
+
+
 
 ---
 
