@@ -162,7 +162,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li></ul>
 
@@ -182,8 +184,7 @@
     <footer class="site-footer"> 
     
     <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- is sponsored by <a href="https://www.us.es/">University of Seville</a>
+<span class="splent">SPLENT</span> is sponsored by <a href="https://www.us.es/">University of Seville</a>
 
 </footer>
   
@@ -238,10 +239,8 @@
     
 
 <p class="fs-4 fw-300">This section explains how to set up the <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product. In just a few steps, you will have a functional environment ready to develop with <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
-.</p>
+<span class="splent">SPLENT</span> work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product. In just a few steps, you will have a functional environment ready to develop with <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>.</p>
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -272,8 +271,7 @@
     
 
 <!-- _includes/splent.html -->
-<p><span class="splent">SPLENT</span>
- is not a single repository, but rather an ecosystem composed of two basic components: the <!-- _includes/splent.html -->
+<p><span class="splent">SPLENT</span> is not a single repository, but rather an ecosystem composed of two basic components: the <!-- _includes/splent.html -->
 <span class="splent">SPLENT Framework</span>
  and the <!-- _includes/splent.html -->
 <span class="splent">SPLENT CLI</span>
@@ -296,13 +294,11 @@ cd splent_workspace
     
 
 <!-- _includes/splent.html -->
-<p><span class="splent">SPLENT</span>
- is designed to run in a real Linux environment.
+<p><span class="splent">SPLENT</span> is designed to run in a real Linux environment.
 The CLI, containers, internal paths, and integration with Docker are designed to behave predictably only on Linux systems.</p>
 
 <p>If you work on Windows or macOS, the most stable option is to create a Linux virtual machine within the workspace itself to ensure that <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- works as it should. The easiest way to do this is with Vagrant.</p>
+<span class="splent">SPLENT</span> works as it should. The easiest way to do this is with Vagrant.</p>
 
 <p>At the root of the workspace, download the official <code class="language-plaintext highlighter-rouge">Vagrantfile</code>:</p>
 
@@ -315,7 +311,7 @@ The CLI, containers, internal paths, and integration with Docker are designed to
 vagrant ssh
 </code></pre></div></div>
 
-<blockquote class="important">
+<blockquote class="note">
   <p>The machine automatically includes:</p>
 
   <ul>
@@ -324,8 +320,7 @@ vagrant ssh
     <li>Git configured with your SSH keys (if any)</li>
     <li><code class="language-plaintext highlighter-rouge">/workspace</code> synchronized with your project</li>
     <li>Environment prepared to run <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- identically to native Linux</li>
+<span class="splent">SPLENT</span> identically to native Linux</li>
   </ul>
 </blockquote>
 <h2 id="clone-repositories">
@@ -338,8 +333,7 @@ vagrant ssh
     
 
 <!-- _includes/splent.html -->
-<p><span class="splent">SPLENT</span>
- is divided into two separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the <!-- _includes/splent.html -->
+<p><span class="splent">SPLENT</span> is divided into two separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the <!-- _includes/splent.html -->
 <span class="splent">SPLENT CLI</span>
  and <!-- _includes/splent.html -->
 <span class="splent">SPLENT Framework</span>
@@ -350,6 +344,14 @@ vagrant ssh
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/diverso-lab/splent_framework.git
 git clone https://github.com/diverso-lab/splent_cli.git
 </code></pre></div></div>
+
+<blockquote class="important">
+  <p>If you are an authorized <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> developer and have SSH access to the repositories, clone them using SSH instead of HTTPS:</p>
+  <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone git@github.com:diverso-lab/splent_framework.git
+git clone git@github.com:diverso-lab/splent_cli.git
+</code></pre></div>  </div>
+</blockquote>
 
 <p>Once cloned, your workspace will have this minimal structure:</p>
 
@@ -367,8 +369,7 @@ git clone https://github.com/diverso-lab/splent_cli.git
     
 
 <p>The <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- ecosystem uses its own Docker environment to run the <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> ecosystem uses its own Docker environment to run the <!-- _includes/splent.html -->
 <span class="splent">SPLENT CLI</span>
  and products in an isolated and consistent manner.
 To activate it for the first time, enter the <code class="language-plaintext highlighter-rouge">splent_cli</code> repository and run:</p>
@@ -378,8 +379,7 @@ make setup
 </code></pre></div></div>
 
 <p>These actions set up the entire <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- ecosystem in Docker and take us to the <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> ecosystem in Docker and take us to the <!-- _includes/splent.html -->
 <span class="splent">SPLENT CLI</span>
 . Once inside, you will see a prompt similar to:</p>
 
@@ -387,10 +387,8 @@ make setup
 </code></pre></div></div>
 
 <p>At that point, you are already working within the official <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- command.</p>
+<span class="splent">SPLENT</span> environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> command.</p>
 <h2 id="create-a-sample-product">
   
   
@@ -463,8 +461,7 @@ This simply means that the <!-- _includes/splent.html -->
 
 <p>Each feature can provide a <code class="language-plaintext highlighter-rouge">.env.example.dev</code>, and the product also has its own.
 For development work, <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- allows you to generate and unify all these variables into a single <code class="language-plaintext highlighter-rouge">.env</code>.</p>
+<span class="splent">SPLENT</span> allows you to generate and unify all these variables into a single <code class="language-plaintext highlighter-rouge">.env</code>.</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:env --generate --all --dev
 </code></pre></div></div>
@@ -486,7 +483,7 @@ For development work, <!-- _includes/splent.html -->
 
 <p>Both the product and features can have associated <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> files. The following command launches everything:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:up
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:up --dev
 </code></pre></div></div>
 <h2 id="start-product">
   
@@ -510,8 +507,7 @@ For development work, <!-- _includes/splent.html -->
 <p>We open the browser and navigate to <code class="language-plaintext highlighter-rouge">localhost:&lt;port&gt;</code>.</p>
 
 <p class="important">When running inside the Vagrant development environment, <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- automatically uses the fixed host IP 10.10.10.10. 
+<span class="splent">SPLENT</span> automatically uses the fixed host IP <code class="language-plaintext highlighter-rouge">10.10.10.10</code>. 
 You don’t need to look it up or configure anything.</p>
           
 

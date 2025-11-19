@@ -57,7 +57,7 @@ vagrant ssh
 > - Git configured with your SSH keys (if any)  
 > - `/workspace` synchronized with your project  
 > - Environment prepared to run {% include splent.html %} identically to native Linux
-{: .important}
+{: .note }
 
 
 ## Clone repositories
@@ -70,6 +70,13 @@ Clone them into the workspace:
 git clone https://github.com/diverso-lab/splent_framework.git
 git clone https://github.com/diverso-lab/splent_cli.git
 ```
+
+> If you are an authorized {% include splent.html %} developer and have SSH access to the repositories, clone them using SSH instead of HTTPS:
+> ```
+> git clone git@github.com:diverso-lab/splent_framework.git
+> git clone git@github.com:diverso-lab/splent_cli.git
+> ```
+{: .important}
 
 Once cloned, your workspace will have this minimal structure:
 
@@ -162,7 +169,7 @@ This creates the final `.env` file for development by combining all variables, r
 Both the product and features can have associated `docker-compose.yml` files. The following command launches everything:
 
 ```
-splent product:up
+splent product:up --dev
 ```
 
 ## Start product
@@ -182,5 +189,5 @@ splent product:port
 We open the browser and navigate to `localhost:<port>`.
 
 {: .important }
-When running inside the Vagrant development environment, {% include splent.html %} automatically uses the fixed host IP 10.10.10.10. 
+When running inside the Vagrant development environment, {% include splent.html %} automatically uses the fixed host IP `10.10.10.10`. 
 You don’t need to look it up or configure anything.

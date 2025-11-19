@@ -162,7 +162,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li></ul>
 
@@ -182,8 +184,7 @@
     <footer class="site-footer"> 
     
     <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- is sponsored by <a href="https://www.us.es/">University of Seville</a>
+<span class="splent">SPLENT</span> is sponsored by <a href="https://www.us.es/">University of Seville</a>
 
 </footer>
   
@@ -238,25 +239,44 @@
     
 
 <p>Welcome to the official documentation for <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- (Software Product Line Engineering Toolkit), an integrated ecosystem designed to support the complete lifecycle of feature-based software products. <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- enables organizations and developers to structure, compose, distribute, and evolve Software Product Lines (SPLs) in Python through a modular and reproducible architecture.</p>
+<span class="splent">SPLENT</span> (Software Product Line Engineering Toolkit), an integrated ecosystem designed to support the complete lifecycle of feature-based software products. <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> enables organizations and developers to structure, compose, distribute, and evolve Software Product Lines (SPLs) in Python through a modular and reproducible architecture.</p>
 
 <p><a href="getting-started" class="btn btn-primary fs-5 mb-4 mb-md-0 mr-2">Get started now</a>
 <a href="https://github.com/diverso-lab/splent" class="btn fs-5 mb-4 mb-md-0">View it on GitHub</a></p>
+<h2 id="the-splent-core">
+  
+  
+    <a href="#the-splent-core" class="anchor-heading" aria-labelledby="the-splent-core"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> The SPLENT core
+  
+  
+</h2>
+    
 
 <!-- _includes/splent.html -->
-<p><span class="splent">SPLENT</span>
- is built around three core ideas: modularity, feature lifecycle management, and traceable automation. Each feature behaves as an independent module with its own code, templates, configuration, migrations, documentation, and assets. These features can be versioned, tested, distributed, reused, updated, or deprecated, following a clear lifecycle aligned with modern software engineering practices.</p>
+<p><span class="splent">SPLENT</span> is built around three core ideas: modularity, feature lifecycle management, and traceable automation. Each feature behaves as an independent module with its own code, templates, configuration, migrations, documentation, and assets. These features can be versioned, tested, distributed, reused, updated, or deprecated, following a clear lifecycle aligned with modern software engineering practices.</p>
+<h2 id="decentralized-features">
+  
+  
+    <a href="#decentralized-features" class="anchor-heading" aria-labelledby="decentralized-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Decentralized features
+  
+  
+</h2>
+    
 
 <p>Features in <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- are distributed through both GitHub and PyPI, allowing teams to publish stable releases, manage experimental branches, fork and adapt existing features, and integrate them into products with full transparency. This makes it possible to maintain large families of related applications with minimal duplication, while ensuring centralized evolution and decentralized extension.</p>
+<span class="splent">SPLENT</span> are distributed through both GitHub and PyPI, allowing teams to publish stable releases, manage experimental branches, fork and adapt existing features, and integrate them into products with full transparency. This makes it possible to maintain large families of related applications with minimal duplication, while ensuring centralized evolution and decentralized extension.</p>
+<h2 id="splent-components">
+  
+  
+    <a href="#splent-components" class="anchor-heading" aria-labelledby="splent-components"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> SPLENT components
+  
+  
+</h2>
+    
 
 <!-- _includes/splent.html -->
-<p><span class="splent">SPLENT</span>
- includes multiple components, each addressing a specific part of the SPL workflow:</p>
+<p><span class="splent">SPLENT</span> includes multiple components, each addressing a specific part of the SPL workflow:</p>
 
 <ul>
   <li>
@@ -269,11 +289,22 @@
     <p><span class="splent">SPLENT CLI</span>
  – the command-line interface that automates product creation, feature composition, dependency resolution, environment setup, container orchestration, and continuous integration tasks. The CLI manages build pipelines, generates product scaffolding, validates configurations, and ensures derivations are reproducible.</p>
   </li>
+  <li>
+    <!-- _includes/splent.html -->
+    <p><span class="splent">SPLENT Cache</span> - The ecosystem also provides a unified caching layer that stores all versions of all features organized by namespaces. This streamlines feature derivation, cloning, and editing, ensuring consistent and reproducible product builds across all environments.</p>
+  </li>
 </ul>
+<h2 id="vision-for-the-future">
+  
+  
+    <a href="#vision-for-the-future" class="anchor-heading" aria-labelledby="vision-for-the-future"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Vision for the future
+  
+  
+</h2>
+    
 
 <p>By combining versioned feature modules, formal composition rules, and automated product generation, <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>
- offers a unified approach for developing, deploying, and evolving software ecosystems. The toolkit is being developed by DiversoLab (University of Seville) to promote modular architectures, reduce long-term maintenance costs, and support reproducible digital services across different domains.</p><hr />
+<span class="splent">SPLENT</span> offers a unified approach for developing, deploying, and evolving software ecosystems. The toolkit is being developed by DiversoLab (University of Seville) to promote modular architectures, reduce long-term maintenance costs, and support reproducible digital services across different domains.</p><hr />
 <h3 id="changelog">
   
   
