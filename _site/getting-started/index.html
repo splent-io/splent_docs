@@ -158,13 +158,45 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/linux-environment/" class="nav-list-link">Linux environment setup</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
+    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/feature" class="nav-list-link">Working with features</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/feature/create" class="nav-list-link">create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/add" class="nav-list-link">add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/clone" class="nav-list-link">clone</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/attach" class="nav-list-link">attach</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/release" class="nav-list-link">release</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/fork" class="nav-list-link">fork</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/edit" class="nav-list-link">edit</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/rename" class="nav-list-link">rename</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/detach" class="nav-list-link">detach</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/discard" class="nav-list-link">discard</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/remove" class="nav-list-link">remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/delete" class="nav-list-link">delete</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/env" class="nav-list-link">env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/list" class="nav-list-link">list</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li></ul>
 
@@ -294,35 +326,13 @@ cd splent_workspace
     
 
 <!-- _includes/splent.html -->
-<p><span class="splent">SPLENT</span> is designed to run in a real Linux environment.
-The CLI, containers, internal paths, and integration with Docker are designed to behave predictably only on Linux systems.</p>
+<p><span class="splent">SPLENT</span> is designed to run in a real Linux environment.<br />
+The CLI, containers, internal paths, and Docker integration behave predictably only on Linux systems.</p>
 
-<p>If you work on Windows or macOS, the most stable option is to create a Linux virtual machine within the workspace itself to ensure that <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> works as it should. The easiest way to do this is with Vagrant.</p>
+<p>If you work on Windows or macOS, you must use a Linux virtual machine inside the workspace to ensure a stable and reproducible setup.</p>
 
-<p>At the root of the workspace, download the official <code class="language-plaintext highlighter-rouge">Vagrantfile</code>:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl -fsSL https://docs.splent.io/assets/Vagrantfile -o Vagrantfile
-</code></pre></div></div>
-
-<p>Now run the machine:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vagrant up
-vagrant ssh
-</code></pre></div></div>
-
-<blockquote class="note">
-  <p>The machine automatically includes:</p>
-
-  <ul>
-    <li>Ubuntu 22.04 LTS</li>
-    <li>Docker + Docker Compose plugin</li>
-    <li>Git configured with your SSH keys (if any)</li>
-    <li><code class="language-plaintext highlighter-rouge">/workspace</code> synchronized with your project</li>
-    <li>Environment prepared to run <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> identically to native Linux</li>
-  </ul>
-</blockquote>
+<p>👉 See the dedicated guide:<br />
+<a href="/linux-environment/">Linux environment setup (Vagrant &amp; platform compatibility)</a></p>
 <h2 id="clone-repositories">
   
   

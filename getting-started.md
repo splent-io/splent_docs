@@ -31,33 +31,13 @@ cd splent_workspace
 
 ## Linux environment
 
-{% include splent.html %} is designed to run in a real Linux environment.
-The CLI, containers, internal paths, and integration with Docker are designed to behave predictably only on Linux systems.
+{% include splent.html %} is designed to run in a real Linux environment.  
+The CLI, containers, internal paths, and Docker integration behave predictably only on Linux systems.
 
-If you work on Windows or macOS, the most stable option is to create a Linux virtual machine within the workspace itself to ensure that {% include splent.html %} works as it should. The easiest way to do this is with Vagrant.
+If you work on Windows or macOS, you must use a Linux virtual machine inside the workspace to ensure a stable and reproducible setup.
 
-At the root of the workspace, download the official `Vagrantfile`:
-
-```
-curl -fsSL https://docs.splent.io/assets/Vagrantfile -o Vagrantfile
-```
-
-Now run the machine:
-
-```
-vagrant up
-vagrant ssh
-```
-
-
-> The machine automatically includes:
->
-> - Ubuntu 22.04 LTS
-> - Docker + Docker Compose plugin  
-> - Git configured with your SSH keys (if any)  
-> - `/workspace` synchronized with your project  
-> - Environment prepared to run {% include splent.html %} identically to native Linux
-{: .note }
+👉 See the dedicated guide:  
+[Linux environment setup (Vagrant & platform compatibility)]({% link linux-environment.md %})
 
 
 ## Clone repositories
