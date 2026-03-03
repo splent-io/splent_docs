@@ -769,34 +769,83 @@
     
     "relUrl": "/linux-environment/#what-does-the-vagrantfile-actually-do"
   },"110": {
+    "doc": "create",
+    "title": "product:create",
+    "content": "Create a new product inside the workspace. ",
+    "url": "/cli/product/create#productcreate",
+    
+    "relUrl": "/cli/product/create#productcreate"
+  },"111": {
+    "doc": "create",
+    "title": "Usage",
+    "content": "splent product:create &lt;product_name&gt; . Example . splent product:create sample_splent_app . The product name must be unique inside the workspace. ",
+    "url": "/cli/product/create#usage",
+    
+    "relUrl": "/cli/product/create#usage"
+  },"112": {
+    "doc": "create",
+    "title": "Description",
+    "content": "This command: . | Creates a new product directory inside the workspace. | Generates a complete project scaffold. | Renders configuration files using official Jinja templates. | Prepares Docker configuration for development and production. | Sets correct file ownership and permissions. | . All files are generated automatically. No manual setup is required. ",
+    "url": "/cli/product/create#description",
+    
+    "relUrl": "/cli/product/create#description"
+  },"113": {
+    "doc": "create",
+    "title": "Generated structure",
+    "content": "&lt;workspace&gt;/ &lt;product_name&gt;/ docker/ entrypoints/ scripts/ src/ &lt;product_name&gt;/ static/ templates/ pyproject.toml package.json README.md . The product includes: . | Dockerfiles (dev and prod) | docker-compose configurations | Environment examples | Entry point scripts | Migration and startup scripts | Base application structure | . ",
+    "url": "/cli/product/create#generated-structure",
+    
+    "relUrl": "/cli/product/create#generated-structure"
+  },"114": {
+    "doc": "create",
+    "title": "Requirements",
+    "content": ". | A valid workspace must exist. | The command must be executed inside the SPLENT CLI environment. | . ",
+    "url": "/cli/product/create#requirements",
+    
+    "relUrl": "/cli/product/create#requirements"
+  },"115": {
+    "doc": "create",
+    "title": "Result",
+    "content": "After execution: . | A fully scaffolded product exists inside the workspace. | . The product is intentionally minimal. All functional behavior is expected to be implemented through features. ",
+    "url": "/cli/product/create#result",
+    
+    "relUrl": "/cli/product/create#result"
+  },"116": {
+    "doc": "create",
+    "title": "create",
+    "content": " ",
+    "url": "/cli/product/create",
+    
+    "relUrl": "/cli/product/create"
+  },"117": {
     "doc": "Working with products",
     "title": "Working with products",
     "content": " ",
     "url": "/cli/product",
     
     "relUrl": "/cli/product"
-  },"111": {
+  },"118": {
     "doc": "Production deployment",
     "title": "Production deployment",
     "content": " ",
     "url": "/production_deployment",
     
     "relUrl": "/production_deployment"
-  },"112": {
+  },"119": {
     "doc": "SPLENT Cache",
     "title": "SPLENT Cache",
     "content": " ",
     "url": "/cache",
     
     "relUrl": "/cache"
-  },"113": {
+  },"120": {
     "doc": "SPLENT CLI",
     "title": "SPLENT CLI",
     "content": " ",
     "url": "/cli",
     
     "relUrl": "/cli"
-  },"114": {
+  },"121": {
     "doc": "SPLENT Framework",
     "title": "SPLENT Framework",
     "content": " ",

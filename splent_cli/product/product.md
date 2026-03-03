@@ -4,5 +4,5 @@ title: Working with products
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/product
-nav_order: 1
+nav_order: 2
 ---
