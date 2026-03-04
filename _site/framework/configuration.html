@@ -470,7 +470,7 @@
 
 <p>Unlike <code class="language-plaintext highlighter-rouge">config.py</code>, which only defines configuration values, services use <code class="language-plaintext highlighter-rouge">init_app()</code> to consume configuration and initialize runtime components such as clients, connections, or extensions.</p>
 
-<p>Example of ``services.py<code class="language-plaintext highlighter-rouge"> in </code>splent_feature_mail`:</p>
+<p>Example of <code class="language-plaintext highlighter-rouge">services.py</code> in <code class="language-plaintext highlighter-rouge">splent_feature_mail</code>:</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">MailService</span><span class="p">(</span><span class="n">BaseService</span><span class="p">):</span>
 
@@ -482,7 +482,7 @@
     <span class="k">def</span> <span class="nf">init_app</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">app</span><span class="p">):</span>
 
         <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span>
-            <span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">smtp.office365.com</span><span class="sh">"</span>
+            <span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">smtp.example.com</span><span class="sh">"</span>
         <span class="p">)</span>
 
         <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="nf">int</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">587</span><span class="sh">"</span><span class="p">))</span>
@@ -496,10 +496,10 @@
         <span class="p">)</span>
 
         <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span>
-            <span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">tu_correo@tudominio.com</span><span class="sh">"</span>
+            <span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">your-email@your-domain.com</span><span class="sh">"</span>
         <span class="p">)</span>
 
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">tu_password</span><span class="sh">"</span><span class="p">)</span>
+        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">your_password</span><span class="sh">"</span><span class="p">)</span>
 
         <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_DEFAULT_SENDER</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">)</span>
 
@@ -512,7 +512,7 @@
 <ul>
   <li>Reads environment variables</li>
   <li>Updates the Flask configuration</li>
-  <li>Initializes the mail client (flask_mail.Mail)</li>
+  <li>Initializes the mail client (<code class="language-plaintext highlighter-rouge">flask_mail.Mail</code>)</li>
   <li>Stores references needed during execution</li>
 </ul>
 <h1 id="configuration-hierarchy">

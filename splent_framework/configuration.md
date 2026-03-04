@@ -134,7 +134,7 @@ This is typically done through an `init_app()` method.
 
 Unlike `config.py`, which only defines configuration values, services use `init_app()` to consume configuration and initialize runtime components such as clients, connections, or extensions.
 
-Example of ``services.py` in `splent_feature_mail`:
+Example of `services.py` in `splent_feature_mail`:
 
 ```python
 class MailService(BaseService):
@@ -147,7 +147,7 @@ class MailService(BaseService):
     def init_app(self, app):
 
         app.config["MAIL_SERVER"] = os.getenv(
-            "MAIL_SERVER", "smtp.office365.com"
+            "MAIL_SERVER", "smtp.example.com"
         )
 
         app.config["MAIL_PORT"] = int(os.getenv("MAIL_PORT", "587"))
@@ -161,10 +161,10 @@ class MailService(BaseService):
         )
 
         app.config["MAIL_USERNAME"] = os.getenv(
-            "MAIL_USERNAME", "tu_correo@tudominio.com"
+            "MAIL_USERNAME", "your-email@your-domain.com"
         )
 
-        app.config["MAIL_PASSWORD"] = os.getenv("MAIL_PASSWORD", "tu_password")
+        app.config["MAIL_PASSWORD"] = os.getenv("MAIL_PASSWORD", "your_password")
 
         app.config["MAIL_DEFAULT_SENDER"] = os.getenv("MAIL_USERNAME")
 
@@ -176,7 +176,7 @@ In this case the service:
 
 - Reads environment variables
 - Updates the Flask configuration
-- Initializes the mail client (flask_mail.Mail)
+- Initializes the mail client (`flask_mail.Mail`)
 - Stores references needed during execution
 
 # Configuration hierarchy
