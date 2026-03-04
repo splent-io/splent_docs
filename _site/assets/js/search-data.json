@@ -1,851 +1,1621 @@
 {"0": {
+    "doc": "Application initialization",
+    "title": "Application initialization",
+    "content": "Every SPLENT product includes an __init__.py file that defines how the application is created and initialized. This file implements the Flask Application Factory pattern, which allows the application to be created in a structured and extensible way. The factory is responsible for: . | Creating the Flask application | Loading configuration | Initializing core services | Registering features | . All SPLENT products follow the same initialization structure. ",
+    "url": "/framework/application-initialization",
+    
+    "relUrl": "/framework/application-initialization"
+  },"1": {
+    "doc": "Application initialization",
+    "title": "Table of contents",
+    "content": ". | The application factory | Initialization sequence . | Namespace initialization | Configuration loading | Database initialization | Session initialization | Logging configuration | Error handlers | Jinja context | Feature registration | . | Generated automatically | . ",
+    "url": "/framework/application-initialization#table-of-contents",
+    
+    "relUrl": "/framework/application-initialization#table-of-contents"
+  },"2": {
+    "doc": "Application initialization",
+    "title": "The application factory",
+    "content": "The entry point of a SPLENT product is the create_app() function. def create_app(config_name=\"development\"): app = Flask(__name__) _init_namespaces(app) _load_config(app, config_name) _init_db(app) _init_sessions(app) _init_logging(app) _init_error_handlers(app) _init_jinja_context(app) _init_features(app) return app . This function creates the Flask application and then executes a sequence of initialization steps managed by the SPLENT framework. ",
+    "url": "/framework/application-initialization#the-application-factory",
+    
+    "relUrl": "/framework/application-initialization#the-application-factory"
+  },"3": {
+    "doc": "Application initialization",
+    "title": "Initialization sequence",
+    "content": "During startup, SPLENT performs the following steps: . create_app() │ ├─ NamespaceManager ↓ ├─ ConfigManager ↓ ├─ MigrateManager ↓ ├─ SessionManager ↓ ├─ LoggingManager ↓ ├─ ErrorHandlerManager ↓ ├─ JinjaManager ↓ └─ FeatureManager . Each step is handled by a dedicated manager. ",
+    "url": "/framework/application-initialization#initialization-sequence",
+    
+    "relUrl": "/framework/application-initialization#initialization-sequence"
+  },"4": {
+    "doc": "Application initialization",
+    "title": "Namespace initialization",
+    "content": "NamespaceManager.init_app(app) . Initializes the internal namespace structure used by SPLENT to organize features and modules. ",
+    "url": "/framework/application-initialization#namespace-initialization",
+    
+    "relUrl": "/framework/application-initialization#namespace-initialization"
+  },"5": {
+    "doc": "Application initialization",
+    "title": "Configuration loading",
+    "content": "ConfigManager.init_app(app, config_name) . Loads the product configuration and injects it into app.config. Configuration is resolved using: . | the selected environment (development, production, etc.) | the SPLENT_APP environment variable | . ",
+    "url": "/framework/application-initialization#configuration-loading",
+    
+    "relUrl": "/framework/application-initialization#configuration-loading"
+  },"6": {
+    "doc": "Application initialization",
+    "title": "Database initialization",
+    "content": "MigrateManager(app) . Initializes the database layer and migration system. This manager prepares the application for database usage and schema migrations. ",
+    "url": "/framework/application-initialization#database-initialization",
+    
+    "relUrl": "/framework/application-initialization#database-initialization"
+  },"7": {
+    "doc": "Application initialization",
+    "title": "Session initialization",
+    "content": "SessionManager(app) . Initializes the session system used by the application. Depending on the configuration, sessions may use different backends such as Redis. ",
+    "url": "/framework/application-initialization#session-initialization",
+    
+    "relUrl": "/framework/application-initialization#session-initialization"
+  },"8": {
+    "doc": "Application initialization",
+    "title": "Logging configuration",
+    "content": "LoggingManager(app).setup_logging() . Configures the logging system for the application. This includes log formatting, handlers, and log levels. ",
+    "url": "/framework/application-initialization#logging-configuration",
+    
+    "relUrl": "/framework/application-initialization#logging-configuration"
+  },"9": {
+    "doc": "Application initialization",
+    "title": "Error handlers",
+    "content": "ErrorHandlerManager(app).register_error_handlers() . Registers global error handlers for common HTTP errors and application exceptions. ",
+    "url": "/framework/application-initialization#error-handlers",
+    
+    "relUrl": "/framework/application-initialization#error-handlers"
+  },"10": {
+    "doc": "Application initialization",
+    "title": "Jinja context",
+    "content": "context = {\"SPLENT_APP\": os.getenv(\"SPLENT_APP\")} JinjaManager(app, context) . Adds global variables to the Jinja template context. In this example, the current product name (SPLENT_APP) becomes available in templates. ",
+    "url": "/framework/application-initialization#jinja-context",
+    
+    "relUrl": "/framework/application-initialization#jinja-context"
+  },"11": {
+    "doc": "Application initialization",
+    "title": "Feature registration",
+    "content": "FeatureManager(app, strict=False).register_features() . Loads and registers all features enabled for the product. The FeatureManager is responsible for: . | discovering installed features | loading their blueprints | initializing their services | applying feature configuration | . This step effectively activates the modular functionality of the application. ",
+    "url": "/framework/application-initialization#feature-registration",
+    
+    "relUrl": "/framework/application-initialization#feature-registration"
+  },"12": {
+    "doc": "Application initialization",
+    "title": "Generated automatically",
+    "content": "The init.py file is generated automatically when a product is created with the SPLENT CLI. Developers normally do not need to modify this file, since it already contains the standard initialization pipeline used by all SPLENT applications. ",
+    "url": "/framework/application-initialization#generated-automatically",
+    
+    "relUrl": "/framework/application-initialization#generated-automatically"
+  },"13": {
+    "doc": "Configuration",
+    "title": "Configuration",
+    "content": "SPLENT provides a layered configuration system designed for modular applications. Configuration can be defined and extended at three different levels: . | Product configuration | Feature configuration | Service initialization | . Each level has a different responsibility. ",
+    "url": "/framework/configuration",
+    
+    "relUrl": "/framework/configuration"
+  },"14": {
+    "doc": "Configuration",
+    "title": "Table of contents",
+    "content": ". | Product configuration . | Example structure | Example | . | Feature configuration . | Example structure | Example implementation | . | Service initialization | Configuration hierarchy | . ",
+    "url": "/framework/configuration#table-of-contents",
+    
+    "relUrl": "/framework/configuration#table-of-contents"
+  },"15": {
+    "doc": "Configuration",
+    "title": "Product configuration",
+    "content": "Every SPLENT product can define its own configuration in: . &lt;product&gt;/config.py . At application startup, the framework loads this configuration through the ConfigManager. The active product is determined by the environment variable: . SPLENT_APP . The loading process works as follows: . | SPLENT reads SPLENT_APP. | The module &lt;product&gt;.config is imported. | The configuration class is selected based on FLASK_ENV. | All configuration values are injected into app.config. | . Typical configuration classes are: . | DevelopmentConfig | ProductionConfig | TestingConfig | . ",
+    "url": "/framework/configuration#product-configuration",
+    
+    "relUrl": "/framework/configuration#product-configuration"
+  },"16": {
+    "doc": "Configuration",
+    "title": "Example structure",
+    "content": "sample_splent_app/ config.py . ",
+    "url": "/framework/configuration#example-structure",
+    
+    "relUrl": "/framework/configuration#example-structure"
+  },"17": {
+    "doc": "Configuration",
+    "title": "Example",
+    "content": "class DevelopmentConfig(BaseConfig): DEBUG = True TEMPLATES_AUTO_RELOAD = True def __init__(self): super().__init__() self.SQLALCHEMY_DATABASE_URI = ( f\"mysql+pymysql://{os.getenv('MARIADB_USER', 'default_user')}:\" f\"{os.getenv('MARIADB_PASSWORD', 'default_password')}@\" f\"{os.getenv('MARIADB_HOSTNAME', 'localhost')}:3306/\" f\"{os.getenv('MARIADB_DATABASE', 'default_test_db')}\" ) . During startup, the ConfigManager loads the appropriate configuration class based on the FLASK_ENV environment variable and injects the values into app.config. If a product does not provide a config.py, SPLENT falls back to the default configuration defined in the framework. ",
+    "url": "/framework/configuration#example",
+    
+    "relUrl": "/framework/configuration#example"
+  },"18": {
+    "doc": "Configuration",
+    "title": "Feature configuration",
+    "content": "In addition to the product configuration, features can optionally inject additional configuration into the application. This is done by defining a config.py file inside the feature module. ",
+    "url": "/framework/configuration#feature-configuration",
+    
+    "relUrl": "/framework/configuration#feature-configuration"
+  },"19": {
+    "doc": "Configuration",
+    "title": "Example structure",
+    "content": "features/ splent_feature_redis/ config.py . ",
+    "url": "/framework/configuration#example-structure-1",
+    
+    "relUrl": "/framework/configuration#example-structure-1"
+  },"20": {
+    "doc": "Configuration",
+    "title": "Example implementation",
+    "content": "import os import redis def inject_config(app): redis_url = os.getenv(\"REDIS_URL\", \"redis://redis:6379\") app.config.update({ \"SESSION_TYPE\": \"redis\", \"SESSION_PERMANENT\": False, \"REDIS_URL\": redis_url, \"SESSION_REDIS\": redis.from_url(redis_url) }) . The function inject_config(app) receives the Flask application instance and can modify app.config. ",
+    "url": "/framework/configuration#example-implementation",
+    
+    "relUrl": "/framework/configuration#example-implementation"
+  },"21": {
+    "doc": "Configuration",
+    "title": "Service initialization",
+    "content": "Services may also initialize their own dependencies using the application configuration. This is typically done through an init_app() method. Unlike config.py, which only defines configuration values, services use init_app() to consume configuration and initialize runtime components such as clients, connections, or extensions. Example of ``services.py in splent_feature_mail`: . class MailService(BaseService): def __init__(self): super().__init__(MailRepository()) self.mail = None self.sender = None def init_app(self, app): app.config[\"MAIL_SERVER\"] = os.getenv( \"MAIL_SERVER\", \"smtp.office365.com\" ) app.config[\"MAIL_PORT\"] = int(os.getenv(\"MAIL_PORT\", \"587\")) app.config[\"MAIL_USE_TLS\"] = ( os.getenv(\"MAIL_USE_TLS\", \"True\") == \"True\" ) app.config[\"MAIL_USE_SSL\"] = ( os.getenv(\"MAIL_USE_SSL\", \"False\") == \"True\" ) app.config[\"MAIL_USERNAME\"] = os.getenv( \"MAIL_USERNAME\", \"tu_correo@tudominio.com\" ) app.config[\"MAIL_PASSWORD\"] = os.getenv(\"MAIL_PASSWORD\", \"tu_password\") app.config[\"MAIL_DEFAULT_SENDER\"] = os.getenv(\"MAIL_USERNAME\") self.mail = Mail(app) self.sender = app.config[\"MAIL_USERNAME\"] . In this case the service: . | Reads environment variables | Updates the Flask configuration | Initializes the mail client (flask_mail.Mail) | Stores references needed during execution | . ",
+    "url": "/framework/configuration#service-initialization",
+    
+    "relUrl": "/framework/configuration#service-initialization"
+  },"22": {
+    "doc": "Configuration",
+    "title": "Configuration hierarchy",
+    "content": "Configuration is applied in the following order: . | Framework default configuration | Product configuration (&lt;product&gt;/config.py) | Feature configuration (&lt;feature&gt;/config.py) | Service initialization (service.init_app()) | . This layered approach keeps SPLENT modular while allowing products, features, and services to configure the components they require. ",
+    "url": "/framework/configuration#configuration-hierarchy",
+    
+    "relUrl": "/framework/configuration#configuration-hierarchy"
+  },"23": {
+    "doc": "doctor",
+    "title": "doctor",
+    "content": "doctor diagnoses workspace consistency and the feature cache state. It runs a series of checks to detect common problems before they become runtime errors. Typical use cases: . | SPLENT fails to start after switching products | Features are declared but not found at runtime | Cache is corrupted or incomplete | Symlinks between the product and .splent_cache are broken | CLI and Framework versions are incompatible | . ",
+    "url": "/cli/doctor",
+    
+    "relUrl": "/cli/doctor"
+  },"24": {
+    "doc": "doctor",
+    "title": "Table of contents",
+    "content": ". | Usage | Exit codes | What it checks . | Phase 1: Environment | Phase 2: pyproject.toml | Phase 3: Dependencies | Phase 4: Features &amp; cache | Phase 5: Symlink validation | . | Feature naming rules (as interpreted by doctor) | Output and summary | Recommended workflow | . ",
+    "url": "/cli/doctor#table-of-contents",
+    
+    "relUrl": "/cli/doctor#table-of-contents"
+  },"25": {
+    "doc": "doctor",
+    "title": "Usage",
+    "content": "splent doctor . ",
+    "url": "/cli/doctor#usage",
+    
+    "relUrl": "/cli/doctor#usage"
+  },"26": {
+    "doc": "doctor",
+    "title": "Exit codes",
+    "content": ". | 0: all checks passed | 2: one or more checks failed (workspace should be fixed) | . ",
+    "url": "/cli/doctor#exit-codes",
+    
+    "relUrl": "/cli/doctor#exit-codes"
+  },"27": {
+    "doc": "doctor",
+    "title": "What it checks",
+    "content": "The command runs five phases. ",
+    "url": "/cli/doctor#what-it-checks",
+    
+    "relUrl": "/cli/doctor#what-it-checks"
+  },"28": {
+    "doc": "doctor",
+    "title": "Phase 1: Environment",
+    "content": "Validates the basic runtime and workspace context: . | Python version | Installed versions of splent_cli and splent_framework and major-version compatibility | SPLENT_APP is set | Active product exists under the workspace ($WORKING_DIR or /workspace) | Detects whether the product uses src/ layout or flat layout | . Common failures: . | SPLENT_APP not set | App folder not found | . Version mismatch: CLI=… / Framework=… . ",
+    "url": "/cli/doctor#phase-1-environment",
+    
+    "relUrl": "/cli/doctor#phase-1-environment"
+  },"29": {
+    "doc": "doctor",
+    "title": "Phase 2: pyproject.toml",
+    "content": "Validates that the active product has a valid pyproject.toml: . | Ensures the file exists | Ensures it parses correctly | . This phase is critical. If it fails, the command stops early. If SPLENT_APP is not set or pyproject.toml is missing/invalid, doctor exits immediately with code 2. ",
+    "url": "/cli/doctor#phase-2-pyprojecttoml",
+    
+    "relUrl": "/cli/doctor#phase-2-pyprojecttoml"
+  },"30": {
+    "doc": "doctor",
+    "title": "Phase 3: Dependencies",
+    "content": "Checks whether the dependencies declared in: . [project].dependencies . are installed in the current Python environment. It reports missing packages (based on installed distribution metadata). Common failure: . | Missing: flask, redis, … | . ",
+    "url": "/cli/doctor#phase-3-dependencies",
+    
+    "relUrl": "/cli/doctor#phase-3-dependencies"
+  },"31": {
+    "doc": "doctor",
+    "title": "Phase 4: Features &amp; cache",
+    "content": "Reads the list of features declared by the product. SPLENT expects features to be declared under: . [project.optional-dependencies].features . doctor extracts them and then verifies the feature cache structure under: . &lt;workspace&gt;/.splent_cache/features/ . For every declared external feature (a feature containing @version), it checks: . | the cache folder exists: org/feature@version | the Python package structure exists: src/&lt;org&gt;/&lt;feature&gt; | pyproject.toml exists inside the cached feature (warn if missing) | . Results: . | OK: feature exists and looks well-formed in cache | WARN: cache exists but pyproject.toml is missing | FAIL: cache entry missing or malformed | . Local features (without @version) are not validated against .splent_cache because they are not expected to be cached. ",
+    "url": "/cli/doctor#phase-4-features--cache",
+    
+    "relUrl": "/cli/doctor#phase-4-features--cache"
+  },"32": {
+    "doc": "doctor",
+    "title": "Phase 5: Symlink validation",
+    "content": "Validates that the product’s features/ directory contains correct symlinks pointing to the cache for versioned features. Expected product layout: . &lt;product&gt;/features/&lt;namespace&gt;/&lt;feature&gt;@&lt;version&gt; -&gt; &lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;feature&gt;@&lt;version&gt; . Checks performed: . | the symlink exists inside the product | the path is actually a symlink (not a folder/file) | the symlink target exists in .splent_cache | reports broken symlinks | . Common failures: . | Missing symlink: /features/... | Expected symlink but found directory/file | Broken symlink → target missing | . ",
+    "url": "/cli/doctor#phase-5-symlink-validation",
+    
+    "relUrl": "/cli/doctor#phase-5-symlink-validation"
+  },"33": {
+    "doc": "doctor",
+    "title": "Feature naming rules (as interpreted by doctor)",
+    "content": "Declared feature strings can be expressed as: . | feature_name@1.2.3 (defaults to org splent_io) | org/feature_name@1.2.3 | feature_name (local feature; not checked against cache) | org/feature_name (local feature; not checked against cache) | . For cache and symlink paths, the org/namespace is normalized: . | and . are converted to _ | . ",
+    "url": "/cli/doctor#feature-naming-rules-as-interpreted-by-doctor",
+    
+    "relUrl": "/cli/doctor#feature-naming-rules-as-interpreted-by-doctor"
+  },"34": {
+    "doc": "doctor",
+    "title": "Output and summary",
+    "content": "At the end, doctor prints a summary: . | number of OK checks | number of warnings | number of failures | . If there is at least one failure, it exits with code 2. ",
+    "url": "/cli/doctor#output-and-summary",
+    
+    "relUrl": "/cli/doctor#output-and-summary"
+  },"35": {
+    "doc": "doctor",
+    "title": "Recommended workflow",
+    "content": "When something feels “off” in your workspace (features not loading, import errors, broken cache), run: . splent doctor . Then fix issues in this order: . | Ensure SPLENT_APP points to a valid product | Fix pyproject.toml parsing errors | Install missing dependencies | Rebuild or restore the feature cache | Regenerate symlinks (if applicable in your workflow) | . ",
+    "url": "/cli/doctor#recommended-workflow",
+    
+    "relUrl": "/cli/doctor#recommended-workflow"
+  },"36": {
     "doc": "add",
     "title": "feature:add",
     "content": "Adds a local (non-versioned) feature from the cache to the active product. ",
     "url": "/cli/feature/add#featureadd",
     
     "relUrl": "/cli/feature/add#featureadd"
-  },"1": {
+  },"37": {
     "doc": "add",
     "title": "Usage",
     "content": "splent feature:add &lt;namespace&gt;/&lt;feature_name&gt; . Example . splent feature:add drorganvidez/notepad . ",
     "url": "/cli/feature/add#usage",
     
     "relUrl": "/cli/feature/add#usage"
-  },"2": {
+  },"38": {
     "doc": "add",
     "title": "Description",
     "content": "This command: . | Validates the &lt;namespace&gt;/&lt;feature_name&gt; format. | Ensures the feature exists in .splent_cache. | Adds the feature to the product’s pyproject.toml under features. | Creates a symbolic link inside the product’s features/ directory. | . The active product is determined by the SPLENT_APP environment variable. ",
     "url": "/cli/feature/add#description",
     
     "relUrl": "/cli/feature/add#description"
-  },"3": {
+  },"39": {
     "doc": "add",
     "title": "Requirements",
     "content": ". | A product must be selected (splent product:select). | The feature must already exist in the local cache (splent feature:create). | . ",
     "url": "/cli/feature/add#requirements",
     
     "relUrl": "/cli/feature/add#requirements"
-  },"4": {
+  },"40": {
     "doc": "add",
     "title": "Result",
     "content": "After running this command: . | The feature is declared in the product configuration. | The product has a live symlink to the cached feature. | The feature is ready to be synchronized and installed. | . ",
     "url": "/cli/feature/add#result",
     
     "relUrl": "/cli/feature/add#result"
-  },"5": {
+  },"41": {
     "doc": "add",
     "title": "add",
     "content": " ",
     "url": "/cli/feature/add",
     
     "relUrl": "/cli/feature/add"
-  },"6": {
+  },"42": {
     "doc": "attach",
     "title": "feature:attach",
     "content": "Attach a released feature version to the active product. ",
     "url": "/cli/feature/attach#featureattach",
     
     "relUrl": "/cli/feature/attach#featureattach"
-  },"7": {
+  },"43": {
     "doc": "attach",
     "title": "Usage",
     "content": "splent feature:attach &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; . Example . splent feature:attach splent_io/notepad v1.2.0 . If no namespace is provided, splent-io is used by default. ",
     "url": "/cli/feature/attach#usage",
     
     "relUrl": "/cli/feature/attach#usage"
-  },"8": {
+  },"44": {
     "doc": "attach",
     "title": "Description",
     "content": "This command: . | Verifies that the specified GitHub tag exists. | Clones the feature version into .splent_cache (if missing). | Updates the product’s pyproject.toml to reference feature@version. | Creates or updates a versioned symlink inside the product’s features/ directory. | . The active product is determined by the SPLENT_APP environment variable. ",
     "url": "/cli/feature/attach#description",
     
     "relUrl": "/cli/feature/attach#description"
-  },"9": {
+  },"45": {
     "doc": "attach",
     "title": "Resulting location",
     "content": "Cached feature: . &lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/ . ",
     "url": "/cli/feature/attach#resulting-location",
     
     "relUrl": "/cli/feature/attach#resulting-location"
-  },"10": {
+  },"46": {
     "doc": "attach",
     "title": "attach",
     "content": " ",
     "url": "/cli/feature/attach",
     
     "relUrl": "/cli/feature/attach"
-  },"11": {
+  },"47": {
     "doc": "clone",
     "title": "feature:clone",
     "content": "Clone a remote feature repository into the local SPLENT cache. ",
     "url": "/cli/feature/clone#featureclone",
     
     "relUrl": "/cli/feature/clone#featureclone"
-  },"12": {
+  },"48": {
     "doc": "clone",
     "title": "Usage",
     "content": "splent feature:clone &lt;namespace&gt;/&lt;repo&gt;[@version] . Examples . Clone latest version: . splent feature:clone splent_io/notepad . Clone specific tag: . splent feature:clone splent_io/notepad@v1.2.0 . ",
     "url": "/cli/feature/clone#usage",
     
     "relUrl": "/cli/feature/clone#usage"
-  },"13": {
+  },"49": {
     "doc": "clone",
     "title": "Description",
     "content": "This command: . | Clones a feature repository from GitHub. | Stores it in .splent_cache. | Uses the specified version (tag or branch). | If no version is provided, fetches the latest tag (or main). | . The feature is not automatically added to any product. ",
     "url": "/cli/feature/clone#description",
     
     "relUrl": "/cli/feature/clone#description"
-  },"14": {
+  },"50": {
     "doc": "clone",
     "title": "Authentication modes",
     "content": "Repository URL is built according to environment variables: . | SPLENT_USE_SSH=true → SSH cloning | GITHUB_TOKEN set → HTTPS with token | Otherwise → HTTPS read-only | . ",
     "url": "/cli/feature/clone#authentication-modes",
     
     "relUrl": "/cli/feature/clone#authentication-modes"
-  },"15": {
+  },"51": {
     "doc": "clone",
     "title": "Resulting location",
     "content": "&lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;repo&gt;@&lt;version&gt;/ . ",
     "url": "/cli/feature/clone#resulting-location",
     
     "relUrl": "/cli/feature/clone#resulting-location"
-  },"16": {
+  },"52": {
     "doc": "clone",
     "title": "clone",
     "content": " ",
     "url": "/cli/feature/clone",
     
     "relUrl": "/cli/feature/clone"
-  },"17": {
+  },"53": {
     "doc": "create",
     "title": "feature:create",
     "content": "Create a new feature locally in the SPLENT cache. ",
     "url": "/cli/feature/create#featurecreate",
     
     "relUrl": "/cli/feature/create#featurecreate"
-  },"18": {
+  },"54": {
     "doc": "create",
     "title": "Usage",
     "content": "splent feature:create &lt;namespace&gt;/&lt;feature_name&gt; . Example . splent feature:create drorganvidez/notepad . ",
     "url": "/cli/feature/create#usage",
     
     "relUrl": "/cli/feature/create#usage"
-  },"19": {
+  },"55": {
     "doc": "create",
     "title": "Description",
     "content": "This command: . | Validates the &lt;namespace&gt;/&lt;feature_name&gt; format. | Creates the feature inside .splent_cache. | Generates the standard SPLENT feature structure. | Renders base files from internal Jinja templates. | . The feature is created locally and is not automatically added to any product. ",
     "url": "/cli/feature/create#description",
     
     "relUrl": "/cli/feature/create#description"
-  },"20": {
+  },"56": {
     "doc": "create",
     "title": "Resulting location",
     "content": "&lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;/ . See also: Feature lifecycle . ",
     "url": "/cli/feature/create#resulting-location",
     
     "relUrl": "/cli/feature/create#resulting-location"
-  },"21": {
+  },"57": {
     "doc": "create",
     "title": "create",
     "content": " ",
     "url": "/cli/feature/create",
     
     "relUrl": "/cli/feature/create"
-  },"22": {
+  },"58": {
     "doc": "delete",
     "title": "feature:delete",
     "content": "Delete a versioned feature snapshot from the SPLENT cache. ",
     "url": "/cli/feature/delete#featuredelete",
     
     "relUrl": "/cli/feature/delete#featuredelete"
-  },"23": {
+  },"59": {
     "doc": "delete",
     "title": "Usage",
     "content": "splent feature:delete &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; [--force] . Example . splent feature:delete splent_io/notepad v1.2.0 . Delete without confirmation: . splent feature:delete splent_io/notepad v1.2.0 --force . If no namespace is provided, splent-io is used by default. ",
     "url": "/cli/feature/delete#usage",
     
     "relUrl": "/cli/feature/delete#usage"
-  },"24": {
+  },"60": {
     "doc": "delete",
     "title": "Description",
     "content": "This command: . | Deletes the cached folder for feature@version under .splent_cache. | Scans all products in the workspace and warns if any product references that version. | Asks for confirmation when the version is in use (unless --force is provided). | . It only affects the local cache. It does not modify products automatically. ",
     "url": "/cli/feature/delete#description",
     
     "relUrl": "/cli/feature/delete#description"
-  },"25": {
+  },"61": {
     "doc": "delete",
     "title": "Requirements",
     "content": ". | The versioned snapshot must exist in .splent_cache. | Use --force only if you know the affected products will be updated or detached. | . ",
     "url": "/cli/feature/delete#requirements",
     
     "relUrl": "/cli/feature/delete#requirements"
-  },"26": {
+  },"62": {
     "doc": "delete",
     "title": "delete",
     "content": " ",
     "url": "/cli/feature/delete",
     
     "relUrl": "/cli/feature/delete"
-  },"27": {
+  },"63": {
     "doc": "detach",
     "title": "feature:detach",
     "content": "Detach a versioned feature from the active product without deleting the cached copy. ",
     "url": "/cli/feature/detach#featuredetach",
     
     "relUrl": "/cli/feature/detach#featuredetach"
-  },"28": {
+  },"64": {
     "doc": "detach",
     "title": "Usage",
     "content": "splent feature:detach &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; . Example . splent feature:detach splent_io/notepad v1.2.0 . If no namespace is provided, splent-io is used by default. ",
     "url": "/cli/feature/detach#usage",
     
     "relUrl": "/cli/feature/detach#usage"
-  },"29": {
+  },"65": {
     "doc": "detach",
     "title": "Description",
     "content": "This command: . | Removes the version pin in the product pyproject.toml (reverts feature@version back to feature). | Removes the versioned symlink in &lt;product&gt;/features/&lt;namespace&gt;/. | Keeps .splent_cache untouched. | . The active product is determined by SPLENT_APP. ",
     "url": "/cli/feature/detach#description",
     
     "relUrl": "/cli/feature/detach#description"
-  },"30": {
+  },"66": {
     "doc": "detach",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The product must contain pyproject.toml. | The feature version must be currently linked in the product. | . ",
     "url": "/cli/feature/detach#requirements",
     
     "relUrl": "/cli/feature/detach#requirements"
-  },"31": {
+  },"67": {
     "doc": "detach",
     "title": "detach",
     "content": " ",
     "url": "/cli/feature/detach",
     
     "relUrl": "/cli/feature/detach"
-  },"32": {
+  },"68": {
     "doc": "discard",
     "title": "feature:discard",
     "content": "Delete the editable (non-versioned) copy of a feature from the local cache. ",
     "url": "/cli/feature/discard#featurediscard",
     
     "relUrl": "/cli/feature/discard#featurediscard"
-  },"33": {
+  },"69": {
     "doc": "discard",
     "title": "Usage",
     "content": "splent feature:discard &lt;feature_name&gt; [--namespace &lt;namespace&gt;] . Example . splent feature:discard notepad . With explicit namespace: . splent feature:discard notepad --namespace splent_io . ",
     "url": "/cli/feature/discard#usage",
     
     "relUrl": "/cli/feature/discard#usage"
-  },"34": {
+  },"70": {
     "doc": "discard",
     "title": "Description",
     "content": "This command: . | Removes only the editable feature folder from .splent_cache. | Scans all products in the workspace to detect if any product depends on the feature in editable mode (no @version). | If the feature is in use, asks for confirmation before deleting. | Keeps all versioned snapshots (feature@version) intact. | . This is intended to clean up local development copies safely. ",
     "url": "/cli/feature/discard#description",
     
     "relUrl": "/cli/feature/discard#description"
-  },"35": {
+  },"71": {
     "doc": "discard",
     "title": "discard",
     "content": " ",
     "url": "/cli/feature/discard",
     
     "relUrl": "/cli/feature/discard"
-  },"36": {
+  },"72": {
     "doc": "edit",
     "title": "feature:edit",
     "content": "Convert a released (versioned) feature into a local editable version. ",
     "url": "/cli/feature/edit#featureedit",
     
     "relUrl": "/cli/feature/edit#featureedit"
-  },"37": {
+  },"73": {
     "doc": "edit",
     "title": "Usage",
     "content": "splent feature:edit &lt;workspace&gt;/&lt;feature_name&gt; . Examples . splent feature:edit splent_feature_auth splent feature:edit splent_io/splent_feature_auth . ",
     "url": "/cli/feature/edit#usage",
     
     "relUrl": "/cli/feature/edit#usage"
-  },"38": {
+  },"74": {
     "doc": "edit",
     "title": "Description",
     "content": "This command: . | Detects a versioned feature reference (e.g., feature@v1.2.0) in the active product. | Creates a local editable copy in .splent_cache (if missing). | Switches the feature to the main branch. | Fixes the Git remote origin. | Updates pyproject.toml to remove the @version. | Replaces the versioned symlink with an editable one. | . After execution, the feature becomes editable and ready for development. ",
     "url": "/cli/feature/edit#description",
     
     "relUrl": "/cli/feature/edit#description"
-  },"39": {
+  },"75": {
     "doc": "edit",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The feature must be declared in the product. | A versioned snapshot must exist in .splent_cache. | . ",
     "url": "/cli/feature/edit#requirements",
     
     "relUrl": "/cli/feature/edit#requirements"
-  },"40": {
+  },"76": {
     "doc": "edit",
     "title": "Result",
     "content": "Before: . features/&lt;namespace&gt;/&lt;feature&gt;@v1.2.0 . After: . features/&lt;namespace&gt;/&lt;feature&gt; . The feature is now linked to an editable working copy on the main branch. ",
     "url": "/cli/feature/edit#result",
     
     "relUrl": "/cli/feature/edit#result"
-  },"41": {
+  },"77": {
     "doc": "edit",
     "title": "edit",
     "content": " ",
     "url": "/cli/feature/edit",
     
     "relUrl": "/cli/feature/edit"
-  },"42": {
+  },"78": {
     "doc": "env",
     "title": "feature:env",
     "content": "Manage .env files for a feature (based on the feature symlink inside the active product). ",
     "url": "/cli/feature/env#featureenv",
     
     "relUrl": "/cli/feature/env#featureenv"
-  },"43": {
+  },"79": {
     "doc": "env",
     "title": "Usage",
     "content": "Show resolved paths / status: . splent feature:env &lt;feature_name&gt; . Generate the feature .env: . splent feature:env &lt;feature_name&gt; --generate --dev . or . splent feature:env &lt;feature_name&gt; --generate --prod . Example . splent feature:env splent_feature_auth --generate --dev . ",
     "url": "/cli/feature/env#usage",
     
     "relUrl": "/cli/feature/env#usage"
-  },"44": {
+  },"80": {
     "doc": "env",
     "title": "Description",
     "content": "This command: . | Reads the active product pyproject.toml and locates the matching feature entry (including version if present). | Resolves the feature symlink in &lt;product&gt;/features/. | Works with the feature docker/ directory. | When --generate is used, creates docker/.env from: . | .env.&lt;env&gt;.example if present (dev or prod) | otherwise .env.example | . | . If --dev / --prod is not provided, it can use SPLENT_ENV=dev|prod. ",
     "url": "/cli/feature/env#description",
     
     "relUrl": "/cli/feature/env#description"
-  },"45": {
+  },"81": {
     "doc": "env",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The feature must be declared in the product and linked under &lt;product&gt;/features/. | The feature must contain a docker/ directory. | . ",
     "url": "/cli/feature/env#requirements",
     
     "relUrl": "/cli/feature/env#requirements"
-  },"46": {
+  },"82": {
     "doc": "env",
     "title": "env",
     "content": " ",
     "url": "/cli/feature/env",
     
     "relUrl": "/cli/feature/env"
-  },"47": {
+  },"83": {
     "doc": "fork",
     "title": "feature:fork",
     "content": "Fork a feature from the official namespace on GitHub and clone it locally. ",
     "url": "/cli/feature/fork#featurefork",
     
     "relUrl": "/cli/feature/fork#featurefork"
-  },"48": {
+  },"84": {
     "doc": "fork",
     "title": "Usage",
     "content": "splent feature:fork &lt;feature_name&gt; [--version &lt;version&gt;] . Example . splent feature:fork notepad . Specify version: . splent feature:fork notepad --version v1.2.0 . ",
     "url": "/cli/feature/fork#usage",
     
     "relUrl": "/cli/feature/fork#usage"
-  },"49": {
+  },"85": {
     "doc": "fork",
     "title": "Description",
     "content": "This command: . | Forks the feature repository from splent-io into your GitHub account. | Waits until the fork is ready. | Automatically clones the fork into the local .splent_cache. | . The cloned version defaults to v1.0.0 unless specified. ",
     "url": "/cli/feature/fork#description",
     
     "relUrl": "/cli/feature/fork#description"
-  },"50": {
+  },"86": {
     "doc": "fork",
     "title": "Requirements",
     "content": "Environment variables: . | GITHUB_TOKEN | GITHUB_USER | . The token must have permission to create forks. ",
     "url": "/cli/feature/fork#requirements",
     
     "relUrl": "/cli/feature/fork#requirements"
-  },"51": {
+  },"87": {
     "doc": "fork",
     "title": "Result",
     "content": "After execution: . | A fork exists under your GitHub account. | The forked repository is cloned into: | . &lt;workspace&gt;/.splent_cache/features/&lt;your_namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/ . You can now modify and release your own version of the feature. ",
     "url": "/cli/feature/fork#result",
     
     "relUrl": "/cli/feature/fork#result"
-  },"52": {
+  },"88": {
     "doc": "fork",
     "title": "fork",
     "content": " ",
     "url": "/cli/feature/fork",
     
     "relUrl": "/cli/feature/fork"
-  },"53": {
+  },"89": {
     "doc": "Feature lifecycle",
     "title": "Feature lifecycle",
     "content": "In SPLENT, a feature is not just a Python module or a folder inside a product. It is a first-class unit in the product line, with an explicit lifecycle that spans configuration, installation, database evolution, and runtime activation. This section describes the complete lifecycle of a feature within a SPLENT product. ",
     "url": "/feature-lifecycle/",
     
     "relUrl": "/feature-lifecycle/"
-  },"54": {
+  },"90": {
     "doc": "Feature lifecycle",
     "title": "Table of contents",
     "content": ". | Overview | 1. Declared | 2. Selected | 3. Resolved | 4. Installed | 5. Migrated | 6. Active | Optional states . | Disabled | Removed | . | Conceptual model | . ",
     "url": "/feature-lifecycle/#table-of-contents",
     
     "relUrl": "/feature-lifecycle/#table-of-contents"
-  },"55": {
+  },"91": {
     "doc": "Feature lifecycle",
     "title": "Overview",
     "content": "A feature in SPLENT moves through a series of well-defined states: . Declared → Selected → Resolved → Installed → Migrated → Active . Some transitions are reversible (e.g., disabling a feature), while others may require careful rollback (e.g., database changes). ",
     "url": "/feature-lifecycle/#overview",
     
     "relUrl": "/feature-lifecycle/#overview"
-  },"56": {
+  },"92": {
     "doc": "Feature lifecycle",
     "title": "1. Declared",
     "content": "A feature is declared when it is defined in the product’s pyproject.toml under the [features] section. At this stage: . | The feature exists conceptually. | It has a namespace. | It may define dependencies on other features. | It is not yet part of the product build. | . No code is installed. No migrations are executed. This is a configuration-level state. ",
     "url": "/feature-lifecycle/#1-declared",
     
     "relUrl": "/feature-lifecycle/#1-declared"
-  },"57": {
+  },"93": {
     "doc": "Feature lifecycle",
     "title": "2. Selected",
     "content": "A feature becomes selected when it is explicitly enabled for a specific product. This typically happens by: . | Adding it to the product configuration. | Synchronizing with splent product:sync. | . At this stage: . | The feature is part of the desired product configuration. | Dependency resolution has not yet been applied. | The system still needs to compute the final feature set. | . ",
     "url": "/feature-lifecycle/#2-selected",
     
     "relUrl": "/feature-lifecycle/#2-selected"
-  },"58": {
+  },"94": {
     "doc": "Feature lifecycle",
     "title": "3. Resolved",
     "content": "During resolution, SPLENT: . | Expands transitive dependencies. | Validates constraints. | Detects conflicts. | Computes the final closed set of features for the product. | . This state ensures structural consistency before any installation or execution occurs. No runtime effects happen yet. ",
     "url": "/feature-lifecycle/#3-resolved",
     
     "relUrl": "/feature-lifecycle/#3-resolved"
-  },"59": {
+  },"95": {
     "doc": "Feature lifecycle",
     "title": "4. Installed",
     "content": "A feature becomes installed when its technical artifacts are integrated into the environment. This may include: . | Installing Python dependencies. | Downloading the feature into .splent_cache. | Preparing assets. | Preparing migrations. | Generating environment variables. | . This state is typically reached after: . splent product:sync splent product:env --generate splent product:up . At this point, the feature exists physically in the product environment. ",
     "url": "/feature-lifecycle/#4-installed",
     
     "relUrl": "/feature-lifecycle/#4-installed"
-  },"60": {
+  },"96": {
     "doc": "Feature lifecycle",
     "title": "5. Migrated",
     "content": "If a feature defines database models, it includes migrations. When: . splent product:run . or the migration step is executed, the feature reaches the migrated state: . | Tables are created. | Schema changes are applied. | Persistent storage reflects the feature’s presence. | . This state affects data and must be handled carefully when removing features. ",
     "url": "/feature-lifecycle/#5-migrated",
     
     "relUrl": "/feature-lifecycle/#5-migrated"
-  },"61": {
+  },"97": {
     "doc": "Feature lifecycle",
     "title": "6. Active",
     "content": "A feature is active at runtime when: . | Its blueprints are registered. | Its routes are exposed. | Its templates participate in overrides. | Its signals and hooks are connected. | Its configuration is loaded. | . At this stage, the feature influences the observable behaviour of the product. This is the only state visible to end users. ",
     "url": "/feature-lifecycle/#6-active",
     
     "relUrl": "/feature-lifecycle/#6-active"
-  },"62": {
+  },"98": {
     "doc": "Feature lifecycle",
     "title": "Optional states",
     "content": "Disabled . A feature may be installed but not activated at runtime. This allows: . | Gradual rollout. | Experimental features. | Controlled activation strategies. | . The database may still contain its schema. Removed . When a feature is removed: . | It is deleted from the configuration. | Its dependencies may be recalculated. | Its migrations may need rollback. | Its data may require manual handling. | . This is the most delicate operation in the lifecycle. ",
     "url": "/feature-lifecycle/#optional-states",
     
     "relUrl": "/feature-lifecycle/#optional-states"
-  },"63": {
+  },"99": {
     "doc": "Feature lifecycle",
     "title": "Conceptual model",
     "content": "The lifecycle can be understood as a layered progression: . Configuration → Resolution → Installation → Persistence → Runtime . This explicit lifecycle is what differentiates SPLENT from a conventional web framework with plugins. In SPLENT, features are managed as structured variability units rather than simple importable modules. ",
     "url": "/feature-lifecycle/#conceptual-model",
     
     "relUrl": "/feature-lifecycle/#conceptual-model"
-  },"64": {
+  },"100": {
     "doc": "list",
     "title": "feature:list",
     "content": "List all features declared in the active product. ",
     "url": "/cli/feature/list#featurelist",
     
     "relUrl": "/cli/feature/list#featurelist"
-  },"65": {
+  },"101": {
     "doc": "list",
     "title": "Usage",
     "content": "splent feature:list . ",
     "url": "/cli/feature/list#usage",
     
     "relUrl": "/cli/feature/list#usage"
-  },"66": {
+  },"102": {
     "doc": "list",
     "title": "Description",
     "content": "This command: . | Reads the active product configuration. | Retrieves the list of declared features from pyproject.toml. | Displays them in a simple list format. | . If no features are declared, a message is shown. ",
     "url": "/cli/feature/list#description",
     
     "relUrl": "/cli/feature/list#description"
-  },"67": {
+  },"103": {
     "doc": "list",
     "title": "Requirements",
     "content": ". | A product must be selected (splent product:select). | The command must be executed inside the SPLENT runtime environment. | . ",
     "url": "/cli/feature/list#requirements",
     
     "relUrl": "/cli/feature/list#requirements"
-  },"68": {
+  },"104": {
     "doc": "list",
     "title": "list",
     "content": " ",
     "url": "/cli/feature/list",
     
     "relUrl": "/cli/feature/list"
-  },"69": {
+  },"105": {
     "doc": "release",
     "title": "feature:release",
     "content": "Release a feature: bump version, tag, publish to GitHub and PyPI, and create a versioned cache snapshot. ",
     "url": "/cli/feature/release#featurerelease",
     
     "relUrl": "/cli/feature/release#featurerelease"
-  },"70": {
+  },"106": {
     "doc": "release",
     "title": "Usage",
     "content": "splent feature:release &lt;feature_ref&gt; &lt;version&gt; [--attach] . Examples . Release and publish: . splent feature:release splent_io/notepad v1.3.0 . Release and automatically attach to the current product: . splent feature:release splent_io/notepad v1.3.0 --attach . ",
     "url": "/cli/feature/release#usage",
     
     "relUrl": "/cli/feature/release#usage"
-  },"71": {
+  },"107": {
     "doc": "release",
     "title": "Description",
     "content": "This command performs a full release pipeline for a feature: . | Updates the version in pyproject.toml. | Commits and pushes changes (if needed). | Creates and pushes a Git tag. | Creates a GitHub Release. | Builds and uploads the package to PyPI. | Creates a versioned snapshot in .splent_cache. | Optionally attaches the released version to the active product. | . The active product is determined by SPLENT_APP. ",
     "url": "/cli/feature/release#description",
     
     "relUrl": "/cli/feature/release#description"
-  },"72": {
+  },"108": {
     "doc": "release",
     "title": "Requirements",
     "content": "Environment variables required: . | SPLENT_APP | TWINE_USERNAME or PYPI_USERNAME | TWINE_PASSWORD or PYPI_PASSWORD | . Optional: . | GITHUB_TOKEN (required for automatic GitHub Release) | . ",
     "url": "/cli/feature/release#requirements",
     
     "relUrl": "/cli/feature/release#requirements"
-  },"73": {
+  },"109": {
     "doc": "release",
     "title": "Result",
     "content": "After a successful release: . | A Git tag is pushed. | A GitHub Release is created. | The package is published to PyPI. | A versioned snapshot exists in: | . &lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/ . If --attach is used, the feature version is also linked to the current product. ",
     "url": "/cli/feature/release#result",
     
     "relUrl": "/cli/feature/release#result"
-  },"74": {
+  },"110": {
     "doc": "release",
     "title": "Notes",
     "content": ". | The feature must be in editable (non-versioned) state in the cache. | Versioned references (e.g., feature@v1.0.0) cannot be released. | . ",
     "url": "/cli/feature/release#notes",
     
     "relUrl": "/cli/feature/release#notes"
-  },"75": {
+  },"111": {
     "doc": "release",
     "title": "release",
     "content": " ",
     "url": "/cli/feature/release",
     
     "relUrl": "/cli/feature/release"
-  },"76": {
+  },"112": {
     "doc": "remove",
     "title": "feature:remove",
     "content": "Remove a local (non-versioned) feature from the active product. ",
     "url": "/cli/feature/remove#featureremove",
     
     "relUrl": "/cli/feature/remove#featureremove"
-  },"77": {
+  },"113": {
     "doc": "remove",
     "title": "Usage",
     "content": "splent feature:remove &lt;feature_name&gt; [--namespace &lt;namespace&gt;] . Example . splent feature:remove notepad . With explicit namespace: . splent feature:remove notepad --namespace splent-io . ",
     "url": "/cli/feature/remove#usage",
     
     "relUrl": "/cli/feature/remove#usage"
-  },"78": {
+  },"114": {
     "doc": "remove",
     "title": "Description",
     "content": "This command: . | Removes the feature entry from the active product pyproject.toml (optional-dependencies.features). | Removes the symlink under &lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;. | Does not delete anything from .splent_cache. | . The active product is determined by SPLENT_APP. ",
     "url": "/cli/feature/remove#description",
     
     "relUrl": "/cli/feature/remove#description"
-  },"79": {
+  },"115": {
     "doc": "remove",
     "title": "Requirements",
     "content": ". | A product must be selected (splent product:select). | The feature must be a local, non-versioned feature (no @version). | . ",
     "url": "/cli/feature/remove#requirements",
     
     "relUrl": "/cli/feature/remove#requirements"
-  },"80": {
+  },"116": {
     "doc": "remove",
     "title": "remove",
     "content": " ",
     "url": "/cli/feature/remove",
     
     "relUrl": "/cli/feature/remove"
-  },"81": {
+  },"117": {
     "doc": "rename",
     "title": "feature:rename",
     "content": "Rename a local feature in the cache. If the feature is active in the current product, SPLENT also updates the product reference. ",
     "url": "/cli/feature/rename#featurerename",
     
     "relUrl": "/cli/feature/rename#featurerename"
-  },"82": {
+  },"118": {
     "doc": "rename",
     "title": "Usage",
     "content": "splent feature:rename &lt;old_name&gt; &lt;new_name&gt; [--namespace &lt;namespace&gt;] . Example . splent feature:rename notepad notes . With explicit namespace: . splent feature:rename notepad notes --namespace splent-io . ",
     "url": "/cli/feature/rename#usage",
     
     "relUrl": "/cli/feature/rename#usage"
-  },"83": {
+  },"119": {
     "doc": "rename",
     "title": "Description",
     "content": "This command: . | Renames a local (non-versioned) feature folder in .splent_cache. | Renames the internal src/&lt;namespace&gt;/&lt;feature&gt;/ path when present. | Updates references inside source/templates/assets files (.py, .html, .toml, .js). | If the feature is active in the current product, updates: . | the symlink in &lt;product&gt;/features/&lt;namespace&gt;/ | the feature entry inside the product pyproject.toml | . | . The namespace defaults to GITHUB_USER if set, otherwise splent-io. ",
     "url": "/cli/feature/rename#description",
     
     "relUrl": "/cli/feature/rename#description"
-  },"84": {
+  },"120": {
     "doc": "rename",
     "title": "Restrictions",
     "content": "This command only works for local features: . | Versioned names (containing @) cannot be renamed. | Features that contain a .git directory cannot be renamed (treated as remote-linked). | . ",
     "url": "/cli/feature/rename#restrictions",
     
     "relUrl": "/cli/feature/rename#restrictions"
-  },"85": {
+  },"121": {
     "doc": "rename",
     "title": "Requirements",
     "content": ". | The feature must exist in .splent_cache under the selected namespace. | Updating product references requires an active product (SPLENT_APP set) and a readable | . ",
     "url": "/cli/feature/rename#requirements",
     
     "relUrl": "/cli/feature/rename#requirements"
-  },"86": {
+  },"122": {
     "doc": "rename",
     "title": "rename",
     "content": " ",
     "url": "/cli/feature/rename",
     
     "relUrl": "/cli/feature/rename"
-  },"87": {
+  },"123": {
     "doc": "Working with features",
     "title": "Working with features",
     "content": " ",
     "url": "/cli/feature",
     
     "relUrl": "/cli/feature"
-  },"88": {
+  },"124": {
     "doc": "Getting started",
     "title": "Getting started",
     "content": "This section explains how to set up the SPLENT work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product. In just a few steps, you will have a functional environment ready to develop with SPLENT. ",
     "url": "/getting-started/",
     
     "relUrl": "/getting-started/"
-  },"89": {
+  },"125": {
     "doc": "Getting started",
     "title": "Table of contents",
     "content": ". | Workspace | Linux environment | Clone repositories | Setting up the Docker environment | Create a sample product | Synchronize features | Generate environment variables | Launch product and features | Start product | . ",
     "url": "/getting-started/#table-of-contents",
     
     "relUrl": "/getting-started/#table-of-contents"
-  },"90": {
+  },"126": {
     "doc": "Getting started",
     "title": "Workspace",
     "content": "SPLENT is not a single repository, but rather an ecosystem composed of two basic components: the SPLENT Framework and the SPLENT CLI . For everything to work coherently, it is necessary to have a single root directory where all repositories are placed and where the products and functions that are created are also stored. That root directory is the workspace. First, create it: . mkdir splent_workspace cd splent_workspace . ",
     "url": "/getting-started/#workspace",
     
     "relUrl": "/getting-started/#workspace"
-  },"91": {
+  },"127": {
     "doc": "Getting started",
     "title": "Linux environment",
     "content": "SPLENT is designed to run in a real Linux environment. The CLI, containers, internal paths, and Docker integration behave predictably only on Linux systems. If you work on Windows or macOS, you must use a Linux virtual machine inside the workspace to ensure a stable and reproducible setup. 👉 See the dedicated guide: Linux environment setup (Vagrant &amp; platform compatibility) . ",
     "url": "/getting-started/#linux-environment",
     
     "relUrl": "/getting-started/#linux-environment"
-  },"92": {
+  },"128": {
     "doc": "Getting started",
     "title": "Clone repositories",
     "content": "SPLENT is divided into two separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the SPLENT CLI and SPLENT Framework to function correctly. Clone them into the workspace: . git clone https://github.com/diverso-lab/splent_framework.git git clone https://github.com/diverso-lab/splent_cli.git . If you are an authorized SPLENT developer and have SSH access to the repositories, clone them using SSH instead of HTTPS: . git clone git@github.com:diverso-lab/splent_framework.git git clone git@github.com:diverso-lab/splent_cli.git . Once cloned, your workspace will have this minimal structure: . splent_workspace/ splent_framework/ splent_cli/ . ",
     "url": "/getting-started/#clone-repositories",
     
     "relUrl": "/getting-started/#clone-repositories"
-  },"93": {
+  },"129": {
     "doc": "Getting started",
     "title": "Setting up the Docker environment",
     "content": "The SPLENT ecosystem uses its own Docker environment to run the SPLENT CLI and products in an isolated and consistent manner. To activate it for the first time, enter the splent_cli repository and run: . cd splent_cli make setup . These actions set up the entire SPLENT ecosystem in Docker and take us to the SPLENT CLI . Once inside, you will see a prompt similar to: . (detached) /workspace$ . At that point, you are already working within the official SPLENT environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any SPLENT command. ",
     "url": "/getting-started/#setting-up-the-docker-environment",
     
     "relUrl": "/getting-started/#setting-up-the-docker-environment"
-  },"94": {
+  },"130": {
     "doc": "Getting started",
     "title": "Create a sample product",
     "content": "When you first enter the SPLENT CLI , you will see that it appears in detached mode. This simply means that the SPLENT CLI is not yet associated with any product within the workspace. To create a test product called sample_splent_app, run: . splent product:create sample_splent_app . This command generates the basic scaffolding for the product within the workspace: . | Standard folder structure | Product pyproject.toml file | Initial templates | Empty feature registry | Minimum configuration for the product to run | . Once created, you must tell the SPLENT CLI that this will be the active product: . splent product:select sample_splent_app . From that moment on, the prompt will change to reflect that you are working within the product: . (sample_splent_app) /workspace$ . Everything you do with the SPLENT CLI (create features, configure the product, generate builds, etc.) will now apply to sample_splent_app. If you want to switch products in the future, you just need to use splent product:select &lt;product_name&gt; again. ",
     "url": "/getting-started/#create-a-sample-product",
     
     "relUrl": "/getting-started/#create-a-sample-product"
-  },"95": {
+  },"131": {
     "doc": "Getting started",
     "title": "Synchronize features",
     "content": "splent product:sync . This command downloads the features declared in pyproject.toml using their namespace and stores them in .splent_cache. ",
     "url": "/getting-started/#synchronize-features",
     
     "relUrl": "/getting-started/#synchronize-features"
-  },"96": {
+  },"132": {
     "doc": "Getting started",
     "title": "Generate environment variables",
     "content": "Each feature can provide a .env.example.dev, and the product also has its own. For development work, SPLENT allows you to generate and unify all these variables into a single .env. splent product:env --generate --all --dev . This creates (or updates) the .env.example.dev files generated from all features and the product. splent product:env --merge --dev . This creates the final .env file for development by combining all variables, respecting the correct order (product &gt; features). ",
     "url": "/getting-started/#generate-environment-variables",
     
     "relUrl": "/getting-started/#generate-environment-variables"
-  },"97": {
+  },"133": {
     "doc": "Getting started",
     "title": "Launch product and features",
     "content": "Both the product and features can have associated docker-compose.yml files. The following command launches everything: . splent product:up --dev . ",
     "url": "/getting-started/#launch-product-and-features",
     
     "relUrl": "/getting-started/#launch-product-and-features"
-  },"98": {
+  },"134": {
     "doc": "Getting started",
     "title": "Start product",
     "content": "Finally, we must start the product’s Docker container. splent product:run --dev . To find out which port our product is running on, we launch: . splent product:port . We open the browser and navigate to localhost:&lt;port&gt;. When running inside the Vagrant development environment, SPLENT automatically uses the fixed host IP 10.10.10.10. You don’t need to look it up or configure anything. ",
     "url": "/getting-started/#start-product",
     
     "relUrl": "/getting-started/#start-product"
-  },"99": {
+  },"135": {
     "doc": "Home",
     "title": "Welcome to SPLENT docs!",
     "content": "Welcome to the official documentation for SPLENT (Software Product Line Engineering Toolkit), an integrated ecosystem designed to support the complete lifecycle of feature-based software products. SPLENT enables organizations and developers to structure, compose, distribute, and evolve Software Product Lines (SPLs) in Python through a modular and reproducible architecture. Get started now View it on GitHub . ",
     "url": "/#welcome-to-splent-docs",
     
     "relUrl": "/#welcome-to-splent-docs"
-  },"100": {
+  },"136": {
     "doc": "Home",
     "title": "The SPLENT core",
     "content": "SPLENT is built around three core ideas: modularity, feature lifecycle management, and traceable automation. Each feature behaves as an independent module with its own code, templates, configuration, migrations, documentation, and assets. These features can be versioned, tested, distributed, reused, updated, or deprecated, following a clear lifecycle aligned with modern software engineering practices. ",
     "url": "/#the-splent-core",
     
     "relUrl": "/#the-splent-core"
-  },"101": {
+  },"137": {
     "doc": "Home",
     "title": "Decentralized features",
     "content": "Features in SPLENT are distributed through both GitHub and PyPI, allowing teams to publish stable releases, manage experimental branches, fork and adapt existing features, and integrate them into products with full transparency. This makes it possible to maintain large families of related applications with minimal duplication, while ensuring centralized evolution and decentralized extension. ",
     "url": "/#decentralized-features",
     
     "relUrl": "/#decentralized-features"
-  },"102": {
+  },"138": {
     "doc": "Home",
     "title": "SPLENT components",
     "content": "SPLENT includes multiple components, each addressing a specific part of the SPL workflow: . | SPLENT Framework – the core framework that defines how features are structured, discovered, composed, and orchestrated at runtime. It provides the conventions for feature modules, configuration layering, template overrides, dependency management, and the execution model for feature-specific code such as migrations or background tasks. | SPLENT CLI – the command-line interface that automates product creation, feature composition, dependency resolution, environment setup, container orchestration, and continuous integration tasks. The CLI manages build pipelines, generates product scaffolding, validates configurations, and ensures derivations are reproducible. | SPLENT Cache - The ecosystem also provides a unified caching layer that stores all versions of all features organized by namespaces. This streamlines feature derivation, cloning, and editing, ensuring consistent and reproducible product builds across all environments. | . ",
     "url": "/#splent-components",
     
     "relUrl": "/#splent-components"
-  },"103": {
+  },"139": {
     "doc": "Home",
     "title": "Vision for the future",
     "content": "By combining versioned feature modules, formal composition rules, and automated product generation, SPLENT offers a unified approach for developing, deploying, and evolving software ecosystems. The toolkit is being developed by DiversoLab (University of Seville) to promote modular architectures, reduce long-term maintenance costs, and support reproducible digital services across different domains. Changelog . Detailed updates for each release are documented in the release notes. ",
     "url": "/#vision-for-the-future",
     
     "relUrl": "/#vision-for-the-future"
-  },"104": {
+  },"140": {
     "doc": "Home",
     "title": "Home",
     "content": " ",
     "url": "/",
     
     "relUrl": "/"
-  },"105": {
+  },"141": {
     "doc": "Linux environment setup",
     "title": "Linux environment setup",
     "content": "SPLENT requires a real Linux environment. If you are not using native Linux, you must run a virtual machine inside your workspace to ensure predictable Docker behavior and filesystem synchronization. This setup guarantees that SPLENT behaves identically across Windows, macOS, and Linux. ",
     "url": "/linux-environment/",
     
     "relUrl": "/linux-environment/"
-  },"106": {
+  },"142": {
     "doc": "Linux environment setup",
     "title": "Table of contents",
     "content": ". | Platform compatibility . | Native Linux | Windows | macOS (Intel x86_64) | macOS (Apple Silicon – ARM64) | . | Download the official Vagrantfile | What does the Vagrantfile actually do? . | 1. Detects your host system | 2. Chooses the correct VM provider | 3. Creates a fixed development network | 4. Synchronizes your workspace | 5. Copies your SSH and Git configuration | 6. Installs Docker inside the VM | . | . ",
     "url": "/linux-environment/#table-of-contents",
     
     "relUrl": "/linux-environment/#table-of-contents"
-  },"107": {
+  },"143": {
     "doc": "Linux environment setup",
     "title": "Platform compatibility",
     "content": "Native Linux . If you are using Linux (Ubuntu, Debian, Arch, etc.), no virtual machine is required. You can continue directly with the Getting Started guide. Docker must be installed and running on your system. Windows . Windows requires a virtual machine. You must install: . | Vagrant | VirtualBox | . WSL2 is not officially supported for SPLENT. Filesystem inconsistencies may cause unpredictable behavior. macOS (Intel x86_64) . If you use a Mac with an Intel processor: . Install: . | Vagrant | VirtualBox | . VirtualBox provides stable shared folder synchronization with /workspace. macOS (Apple Silicon – ARM64) . If you use a Mac with Apple Silicon (M1, M2, M3…): . Install: . | Vagrant | VMware Fusion (ARM-compatible) | . VirtualBox is not supported on Apple Silicon for this setup. ",
     "url": "/linux-environment/#platform-compatibility",
     
     "relUrl": "/linux-environment/#platform-compatibility"
-  },"108": {
+  },"144": {
     "doc": "Linux environment setup",
     "title": "Download the official Vagrantfile",
     "content": "Inside your splent_workspace, download: . curl -fsSL https://docs.splent.io/assets/Vagrantfile -o Vagrantfile . Then start the machine: . vagrant up vagrant ssh . The virtual machine automatically includes: . | Ubuntu 22.04 LTS | Docker + Docker Compose plugin | /workspace synchronized with your host | Environment ready to run SPLENT | . Once inside the VM, return to the Getting Started guide and continue with repository cloning. ",
     "url": "/linux-environment/#download-the-official-vagrantfile",
     
     "relUrl": "/linux-environment/#download-the-official-vagrantfile"
-  },"109": {
+  },"145": {
     "doc": "Linux environment setup",
     "title": "What does the Vagrantfile actually do?",
     "content": "You do not need to understand or modify the Vagrantfile to use SPLENT. This section only explains its role at a high level. The official Vagrantfile is designed to automatically adapt to your host platform and create a predictable Linux development environment. In broad terms, it performs the following tasks: . 1. Detects your host system . It determines: . | Whether you are on Windows or macOS | Whether your CPU architecture is AMD64 (Intel/AMD) or ARM64 (Apple Silicon) | . Based on that detection, it selects: . | The correct Ubuntu base image | The appropriate virtualization provider (VirtualBox or VMware) | . 2. Chooses the correct VM provider . | AMD64 hosts → ubuntu/jammy64 + VirtualBox | ARM64 hosts → ARM Ubuntu box . | On macOS ARM → VMware Desktop | On other ARM hosts → compatible provider | . | . This ensures that the VM architecture matches your machine, avoiding cross-architecture instability. 3. Creates a fixed development network . The VM is assigned a static private IP: . 10.10.10.10 . This guarantees predictable access to services running inside Docker containers. 4. Synchronizes your workspace . The host folder (where your splent_workspace lives) is mounted inside the VM as: . /workspace . Depending on your platform, it uses: . | SMB (Windows) | VirtualBox shared folders (macOS Intel / Linux) | rsync (macOS ARM with VMware) | . This avoids filesystem inconsistencies and symlink issues. 5. Copies your SSH and Git configuration . If present, the file automatically copies: . | ~/.ssh/id_rsa | ~/.ssh/id_rsa.pub | ~/.gitconfig | . This allows seamless cloning of private repositories from inside the VM. 6. Installs Docker inside the VM . The provisioning script: . | Installs Docker Engine | Installs Docker Compose plugin | Adds the vagrant user to the Docker group | Configures SSH access for GitHub | Automatically switches to /workspace on login | . When provisioning finishes, the VM is fully ready to run SPLENT without manual configuration. The goal of this Vagrantfile is not virtualization for its own sake. It exists to guarantee that every developer runs SPLENT inside an identical, reproducible Linux environment. ",
     "url": "/linux-environment/#what-does-the-vagrantfile-actually-do",
     
     "relUrl": "/linux-environment/#what-does-the-vagrantfile-actually-do"
-  },"110": {
+  },"146": {
+    "doc": "build",
+    "title": "product:build",
+    "content": "Build deployment artifacts (.env.deploy.example and docker-compose.deploy.yml) by merging the product and its features. ",
+    "url": "/cli/product/build#productbuild",
+    
+    "relUrl": "/cli/product/build#productbuild"
+  },"147": {
+    "doc": "build",
+    "title": "Usage",
+    "content": "splent product:build . ",
+    "url": "/cli/product/build#usage",
+    
+    "relUrl": "/cli/product/build#usage"
+  },"148": {
+    "doc": "build",
+    "title": "Description",
+    "content": "This command generates two deployment-oriented files inside the product docker/ directory: . | .env.deploy.example Merges environment variables from: . | the product (.env.prod.example preferred, otherwise .env.example) | all feature docker directories (.env.prod.example preferred, otherwise .env.example) | . When merging, later values override earlier ones (features can override product keys). | docker-compose.deploy.yml Merges Compose definitions from: . | the product (docker-compose.prod.yml preferred, otherwise docker-compose.yml) | all feature docker directories (docker-compose.prod.yml preferred, otherwise docker-compose.yml) | . When merging: . | services: product overrides same-named feature services | networks and volumes: dictionaries are merged | . | . The result is a single deploy-ready compose file and a single deploy-ready env template. ",
+    "url": "/cli/product/build#description",
+    
+    "relUrl": "/cli/product/build#description"
+  },"149": {
+    "doc": "build",
+    "title": "Output files",
+    "content": "Created under: . &lt;product&gt;/docker/ . Files: . | .env.deploy.example | docker-compose.deploy.yml | . ",
+    "url": "/cli/product/build#output-files",
+    
+    "relUrl": "/cli/product/build#output-files"
+  },"150": {
+    "doc": "build",
+    "title": "Requirements",
+    "content": ". | A product must be selected (SPLENT_APP set). | The product must include a docker/ directory. | Features must be linked under &lt;product&gt;/features/ to be included. | . ",
+    "url": "/cli/product/build#requirements",
+    
+    "relUrl": "/cli/product/build#requirements"
+  },"151": {
+    "doc": "build",
+    "title": "build",
+    "content": " ",
+    "url": "/cli/product/build",
+    
+    "relUrl": "/cli/product/build"
+  },"152": {
     "doc": "create",
     "title": "product:create",
     "content": "Create a new product inside the workspace. ",
     "url": "/cli/product/create#productcreate",
     
     "relUrl": "/cli/product/create#productcreate"
-  },"111": {
+  },"153": {
     "doc": "create",
     "title": "Usage",
     "content": "splent product:create &lt;product_name&gt; . Example . splent product:create sample_splent_app . The product name must be unique inside the workspace. ",
     "url": "/cli/product/create#usage",
     
     "relUrl": "/cli/product/create#usage"
-  },"112": {
+  },"154": {
     "doc": "create",
     "title": "Description",
     "content": "This command: . | Creates a new product directory inside the workspace. | Generates a complete project scaffold. | Renders configuration files using official Jinja templates. | Prepares Docker configuration for development and production. | Sets correct file ownership and permissions. | . All files are generated automatically. No manual setup is required. ",
     "url": "/cli/product/create#description",
     
     "relUrl": "/cli/product/create#description"
-  },"113": {
+  },"155": {
     "doc": "create",
     "title": "Generated structure",
     "content": "&lt;workspace&gt;/ &lt;product_name&gt;/ docker/ entrypoints/ scripts/ src/ &lt;product_name&gt;/ static/ templates/ pyproject.toml package.json README.md . The product includes: . | Dockerfiles (dev and prod) | docker-compose configurations | Environment examples | Entry point scripts | Migration and startup scripts | Base application structure | . ",
     "url": "/cli/product/create#generated-structure",
     
     "relUrl": "/cli/product/create#generated-structure"
-  },"114": {
+  },"156": {
     "doc": "create",
     "title": "Requirements",
     "content": ". | A valid workspace must exist. | The command must be executed inside the SPLENT CLI environment. | . ",
     "url": "/cli/product/create#requirements",
     
     "relUrl": "/cli/product/create#requirements"
-  },"115": {
+  },"157": {
     "doc": "create",
     "title": "Result",
     "content": "After execution: . | A fully scaffolded product exists inside the workspace. | . The product is intentionally minimal. All functional behavior is expected to be implemented through features. ",
     "url": "/cli/product/create#result",
     
     "relUrl": "/cli/product/create#result"
-  },"116": {
+  },"158": {
     "doc": "create",
     "title": "create",
     "content": " ",
     "url": "/cli/product/create",
     
     "relUrl": "/cli/product/create"
-  },"117": {
+  },"159": {
+    "doc": "deploy",
+    "title": "product:deploy",
+    "content": "Deploy the product using docker-compose.deploy.yml and the product docker/.env. ",
+    "url": "/cli/product/deploy#productdeploy",
+    
+    "relUrl": "/cli/product/deploy#productdeploy"
+  },"160": {
+    "doc": "deploy",
+    "title": "Usage",
+    "content": "splent product:deploy . ",
+    "url": "/cli/product/deploy#usage",
+    
+    "relUrl": "/cli/product/deploy#usage"
+  },"161": {
+    "doc": "deploy",
+    "title": "Description",
+    "content": "This command deploys the active product using the deployment artifacts generated by product:build. It: . | Requires: . | &lt;product&gt;/docker/.env.deploy.example | &lt;product&gt;/docker/docker-compose.deploy.yml | . | Ensures &lt;product&gt;/docker/.env exists (creates it from .env.deploy.example if missing). | Prompts interactively for variables whose value is &lt;SET&gt;. | Writes the final .env. | Runs: | . docker compose -f docker-compose.deploy.yml --env-file .env up -d . ",
+    "url": "/cli/product/deploy#description",
+    
+    "relUrl": "/cli/product/deploy#description"
+  },"162": {
+    "doc": "deploy",
+    "title": "Workflow",
+    "content": "Typical deployment flow: . splent product:build splent product:deploy . ",
+    "url": "/cli/product/deploy#workflow",
+    
+    "relUrl": "/cli/product/deploy#workflow"
+  },"163": {
+    "doc": "deploy",
+    "title": "Requirements",
+    "content": ". | A product must be selected (SPLENT_APP set). | You must run splent product:build before deploying. | . ",
+    "url": "/cli/product/deploy#requirements",
+    
+    "relUrl": "/cli/product/deploy#requirements"
+  },"164": {
+    "doc": "deploy",
+    "title": "deploy",
+    "content": " ",
+    "url": "/cli/product/deploy",
+    
+    "relUrl": "/cli/product/deploy"
+  },"165": {
+    "doc": "down",
+    "title": "product:down",
+    "content": "Stop the active product and its features using Docker Compose. ",
+    "url": "/cli/product/down#productdown",
+    
+    "relUrl": "/cli/product/down#productdown"
+  },"166": {
+    "doc": "down",
+    "title": "Development environment",
+    "content": " ",
+    "url": "/cli/product/down#development-environment",
+    
+    "relUrl": "/cli/product/down#development-environment"
+  },"167": {
+    "doc": "down",
+    "title": "Stop (dev)",
+    "content": "splent product:down --env dev . ",
+    "url": "/cli/product/down#stop-dev",
+    
+    "relUrl": "/cli/product/down#stop-dev"
+  },"168": {
+    "doc": "down",
+    "title": "Production environment",
+    "content": " ",
+    "url": "/cli/product/down#production-environment",
+    
+    "relUrl": "/cli/product/down#production-environment"
+  },"169": {
+    "doc": "down",
+    "title": "Stop (prod)",
+    "content": "splent product:down --env prod . ",
+    "url": "/cli/product/down#stop-prod",
+    
+    "relUrl": "/cli/product/down#stop-prod"
+  },"170": {
+    "doc": "down",
+    "title": "Description",
+    "content": "This command: . | Stops the product Docker Compose stack first. | Then stops all declared feature stacks. | Uses docker compose down for each component. | If --v is provided, also removes volumes (docker compose down -v) after confirmation. | . Compose files are resolved in this order: . | docker-compose.&lt;env&gt;.yml (preferred) | docker-compose.yml (fallback) | . ",
+    "url": "/cli/product/down#description",
+    
+    "relUrl": "/cli/product/down#description"
+  },"171": {
+    "doc": "down",
+    "title": "Options",
+    "content": "--env &lt;dev|prod&gt; . Selects which compose file variant to use. --v . Removes volumes for the product and all its features (asks before proceeding). ",
+    "url": "/cli/product/down#options",
+    
+    "relUrl": "/cli/product/down#options"
+  },"172": {
+    "doc": "down",
+    "title": "Requirements",
+    "content": ". | A product must be selected (SPLENT_APP set). | The product must contain pyproject.toml. | . ",
+    "url": "/cli/product/down#requirements",
+    
+    "relUrl": "/cli/product/down#requirements"
+  },"173": {
+    "doc": "down",
+    "title": "down",
+    "content": " ",
+    "url": "/cli/product/down",
+    
+    "relUrl": "/cli/product/down"
+  },"174": {
+    "doc": "env",
+    "title": "product:env",
+    "content": "Generate or merge .env files for the active product (and optionally its features). ",
+    "url": "/cli/product/env#productenv",
+    
+    "relUrl": "/cli/product/env#productenv"
+  },"175": {
+    "doc": "env",
+    "title": "Table of contents",
+    "content": ". | Development environment . | Generate .env for the product | Generate .env for product and all features | Merge feature variables into product .env | . | Production environment . | Generate .env for the product | Generate .env for product and features | Merge feature variables into the product .env | . | Requirements | . ",
+    "url": "/cli/product/env#table-of-contents",
+    
+    "relUrl": "/cli/product/env#table-of-contents"
+  },"176": {
+    "doc": "env",
+    "title": "Development environment",
+    "content": "Used during local development. ",
+    "url": "/cli/product/env#development-environment",
+    
+    "relUrl": "/cli/product/env#development-environment"
+  },"177": {
+    "doc": "env",
+    "title": "Generate .env for the product",
+    "content": "splent product:env --generate --dev . Creates: . &lt;product&gt;/docker/.env . From: . | .env.dev.example (preferred) | .env.example | . ",
+    "url": "/cli/product/env#generate-env-for-the-product",
+    
+    "relUrl": "/cli/product/env#generate-env-for-the-product"
+  },"178": {
+    "doc": "env",
+    "title": "Generate .env for product and all features",
+    "content": "splent product:env --generate --all --dev . This: . | Generates the product .env | Generates .env for every declared feature | . Internally calls: . splent feature:env &lt;feature&gt; --generate --dev . ",
+    "url": "/cli/product/env#generate-env-for-product-and-all-features",
+    
+    "relUrl": "/cli/product/env#generate-env-for-product-and-all-features"
+  },"179": {
+    "doc": "env",
+    "title": "Merge feature variables into product .env",
+    "content": "splent product:env --merge --dev . This command: . | Loads the product .env | Reads .env files from all features | Adds missing variables to the product .env | . Product variables are never overridden. ",
+    "url": "/cli/product/env#merge-feature-variables-into-product-env",
+    
+    "relUrl": "/cli/product/env#merge-feature-variables-into-product-env"
+  },"180": {
+    "doc": "env",
+    "title": "Production environment",
+    "content": "Used for deployment environments. ",
+    "url": "/cli/product/env#production-environment",
+    
+    "relUrl": "/cli/product/env#production-environment"
+  },"181": {
+    "doc": "env",
+    "title": "Generate .env for the product",
+    "content": "splent product:env --generate --prod . Creates: . &lt;product&gt;/docker/.env . From: . | .env.prod.example (preferred) | .env.example | . ",
+    "url": "/cli/product/env#generate-env-for-the-product-1",
+    
+    "relUrl": "/cli/product/env#generate-env-for-the-product-1"
+  },"182": {
+    "doc": "env",
+    "title": "Generate .env for product and features",
+    "content": "splent product:env --generate --all --prod . Generates .env for: . | the product | every declared feature | . ",
+    "url": "/cli/product/env#generate-env-for-product-and-features",
+    
+    "relUrl": "/cli/product/env#generate-env-for-product-and-features"
+  },"183": {
+    "doc": "env",
+    "title": "Merge feature variables into the product .env",
+    "content": "splent product:env --merge --prod . The merge process: . | Uses the product .env as the base | Reads .env files from features | Adds missing keys to the product .env | . Existing product variables remain unchanged. ",
+    "url": "/cli/product/env#merge-feature-variables-into-the-product-env",
+    
+    "relUrl": "/cli/product/env#merge-feature-variables-into-the-product-env"
+  },"184": {
+    "doc": "env",
+    "title": "Requirements",
+    "content": ". | A product must be selected: | . splent product:select &lt;product&gt; . | The product must contain: | . pyproject.toml docker/ . ",
+    "url": "/cli/product/env#requirements",
+    
+    "relUrl": "/cli/product/env#requirements"
+  },"185": {
+    "doc": "env",
+    "title": "env",
+    "content": " ",
+    "url": "/cli/product/env",
+    
+    "relUrl": "/cli/product/env"
+  },"186": {
+    "doc": "port",
+    "title": "product:port",
+    "content": "Show the real URL and port where the active product is running. ",
+    "url": "/cli/product/port#productport",
+    
+    "relUrl": "/cli/product/port#productport"
+  },"187": {
+    "doc": "port",
+    "title": "Usage",
+    "content": "Inspect default environment (resolved automatically): . splent product:port . Inspect a specific environment: . splent product:port --env dev splent product:port --env prod . ",
+    "url": "/cli/product/port#usage",
+    
+    "relUrl": "/cli/product/port#usage"
+  },"188": {
+    "doc": "port",
+    "title": "Development environment",
+    "content": "In development, SPLENT prints the URL of the running product based on the published Docker port. If running inside the official Vagrant VM, SPLENT uses: . | 10.10.10.10 | . Otherwise it uses: . | localhost | . ",
+    "url": "/cli/product/port#development-environment",
+    
+    "relUrl": "/cli/product/port#development-environment"
+  },"189": {
+    "doc": "port",
+    "title": "Production environment",
+    "content": "In production mode, the command behaves the same: it selects the compose file for prod and prints the actual published port. ",
+    "url": "/cli/product/port#production-environment",
+    
+    "relUrl": "/cli/product/port#production-environment"
+  },"190": {
+    "doc": "port",
+    "title": "Description",
+    "content": "This command: . | Loads /workspace/.env to determine the active product (SPLENT_APP). | Loads the product env file: &lt;product&gt;/docker/.env. | Resolves the environment in this order: . | --env | SPLENT_ENV in the product .env | default: dev | . | Chooses the compose file in: . | docker-compose.&lt;env&gt;.yml | docker-compose.yml (fallback) | . | Finds the product web service (service name containing the product name). | Reads the published runtime ports from Docker. | Prints the final URL. | . ",
+    "url": "/cli/product/port#description",
+    
+    "relUrl": "/cli/product/port#description"
+  },"191": {
+    "doc": "port",
+    "title": "Requirements",
+    "content": ". | /workspace/.env must exist and include SPLENT_APP. | &lt;product&gt;/docker/.env must exist. | The product must be running (a container must exist with published ports). | . ",
+    "url": "/cli/product/port#requirements",
+    
+    "relUrl": "/cli/product/port#requirements"
+  },"192": {
+    "doc": "port",
+    "title": "port",
+    "content": " ",
+    "url": "/cli/product/port",
+    
+    "relUrl": "/cli/product/port"
+  },"193": {
+    "doc": "release",
+    "title": "product:release",
+    "content": "Release a product: bump version, create Git tag, publish GitHub Release, publish to PyPI, and push a Docker image to Docker Hub. ",
+    "url": "/cli/product/release#productrelease",
+    
+    "relUrl": "/cli/product/release#productrelease"
+  },"194": {
+    "doc": "release",
+    "title": "Usage",
+    "content": "Release the active product: . splent product:release &lt;version&gt; . Release a specific product (override SPLENT_APP): . splent product:release &lt;version&gt; --product &lt;product_name&gt; . Example . splent product:release v1.2.0 . ",
+    "url": "/cli/product/release#usage",
+    
+    "relUrl": "/cli/product/release#usage"
+  },"195": {
+    "doc": "release",
+    "title": "Description",
+    "content": "This command performs a full product release pipeline: . | Updates the product version in pyproject.toml. | Commits and pushes local changes (if needed). | Creates and pushes a Git tag. | Creates a GitHub Release (if GITHUB_TOKEN is set). | Builds and uploads the product package to PyPI. | Builds and pushes Docker images to Docker Hub: . | &lt;user&gt;/&lt;product&gt;:&lt;version&gt; | &lt;user&gt;/&lt;product&gt;:latest | . | . ",
+    "url": "/cli/product/release#description",
+    
+    "relUrl": "/cli/product/release#description"
+  },"196": {
+    "doc": "release",
+    "title": "Requirements",
+    "content": "Required environment variables: . | TWINE_USERNAME or PYPI_USERNAME | TWINE_PASSWORD or PYPI_PASSWORD | DOCKERHUB_USERNAME | DOCKERHUB_PASSWORD | . Optional: . | GITHUB_TOKEN (required for automatic GitHub Release) | . A Git remote (origin) must be configured for the product repository. ",
+    "url": "/cli/product/release#requirements",
+    
+    "relUrl": "/cli/product/release#requirements"
+  },"197": {
+    "doc": "release",
+    "title": "release",
+    "content": " ",
+    "url": "/cli/product/release",
+    
+    "relUrl": "/cli/product/release"
+  },"198": {
+    "doc": "run",
+    "title": "product:run",
+    "content": "Execute the product entrypoint inside the main container. ",
+    "url": "/cli/product/run#productrun",
+    
+    "relUrl": "/cli/product/run#productrun"
+  },"199": {
+    "doc": "run",
+    "title": "Development environment",
+    "content": " ",
+    "url": "/cli/product/run#development-environment",
+    
+    "relUrl": "/cli/product/run#development-environment"
+  },"200": {
+    "doc": "run",
+    "title": "Run (dev)",
+    "content": "splent product:run --dev . If no flag is provided, the default environment is dev. ",
+    "url": "/cli/product/run#run-dev",
+    
+    "relUrl": "/cli/product/run#run-dev"
+  },"201": {
+    "doc": "run",
+    "title": "Production environment",
+    "content": " ",
+    "url": "/cli/product/run#production-environment",
+    
+    "relUrl": "/cli/product/run#production-environment"
+  },"202": {
+    "doc": "run",
+    "title": "Run (prod)",
+    "content": "splent product:run --prod . ",
+    "url": "/cli/product/run#run-prod",
+    
+    "relUrl": "/cli/product/run#run-prod"
+  },"203": {
+    "doc": "run",
+    "title": "Description",
+    "content": "This command executes the product entrypoint script inside the main Docker container of the active product. The entrypoint executed is: . &lt;product&gt;/entrypoints/entrypoint.&lt;env&gt;.sh . Where &lt;env&gt; is either: . | dev | prod | . The command: . | Detects the Docker Compose project for the selected product. | Locates the container belonging to that project. | Identifies the container that mounts /workspace (preferred). | Executes the entrypoint inside that container using: | . docker exec . If no container is running, the entrypoint is executed locally. ",
+    "url": "/cli/product/run#description",
+    
+    "relUrl": "/cli/product/run#description"
+  },"204": {
+    "doc": "run",
+    "title": "Compose file resolution",
+    "content": "Compose files are resolved in this order: . | docker-compose.&lt;env&gt;.yml | docker-compose.yml | . ",
+    "url": "/cli/product/run#compose-file-resolution",
+    
+    "relUrl": "/cli/product/run#compose-file-resolution"
+  },"205": {
+    "doc": "run",
+    "title": "Requirements",
+    "content": ". | A product must be selected: | . splent product:select &lt;product&gt; . | The product must provide: | . entrypoints/entrypoint.dev.sh entrypoints/entrypoint.prod.sh . inside the product directory. ",
+    "url": "/cli/product/run#requirements",
+    
+    "relUrl": "/cli/product/run#requirements"
+  },"206": {
+    "doc": "run",
+    "title": "run",
+    "content": " ",
+    "url": "/cli/product/run",
+    
+    "relUrl": "/cli/product/run"
+  },"207": {
+    "doc": "select",
+    "title": "product:select",
+    "content": "Select the active product in the workspace. ",
+    "url": "/cli/product/select#productselect",
+    
+    "relUrl": "/cli/product/select#productselect"
+  },"208": {
+    "doc": "select",
+    "title": "Usage",
+    "content": "splent product:select &lt;product_name&gt; . Example . splent product:select sample_splent_app . ",
+    "url": "/cli/product/select#usage",
+    
+    "relUrl": "/cli/product/select#usage"
+  },"209": {
+    "doc": "select",
+    "title": "Description",
+    "content": "This command sets the active product used by the SPLENT CLI. It updates the workspace .env file with: . SPLENT_APP=&lt;product_name&gt; . Once selected, all commands that operate on a product (features, environment, containers, etc.) will use this product by default. ",
+    "url": "/cli/product/select#description",
+    
+    "relUrl": "/cli/product/select#description"
+  },"210": {
+    "doc": "select",
+    "title": "Options",
+    "content": "--shell . Instead of modifying the environment directly, prints the shell commands needed to export the variables. This is useful when integrating with shell prompts or scripts. Example: . splent product:select sample_splent_app --shell . ",
+    "url": "/cli/product/select#options",
+    
+    "relUrl": "/cli/product/select#options"
+  },"211": {
+    "doc": "select",
+    "title": "Requirements",
+    "content": ". | The product directory must exist in /workspace. | . ",
+    "url": "/cli/product/select#requirements",
+    
+    "relUrl": "/cli/product/select#requirements"
+  },"212": {
+    "doc": "select",
+    "title": "select",
+    "content": " ",
+    "url": "/cli/product/select",
+    
+    "relUrl": "/cli/product/select"
+  },"213": {
+    "doc": "sync",
+    "title": "product:sync",
+    "content": "Synchronize all versioned features declared in the active product. ",
+    "url": "/cli/product/sync#productsync",
+    
+    "relUrl": "/cli/product/sync#productsync"
+  },"214": {
+    "doc": "sync",
+    "title": "Usage",
+    "content": "splent product:sync . Force re-download of features: . splent product:sync --force . ",
+    "url": "/cli/product/sync#usage",
+    
+    "relUrl": "/cli/product/sync#usage"
+  },"215": {
+    "doc": "sync",
+    "title": "Description",
+    "content": "This command: . | Reads the feature list from the product pyproject.toml. | Detects versioned features (feature@version). | Ensures each feature exists in .splent_cache. | Clones missing versions using feature:clone. | Creates or updates symlinks under &lt;product&gt;/features/&lt;namespace&gt;/. | . Local features (those without @version) are skipped. ",
+    "url": "/cli/product/sync#description",
+    
+    "relUrl": "/cli/product/sync#description"
+  },"216": {
+    "doc": "sync",
+    "title": "Options",
+    "content": "--force . Deletes the cached version of each feature before cloning it again. This is useful if the cache is corrupted or outdated. ",
+    "url": "/cli/product/sync#options",
+    
+    "relUrl": "/cli/product/sync#options"
+  },"217": {
+    "doc": "sync",
+    "title": "Requirements",
+    "content": ". | A product must be selected (splent product:select). | The product must contain a valid pyproject.toml. | . ",
+    "url": "/cli/product/sync#requirements",
+    
+    "relUrl": "/cli/product/sync#requirements"
+  },"218": {
+    "doc": "sync",
+    "title": "sync",
+    "content": " ",
+    "url": "/cli/product/sync",
+    
+    "relUrl": "/cli/product/sync"
+  },"219": {
+    "doc": "up",
+    "title": "product:up",
+    "content": "Start the active product and all its declared features using Docker Compose. ",
+    "url": "/cli/product/up#productup",
+    
+    "relUrl": "/cli/product/up#productup"
+  },"220": {
+    "doc": "up",
+    "title": "Development environment",
+    "content": " ",
+    "url": "/cli/product/up#development-environment",
+    
+    "relUrl": "/cli/product/up#development-environment"
+  },"221": {
+    "doc": "up",
+    "title": "Start (dev)",
+    "content": "splent product:up --dev . Uses, in order: . | docker-compose.dev.yml (preferred) | docker-compose.yml (fallback) | . ",
+    "url": "/cli/product/up#start-dev",
+    
+    "relUrl": "/cli/product/up#start-dev"
+  },"222": {
+    "doc": "up",
+    "title": "Production environment",
+    "content": " ",
+    "url": "/cli/product/up#production-environment",
+    
+    "relUrl": "/cli/product/up#production-environment"
+  },"223": {
+    "doc": "up",
+    "title": "Start (prod)",
+    "content": "splent product:up --prod . Uses, in order: . | docker-compose.prod.yml (preferred) | docker-compose.yml (fallback) | . ",
+    "url": "/cli/product/up#start-prod",
+    
+    "relUrl": "/cli/product/up#start-prod"
+  },"224": {
+    "doc": "up",
+    "title": "Description",
+    "content": "This command: . | Reads the declared features from the active product pyproject.toml. | For each feature, launches its Docker Compose stack from the cached feature directory: . | &lt;workspace&gt;/.splent_cache/features/&lt;feature&gt;/docker/ | . | Launches the product Docker Compose stack last from: . | &lt;workspace&gt;/&lt;product&gt;/docker/ | . | . Each stack is started with docker compose up -d using an isolated compose project name derived from the component name and the environment. ",
+    "url": "/cli/product/up#description",
+    
+    "relUrl": "/cli/product/up#description"
+  },"225": {
+    "doc": "up",
+    "title": "Requirements",
+    "content": ". | A product must be selected (SPLENT_APP set). | The product must contain pyproject.toml. | Each component (feature/product) must provide a Docker Compose file under its docker/ directory. | . ",
+    "url": "/cli/product/up#requirements",
+    
+    "relUrl": "/cli/product/up#requirements"
+  },"226": {
+    "doc": "up",
+    "title": "up",
+    "content": " ",
+    "url": "/cli/product/up",
+    
+    "relUrl": "/cli/product/up"
+  },"227": {
     "doc": "Working with products",
     "title": "Working with products",
     "content": " ",
     "url": "/cli/product",
     
     "relUrl": "/cli/product"
-  },"118": {
+  },"228": {
     "doc": "Production deployment",
     "title": "Production deployment",
     "content": " ",
     "url": "/production_deployment",
     
     "relUrl": "/production_deployment"
-  },"119": {
+  },"229": {
     "doc": "SPLENT Cache",
     "title": "SPLENT Cache",
     "content": " ",
     "url": "/cache",
     
     "relUrl": "/cache"
-  },"120": {
+  },"230": {
     "doc": "SPLENT CLI",
     "title": "SPLENT CLI",
     "content": " ",
     "url": "/cli",
     
     "relUrl": "/cli"
-  },"121": {
+  },"231": {
     "doc": "SPLENT Framework",
     "title": "SPLENT Framework",
     "content": " ",
