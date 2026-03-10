@@ -16,6 +16,30 @@ This section explains how to set up the {% include splent.html %} work environme
 1. TOC
 {:toc}
 
+## System requirements
+
+{% include splent.html %} runs natively on Linux and macOS.
+
+If you are using Windows, you must work inside **WSL (Windows Subsystem for Linux)**.  
+All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell.
+
+Before continuing, ensure that the following tools are installed:
+
+- Git  
+- Docker  
+- SSH configured with GitHub  
+- GNU Make  
+
+On Windows, also ensure that:
+
+- WSL is installed  
+- Docker Desktop is integrated with WSL  
+- Your SSH keys are configured to access GitHub  
+
+👉 See the detailed setup guide:  
+[Windows development environment (WSL + Docker + SSH)]({% link windows-environment.md %})
+
+
 ## Workspace
 
 {% include splent.html %} is not a single repository, but rather an ecosystem composed of two basic components: the {% include splent_framework.html %} and the {% include splent_cli.html %}. For everything to work coherently, it is necessary to have a single root directory where all repositories are placed and where the products and functions that are created are also stored.
@@ -28,16 +52,6 @@ First, create it:
 mkdir splent_workspace
 cd splent_workspace
 ```
-
-## Linux environment
-
-{% include splent.html %} is designed to run in a real Linux environment.  
-The CLI, containers, internal paths, and Docker integration behave predictably only on Linux systems.
-
-If you work on Windows or macOS, you must use a Linux virtual machine inside the workspace to ensure a stable and reproducible setup.
-
-👉 See the dedicated guide:  
-[Linux environment setup (Vagrant & platform compatibility)]({% link linux-environment.md %})
 
 
 ## Clone repositories
@@ -142,7 +156,7 @@ This creates (or updates) the `.env.example.dev` files generated from all featur
 splent product:env --merge --dev
 ```
 
-This creates the final `.env` file for development by combining all variables, respecting the correct order (product > features).
+This creates the final `.env` file for development by combining all variables, respecting the correct order (`product > features`).
 
 ## Launch product and features
 
@@ -167,7 +181,3 @@ splent product:port
 ```
 
 We open the browser and navigate to `localhost:<port>`.
-
-{: .important }
-When running inside the Vagrant development environment, {% include splent.html %} automatically uses the fixed host IP `10.10.10.10`. 
-You don’t need to look it up or configure anything.

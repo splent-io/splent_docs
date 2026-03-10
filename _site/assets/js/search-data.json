@@ -876,24 +876,24 @@
   },"125": {
     "doc": "Getting started",
     "title": "Table of contents",
-    "content": ". | Workspace | Linux environment | Clone repositories | Setting up the Docker environment | Create a sample product | Synchronize features | Generate environment variables | Launch product and features | Start product | . ",
+    "content": ". | System requirements | Workspace | Clone repositories | Setting up the Docker environment | Create a sample product | Synchronize features | Generate environment variables | Launch product and features | Start product | . ",
     "url": "/getting-started/#table-of-contents",
     
     "relUrl": "/getting-started/#table-of-contents"
   },"126": {
+    "doc": "Getting started",
+    "title": "System requirements",
+    "content": "SPLENT runs natively on Linux and macOS. If you are using Windows, you must work inside WSL (Windows Subsystem for Linux). All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell. Before continuing, ensure that the following tools are installed: . | Git | Docker | SSH configured with GitHub | GNU Make | . On Windows, also ensure that: . | WSL is installed | Docker Desktop is integrated with WSL | Your SSH keys are configured to access GitHub | . 👉 See the detailed setup guide: Windows development environment (WSL + Docker + SSH) . ",
+    "url": "/getting-started/#system-requirements",
+    
+    "relUrl": "/getting-started/#system-requirements"
+  },"127": {
     "doc": "Getting started",
     "title": "Workspace",
     "content": "SPLENT is not a single repository, but rather an ecosystem composed of two basic components: the SPLENT Framework and the SPLENT CLI . For everything to work coherently, it is necessary to have a single root directory where all repositories are placed and where the products and functions that are created are also stored. That root directory is the workspace. First, create it: . mkdir splent_workspace cd splent_workspace . ",
     "url": "/getting-started/#workspace",
     
     "relUrl": "/getting-started/#workspace"
-  },"127": {
-    "doc": "Getting started",
-    "title": "Linux environment",
-    "content": "SPLENT is designed to run in a real Linux environment. The CLI, containers, internal paths, and Docker integration behave predictably only on Linux systems. If you work on Windows or macOS, you must use a Linux virtual machine inside the workspace to ensure a stable and reproducible setup. 👉 See the dedicated guide: Linux environment setup (Vagrant &amp; platform compatibility) . ",
-    "url": "/getting-started/#linux-environment",
-    
-    "relUrl": "/getting-started/#linux-environment"
   },"128": {
     "doc": "Getting started",
     "title": "Clone repositories",
@@ -939,7 +939,7 @@
   },"134": {
     "doc": "Getting started",
     "title": "Start product",
-    "content": "Finally, we must start the product’s Docker container. splent product:run --dev . To find out which port our product is running on, we launch: . splent product:port . We open the browser and navigate to localhost:&lt;port&gt;. When running inside the Vagrant development environment, SPLENT automatically uses the fixed host IP 10.10.10.10. You don’t need to look it up or configure anything. ",
+    "content": "Finally, we must start the product’s Docker container. splent product:run --dev . To find out which port our product is running on, we launch: . splent product:port . We open the browser and navigate to localhost:&lt;port&gt;. ",
     "url": "/getting-started/#start-product",
     
     "relUrl": "/getting-started/#start-product"
@@ -986,641 +986,641 @@
     
     "relUrl": "/"
   },"141": {
-    "doc": "Linux environment setup",
-    "title": "Linux environment setup",
-    "content": "SPLENT requires a real Linux environment. If you are not using native Linux, you must run a virtual machine inside your workspace to ensure predictable Docker behavior and filesystem synchronization. This setup guarantees that SPLENT behaves identically across Windows, macOS, and Linux. ",
-    "url": "/linux-environment/",
-    
-    "relUrl": "/linux-environment/"
-  },"142": {
-    "doc": "Linux environment setup",
-    "title": "Table of contents",
-    "content": ". | Platform compatibility . | Native Linux | Windows | macOS (Intel x86_64) | macOS (Apple Silicon – ARM64) | . | Download the official Vagrantfile | What does the Vagrantfile actually do? . | 1. Detects your host system | 2. Chooses the correct VM provider | 3. Creates a fixed development network | 4. Synchronizes your workspace | 5. Copies your SSH and Git configuration | 6. Installs Docker inside the VM | . | . ",
-    "url": "/linux-environment/#table-of-contents",
-    
-    "relUrl": "/linux-environment/#table-of-contents"
-  },"143": {
-    "doc": "Linux environment setup",
-    "title": "Platform compatibility",
-    "content": "Native Linux . If you are using Linux (Ubuntu, Debian, Arch, etc.), no virtual machine is required. You can continue directly with the Getting Started guide. Docker must be installed and running on your system. Windows . Windows requires a virtual machine. You must install: . | Vagrant | VirtualBox | . WSL2 is not officially supported for SPLENT. Filesystem inconsistencies may cause unpredictable behavior. macOS (Intel x86_64) . If you use a Mac with an Intel processor: . Install: . | Vagrant | VirtualBox | . VirtualBox provides stable shared folder synchronization with /workspace. macOS (Apple Silicon – ARM64) . If you use a Mac with Apple Silicon (M1, M2, M3…): . Install: . | Vagrant | VMware Fusion (ARM-compatible) | . VirtualBox is not supported on Apple Silicon for this setup. ",
-    "url": "/linux-environment/#platform-compatibility",
-    
-    "relUrl": "/linux-environment/#platform-compatibility"
-  },"144": {
-    "doc": "Linux environment setup",
-    "title": "Download the official Vagrantfile",
-    "content": "Inside your splent_workspace, download: . curl -fsSL https://docs.splent.io/assets/Vagrantfile -o Vagrantfile . Then start the machine: . vagrant up vagrant ssh . The virtual machine automatically includes: . | Ubuntu 22.04 LTS | Docker + Docker Compose plugin | /workspace synchronized with your host | Environment ready to run SPLENT | . Once inside the VM, return to the Getting Started guide and continue with repository cloning. ",
-    "url": "/linux-environment/#download-the-official-vagrantfile",
-    
-    "relUrl": "/linux-environment/#download-the-official-vagrantfile"
-  },"145": {
-    "doc": "Linux environment setup",
-    "title": "What does the Vagrantfile actually do?",
-    "content": "You do not need to understand or modify the Vagrantfile to use SPLENT. This section only explains its role at a high level. The official Vagrantfile is designed to automatically adapt to your host platform and create a predictable Linux development environment. In broad terms, it performs the following tasks: . 1. Detects your host system . It determines: . | Whether you are on Windows or macOS | Whether your CPU architecture is AMD64 (Intel/AMD) or ARM64 (Apple Silicon) | . Based on that detection, it selects: . | The correct Ubuntu base image | The appropriate virtualization provider (VirtualBox or VMware) | . 2. Chooses the correct VM provider . | AMD64 hosts → ubuntu/jammy64 + VirtualBox | ARM64 hosts → ARM Ubuntu box . | On macOS ARM → VMware Desktop | On other ARM hosts → compatible provider | . | . This ensures that the VM architecture matches your machine, avoiding cross-architecture instability. 3. Creates a fixed development network . The VM is assigned a static private IP: . 10.10.10.10 . This guarantees predictable access to services running inside Docker containers. 4. Synchronizes your workspace . The host folder (where your splent_workspace lives) is mounted inside the VM as: . /workspace . Depending on your platform, it uses: . | SMB (Windows) | VirtualBox shared folders (macOS Intel / Linux) | rsync (macOS ARM with VMware) | . This avoids filesystem inconsistencies and symlink issues. 5. Copies your SSH and Git configuration . If present, the file automatically copies: . | ~/.ssh/id_rsa | ~/.ssh/id_rsa.pub | ~/.gitconfig | . This allows seamless cloning of private repositories from inside the VM. 6. Installs Docker inside the VM . The provisioning script: . | Installs Docker Engine | Installs Docker Compose plugin | Adds the vagrant user to the Docker group | Configures SSH access for GitHub | Automatically switches to /workspace on login | . When provisioning finishes, the VM is fully ready to run SPLENT without manual configuration. The goal of this Vagrantfile is not virtualization for its own sake. It exists to guarantee that every developer runs SPLENT inside an identical, reproducible Linux environment. ",
-    "url": "/linux-environment/#what-does-the-vagrantfile-actually-do",
-    
-    "relUrl": "/linux-environment/#what-does-the-vagrantfile-actually-do"
-  },"146": {
     "doc": "build",
     "title": "product:build",
     "content": "Build deployment artifacts (.env.deploy.example and docker-compose.deploy.yml) by merging the product and its features. ",
     "url": "/cli/product/build#productbuild",
     
     "relUrl": "/cli/product/build#productbuild"
-  },"147": {
+  },"142": {
     "doc": "build",
     "title": "Usage",
     "content": "splent product:build . ",
     "url": "/cli/product/build#usage",
     
     "relUrl": "/cli/product/build#usage"
-  },"148": {
+  },"143": {
     "doc": "build",
     "title": "Description",
     "content": "This command generates two deployment-oriented files inside the product docker/ directory: . | .env.deploy.example Merges environment variables from: . | the product (.env.prod.example preferred, otherwise .env.example) | all feature docker directories (.env.prod.example preferred, otherwise .env.example) | . When merging, later values override earlier ones (features can override product keys). | docker-compose.deploy.yml Merges Compose definitions from: . | the product (docker-compose.prod.yml preferred, otherwise docker-compose.yml) | all feature docker directories (docker-compose.prod.yml preferred, otherwise docker-compose.yml) | . When merging: . | services: product overrides same-named feature services | networks and volumes: dictionaries are merged | . | . The result is a single deploy-ready compose file and a single deploy-ready env template. ",
     "url": "/cli/product/build#description",
     
     "relUrl": "/cli/product/build#description"
-  },"149": {
+  },"144": {
     "doc": "build",
     "title": "Output files",
     "content": "Created under: . &lt;product&gt;/docker/ . Files: . | .env.deploy.example | docker-compose.deploy.yml | . ",
     "url": "/cli/product/build#output-files",
     
     "relUrl": "/cli/product/build#output-files"
-  },"150": {
+  },"145": {
     "doc": "build",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The product must include a docker/ directory. | Features must be linked under &lt;product&gt;/features/ to be included. | . ",
     "url": "/cli/product/build#requirements",
     
     "relUrl": "/cli/product/build#requirements"
-  },"151": {
+  },"146": {
     "doc": "build",
     "title": "build",
     "content": " ",
     "url": "/cli/product/build",
     
     "relUrl": "/cli/product/build"
-  },"152": {
+  },"147": {
     "doc": "create",
     "title": "product:create",
     "content": "Create a new product inside the workspace. ",
     "url": "/cli/product/create#productcreate",
     
     "relUrl": "/cli/product/create#productcreate"
-  },"153": {
+  },"148": {
     "doc": "create",
     "title": "Usage",
     "content": "splent product:create &lt;product_name&gt; . Example . splent product:create sample_splent_app . The product name must be unique inside the workspace. ",
     "url": "/cli/product/create#usage",
     
     "relUrl": "/cli/product/create#usage"
-  },"154": {
+  },"149": {
     "doc": "create",
     "title": "Description",
     "content": "This command: . | Creates a new product directory inside the workspace. | Generates a complete project scaffold. | Renders configuration files using official Jinja templates. | Prepares Docker configuration for development and production. | Sets correct file ownership and permissions. | . All files are generated automatically. No manual setup is required. ",
     "url": "/cli/product/create#description",
     
     "relUrl": "/cli/product/create#description"
-  },"155": {
+  },"150": {
     "doc": "create",
     "title": "Generated structure",
     "content": "&lt;workspace&gt;/ &lt;product_name&gt;/ docker/ entrypoints/ scripts/ src/ &lt;product_name&gt;/ static/ templates/ pyproject.toml package.json README.md . The product includes: . | Dockerfiles (dev and prod) | docker-compose configurations | Environment examples | Entry point scripts | Migration and startup scripts | Base application structure | . ",
     "url": "/cli/product/create#generated-structure",
     
     "relUrl": "/cli/product/create#generated-structure"
-  },"156": {
+  },"151": {
     "doc": "create",
     "title": "Requirements",
     "content": ". | A valid workspace must exist. | The command must be executed inside the SPLENT CLI environment. | . ",
     "url": "/cli/product/create#requirements",
     
     "relUrl": "/cli/product/create#requirements"
-  },"157": {
+  },"152": {
     "doc": "create",
     "title": "Result",
     "content": "After execution: . | A fully scaffolded product exists inside the workspace. | . The product is intentionally minimal. All functional behavior is expected to be implemented through features. ",
     "url": "/cli/product/create#result",
     
     "relUrl": "/cli/product/create#result"
-  },"158": {
+  },"153": {
     "doc": "create",
     "title": "create",
     "content": " ",
     "url": "/cli/product/create",
     
     "relUrl": "/cli/product/create"
-  },"159": {
+  },"154": {
     "doc": "deploy",
     "title": "product:deploy",
     "content": "Deploy the product using docker-compose.deploy.yml and the product docker/.env. ",
     "url": "/cli/product/deploy#productdeploy",
     
     "relUrl": "/cli/product/deploy#productdeploy"
-  },"160": {
+  },"155": {
     "doc": "deploy",
     "title": "Usage",
     "content": "splent product:deploy . ",
     "url": "/cli/product/deploy#usage",
     
     "relUrl": "/cli/product/deploy#usage"
-  },"161": {
+  },"156": {
     "doc": "deploy",
     "title": "Description",
     "content": "This command deploys the active product using the deployment artifacts generated by product:build. It: . | Requires: . | &lt;product&gt;/docker/.env.deploy.example | &lt;product&gt;/docker/docker-compose.deploy.yml | . | Ensures &lt;product&gt;/docker/.env exists (creates it from .env.deploy.example if missing). | Prompts interactively for variables whose value is &lt;SET&gt;. | Writes the final .env. | Runs: | . docker compose -f docker-compose.deploy.yml --env-file .env up -d . ",
     "url": "/cli/product/deploy#description",
     
     "relUrl": "/cli/product/deploy#description"
-  },"162": {
+  },"157": {
     "doc": "deploy",
     "title": "Workflow",
     "content": "Typical deployment flow: . splent product:build splent product:deploy . ",
     "url": "/cli/product/deploy#workflow",
     
     "relUrl": "/cli/product/deploy#workflow"
-  },"163": {
+  },"158": {
     "doc": "deploy",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | You must run splent product:build before deploying. | . ",
     "url": "/cli/product/deploy#requirements",
     
     "relUrl": "/cli/product/deploy#requirements"
-  },"164": {
+  },"159": {
     "doc": "deploy",
     "title": "deploy",
     "content": " ",
     "url": "/cli/product/deploy",
     
     "relUrl": "/cli/product/deploy"
-  },"165": {
+  },"160": {
     "doc": "down",
     "title": "product:down",
     "content": "Stop the active product and its features using Docker Compose. ",
     "url": "/cli/product/down#productdown",
     
     "relUrl": "/cli/product/down#productdown"
-  },"166": {
+  },"161": {
     "doc": "down",
     "title": "Development environment",
     "content": " ",
     "url": "/cli/product/down#development-environment",
     
     "relUrl": "/cli/product/down#development-environment"
-  },"167": {
+  },"162": {
     "doc": "down",
     "title": "Stop (dev)",
     "content": "splent product:down --env dev . ",
     "url": "/cli/product/down#stop-dev",
     
     "relUrl": "/cli/product/down#stop-dev"
-  },"168": {
+  },"163": {
     "doc": "down",
     "title": "Production environment",
     "content": " ",
     "url": "/cli/product/down#production-environment",
     
     "relUrl": "/cli/product/down#production-environment"
-  },"169": {
+  },"164": {
     "doc": "down",
     "title": "Stop (prod)",
     "content": "splent product:down --env prod . ",
     "url": "/cli/product/down#stop-prod",
     
     "relUrl": "/cli/product/down#stop-prod"
-  },"170": {
+  },"165": {
     "doc": "down",
     "title": "Description",
     "content": "This command: . | Stops the product Docker Compose stack first. | Then stops all declared feature stacks. | Uses docker compose down for each component. | If --v is provided, also removes volumes (docker compose down -v) after confirmation. | . Compose files are resolved in this order: . | docker-compose.&lt;env&gt;.yml (preferred) | docker-compose.yml (fallback) | . ",
     "url": "/cli/product/down#description",
     
     "relUrl": "/cli/product/down#description"
-  },"171": {
+  },"166": {
     "doc": "down",
     "title": "Options",
     "content": "--env &lt;dev|prod&gt; . Selects which compose file variant to use. --v . Removes volumes for the product and all its features (asks before proceeding). ",
     "url": "/cli/product/down#options",
     
     "relUrl": "/cli/product/down#options"
-  },"172": {
+  },"167": {
     "doc": "down",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The product must contain pyproject.toml. | . ",
     "url": "/cli/product/down#requirements",
     
     "relUrl": "/cli/product/down#requirements"
-  },"173": {
+  },"168": {
     "doc": "down",
     "title": "down",
     "content": " ",
     "url": "/cli/product/down",
     
     "relUrl": "/cli/product/down"
-  },"174": {
+  },"169": {
     "doc": "env",
     "title": "product:env",
     "content": "Generate or merge .env files for the active product (and optionally its features). ",
     "url": "/cli/product/env#productenv",
     
     "relUrl": "/cli/product/env#productenv"
-  },"175": {
+  },"170": {
     "doc": "env",
     "title": "Table of contents",
     "content": ". | Development environment . | Generate .env for the product | Generate .env for product and all features | Merge feature variables into product .env | . | Production environment . | Generate .env for the product | Generate .env for product and features | Merge feature variables into the product .env | . | Requirements | . ",
     "url": "/cli/product/env#table-of-contents",
     
     "relUrl": "/cli/product/env#table-of-contents"
-  },"176": {
+  },"171": {
     "doc": "env",
     "title": "Development environment",
     "content": "Used during local development. ",
     "url": "/cli/product/env#development-environment",
     
     "relUrl": "/cli/product/env#development-environment"
-  },"177": {
+  },"172": {
     "doc": "env",
     "title": "Generate .env for the product",
     "content": "splent product:env --generate --dev . Creates: . &lt;product&gt;/docker/.env . From: . | .env.dev.example (preferred) | .env.example | . ",
     "url": "/cli/product/env#generate-env-for-the-product",
     
     "relUrl": "/cli/product/env#generate-env-for-the-product"
-  },"178": {
+  },"173": {
     "doc": "env",
     "title": "Generate .env for product and all features",
     "content": "splent product:env --generate --all --dev . This: . | Generates the product .env | Generates .env for every declared feature | . Internally calls: . splent feature:env &lt;feature&gt; --generate --dev . ",
     "url": "/cli/product/env#generate-env-for-product-and-all-features",
     
     "relUrl": "/cli/product/env#generate-env-for-product-and-all-features"
-  },"179": {
+  },"174": {
     "doc": "env",
     "title": "Merge feature variables into product .env",
     "content": "splent product:env --merge --dev . This command: . | Loads the product .env | Reads .env files from all features | Adds missing variables to the product .env | . Product variables are never overridden. ",
     "url": "/cli/product/env#merge-feature-variables-into-product-env",
     
     "relUrl": "/cli/product/env#merge-feature-variables-into-product-env"
-  },"180": {
+  },"175": {
     "doc": "env",
     "title": "Production environment",
     "content": "Used for deployment environments. ",
     "url": "/cli/product/env#production-environment",
     
     "relUrl": "/cli/product/env#production-environment"
-  },"181": {
+  },"176": {
     "doc": "env",
     "title": "Generate .env for the product",
     "content": "splent product:env --generate --prod . Creates: . &lt;product&gt;/docker/.env . From: . | .env.prod.example (preferred) | .env.example | . ",
     "url": "/cli/product/env#generate-env-for-the-product-1",
     
     "relUrl": "/cli/product/env#generate-env-for-the-product-1"
-  },"182": {
+  },"177": {
     "doc": "env",
     "title": "Generate .env for product and features",
     "content": "splent product:env --generate --all --prod . Generates .env for: . | the product | every declared feature | . ",
     "url": "/cli/product/env#generate-env-for-product-and-features",
     
     "relUrl": "/cli/product/env#generate-env-for-product-and-features"
-  },"183": {
+  },"178": {
     "doc": "env",
     "title": "Merge feature variables into the product .env",
     "content": "splent product:env --merge --prod . The merge process: . | Uses the product .env as the base | Reads .env files from features | Adds missing keys to the product .env | . Existing product variables remain unchanged. ",
     "url": "/cli/product/env#merge-feature-variables-into-the-product-env",
     
     "relUrl": "/cli/product/env#merge-feature-variables-into-the-product-env"
-  },"184": {
+  },"179": {
     "doc": "env",
     "title": "Requirements",
     "content": ". | A product must be selected: | . splent product:select &lt;product&gt; . | The product must contain: | . pyproject.toml docker/ . ",
     "url": "/cli/product/env#requirements",
     
     "relUrl": "/cli/product/env#requirements"
-  },"185": {
+  },"180": {
     "doc": "env",
     "title": "env",
     "content": " ",
     "url": "/cli/product/env",
     
     "relUrl": "/cli/product/env"
-  },"186": {
+  },"181": {
     "doc": "port",
     "title": "product:port",
     "content": "Show the real URL and port where the active product is running. ",
     "url": "/cli/product/port#productport",
     
     "relUrl": "/cli/product/port#productport"
-  },"187": {
+  },"182": {
     "doc": "port",
     "title": "Usage",
     "content": "Inspect default environment (resolved automatically): . splent product:port . Inspect a specific environment: . splent product:port --env dev splent product:port --env prod . ",
     "url": "/cli/product/port#usage",
     
     "relUrl": "/cli/product/port#usage"
-  },"188": {
+  },"183": {
     "doc": "port",
     "title": "Development environment",
     "content": "In development, SPLENT prints the URL of the running product based on the published Docker port. If running inside the official Vagrant VM, SPLENT uses: . | 10.10.10.10 | . Otherwise it uses: . | localhost | . ",
     "url": "/cli/product/port#development-environment",
     
     "relUrl": "/cli/product/port#development-environment"
-  },"189": {
+  },"184": {
     "doc": "port",
     "title": "Production environment",
     "content": "In production mode, the command behaves the same: it selects the compose file for prod and prints the actual published port. ",
     "url": "/cli/product/port#production-environment",
     
     "relUrl": "/cli/product/port#production-environment"
-  },"190": {
+  },"185": {
     "doc": "port",
     "title": "Description",
     "content": "This command: . | Loads /workspace/.env to determine the active product (SPLENT_APP). | Loads the product env file: &lt;product&gt;/docker/.env. | Resolves the environment in this order: . | --env | SPLENT_ENV in the product .env | default: dev | . | Chooses the compose file in: . | docker-compose.&lt;env&gt;.yml | docker-compose.yml (fallback) | . | Finds the product web service (service name containing the product name). | Reads the published runtime ports from Docker. | Prints the final URL. | . ",
     "url": "/cli/product/port#description",
     
     "relUrl": "/cli/product/port#description"
-  },"191": {
+  },"186": {
     "doc": "port",
     "title": "Requirements",
     "content": ". | /workspace/.env must exist and include SPLENT_APP. | &lt;product&gt;/docker/.env must exist. | The product must be running (a container must exist with published ports). | . ",
     "url": "/cli/product/port#requirements",
     
     "relUrl": "/cli/product/port#requirements"
-  },"192": {
+  },"187": {
     "doc": "port",
     "title": "port",
     "content": " ",
     "url": "/cli/product/port",
     
     "relUrl": "/cli/product/port"
-  },"193": {
+  },"188": {
     "doc": "release",
     "title": "product:release",
     "content": "Release a product: bump version, create Git tag, publish GitHub Release, publish to PyPI, and push a Docker image to Docker Hub. ",
     "url": "/cli/product/release#productrelease",
     
     "relUrl": "/cli/product/release#productrelease"
-  },"194": {
+  },"189": {
     "doc": "release",
     "title": "Usage",
     "content": "Release the active product: . splent product:release &lt;version&gt; . Release a specific product (override SPLENT_APP): . splent product:release &lt;version&gt; --product &lt;product_name&gt; . Example . splent product:release v1.2.0 . ",
     "url": "/cli/product/release#usage",
     
     "relUrl": "/cli/product/release#usage"
-  },"195": {
+  },"190": {
     "doc": "release",
     "title": "Description",
     "content": "This command performs a full product release pipeline: . | Updates the product version in pyproject.toml. | Commits and pushes local changes (if needed). | Creates and pushes a Git tag. | Creates a GitHub Release (if GITHUB_TOKEN is set). | Builds and uploads the product package to PyPI. | Builds and pushes Docker images to Docker Hub: . | &lt;user&gt;/&lt;product&gt;:&lt;version&gt; | &lt;user&gt;/&lt;product&gt;:latest | . | . ",
     "url": "/cli/product/release#description",
     
     "relUrl": "/cli/product/release#description"
-  },"196": {
+  },"191": {
     "doc": "release",
     "title": "Requirements",
     "content": "Required environment variables: . | TWINE_USERNAME or PYPI_USERNAME | TWINE_PASSWORD or PYPI_PASSWORD | DOCKERHUB_USERNAME | DOCKERHUB_PASSWORD | . Optional: . | GITHUB_TOKEN (required for automatic GitHub Release) | . A Git remote (origin) must be configured for the product repository. ",
     "url": "/cli/product/release#requirements",
     
     "relUrl": "/cli/product/release#requirements"
-  },"197": {
+  },"192": {
     "doc": "release",
     "title": "release",
     "content": " ",
     "url": "/cli/product/release",
     
     "relUrl": "/cli/product/release"
-  },"198": {
+  },"193": {
     "doc": "run",
     "title": "product:run",
     "content": "Execute the product entrypoint inside the main container. ",
     "url": "/cli/product/run#productrun",
     
     "relUrl": "/cli/product/run#productrun"
-  },"199": {
+  },"194": {
     "doc": "run",
     "title": "Development environment",
     "content": " ",
     "url": "/cli/product/run#development-environment",
     
     "relUrl": "/cli/product/run#development-environment"
-  },"200": {
+  },"195": {
     "doc": "run",
     "title": "Run (dev)",
     "content": "splent product:run --dev . If no flag is provided, the default environment is dev. ",
     "url": "/cli/product/run#run-dev",
     
     "relUrl": "/cli/product/run#run-dev"
-  },"201": {
+  },"196": {
     "doc": "run",
     "title": "Production environment",
     "content": " ",
     "url": "/cli/product/run#production-environment",
     
     "relUrl": "/cli/product/run#production-environment"
-  },"202": {
+  },"197": {
     "doc": "run",
     "title": "Run (prod)",
     "content": "splent product:run --prod . ",
     "url": "/cli/product/run#run-prod",
     
     "relUrl": "/cli/product/run#run-prod"
-  },"203": {
+  },"198": {
     "doc": "run",
     "title": "Description",
     "content": "This command executes the product entrypoint script inside the main Docker container of the active product. The entrypoint executed is: . &lt;product&gt;/entrypoints/entrypoint.&lt;env&gt;.sh . Where &lt;env&gt; is either: . | dev | prod | . The command: . | Detects the Docker Compose project for the selected product. | Locates the container belonging to that project. | Identifies the container that mounts /workspace (preferred). | Executes the entrypoint inside that container using: | . docker exec . If no container is running, the entrypoint is executed locally. ",
     "url": "/cli/product/run#description",
     
     "relUrl": "/cli/product/run#description"
-  },"204": {
+  },"199": {
     "doc": "run",
     "title": "Compose file resolution",
     "content": "Compose files are resolved in this order: . | docker-compose.&lt;env&gt;.yml | docker-compose.yml | . ",
     "url": "/cli/product/run#compose-file-resolution",
     
     "relUrl": "/cli/product/run#compose-file-resolution"
-  },"205": {
+  },"200": {
     "doc": "run",
     "title": "Requirements",
     "content": ". | A product must be selected: | . splent product:select &lt;product&gt; . | The product must provide: | . entrypoints/entrypoint.dev.sh entrypoints/entrypoint.prod.sh . inside the product directory. ",
     "url": "/cli/product/run#requirements",
     
     "relUrl": "/cli/product/run#requirements"
-  },"206": {
+  },"201": {
     "doc": "run",
     "title": "run",
     "content": " ",
     "url": "/cli/product/run",
     
     "relUrl": "/cli/product/run"
-  },"207": {
+  },"202": {
     "doc": "select",
     "title": "product:select",
     "content": "Select the active product in the workspace. ",
     "url": "/cli/product/select#productselect",
     
     "relUrl": "/cli/product/select#productselect"
-  },"208": {
+  },"203": {
     "doc": "select",
     "title": "Usage",
     "content": "splent product:select &lt;product_name&gt; . Example . splent product:select sample_splent_app . ",
     "url": "/cli/product/select#usage",
     
     "relUrl": "/cli/product/select#usage"
-  },"209": {
+  },"204": {
     "doc": "select",
     "title": "Description",
     "content": "This command sets the active product used by the SPLENT CLI. It updates the workspace .env file with: . SPLENT_APP=&lt;product_name&gt; . Once selected, all commands that operate on a product (features, environment, containers, etc.) will use this product by default. ",
     "url": "/cli/product/select#description",
     
     "relUrl": "/cli/product/select#description"
-  },"210": {
+  },"205": {
     "doc": "select",
     "title": "Options",
     "content": "--shell . Instead of modifying the environment directly, prints the shell commands needed to export the variables. This is useful when integrating with shell prompts or scripts. Example: . splent product:select sample_splent_app --shell . ",
     "url": "/cli/product/select#options",
     
     "relUrl": "/cli/product/select#options"
-  },"211": {
+  },"206": {
     "doc": "select",
     "title": "Requirements",
     "content": ". | The product directory must exist in /workspace. | . ",
     "url": "/cli/product/select#requirements",
     
     "relUrl": "/cli/product/select#requirements"
-  },"212": {
+  },"207": {
     "doc": "select",
     "title": "select",
     "content": " ",
     "url": "/cli/product/select",
     
     "relUrl": "/cli/product/select"
-  },"213": {
+  },"208": {
     "doc": "sync",
     "title": "product:sync",
     "content": "Synchronize all versioned features declared in the active product. ",
     "url": "/cli/product/sync#productsync",
     
     "relUrl": "/cli/product/sync#productsync"
-  },"214": {
+  },"209": {
     "doc": "sync",
     "title": "Usage",
     "content": "splent product:sync . Force re-download of features: . splent product:sync --force . ",
     "url": "/cli/product/sync#usage",
     
     "relUrl": "/cli/product/sync#usage"
-  },"215": {
+  },"210": {
     "doc": "sync",
     "title": "Description",
     "content": "This command: . | Reads the feature list from the product pyproject.toml. | Detects versioned features (feature@version). | Ensures each feature exists in .splent_cache. | Clones missing versions using feature:clone. | Creates or updates symlinks under &lt;product&gt;/features/&lt;namespace&gt;/. | . Local features (those without @version) are skipped. ",
     "url": "/cli/product/sync#description",
     
     "relUrl": "/cli/product/sync#description"
-  },"216": {
+  },"211": {
     "doc": "sync",
     "title": "Options",
     "content": "--force . Deletes the cached version of each feature before cloning it again. This is useful if the cache is corrupted or outdated. ",
     "url": "/cli/product/sync#options",
     
     "relUrl": "/cli/product/sync#options"
-  },"217": {
+  },"212": {
     "doc": "sync",
     "title": "Requirements",
     "content": ". | A product must be selected (splent product:select). | The product must contain a valid pyproject.toml. | . ",
     "url": "/cli/product/sync#requirements",
     
     "relUrl": "/cli/product/sync#requirements"
-  },"218": {
+  },"213": {
     "doc": "sync",
     "title": "sync",
     "content": " ",
     "url": "/cli/product/sync",
     
     "relUrl": "/cli/product/sync"
-  },"219": {
+  },"214": {
     "doc": "up",
     "title": "product:up",
     "content": "Start the active product and all its declared features using Docker Compose. ",
     "url": "/cli/product/up#productup",
     
     "relUrl": "/cli/product/up#productup"
-  },"220": {
+  },"215": {
     "doc": "up",
     "title": "Development environment",
     "content": " ",
     "url": "/cli/product/up#development-environment",
     
     "relUrl": "/cli/product/up#development-environment"
-  },"221": {
+  },"216": {
     "doc": "up",
     "title": "Start (dev)",
     "content": "splent product:up --dev . Uses, in order: . | docker-compose.dev.yml (preferred) | docker-compose.yml (fallback) | . ",
     "url": "/cli/product/up#start-dev",
     
     "relUrl": "/cli/product/up#start-dev"
-  },"222": {
+  },"217": {
     "doc": "up",
     "title": "Production environment",
     "content": " ",
     "url": "/cli/product/up#production-environment",
     
     "relUrl": "/cli/product/up#production-environment"
-  },"223": {
+  },"218": {
     "doc": "up",
     "title": "Start (prod)",
     "content": "splent product:up --prod . Uses, in order: . | docker-compose.prod.yml (preferred) | docker-compose.yml (fallback) | . ",
     "url": "/cli/product/up#start-prod",
     
     "relUrl": "/cli/product/up#start-prod"
-  },"224": {
+  },"219": {
     "doc": "up",
     "title": "Description",
     "content": "This command: . | Reads the declared features from the active product pyproject.toml. | For each feature, launches its Docker Compose stack from the cached feature directory: . | &lt;workspace&gt;/.splent_cache/features/&lt;feature&gt;/docker/ | . | Launches the product Docker Compose stack last from: . | &lt;workspace&gt;/&lt;product&gt;/docker/ | . | . Each stack is started with docker compose up -d using an isolated compose project name derived from the component name and the environment. ",
     "url": "/cli/product/up#description",
     
     "relUrl": "/cli/product/up#description"
-  },"225": {
+  },"220": {
     "doc": "up",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The product must contain pyproject.toml. | Each component (feature/product) must provide a Docker Compose file under its docker/ directory. | . ",
     "url": "/cli/product/up#requirements",
     
     "relUrl": "/cli/product/up#requirements"
-  },"226": {
+  },"221": {
     "doc": "up",
     "title": "up",
     "content": " ",
     "url": "/cli/product/up",
     
     "relUrl": "/cli/product/up"
-  },"227": {
+  },"222": {
     "doc": "Working with products",
     "title": "Working with products",
     "content": " ",
     "url": "/cli/product",
     
     "relUrl": "/cli/product"
-  },"228": {
+  },"223": {
     "doc": "Production deployment",
     "title": "Production deployment",
     "content": " ",
     "url": "/production_deployment",
     
     "relUrl": "/production_deployment"
-  },"229": {
+  },"224": {
     "doc": "SPLENT Cache",
     "title": "SPLENT Cache",
     "content": " ",
     "url": "/cache",
     
     "relUrl": "/cache"
-  },"230": {
+  },"225": {
     "doc": "SPLENT CLI",
     "title": "SPLENT CLI",
     "content": " ",
     "url": "/cli",
     
     "relUrl": "/cli"
-  },"231": {
+  },"226": {
     "doc": "SPLENT Framework",
     "title": "SPLENT Framework",
     "content": " ",
     "url": "/framework",
     
     "relUrl": "/framework"
+  },"227": {
+    "doc": "Windows development environment",
+    "title": "Windows development environment",
+    "content": "This guide explains how to prepare a Windows machine to run SPLENT. The development environment relies on WSL, Docker Desktop, and GitHub SSH access. ",
+    "url": "/windows-environment/",
+    
+    "relUrl": "/windows-environment/"
+  },"228": {
+    "doc": "Windows development environment",
+    "title": "Table of contents",
+    "content": ". | Install WSL | Install Docker Desktop | Configure SSH access to GitHub | . ",
+    "url": "/windows-environment/#table-of-contents",
+    
+    "relUrl": "/windows-environment/#table-of-contents"
+  },"229": {
+    "doc": "Windows development environment",
+    "title": "Install WSL",
+    "content": "First install Windows Subsystem for Linux (WSL) and a Linux distribution such as Ubuntu. Open PowerShell and run: . wsl --install . After installation, reboot your computer if required. Once installed, you can open your Linux environment in several ways: . | Search Ubuntu in the Start Menu | Run from PowerShell: | . wsl . This opens the Linux shell where all SPLENT commands must be executed. All SPLENT commands must run inside WSL, not in PowerShell. ",
+    "url": "/windows-environment/#install-wsl",
+    
+    "relUrl": "/windows-environment/#install-wsl"
+  },"230": {
+    "doc": "Windows development environment",
+    "title": "Install Docker Desktop",
+    "content": "Download and install Docker Desktop for Windows. https://www.docker.com/products/docker-desktop/ . After installation, enable integration with WSL. Open Docker Desktop and go to: . Settings → Resources → WSL Integration . Enable integration with your Linux distribution (for example Ubuntu). Verify Docker works inside WSL: . docker --version docker ps . ",
+    "url": "/windows-environment/#install-docker-desktop",
+    
+    "relUrl": "/windows-environment/#install-docker-desktop"
+  },"231": {
+    "doc": "Windows development environment",
+    "title": "Configure SSH access to GitHub",
+    "content": "To clone the SPLENT repositories using SSH, configure an SSH key inside WSL. Test the connection: . ssh -T git@github.com . If everything is configured correctly, GitHub will confirm the authentication. You can now continue with the SPLENT installation guide. ",
+    "url": "/windows-environment/#configure-ssh-access-to-github",
+    
+    "relUrl": "/windows-environment/#configure-ssh-access-to-github"
   }
 }
