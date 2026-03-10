@@ -7,14 +7,19 @@ nav_order: 2
 # Getting started
 {: .no_toc }
 
-This section explains how to set up the {% include splent.html %} work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product. In just a few steps, you will have a functional environment ready to develop with {% include splent.html %}.
+This section describes how to set up the {% include splent.html %} development environment: create the workspace, clone the repositories, initialize Docker, and create a first product.
+After completing these steps, the environment is ready for development.
 {: .fs-4 .fw-300 }
+
+---
 
 ## Table of contents
 {: .no_toc .text-delta }
 
 1. TOC
 {:toc}
+
+---
 
 ## System requirements
 

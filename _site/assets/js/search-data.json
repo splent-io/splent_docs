@@ -869,7 +869,7 @@
   },"124": {
     "doc": "Getting started",
     "title": "Getting started",
-    "content": "This section explains how to set up the SPLENT work environment from scratch: create the workspace, configure Linux (or a VM if you use Windows/macOS), clone the ecosystem repositories, set up the Docker environment, and create your first product. In just a few steps, you will have a functional environment ready to develop with SPLENT. ",
+    "content": "This section describes how to set up the SPLENT development environment: create the workspace, clone the repositories, initialize Docker, and create a first product. After completing these steps, the environment is ready for development. ",
     "url": "/getting-started/",
     
     "relUrl": "/getting-started/"
