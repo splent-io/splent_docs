@@ -883,7 +883,7 @@
   },"126": {
     "doc": "Getting started",
     "title": "System requirements",
-    "content": "SPLENT runs natively on Linux and macOS. If you are using Windows, you must work inside WSL (Windows Subsystem for Linux). All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell. Before continuing, ensure that the following tools are installed: . | Git | Docker | SSH configured with GitHub | GNU Make | . On Windows, also ensure that: . | WSL is installed | Docker Desktop is integrated with WSL | Your SSH keys are configured to access GitHub | . 👉 See the detailed setup guide: Windows development environment (WSL + Docker + SSH) . ",
+    "content": "SPLENT runs natively on Linux and macOS. If you are using Windows, you must work inside WSL (Windows Subsystem for Linux). All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell. Before continuing, ensure that the following tools are installed: . | Git | Docker | SSH configured with GitHub | GNU Make | . On Windows, also ensure that: . | WSL is installed | Docker Desktop is integrated with WSL | Git is configured | . 👉 See the detailed Windows setup guide: Windows development environment (WSL + Docker + Git) . ",
     "url": "/getting-started/#system-requirements",
     
     "relUrl": "/getting-started/#system-requirements"
@@ -1625,7 +1625,7 @@
   },"232": {
     "doc": "Windows development environment",
     "title": "Configure Git",
-    "content": "Before running SPLENT, ensure that your Git configuration file exists inside WSL. In some Windows/WSL setups, Docker may mount .gitconfig as a directory instead of a file, which causes Git to fail inside containers. To avoid this issue, create the file manually and configure your identity. Run inside WSL: . rm -rf ~/.gitconfig touch ~/.gitconfig git config --global user.name \"Your Name\" git config --global user.email \"your_email@example.com\" . Verify that .gitconfig is a file: . ls -l ~/.gitconfig . It should appear as a regular file, not a directory. Once this is done, you can continue with the SPLENT installation guide. ",
+    "content": "Before running SPLENT, ensure that your Git configuration file exists inside WSL. In some Windows/WSL setups, Docker may mount .gitconfig as a directory instead of a file, which causes Git to fail inside containers. To avoid this issue, create the file manually and configure your identity. Run inside WSL: . rm -rf ~/.gitconfig touch ~/.gitconfig git config --global user.name \"Your Name\" git config --global user.email \"your_email@example.com\" . Verify that .gitconfig is a file: . ls -l ~/.gitconfig . It should appear as a regular file, not a directory. Once this is done, you can continue with the SPLENT installation guide . ",
     "url": "/windows-environment/#configure-git",
     
     "relUrl": "/windows-environment/#configure-git"

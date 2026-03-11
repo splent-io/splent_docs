@@ -101,4 +101,4 @@ ls -l ~/.gitconfig
 
 It should appear as a regular file, not a directory.
 
-Once this is done, you can continue with the {% include splent.html %} installation guide.
+Once this is done, you can continue with the {% include splent.html %} [installation guide]({% link getting-started.md %})

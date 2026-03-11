@@ -39,10 +39,9 @@ On Windows, also ensure that:
 
 - WSL is installed  
 - Docker Desktop is integrated with WSL  
-- Your SSH keys are configured to access GitHub  
+- Git is configured
 
-👉 See the detailed setup guide:  
-[Windows development environment (WSL + Docker + SSH)]({% link windows-environment.md %})
+👉 See the detailed Windows setup guide: [Windows development environment (WSL + Docker + Git)]({% link windows-environment.md %})
 
 
 ---
