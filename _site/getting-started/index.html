@@ -307,6 +307,7 @@ After completing these steps, the environment is ready for development.</p><hr /
 <ol id="markdown-toc">
   <li><a href="#system-requirements" id="markdown-toc-system-requirements">System requirements</a></li>
   <li><a href="#workspace" id="markdown-toc-workspace">Workspace</a></li>
+  <li><a href="#configure-ssh-access-to-github-diversolab-developers-only" id="markdown-toc-configure-ssh-access-to-github-diversolab-developers-only">Configure SSH access to GitHub (DiversoLab developers only)</a></li>
   <li><a href="#clone-repositories" id="markdown-toc-clone-repositories">Clone repositories</a></li>
   <li><a href="#setting-up-the-docker-environment" id="markdown-toc-setting-up-the-docker-environment">Setting up the Docker environment</a></li>
   <li><a href="#create-a-sample-product" id="markdown-toc-create-a-sample-product">Create a sample product</a></li>
@@ -348,7 +349,7 @@ All commands in this guide must be executed inside the Linux terminal provided b
 </ul>
 
 <p>👉 See the detailed setup guide:<br />
-<a href="/windows-environment/">Windows development environment (WSL + Docker + SSH)</a></p>
+<a href="/windows-environment/">Windows development environment (WSL + Docker + SSH)</a></p><hr />
 <h2 id="workspace">
   
   
@@ -371,7 +372,54 @@ All commands in this guide must be executed inside the Linux terminal provided b
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mkdir splent_workspace
 cd splent_workspace
+</code></pre></div></div><hr />
+<h2 id="configure-ssh-access-to-github-diversolab-developers-only">
+  
+  
+    <a href="#configure-ssh-access-to-github-diversolab-developers-only" class="anchor-heading" aria-labelledby="configure-ssh-access-to-github-diversolab-developers-only"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Configure SSH access to GitHub (DiversoLab developers only)
+  
+  
+</h2>
+    
+
+<blockquote class="important">
+  <p>This step is only required for DiversoLab developers who have write access to the <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> repositories and need to modify the CLI, 
+the framework, or other core components of the ecosystem.
+If you are only using <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> to develop products, you can skip this section.</p>
+</blockquote>
+
+<p>To clone the <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> repositories using SSH, configure an SSH key.</p>
+
+<p>Generate a key:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen -t ed25519 -C "your_email@example.com"
 </code></pre></div></div>
+
+<p>Start the SSH agent and add the key:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+</code></pre></div></div>
+
+<p>Copy the public key and add it to your GitHub account:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cat ~/.ssh/id_ed25519.pub
+</code></pre></div></div>
+
+<p>Then add the key in:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GitHub → Settings → SSH and GPG keys → New SSH key
+</code></pre></div></div>
+
+<p>Test the connection:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh -T git@github.com
+</code></pre></div></div>
+
+<p>If everything is configured correctly, GitHub will confirm the authentication.</p><hr />
 <h2 id="clone-repositories">
   
   
@@ -407,7 +455,7 @@ git clone git@github.com:diverso-lab/splent_cli.git
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent_workspace/
   splent_framework/
   splent_cli/
-</code></pre></div></div>
+</code></pre></div></div><hr />
 <h2 id="setting-up-the-docker-environment">
   
   
@@ -437,7 +485,7 @@ make setup
 
 <p>At that point, you are already working within the official <!-- _includes/splent.html -->
 <span class="splent">SPLENT</span> environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> command.</p>
+<span class="splent">SPLENT</span> command.</p><hr />
 <h2 id="create-a-sample-product">
   
   
@@ -498,7 +546,7 @@ This simply means that the <!-- _includes/splent.html -->
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:sync
 </code></pre></div></div>
 
-<p>This command downloads the features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> using their namespace and stores them in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</p>
+<p>This command downloads the features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> using their namespace and stores them in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</p><hr />
 <h2 id="generate-environment-variables">
   
   
@@ -520,7 +568,7 @@ For development work, <!-- _includes/splent.html -->
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:env --merge --dev
 </code></pre></div></div>
 
-<p>This creates the final <code class="language-plaintext highlighter-rouge">.env</code> file for development by combining all variables, respecting the correct order (<code class="language-plaintext highlighter-rouge">product &gt; features</code>).</p>
+<p>This creates the final <code class="language-plaintext highlighter-rouge">.env</code> file for development by combining all variables, respecting the correct order (<code class="language-plaintext highlighter-rouge">product &gt; features</code>).</p><hr />
 <h2 id="launch-product-and-features">
   
   
@@ -533,7 +581,7 @@ For development work, <!-- _includes/splent.html -->
 <p>Both the product and features can have associated <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> files. The following command launches everything:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:up --dev
-</code></pre></div></div>
+</code></pre></div></div><hr />
 <h2 id="start-product">
   
   

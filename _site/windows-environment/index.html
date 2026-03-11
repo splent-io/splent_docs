@@ -307,7 +307,7 @@ The development environment relies on <strong>WSL</strong>, <strong>Docker Deskt
 <ol id="markdown-toc">
   <li><a href="#install-wsl" id="markdown-toc-install-wsl">Install WSL</a></li>
   <li><a href="#install-docker-desktop" id="markdown-toc-install-docker-desktop">Install Docker Desktop</a></li>
-  <li><a href="#configure-ssh-access-to-github" id="markdown-toc-configure-ssh-access-to-github">Configure SSH access to GitHub</a></li>
+  <li><a href="#configure-git" id="markdown-toc-configure-git">Configure Git</a></li>
 </ol><hr />
 <h2 id="install-wsl">
   
@@ -371,26 +371,38 @@ The development environment relies on <strong>WSL</strong>, <strong>Docker Deskt
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker --version
 docker ps
 </code></pre></div></div><hr />
-<h2 id="configure-ssh-access-to-github">
+<h2 id="configure-git">
   
   
-    <a href="#configure-ssh-access-to-github" class="anchor-heading" aria-labelledby="configure-ssh-access-to-github"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Configure SSH access to GitHub
+    <a href="#configure-git" class="anchor-heading" aria-labelledby="configure-git"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Configure Git
   
   
 </h2>
     
 
-<p>To clone the <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> repositories using SSH, configure an SSH key inside WSL.</p>
+<p>Before running <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span>, ensure that your Git configuration file exists inside WSL.</p>
 
-<p>Test the connection:</p>
+<p>In some Windows/WSL setups, Docker may mount <code class="language-plaintext highlighter-rouge">.gitconfig</code> as a directory instead of a file, which causes Git to fail inside containers.</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh -T git@github.com
+<p>To avoid this issue, create the file manually and configure your identity.</p>
+
+<p>Run inside WSL:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rm -rf ~/.gitconfig
+touch ~/.gitconfig
+git config --global user.name "Your Name"
+git config --global user.email "your_email@example.com"
 </code></pre></div></div>
 
-<p>If everything is configured correctly, GitHub will confirm the authentication.</p>
+<p>Verify that <code class="language-plaintext highlighter-rouge">.gitconfig</code> is a file:</p>
 
-<p>You can now continue with the <!-- _includes/splent.html -->
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ls -l ~/.gitconfig
+</code></pre></div></div>
+
+<p>It should appear as a regular file, not a directory.</p>
+
+<p>Once this is done, you can continue with the <!-- _includes/splent.html -->
 <span class="splent">SPLENT</span> installation guide.</p>
           
 

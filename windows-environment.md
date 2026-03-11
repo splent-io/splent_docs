@@ -76,16 +76,29 @@ docker ps
 
 ---
 
-## Configure SSH access to GitHub
+## Configure Git
 
-To clone the {% include splent.html %} repositories using SSH, configure an SSH key inside WSL.
+Before running {% include splent.html %}, ensure that your Git configuration file exists inside WSL.
 
-Test the connection:
+In some Windows/WSL setups, Docker may mount `.gitconfig` as a directory instead of a file, which causes Git to fail inside containers.
+
+To avoid this issue, create the file manually and configure your identity.
+
+Run inside WSL:
 
 ```
-ssh -T git@github.com
+rm -rf ~/.gitconfig
+touch ~/.gitconfig
+git config --global user.name "Your Name"
+git config --global user.email "your_email@example.com"
 ```
 
-If everything is configured correctly, GitHub will confirm the authentication.
+Verify that `.gitconfig` is a file:
 
-You can now continue with the {% include splent.html %} installation guide.
+```
+ls -l ~/.gitconfig
+```
+
+It should appear as a regular file, not a directory.
+
+Once this is done, you can continue with the {% include splent.html %} installation guide.

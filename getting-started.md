@@ -45,6 +45,8 @@ On Windows, also ensure that:
 [Windows development environment (WSL + Docker + SSH)]({% link windows-environment.md %})
 
 
+---
+
 ## Workspace
 
 {% include splent.html %} is not a single repository, but rather an ecosystem composed of two basic components: the {% include splent_framework.html %} and the {% include splent_cli.html %}. For everything to work coherently, it is necessary to have a single root directory where all repositories are placed and where the products and functions that are created are also stored.
@@ -58,6 +60,51 @@ mkdir splent_workspace
 cd splent_workspace
 ```
 
+---
+
+## Configure SSH access to GitHub (DiversoLab developers only)
+
+> This step is only required for DiversoLab developers who have write access to the {% include splent.html %} repositories and need to modify the CLI, 
+> the framework, or other core components of the ecosystem.
+> If you are only using {% include splent.html %} to develop products, you can skip this section.
+{: .important}
+
+To clone the {% include splent.html %} repositories using SSH, configure an SSH key.
+
+Generate a key:
+
+```
+ssh-keygen -t ed25519 -C "your_email@example.com"
+```
+
+Start the SSH agent and add the key:
+
+```
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+```
+
+Copy the public key and add it to your GitHub account:
+
+```
+cat ~/.ssh/id_ed25519.pub
+```
+
+Then add the key in:
+
+```
+GitHub → Settings → SSH and GPG keys → New SSH key
+```
+
+Test the connection:
+
+```
+ssh -T git@github.com
+```
+
+If everything is configured correctly, GitHub will confirm the authentication.
+
+---
 
 ## Clone repositories
 
@@ -85,6 +132,8 @@ splent_workspace/
   splent_cli/
 ```
 
+---
+
 ## Setting up the Docker environment
 
 The {% include splent.html %} ecosystem uses its own Docker environment to run the {% include splent_cli.html %} and products in an isolated and consistent manner.
@@ -102,6 +151,8 @@ These actions set up the entire {% include splent.html %} ecosystem in Docker an
 ```
 
 At that point, you are already working within the official {% include splent.html %} environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any {% include splent.html %} command.
+
+---
 
 ## Create a sample product
 
@@ -146,6 +197,8 @@ splent product:sync
 
 This command downloads the features declared in `pyproject.toml` using their namespace and stores them in `.splent_cache`.
 
+---
+
 ## Generate environment variables
 
 Each feature can provide a `.env.example.dev`, and the product also has its own.
@@ -163,6 +216,8 @@ splent product:env --merge --dev
 
 This creates the final `.env` file for development by combining all variables, respecting the correct order (`product > features`).
 
+---
+
 ## Launch product and features
 
 Both the product and features can have associated `docker-compose.yml` files. The following command launches everything:
@@ -170,6 +225,8 @@ Both the product and features can have associated `docker-compose.yml` files. Th
 ```
 splent product:up --dev
 ```
+
+---
 
 ## Start product
 
