@@ -23,10 +23,8 @@ RUN apt-get update -qq && \
 # Evitar warning de git
 RUN git config --global --add safe.directory /usr/src/app
 
-# Copiar gemspec y Gemfile
+# Copiar gemspec y Gemfile para instalar dependencias (capa cacheada)
 COPY Gemfile Gemfile.lock just-the-docs.gemspec ./
-
-# Instalar bundler y gems
 RUN gem install bundler && bundle install
 
 EXPOSE 4000

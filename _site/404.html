@@ -202,7 +202,111 @@
                 <a href="/cli/product/run" class="nav-list-link">run</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">port</a>
-              </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">doctor</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
+              </li><li class="nav-list-item">
+                <a href="/cli/product/derive" class="nav-list-link">derive</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/database/migrate" class="nav-list-link">db:migrate</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/upgrade" class="nav-list-link">db:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/rollback" class="nav-list-link">db:rollback</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/status" class="nav-list-link">db:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/reset" class="nav-list-link">db:reset</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/console" class="nav-list-link">db:console</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/dump" class="nav-list-link">db:dump</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/seed" class="nav-list-link">db:seed</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Check category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/check" class="nav-list-link">Check</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/check/github" class="nav-list-link">check:github</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/release/cli" class="nav-list-link">release:cli</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/release/framework" class="nav-list-link">release:framework</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Environment category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/env" class="nav-list-link">Environment</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/env/set" class="nav-list-link">env:set</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/env/show" class="nav-list-link">env:show</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Clear category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/clear" class="nav-list-link">Clear</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/clear/cache" class="nav-list-link">clear:cache</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/clear/log" class="nav-list-link">clear:log</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/clear/uploads" class="nav-list-link">clear:uploads</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Cache category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/cache" class="nav-list-link">Cache</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/cache/status" class="nav-list-link">cache:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/orphans" class="nav-list-link">cache:orphans</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/versions" class="nav-list-link">cache:versions</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/usage" class="nav-list-link">cache:usage</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/size" class="nav-list-link">cache:size</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/outdated" class="nav-list-link">cache:outdated</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/prune" class="nav-list-link">cache:prune</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/clear" class="nav-list-link">cache:clear</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Testing category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/testing" class="nav-list-link">Testing</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/testing/test" class="nav-list-link">test</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/coverage" class="nav-list-link">coverage</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/linter" class="nav-list-link">linter</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/uvl/fetch" class="nav-list-link">uvl:fetch</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/info" class="nav-list-link">uvl:info</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/features" class="nav-list-link">uvl:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/check" class="nav-list-link">uvl:check</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/valid" class="nav-list-link">uvl:valid</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/configs" class="nav-list-link">uvl:configs</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/deps" class="nav-list-link">uvl:deps</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
+              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
