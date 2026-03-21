@@ -2,65 +2,59 @@
 layout: default
 title: Home
 nav_order: 1
-description: "{% include splent.html %} is a modular ecosystem for Software Product Line development, deployment, and automation in Python."
+description: "SPLENT is a modular ecosystem for Software Product Line development, deployment, and automation in Python."
 permalink: /
 ---
 
-# Welcome to SPLENT docs!
+# SPLENT
 {: .fs-9 }
 
-Welcome to the official documentation for {% include splent.html %} (Software Product Line Engineering Toolkit), an integrated ecosystem designed to support the complete lifecycle of feature-based software products. {% include splent.html %} enables organizations and developers to structure, compose, distribute, and evolve Software Product Lines (SPLs) in Python through a modular and reproducible architecture.
+A toolkit for building, composing, and shipping feature-based Python applications.
+{: .fs-5 .fw-300 }
 
-[Get started now](getting-started){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[View it on GitHub][splent repo]{: .btn .fs-5 .mb-4 .mb-md-0 }
-
-## The SPLENT core
-
-{% include splent.html %} is built around three core ideas: modularity, feature lifecycle management, and traceable automation. Each feature behaves as an independent module with its own code, templates, configuration, migrations, documentation, and assets. These features can be versioned, tested, distributed, reused, updated, or deprecated, following a clear lifecycle aligned with modern software engineering practices.
-
-## Decentralized features
-
-Features in {% include splent.html %} are distributed through both GitHub and PyPI, allowing teams to publish stable releases, manage experimental branches, fork and adapt existing features, and integrate them into products with full transparency. This makes it possible to maintain large families of related applications with minimal duplication, while ensuring centralized evolution and decentralized extension.
-
-## SPLENT components
-
-{% include splent.html %} includes multiple components, each addressing a specific part of the SPL workflow:
-
-- {% include splent_framework.html %} – the core framework that defines how features are structured, discovered, composed, and orchestrated at runtime. It provides the conventions for feature modules, configuration layering, template overrides, dependency management, and the execution model for feature-specific code such as migrations or background tasks.
-- {% include splent_cli.html %} – the command-line interface that automates product creation, feature composition, dependency resolution, environment setup, container orchestration, and continuous integration tasks. The CLI manages build pipelines, generates product scaffolding, validates configurations, and ensures derivations are reproducible.
-- {% include splent_cache.html %} - The ecosystem also provides a unified caching layer that stores all versions of all features organized by namespaces. This streamlines feature derivation, cloning, and editing, ensuring consistent and reproducible product builds across all environments.
-
-## Vision for the future
-
-By combining versioned feature modules, formal composition rules, and automated product generation, {% include splent.html %} offers a unified approach for developing, deploying, and evolving software ecosystems. The toolkit is being developed by DiversoLab (University of Seville) to promote modular architectures, reduce long-term maintenance costs, and support reproducible digital services across different domains.
-
+[Get started](getting-started){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[GitHub](https://github.com/diverso-lab){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 ---
 
-### Changelog
+## What is SPLENT
 
-Detailed updates for each release are documented in the [release notes].
+SPLENT is a Software Product Line (SPL) toolkit for Python. It lets you decompose an application into independently versioned **features** — each owning its own routes, models, migrations, templates, and assets — and compose them into deployable **products**.
 
-[^1]: The [source file for this page] demonstrates the use of Jekyll front matter, Markdown, and Liquid includes.
+The core idea: a product is a thin shell that declares which features it includes. SPLENT handles the rest.
 
-[^2]: [Changes may take up to 10 minutes to publish after pushing to GitHub Pages](https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/creating-a-github-pages-site-with-jekyll#creating-your-site).
+## Components
 
-[Jekyll]: https://jekyllrb.com  
-[Markdown]: https://daringfireball.net/projects/markdown/  
-[Liquid]: https://github.com/Shopify/liquid/wiki  
-[Front matter]: https://jekyllrb.com/front-matter/  
-[Jekyll configuration]: https://jekyllrb.com/configuration/  
-[source file for this page]: https://github.com/just-the-docs/just-the-docs/blob/main/index.md  
-[Just the Docs Template]: https://just-the-docs.github.io/just-the-docs-template/  
-[Just the Docs]: https://just-the-docs.com  
-[splent repo]: https://github.com/splent-io  
-[Just the Docs README]: https://github.com/just-the-docs/just-the-docs/blob/main/README.md  
-[GitHub Pages]: https://pages.github.com/  
-[Template README]: https://github.com/just-the-docs/just-the-docs-template/blob/main/README.md  
-[GitHub Pages / Actions workflow]: https://github.blog/changelog/2022-07-27-github-pages-custom-github-actions-workflows-beta/  
+**{% include splent_framework.html %}**
+The runtime core. Defines how features are discovered, composed, and orchestrated inside a Flask application. Handles configuration layering, template overrides, and per-feature migration tracking.
 
-[use the template]: https://github.com/just-the-docs/just-the-docs-template/generate  
+**{% include splent_cli.html %}**
+The command-line interface. Manages the full feature and product lifecycle: scaffolding, versioning, cache management, Docker orchestration, database migrations, and deployments.
 
-[getting-started]: {% link getting-started.md %}  
+**{% include splent_cache.html %}**
+Local storage for all feature versions, organised by namespace. Keeps editable clones and versioned snapshots side by side so products can reference either at any time.
 
-[release notes]: https://github.com/diverso-lab/splent/releases
+## How it works
+
+```
+# 1. Create or clone a feature
+splent feature:create splent_io/splent_feature_auth
+
+# 2. Develop, then release it
+splent feature:release splent_io/splent_feature_auth v1.0.0
+
+# 3. Attach it to a product
+splent feature:attach splent_feature_auth v1.0.0
+
+# 4. Sync, start, and run
+splent product:sync
+splent product:up --dev
+splent product:run --dev
+```
+
+## Project
+
+SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville.
+Repositories: [splent_cli](https://github.com/diverso-lab/splent_cli) · [splent_framework](https://github.com/diverso-lab/splent_framework) · [splent_docs](https://github.com/diverso-lab/splent_docs)
+
+[getting-started]: {% link getting-started.md %}

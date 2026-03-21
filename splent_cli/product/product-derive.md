@@ -1,10 +1,10 @@
 ---
 layout: default
-title: derive
+title: product:derive
 parent: Working with products
 grand_parent: SPLENT CLI
 permalink: /cli/product/derive
-nav_order: 11
+nav_order: 16
 ---
 
 # product:derive

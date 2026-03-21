@@ -1,6 +1,6 @@
 ---
 layout: default
-title: list
+title: feature:list
 parent:  Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/list

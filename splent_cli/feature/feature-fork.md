@@ -1,10 +1,10 @@
 ---
 layout: default
-title: fork
+title: feature:fork
 parent: Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/fork
-nav_order: 6
+nav_order: 4
 ---
 
 # feature:fork

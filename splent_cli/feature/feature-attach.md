@@ -1,6 +1,6 @@
 ---
 layout: default
-title: attach
+title: feature:attach
 parent:  Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/attach

@@ -1,10 +1,10 @@
 ---
 layout: default
-title: deploy
+title: product:deploy
 parent: Working with products
 grand_parent: SPLENT CLI
 permalink: /cli/product/deploy
-nav_order: 9
+nav_order: 15
 ---
 
 # product:deploy

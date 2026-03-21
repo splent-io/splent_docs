@@ -1,10 +1,10 @@
 ---
 layout: default
-title: rename
+title: feature:rename
 parent: Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/rename
-nav_order: 8
+nav_order: 9
 ---
 
 # feature:rename

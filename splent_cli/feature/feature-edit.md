@@ -1,6 +1,6 @@
 ---
 layout: default
-title: edit
+title: feature:edit
 parent: Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/edit

@@ -1,10 +1,10 @@
 ---
 layout: default
-title: release
+title: product:release
 parent: Working with products
 grand_parent: SPLENT CLI
 permalink: /cli/product/release
-nav_order: 7
+nav_order: 14
 ---
 
 # product:release

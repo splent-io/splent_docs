@@ -1,6 +1,6 @@
 ---
 layout: default
-title: discard
+title: feature:discard
 parent:  Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/discard

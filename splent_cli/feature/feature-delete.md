@@ -1,6 +1,6 @@
 ---
 layout: default
-title: delete
+title: feature:delete
 parent: Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/delete

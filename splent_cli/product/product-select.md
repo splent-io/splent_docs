@@ -1,6 +1,6 @@
 ---
 layout: default
-title: select
+title: product:select
 parent: Working with products
 grand_parent: SPLENT CLI
 permalink: /cli/product/select

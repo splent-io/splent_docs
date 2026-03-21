@@ -1,6 +1,6 @@
 ---
 layout: default
-title: create
+title: feature:create
 parent: Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/create

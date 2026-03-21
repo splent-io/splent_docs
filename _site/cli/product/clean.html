@@ -20,7 +20,7 @@
 
 .site-nav > ul.nav-list:first-child > li > a,
 .site-nav > ul.nav-list:first-child > li > ul > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(1)) > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(17)) > a {
   background-image: none;
 }
 
@@ -29,14 +29,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(1) > ul > li:nth-child(8) > ul > li:nth-child(1) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(2) > ul > li:nth-child(17) > a {
   font-weight: 600;
   text-decoration: none;
-}.site-nav > ul.nav-list:first-child > li:nth-child(1) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(1) > ul > li:nth-child(8) > button svg {
+}.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(2) > button svg {
   transform: rotate(-90deg);
-}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(1) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(1) > ul.nav-list > li.nav-list-item:nth-child(8) > ul.nav-list {
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list > li.nav-list-item:nth-child(2) > ul.nav-list {
   display: block;
 }
   </style>
@@ -58,20 +58,20 @@
 
 
   <!-- Begin Jekyll SEO tag v2.8.0 -->
-<title>clear:cache | SPLENT official docs</title>
+<title>product:clean | SPLENT official docs</title>
 <meta name="generator" content="Jekyll v4.3.3" />
-<meta property="og:title" content="clear:cache" />
+<meta property="og:title" content="product:clean" />
 <meta property="og:locale" content="en_US" />
 <meta name="description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
 <meta property="og:description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
-<link rel="canonical" href="http://0.0.0.0:4000/cli/clear/cache" />
-<meta property="og:url" content="http://0.0.0.0:4000/cli/clear/cache" />
+<link rel="canonical" href="http://0.0.0.0:4000/cli/product/clean" />
+<meta property="og:url" content="http://0.0.0.0:4000/cli/product/clean" />
 <meta property="og:site_name" content="SPLENT official docs" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary" />
-<meta property="twitter:title" content="clear:cache" />
+<meta property="twitter:title" content="product:clean" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"clear:cache","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/clear/cache"}</script>
+{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"product:clean","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/product/clean"}</script>
 <!-- End Jekyll SEO tag -->
 
 
@@ -160,68 +160,86 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/feature" class="nav-list-link">Working with features</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/feature/create" class="nav-list-link">create</a>
+                <a href="/cli/feature/create" class="nav-list-link">feature:create</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/add" class="nav-list-link">add</a>
+                <a href="/cli/feature/add" class="nav-list-link">feature:add</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/clone" class="nav-list-link">clone</a>
+                <a href="/cli/feature/clone" class="nav-list-link">feature:clone</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/attach" class="nav-list-link">attach</a>
+                <a href="/cli/feature/fork" class="nav-list-link">feature:fork</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/release" class="nav-list-link">release</a>
+                <a href="/cli/feature/attach" class="nav-list-link">feature:attach</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/fork" class="nav-list-link">fork</a>
+                <a href="/cli/feature/detach" class="nav-list-link">feature:detach</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/edit" class="nav-list-link">edit</a>
+                <a href="/cli/feature/edit" class="nav-list-link">feature:edit</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/rename" class="nav-list-link">rename</a>
+                <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/detach" class="nav-list-link">detach</a>
+                <a href="/cli/feature/rename" class="nav-list-link">feature:rename</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/discard" class="nav-list-link">discard</a>
+                <a href="/cli/feature/discard" class="nav-list-link">feature:discard</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/remove" class="nav-list-link">remove</a>
+                <a href="/cli/feature/remove" class="nav-list-link">feature:remove</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/delete" class="nav-list-link">delete</a>
+                <a href="/cli/feature/delete" class="nav-list-link">feature:delete</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/env" class="nav-list-link">env</a>
+                <a href="/cli/feature/pull" class="nav-list-link">feature:pull</a>
               </li><li class="nav-list-item">
-                <a href="/cli/feature/list" class="nav-list-link">list</a>
+                <a href="/cli/feature/list" class="nav-list-link">feature:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/env" class="nav-list-link">feature:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/search" class="nav-list-link">feature:search</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/product/create" class="nav-list-link">create</a>
+                <a href="/cli/product/list" class="nav-list-link">product:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/select" class="nav-list-link">select</a>
+                <a href="/cli/product/select" class="nav-list-link">product:select</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/sync" class="nav-list-link">sync</a>
+                <a href="/cli/product/create" class="nav-list-link">product:create</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/env" class="nav-list-link">env</a>
+                <a href="/cli/product/sync" class="nav-list-link">product:sync</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/up" class="nav-list-link">up</a>
+                <a href="/cli/product/env" class="nav-list-link">product:env</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/down" class="nav-list-link">down</a>
+                <a href="/cli/product/up" class="nav-list-link">product:up</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/release" class="nav-list-link">release</a>
+                <a href="/cli/product/down" class="nav-list-link">product:down</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/build" class="nav-list-link">build</a>
+                <a href="/cli/product/run" class="nav-list-link">product:run</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/deploy" class="nav-list-link">deploy</a>
+                <a href="/cli/product/logs" class="nav-list-link">product:logs</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/run" class="nav-list-link">run</a>
+                <a href="/cli/product/shell" class="nav-list-link">product:shell</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/port" class="nav-list-link">port</a>
+                <a href="/cli/product/status" class="nav-list-link">product:status</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/derive" class="nav-list-link">derive</a>
+                <a href="/cli/product/port" class="nav-list-link">product:port</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/build" class="nav-list-link">product:build</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/release" class="nav-list-link">product:release</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/deploy" class="nav-list-link">product:deploy</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -240,12 +258,16 @@
                 <a href="/cli/database/dump" class="nav-list-link">db:dump</a>
               </li><li class="nav-list-item">
                 <a href="/cli/database/seed" class="nav-list-link">db:seed</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/restore" class="nav-list-link">db:restore</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Check category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/check" class="nav-list-link">Check</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/check/github" class="nav-list-link">check:github</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -258,10 +280,12 @@
                 <a href="/cli/env/set" class="nav-list-link">env:set</a>
               </li><li class="nav-list-item">
                 <a href="/cli/env/show" class="nav-list-link">env:show</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/env/list" class="nav-list-link">env:list</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Clear category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/clear" class="nav-list-link">Clear</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/clear/cache" class="nav-list-link">clear:cache</a>
+                <a href="/cli/clear/pycache" class="nav-list-link">clear:pycache</a>
               </li><li class="nav-list-item">
                 <a href="/cli/clear/log" class="nav-list-link">clear:log</a>
               </li><li class="nav-list-item">
@@ -287,8 +311,6 @@
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Testing category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/testing" class="nav-list-link">Testing</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/testing/test" class="nav-list-link">test</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/testing/coverage" class="nav-list-link">coverage</a>
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
@@ -324,9 +346,9 @@
                 <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
               </li><li class="nav-list-item">
                 <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Production deployment category" aria-pressed="false">
+              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/production_deployment" class="nav-list-link">Production deployment</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
+    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
   <ul class="nav-list"><li class="nav-list-item external">
           <a href="https://github.com/splent-io" class="nav-list-link external"
@@ -388,23 +410,23 @@
       <nav aria-label="Breadcrumb" class="breadcrumb-nav">
   <ol class="breadcrumb-nav-list">
     <li class="breadcrumb-nav-list-item"><a href="/cli">SPLENT CLI</a></li>
-    <li class="breadcrumb-nav-list-item"><a href="/cli/clear">Clear</a></li>
-    <li class="breadcrumb-nav-list-item"><span>clear:cache</span></li>
+    <li class="breadcrumb-nav-list-item"><a href="/cli/product">Working with products</a></li>
+    <li class="breadcrumb-nav-list-item"><span>product:clean</span></li>
   </ol>
 </nav>
       <div id="main-content" class="main-content">
         <main>
           
-            <h1 class="no_toc" id="clearcache">
+            <h1 class="no_toc" id="productclean">
   
   
-    <a href="#clearcache" class="anchor-heading" aria-labelledby="clearcache"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> clear:cache
+    <a href="#productclean" class="anchor-heading" aria-labelledby="productclean"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> product:clean
   
   
 </h1>
     
 
-<p>Clear pytest cache and build artifacts from the workspace.</p><hr />
+<p>Nuclear reset: stop all containers, wipe volumes, reset the database, and clear uploads and logs.</p><hr />
 <h2 id="usage">
   
   
@@ -414,18 +436,152 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent clear:cache
-</code></pre></div></div><hr />
-<h2 id="description">
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:clean [--dev] [--prod] [--yes]
+</code></pre></div></div>
+<h3 id="options">
   
   
-    <a href="#description" class="anchor-heading" aria-labelledby="description"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Description
+    <a href="#options" class="anchor-heading" aria-labelledby="options"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Options
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--dev</code></td>
+      <td>Use the development Docker Compose file.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--prod</code></td>
+      <td>Use the production Docker Compose file.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--yes</code></td>
+      <td>Skip the confirmation prompt.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>If neither <code class="language-plaintext highlighter-rouge">--dev</code> nor <code class="language-plaintext highlighter-rouge">--prod</code> is given, <code class="language-plaintext highlighter-rouge">SPLENT_ENV</code> is used (defaults to <code class="language-plaintext highlighter-rouge">dev</code>).</p><hr />
+<h2 id="what-it-does">
+  
+  
+    <a href="#what-it-does" class="anchor-heading" aria-labelledby="what-it-does"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> What it does
   
   
 </h2>
     
 
-<p>Removes <code class="language-plaintext highlighter-rouge">.pytest_cache</code> directories and <code class="language-plaintext highlighter-rouge">build/</code> artifacts across the workspace. Useful before a clean test run or build.</p>
+<p>Executes four steps in order:</p>
+<h3 id="1-docker-compose-down-volumes">
+  
+  
+    <a href="#1-docker-compose-down-volumes" class="anchor-heading" aria-labelledby="1-docker-compose-down-volumes"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 1. Docker Compose down –volumes
+  
+  
+</h3>
+    
+
+<p>Runs <code class="language-plaintext highlighter-rouge">docker compose down -v</code> for the product itself and for every feature declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>. All containers are stopped and all named volumes are deleted.</p>
+<h3 id="2-database-reset">
+  
+  
+    <a href="#2-database-reset" class="anchor-heading" aria-labelledby="2-database-reset"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2. Database reset
+  
+  
+</h3>
+    
+
+<p>Runs <code class="language-plaintext highlighter-rouge">splent db:reset --clear-migrations --yes</code> to drop and recreate the database and regenerate all migrations from scratch.</p>
+<h3 id="3-clear-uploads">
+  
+  
+    <a href="#3-clear-uploads" class="anchor-heading" aria-labelledby="3-clear-uploads"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3. Clear uploads
+  
+  
+</h3>
+    
+
+<p>Runs <code class="language-plaintext highlighter-rouge">splent clear:uploads</code> to empty the uploads directory.</p>
+<h3 id="4-clear-application-log">
+  
+  
+    <a href="#4-clear-application-log" class="anchor-heading" aria-labelledby="4-clear-application-log"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4. Clear application log
+  
+  
+</h3>
+    
+
+<p>Runs <code class="language-plaintext highlighter-rouge">splent clear:log</code> to truncate the application log file.</p><hr />
+<h3 id="example-output">
+  
+  
+    <a href="#example-output" class="anchor-heading" aria-labelledby="example-output"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example output
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>⚠️  This will completely wipe sample_splent_app (dev):
+  - Stop all Docker containers and remove volumes
+  - Reset the database and regenerate migrations
+  - Clear uploads and application log
+
+Continue? [y/N]: y
+
+🐳 Stopping containers and removing volumes...
+  🛑  sample_splent_app stopped and volumes removed.
+  🛑  splent_io/splent_feature_auth stopped and volumes removed.
+
+🗄️  Resetting database...
+  ✔ Database reset.
+
+🗂️  Clearing uploads...
+  ✔ Uploads cleared.
+
+📋 Clearing application log...
+  ✔ Log cleared.
+
+✅ sample_splent_app (dev) fully cleaned. Run 'splent product:up' to start fresh.
+</code></pre></div></div><hr />
+<h2 id="when-to-use-this">
+  
+  
+    <a href="#when-to-use-this" class="anchor-heading" aria-labelledby="when-to-use-this"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> When to use this
+  
+  
+</h2>
+    
+
+<ul>
+  <li>After pulling breaking changes that require a clean database schema.</li>
+  <li>When the environment has drifted and you need a guaranteed clean slate.</li>
+  <li>Before running integration tests that require a pristine state.</li>
+</ul>
+
+<p class="warning">This command is irreversible. All data in Docker volumes and the database will be permanently deleted. Use <code class="language-plaintext highlighter-rouge">--yes</code> only in automated pipelines where you are certain this is the intended action.</p><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">product:up</code> — start the product after a clean.</li>
+  <li><code class="language-plaintext highlighter-rouge">db:reset</code> — reset only the database without touching Docker or files.</li>
+  <li><code class="language-plaintext highlighter-rouge">product:down</code> — stop containers without removing volumes.</li>
+</ul>
           
 
           

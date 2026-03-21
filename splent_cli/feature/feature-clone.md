@@ -1,6 +1,6 @@
 ---
 layout: default
-title: clone
+title: feature:clone
 parent: Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/clone
