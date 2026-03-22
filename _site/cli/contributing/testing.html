@@ -1,0 +1,868 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-default.css">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-head-nav.css" id="jtd-head-nav-stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/custom.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style id="jtd-nav-activation">
+  
+
+.site-nav > ul.nav-list:first-child > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(1)) > a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:not(:first-child) a,
+.site-nav li.external a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(13) > ul > li:nth-child(1) > a {
+  font-weight: 600;
+  text-decoration: none;
+}.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(13) > button svg {
+  transform: rotate(-90deg);
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list > li.nav-list-item:nth-child(13) > ul.nav-list {
+  display: block;
+}
+  </style>
+
+  
+
+  
+    <script src="/assets/js/vendor/lunr.min.js"></script>
+  
+
+  <script src="/assets/js/just-the-docs.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+
+
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Testing the CLI | SPLENT official docs</title>
+<meta name="generator" content="Jekyll v4.3.3" />
+<meta property="og:title" content="Testing the CLI" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
+<meta property="og:description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
+<link rel="canonical" href="http://0.0.0.0:4000/cli/contributing/testing" />
+<meta property="og:url" content="http://0.0.0.0:4000/cli/contributing/testing" />
+<meta property="og:site_name" content="SPLENT official docs" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Testing the CLI" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"Testing the CLI","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/contributing/testing"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+  
+
+</head>
+
+<body>
+  <a class="skip-to-main" href="#main-content">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>Link</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>Menu</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>Expand</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">(external link)</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>Document</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>Search</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>Copy</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>Copied</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <div class="side-bar">
+  <div class="site-header" role="banner">
+    <a href="/" class="site-title lh-tight">
+  <div class="site-logo" role="img" aria-label="SPLENT official docs"></div>
+
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="Toggle menu" aria-pressed="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Main" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/feature" class="nav-list-link">Working with features</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/feature/create" class="nav-list-link">feature:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/add" class="nav-list-link">feature:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/clone" class="nav-list-link">feature:clone</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/fork" class="nav-list-link">feature:fork</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/attach" class="nav-list-link">feature:attach</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/detach" class="nav-list-link">feature:detach</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/edit" class="nav-list-link">feature:edit</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/rename" class="nav-list-link">feature:rename</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/discard" class="nav-list-link">feature:discard</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/remove" class="nav-list-link">feature:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/delete" class="nav-list-link">feature:delete</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pull" class="nav-list-link">feature:pull</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/list" class="nav-list-link">feature:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/env" class="nav-list-link">feature:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/search" class="nav-list-link">feature:search</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/product/list" class="nav-list-link">product:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/select" class="nav-list-link">product:select</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/create" class="nav-list-link">product:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync" class="nav-list-link">product:sync</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/env" class="nav-list-link">product:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/up" class="nav-list-link">product:up</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/down" class="nav-list-link">product:down</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/run" class="nav-list-link">product:run</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/logs" class="nav-list-link">product:logs</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/shell" class="nav-list-link">product:shell</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/port" class="nav-list-link">product:port</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/build" class="nav-list-link">product:build</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/release" class="nav-list-link">product:release</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/deploy" class="nav-list-link">product:deploy</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/database/migrate" class="nav-list-link">db:migrate</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/upgrade" class="nav-list-link">db:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/rollback" class="nav-list-link">db:rollback</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/status" class="nav-list-link">db:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/reset" class="nav-list-link">db:reset</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/console" class="nav-list-link">db:console</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/dump" class="nav-list-link">db:dump</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/seed" class="nav-list-link">db:seed</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/restore" class="nav-list-link">db:restore</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Check category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/check" class="nav-list-link">Check</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/check/github" class="nav-list-link">check:github</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/release/cli" class="nav-list-link">release:cli</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/release/framework" class="nav-list-link">release:framework</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Environment category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/env" class="nav-list-link">Environment</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/env/set" class="nav-list-link">env:set</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/env/show" class="nav-list-link">env:show</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/env/list" class="nav-list-link">env:list</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Clear category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/clear" class="nav-list-link">Clear</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/clear/pycache" class="nav-list-link">clear:pycache</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/clear/log" class="nav-list-link">clear:log</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/clear/uploads" class="nav-list-link">clear:uploads</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Cache category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/cache" class="nav-list-link">Cache</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/cache/status" class="nav-list-link">cache:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/orphans" class="nav-list-link">cache:orphans</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/versions" class="nav-list-link">cache:versions</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/usage" class="nav-list-link">cache:usage</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/size" class="nav-list-link">cache:size</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/outdated" class="nav-list-link">cache:outdated</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/prune" class="nav-list-link">cache:prune</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/clear" class="nav-list-link">cache:clear</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Testing category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/testing" class="nav-list-link">Testing</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/testing/coverage" class="nav-list-link">coverage</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/linter" class="nav-list-link">linter</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/contributing" class="nav-list-link">Contributing to the CLI</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/contributing/testing" class="nav-list-link">Testing the CLI</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/uvl/fetch" class="nav-list-link">uvl:fetch</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/info" class="nav-list-link">uvl:info</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/features" class="nav-list-link">uvl:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/check" class="nav-list-link">uvl:check</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/valid" class="nav-list-link">uvl:valid</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/configs" class="nav-list-link">uvl:configs</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/deps" class="nav-list-link">uvl:deps</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
+              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
+
+  <ul class="nav-list"><li class="nav-list-item external">
+          <a href="https://github.com/splent-io" class="nav-list-link external"
+            
+          >
+            Official GitHub
+            <svg viewBox="0 0 24 24" aria-labelledby="svg-external-link-title"><use xlink:href="#svg-external-link"></use></svg>
+          </a>
+        </li></ul>
+</nav>
+
+
+  
+  
+    <footer class="site-footer"> 
+    
+    <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> is sponsored by <a href="https://www.us.es/">University of Seville</a>
+
+</footer>
+  
+</div>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="Search on SPLENT docs" aria-label="Search on SPLENT docs" autocomplete="off">
+    <label for="search-input" class="search-label"><svg viewBox="0 0 24 24" class="search-icon"><use xlink:href="#svg-search"></use></svg></label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+    <nav aria-label="Auxiliary" class="aux-nav">
+  <ul class="aux-nav-list">
+    
+      <li class="aux-nav-list-item">
+        <a href="https://github.com/splent-io" class="site-button"
+          
+        >
+          SPLENT on GitHub
+        </a>
+      </li>
+    
+  </ul>
+</nav>
+
+  
+</div>
+
+    <div class="main-content-wrap">
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb-nav-list">
+    <li class="breadcrumb-nav-list-item"><a href="/cli">SPLENT CLI</a></li>
+    <li class="breadcrumb-nav-list-item"><a href="/cli/contributing">Contributing to the CLI</a></li>
+    <li class="breadcrumb-nav-list-item"><span>Testing the CLI</span></li>
+  </ol>
+</nav>
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <h1 class="no_toc" id="testing-the-cli">
+  
+  
+    <a href="#testing-the-cli" class="anchor-heading" aria-labelledby="testing-the-cli"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Testing the CLI
+  
+  
+</h1>
+    
+
+<p>How to write and run tests for <code class="language-plaintext highlighter-rouge">splent_cli</code> commands.</p><hr />
+
+<details open="">
+  <summary class="text-delta">Table of contents</summary>
+<ol id="markdown-toc">
+  <li><a href="#overview" id="markdown-toc-overview">Overview</a></li>
+  <li><a href="#running-the-tests" id="markdown-toc-running-the-tests">Running the tests</a></li>
+  <li><a href="#test-structure" id="markdown-toc-test-structure">Test structure</a></li>
+  <li><a href="#the-three-testing-patterns" id="markdown-toc-the-three-testing-patterns">The three testing patterns</a>    <ol>
+      <li><a href="#pattern-1--pure-logic-no-mocking" id="markdown-toc-pattern-1--pure-logic-no-mocking">Pattern 1 — Pure logic (no mocking)</a></li>
+      <li><a href="#pattern-2--filesystem-commands" id="markdown-toc-pattern-2--filesystem-commands">Pattern 2 — Filesystem commands</a></li>
+      <li><a href="#pattern-3--subprocess-commands" id="markdown-toc-pattern-3--subprocess-commands">Pattern 3 — Subprocess commands</a></li>
+    </ol>
+  </li>
+  <li><a href="#shared-fixtures" id="markdown-toc-shared-fixtures">Shared fixtures</a>    <ol>
+      <li><a href="#runner" id="markdown-toc-runner"><code class="language-plaintext highlighter-rouge">runner</code></a></li>
+      <li><a href="#workspace" id="markdown-toc-workspace"><code class="language-plaintext highlighter-rouge">workspace</code></a></li>
+      <li><a href="#product_workspace" id="markdown-toc-product_workspace"><code class="language-plaintext highlighter-rouge">product_workspace</code></a></li>
+      <li><a href="#helper-functions" id="markdown-toc-helper-functions">Helper functions</a></li>
+    </ol>
+  </li>
+  <li><a href="#what-to-assert" id="markdown-toc-what-to-assert">What to assert</a></li>
+  <li><a href="#testing-error-paths" id="markdown-toc-testing-error-paths">Testing error paths</a></li>
+  <li><a href="#adding-tests-for-a-new-command" id="markdown-toc-adding-tests-for-a-new-command">Adding tests for a new command</a></li>
+  <li><a href="#important-avoid-string-substring-traps" id="markdown-toc-important-avoid-string-substring-traps">Important: avoid string substring traps</a></li>
+</ol>
+
+</details><hr />
+<h2 id="overview">
+  
+  
+    <a href="#overview" class="anchor-heading" aria-labelledby="overview"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Overview
+  
+  
+</h2>
+    
+
+<p>Testing a CLI is different from testing a library. The challenge is that commands:</p>
+
+<ul>
+  <li>read environment variables (<code class="language-plaintext highlighter-rouge">SPLENT_APP</code>, <code class="language-plaintext highlighter-rouge">WORKING_DIR</code>)</li>
+  <li>touch the filesystem (pyproject.toml, cache, symlinks)</li>
+  <li>call external processes (<code class="language-plaintext highlighter-rouge">docker</code>, <code class="language-plaintext highlighter-rouge">git</code>, <code class="language-plaintext highlighter-rouge">splent</code>)</li>
+</ul>
+
+<p>The solution is <strong><code class="language-plaintext highlighter-rouge">click.testing.CliRunner</code></strong> — Click’s built-in test runner — combined with <code class="language-plaintext highlighter-rouge">pytest</code>’s <code class="language-plaintext highlighter-rouge">tmp_path</code> fixture and <code class="language-plaintext highlighter-rouge">unittest.mock.patch</code>.</p>
+
+<p>The key insight: because all commands read context through the service layer (<code class="language-plaintext highlighter-rouge">context.workspace()</code>, <code class="language-plaintext highlighter-rouge">context.require_app()</code>), a single <code class="language-plaintext highlighter-rouge">monkeypatch.setenv("WORKING_DIR", ...)</code> redirects an entire command to a temporary directory. No Docker needed.</p><hr />
+<h2 id="running-the-tests">
+  
+  
+    <a href="#running-the-tests" class="anchor-heading" aria-labelledby="running-the-tests"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Running the tests
+  
+  
+</h2>
+    
+
+<p>From inside the Docker container:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> /workspace/splent_cli
+
+<span class="c"># Run all tests</span>
+pytest tests/ <span class="nt">-v</span>
+
+<span class="c"># Run a specific file</span>
+pytest tests/unit/commands/product/test_product_status.py <span class="nt">-v</span>
+
+<span class="c"># Run a specific test class or case</span>
+pytest tests/unit/commands/env/test_env_list.py::TestFilter <span class="nt">-v</span>
+pytest tests/unit/commands/env/test_env_list.py::TestFilter::test_filter_by_prefix <span class="nt">-v</span>
+
+<span class="c"># With coverage</span>
+pytest tests/ <span class="nt">-v</span> <span class="nt">--cov</span><span class="o">=</span>splent_cli <span class="nt">--cov-report</span><span class="o">=</span>term-missing
+</code></pre></div></div><hr />
+<h2 id="test-structure">
+  
+  
+    <a href="#test-structure" class="anchor-heading" aria-labelledby="test-structure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Test structure
+  
+  
+</h2>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent_cli/
+  tests/
+    conftest.py                          # shared fixtures (runner, workspace, product_workspace)
+    unit/
+      services/
+        test_context.py                  # context.workspace(), require_app(), resolve_env()
+        test_compose.py                  # project_name(), resolve_file(), normalize_feature_ref()
+      commands/
+        cache/
+          test_cache_status.py
+        env/
+          test_env_list.py
+        product/
+          test_product_status.py
+          test_product_up.py
+        feature/
+          test_feature_add.py
+</code></pre></div></div><hr />
+<h2 id="the-three-testing-patterns">
+  
+  
+    <a href="#the-three-testing-patterns" class="anchor-heading" aria-labelledby="the-three-testing-patterns"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> The three testing patterns
+  
+  
+</h2>
+    
+
+<p>Every CLI command falls into one of three categories, each with its own testing approach.</p>
+<h3 id="pattern-1--pure-logic-no-mocking">
+  
+  
+    <a href="#pattern-1--pure-logic-no-mocking" class="anchor-heading" aria-labelledby="pattern-1--pure-logic-no-mocking"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Pattern 1 — Pure logic (no mocking)
+  
+  
+</h3>
+    
+
+<p>Commands that are just functions with no side effects (service helpers, string transformations).</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_cli.services.compose</span> <span class="kn">import</span> <span class="n">project_name</span><span class="p">,</span> <span class="n">normalize_feature_ref</span>
+
+<span class="k">def</span> <span class="nf">test_project_name_replaces_special_chars</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="nf">project_name</span><span class="p">(</span><span class="sh">"</span><span class="s">splent_io/auth@v1.0</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">prod</span><span class="sh">"</span><span class="p">)</span> <span class="o">==</span> <span class="sh">"</span><span class="s">splent_io_auth_v1_0_prod</span><span class="sh">"</span>
+
+<span class="k">def</span> <span class="nf">test_normalize_bare_name</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="nf">normalize_feature_ref</span><span class="p">(</span><span class="sh">"</span><span class="s">splent_feature_auth</span><span class="sh">"</span><span class="p">)</span> <span class="o">==</span> <span class="sh">"</span><span class="s">splent_io/splent_feature_auth</span><span class="sh">"</span>
+</code></pre></div></div>
+<h3 id="pattern-2--filesystem-commands">
+  
+  
+    <a href="#pattern-2--filesystem-commands" class="anchor-heading" aria-labelledby="pattern-2--filesystem-commands"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Pattern 2 — Filesystem commands
+  
+  
+</h3>
+    
+
+<p>Commands that read or write files (pyproject.toml, .env, cache directories).</p>
+
+<p>Use <code class="language-plaintext highlighter-rouge">tmp_path</code> + <code class="language-plaintext highlighter-rouge">monkeypatch.setenv("WORKING_DIR", ...)</code>. No Docker needed.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">click.testing</span> <span class="kn">import</span> <span class="n">CliRunner</span>
+<span class="kn">from</span> <span class="n">splent_cli.commands.cache.cache_status</span> <span class="kn">import</span> <span class="n">cache_status</span>
+
+<span class="k">def</span> <span class="nf">test_cache_shows_versioned_feature</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">,</span> <span class="n">monkeypatch</span><span class="p">):</span>
+    <span class="n">monkeypatch</span><span class="p">.</span><span class="nf">setenv</span><span class="p">(</span><span class="sh">"</span><span class="s">WORKING_DIR</span><span class="sh">"</span><span class="p">,</span> <span class="nf">str</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">))</span>
+
+    <span class="c1"># Build a fake cache entry
+</span>    <span class="n">cache</span> <span class="o">=</span> <span class="n">tmp_path</span> <span class="o">/</span> <span class="sh">"</span><span class="s">.splent_cache</span><span class="sh">"</span> <span class="o">/</span> <span class="sh">"</span><span class="s">features</span><span class="sh">"</span> <span class="o">/</span> <span class="sh">"</span><span class="s">splent_io</span><span class="sh">"</span> <span class="o">/</span> <span class="sh">"</span><span class="s">splent_feature_auth@v1.0.0</span><span class="sh">"</span>
+    <span class="n">cache</span><span class="p">.</span><span class="nf">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="nc">CliRunner</span><span class="p">().</span><span class="nf">invoke</span><span class="p">(</span><span class="n">cache_status</span><span class="p">,</span> <span class="p">[])</span>
+
+    <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="k">assert</span> <span class="sh">"</span><span class="s">splent_feature_auth</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+    <span class="k">assert</span> <span class="sh">"</span><span class="s">v1.0.0</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+</code></pre></div></div>
+<h3 id="pattern-3--subprocess-commands">
+  
+  
+    <a href="#pattern-3--subprocess-commands" class="anchor-heading" aria-labelledby="pattern-3--subprocess-commands"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Pattern 3 — Subprocess commands
+  
+  
+</h3>
+    
+
+<p>Commands that call <code class="language-plaintext highlighter-rouge">docker</code>, <code class="language-plaintext highlighter-rouge">git</code>, or other processes.</p>
+
+<p>Mock <code class="language-plaintext highlighter-rouge">subprocess.run</code> to avoid needing Docker. Return a <code class="language-plaintext highlighter-rouge">MagicMock</code> with the right shape.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">json</span>
+<span class="kn">from</span> <span class="n">unittest.mock</span> <span class="kn">import</span> <span class="n">patch</span><span class="p">,</span> <span class="n">MagicMock</span>
+<span class="kn">from</span> <span class="n">click.testing</span> <span class="kn">import</span> <span class="n">CliRunner</span>
+<span class="kn">from</span> <span class="n">splent_cli.commands.product.product_status</span> <span class="kn">import</span> <span class="n">product_status</span>
+
+<span class="k">def</span> <span class="nf">test_shows_running_containers</span><span class="p">(</span><span class="n">product_workspace</span><span class="p">):</span>
+    <span class="n">containers</span> <span class="o">=</span> <span class="p">[{</span><span class="sh">"</span><span class="s">Service</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">web</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">State</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">running</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">Publishers</span><span class="sh">"</span><span class="p">:</span> <span class="p">[]}]</span>
+    <span class="n">mock_output</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="nf">dumps</span><span class="p">(</span><span class="n">containers</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="k">with</span> <span class="nf">patch</span><span class="p">(</span><span class="sh">"</span><span class="s">subprocess.run</span><span class="sh">"</span><span class="p">,</span> <span class="n">return_value</span><span class="o">=</span><span class="nc">MagicMock</span><span class="p">(</span><span class="n">returncode</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">mock_output</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="sh">""</span><span class="p">)):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nc">CliRunner</span><span class="p">().</span><span class="nf">invoke</span><span class="p">(</span><span class="n">product_status</span><span class="p">,</span> <span class="p">[</span><span class="sh">"</span><span class="s">--dev</span><span class="sh">"</span><span class="p">])</span>
+
+    <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="k">assert</span> <span class="sh">"</span><span class="s">web</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+    <span class="k">assert</span> <span class="sh">"</span><span class="s">running</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+</code></pre></div></div><hr />
+<h2 id="shared-fixtures">
+  
+  
+    <a href="#shared-fixtures" class="anchor-heading" aria-labelledby="shared-fixtures"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Shared fixtures
+  
+  
+</h2>
+    
+
+<p>Defined in <code class="language-plaintext highlighter-rouge">tests/conftest.py</code>. Import them by name — pytest injects them automatically.</p>
+<h3 id="runner">
+  
+  
+    <a href="#runner" class="anchor-heading" aria-labelledby="runner"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">runner</code>
+  
+  
+</h3>
+    
+
+<p>A <code class="language-plaintext highlighter-rouge">CliRunner</code> with stderr separated from stdout.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">test_something</span><span class="p">(</span><span class="n">runner</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">my_command</span><span class="p">,</span> <span class="p">[</span><span class="sh">"</span><span class="s">--flag</span><span class="sh">"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">0</span>
+</code></pre></div></div>
+<h3 id="workspace">
+  
+  
+    <a href="#workspace" class="anchor-heading" aria-labelledby="workspace"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">workspace</code>
+  
+  
+</h3>
+    
+
+<p>A <code class="language-plaintext highlighter-rouge">tmp_path</code> directory wired as the workspace root. Sets <code class="language-plaintext highlighter-rouge">WORKING_DIR</code>, clears <code class="language-plaintext highlighter-rouge">SPLENT_APP</code> and <code class="language-plaintext highlighter-rouge">SPLENT_ENV</code>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">test_something</span><span class="p">(</span><span class="n">workspace</span><span class="p">):</span>
+    <span class="c1"># workspace == Path("/tmp/pytest-.../test_something0")
+</span>    <span class="c1"># WORKING_DIR is set to str(workspace)
+</span>    <span class="p">(</span><span class="n">workspace</span> <span class="o">/</span> <span class="sh">"</span><span class="s">.env</span><span class="sh">"</span><span class="p">).</span><span class="nf">write_text</span><span class="p">(</span><span class="sh">"</span><span class="s">FOO=bar</span><span class="se">\n</span><span class="sh">"</span><span class="p">)</span>
+    <span class="bp">...</span>
+</code></pre></div></div>
+<h3 id="product_workspace">
+  
+  
+    <a href="#product_workspace" class="anchor-heading" aria-labelledby="product_workspace"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">product_workspace</code>
+  
+  
+</h3>
+    
+
+<p>A complete workspace with a <code class="language-plaintext highlighter-rouge">test_app</code> product. Sets <code class="language-plaintext highlighter-rouge">WORKING_DIR</code>, <code class="language-plaintext highlighter-rouge">SPLENT_APP=test_app</code>, <code class="language-plaintext highlighter-rouge">SPLENT_ENV=dev</code>. Creates pyproject.toml and docker-compose files.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">test_something</span><span class="p">(</span><span class="n">product_workspace</span><span class="p">):</span>
+    <span class="c1"># Ready to test any product:* command
+</span>    <span class="k">with</span> <span class="nf">patch</span><span class="p">(</span><span class="sh">"</span><span class="s">subprocess.run</span><span class="sh">"</span><span class="p">,</span> <span class="p">...):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">product_up</span><span class="p">,</span> <span class="p">[</span><span class="sh">"</span><span class="s">--dev</span><span class="sh">"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">0</span>
+</code></pre></div></div>
+<h3 id="helper-functions">
+  
+  
+    <a href="#helper-functions" class="anchor-heading" aria-labelledby="helper-functions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Helper functions
+  
+  
+</h3>
+    
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">tests.conftest</span> <span class="kn">import</span> <span class="n">make_env_file</span><span class="p">,</span> <span class="n">make_cache_entry</span>
+
+<span class="c1"># Write a .env file into a workspace
+</span><span class="nf">make_env_file</span><span class="p">(</span><span class="n">workspace</span><span class="p">,</span> <span class="sh">"</span><span class="s">SPLENT_APP=my_app</span><span class="se">\n</span><span class="s">GITHUB_TOKEN=secret</span><span class="se">\n</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="c1"># Create a cache directory entry
+</span><span class="nf">make_cache_entry</span><span class="p">(</span><span class="n">workspace</span><span class="p">,</span> <span class="sh">"</span><span class="s">splent_io</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">splent_feature_auth</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">v1.0.0</span><span class="sh">"</span><span class="p">)</span>  <span class="c1"># versioned
+</span><span class="nf">make_cache_entry</span><span class="p">(</span><span class="n">workspace</span><span class="p">,</span> <span class="sh">"</span><span class="s">splent_io</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">splent_feature_notes</span><span class="sh">"</span><span class="p">)</span>           <span class="c1"># editable
+</span></code></pre></div></div><hr />
+<h2 id="what-to-assert">
+  
+  
+    <a href="#what-to-assert" class="anchor-heading" aria-labelledby="what-to-assert"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> What to assert
+  
+  
+</h2>
+    
+
+<p><code class="language-plaintext highlighter-rouge">result</code> from <code class="language-plaintext highlighter-rouge">runner.invoke()</code> has three useful attributes:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>What it contains</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">result.exit_code</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0</code> = success, <code class="language-plaintext highlighter-rouge">1</code> = error, <code class="language-plaintext highlighter-rouge">0</code> with <code class="language-plaintext highlighter-rouge">raise SystemExit(0)</code> = cancelled</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">result.output</code></td>
+      <td>Everything printed to stdout (and stderr if <code class="language-plaintext highlighter-rouge">mix_stderr=True</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">result.exception</code></td>
+      <td>The exception if the command crashed (not <code class="language-plaintext highlighter-rouge">SystemExit</code>)</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Always assert <code class="language-plaintext highlighter-rouge">exit_code</code> first. If a test fails unexpectedly, print <code class="language-plaintext highlighter-rouge">result.output</code> to debug:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">my_command</span><span class="p">,</span> <span class="p">[</span><span class="sh">"</span><span class="s">--flag</span><span class="sh">"</span><span class="p">])</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">output</span><span class="p">)</span>          <span class="c1"># see what was printed
+</span><span class="nf">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">exception</span><span class="p">)</span>       <span class="c1"># see if it crashed
+</span><span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">0</span>
+</code></pre></div></div><hr />
+<h2 id="testing-error-paths">
+  
+  
+    <a href="#testing-error-paths" class="anchor-heading" aria-labelledby="testing-error-paths"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Testing error paths
+  
+  
+</h2>
+    
+
+<p>Error paths are as important as the happy path. For every command, test:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Missing required env var
+</span><span class="k">def</span> <span class="nf">test_requires_splent_app</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="n">workspace</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">product_up</span><span class="p">,</span> <span class="p">[</span><span class="sh">"</span><span class="s">--dev</span><span class="sh">"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="k">assert</span> <span class="sh">"</span><span class="s">SPLENT_APP</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+
+<span class="c1"># Mutually exclusive flags
+</span><span class="k">def</span> <span class="nf">test_rejects_both_dev_and_prod</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="n">product_workspace</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">product_status</span><span class="p">,</span> <span class="p">[</span><span class="sh">"</span><span class="s">--dev</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">--prod</span><span class="sh">"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="k">assert</span> <span class="sh">"</span><span class="s">Cannot specify both</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+
+<span class="c1"># Missing file
+</span><span class="k">def</span> <span class="nf">test_exits_when_no_env_file</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="n">workspace</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">env_list</span><span class="p">,</span> <span class="p">[])</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="k">assert</span> <span class="sh">"</span><span class="s">.env</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+</code></pre></div></div><hr />
+<h2 id="adding-tests-for-a-new-command">
+  
+  
+    <a href="#adding-tests-for-a-new-command" class="anchor-heading" aria-labelledby="adding-tests-for-a-new-command"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Adding tests for a new command
+  
+  
+</h2>
+    
+
+<ol>
+  <li>Create <code class="language-plaintext highlighter-rouge">tests/unit/commands/&lt;group&gt;/test_&lt;command&gt;.py</code></li>
+  <li>Import the command function directly (not through the CLI entry point)</li>
+  <li>Use the appropriate fixture (<code class="language-plaintext highlighter-rouge">workspace</code>, <code class="language-plaintext highlighter-rouge">product_workspace</code>, or <code class="language-plaintext highlighter-rouge">tmp_path</code>)</li>
+  <li>Mock subprocess if the command calls external tools</li>
+  <li>Test at minimum: flag validation, happy path, one error path</li>
+</ol>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">click.testing</span> <span class="kn">import</span> <span class="n">CliRunner</span>
+<span class="kn">from</span> <span class="n">splent_cli.commands.mygroup.my_command</span> <span class="kn">import</span> <span class="n">my_command</span>
+
+<span class="k">class</span> <span class="nc">TestFlagValidation</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">test_requires_splent_app</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">runner</span><span class="p">,</span> <span class="n">workspace</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">my_command</span><span class="p">,</span> <span class="p">[])</span>
+        <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="k">assert</span> <span class="sh">"</span><span class="s">SPLENT_APP</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+
+<span class="k">class</span> <span class="nc">TestHappyPath</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">test_success</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">runner</span><span class="p">,</span> <span class="n">product_workspace</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">runner</span><span class="p">.</span><span class="nf">invoke</span><span class="p">(</span><span class="n">my_command</span><span class="p">,</span> <span class="p">[</span><span class="sh">"</span><span class="s">--some-flag</span><span class="sh">"</span><span class="p">])</span>
+        <span class="k">assert</span> <span class="n">result</span><span class="p">.</span><span class="n">exit_code</span> <span class="o">==</span> <span class="mi">0</span>
+        <span class="k">assert</span> <span class="sh">"</span><span class="s">expected output</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">.</span><span class="n">output</span>
+</code></pre></div></div><hr />
+<h2 id="important-avoid-string-substring-traps">
+  
+  
+    <a href="#important-avoid-string-substring-traps" class="anchor-heading" aria-labelledby="important-avoid-string-substring-traps"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Important: avoid string substring traps
+  
+  
+</h2>
+    
+
+<p>When asserting that a variable name does NOT appear in output, make sure your test variable names are not substrings of each other. For example, <code class="language-plaintext highlighter-rouge">"SET_VAR"</code> is a substring of <code class="language-plaintext highlighter-rouge">"UNSET_VAR"</code>, so <code class="language-plaintext highlighter-rouge">assert "SET_VAR" not in output</code> would fail even when <code class="language-plaintext highlighter-rouge">SET_VAR</code> itself is absent.</p>
+
+<p>Use clearly distinct names like <code class="language-plaintext highlighter-rouge">LOADED_KEY</code> and <code class="language-plaintext highlighter-rouge">MISSING_KEY</code>.</p>
+          
+
+          
+        </main>
+        
+
+  <hr>
+  <footer>
+    
+      <p><a href="#top" id="back-to-top">Back to top</a></p>
+    
+
+    <p class="text-small text-grey-dk-100 mb-0"><span class='splent'>splent</span>. Distributed by an <a href='https://www.gnu.org/licenses/lgpl-3.0.en.html'>LGPL license v3.</a> Contact us: <a href='mailto:drorganvidez@us.es'>drorganvidez@us.es</a></p>
+
+    
+      <div class="d-flex mt-2">
+        
+        
+      </div>
+    
+  </footer>
+
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+    
+
+
+
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@9.1.6/dist/mermaid.min.js"></script>
+
+
+<script>
+  var config = {}
+;
+  mermaid.initialize(config);
+  window.mermaid.init(undefined, document.querySelectorAll('.language-mermaid'));
+</script>
+
+
+
+  
+</body>
+</html>
+
