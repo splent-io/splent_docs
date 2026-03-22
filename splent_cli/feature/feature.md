@@ -96,3 +96,4 @@ Namespaces use `_` on the filesystem and `-` on GitHub. The CLI normalises this 
 | `feature:discard` | Discard an editable clone from cache |
 | `feature:rename` | Rename a feature |
 | `feature:env` | Manage `.env` files for a feature |
+| `feature:compile` | Compile frontend assets (JS/CSS) for one or all features |

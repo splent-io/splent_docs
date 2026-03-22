@@ -1,0 +1,81 @@
+---
+layout: default
+title: feature:compile
+parent: Working with features
+grand_parent: SPLENT CLI
+permalink: /cli/feature/compile
+nav_order: 20
+---
+
+# feature:compile
+{: .no_toc }
+
+Compile frontend assets (JS/CSS) for one or all features of the active product.
+
+---
+
+## Usage
+
+```
+splent feature:compile [FEATURE_NAME] [--watch] [--dev | --prod]
+```
+
+### Examples
+
+Compile all features:
+
+```
+splent feature:compile
+```
+
+Compile a specific feature:
+
+```
+splent feature:compile splent_feature_auth
+```
+
+Watch mode (recompile on change):
+
+```
+splent feature:compile --watch
+```
+
+Compile in production mode:
+
+```
+splent feature:compile --prod
+```
+
+---
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `FEATURE_NAME` | Optional. Compile only this feature's assets. If omitted, compiles all features declared in `pyproject.toml`. |
+| `--watch` | Enable watch mode — recompiles on file changes (development only). |
+| `--dev` | Force development environment. |
+| `--prod` | Force production environment (minified output, no source maps). |
+
+---
+
+## Description
+
+This command runs the feature's asset bundler inside the active product's container, where `node_modules` is properly installed.
+
+For each feature it:
+
+1. Locates the feature's build config file (`assets/js/webpack.config.js`) — first via the product symlink, then in `.splent_cache`.
+2. Finds the running product container (the one with `/workspace` mounted).
+3. Executes the bundler inside that container via `docker exec`.
+
+The production/development mode is inferred from `FLASK_ENV` unless overridden with `--dev` / `--prod`.
+
+---
+
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).
+- The product container must be running (`splent product:up`).
+- `node_modules` must be installed in the product root (`npm install`).
+- Each feature must have a `webpack.config.js` under `assets/js/` to be compiled (features without one are skipped with a warning).
