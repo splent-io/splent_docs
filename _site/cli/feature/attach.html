@@ -160,9 +160,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -204,6 +204,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -323,8 +339,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -430,7 +444,7 @@
 </h1>
     
 
-<p>Attach a released feature version to the active product.</p><hr />
+<p class="fs-4 fw-300">Attach a released (versioned) feature to the active product.</p><hr />
 <h2 id="usage">
   
   
@@ -441,20 +455,18 @@
     
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt;
-</code></pre></div></div>
-<h3 id="example">
+</code></pre></div></div><hr />
+<h2 id="example">
   
   
     <a href="#example" class="anchor-heading" aria-labelledby="example"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example
   
   
-</h3>
+</h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent_io/notepad v1.2.0
-</code></pre></div></div>
-
-<p>If no namespace is provided, <code class="language-plaintext highlighter-rouge">splent-io</code> is used by default.</p><hr />
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_auth v1.1.1
+</code></pre></div></div><hr />
 <h2 id="description">
   
   
@@ -466,27 +478,64 @@
 
 <p>This command:</p>
 
-<ul>
+<ol>
   <li>Verifies that the specified GitHub tag exists.</li>
-  <li>Clones the feature version into <code class="language-plaintext highlighter-rouge">.splent_cache</code> (if missing).</li>
-  <li>Updates the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> to reference <code class="language-plaintext highlighter-rouge">feature@version</code>.</li>
-  <li>Creates or updates a versioned symlink inside the product’s <code class="language-plaintext highlighter-rouge">features/</code> directory.</li>
-</ul>
+  <li>Clones the feature version into <code class="language-plaintext highlighter-rouge">.splent_cache</code> (if not already cached).</li>
+  <li>Adds <code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;@&lt;version&gt;</code> to <code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code> in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
+  <li>Creates a versioned symlink at <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;</code>.</li>
+  <li>Records the feature in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> with state <strong><code class="language-plaintext highlighter-rouge">declared</code></strong>.</li>
+</ol>
 
-<p>The active product is determined by the <code class="language-plaintext highlighter-rouge">SPLENT_APP</code> environment variable.</p><hr />
-<h2 id="resulting-location">
+<p>The feature is now part of the product but not yet installed. Run <code class="language-plaintext highlighter-rouge">splent product:sync</code> to pip-install it.</p><hr />
+<h2 id="requirements">
   
   
-    <a href="#resulting-location" class="anchor-heading" aria-labelledby="resulting-location"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Resulting location
+    <a href="#requirements" class="anchor-heading" aria-labelledby="requirements"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Requirements
   
   
 </h2>
     
 
-<p>Cached feature:</p>
+<ul>
+  <li>A product must be selected (<code class="language-plaintext highlighter-rouge">splent product:select</code>).</li>
+  <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> must be set.</li>
+  <li>The feature must be published on GitHub at the specified tag.</li>
+</ul><hr />
+<h2 id="result">
+  
+  
+    <a href="#result" class="anchor-heading" aria-labelledby="result"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Result
+  
+  
+</h2>
+    
+
+<p>Cached snapshot:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/
 </code></pre></div></div>
+
+<p>Symlink in product:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/  →  .splent_cache/features/...
+</code></pre></div></div>
+
+<p>State in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code>: <code class="language-plaintext highlighter-rouge">declared</code></p><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/feature/add"><code class="language-plaintext highlighter-rouge">feature:add</code></a> — add a non-versioned (editable) feature instead</li>
+  <li><a href="/cli/feature/detach"><code class="language-plaintext highlighter-rouge">feature:detach</code></a> — undo this operation</li>
+  <li><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a> — verify the feature state</li>
+  <li><a href="/cli/product/sync"><code class="language-plaintext highlighter-rouge">product:sync</code></a> — install all declared features</li>
+</ul>
           
 
           

@@ -158,9 +158,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -202,6 +202,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -321,8 +337,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -423,7 +437,7 @@
     
 
 <p class="fs-4 fw-300">This section describes how to set up the <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> development environment: create the workspace, clone the repositories, initialize Docker, and create a first product.
+<span class="splent">SPLENT</span> development environment: create the workspace, clone the repositories, initialize Docker, and derive a first product.
 After completing these steps, the environment is ready for development.</p><hr />
 <h2 class="no_toc text-delta" id="table-of-contents">
   
@@ -440,11 +454,21 @@ After completing these steps, the environment is ready for development.</p><hr /
   <li><a href="#configure-ssh-access-to-github-diversolab-developers-only" id="markdown-toc-configure-ssh-access-to-github-diversolab-developers-only">Configure SSH access to GitHub (DiversoLab developers only)</a></li>
   <li><a href="#clone-repositories" id="markdown-toc-clone-repositories">Clone repositories</a></li>
   <li><a href="#setting-up-the-docker-environment" id="markdown-toc-setting-up-the-docker-environment">Setting up the Docker environment</a></li>
-  <li><a href="#create-a-sample-product" id="markdown-toc-create-a-sample-product">Create a sample product</a></li>
-  <li><a href="#synchronize-features" id="markdown-toc-synchronize-features">Synchronize features</a></li>
-  <li><a href="#generate-environment-variables" id="markdown-toc-generate-environment-variables">Generate environment variables</a></li>
-  <li><a href="#launch-product-and-features" id="markdown-toc-launch-product-and-features">Launch product and features</a></li>
-  <li><a href="#start-product" id="markdown-toc-start-product">Start product</a></li>
+  <li><a href="#create-a-product" id="markdown-toc-create-a-product">Create a product</a></li>
+  <li><a href="#add-features" id="markdown-toc-add-features">Add features</a></li>
+  <li><a href="#declare-variability-constraints-in-the-uvl" id="markdown-toc-declare-variability-constraints-in-the-uvl">Declare variability constraints in the UVL</a>    <ol>
+      <li><a href="#register-the-uvl-on-uvlhub-and-add-the-doi" id="markdown-toc-register-the-uvl-on-uvlhub-and-add-the-doi">Register the UVL on UVLHub and add the DOI</a></li>
+      <li><a href="#fetch-the-canonical-uvl-from-uvlhub" id="markdown-toc-fetch-the-canonical-uvl-from-uvlhub">Fetch the canonical UVL from UVLHub</a></li>
+    </ol>
+  </li>
+  <li><a href="#validate-the-product-configuration" id="markdown-toc-validate-the-product-configuration">Validate the product configuration</a>    <ol>
+      <li><a href="#1-validate-the-uvl-feature-selection" id="markdown-toc-1-validate-the-uvl-feature-selection">1. Validate the UVL feature selection</a></li>
+      <li><a href="#2-check-for-conflicts-between-feature-contracts" id="markdown-toc-2-check-for-conflicts-between-feature-contracts">2. Check for conflicts between feature contracts</a></li>
+      <li><a href="#3-verify-the-load-order" id="markdown-toc-3-verify-the-load-order">3. Verify the load order</a></li>
+    </ol>
+  </li>
+  <li><a href="#derive-the-product" id="markdown-toc-derive-the-product">Derive the product</a></li>
+  <li><a href="#spl-derivation-in-a-nutshell" id="markdown-toc-spl-derivation-in-a-nutshell">SPL derivation in a nutshell</a></li>
 </ol><hr />
 <h2 id="system-requirements">
   
@@ -458,7 +482,7 @@ After completing these steps, the environment is ready for development.</p><hr /
 <!-- _includes/splent.html -->
 <p><span class="splent">SPLENT</span> runs natively on Linux and macOS.</p>
 
-<p>If you are using Windows, you must work inside <strong>WSL (Windows Subsystem for Linux)</strong>.<br />
+<p>If you are using Windows, you must work inside <strong>WSL (Windows Subsystem for Linux)</strong>.
 All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell.</p>
 
 <p>Before continuing, ensure that the following tools are installed:</p>
@@ -513,7 +537,7 @@ cd splent_workspace
 
 <blockquote class="important">
   <p>This step is only required for DiversoLab developers who have write access to the <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> repositories and need to modify the CLI, 
+<span class="splent">SPLENT</span> repositories and need to modify the CLI,
 the framework, or other core components of the ecosystem.
 If you are only using <!-- _includes/splent.html -->
 <span class="splent">SPLENT</span> to develop products, you can skip this section.</p>
@@ -615,10 +639,10 @@ make setup
 <p>At that point, you are already working within the official <!-- _includes/splent.html -->
 <span class="splent">SPLENT</span> environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any <!-- _includes/splent.html -->
 <span class="splent">SPLENT</span> command.</p><hr />
-<h2 id="create-a-sample-product">
+<h2 id="create-a-product">
   
   
-    <a href="#create-a-sample-product" class="anchor-heading" aria-labelledby="create-a-sample-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Create a sample product
+    <a href="#create-a-product" class="anchor-heading" aria-labelledby="create-a-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Create a product
   
   
 </h2>
@@ -631,106 +655,311 @@ This simply means that the <!-- _includes/splent.html -->
 <span class="splent">SPLENT CLI</span>
  is not yet associated with any product within the workspace.</p>
 
-<p>To create a test product called <code class="language-plaintext highlighter-rouge">sample_splent_app</code>, run:</p>
+<p>To create a product called <code class="language-plaintext highlighter-rouge">my_app</code>, run:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:create sample_splent_app
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:create my_app
 </code></pre></div></div>
 
 <blockquote class="important">
-  <p>This command generates the basic scaffolding for the product within the workspace:</p>
+  <p>This command generates the full scaffolding for the product within the workspace:</p>
 
   <ul>
-    <li>Standard folder structure</li>
-    <li>Product <code class="language-plaintext highlighter-rouge">pyproject.toml</code> file</li>
-    <li>Initial templates</li>
-    <li>Empty feature registry</li>
+    <li>Standard folder structure (<code class="language-plaintext highlighter-rouge">src/</code>, <code class="language-plaintext highlighter-rouge">scripts/</code>, <code class="language-plaintext highlighter-rouge">docker/</code>, <code class="language-plaintext highlighter-rouge">entrypoints/</code>, <code class="language-plaintext highlighter-rouge">uvl/</code>)</li>
+    <li>Product <code class="language-plaintext highlighter-rouge">pyproject.toml</code> (empty feature registry)</li>
+    <li>UVL variability model at <code class="language-plaintext highlighter-rouge">uvl/my_app.uvl</code></li>
+    <li>Docker Compose files and startup scripts</li>
     <li>Minimum configuration for the product to run</li>
   </ul>
 </blockquote>
 
-<p>Once created, you must tell the <!-- _includes/splent.html -->
-<span class="splent">SPLENT CLI</span>
- that this will be the active product:</p>
+<p>Once created, select it as the active product:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:select sample_splent_app
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:select my_app
 </code></pre></div></div>
 
-<p>From that moment on, the prompt will change to reflect that you are working within the product:</p>
+<p>From that moment on, the prompt reflects the active product:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(sample_splent_app) /workspace$
-</code></pre></div></div>
-
-<p>Everything you do with the <!-- _includes/splent.html -->
-<span class="splent">SPLENT CLI</span>
- (create features, configure the product, generate builds, etc.) will now apply to <code class="language-plaintext highlighter-rouge">sample_splent_app</code>. If you want to switch products in the future, you just need to use <code class="language-plaintext highlighter-rouge">splent product:select &lt;product_name&gt;</code> again.</p>
-<h2 id="synchronize-features">
-  
-  
-    <a href="#synchronize-features" class="anchor-heading" aria-labelledby="synchronize-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Synchronize features
-  
-  
-</h2>
-    
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:sync
-</code></pre></div></div>
-
-<p>This command downloads the features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> using their namespace and stores them in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</p><hr />
-<h2 id="generate-environment-variables">
-  
-  
-    <a href="#generate-environment-variables" class="anchor-heading" aria-labelledby="generate-environment-variables"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Generate environment variables
-  
-  
-</h2>
-    
-
-<p>Each feature can provide a <code class="language-plaintext highlighter-rouge">.env.example.dev</code>, and the product also has its own.
-For development work, <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> allows you to generate and unify all these variables into a single <code class="language-plaintext highlighter-rouge">.env</code>.</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:env --generate --all --dev
-</code></pre></div></div>
-
-<p>This creates (or updates) the <code class="language-plaintext highlighter-rouge">.env.example.dev</code> files generated from all features and the product.</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:env --merge --dev
-</code></pre></div></div>
-
-<p>This creates the final <code class="language-plaintext highlighter-rouge">.env</code> file for development by combining all variables, respecting the correct order (<code class="language-plaintext highlighter-rouge">product &gt; features</code>).</p><hr />
-<h2 id="launch-product-and-features">
-  
-  
-    <a href="#launch-product-and-features" class="anchor-heading" aria-labelledby="launch-product-and-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Launch product and features
-  
-  
-</h2>
-    
-
-<p>Both the product and features can have associated <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> files. The following command launches everything:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:up --dev
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(my_app) /workspace$
 </code></pre></div></div><hr />
-<h2 id="start-product">
+<h2 id="add-features">
   
   
-    <a href="#start-product" class="anchor-heading" aria-labelledby="start-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Start product
+    <a href="#add-features" class="anchor-heading" aria-labelledby="add-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Add features
   
   
 </h2>
     
 
-<p>Finally, we must start the product’s Docker container.</p>
+<p>A freshly created product has an empty feature list. You add features using <code class="language-plaintext highlighter-rouge">feature:attach</code> (for a versioned release from the cache) or <code class="language-plaintext highlighter-rouge">feature:add</code> (for an editable local feature).</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:run --dev
+<p>Attach all seven features that make up <code class="language-plaintext highlighter-rouge">sample_splent_app</code>:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_redis v1.1.0
+splent feature:attach splent-io/splent_feature_public v1.1.0
+splent feature:attach splent-io/splent_feature_mail v1.1.0
+splent feature:attach splent-io/splent_feature_confirmemail v1.1.0
+splent feature:attach splent-io/splent_feature_auth v1.1.1
+splent feature:attach splent-io/splent_feature_profile v1.1.0
+splent feature:attach splent-io/splent_feature_reset v1.1.0
 </code></pre></div></div>
 
-<p>To find out which port our product is running on, we launch:</p>
+<p>Each command:</p>
+<ul>
+  <li>Registers the feature in <code class="language-plaintext highlighter-rouge">pyproject.toml</code></li>
+  <li>Creates a symlink in <code class="language-plaintext highlighter-rouge">features/&lt;namespace&gt;/</code></li>
+  <li>Records the feature in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> with state <code class="language-plaintext highlighter-rouge">declared</code></li>
+</ul>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:port
+<p>To verify the lifecycle state of all features at any time:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status
+</code></pre></div></div><hr />
+<h2 id="declare-variability-constraints-in-the-uvl">
+  
+  
+    <a href="#declare-variability-constraints-in-the-uvl" class="anchor-heading" aria-labelledby="declare-variability-constraints-in-the-uvl"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Declare variability constraints in the UVL
+  
+  
+</h2>
+    
+
+<p>The file <code class="language-plaintext highlighter-rouge">uvl/sample_splent_app.uvl</code> was generated automatically with a blank scaffold. Open it and declare all features and their dependency constraints:</p>
+
+<pre><code class="language-uvl">features
+    sample_splent_app
+        mandatory
+            auth {org 'splent-io', package 'splent_feature_auth', version 'v1_1_1'}
+        mandatory
+            public {org 'splent-io', package 'splent_feature_public', version 'v1_1_0'}
+        optional
+            redis {org 'splent-io', package 'splent_feature_redis', version 'v1_1_0'}
+        optional
+            mail {org 'splent-io', package 'splent_feature_mail', version 'v1_1_0'}
+        optional
+            confirmemail {org 'splent-io', package 'splent_feature_confirmemail', version 'v1_1_0'}
+        optional
+            profile {org 'splent-io', package 'splent_feature_profile', version 'v1_1_0'}
+        optional
+            reset {org 'splent-io', package 'splent_feature_reset', version 'v1_1_0'}
+
+constraints
+    profile =&gt; auth
+    confirmemail =&gt; mail
+    reset =&gt; mail
+</code></pre>
+
+<p>These constraints mean: <code class="language-plaintext highlighter-rouge">profile</code> requires <code class="language-plaintext highlighter-rouge">auth</code>, and both <code class="language-plaintext highlighter-rouge">confirmemail</code> and <code class="language-plaintext highlighter-rouge">reset</code> require <code class="language-plaintext highlighter-rouge">mail</code>. The SPLENT runtime will enforce this order automatically.</p>
+<h3 id="register-the-uvl-on-uvlhub-and-add-the-doi">
+  
+  
+    <a href="#register-the-uvl-on-uvlhub-and-add-the-doi" class="anchor-heading" aria-labelledby="register-the-uvl-on-uvlhub-and-add-the-doi"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Register the UVL on UVLHub and add the DOI
+  
+  
+</h3>
+    
+
+<p>Once you have published your UVL model to <a href="https://uvlhub.io">UVLHub</a>, add the assigned DOI to <code class="language-plaintext highlighter-rouge">pyproject.toml</code>:</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[tool.splent.uvl]</span>
+<span class="py">mirror</span> <span class="p">=</span> <span class="s">"uvlhub.io"</span>
+<span class="py">doi</span>    <span class="p">=</span> <span class="s">"10.5281/zenodo.18873372"</span>
+<span class="py">file</span>   <span class="p">=</span> <span class="s">"sample_splent_app.uvl"</span>
 </code></pre></div></div>
 
-<p>We open the browser and navigate to <code class="language-plaintext highlighter-rouge">localhost:&lt;port&gt;</code>.</p>
+<p>For <code class="language-plaintext highlighter-rouge">sample_splent_app</code> the DOI is already known. For a brand-new product, publish the UVL first and then fill in the <code class="language-plaintext highlighter-rouge">doi</code> field.</p>
+<h3 id="fetch-the-canonical-uvl-from-uvlhub">
+  
+  
+    <a href="#fetch-the-canonical-uvl-from-uvlhub" class="anchor-heading" aria-labelledby="fetch-the-canonical-uvl-from-uvlhub"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Fetch the canonical UVL from UVLHub
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent uvl:fetch
+</code></pre></div></div>
+
+<p>This downloads the published UVL file from UVLHub into <code class="language-plaintext highlighter-rouge">uvl/</code> so that local validation tools can use it.</p><hr />
+<h2 id="validate-the-product-configuration">
+  
+  
+    <a href="#validate-the-product-configuration" class="anchor-heading" aria-labelledby="validate-the-product-configuration"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Validate the product configuration
+  
+  
+</h2>
+    
+
+<p>Before deriving a product, SPLENT requires that the configuration is <strong>provably valid</strong>. Two checks must pass:</p>
+<h3 id="1-validate-the-uvl-feature-selection">
+  
+  
+    <a href="#1-validate-the-uvl-feature-selection" class="anchor-heading" aria-labelledby="1-validate-the-uvl-feature-selection"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 1. Validate the UVL feature selection
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent uvl:check
+</code></pre></div></div>
+
+<p>This compares the features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> against the UVL constraints using <a href="https://flamapy.github.io">Flamapy</a>. It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>OK: configuration is satisfiable.
+</code></pre></div></div>
+
+<p>Run <code class="language-plaintext highlighter-rouge">splent uvl:check</code> every time you add or remove a feature to make sure the product configuration stays valid.</p>
+<h3 id="2-check-for-conflicts-between-feature-contracts">
+  
+  
+    <a href="#2-check-for-conflicts-between-feature-contracts" class="anchor-heading" aria-labelledby="2-check-for-conflicts-between-feature-contracts"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2. Check for conflicts between feature contracts
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:diff --all
+</code></pre></div></div>
+
+<p>This compares the contracts of all declared features and reports potential conflicts:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Severity</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>🚨 ERROR</td>
+      <td>Route or blueprint name collision — Flask will fail to start.</td>
+    </tr>
+    <tr>
+      <td>⚠️ WARNING</td>
+      <td>Model/service name collision or a declared dependency is missing from the product.</td>
+    </tr>
+    <tr>
+      <td>ℹ️ INFO</td>
+      <td>Shared hook slots or env vars — additive, worth reviewing.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  ✅ No conflicts detected.
+</code></pre></div></div>
+
+<p>Only ERROR-level findings block derivation. Resolve any errors before proceeding.</p>
+<h3 id="3-verify-the-load-order">
+  
+  
+    <a href="#3-verify-the-load-order" class="anchor-heading" aria-labelledby="3-verify-the-load-order"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3. Verify the load order
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:order
+</code></pre></div></div>
+
+<p>Expected output:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature load order — sample_splent_app
+  ──────────────────────────────────────────────────────────────────
+  #    Feature                                      Requires
+  ──────────────────────────────────────────────────────────────────
+  1    splent_feature_redis@v1.1.0                  —
+  2    splent_feature_public@v1.1.0                 —
+  3    splent_feature_mail@v1.1.0                   —
+  4    splent_feature_confirmemail@v1.1.0           mail
+  5    splent_feature_auth@v1.1.1                   —
+  6    splent_feature_profile@v1.1.0                auth
+  7    splent_feature_reset@v1.1.0                  mail
+
+  UVL: sample_splent_app.uvl
+</code></pre></div></div>
+
+<p>Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database.</p><hr />
+<h2 id="derive-the-product">
+  
+  
+    <a href="#derive-the-product" class="anchor-heading" aria-labelledby="derive-the-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Derive the product
+  
+  
+</h2>
+    
+
+<p>Once the product configuration is valid, derive and launch it with a single command:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:derive --dev
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">product:derive</code> is the super-command for SPL product derivation. It first re-runs the two pre-flight checks automatically — if either fails the pipeline is aborted before anything is installed or started. If both pass, it executes the full derivation pipeline:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. <code class="language-plaintext highlighter-rouge">product:sync</code></td>
+      <td>Downloads and installs all declared features from the cache.</td>
+    </tr>
+    <tr>
+      <td>2. <code class="language-plaintext highlighter-rouge">product:env --generate --all --dev</code></td>
+      <td>Generates <code class="language-plaintext highlighter-rouge">.env</code> files for the product and each feature.</td>
+    </tr>
+    <tr>
+      <td>3. <code class="language-plaintext highlighter-rouge">product:env --merge --dev</code></td>
+      <td>Merges all feature env vars into the product <code class="language-plaintext highlighter-rouge">.env</code>.</td>
+    </tr>
+    <tr>
+      <td>4. <code class="language-plaintext highlighter-rouge">product:up --dev</code></td>
+      <td>Starts all Docker Compose stacks (Redis, Mailhog, etc.).</td>
+    </tr>
+    <tr>
+      <td>5. <code class="language-plaintext highlighter-rouge">product:run --dev</code></td>
+      <td>Starts the product container, runs migrations, activates features.</td>
+    </tr>
+    <tr>
+      <td>6. <code class="language-plaintext highlighter-rouge">product:port</code></td>
+      <td>Prints the URL and port the product is running on.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Successful output ends with:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>✅ Product derived successfully.
+</code></pre></div></div>
+
+<p>Open the browser and navigate to the printed URL.</p>
+
+<p class="note">The startup scripts inside the container automatically apply migrations and advance feature states to <code class="language-plaintext highlighter-rouge">migrated</code> and then <code class="language-plaintext highlighter-rouge">active</code>. You can check the state of each feature at any time with <code class="language-plaintext highlighter-rouge">splent feature:status</code>.</p><hr />
+<h2 id="spl-derivation-in-a-nutshell">
+  
+  
+    <a href="#spl-derivation-in-a-nutshell" class="anchor-heading" aria-labelledby="spl-derivation-in-a-nutshell"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> SPL derivation in a nutshell
+  
+  
+</h2>
+    
+
+<p>The full flow from empty workspace to running product follows the Software Product Line lifecycle:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>product:create        → scaffold the product
+feature:attach        → select features (declare the configuration)
+UVL                   → formalise variability constraints
+uvl:fetch             → download the canonical model
+uvl:check             → prove the configuration is satisfiable        ┐
+feature:diff --all    → prove there are no inter-feature conflicts     ┤ pre-flight
+feature:order         → inspect the derived load order                 ┘
+product:derive --dev  → install, build, and launch
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">product:derive</code> owns the last phase. The commands before it own the configuration phase. Keep both phases clean and the product is always derivable.</p>
           
 
           

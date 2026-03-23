@@ -160,9 +160,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -204,6 +204,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -323,8 +339,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -430,7 +444,7 @@
 </h1>
     
 
-<p>Populate the database using feature-level seeders.</p><hr />
+<p class="fs-4 fw-300">Populate the database using feature-level seeders, in topological dependency order.</p><hr />
 <h2 id="usage">
   
   
@@ -440,15 +454,15 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:seed [MODULE] [--reset] [-y]
-</code></pre></div></div>
-<h3 id="examples">
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:seed [&lt;feature_name&gt;] [--reset] [-y]
+</code></pre></div></div><hr />
+<h2 id="examples">
   
   
     <a href="#examples" class="anchor-heading" aria-labelledby="examples"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Examples
   
   
-</h3>
+</h2>
     
 
 <p>Run all seeders:</p>
@@ -456,12 +470,12 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:seed
 </code></pre></div></div>
 
-<p>Seed only a specific feature:</p>
+<p>Seed only one feature:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:seed splent_feature_auth
 </code></pre></div></div>
 
-<p>Reset before seeding:</p>
+<p>Reset the database before seeding:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:seed --reset -y
 </code></pre></div></div><hr />
@@ -483,8 +497,8 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">MODULE</code></td>
-      <td>Optional. Seed only the specified feature module.</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
+      <td>Optional. Seed only this feature module.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">--reset</code></td>
@@ -505,7 +519,45 @@
 </h2>
     
 
-<p>Discovers and runs <code class="language-plaintext highlighter-rouge">seeders.py</code> files from each installed feature. Each feature can define its own seed data. If <code class="language-plaintext highlighter-rouge">--reset</code> is passed, the database is wiped first.</p><hr />
+<p>Discovers and runs <code class="language-plaintext highlighter-rouge">seeders.py</code> from each installed feature.</p>
+<h3 id="topological-execution-order">
+  
+  
+    <a href="#topological-execution-order" class="anchor-heading" aria-labelledby="topological-execution-order"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Topological execution order
+  
+  
+</h3>
+    
+
+<p>Seeders run in the <strong>same topological order</strong> as <code class="language-plaintext highlighter-rouge">feature:order</code> — features that depend on others always seed after their dependencies. This matters when a seeder creates data that references models from another feature (e.g. <code class="language-plaintext highlighter-rouge">splent_feature_auth</code> creates <code class="language-plaintext highlighter-rouge">User</code> records before <code class="language-plaintext highlighter-rouge">splent_feature_profile</code> creates <code class="language-plaintext highlighter-rouge">UserProfile</code> records that reference them).</p>
+
+<p>The order is resolved from the product’s UVL constraints. If no UVL is available, the <code class="language-plaintext highlighter-rouge">pyproject.toml</code> declaration order is used.</p>
+<h3 id="writing-a-seeder">
+  
+  
+    <a href="#writing-a-seeder" class="anchor-heading" aria-labelledby="writing-a-seeder"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Writing a seeder
+  
+  
+</h3>
+    
+
+<p>Each feature’s <code class="language-plaintext highlighter-rouge">seeders.py</code> must contain a class that extends <code class="language-plaintext highlighter-rouge">BaseSeeder</code> and implements <code class="language-plaintext highlighter-rouge">run()</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.seeders.BaseSeeder</span> <span class="kn">import</span> <span class="n">BaseSeeder</span>
+<span class="kn">from</span> <span class="n">splent_io.splent_feature_auth.models</span> <span class="kn">import</span> <span class="n">User</span>
+
+<span class="k">class</span> <span class="nc">AuthSeeder</span><span class="p">(</span><span class="n">BaseSeeder</span><span class="p">):</span>
+
+    <span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="n">users</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="nc">User</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="sh">"</span><span class="s">admin@example.com</span><span class="sh">"</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="sh">"</span><span class="s">secret</span><span class="sh">"</span><span class="p">),</span>
+        <span class="p">]</span>
+        <span class="n">self</span><span class="p">.</span><span class="nf">seed</span><span class="p">(</span><span class="n">users</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">self.seed(data)</code> inserts a list of model instances and returns them with database IDs assigned. It raises <code class="language-plaintext highlighter-rouge">SeederError</code> on integrity violations.</p>
+
+<p class="note">There is no <code class="language-plaintext highlighter-rouge">priority</code> attribute. Execution order is determined exclusively by the UVL dependency constraints, the same mechanism used at runtime and in <code class="language-plaintext highlighter-rouge">feature:order</code>.</p><hr />
 <h2 id="requirements">
   
   
@@ -518,7 +570,21 @@
 <ul>
   <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> must be set.</li>
   <li>The database must be reachable.</li>
-  <li>Features must define a <code class="language-plaintext highlighter-rouge">seeders.py</code> with a <code class="language-plaintext highlighter-rouge">run()</code> function.</li>
+  <li>Features must be installed (<code class="language-plaintext highlighter-rouge">splent product:sync</code>).</li>
+</ul><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/feature/order"><code class="language-plaintext highlighter-rouge">feature:order</code></a> — inspect the topological order before seeding</li>
+  <li><a href="/cli/database/reset"><code class="language-plaintext highlighter-rouge">db:reset</code></a> — wipe the database</li>
+  <li><a href="/cli/database/upgrade"><code class="language-plaintext highlighter-rouge">db:upgrade</code></a> — apply migrations before seeding</li>
 </ul>
           
 

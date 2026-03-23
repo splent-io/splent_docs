@@ -17,7 +17,7 @@ Roll back one or more migrations for a specific feature.
 ## Usage
 
 ```
-splent db:rollback <FEATURE> [--steps N]
+splent db:rollback <feature_name> [--steps N]
 ```
 
 ### Examples

@@ -20,7 +20,7 @@
 
 .site-nav > ul.nav-list:first-child > li > a,
 .site-nav > ul.nav-list:first-child > li > ul > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(2)) > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(24)) > a {
   background-image: none;
 }
 
@@ -29,14 +29,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(11) > ul > li:nth-child(2) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > ul > li:nth-child(24) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(11) > button svg {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > button svg {
   transform: rotate(-90deg);
 }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list > li.nav-list-item:nth-child(11) > ul.nav-list {
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list > li.nav-list-item:nth-child(1) > ul.nav-list {
   display: block;
 }
   </style>
@@ -58,20 +58,20 @@
 
 
   <!-- Begin Jekyll SEO tag v2.8.0 -->
-<title>webpack:compile | SPLENT official docs</title>
+<title>feature:hook:add | SPLENT official docs</title>
 <meta name="generator" content="Jekyll v4.3.3" />
-<meta property="og:title" content="webpack:compile" />
+<meta property="og:title" content="feature:hook:add" />
 <meta property="og:locale" content="en_US" />
 <meta name="description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
 <meta property="og:description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
-<link rel="canonical" href="http://0.0.0.0:4000/cli/misc/webpack-compile" />
-<meta property="og:url" content="http://0.0.0.0:4000/cli/misc/webpack-compile" />
+<link rel="canonical" href="http://0.0.0.0:4000/cli/feature/hook-add" />
+<meta property="og:url" content="http://0.0.0.0:4000/cli/feature/hook-add" />
 <meta property="og:site_name" content="SPLENT official docs" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary" />
-<meta property="twitter:title" content="webpack:compile" />
+<meta property="twitter:title" content="feature:hook:add" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"webpack:compile","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/misc/webpack-compile"}</script>
+{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"feature:hook:add","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/feature/hook-add"}</script>
 <!-- End Jekyll SEO tag -->
 
 
@@ -160,9 +160,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -204,6 +204,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -323,8 +339,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -414,23 +428,23 @@
       <nav aria-label="Breadcrumb" class="breadcrumb-nav">
   <ol class="breadcrumb-nav-list">
     <li class="breadcrumb-nav-list-item"><a href="/cli">SPLENT CLI</a></li>
-    <li class="breadcrumb-nav-list-item"><a href="/cli/misc">Utilities</a></li>
-    <li class="breadcrumb-nav-list-item"><span>webpack:compile</span></li>
+    <li class="breadcrumb-nav-list-item"><a href="/cli/feature">Working with features</a></li>
+    <li class="breadcrumb-nav-list-item"><span>feature:hook:add</span></li>
   </ol>
 </nav>
       <div id="main-content" class="main-content">
         <main>
           
-            <h1 class="no_toc" id="webpackcompile">
+            <h1 class="no_toc" id="featurehookadd">
   
   
-    <a href="#webpackcompile" class="anchor-heading" aria-labelledby="webpackcompile"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> webpack:compile
+    <a href="#featurehookadd" class="anchor-heading" aria-labelledby="featurehookadd"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> feature:hook:add
   
   
 </h1>
     
 
-<p>Compile webpack assets for one or all features.</p><hr />
+<p class="fs-4 fw-300">Add a new template hook registration to a feature’s <code class="language-plaintext highlighter-rouge">hooks.py</code>.</p><hr />
 <h2 id="usage">
   
   
@@ -440,35 +454,12 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent webpack:compile [FEATURE_NAME] [--watch]
-</code></pre></div></div>
-<h3 id="examples">
-  
-  
-    <a href="#examples" class="anchor-heading" aria-labelledby="examples"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Examples
-  
-  
-</h3>
-    
-
-<p>Compile all features:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent webpack:compile
-</code></pre></div></div>
-
-<p>Compile a specific feature:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent webpack:compile splent_feature_auth
-</code></pre></div></div>
-
-<p>Watch mode (recompile on change):</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent webpack:compile --watch
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:hook:add &lt;feature_ref&gt; &lt;slot&gt; &lt;function_name&gt;
 </code></pre></div></div><hr />
-<h2 id="options">
+<h2 id="arguments">
   
   
-    <a href="#options" class="anchor-heading" aria-labelledby="options"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Options
+    <a href="#arguments" class="anchor-heading" aria-labelledby="arguments"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Arguments
   
   
 </h2>
@@ -477,21 +468,92 @@
 <div class="table-wrapper"><table>
   <thead>
     <tr>
-      <th>Option</th>
+      <th>Argument</th>
       <th>Description</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">FEATURE_NAME</code></td>
-      <td>Optional. Compile only this feature’s assets.</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_ref&gt;</code></td>
+      <td>Editable feature: <code class="language-plaintext highlighter-rouge">splent_feature_notes</code> or <code class="language-plaintext highlighter-rouge">splent-io/splent_feature_notes</code></td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">--watch</code></td>
-      <td>Enable watch mode for continuous recompilation during development.</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;slot&gt;</code></td>
+      <td>Hook slot name, e.g. <code class="language-plaintext highlighter-rouge">layout.sidebar</code> or <code class="language-plaintext highlighter-rouge">nav.top_links</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;function_name&gt;</code></td>
+      <td>Python function name for the hook callback, e.g. <code class="language-plaintext highlighter-rouge">render_notes_sidebar</code></td>
     </tr>
   </tbody>
-</table></div>
+</table></div><hr />
+<h2 id="example">
+  
+  
+    <a href="#example" class="anchor-heading" aria-labelledby="example"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example
+  
+  
+</h2>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:hook:add splent_feature_notes layout.sidebar render_notes_sidebar
+</code></pre></div></div><hr />
+<h2 id="description">
+  
+  
+    <a href="#description" class="anchor-heading" aria-labelledby="description"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Description
+  
+  
+</h2>
+    
+
+<p>This command:</p>
+
+<ol>
+  <li>If <code class="language-plaintext highlighter-rouge">hooks.py</code> does not exist, creates it with the standard framework imports.</li>
+  <li>Appends a function stub for <code class="language-plaintext highlighter-rouge">&lt;function_name&gt;</code>.</li>
+  <li>Appends a <code class="language-plaintext highlighter-rouge">register_template_hook("&lt;slot&gt;", &lt;function_name&gt;)</code> call.</li>
+  <li>Updates <code class="language-plaintext highlighter-rouge">[tool.splent.contract.provides].hooks</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
+</ol>
+
+<p>The generated stub in <code class="language-plaintext highlighter-rouge">hooks.py</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">render_notes_sidebar</span><span class="p">():</span>
+    <span class="k">return</span> <span class="sh">""</span>  <span class="c1"># TODO: render your hook fragment here
+</span>
+
+<span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">layout.sidebar</span><span class="sh">"</span><span class="p">,</span> <span class="n">render_notes_sidebar</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Replace the stub body with a <code class="language-plaintext highlighter-rouge">render_template(...)</code> call or any HTML string.</p><hr />
+<h2 id="requirements">
+  
+  
+    <a href="#requirements" class="anchor-heading" aria-labelledby="requirements"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Requirements
+  
+  
+</h2>
+    
+
+<ul>
+  <li>The feature must be editable (no <code class="language-plaintext highlighter-rouge">@version</code> suffix). Versioned snapshots are immutable.</li>
+  <li>The slot name must not already be registered in <code class="language-plaintext highlighter-rouge">hooks.py</code>.</li>
+  <li>The function name must not already be used in <code class="language-plaintext highlighter-rouge">hooks.py</code>.</li>
+</ul><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/feature/hooks"><code class="language-plaintext highlighter-rouge">feature:hooks</code></a> — list current hooks</li>
+  <li><a href="/cli/feature/hook-remove"><code class="language-plaintext highlighter-rouge">feature:hook:remove</code></a> — remove a hook</li>
+  <li><a href="/framework/template-system">Template system</a> — hook slot naming conventions</li>
+</ul>
           
 
           

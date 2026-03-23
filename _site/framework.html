@@ -158,9 +158,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -202,6 +202,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -321,8 +337,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -413,13 +427,314 @@
       <div id="main-content" class="main-content">
         <main>
           
-            <h1 id="splent-framework">
+            <h1 class="no_toc" id="splent-framework">
   
   
     <a href="#splent-framework" class="anchor-heading" aria-labelledby="splent-framework"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> SPLENT Framework
   
   
 </h1>
+    
+
+<p class="fs-4 fw-300"><code class="language-plaintext highlighter-rouge">splent_framework</code> is the core library that every SPLENT product runs on. It wires together Flask, SQLAlchemy, Alembic, Flask-Session, and a feature loading pipeline into a single coherent application factory.</p>
+
+<p class="fs-4 fw-300">Developers building features or products almost never call framework internals directly — the CLI scaffolds the right hooks, and the factory wires everything at startup. This section documents the internals for contributors, advanced users, and anyone who wants to understand exactly what happens when <code class="language-plaintext highlighter-rouge">create_app()</code> runs.</p><hr />
+<h2 id="architecture">
+  
+  
+    <a href="#architecture" class="anchor-heading" aria-labelledby="architecture"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Architecture
+  
+  
+</h2>
+    
+
+<p>The framework is organised around a <strong>manager pattern</strong>: each subsystem is owned by a single manager class that is instantiated once during <code class="language-plaintext highlighter-rouge">create_app()</code> and never touched again at runtime.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent_framework/
+├── managers/
+│   ├── config_manager.py          ConfigManager
+│   ├── migration_manager.py       MigrationManager (+ db alias)
+│   ├── feature_manager.py         FeatureManager
+│   ├── feature_loader.py          FeatureLoader + collaborators
+│   ├── feature_order.py           FeatureLoadOrderResolver
+│   ├── namespace_manager.py       NamespaceManager
+│   ├── session_manager.py         SessionManager
+│   ├── jinja_manager.py           JinjaManager
+│   ├── error_handler_manager.py   ErrorHandlerManager
+│   └── task_queue_manager.py      TaskQueueManager
+├── blueprints/
+│   └── base_blueprint.py          BaseBlueprint
+├── repositories/
+│   └── BaseRepository.py          BaseRepository[T]
+├── services/
+│   └── BaseService.py             BaseService
+├── seeders/
+│   └── BaseSeeder.py              BaseSeeder
+├── resources/
+│   └── generic_resource.py        GenericResource
+├── serialisers/
+│   └── serializer.py              Serializer
+├── hooks/
+│   └── template_hooks.py          Template hook registry
+├── context/
+│   └── context_manager.py         Jinja context builder
+├── utils/
+│   ├── path_utils.py              PathUtils
+│   ├── pyproject_reader.py        PyprojectReader
+│   └── feature_utils.py           get_features_from_pyproject
+├── configuration/
+│   └── default_config.py          Config / DevelopmentConfig / ...
+├── fixtures/
+│   └── fixtures.py                pytest fixtures
+└── db.py                          SQLAlchemy singleton
+</code></pre></div></div><hr />
+<h2 id="initialization-sequence">
+  
+  
+    <a href="#initialization-sequence" class="anchor-heading" aria-labelledby="initialization-sequence"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Initialization sequence
+  
+  
+</h2>
+    
+
+<p><code class="language-plaintext highlighter-rouge">create_app()</code> in every SPLENT product runs the same pipeline, in this order:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>create_app(config_name)
+  │
+  ├── NamespaceManager.init_app()        set up Python namespace packages
+  ├── ConfigManager.init_app()           load product or default config
+  ├── MigrationManager(app)              init SQLAlchemy + Alembic
+  ├── SessionManager(app)                init Flask-Session
+  ├── LoggingManager(app)                configure logging
+  ├── ErrorHandlerManager(app)           register HTTP error handlers
+  ├── JinjaManager(app, context)         context processors + template hooks
+  └── FeatureManager(app).register_features()
+        │
+        ├── read pyproject.toml feature list
+        ├── resolve topological load order via UVL
+        └── for each feature (in order):
+              ├── locate symlink in features/
+              ├── validate src/ structure
+              ├── add to sys.path + import
+              ├── call feature.config.inject_config(app)
+              ├── call feature.init_feature(app)
+              └── register Blueprint instances
+</code></pre></div></div>
+
+<p>See <a href="/framework/application-initialization">Application initialization</a> for the full breakdown.</p><hr />
+<h2 id="what-features-must-provide">
+  
+  
+    <a href="#what-features-must-provide" class="anchor-heading" aria-labelledby="what-features-must-provide"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> What features must provide
+  
+  
+</h2>
+    
+
+<p>A feature loaded by <code class="language-plaintext highlighter-rouge">FeatureManager</code> must expose certain hooks in its <code class="language-plaintext highlighter-rouge">__init__.py</code>. The framework calls them in order:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Hook</th>
+      <th>Required</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;bp_name&gt; = BaseBlueprint(...)</code></td>
+      <td>Yes</td>
+      <td>Blueprint the framework registers with Flask</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">init_feature(app)</code></td>
+      <td>No</td>
+      <td>One-time setup (register extensions, configure services)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">inject_context_vars(app)</code></td>
+      <td>No</td>
+      <td>Return a dict injected into every Jinja template as globals</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>In <code class="language-plaintext highlighter-rouge">config.py</code> (optional, at the feature root):</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Hook</th>
+      <th>Required</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">inject_config(app)</code></td>
+      <td>No</td>
+      <td>Modify <code class="language-plaintext highlighter-rouge">app.config</code> before any blueprint is registered</td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="manager-reference">
+  
+  
+    <a href="#manager-reference" class="anchor-heading" aria-labelledby="manager-reference"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Manager reference
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Manager</th>
+      <th>File</th>
+      <th>Responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ConfigManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/config_manager.py</code></td>
+      <td>Load product or default config into <code class="language-plaintext highlighter-rouge">app.config</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MigrationManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/migration_manager.py</code></td>
+      <td>SQLAlchemy + Flask-Migrate + <code class="language-plaintext highlighter-rouge">splent_migrations</code> table</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FeatureManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/feature_manager.py</code></td>
+      <td>High-level feature registration orchestrator</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FeatureLoader</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/feature_loader.py</code></td>
+      <td>Full pipeline for a single feature (resolve → validate → import → integrate)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FeatureLoadOrderResolver</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/feature_order.py</code></td>
+      <td>Kahn topological sort using UVL constraints</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NamespaceManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/namespace_manager.py</code></td>
+      <td>Python namespace packages for <code class="language-plaintext highlighter-rouge">.splent_cache/features/</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SessionManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/session_manager.py</code></td>
+      <td>Flask-Session (Redis-backed or filesystem)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">JinjaManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/jinja_manager.py</code></td>
+      <td>Context processors + template hook globals</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ErrorHandlerManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/error_handler_manager.py</code></td>
+      <td>400/401/404/500 error handlers with product override</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TaskQueueManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/task_queue_manager.py</code></td>
+      <td>RQ (Redis Queue) singleton for background tasks</td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="base-classes-reference">
+  
+  
+    <a href="#base-classes-reference" class="anchor-heading" aria-labelledby="base-classes-reference"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Base classes reference
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th>File</th>
+      <th>What it gives you</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BaseBlueprint</code></td>
+      <td><code class="language-plaintext highlighter-rouge">blueprints/base_blueprint.py</code></td>
+      <td>Blueprint with automatic asset routing</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BaseRepository[T]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">repositories/BaseRepository.py</code></td>
+      <td>Generic CRUD over a SQLAlchemy model</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BaseService</code></td>
+      <td><code class="language-plaintext highlighter-rouge">services/BaseService.py</code></td>
+      <td>Service layer wrapping a repository</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BaseSeeder</code></td>
+      <td><code class="language-plaintext highlighter-rouge">seeders/BaseSeeder.py</code></td>
+      <td>Database seeding abstraction with error handling</td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="docs-in-this-section">
+  
+  
+    <a href="#docs-in-this-section" class="anchor-heading" aria-labelledby="docs-in-this-section"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Docs in this section
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Page</th>
+      <th>What it covers</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/framework/application-initialization">Application initialization</a></td>
+      <td><code class="language-plaintext highlighter-rouge">create_app()</code> factory, manager wiring, initialization order</td>
+    </tr>
+    <tr>
+      <td><a href="/framework/configuration">Configuration</a></td>
+      <td>Config hierarchy: framework defaults → product → feature → service</td>
+    </tr>
+    <tr>
+      <td><a href="/framework/feature-loading">Feature loading</a></td>
+      <td><code class="language-plaintext highlighter-rouge">FeatureManager</code>, <code class="language-plaintext highlighter-rouge">FeatureLoader</code>, <code class="language-plaintext highlighter-rouge">FeatureLoadOrderResolver</code>, <code class="language-plaintext highlighter-rouge">FeatureRef</code></td>
+    </tr>
+    <tr>
+      <td><a href="/framework/base-classes">Base classes</a></td>
+      <td><code class="language-plaintext highlighter-rouge">BaseBlueprint</code>, <code class="language-plaintext highlighter-rouge">BaseRepository</code>, <code class="language-plaintext highlighter-rouge">BaseService</code>, <code class="language-plaintext highlighter-rouge">BaseSeeder</code></td>
+    </tr>
+    <tr>
+      <td><a href="/framework/database">Database</a></td>
+      <td><code class="language-plaintext highlighter-rouge">db</code> singleton, <code class="language-plaintext highlighter-rouge">MigrationManager</code>, <code class="language-plaintext highlighter-rouge">splent_migrations</code> table</td>
+    </tr>
+    <tr>
+      <td><a href="/framework/template-system">Template system</a></td>
+      <td><code class="language-plaintext highlighter-rouge">JinjaManager</code>, template hooks, <code class="language-plaintext highlighter-rouge">inject_context_vars</code></td>
+    </tr>
+    <tr>
+      <td><a href="/framework/testing">Testing</a></td>
+      <td>pytest fixtures, test client, DB isolation</td>
+    </tr>
+  </tbody>
+</table></div>
           
 
           
@@ -434,6 +749,26 @@
 
   <li>
     <a href="/framework/configuration">Configuration</a>
+  </li>
+
+  <li>
+    <a href="/framework/feature-loading">Feature loading</a>
+  </li>
+
+  <li>
+    <a href="/framework/base-classes">Base classes</a>
+  </li>
+
+  <li>
+    <a href="/framework/database">Database</a>
+  </li>
+
+  <li>
+    <a href="/framework/template-system">Template system</a>
+  </li>
+
+  <li>
+    <a href="/framework/testing">Testing</a>
   </li>
 
 </ul>

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: feature:attach
-parent:  Working with features
+parent: Working with features
 grand_parent: SPLENT CLI
 permalink: /cli/feature/attach
 nav_order: 5
@@ -10,7 +10,8 @@ nav_order: 5
 # feature:attach
 {: .no_toc }
 
-Attach a released feature version to the active product.
+Attach a released (versioned) feature to the active product.
+{: .fs-4 .fw-300 }
 
 ---
 
@@ -20,13 +21,13 @@ Attach a released feature version to the active product.
 splent feature:attach <namespace>/<feature_name> <version>
 ```
 
-### Example
+---
+
+## Example
 
 ```
-splent feature:attach splent_io/notepad v1.2.0
+splent feature:attach splent-io/splent_feature_auth v1.1.1
 ```
-
-If no namespace is provided, `splent-io` is used by default.
 
 ---
 
@@ -34,19 +35,45 @@ If no namespace is provided, `splent-io` is used by default.
 
 This command:
 
-- Verifies that the specified GitHub tag exists.
-- Clones the feature version into `.splent_cache` (if missing).
-- Updates the product’s `pyproject.toml` to reference `feature@version`.
-- Creates or updates a versioned symlink inside the product’s `features/` directory.
+1. Verifies that the specified GitHub tag exists.
+2. Clones the feature version into `.splent_cache` (if not already cached).
+3. Adds `<feature_name>@<version>` to `[project.optional-dependencies].features` in the product's `pyproject.toml`.
+4. Creates a versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
+5. Records the feature in `splent.manifest.json` with state **`declared`**.
 
-The active product is determined by the `SPLENT_APP` environment variable.
+The feature is now part of the product but not yet installed. Run `splent product:sync` to pip-install it.
 
 ---
 
-## Resulting location
+## Requirements
 
-Cached feature:
+- A product must be selected (`splent product:select`).
+- `SPLENT_APP` must be set.
+- The feature must be published on GitHub at the specified tag.
+
+---
+
+## Result
+
+Cached snapshot:
 
 ```
 <workspace>/.splent_cache/features/<namespace>/<feature_name>@<version>/
 ```
+
+Symlink in product:
+
+```
+<product>/features/<namespace>/<feature_name>@<version>/  →  .splent_cache/features/...
+```
+
+State in `splent.manifest.json`: `declared`
+
+---
+
+## See also
+
+- [`feature:add`](/cli/feature/add) — add a non-versioned (editable) feature instead
+- [`feature:detach`](/cli/feature/detach) — undo this operation
+- [`feature:status`](/cli/feature/status) — verify the feature state
+- [`product:sync`](/cli/product/sync) — install all declared features

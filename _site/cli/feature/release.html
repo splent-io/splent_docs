@@ -160,9 +160,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -204,6 +204,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -323,8 +339,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -430,7 +444,27 @@
 </h1>
     
 
-<p>Release a feature: bump version, tag, publish to GitHub and PyPI, and create a versioned cache snapshot.</p><hr />
+<p class="fs-4 fw-300">Release a feature: auto-infer its contract, bump version, tag, publish to GitHub and PyPI, and create a versioned cache snapshot.</p><hr />
+<h2 class="no_toc text-delta" id="table-of-contents">
+  
+  
+    <a href="#table-of-contents" class="anchor-heading" aria-labelledby="table-of-contents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Table of contents
+  
+  
+</h2>
+    
+
+<ol id="markdown-toc">
+  <li><a href="#usage" id="markdown-toc-usage">Usage</a></li>
+  <li><a href="#examples" id="markdown-toc-examples">Examples</a></li>
+  <li><a href="#description" id="markdown-toc-description">Description</a></li>
+  <li><a href="#automatic-contract-inference" id="markdown-toc-automatic-contract-inference">Automatic contract inference</a></li>
+  <li><a href="#options" id="markdown-toc-options">Options</a></li>
+  <li><a href="#requirements" id="markdown-toc-requirements">Requirements</a></li>
+  <li><a href="#result" id="markdown-toc-result">Result</a></li>
+  <li><a href="#notes" id="markdown-toc-notes">Notes</a></li>
+  <li><a href="#see-also" id="markdown-toc-see-also">See also</a></li>
+</ol><hr />
 <h2 id="usage">
   
   
@@ -440,25 +474,23 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release &lt;feature_ref&gt; &lt;version&gt; [--attach]
-</code></pre></div></div>
-<h3 id="examples">
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; [--attach]
+</code></pre></div></div><hr />
+<h2 id="examples">
   
   
     <a href="#examples" class="anchor-heading" aria-labelledby="examples"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Examples
   
   
-</h3>
+</h2>
     
 
-<p>Release and publish:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent_io/notepad v1.3.0
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent-io/splent_feature_auth v1.2.0
 </code></pre></div></div>
 
 <p>Release and automatically attach to the current product:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent_io/notepad v1.3.0 --attach
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent-io/splent_feature_auth v1.2.0 --attach
 </code></pre></div></div><hr />
 <h2 id="description">
   
@@ -469,19 +501,132 @@
 </h2>
     
 
-<p>This command performs a full release pipeline for a feature:</p>
+<p>Performs a full release pipeline:</p>
 
 <ol>
-  <li>Updates the version in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
-  <li>Commits and pushes changes (if needed).</li>
+  <li><strong>Infers the feature contract</strong> from source code (see below).</li>
+  <li>Writes the inferred contract to <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> in the feature’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
+  <li>Updates <code class="language-plaintext highlighter-rouge">[project].version</code> to <code class="language-plaintext highlighter-rouge">&lt;version&gt;</code>.</li>
+  <li>Commits and pushes the changes.</li>
   <li>Creates and pushes a Git tag.</li>
   <li>Creates a GitHub Release.</li>
   <li>Builds and uploads the package to PyPI.</li>
   <li>Creates a versioned snapshot in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</li>
-  <li>Optionally attaches the released version to the active product.</li>
-</ol>
+  <li>Optionally attaches the released version to the active product (<code class="language-plaintext highlighter-rouge">--attach</code>).</li>
+</ol><hr />
+<h2 id="automatic-contract-inference">
+  
+  
+    <a href="#automatic-contract-inference" class="anchor-heading" aria-labelledby="automatic-contract-inference"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Automatic contract inference
+  
+  
+</h2>
+    
 
-<p>The active product is determined by <code class="language-plaintext highlighter-rouge">SPLENT_APP</code>.</p><hr />
+<p>Before any versioning step, <code class="language-plaintext highlighter-rouge">feature:release</code> scans the feature’s source code and rewrites <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>:</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[tool.splent.contract]</span>
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Authentication feature"</span>   <span class="c"># ← preserved if already set</span>
+
+<span class="nn">[tool.splent.contract.provides]</span>
+<span class="py">routes</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"/auth/login"</span><span class="p">,</span> <span class="s">"/auth/logout"</span><span class="p">,</span> <span class="s">"/auth/register"</span><span class="p">]</span>
+<span class="py">blueprints</span> <span class="p">=</span> <span class="p">[</span><span class="s">"auth_bp"</span><span class="p">]</span>
+<span class="py">models</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"User"</span><span class="p">]</span>
+<span class="py">commands</span>   <span class="p">=</span> <span class="p">[]</span>
+<span class="py">hooks</span>      <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">,</span> <span class="s">"layout.authenticated_sidebar"</span><span class="p">]</span>
+<span class="py">services</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"AuthService"</span><span class="p">]</span>
+<span class="py">docker</span>     <span class="p">=</span> <span class="p">[]</span>
+
+<span class="nn">[tool.splent.contract.requires]</span>
+<span class="py">features</span>  <span class="p">=</span> <span class="p">[]</span>
+<span class="py">env_vars</span>  <span class="p">=</span> <span class="p">[</span><span class="s">"SECRET_KEY"</span><span class="p">,</span> <span class="s">"MAIL_SERVER"</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p><strong>What is scanned:</strong></p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Source file</th>
+      <th>What is detected</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.routes</code></td>
+      <td><code class="language-plaintext highlighter-rouge">routes.py</code></td>
+      <td><code class="language-plaintext highlighter-rouge">@&lt;bp&gt;.route(...)</code> decorator paths</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.blueprints</code></td>
+      <td><code class="language-plaintext highlighter-rouge">__init__.py</code></td>
+      <td><code class="language-plaintext highlighter-rouge">BaseBlueprint</code> / <code class="language-plaintext highlighter-rouge">Blueprint</code> variable names</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.models</code></td>
+      <td><code class="language-plaintext highlighter-rouge">models.py</code></td>
+      <td><code class="language-plaintext highlighter-rouge">class &lt;Name&gt;(db.Model)</code> definitions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.commands</code></td>
+      <td>—</td>
+      <td>Always <code class="language-plaintext highlighter-rouge">[]</code> (reserved for future CLI commands)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.hooks</code></td>
+      <td><code class="language-plaintext highlighter-rouge">hooks.py</code></td>
+      <td><code class="language-plaintext highlighter-rouge">register_template_hook("slot", func)</code> slot names</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.services</code></td>
+      <td><code class="language-plaintext highlighter-rouge">services.py</code></td>
+      <td><code class="language-plaintext highlighter-rouge">class &lt;Name&gt;(BaseService)</code> definitions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.docker</code></td>
+      <td>feature root</td>
+      <td><code class="language-plaintext highlighter-rouge">docker-compose*.yml</code> / <code class="language-plaintext highlighter-rouge">docker-compose*.yaml</code> files</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">requires.features</code></td>
+      <td>all <code class="language-plaintext highlighter-rouge">.py</code> files</td>
+      <td>Imports of other <code class="language-plaintext highlighter-rouge">splent_feature_*</code> packages</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">requires.env_vars</code></td>
+      <td>all <code class="language-plaintext highlighter-rouge">.py</code> files</td>
+      <td><code class="language-plaintext highlighter-rouge">os.getenv(...)</code> and <code class="language-plaintext highlighter-rouge">os.environ[...]</code> calls</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The developer’s <code class="language-plaintext highlighter-rouge">description</code> field is preserved across releases. Everything else is regenerated from source.</p>
+
+<p class="important">Run <code class="language-plaintext highlighter-rouge">splent feature:release</code> after every meaningful change to keep the contract accurate. Other products and <code class="language-plaintext highlighter-rouge">uvl:check</code> rely on this data.</p><hr />
+<h2 id="options">
+  
+  
+    <a href="#options" class="anchor-heading" aria-labelledby="options"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Options
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--attach</code></td>
+      <td>After release, attach the new version to the active product.</td>
+    </tr>
+  </tbody>
+</table></div><hr />
 <h2 id="requirements">
   
   
@@ -491,19 +636,34 @@
 </h2>
     
 
-<p>Environment variables required:</p>
+<p>Environment variables:</p>
 
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code></li>
-  <li><code class="language-plaintext highlighter-rouge">TWINE_USERNAME</code> or <code class="language-plaintext highlighter-rouge">PYPI_USERNAME</code></li>
-  <li><code class="language-plaintext highlighter-rouge">TWINE_PASSWORD</code> or <code class="language-plaintext highlighter-rouge">PYPI_PASSWORD</code></li>
-</ul>
-
-<p>Optional:</p>
-
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code> (required for automatic GitHub Release)</li>
-</ul><hr />
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SPLENT_APP</code></td>
+      <td>Active product (required for <code class="language-plaintext highlighter-rouge">--attach</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TWINE_USERNAME</code> / <code class="language-plaintext highlighter-rouge">PYPI_USERNAME</code></td>
+      <td>PyPI authentication</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TWINE_PASSWORD</code> / <code class="language-plaintext highlighter-rouge">PYPI_PASSWORD</code></td>
+      <td>PyPI authentication</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code></td>
+      <td>Required for creating GitHub Releases</td>
+    </tr>
+  </tbody>
+</table></div><hr />
 <h2 id="result">
   
   
@@ -516,6 +676,7 @@
 <p>After a successful release:</p>
 
 <ul>
+  <li>The feature contract in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> is up to date.</li>
   <li>A Git tag is pushed.</li>
   <li>A GitHub Release is created.</li>
   <li>The package is published to PyPI.</li>
@@ -525,7 +686,7 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/
 </code></pre></div></div>
 
-<p>If <code class="language-plaintext highlighter-rouge">--attach</code> is used, the feature version is also linked to the current product.</p><hr />
+<p>If <code class="language-plaintext highlighter-rouge">--attach</code> is used, the feature version is also linked to the active product and recorded in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> with state <code class="language-plaintext highlighter-rouge">declared</code>.</p><hr />
 <h2 id="notes">
   
   
@@ -537,7 +698,22 @@
 
 <ul>
   <li>The feature must be in editable (non-versioned) state in the cache.</li>
-  <li>Versioned references (e.g., <code class="language-plaintext highlighter-rouge">feature@v1.0.0</code>) cannot be released.</li>
+  <li>Versioned snapshots (<code class="language-plaintext highlighter-rouge">feature@v1.0.0</code>) cannot be released — use <code class="language-plaintext highlighter-rouge">feature:edit</code> first to convert to editable.</li>
+</ul><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/feature/attach"><code class="language-plaintext highlighter-rouge">feature:attach</code></a> — pin a released version to a product</li>
+  <li><a href="/cli/feature/diff"><code class="language-plaintext highlighter-rouge">feature:diff</code></a> — compare two feature contracts before releasing</li>
+  <li><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a> — verify state after attaching</li>
+  <li><a href="/pyproject#in-a-feature">Feature contract</a> — contract format reference</li>
 </ul>
           
 

@@ -160,9 +160,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -204,6 +204,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -323,8 +339,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -430,7 +444,7 @@
 </h1>
     
 
-<p>Detach a versioned feature from the active product without deleting the cached copy.</p><hr />
+<p class="fs-4 fw-300">Detach a versioned (pinned) feature from the active product without deleting the cached copy.</p><hr />
 <h2 id="usage">
   
   
@@ -440,21 +454,19 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:detach &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt;
-</code></pre></div></div>
-<h3 id="example">
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:detach &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; [--force]
+</code></pre></div></div><hr />
+<h2 id="example">
   
   
     <a href="#example" class="anchor-heading" aria-labelledby="example"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example
   
   
-</h3>
+</h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:detach splent_io/notepad v1.2.0
-</code></pre></div></div>
-
-<p>If no namespace is provided, <code class="language-plaintext highlighter-rouge">splent-io</code> is used by default.</p><hr />
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:detach splent-io/splent_feature_auth v1.1.1
+</code></pre></div></div><hr />
 <h2 id="description">
   
   
@@ -466,13 +478,79 @@
 
 <p>This command:</p>
 
-<ul>
-  <li>Removes the version pin in the product <code class="language-plaintext highlighter-rouge">pyproject.toml</code> (reverts <code class="language-plaintext highlighter-rouge">feature@version</code> back to <code class="language-plaintext highlighter-rouge">feature</code>).</li>
-  <li>Removes the versioned symlink in <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/</code>.</li>
-  <li>Keeps <code class="language-plaintext highlighter-rouge">.splent_cache</code> untouched.</li>
-</ul>
+<ol>
+  <li>Checks that no other installed feature depends on <code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code> (dependency guard).</li>
+  <li>Checks that the feature has not had migrations applied (migration state guard).</li>
+  <li>Removes the <code class="language-plaintext highlighter-rouge">feature_name@version</code> reference from <code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
+  <li>Removes the versioned symlink at <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;</code>.</li>
+  <li>Removes the feature entry from <code class="language-plaintext highlighter-rouge">splent.manifest.json</code>.</li>
+</ol>
 
-<p>The active product is determined by <code class="language-plaintext highlighter-rouge">SPLENT_APP</code>.</p><hr />
+<p><code class="language-plaintext highlighter-rouge">.splent_cache</code> is left untouched — the versioned snapshot remains available for reuse.</p><hr />
+<h2 id="safety-guards">
+  
+  
+    <a href="#safety-guards" class="anchor-heading" aria-labelledby="safety-guards"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Safety guards
+  
+  
+</h2>
+    
+<h3 id="dependency-guard">
+  
+  
+    <a href="#dependency-guard" class="anchor-heading" aria-labelledby="dependency-guard"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Dependency guard
+  
+  
+</h3>
+    
+
+<p>If another installed feature declares <code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code> in its <code class="language-plaintext highlighter-rouge">[tool.splent.contract.requires].features</code>, the command aborts:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>❌ Cannot detach 'splent_feature_auth': the following installed features depend on it:
+   • splent_feature_profile
+   Remove those features first, or use --force to bypass.
+</code></pre></div></div>
+<h3 id="migration-state-guard">
+  
+  
+    <a href="#migration-state-guard" class="anchor-heading" aria-labelledby="migration-state-guard"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Migration state guard
+  
+  
+</h3>
+    
+
+<p>If the feature has state <code class="language-plaintext highlighter-rouge">migrated</code> or <code class="language-plaintext highlighter-rouge">active</code> in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code>, the command aborts:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>❌ Feature 'splent_feature_auth' has migrations applied (state: active).
+   Roll them back first:
+   splent db:rollback splent_feature_auth --steps 999
+   Or use --force to skip this check.
+</code></pre></div></div>
+
+<p>Roll back the feature’s migrations before detaching to avoid leaving orphaned tables in the database.</p><hr />
+<h2 id="options">
+  
+  
+    <a href="#options" class="anchor-heading" aria-labelledby="options"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Options
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--force</code></td>
+      <td>Skip both the dependency guard and the migration state guard. Use with care.</td>
+    </tr>
+  </tbody>
+</table></div><hr />
 <h2 id="requirements">
   
   
@@ -483,9 +561,25 @@
     
 
 <ul>
-  <li>A product must be selected (<code class="language-plaintext highlighter-rouge">SPLENT_APP</code> set).</li>
-  <li>The product must contain <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
+  <li>A product must be selected (<code class="language-plaintext highlighter-rouge">splent product:select</code>).</li>
+  <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> must be set.</li>
+  <li><code class="language-plaintext highlighter-rouge">pyproject.toml</code> must exist in the product root.</li>
   <li>The feature version must be currently linked in the product.</li>
+</ul><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/feature/remove"><code class="language-plaintext highlighter-rouge">feature:remove</code></a> — remove a non-versioned (editable) feature</li>
+  <li><a href="/cli/feature/attach"><code class="language-plaintext highlighter-rouge">feature:attach</code></a> — re-attach a version to the product</li>
+  <li><a href="/cli/database/rollback"><code class="language-plaintext highlighter-rouge">db:rollback</code></a> — roll back migrations before detaching</li>
+  <li><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a> — check current lifecycle states</li>
 </ul>
           
 

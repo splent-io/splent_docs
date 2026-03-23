@@ -160,9 +160,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -204,6 +204,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -323,8 +339,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -420,7 +434,7 @@
       <div id="main-content" class="main-content">
         <main>
           
-            <h1 id="working-with-features">
+            <h1 class="no_toc" id="working-with-features">
   
   
     <a href="#working-with-features" class="anchor-heading" aria-labelledby="working-with-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Working with features
@@ -429,7 +443,33 @@
 </h1>
     
 
-<p>In SPLENT, a <strong>feature</strong> is a self-contained, independently versioned Python package that adds functionality to a product. Features own their own routes, models, migrations, templates, assets, and tests. A product is essentially a composition of features.</p><hr />
+<p class="fs-4 fw-300">In SPLENT, a <strong>feature</strong> is a self-contained, independently versioned Python package that adds functionality to a product. Features own their own routes, models, migrations, templates, assets, seeders, and tests. A product is a composition of features.</p><hr />
+<h2 class="no_toc text-delta" id="table-of-contents">
+  
+  
+    <a href="#table-of-contents" class="anchor-heading" aria-labelledby="table-of-contents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Table of contents
+  
+  
+</h2>
+    
+
+<ol id="markdown-toc">
+  <li><a href="#feature-types" id="markdown-toc-feature-types">Feature types</a></li>
+  <li><a href="#feature-reference-format" id="markdown-toc-feature-reference-format">Feature reference format</a></li>
+  <li><a href="#lifecycle" id="markdown-toc-lifecycle">Lifecycle</a></li>
+  <li><a href="#cache-structure" id="markdown-toc-cache-structure">Cache structure</a></li>
+  <li><a href="#command-reference" id="markdown-toc-command-reference">Command reference</a>    <ol>
+      <li><a href="#discovery-and-inspection" id="markdown-toc-discovery-and-inspection">Discovery and inspection</a></li>
+      <li><a href="#template-hooks" id="markdown-toc-template-hooks">Template hooks</a></li>
+      <li><a href="#creating-and-acquiring" id="markdown-toc-creating-and-acquiring">Creating and acquiring</a></li>
+      <li><a href="#linking-to-a-product" id="markdown-toc-linking-to-a-product">Linking to a product</a></li>
+      <li><a href="#development" id="markdown-toc-development">Development</a></li>
+      <li><a href="#contract-management" id="markdown-toc-contract-management">Contract management</a></li>
+      <li><a href="#releasing-and-publishing" id="markdown-toc-releasing-and-publishing">Releasing and publishing</a></li>
+      <li><a href="#cleanup" id="markdown-toc-cleanup">Cleanup</a></li>
+    </ol>
+  </li>
+</ol><hr />
 <h2 id="feature-types">
   
   
@@ -449,55 +489,14 @@
   <tbody>
     <tr>
       <td><strong>Editable</strong></td>
-      <td>Cloned from GitHub into <code class="language-plaintext highlighter-rouge">.splent_cache/features/namespace/name/</code>. No version pin — changes take effect immediately. Used during development.</td>
+      <td>Full git clone in <code class="language-plaintext highlighter-rouge">.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;/</code>. No version pin — changes take effect immediately. Used during development.</td>
     </tr>
     <tr>
       <td><strong>Versioned snapshot</strong></td>
-      <td>Cloned at a specific tag into <code class="language-plaintext highlighter-rouge">.splent_cache/features/namespace/name@version/</code>. Immutable. Used in production-ready products.</td>
+      <td>Shallow clone at a specific tag in <code class="language-plaintext highlighter-rouge">.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/</code>. Immutable. Used in stable and production products.</td>
     </tr>
   </tbody>
 </table></div><hr />
-<h2 id="feature-lifecycle">
-  
-  
-    <a href="#feature-lifecycle" class="anchor-heading" aria-labelledby="feature-lifecycle"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature lifecycle
-  
-  
-</h2>
-    
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>feature:create   →  develop locally (editable)
-feature:release  →  tag + publish to GitHub &amp; PyPI
-feature:attach   →  pin a version to a product
-feature:detach   →  unpin a version from a product
-feature:delete   →  remove a versioned snapshot from cache
-feature:discard  →  remove the editable clone from cache
-</code></pre></div></div>
-
-<p>For a full walkthrough see the <a href="/feature-lifecycle">Feature Lifecycle</a> guide.</p><hr />
-<h2 id="cache-structure">
-  
-  
-    <a href="#cache-structure" class="anchor-heading" aria-labelledby="cache-structure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Cache structure
-  
-  
-</h2>
-    
-
-<p>Features live in <code class="language-plaintext highlighter-rouge">.splent_cache/features/</code> inside the workspace:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.splent_cache/features/
-└── splent_io/
-    ├── splent_feature_auth/           ← editable clone
-    ├── splent_feature_auth@v1.0.0/    ← versioned snapshot
-    └── splent_feature_auth@v1.1.0/    ← versioned snapshot
-</code></pre></div></div>
-
-<p>Products reference features via symlinks inside their own <code class="language-plaintext highlighter-rouge">features/</code> directory:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app/features/splent_io/splent_feature_auth@v1.1.0
-  → .splent_cache/features/splent_io/splent_feature_auth@v1.1.0
-</code></pre></div></div><hr />
 <h2 id="feature-reference-format">
   
   
@@ -525,21 +524,77 @@ feature:discard  →  remove the editable clone from cache
       <td>Editable, default namespace (<code class="language-plaintext highlighter-rouge">splent_io</code>)</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">splent_io/splent_feature_auth</code></td>
+      <td><code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth</code></td>
       <td>Editable, explicit namespace</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.1.0</code></td>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.1.1</code></td>
       <td>Versioned, default namespace</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">splent_io/splent_feature_auth@v1.1.0</code></td>
-      <td>Versioned, explicit namespace</td>
+      <td><code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth v1.1.1</code></td>
+      <td>Versioned, two-argument form (used by <code class="language-plaintext highlighter-rouge">feature:attach</code>)</td>
     </tr>
   </tbody>
 </table></div>
 
 <p>Namespaces use <code class="language-plaintext highlighter-rouge">_</code> on the filesystem and <code class="language-plaintext highlighter-rouge">-</code> on GitHub. The CLI normalises this automatically.</p><hr />
+<h2 id="lifecycle">
+  
+  
+    <a href="#lifecycle" class="anchor-heading" aria-labelledby="lifecycle"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Lifecycle
+  
+  
+</h2>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>feature:create / feature:clone / feature:fork
+    ↓
+  [cached]  — exists in .splent_cache, not linked to any product
+
+feature:add / feature:attach
+    ↓
+  [declared]  — registered in pyproject.toml + symlinked + tracked in splent.manifest.json
+
+product:sync / 00_install_features.sh
+    ↓
+  [installed]  — pip-installed, importable
+
+db:upgrade / 04_handle_migrations.sh
+    ↓
+  [migrated]  — database tables created
+
+Flask startup (FeatureManager.register_features)
+    ↓
+  [active]  — blueprints registered, routes live
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">splent feature:status</code> to see the current state of every feature at a glance.
+Use <code class="language-plaintext highlighter-rouge">splent feature:order</code> to verify the topological load order before syncing or seeding.</p>
+
+<p>For the full state machine see <a href="/feature-lifecycle">Feature lifecycle</a>.</p><hr />
+<h2 id="cache-structure">
+  
+  
+    <a href="#cache-structure" class="anchor-heading" aria-labelledby="cache-structure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Cache structure
+  
+  
+</h2>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.splent_cache/features/
+└── splent_io/
+    ├── splent_feature_auth/           ← editable clone
+    ├── splent_feature_auth@v1.1.0/    ← versioned snapshot
+    ├── splent_feature_auth@v1.1.1/    ← versioned snapshot
+    └── splent_feature_redis@v1.1.0/   ← versioned snapshot
+</code></pre></div></div>
+
+<p>Products reference features via symlinks:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app/features/splent_io/splent_feature_auth@v1.1.1
+  → .splent_cache/features/splent_io/splent_feature_auth@v1.1.1
+</code></pre></div></div><hr />
 <h2 id="command-reference">
   
   
@@ -547,6 +602,14 @@ feature:discard  →  remove the editable clone from cache
   
   
 </h2>
+    
+<h3 id="discovery-and-inspection">
+  
+  
+    <a href="#discovery-and-inspection" class="anchor-heading" aria-labelledby="discovery-and-inspection"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Discovery and inspection
+  
+  
+</h3>
     
 
 <div class="table-wrapper"><table>
@@ -558,64 +621,245 @@ feature:discard  →  remove the editable clone from cache
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:list</code></td>
-      <td>List features declared in the active product’s pyproject.toml</td>
+      <td><a href="/cli/feature/list"><code class="language-plaintext highlighter-rouge">feature:list</code></a></td>
+      <td>List features declared in the active product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code></td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:create</code></td>
+      <td><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a></td>
+      <td>Show lifecycle state of all features (<code class="language-plaintext highlighter-rouge">declared</code> → <code class="language-plaintext highlighter-rouge">installed</code> → <code class="language-plaintext highlighter-rouge">migrated</code> → <code class="language-plaintext highlighter-rouge">active</code>)</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/order"><code class="language-plaintext highlighter-rouge">feature:order</code></a></td>
+      <td>Show the topological load order resolved by UVL constraints</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/search"><code class="language-plaintext highlighter-rouge">feature:search</code></a></td>
+      <td>Browse available features on GitHub</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/diff"><code class="language-plaintext highlighter-rouge">feature:diff</code></a></td>
+      <td>Compare two feature contracts (or all product features with <code class="language-plaintext highlighter-rouge">--all</code>) and report conflicts</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="template-hooks">
+  
+  
+    <a href="#template-hooks" class="anchor-heading" aria-labelledby="template-hooks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Template hooks
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/cli/feature/hooks"><code class="language-plaintext highlighter-rouge">feature:hooks</code></a></td>
+      <td>List all template hook registrations in a feature’s <code class="language-plaintext highlighter-rouge">hooks.py</code></td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/hook-add"><code class="language-plaintext highlighter-rouge">feature:hook:add</code></a></td>
+      <td>Add a new hook registration to a feature</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/hook-remove"><code class="language-plaintext highlighter-rouge">feature:hook:remove</code></a></td>
+      <td>Remove a hook registration from a feature</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="creating-and-acquiring">
+  
+  
+    <a href="#creating-and-acquiring" class="anchor-heading" aria-labelledby="creating-and-acquiring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Creating and acquiring
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/cli/feature/create"><code class="language-plaintext highlighter-rouge">feature:create</code></a></td>
       <td>Scaffold a new feature locally</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:clone</code></td>
+      <td><a href="/cli/feature/clone"><code class="language-plaintext highlighter-rouge">feature:clone</code></a></td>
       <td>Clone a feature from GitHub into the cache</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:fork</code></td>
+      <td><a href="/cli/feature/fork"><code class="language-plaintext highlighter-rouge">feature:fork</code></a></td>
       <td>Fork a feature on GitHub and clone it locally</td>
     </tr>
+  </tbody>
+</table></div>
+<h3 id="linking-to-a-product">
+  
+  
+    <a href="#linking-to-a-product" class="anchor-heading" aria-labelledby="linking-to-a-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Linking to a product
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:add</code></td>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/cli/feature/add"><code class="language-plaintext highlighter-rouge">feature:add</code></a></td>
       <td>Add an editable feature to the active product</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:remove</code></td>
+      <td><a href="/cli/feature/remove"><code class="language-plaintext highlighter-rouge">feature:remove</code></a></td>
       <td>Remove an editable feature from the active product</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:attach</code></td>
+      <td><a href="/cli/feature/attach"><code class="language-plaintext highlighter-rouge">feature:attach</code></a></td>
       <td>Pin a released version to the active product</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:detach</code></td>
+      <td><a href="/cli/feature/detach"><code class="language-plaintext highlighter-rouge">feature:detach</code></a></td>
       <td>Unpin a versioned feature from the active product</td>
     </tr>
+  </tbody>
+</table></div>
+<h3 id="development">
+  
+  
+    <a href="#development" class="anchor-heading" aria-labelledby="development"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Development
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:edit</code></td>
-      <td>Convert a versioned snapshot into an editable clone</td>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/cli/feature/edit"><code class="language-plaintext highlighter-rouge">feature:edit</code></a></td>
+      <td>Convert a versioned snapshot to an editable clone</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:pull</code></td>
-      <td><code class="language-plaintext highlighter-rouge">git pull</code> on one or all editable features in cache</td>
+      <td><a href="/cli/feature/pull"><code class="language-plaintext highlighter-rouge">feature:pull</code></a></td>
+      <td><code class="language-plaintext highlighter-rouge">git pull</code> on one or all editable features</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:release</code></td>
-      <td>Bump version, tag, publish to GitHub &amp; PyPI</td>
+      <td><a href="/cli/feature/git"><code class="language-plaintext highlighter-rouge">feature:git</code></a></td>
+      <td>Run any git command inside a feature’s directory</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:delete</code></td>
-      <td>Delete a versioned snapshot from cache</td>
+      <td><a href="/cli/feature/rename"><code class="language-plaintext highlighter-rouge">feature:rename</code></a></td>
+      <td>Rename a feature in the cache and update product references</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:discard</code></td>
-      <td>Discard an editable clone from cache</td>
+      <td><a href="/cli/feature/compile"><code class="language-plaintext highlighter-rouge">feature:compile</code></a></td>
+      <td>Compile frontend assets (JS/CSS)</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:rename</code></td>
-      <td>Rename a feature</td>
+      <td><a href="/cli/feature/test"><code class="language-plaintext highlighter-rouge">feature:test</code></a></td>
+      <td>Run the test suite for one or all features</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:env</code></td>
+      <td><a href="/cli/feature/env"><code class="language-plaintext highlighter-rouge">feature:env</code></a></td>
       <td>Manage <code class="language-plaintext highlighter-rouge">.env</code> files for a feature</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="contract-management">
+  
+  
+    <a href="#contract-management" class="anchor-heading" aria-labelledby="contract-management"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Contract management
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/cli/feature/contract"><code class="language-plaintext highlighter-rouge">feature:contract</code></a></td>
+      <td>Infer and optionally update the feature contract from source code (no release required)</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="releasing-and-publishing">
+  
+  
+    <a href="#releasing-and-publishing" class="anchor-heading" aria-labelledby="releasing-and-publishing"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Releasing and publishing
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a></td>
+      <td>Auto-infer contract, bump version, tag, publish to GitHub &amp; PyPI</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/upgrade"><code class="language-plaintext highlighter-rouge">feature:upgrade</code></a></td>
+      <td>Upgrade declared features to the latest cached version</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="cleanup">
+  
+  
+    <a href="#cleanup" class="anchor-heading" aria-labelledby="cleanup"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Cleanup
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/cli/feature/delete"><code class="language-plaintext highlighter-rouge">feature:delete</code></a></td>
+      <td>Delete a versioned snapshot from the cache</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/discard"><code class="language-plaintext highlighter-rouge">feature:discard</code></a></td>
+      <td>Discard an editable clone from the cache</td>
     </tr>
   </tbody>
 </table></div>
@@ -701,6 +945,38 @@ feature:discard  →  remove the editable clone from cache
 
   <li>
     <a href="/cli/feature/git">feature:git</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/compile">feature:compile</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/status">feature:status</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/order">feature:order</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/hooks">feature:hooks</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/hook-add">feature:hook:add</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/hook-remove">feature:hook:remove</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/diff">feature:diff</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/contract">feature:contract</a>
   </li>
 
 </ul>

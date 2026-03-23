@@ -10,7 +10,8 @@ nav_order: 2
 # feature:add
 {: .no_toc }
 
-Adds a local (non-versioned) feature from the cache to the active product.
+Add a local (non-versioned) editable feature from the cache to the active product.
+{: .fs-4 .fw-300 }
 
 ---
 
@@ -20,10 +21,12 @@ Adds a local (non-versioned) feature from the cache to the active product.
 splent feature:add <namespace>/<feature_name>
 ```
 
-### Example
+---
+
+## Example
 
 ```
-splent feature:add drorganvidez/notepad
+splent feature:add splent-io/splent_feature_auth
 ```
 
 ---
@@ -32,26 +35,37 @@ splent feature:add drorganvidez/notepad
 
 This command:
 
-- Validates the `<namespace>/<feature_name>` format.
-- Ensures the feature exists in `.splent_cache`.
-- Adds the feature to the product’s `pyproject.toml` under `features`.
-- Creates a symbolic link inside the product’s `features/` directory.
+1. Validates the `<namespace>/<feature_name>` format.
+2. Checks that the feature exists in `.splent_cache`.
+3. Adds the feature to `[project.optional-dependencies].features` in the product's `pyproject.toml`.
+4. Creates a symlink at `<product>/features/<namespace>/<feature_name>` pointing to the cache entry.
+5. Records the feature in `splent.manifest.json` with state **`declared`**.
 
-The active product is determined by the `SPLENT_APP` environment variable.
+The feature is now part of the product but not yet installed. Run `splent product:sync` to pip-install it.
 
 ---
 
 ## Requirements
 
 - A product must be selected (`splent product:select`).
-- The feature must already exist in the local cache (`splent feature:create`).
+- The feature must already exist in the local cache. Use `splent feature:create` or `splent feature:clone` first if needed.
+- `SPLENT_APP` must be set.
 
 ---
 
 ## Result
 
-After running this command:
+```
+<product>/features/<namespace>/<feature_name>/  →  .splent_cache/features/<namespace>/<feature_name>/
+```
 
-- The feature is declared in the product configuration.
-- The product has a live symlink to the cached feature.
-- The feature is ready to be synchronized and installed.
+State in `splent.manifest.json`: `declared`
+
+---
+
+## See also
+
+- [`feature:attach`](/cli/feature/attach) — add a versioned (pinned) release instead
+- [`feature:remove`](/cli/feature/remove) — undo this operation
+- [`feature:status`](/cli/feature/status) — verify the feature state
+- [`product:sync`](/cli/product/sync) — install all declared features

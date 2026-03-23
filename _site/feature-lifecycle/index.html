@@ -158,9 +158,9 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml - Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -202,6 +202,22 @@
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -321,8 +337,6 @@
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/misc/webpack-compile" class="nav-list-link">webpack:compile</a>
-              </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -423,11 +437,10 @@
     
 
 <p>In <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>, a feature is not just a Python module or a folder inside a product.<br />
-It is a first-class unit in the product line, with an explicit lifecycle that spans configuration, installation, database evolution, and runtime activation.</p>
+<span class="splent">SPLENT</span>, a feature is not just a Python module or a folder inside a product.
+It is a first-class unit in the product line, with an <strong>explicit lifecycle</strong> that spans configuration, installation, database evolution, and runtime activation.</p>
 
-<p class="fs-4 fw-300">This section describes the complete lifecycle of a feature within a <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> product.</p>
+<p class="fs-4 fw-300">State transitions are triggered by CLI commands and startup scripts. The current state of every feature is persisted in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> — the product’s source of truth for feature health.</p>
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -438,244 +451,467 @@ It is a first-class unit in the product line, with an explicit lifecycle that sp
     
 
 <ol id="markdown-toc">
-  <li><a href="#overview" id="markdown-toc-overview">Overview</a></li>
-  <li><a href="#1-declared" id="markdown-toc-1-declared">1. Declared</a></li>
-  <li><a href="#2-selected" id="markdown-toc-2-selected">2. Selected</a></li>
-  <li><a href="#3-resolved" id="markdown-toc-3-resolved">3. Resolved</a></li>
-  <li><a href="#4-installed" id="markdown-toc-4-installed">4. Installed</a></li>
-  <li><a href="#5-migrated" id="markdown-toc-5-migrated">5. Migrated</a></li>
-  <li><a href="#6-active" id="markdown-toc-6-active">6. Active</a></li>
-  <li><a href="#optional-states" id="markdown-toc-optional-states">Optional states</a>    <ol>
-      <li><a href="#disabled" id="markdown-toc-disabled">Disabled</a></li>
-      <li><a href="#removed" id="markdown-toc-removed">Removed</a></li>
+  <li><a href="#finite-state-machine" id="markdown-toc-finite-state-machine">Finite state machine</a></li>
+  <li><a href="#states" id="markdown-toc-states">States</a>    <ol>
+      <li><a href="#absent" id="markdown-toc-absent">absent</a></li>
+      <li><a href="#cached" id="markdown-toc-cached">cached</a></li>
+      <li><a href="#declared" id="markdown-toc-declared">declared</a></li>
+      <li><a href="#installed" id="markdown-toc-installed">installed</a></li>
+      <li><a href="#migrated" id="markdown-toc-migrated">migrated</a></li>
+      <li><a href="#active" id="markdown-toc-active">active</a></li>
+      <li><a href="#disabled" id="markdown-toc-disabled">disabled</a></li>
     </ol>
   </li>
-  <li><a href="#conceptual-model" id="markdown-toc-conceptual-model">Conceptual model</a></li>
+  <li><a href="#splentmanifestjson" id="markdown-toc-splentmanifestjson">splent.manifest.json</a>    <ol>
+      <li><a href="#location" id="markdown-toc-location">Location</a></li>
+      <li><a href="#format" id="markdown-toc-format">Format</a></li>
+      <li><a href="#field-reference" id="markdown-toc-field-reference">Field reference</a></li>
+      <li><a href="#when-it-is-updated" id="markdown-toc-when-it-is-updated">When it is updated</a></li>
+    </ol>
+  </li>
+  <li><a href="#splent-featurestatus" id="markdown-toc-splent-featurestatus">splent feature:status</a></li>
+  <li><a href="#lifecycle-layers" id="markdown-toc-lifecycle-layers">Lifecycle layers</a></li>
 </ol><hr />
-<h2 id="overview">
+<h2 id="finite-state-machine">
   
   
-    <a href="#overview" class="anchor-heading" aria-labelledby="overview"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Overview
-  
-  
-</h2>
-    
-
-<p>A feature in <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> moves through a series of well-defined states:</p>
-
-<p>Declared → Selected → Resolved → Installed → Migrated → Active</p>
-
-<p>Some transitions are reversible (e.g., disabling a feature), while others may require careful rollback (e.g., database changes).</p><hr />
-<h2 id="1-declared">
-  
-  
-    <a href="#1-declared" class="anchor-heading" aria-labelledby="1-declared"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 1. Declared
+    <a href="#finite-state-machine" class="anchor-heading" aria-labelledby="finite-state-machine"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Finite state machine
   
   
 </h2>
     
 
-<p>A feature is <em>declared</em> when it is defined in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> under the <code class="language-plaintext highlighter-rouge">[features]</code> section.</p>
-
-<p>At this stage:</p>
-
-<ul>
-  <li>The feature exists conceptually.</li>
-  <li>It has a namespace.</li>
-  <li>It may define dependencies on other features.</li>
-  <li>It is not yet part of the product build.</li>
-</ul>
-
-<p>No code is installed. No migrations are executed.<br />
-This is a configuration-level state.</p><hr />
-<h2 id="2-selected">
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                      feature:create
+                      feature:clone
+                      feature:fork
+         (absent) ──────────────────→ [cached]
+                                          │
+                      feature:add         │        feature:discard
+                      feature:attach      ▼        feature:delete
+                                     [declared] ─────────────────→ (absent)
+                                          │  ▲
+                   product:sync /         │  │ feature:remove
+                   pip install            │  │ feature:detach
+                                          ▼  │
+                                     [installed]
+                                          │  ▲
+                       splent db:upgrade  │  │ splent db:rollback
+                       splent db:migrate  │  │
+                                          ▼  │
+                                     [migrated]
+                                          │
+                     Flask startup        │
+                     (FeatureManager      │
+                      .register_features) │
+                                          ▼
+                                      [active]
+                                          │  ▲
+                          feature:disable │  │ feature:enable
+                                          ▼  │
+                                     [disabled]
+</code></pre></div></div><hr />
+<h2 id="states">
   
   
-    <a href="#2-selected" class="anchor-heading" aria-labelledby="2-selected"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2. Selected
+    <a href="#states" class="anchor-heading" aria-labelledby="states"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> States
   
   
 </h2>
     
+<h3 id="absent">
+  
+  
+    <a href="#absent" class="anchor-heading" aria-labelledby="absent"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> absent
+  
+  
+</h3>
+    
 
-<p>A feature becomes <em>selected</em> when it is explicitly enabled for a specific product.</p>
+<p>The feature does not exist in the workspace. No cache entry, no product reference.</p><hr />
+<h3 id="cached">
+  
+  
+    <a href="#cached" class="anchor-heading" aria-labelledby="cached"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> cached
+  
+  
+</h3>
+    
 
-<p>This typically happens by:</p>
+<p>The feature exists in <code class="language-plaintext highlighter-rouge">.splent_cache/features/&lt;namespace&gt;/&lt;name&gt;/</code> but has not been linked to any product.</p>
 
+<p>Reached by:</p>
 <ul>
-  <li>Adding it to the product configuration.</li>
-  <li>Synchronizing with <code class="language-plaintext highlighter-rouge">splent product:sync</code>.</li>
-</ul>
-
-<p>At this stage:</p>
-
-<ul>
-  <li>The feature is part of the desired product configuration.</li>
-  <li>Dependency resolution has not yet been applied.</li>
-  <li>The system still needs to compute the final feature set.</li>
+  <li><code class="language-plaintext highlighter-rouge">splent feature:create &lt;ns&gt;/&lt;name&gt;</code> — creates a new feature scaffold</li>
+  <li><code class="language-plaintext highlighter-rouge">splent feature:clone &lt;ns&gt;/&lt;name&gt;</code> — clones from GitHub</li>
+  <li><code class="language-plaintext highlighter-rouge">splent feature:fork &lt;ns&gt;/&lt;name&gt;</code> — forks and clones</li>
 </ul><hr />
-<h2 id="3-resolved">
+<h3 id="declared">
   
   
-    <a href="#3-resolved" class="anchor-heading" aria-labelledby="3-resolved"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3. Resolved
+    <a href="#declared" class="anchor-heading" aria-labelledby="declared"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> declared
   
   
-</h2>
+</h3>
     
 
-<p>During resolution, <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>:</p>
+<p>The feature is registered in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> and a symlink exists under <code class="language-plaintext highlighter-rouge">features/</code>. No Python installation has occurred yet.</p>
 
+<p>Reached by:</p>
 <ul>
-  <li>Expands transitive dependencies.</li>
-  <li>Validates constraints.</li>
-  <li>Detects conflicts.</li>
-  <li>Computes the final closed set of features for the product.</li>
+  <li><code class="language-plaintext highlighter-rouge">splent feature:add &lt;ns&gt;/&lt;name&gt;</code> — editable (unversioned) feature</li>
+  <li><code class="language-plaintext highlighter-rouge">splent feature:attach &lt;ns&gt;/&lt;name&gt; &lt;version&gt;</code> — pinned release</li>
 </ul>
 
-<p>This state ensures structural consistency before any installation or execution occurs.</p>
-
-<p>No runtime effects happen yet.</p><hr />
-<h2 id="4-installed">
-  
-  
-    <a href="#4-installed" class="anchor-heading" aria-labelledby="4-installed"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4. Installed
-  
-  
-</h2>
-    
-
-<p>A feature becomes <em>installed</em> when its technical artifacts are integrated into the environment.</p>
-
-<p>This may include:</p>
-
+<p>Reversed by:</p>
 <ul>
-  <li>Installing Python dependencies.</li>
-  <li>Downloading the feature into <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</li>
-  <li>Preparing assets.</li>
-  <li>Preparing migrations.</li>
-  <li>Generating environment variables.</li>
+  <li><code class="language-plaintext highlighter-rouge">splent feature:remove</code> — removes from product, returns feature to <em>cached</em></li>
+  <li><code class="language-plaintext highlighter-rouge">splent feature:detach</code> — removes versioned reference, returns to <em>cached</em></li>
 </ul>
 
-<p>This state is typically reached after:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:sync
-splent product:env --generate
-splent product:up
-</code></pre></div></div>
-
-<p>At this point, the feature exists physically in the product environment.</p><hr />
-<h2 id="5-migrated">
+<p>At this stage:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">pyproject.toml</code> contains the feature entry</li>
+  <li><code class="language-plaintext highlighter-rouge">splent.manifest.json</code> records <code class="language-plaintext highlighter-rouge">state: declared</code></li>
+  <li>No code is imported, no routes are active</li>
+</ul><hr />
+<h3 id="installed">
   
   
-    <a href="#5-migrated" class="anchor-heading" aria-labelledby="5-migrated"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5. Migrated
+    <a href="#installed" class="anchor-heading" aria-labelledby="installed"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> installed
   
   
-</h2>
+</h3>
     
 
-<p>If a feature defines database models, it includes migrations.</p>
+<p>The feature’s Python package and dependencies are installed in the environment. The feature is importable.</p>
 
-<p>When:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:run
-</code></pre></div></div>
-
-<p>or the migration step is executed, the feature reaches the <em>migrated</em> state:</p>
-
+<p>Reached by:</p>
 <ul>
-  <li>Tables are created.</li>
-  <li>Schema changes are applied.</li>
-  <li>Persistent storage reflects the feature’s presence.</li>
+  <li><code class="language-plaintext highlighter-rouge">splent product:sync</code> or the <code class="language-plaintext highlighter-rouge">00_install_features.sh</code> startup script</li>
+  <li>Manual <code class="language-plaintext highlighter-rouge">pip install -e .</code> inside the feature directory</li>
 </ul>
 
-<p>This state affects data and must be handled carefully when removing features.</p><hr />
-<h2 id="6-active">
-  
-  
-    <a href="#6-active" class="anchor-heading" aria-labelledby="6-active"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 6. Active
-  
-  
-</h2>
-    
-
-<p>A feature is <em>active</em> at runtime when:</p>
-
+<p>Reversed by:</p>
 <ul>
-  <li>Its blueprints are registered.</li>
-  <li>Its routes are exposed.</li>
-  <li>Its templates participate in overrides.</li>
-  <li>Its signals and hooks are connected.</li>
-  <li>Its configuration is loaded.</li>
+  <li>Environment reset / <code class="language-plaintext highlighter-rouge">product:clean</code></li>
 </ul>
 
-<p>At this stage, the feature influences the observable behaviour of the product.</p>
-
-<p>This is the only state visible to end users.</p><hr />
-<h2 id="optional-states">
+<p>At this stage:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">sys.path</code> includes the feature source</li>
+  <li>Models, services, forms are importable</li>
+  <li>No Flask app context exists yet</li>
+</ul><hr />
+<h3 id="migrated">
   
   
-    <a href="#optional-states" class="anchor-heading" aria-labelledby="optional-states"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Optional states
+    <a href="#migrated" class="anchor-heading" aria-labelledby="migrated"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> migrated
   
   
-</h2>
+</h3>
     
+
+<p>The feature’s database schema is applied. All its models have corresponding tables in the database.</p>
+
+<p>Reached by:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">splent db:upgrade</code> or the <code class="language-plaintext highlighter-rouge">04_handle_migrations.sh</code> startup script</li>
+</ul>
+
+<p>Reversed by:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">splent db:rollback</code> — rolls back migrations, returns to <em>installed</em></li>
+</ul>
+
+<p>At this stage:</p>
+<ul>
+  <li>Tables exist and are ready</li>
+  <li>Data persistence is available for this feature</li>
+  <li>No blueprints are registered yet</li>
+</ul>
+
+<p class="warning">Removing a <em>migrated</em> feature requires manual data handling. The feature’s tables and data remain until explicitly rolled back.</p><hr />
+<h3 id="active">
+  
+  
+    <a href="#active" class="anchor-heading" aria-labelledby="active"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> active
+  
+  
+</h3>
+    
+
+<p>The feature is running inside Flask. Blueprints are registered, routes are exposed, templates and hooks are connected.</p>
+
+<p>Reached by:</p>
+<ul>
+  <li>Flask startup — <code class="language-plaintext highlighter-rouge">FeatureManager(app).register_features()</code> inside <code class="language-plaintext highlighter-rouge">create_app()</code></li>
+</ul>
+
+<p>Reversed by:</p>
+<ul>
+  <li>Flask shutdown (state returns to <em>migrated</em>)</li>
+</ul>
+
+<p>This is the only state observable by end users.</p><hr />
 <h3 id="disabled">
   
   
-    <a href="#disabled" class="anchor-heading" aria-labelledby="disabled"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Disabled
+    <a href="#disabled" class="anchor-heading" aria-labelledby="disabled"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> disabled
   
   
 </h3>
     
 
-<p>A feature may be installed but not activated at runtime.</p>
+<p>The feature is installed (and possibly migrated) but <strong>not</strong> activated at runtime. Blueprints are not registered, routes are not exposed.</p>
 
-<p>This allows:</p>
-
+<p>Useful for:</p>
 <ul>
-  <li>Gradual rollout.</li>
-  <li>Experimental features.</li>
-  <li>Controlled activation strategies.</li>
-</ul>
-
-<p>The database may still contain its schema.</p><hr />
-<h3 id="removed">
+  <li>Gradual rollout</li>
+  <li>Feature flags</li>
+  <li>Experimental functionality</li>
+</ul><hr />
+<h2 id="splentmanifestjson">
   
   
-    <a href="#removed" class="anchor-heading" aria-labelledby="removed"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Removed
-  
-  
-</h3>
-    
-
-<p>When a feature is removed:</p>
-
-<ul>
-  <li>It is deleted from the configuration.</li>
-  <li>Its dependencies may be recalculated.</li>
-  <li>Its migrations may need rollback.</li>
-  <li>Its data may require manual handling.</li>
-</ul>
-
-<p>This is the most delicate operation in the lifecycle.</p><hr />
-<h2 id="conceptual-model">
-  
-  
-    <a href="#conceptual-model" class="anchor-heading" aria-labelledby="conceptual-model"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Conceptual model
+    <a href="#splentmanifestjson" class="anchor-heading" aria-labelledby="splentmanifestjson"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> splent.manifest.json
   
   
 </h2>
     
 
-<p>The lifecycle can be understood as a layered progression:</p>
+<p>Every product has a <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> file that tracks the <strong>known state</strong> of each feature. It is the authoritative record the CLI uses to answer “what state are my features in?”.</p>
+<h3 id="location">
+  
+  
+    <a href="#location" class="anchor-heading" aria-labelledby="location"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Location
+  
+  
+</h3>
+    
 
-<p>Configuration → Resolution → Installation → Persistence → Runtime</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;workspace&gt;/
+└── &lt;product_name&gt;/
+    ├── pyproject.toml
+    ├── splent.manifest.json   ← here
+    └── src/
+</code></pre></div></div>
+<h3 id="format">
+  
+  
+    <a href="#format" class="anchor-heading" aria-labelledby="format"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Format
+  
+  
+</h3>
+    
 
-<p>This explicit lifecycle is what differentiates <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span> from a conventional web framework with plugins.<br />
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"product"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sample_splent_app"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-23T12:00:00Z"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"splent_io/splent_feature_auth@v1.1.1"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_io"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_auth"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.1.1"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pinned"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"declared"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"declared_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-23T12:00:00Z"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"installed_at"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"migrated_at"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-23T12:00:00Z"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"splent_io/splent_feature_redis@v1.1.0"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_io"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_redis"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.1.0"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pinned"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"active"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"declared_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-22T09:00:00Z"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"installed_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-22T09:05:00Z"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"migrated_at"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-23T10:00:00Z"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+<h3 id="field-reference">
+  
+  
+    <a href="#field-reference" class="anchor-heading" aria-labelledby="field-reference"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Field reference
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">namespace</code></td>
+      <td>Filesystem-safe namespace (<code class="language-plaintext highlighter-rouge">splent_io</code>, <code class="language-plaintext highlighter-rouge">myorg</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">name</code></td>
+      <td>Feature package name (<code class="language-plaintext highlighter-rouge">splent_feature_auth</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">version</code></td>
+      <td>Pinned version tag, or <code class="language-plaintext highlighter-rouge">null</code> for editable</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mode</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"pinned"</code> (versioned release) or <code class="language-plaintext highlighter-rouge">"editable"</code> (development)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">state</code></td>
+      <td>Current lifecycle state</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">declared_at</code></td>
+      <td>When the feature was first added to the product</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">installed_at</code></td>
+      <td>When <code class="language-plaintext highlighter-rouge">pip install</code> completed (set by startup scripts)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">migrated_at</code></td>
+      <td>When <code class="language-plaintext highlighter-rouge">db:upgrade</code> completed (set by startup scripts)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">updated_at</code></td>
+      <td>Last time this entry was modified</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="when-it-is-updated">
+  
+  
+    <a href="#when-it-is-updated" class="anchor-heading" aria-labelledby="when-it-is-updated"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> When it is updated
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th>Manifest change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:add</code></td>
+      <td>Entry created with <code class="language-plaintext highlighter-rouge">state: declared</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:attach</code></td>
+      <td>Entry created with <code class="language-plaintext highlighter-rouge">state: declared</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:remove</code></td>
+      <td>Entry removed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:detach</code></td>
+      <td>Entry removed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">00_install_features.sh</code></td>
+      <td>State advanced to <code class="language-plaintext highlighter-rouge">installed</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">04_handle_migrations.sh</code></td>
+      <td>State advanced to <code class="language-plaintext highlighter-rouge">migrated</code></td>
+    </tr>
+    <tr>
+      <td>Flask startup</td>
+      <td>State advanced to <code class="language-plaintext highlighter-rouge">active</code></td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="splent-featurestatus">
+  
+  
+    <a href="#splent-featurestatus" class="anchor-heading" aria-labelledby="splent-featurestatus"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> splent feature:status
+  
+  
+</h2>
+    
+
+<p>The <code class="language-plaintext highlighter-rouge">splent feature:status</code> command reads <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> and displays a summary table with lifecycle progress for each feature.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature status — sample_splent_app
+  ──────────────────────────────────────────────────────────────────
+  Feature                                    Mode      Progress       State
+  ──────────────────────────────────────────────────────────────────
+  splent_io/splent_feature_auth@v1.1.1       pinned    ●─●─●─●        active
+  splent_io/splent_feature_public@v1.1.0     pinned    ●─●─●─●        active
+  splent_io/splent_feature_redis@v1.1.0      pinned    ●─●─○─○        installed
+  splent_io/splent_feature_mail@v1.1.0       pinned    ○─○─○─○        declared
+</code></pre></div></div>
+
+<p>Progress dots represent: <code class="language-plaintext highlighter-rouge">declared ─ installed ─ migrated ─ active</code></p>
+
+<p>If <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> does not exist, the command falls back to reading <code class="language-plaintext highlighter-rouge">pyproject.toml</code> and reports all features as <code class="language-plaintext highlighter-rouge">declared</code>.</p>
+
+<p>Pass <code class="language-plaintext highlighter-rouge">--json</code> to output the raw manifest:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status <span class="nt">--json</span>
+</code></pre></div></div><hr />
+<h2 id="lifecycle-layers">
+  
+  
+    <a href="#lifecycle-layers" class="anchor-heading" aria-labelledby="lifecycle-layers"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Lifecycle layers
+  
+  
+</h2>
+    
+
+<p>The lifecycle maps to four distinct system layers:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>States</th>
+      <th>System</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Configuration</td>
+      <td>declared</td>
+      <td><code class="language-plaintext highlighter-rouge">pyproject.toml</code> + symlinks</td>
+    </tr>
+    <tr>
+      <td>Environment</td>
+      <td>installed</td>
+      <td>Python environment, pip</td>
+    </tr>
+    <tr>
+      <td>Persistence</td>
+      <td>migrated</td>
+      <td>Database schema (Alembic)</td>
+    </tr>
+    <tr>
+      <td>Runtime</td>
+      <td>active, disabled</td>
+      <td>Flask app, blueprints</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>This explicit, layered lifecycle is what differentiates <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> from a conventional web framework with plugins.
 In <!-- _includes/splent.html -->
-<span class="splent">SPLENT</span>, features are managed as structured variability units rather than simple importable modules.</p>
+<span class="splent">SPLENT</span>, features are managed as structured variability units — not just importable modules — with observable, controllable, and reversible state.</p>
           
 
           

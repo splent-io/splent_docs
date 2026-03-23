@@ -10,7 +10,8 @@ nav_order: 16
 # product:derive
 {: .no_toc }
 
-Full SPL product derivation pipeline — sync, configure, build and launch the active product in one command.
+Full SPL product derivation pipeline — validates the product configuration, then syncs, configures, builds and launches it in one command.
+{: .fs-4 .fw-300 }
 
 ---
 
@@ -33,7 +34,21 @@ splent product:derive --dev
 
 ## Description
 
-`product:derive` is the super-command for product derivation in the SPLENT Software Product Line methodology. It runs the following steps in sequence:
+`product:derive` is the super-command for product derivation in the SPLENT Software Product Line methodology.
+
+Before running the derivation pipeline, the command executes two **pre-flight checks**. If either check fails, the pipeline is aborted — a product that is not configuration-valid is never derived.
+
+### Pre-flight checks
+
+| Check | Command | What it validates |
+|-------|---------|-------------------|
+| 1 | `uvl:check` | The product's feature selection is satisfiable under the UVL variability model. |
+| 2 | `feature:diff --all` | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). |
+
+{: .warning }
+`product:derive` will **not** proceed if `uvl:check` fails or if `feature:diff --all` reports any `🚨 ERROR`. Warnings and info findings do not block derivation.
+
+### Derivation pipeline
 
 | Step | Command | Description |
 |------|---------|-------------|
@@ -44,7 +59,39 @@ splent product:derive --dev
 | 5 | `product:run --dev` | Run the product entrypoint inside its main container. |
 | 6 | `product:port` | Display the running service ports and URLs. |
 
-If any step fails, the pipeline stops at that point.
+If any pipeline step fails, the pipeline stops at that point.
+
+---
+
+## Example output
+
+```
+🧬 SPL Product Derivation — dev
+
+━━ Pre-flight checks
+
+  [1/2] uvl:check
+        ✅ UVL configuration is satisfiable.
+
+  [2/2] feature:diff --all
+        ✅ No conflicts detected.
+
+  ──────────────────────────────────────────────────────────────────────────
+
+━━ [1/6] product:sync
+...
+✅ Product derived successfully.
+```
+
+If a pre-flight check fails:
+
+```
+  [1/2] uvl:check
+        🚨 Configuration is NOT satisfiable under the UVL constraints.
+        → Run: splent uvl:check
+
+❌ Pre-flight checks failed. Fix the issues above before deriving the product.
+```
 
 ---
 
@@ -53,6 +100,7 @@ If any step fails, the pipeline stops at that point.
 - `SPLENT_APP` must be set.
 - Docker must be available.
 - The product must contain `pyproject.toml` and a `docker/` directory.
+- The UVL model file must be downloaded (`splent uvl:fetch`).
 
 ---
 
@@ -60,3 +108,12 @@ If any step fails, the pipeline stops at that point.
 
 - `--prod` derivation is planned for a future release.
 - Individual steps can always be run separately if you need finer control.
+- To inspect pre-flight results without running the pipeline use `splent uvl:check` and `splent feature:diff --all` directly.
+
+---
+
+## See also
+
+- [`uvl:check`](/cli/uvl/check) — validate the feature selection against the UVL model
+- [`feature:diff`](/cli/feature/diff) — compare feature contracts and report conflicts
+- [`product:sync`](/cli/product/sync) — step 1 of the pipeline, run independently

@@ -7,7 +7,7 @@ nav_order: 2
 # Getting started
 {: .no_toc }
 
-This section describes how to set up the {% include splent.html %} development environment: create the workspace, clone the repositories, initialize Docker, and create a first product.
+This section describes how to set up the {% include splent.html %} development environment: create the workspace, clone the repositories, initialize Docker, and derive a first product.
 After completing these steps, the environment is ready for development.
 {: .fs-4 .fw-300 }
 
@@ -25,20 +25,20 @@ After completing these steps, the environment is ready for development.
 
 {% include splent.html %} runs natively on Linux and macOS.
 
-If you are using Windows, you must work inside **WSL (Windows Subsystem for Linux)**.  
+If you are using Windows, you must work inside **WSL (Windows Subsystem for Linux)**.
 All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell.
 
 Before continuing, ensure that the following tools are installed:
 
-- Git  
-- Docker  
-- SSH configured with GitHub  
-- GNU Make  
+- Git
+- Docker
+- SSH configured with GitHub
+- GNU Make
 
 On Windows, also ensure that:
 
-- WSL is installed  
-- Docker Desktop is integrated with WSL  
+- WSL is installed
+- Docker Desktop is integrated with WSL
 - Git is configured
 
 👉 See the detailed Windows setup guide: [Windows development environment (WSL + Docker + Git)]({% link windows-environment.md %})
@@ -63,7 +63,7 @@ cd splent_workspace
 
 ## Configure SSH access to GitHub (DiversoLab developers only)
 
-> This step is only required for DiversoLab developers who have write access to the {% include splent.html %} repositories and need to modify the CLI, 
+> This step is only required for DiversoLab developers who have write access to the {% include splent.html %} repositories and need to modify the CLI,
 > the framework, or other core components of the ecosystem.
 > If you are only using {% include splent.html %} to develop products, you can skip this section.
 {: .important}
@@ -153,92 +153,233 @@ At that point, you are already working within the official {% include splent.htm
 
 ---
 
-## Create a sample product
+## Create a product
 
 When you first enter the {% include splent_cli.html %}, you will see that it appears in `detached` mode.
 This simply means that the {% include splent_cli.html %} is not yet associated with any product within the workspace.
 
-To create a test product called `sample_splent_app`, run:
+To create a product called `my_app`, run:
 
 ```
-splent product:create sample_splent_app
+splent product:create my_app
 ```
 
-> This command generates the basic scaffolding for the product within the workspace:
+> This command generates the full scaffolding for the product within the workspace:
 >
-> - Standard folder structure  
-> - Product `pyproject.toml` file  
-> - Initial templates  
-> - Empty feature registry  
+> - Standard folder structure (`src/`, `scripts/`, `docker/`, `entrypoints/`, `uvl/`)
+> - Product `pyproject.toml` (empty feature registry)
+> - UVL variability model at `uvl/my_app.uvl`
+> - Docker Compose files and startup scripts
 > - Minimum configuration for the product to run
 {: .important}
 
-
-Once created, you must tell the {% include splent_cli.html %} that this will be the active product:
-
-```
-splent product:select sample_splent_app
-```
-
-From that moment on, the prompt will change to reflect that you are working within the product:
+Once created, select it as the active product:
 
 ```
-(sample_splent_app) /workspace$
+splent product:select my_app
 ```
 
-Everything you do with the {% include splent_cli.html %} (create features, configure the product, generate builds, etc.) will now apply to `sample_splent_app`. If you want to switch products in the future, you just need to use `splent product:select <product_name>` again.
-
-## Synchronize features
+From that moment on, the prompt reflects the active product:
 
 ```
-splent product:sync
-```
-
-This command downloads the features declared in `pyproject.toml` using their namespace and stores them in `.splent_cache`.
-
----
-
-## Generate environment variables
-
-Each feature can provide a `.env.example.dev`, and the product also has its own.
-For development work, {% include splent.html %} allows you to generate and unify all these variables into a single `.env`.
-
-```
-splent product:env --generate --all --dev
-```
-
-This creates (or updates) the `.env.example.dev` files generated from all features and the product.
-
-```
-splent product:env --merge --dev
-```
-
-This creates the final `.env` file for development by combining all variables, respecting the correct order (`product > features`).
-
----
-
-## Launch product and features
-
-Both the product and features can have associated `docker-compose.yml` files. The following command launches everything:
-
-```
-splent product:up --dev
+(my_app) /workspace$
 ```
 
 ---
 
-## Start product
+## Add features
 
-Finally, we must start the product's Docker container.
+A freshly created product has an empty feature list. You add features using `feature:attach` (for a versioned release from the cache) or `feature:add` (for an editable local feature).
 
-```
-splent product:run --dev
-```
-
-To find out which port our product is running on, we launch:
+Attach all seven features that make up `sample_splent_app`:
 
 ```
-splent product:port
+splent feature:attach splent-io/splent_feature_redis v1.1.0
+splent feature:attach splent-io/splent_feature_public v1.1.0
+splent feature:attach splent-io/splent_feature_mail v1.1.0
+splent feature:attach splent-io/splent_feature_confirmemail v1.1.0
+splent feature:attach splent-io/splent_feature_auth v1.1.1
+splent feature:attach splent-io/splent_feature_profile v1.1.0
+splent feature:attach splent-io/splent_feature_reset v1.1.0
 ```
 
-We open the browser and navigate to `localhost:<port>`.
+Each command:
+- Registers the feature in `pyproject.toml`
+- Creates a symlink in `features/<namespace>/`
+- Records the feature in `splent.manifest.json` with state `declared`
+
+To verify the lifecycle state of all features at any time:
+
+```
+splent feature:status
+```
+
+---
+
+## Declare variability constraints in the UVL
+
+The file `uvl/sample_splent_app.uvl` was generated automatically with a blank scaffold. Open it and declare all features and their dependency constraints:
+
+```uvl
+features
+    sample_splent_app
+        mandatory
+            auth {org 'splent-io', package 'splent_feature_auth', version 'v1_1_1'}
+        mandatory
+            public {org 'splent-io', package 'splent_feature_public', version 'v1_1_0'}
+        optional
+            redis {org 'splent-io', package 'splent_feature_redis', version 'v1_1_0'}
+        optional
+            mail {org 'splent-io', package 'splent_feature_mail', version 'v1_1_0'}
+        optional
+            confirmemail {org 'splent-io', package 'splent_feature_confirmemail', version 'v1_1_0'}
+        optional
+            profile {org 'splent-io', package 'splent_feature_profile', version 'v1_1_0'}
+        optional
+            reset {org 'splent-io', package 'splent_feature_reset', version 'v1_1_0'}
+
+constraints
+    profile => auth
+    confirmemail => mail
+    reset => mail
+```
+
+These constraints mean: `profile` requires `auth`, and both `confirmemail` and `reset` require `mail`. The SPLENT runtime will enforce this order automatically.
+
+### Register the UVL on UVLHub and add the DOI
+
+Once you have published your UVL model to [UVLHub](https://uvlhub.io), add the assigned DOI to `pyproject.toml`:
+
+```toml
+[tool.splent.uvl]
+mirror = "uvlhub.io"
+doi    = "10.5281/zenodo.18873372"
+file   = "sample_splent_app.uvl"
+```
+
+For `sample_splent_app` the DOI is already known. For a brand-new product, publish the UVL first and then fill in the `doi` field.
+
+### Fetch the canonical UVL from UVLHub
+
+```
+splent uvl:fetch
+```
+
+This downloads the published UVL file from UVLHub into `uvl/` so that local validation tools can use it.
+
+---
+
+## Validate the product configuration
+
+Before deriving a product, SPLENT requires that the configuration is **provably valid**. Two checks must pass:
+
+### 1. Validate the UVL feature selection
+
+```
+splent uvl:check
+```
+
+This compares the features declared in `pyproject.toml` against the UVL constraints using [Flamapy](https://flamapy.github.io). It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints.
+
+```
+OK: configuration is satisfiable.
+```
+
+Run `splent uvl:check` every time you add or remove a feature to make sure the product configuration stays valid.
+
+### 2. Check for conflicts between feature contracts
+
+```
+splent feature:diff --all
+```
+
+This compares the contracts of all declared features and reports potential conflicts:
+
+| Severity | Meaning |
+|----------|---------|
+| 🚨 ERROR | Route or blueprint name collision — Flask will fail to start. |
+| ⚠️ WARNING | Model/service name collision or a declared dependency is missing from the product. |
+| ℹ️ INFO | Shared hook slots or env vars — additive, worth reviewing. |
+
+```
+  ✅ No conflicts detected.
+```
+
+Only ERROR-level findings block derivation. Resolve any errors before proceeding.
+
+### 3. Verify the load order
+
+```
+splent feature:order
+```
+
+Expected output:
+
+```
+  Feature load order — sample_splent_app
+  ──────────────────────────────────────────────────────────────────
+  #    Feature                                      Requires
+  ──────────────────────────────────────────────────────────────────
+  1    splent_feature_redis@v1.1.0                  —
+  2    splent_feature_public@v1.1.0                 —
+  3    splent_feature_mail@v1.1.0                   —
+  4    splent_feature_confirmemail@v1.1.0           mail
+  5    splent_feature_auth@v1.1.1                   —
+  6    splent_feature_profile@v1.1.0                auth
+  7    splent_feature_reset@v1.1.0                  mail
+
+  UVL: sample_splent_app.uvl
+```
+
+Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database.
+
+---
+
+## Derive the product
+
+Once the product configuration is valid, derive and launch it with a single command:
+
+```
+splent product:derive --dev
+```
+
+`product:derive` is the super-command for SPL product derivation. It first re-runs the two pre-flight checks automatically — if either fails the pipeline is aborted before anything is installed or started. If both pass, it executes the full derivation pipeline:
+
+| Step | What it does |
+|------|-------------|
+| 1. `product:sync` | Downloads and installs all declared features from the cache. |
+| 2. `product:env --generate --all --dev` | Generates `.env` files for the product and each feature. |
+| 3. `product:env --merge --dev` | Merges all feature env vars into the product `.env`. |
+| 4. `product:up --dev` | Starts all Docker Compose stacks (Redis, Mailhog, etc.). |
+| 5. `product:run --dev` | Starts the product container, runs migrations, activates features. |
+| 6. `product:port` | Prints the URL and port the product is running on. |
+
+Successful output ends with:
+
+```
+✅ Product derived successfully.
+```
+
+Open the browser and navigate to the printed URL.
+
+{: .note }
+The startup scripts inside the container automatically apply migrations and advance feature states to `migrated` and then `active`. You can check the state of each feature at any time with `splent feature:status`.
+
+---
+
+## SPL derivation in a nutshell
+
+The full flow from empty workspace to running product follows the Software Product Line lifecycle:
+
+```
+product:create        → scaffold the product
+feature:attach        → select features (declare the configuration)
+UVL                   → formalise variability constraints
+uvl:fetch             → download the canonical model
+uvl:check             → prove the configuration is satisfiable        ┐
+feature:diff --all    → prove there are no inter-feature conflicts     ┤ pre-flight
+feature:order         → inspect the derived load order                 ┘
+product:derive --dev  → install, build, and launch
+```
+
+`product:derive` owns the last phase. The commands before it own the configuration phase. Keep both phases clean and the product is always derivable.
