@@ -191,7 +191,7 @@ From that moment on, the prompt reflects the active product:
 
 A freshly created product has an empty feature list. You add features using `feature:attach` (for a versioned release from the cache) or `feature:add` (for an editable local feature).
 
-Attach all seven features that make up `sample_splent_app`:
+Attach all seven features that make up `my_app`:
 
 ```
 splent feature:attach splent-io/splent_feature_redis v1.1.0
@@ -218,11 +218,11 @@ splent feature:status
 
 ## Declare variability constraints in the UVL
 
-The file `uvl/sample_splent_app.uvl` was generated automatically with a blank scaffold. Open it and declare all features and their dependency constraints:
+The file `uvl/my_app.uvl` was generated automatically with a blank scaffold. Open it and declare all features and their dependency constraints:
 
 ```uvl
 features
-    sample_splent_app
+    my_app
         mandatory
             auth {org 'splent-io', package 'splent_feature_auth', version 'v1_1_1'}
         mandatory
@@ -254,10 +254,10 @@ Once you have published your UVL model to [UVLHub](https://uvlhub.io), add the a
 [tool.splent.uvl]
 mirror = "uvlhub.io"
 doi    = "10.5281/zenodo.18873372"
-file   = "sample_splent_app.uvl"
+file   = "my_app.uvl"
 ```
 
-For `sample_splent_app` the DOI is already known. For a brand-new product, publish the UVL first and then fill in the `doi` field.
+For `my_app` the DOI is already known. For a brand-new product, publish the UVL first and then fill in the `doi` field.
 
 ### Fetch the canonical UVL from UVLHub
 
@@ -316,7 +316,7 @@ splent feature:order
 Expected output:
 
 ```
-  Feature load order — sample_splent_app
+  Feature load order — my_app
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
@@ -328,7 +328,7 @@ Expected output:
   6    splent_feature_profile@v1.1.0                auth
   7    splent_feature_reset@v1.1.0                  mail
 
-  UVL: sample_splent_app.uvl
+  UVL: my_app.uvl
 ```
 
 Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database.
