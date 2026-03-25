@@ -33,7 +33,7 @@ splent product:release <version> --product <product_name>
 ### Example
 
 ```
-splent product:release v1.2.0
+splent product:release v1.2.1
 ```
 
 

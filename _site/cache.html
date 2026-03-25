@@ -472,8 +472,8 @@
 └── splent_io/
     ├── splent_feature_auth/           ← editable clone (development)
     ├── splent_feature_auth@v1.0.0/    ← versioned snapshot
-    ├── splent_feature_auth@v1.2.0/    ← versioned snapshot
-    └── splent_feature_redis@v1.2.0/   ← versioned snapshot
+    ├── splent_feature_auth@v1.2.1/    ← versioned snapshot
+    └── splent_feature_redis@v1.2.1/   ← versioned snapshot
 </code></pre></div></div>
 
 <p>Namespaces map to GitHub organisations, with <code class="language-plaintext highlighter-rouge">-</code> replaced by <code class="language-plaintext highlighter-rouge">_</code> on the filesystem.</p><hr />
@@ -488,7 +488,7 @@
 
 <p><strong>Editable</strong> entries have no version suffix. They are full git clones — you can edit the code, commit, and push directly from the cache. When a product references an editable feature, changes are reflected immediately without re-installing anything.</p>
 
-<p><strong>Versioned snapshots</strong> are shallow clones (<code class="language-plaintext highlighter-rouge">--depth 1</code>) of a specific git tag. They are immutable by design: once cloned, they never change. A product pinned to <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.0</code> will always get exactly that code, regardless of what happens upstream.</p><hr />
+<p><strong>Versioned snapshots</strong> are shallow clones (<code class="language-plaintext highlighter-rouge">--depth 1</code>) of a specific git tag. They are immutable by design: once cloned, they never change. A product pinned to <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.1</code> will always get exactly that code, regardless of what happens upstream.</p><hr />
 <h2 id="what-problems-it-solves">
   
   
@@ -498,11 +498,11 @@
 </h2>
     
 
-<p><strong>Reproducibility.</strong> A product that declares <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.0</code> will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.</p>
+<p><strong>Reproducibility.</strong> A product that declares <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.1</code> will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.</p>
 
 <p><strong>Speed.</strong> Features are cloned once and reused. Running <code class="language-plaintext highlighter-rouge">product:sync</code> on a machine that already has the cache is near-instant.</p>
 
-<p><strong>Multiple versions coexisting.</strong> You can have <code class="language-plaintext highlighter-rouge">@v1.0.0</code> and <code class="language-plaintext highlighter-rouge">@v1.2.0</code> of the same feature cached at the same time. Different products can reference different versions without conflict.</p>
+<p><strong>Multiple versions coexisting.</strong> You can have <code class="language-plaintext highlighter-rouge">@v1.0.0</code> and <code class="language-plaintext highlighter-rouge">@v1.2.1</code> of the same feature cached at the same time. Different products can reference different versions without conflict.</p>
 
 <p><strong>Decoupled development.</strong> You can develop a feature in editable mode while another product in the same workspace uses a pinned release of the same feature.</p><hr />
 <h2 id="symlinks">
@@ -516,8 +516,8 @@
 
 <p>Each versioned feature attached to a product gets a symlink inside the product’s <code class="language-plaintext highlighter-rouge">features/</code> directory:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app/features/splent_io/splent_feature_auth@v1.2.0
-  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.0
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app/features/splent_io/splent_feature_auth@v1.2.1
+  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.1
 </code></pre></div></div>
 
 <p>If a cache entry is deleted without going through the CLI, the symlink becomes broken. All cache cleanup commands handle this automatically.</p><hr />

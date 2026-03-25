@@ -50,7 +50,7 @@ splent product:drift myapp --verbose
 ### Example output
 
 ```
-  Drift report for myapp   (generated with CLI v1.0.0, current CLI v1.2.0)
+  Drift report for myapp   (generated with CLI v1.0.0, current CLI v1.2.1)
   ────────────────────────────────────────────────────────────────────────────
 
   scripts/  [SPLENT-owned — safe to update]

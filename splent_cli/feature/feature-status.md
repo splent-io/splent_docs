@@ -46,10 +46,10 @@ splent feature:status [--json]
   ──────────────────────────────────────────────────────────────────
   Feature                                    Mode      Progress       State
   ──────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.0       pinned    ●─●─●─●        active
-  splent_io/splent_feature_public@v1.2.0     pinned    ●─●─●─●        active
-  splent_io/splent_feature_redis@v1.2.0      pinned    ●─●─○─○        installed
-  splent_io/splent_feature_mail@v1.2.0       pinned    ○─○─○─○        declared
+  splent_io/splent_feature_auth@v1.2.1       pinned    ●─●─●─●        active
+  splent_io/splent_feature_public@v1.2.1     pinned    ●─●─●─●        active
+  splent_io/splent_feature_redis@v1.2.1      pinned    ●─●─○─○        installed
+  splent_io/splent_feature_mail@v1.2.1       pinned    ○─○─○─○        declared
 
   Last updated: 2026-03-23T12:00:00+00:00
 ```
@@ -92,10 +92,10 @@ Returns the full `splent.manifest.json`:
   "schema_version": "1",
   "updated_at": "2026-03-23T12:00:00+00:00",
   "features": {
-    "splent_io/splent_feature_auth@v1.2.0": {
+    "splent_io/splent_feature_auth@v1.2.1": {
       "namespace": "splent_io",
       "name": "splent_feature_auth",
-      "version": "v1.2.0",
+      "version": "v1.2.1",
       "mode": "pinned",
       "state": "active",
       "declared_at": "2026-03-23T12:00:00+00:00",

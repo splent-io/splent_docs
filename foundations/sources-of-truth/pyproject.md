@@ -46,13 +46,13 @@ requires-python = ">=3.13"
 
 [project.optional-dependencies]
 features = [
-    "splent_feature_redis@v1.2.0",
-    "splent_feature_public@v1.2.0",
-    "splent_feature_mail@v1.2.0",
-    "splent_feature_confirmemail@v1.2.0",
-    "splent_feature_auth@v1.2.0",
-    "splent_feature_profile@v1.2.0",
-    "splent_feature_reset@v1.2.0",
+    "splent_feature_redis@v1.2.1",
+    "splent_feature_public@v1.2.1",
+    "splent_feature_mail@v1.2.1",
+    "splent_feature_confirmemail@v1.2.1",
+    "splent_feature_auth@v1.2.1",
+    "splent_feature_profile@v1.2.1",
+    "splent_feature_reset@v1.2.1",
 ]
 
 [tool.splent.uvl]

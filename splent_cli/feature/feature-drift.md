@@ -37,7 +37,7 @@ splent feature:drift splent_feature_auth --verbose
 ### Example output
 
 ```
-  Drift report for splent_io/splent_feature_auth   (generated with CLI v1.0.0, current CLI v1.2.0)
+  Drift report for splent_io/splent_feature_auth   (generated with CLI v1.0.0, current CLI v1.2.1)
   ────────────────────────────────────────────────────────────────────────────
 
   scaffold files  [SPLENT-owned — safe to update]

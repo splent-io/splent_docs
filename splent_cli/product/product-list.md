@@ -26,7 +26,7 @@ splent product:list
 Products in /workspace (3):
 
   sample_splent_app  v0.0.1  (7 features) ◀ active
-  another_product    v1.2.0  (3 features)
+  another_product    v1.2.1  (3 features)
   legacy_app         v0.5.0  (0 features)
 ```
 

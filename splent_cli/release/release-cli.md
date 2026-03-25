@@ -23,7 +23,7 @@ splent release:cli <version>
 ### Examples
 
 ```
-splent release:cli v1.2.0
+splent release:cli v1.2.1
 ```
 
 ---

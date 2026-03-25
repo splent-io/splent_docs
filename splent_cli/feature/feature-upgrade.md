@@ -52,13 +52,13 @@ splent feature:upgrade --yes
 
   Features to upgrade (2):
 
-    splent_io/splent_feature_auth    v1.0.2 → v1.2.0
+    splent_io/splent_feature_auth    v1.0.2 → v1.2.1
     splent_io/splent_feature_mail    editable → v0.9.1
 
   Proceed with upgrade? [y/N]: y
 
-  ⬇️  Cloning splent_io/splent_feature_auth@v1.2.0...
-  ✔  splent_io/splent_feature_auth → v1.2.0
+  ⬇️  Cloning splent_io/splent_feature_auth@v1.2.1...
+  ✔  splent_io/splent_feature_auth → v1.2.1
   ✔  splent_io/splent_feature_mail → v0.9.1
 
   Done. Run 'splent product:sync' to reinstall pip dependencies.

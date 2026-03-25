@@ -23,7 +23,7 @@ splent release:framework <version>
 ### Examples
 
 ```
-splent release:framework v1.2.0
+splent release:framework v1.2.1
 ```
 
 ---

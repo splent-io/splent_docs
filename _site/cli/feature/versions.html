@@ -561,8 +561,8 @@
   ──────────────────────────────────────────────────
 
   GitHub tags
-    v1.2.0
-    v1.2.0
+    v1.2.1
+    v1.2.1
     v1.0.4
     v1.0.3
     v1.0.2
@@ -593,7 +593,7 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Versions for splent-io/splent_feature_auth
   ──────────────────────────────────────────────────
 
-  GitHub:    v1.2.0
+  GitHub:    v1.2.1
   PyPI:      1.1.1
 </code></pre></div></div>
 <h3 id="compare-against-declared-version---status">
@@ -614,7 +614,7 @@
   ──────────────────────────────────────────────────
 
   Declared:    v1.0.2
-  Latest (GH): v1.2.0
+  Latest (GH): v1.2.1
   Status:      ⚠  3 behind
 </code></pre></div></div>
 <h3 id="check-githubpypi-sync---diff">
@@ -633,9 +633,9 @@
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Version     GitHub                PyPI
   ──────────────────────────────────────────────────────────────────
-  v1.2.0      ✔  tagged            ↔   ✔  published
-  v1.2.0      ✔  tagged            ↔   ✔  published
-  v1.2.0      ✔  tagged            ↔   ✔  published
+  v1.2.1      ✔  tagged            ↔   ✔  published
+  v1.2.1      ✔  tagged            ↔   ✔  published
+  v1.2.1      ✔  tagged            ↔   ✔  published
   v1.0.4      ✔  tagged            ↔   ✔  published
   v1.0.3      ✔  tagged            ↔   ✔  published
   v1.0.2      ✔  tagged            ↔   ✔  published
@@ -683,7 +683,7 @@
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature                                Declared        Latest (GH)     Status
   ──────────────────────────────────────────────────────────────────────────────
-  splent_feature_auth                    v1.0.2          v1.2.0          ⚠  3 behind
+  splent_feature_auth                    v1.0.2          v1.2.1          ⚠  3 behind
   splent_feature_mail                    v0.9.1          v0.9.1          ✔ up to date
   splent_feature_profile                 (editable)      v1.0.0          (editable)
 
@@ -705,7 +705,7 @@
   <li><strong>PyPI releases</strong> — fetches <code class="language-plaintext highlighter-rouge">pypi.org/pypi/&lt;feature_name&gt;/json</code> and sorts by upload date, newest first.</li>
 </ul>
 
-<p>Version strings are normalised before comparison (leading <code class="language-plaintext highlighter-rouge">v</code> is stripped), so <code class="language-plaintext highlighter-rouge">v1.2.0</code> and <code class="language-plaintext highlighter-rouge">1.1.1</code> are treated as the same version.</p>
+<p>Version strings are normalised before comparison (leading <code class="language-plaintext highlighter-rouge">v</code> is stripped), so <code class="language-plaintext highlighter-rouge">v1.2.1</code> and <code class="language-plaintext highlighter-rouge">1.1.1</code> are treated as the same version.</p>
 
 <p><code class="language-plaintext highlighter-rouge">--diff</code> merges both version lists into a single sorted table and verifies “only on GitHub” candidates against PyPI’s per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release.</p>
 
@@ -725,7 +725,7 @@
   <li>
     <p>To pin a specific version to the active product, use <code class="language-plaintext highlighter-rouge">feature:attach</code>:</p>
 
-    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent_feature_auth v1.2.0
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent_feature_auth v1.2.1
 </code></pre></div>    </div>
   </li>
 </ul>

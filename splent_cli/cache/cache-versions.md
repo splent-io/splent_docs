@@ -36,7 +36,7 @@ Output:
 Cache entries for splent_io/splent_feature_auth:
   - editable  (no version)
   - @v1.0.0
-  - @v1.2.0
+  - @v1.2.1
 ```
 
 ---

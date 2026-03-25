@@ -25,8 +25,8 @@ splent cache:outdated
 ```
 Outdated features (2):
 
-  sample_splent_app  splent_feature_redis  v1.0.0 → v1.2.0
-  sample_splent_app  splent_feature_auth   v1.0.0 → v1.2.0
+  sample_splent_app  splent_feature_redis  v1.0.0 → v1.2.1
+  sample_splent_app  splent_feature_auth   v1.0.0 → v1.2.1
     also cached: v1.0.5
 ```
 

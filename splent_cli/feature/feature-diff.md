@@ -37,7 +37,7 @@ Two-feature comparison:
 
 ```
 splent feature:diff splent_feature_auth splent_feature_profile
-splent feature:diff splent_feature_auth@v1.2.0 splent_feature_profile@v1.2.0
+splent feature:diff splent_feature_auth@v1.2.1 splent_feature_profile@v1.2.1
 splent feature:diff splent_feature_auth splent_feature_profile --min-severity error
 ```
 
@@ -101,7 +101,7 @@ Example output for a product with 7 features (21 pairs):
   ℹ️  INFO    [hooks]
               Hook slot 'layout.authenticated_sidebar' has 2 registered callbacks.
               Both will run — verify the combined output in your layouts.
-              Features: splent_feature_auth@v1.2.0, splent_feature_profile@v1.2.0
+              Features: splent_feature_auth@v1.2.1, splent_feature_profile@v1.2.1
 
   ──────────────────────────────────────────────────────────────────────────
   2 info
@@ -163,7 +163,7 @@ A feature declares a dependency on another feature that is not in the product:
 
 ```
 ⚠️  WARNING [requires]
-           splent_feature_profile@v1.2.0 requires 'splent_feature_auth'
+           splent_feature_profile@v1.2.1 requires 'splent_feature_auth'
            but it is not declared in pyproject.toml.
 ```
 
