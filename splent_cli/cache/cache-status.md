@@ -27,15 +27,15 @@ Feature cache — 3 feature(s), 7 total entries:
 
   splent_io/splent_feature_auth
     ├── editable
-    └── @v1.1.0
+    └── @v1.2.0
 
   splent_io/splent_feature_redis
     ├── editable
     ├── @v1.0.0
-    └── @v1.1.0
+    └── @v1.2.0
 
   splent_io/splent_feature_mail
-    └── @v1.1.0
+    └── @v1.2.0
 ```
 
 ---

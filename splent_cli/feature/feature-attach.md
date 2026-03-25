@@ -26,7 +26,7 @@ splent feature:attach <namespace>/<feature_name> <version>
 ## Example
 
 ```
-splent feature:attach splent-io/splent_feature_auth v1.1.1
+splent feature:attach splent-io/splent_feature_auth v1.2.0
 ```
 
 ---

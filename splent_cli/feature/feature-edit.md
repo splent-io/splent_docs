@@ -48,11 +48,11 @@ splent feature:edit --all
   ℹ️  2 feature(s) already editable — skipping.
   Converting 5 feature(s) to editable:
 
-  🧩 splent-io/splent_feature_auth@v1.1.1
+  🧩 splent-io/splent_feature_auth@v1.2.0
      📦 Creating editable copy → .splent_cache/features/splent_io/splent_feature_auth
      ✔  ready for editing.
 
-  🧩 splent-io/splent_feature_mail@v1.1.0
+  🧩 splent-io/splent_feature_mail@v1.2.0
      ✔  ready for editing.
 
   ...

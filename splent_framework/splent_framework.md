@@ -150,4 +150,4 @@ In `config.py` (optional, at the feature root):
 | [Base classes](/framework/base-classes) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |
 | [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars` |
-| [Testing](/framework/testing) | pytest fixtures, test client, DB isolation |
+| [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |

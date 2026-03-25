@@ -86,7 +86,7 @@ class FeatureRef:
     org: str        # "splent-io"  (GitHub org name, with dashes)
     org_safe: str   # "splent_io"  (filesystem-safe, underscores)
     name: str       # "splent_feature_auth"
-    version: str    # "v1.1.1" or None (editable)
+    version: str    # "v1.2.0" or None (editable)
 ```
 
 ### `import_name()`
@@ -109,8 +109,8 @@ Converts raw `pyproject.toml` entry strings into `FeatureRef` objects.
 
 | Entry string | Parsed result |
 |-------------|---------------|
-| `splent_feature_auth@v1.1.1` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.1.1` |
-| `splent-io/splent_feature_auth@v1.1.1` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.1.1` |
+| `splent_feature_auth@v1.2.0` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.0` |
+| `splent-io/splent_feature_auth@v1.2.0` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.0` |
 | `splent-io/splent_feature_auth` | org=`splent-io`, name=`splent_feature_auth`, version=`None` |
 | `splent_feature_auth` | org defaults to `splent-io`, version=`None` |
 

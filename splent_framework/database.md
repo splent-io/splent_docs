@@ -220,4 +220,4 @@ Relevant environment variables:
 - [`db:upgrade`](/cli/database/upgrade) — apply existing migrations
 - [`db:rollback`](/cli/database/rollback) — roll back migrations before removing a feature
 - [Base classes](/framework/base-classes) — `BaseRepository` uses `db.session`
-- [Feature lifecycle](/feature-lifecycle) — how `migrated` state is tracked
+- [Feature lifecycle](/foundations/feature-lifecycle) — how `migrated` state is tracked

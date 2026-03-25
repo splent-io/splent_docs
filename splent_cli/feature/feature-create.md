@@ -139,4 +139,4 @@ The contract section documents what the feature provides to and requires from th
 
 - [`feature:add`](/cli/feature/add) — link the new feature to the active product (editable)
 - [`feature:release`](/cli/feature/release) — publish the feature and auto-update its contract
-- [Feature lifecycle](/feature-lifecycle)
+- [Feature lifecycle](/foundations/feature-lifecycle)

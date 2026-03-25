@@ -138,4 +138,4 @@ After `--write`:
 - [`feature:release`](/cli/feature/release) — full release pipeline (also infers contract)
 - [`feature:diff`](/cli/feature/diff) — compare contracts between features
 - [`feature:hooks`](/cli/feature/hooks) — list registered hooks
-- [Feature contract](/pyproject#in-a-feature) — contract format reference
+- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference

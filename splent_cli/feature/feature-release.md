@@ -49,7 +49,7 @@ splent feature:release splent_feature_auth
 
 ```
   Fetching current version from GitHub...
-  Current version: v1.1.1
+  Current version: v1.2.0
 
   Bump type:
     [1] patch  →  v1.1.2   bug fixes, no new features
@@ -184,4 +184,4 @@ If `--attach` is used, the feature version is also linked to the active product 
 - [`feature:attach`](/cli/feature/attach) — pin a released version to a product
 - [`feature:diff`](/cli/feature/diff) — compare two feature contracts before releasing
 - [`feature:status`](/cli/feature/status) — verify state after attaching
-- [Feature contract](/pyproject#in-a-feature) — contract format reference
+- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference

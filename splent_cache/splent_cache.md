@@ -21,8 +21,8 @@ The cache is a directory at `.splent_cache/features/` inside the workspace. Ever
 └── splent_io/
     ├── splent_feature_auth/           ← editable clone (development)
     ├── splent_feature_auth@v1.0.0/    ← versioned snapshot
-    ├── splent_feature_auth@v1.1.0/    ← versioned snapshot
-    └── splent_feature_redis@v1.1.0/   ← versioned snapshot
+    ├── splent_feature_auth@v1.2.0/    ← versioned snapshot
+    └── splent_feature_redis@v1.2.0/   ← versioned snapshot
 ```
 
 Namespaces map to GitHub organisations, with `-` replaced by `_` on the filesystem.
@@ -33,17 +33,17 @@ Namespaces map to GitHub organisations, with `-` replaced by `_` on the filesyst
 
 **Editable** entries have no version suffix. They are full git clones — you can edit the code, commit, and push directly from the cache. When a product references an editable feature, changes are reflected immediately without re-installing anything.
 
-**Versioned snapshots** are shallow clones (`--depth 1`) of a specific git tag. They are immutable by design: once cloned, they never change. A product pinned to `splent_feature_auth@v1.1.0` will always get exactly that code, regardless of what happens upstream.
+**Versioned snapshots** are shallow clones (`--depth 1`) of a specific git tag. They are immutable by design: once cloned, they never change. A product pinned to `splent_feature_auth@v1.2.0` will always get exactly that code, regardless of what happens upstream.
 
 ---
 
 ## What problems it solves
 
-**Reproducibility.** A product that declares `splent_feature_auth@v1.1.0` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
+**Reproducibility.** A product that declares `splent_feature_auth@v1.2.0` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
 
 **Speed.** Features are cloned once and reused. Running `product:sync` on a machine that already has the cache is near-instant.
 
-**Multiple versions coexisting.** You can have `@v1.0.0` and `@v1.1.0` of the same feature cached at the same time. Different products can reference different versions without conflict.
+**Multiple versions coexisting.** You can have `@v1.0.0` and `@v1.2.0` of the same feature cached at the same time. Different products can reference different versions without conflict.
 
 **Decoupled development.** You can develop a feature in editable mode while another product in the same workspace uses a pinned release of the same feature.
 
@@ -54,8 +54,8 @@ Namespaces map to GitHub organisations, with `-` replaced by `_` on the filesyst
 Each versioned feature attached to a product gets a symlink inside the product's `features/` directory:
 
 ```
-sample_splent_app/features/splent_io/splent_feature_auth@v1.1.0
-  → .splent_cache/features/splent_io/splent_feature_auth@v1.1.0
+sample_splent_app/features/splent_io/splent_feature_auth@v1.2.0
+  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.0
 ```
 
 If a cache entry is deleted without going through the CLI, the symlink becomes broken. All cache cleanup commands handle this automatically.

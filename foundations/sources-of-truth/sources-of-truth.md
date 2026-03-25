@@ -1,0 +1,20 @@
+---
+layout: default
+title: Sources of truth
+parent: Foundations
+has_children: true
+permalink: /foundations/sources-of-truth
+nav_order: 2
+---
+
+# Sources of truth
+
+SPLENT does not scatter configuration across dozens of files. Three artefacts define the full state of a product — what it is made of, how those pieces relate, and where each piece stands in the lifecycle.
+
+| Source | File | What it governs |
+|--------|------|-----------------|
+| [pyproject.toml](/foundations/sources-of-truth/pyproject) | `<product>/pyproject.toml` | Identity, versions, feature list, contracts, UVL pointer |
+| [UVL feature model](/foundations/sources-of-truth/uvl) | `uvl/<product>.uvl` | Variability structure, mandatory/optional features, cross-tree constraints |
+| [Feature state](/foundations/sources-of-truth/feature-state) | `<product>/splent.manifest.json` | Lifecycle state of every feature (declared → installed → migrated → active) |
+
+Every CLI command and framework subsystem reads from one or more of these files. Understanding them is essential to understanding how SPLENT works.

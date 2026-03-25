@@ -36,9 +36,9 @@ Features are declared in `[project.optional-dependencies].features`:
 ```toml
 [project.optional-dependencies]
 features = [
-    "splent_feature_auth@v1.1.0",
-    "splent_feature_redis@v1.1.0",
-    "splent_feature_mail@v1.1.0",
+    "splent_feature_auth@v1.2.0",
+    "splent_feature_redis@v1.2.0",
+    "splent_feature_mail@v1.2.0",
 ]
 ```
 

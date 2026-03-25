@@ -53,13 +53,13 @@ splent feature:order
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_redis@v1.1.0        —
-  2    splent-io/splent_feature_public@v1.1.0       —
-  3    splent-io/splent_feature_mail@v1.1.0         —
-  4    splent-io/splent_feature_confirmemail@v1.1.0 splent_feature_mail
-  5    splent-io/splent_feature_auth@v1.1.1         —
-  6    splent-io/splent_feature_profile@v1.1.0      splent_feature_auth
-  7    splent-io/splent_feature_reset@v1.1.0        splent_feature_mail
+  1    splent-io/splent_feature_redis@v1.2.0        —
+  2    splent-io/splent_feature_public@v1.2.0       —
+  3    splent-io/splent_feature_mail@v1.2.0         —
+  4    splent-io/splent_feature_confirmemail@v1.2.0 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.2.0         —
+  6    splent-io/splent_feature_profile@v1.2.0      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.2.0        splent_feature_mail
 
   UVL: sample_splent_app.uvl
 ```
@@ -140,18 +140,18 @@ splent feature:order --json
 [
   {
     "position": 1,
-    "feature": "splent-io/splent_feature_redis@v1.1.0",
+    "feature": "splent-io/splent_feature_redis@v1.2.0",
     "namespace": "splent-io",
     "name": "splent_feature_redis",
-    "version": "v1.1.0",
+    "version": "v1.2.0",
     "requires": []
   },
   {
     "position": 6,
-    "feature": "splent-io/splent_feature_profile@v1.1.0",
+    "feature": "splent-io/splent_feature_profile@v1.2.0",
     "namespace": "splent-io",
     "name": "splent_feature_profile",
-    "version": "v1.1.0",
+    "version": "v1.2.0",
     "requires": ["splent_feature_auth"]
   }
 ]
@@ -169,6 +169,6 @@ splent feature:order --json
 
 ## See also
 
-- [Feature lifecycle](/feature-lifecycle) — full state machine
+- [Feature lifecycle](/foundations/feature-lifecycle) — full state machine
 - [`uvl:check`](/cli/uvl/check) — validates the feature selection is satisfiable under UVL constraints
 - [`db:seed`](/cli/database/seed) — uses this same order when running seeders

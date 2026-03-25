@@ -225,4 +225,4 @@ This selects `TestingConfig` which:
 - Points the database to the test database (`MARIADB_DATABASE_TEST`)
 - Uses `SESSION_TYPE = "filesystem"` (no Redis required)
 
-The framework's pytest fixtures call `create_app("testing")` automatically. See [Testing](/framework/testing).
+The framework's pytest fixtures call `create_app("testing")` automatically. See [Testing the Framework](/contributing/testing-the-framework).

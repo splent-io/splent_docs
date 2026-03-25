@@ -1,9 +1,8 @@
 ---
 layout: default
 title: Testing the CLI
-parent: Contributing to the CLI
-grand_parent: SPLENT CLI
-permalink: /cli/contributing/testing
+parent: Contributing
+permalink: /contributing/testing-the-cli
 nav_order: 1
 ---
 

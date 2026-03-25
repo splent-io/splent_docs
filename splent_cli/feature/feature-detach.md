@@ -26,7 +26,7 @@ splent feature:detach <namespace>/<feature_name> <version> [--force]
 ## Example
 
 ```
-splent feature:detach splent-io/splent_feature_auth v1.1.1
+splent feature:detach splent-io/splent_feature_auth v1.2.0
 ```
 
 ---

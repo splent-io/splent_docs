@@ -1,7 +1,9 @@
 ---
 layout: default
 title: Feature lifecycle
-nav_order: 3
+parent: Foundations
+permalink: /foundations/feature-lifecycle
+nav_order: 1
 ---
 
 # Feature lifecycle
@@ -159,104 +161,26 @@ Useful for:
 
 ## splent.manifest.json
 
-Every product has a `splent.manifest.json` file that tracks the **known state** of each feature. It is the authoritative record the CLI uses to answer "what state are my features in?".
+The manifest tracks the known state of each feature. For the full format, field reference, and update rules, see [Feature state — splent.manifest.json](/foundations/sources-of-truth/feature-state).
 
-### Location
+Use `splent feature:status` to inspect the manifest:
 
+```bash
+splent feature:status
 ```
-<workspace>/
-└── <product_name>/
-    ├── pyproject.toml
-    ├── splent.manifest.json   ← here
-    └── src/
-```
-
-### Format
-
-```json
-{
-  "product": "sample_splent_app",
-  "schema_version": "1",
-  "updated_at": "2026-03-23T12:00:00Z",
-  "features": {
-    "splent_io/splent_feature_auth@v1.1.1": {
-      "namespace": "splent_io",
-      "name": "splent_feature_auth",
-      "version": "v1.1.1",
-      "mode": "pinned",
-      "state": "declared",
-      "declared_at": "2026-03-23T12:00:00Z",
-      "installed_at": null,
-      "migrated_at": null,
-      "updated_at": "2026-03-23T12:00:00Z"
-    },
-    "splent_io/splent_feature_redis@v1.1.0": {
-      "namespace": "splent_io",
-      "name": "splent_feature_redis",
-      "version": "v1.1.0",
-      "mode": "pinned",
-      "state": "active",
-      "declared_at": "2026-03-22T09:00:00Z",
-      "installed_at": "2026-03-22T09:05:00Z",
-      "migrated_at": null,
-      "updated_at": "2026-03-23T10:00:00Z"
-    }
-  }
-}
-```
-
-### Field reference
-
-| Field | Description |
-|-------|-------------|
-| `namespace` | Filesystem-safe namespace (`splent_io`, `myorg`) |
-| `name` | Feature package name (`splent_feature_auth`) |
-| `version` | Pinned version tag, or `null` for editable |
-| `mode` | `"pinned"` (versioned release) or `"editable"` (development) |
-| `state` | Current lifecycle state |
-| `declared_at` | When the feature was first added to the product |
-| `installed_at` | When `pip install` completed (set by startup scripts) |
-| `migrated_at` | When `db:upgrade` completed (set by startup scripts) |
-| `updated_at` | Last time this entry was modified |
-
-### When it is updated
-
-| Operation | Manifest change |
-|-----------|----------------|
-| `splent feature:add` | Entry created with `state: declared` |
-| `splent feature:attach` | Entry created with `state: declared` |
-| `splent feature:remove` | Entry removed |
-| `splent feature:detach` | Entry removed |
-| `00_install_features.sh` | State advanced to `installed` |
-| `04_handle_migrations.sh` | State advanced to `migrated` |
-| Flask startup | State advanced to `active` |
-
----
-
-## splent feature:status
-
-The `splent feature:status` command reads `splent.manifest.json` and displays a summary table with lifecycle progress for each feature.
 
 ```
   Feature status — sample_splent_app
   ──────────────────────────────────────────────────────────────────
   Feature                                    Mode      Progress       State
   ──────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.1.1       pinned    ●─●─●─●        active
-  splent_io/splent_feature_public@v1.1.0     pinned    ●─●─●─●        active
-  splent_io/splent_feature_redis@v1.1.0      pinned    ●─●─○─○        installed
-  splent_io/splent_feature_mail@v1.1.0       pinned    ○─○─○─○        declared
+  splent_io/splent_feature_auth@v1.2.0       pinned    ●─●─●─●        active
+  splent_io/splent_feature_public@v1.2.0     pinned    ●─●─●─●        active
+  splent_io/splent_feature_redis@v1.2.0      pinned    ●─●─○─○        installed
+  splent_io/splent_feature_mail@v1.2.0       pinned    ○─○─○─○        declared
 ```
 
 Progress dots represent: `declared ─ installed ─ migrated ─ active`
-
-If `splent.manifest.json` does not exist, the command falls back to reading `pyproject.toml` and reports all features as `declared`.
-
-Pass `--json` to output the raw manifest:
-
-```bash
-splent feature:status --json
-```
 
 ---
 

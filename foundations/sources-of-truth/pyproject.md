@@ -1,11 +1,13 @@
 ---
 layout: default
-title: Pyproject.toml — Single source of truth
-nav_order: 4
-permalink: /pyproject
+title: pyproject.toml
+parent: Sources of truth
+grand_parent: Foundations
+permalink: /foundations/sources-of-truth/pyproject
+nav_order: 1
 ---
 
-# Pyproject.toml — Single source of truth
+# pyproject.toml
 {: .no_toc }
 
 Every moving part of SPLENT reads from `pyproject.toml`. It is the only place where you declare what something is, what version it is, and what it depends on.
@@ -44,13 +46,13 @@ requires-python = ">=3.13"
 
 [project.optional-dependencies]
 features = [
-    "splent_feature_redis@v1.1.0",
-    "splent_feature_public@v1.1.0",
-    "splent_feature_mail@v1.1.0",
-    "splent_feature_confirmemail@v1.1.0",
-    "splent_feature_auth@v1.1.1",
-    "splent_feature_profile@v1.1.0",
-    "splent_feature_reset@v1.1.0",
+    "splent_feature_redis@v1.2.0",
+    "splent_feature_public@v1.2.0",
+    "splent_feature_mail@v1.2.0",
+    "splent_feature_confirmemail@v1.2.0",
+    "splent_feature_auth@v1.2.0",
+    "splent_feature_profile@v1.2.0",
+    "splent_feature_reset@v1.2.0",
 ]
 
 [tool.splent.uvl]

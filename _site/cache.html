@@ -18,7 +18,7 @@
   <style id="jtd-nav-activation">
   
 
-.site-nav > ul.nav-list:first-child > li:not(:nth-child(7)) > a,
+.site-nav > ul.nav-list:first-child > li:not(:nth-child(6)) > a,
 .site-nav > ul.nav-list:first-child > li > ul > li > a,
 .site-nav > ul.nav-list:first-child > li > ul > li > ul > li > a {
   background-image: none;
@@ -29,12 +29,12 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(7) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > a {
   font-weight: 600;
   text-decoration: none;
-}.site-nav > ul.nav-list:first-child > li:nth-child(7) > button svg {
+}.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg {
   transform: rotate(-90deg);
-}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(7) > ul.nav-list {
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list {
   display: block;
 }
   </style>
@@ -158,9 +158,19 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><a href="/feature-lifecycle/" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/pyproject" class="nav-list-link">Pyproject.toml — Single source of truth</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/testing" class="nav-list-link">Testing</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
+              </li><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/uvl" class="nav-list-link">UVL feature model</a>
+              </li><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
+              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -348,11 +358,9 @@
                 <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
               </li><li class="nav-list-item">
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
-              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing to the CLI category" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/cli/contributing" class="nav-list-link">Contributing to the CLI</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/contributing/testing" class="nav-list-link">Testing the CLI</a>
-              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
+              </li><li class="nav-list-item">
+                <a href="/cli/misc/makefile" class="nav-list-link">Makefile</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/uvl/fetch" class="nav-list-link">uvl:fetch</a>
@@ -374,7 +382,9 @@
                 <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
+    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/contributing" class="nav-list-link">Contributing</a><ul class="nav-list"><li class="nav-list-item"><a href="/contributing/testing-the-cli" class="nav-list-link">Testing the CLI</a></li><li class="nav-list-item"><a href="/contributing/testing-the-framework" class="nav-list-link">Testing the Framework</a></li></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
   <ul class="nav-list"><li class="nav-list-item external">
           <a href="https://github.com/splent-io" class="nav-list-link external"
@@ -462,8 +472,8 @@
 └── splent_io/
     ├── splent_feature_auth/           ← editable clone (development)
     ├── splent_feature_auth@v1.0.0/    ← versioned snapshot
-    ├── splent_feature_auth@v1.1.0/    ← versioned snapshot
-    └── splent_feature_redis@v1.1.0/   ← versioned snapshot
+    ├── splent_feature_auth@v1.2.0/    ← versioned snapshot
+    └── splent_feature_redis@v1.2.0/   ← versioned snapshot
 </code></pre></div></div>
 
 <p>Namespaces map to GitHub organisations, with <code class="language-plaintext highlighter-rouge">-</code> replaced by <code class="language-plaintext highlighter-rouge">_</code> on the filesystem.</p><hr />
@@ -478,7 +488,7 @@
 
 <p><strong>Editable</strong> entries have no version suffix. They are full git clones — you can edit the code, commit, and push directly from the cache. When a product references an editable feature, changes are reflected immediately without re-installing anything.</p>
 
-<p><strong>Versioned snapshots</strong> are shallow clones (<code class="language-plaintext highlighter-rouge">--depth 1</code>) of a specific git tag. They are immutable by design: once cloned, they never change. A product pinned to <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.1.0</code> will always get exactly that code, regardless of what happens upstream.</p><hr />
+<p><strong>Versioned snapshots</strong> are shallow clones (<code class="language-plaintext highlighter-rouge">--depth 1</code>) of a specific git tag. They are immutable by design: once cloned, they never change. A product pinned to <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.0</code> will always get exactly that code, regardless of what happens upstream.</p><hr />
 <h2 id="what-problems-it-solves">
   
   
@@ -488,11 +498,11 @@
 </h2>
     
 
-<p><strong>Reproducibility.</strong> A product that declares <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.1.0</code> will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.</p>
+<p><strong>Reproducibility.</strong> A product that declares <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.0</code> will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.</p>
 
 <p><strong>Speed.</strong> Features are cloned once and reused. Running <code class="language-plaintext highlighter-rouge">product:sync</code> on a machine that already has the cache is near-instant.</p>
 
-<p><strong>Multiple versions coexisting.</strong> You can have <code class="language-plaintext highlighter-rouge">@v1.0.0</code> and <code class="language-plaintext highlighter-rouge">@v1.1.0</code> of the same feature cached at the same time. Different products can reference different versions without conflict.</p>
+<p><strong>Multiple versions coexisting.</strong> You can have <code class="language-plaintext highlighter-rouge">@v1.0.0</code> and <code class="language-plaintext highlighter-rouge">@v1.2.0</code> of the same feature cached at the same time. Different products can reference different versions without conflict.</p>
 
 <p><strong>Decoupled development.</strong> You can develop a feature in editable mode while another product in the same workspace uses a pinned release of the same feature.</p><hr />
 <h2 id="symlinks">
@@ -506,8 +516,8 @@
 
 <p>Each versioned feature attached to a product gets a symlink inside the product’s <code class="language-plaintext highlighter-rouge">features/</code> directory:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app/features/splent_io/splent_feature_auth@v1.1.0
-  → .splent_cache/features/splent_io/splent_feature_auth@v1.1.0
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app/features/splent_io/splent_feature_auth@v1.2.0
+  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.0
 </code></pre></div></div>
 
 <p>If a cache entry is deleted without going through the CLI, the symlink becomes broken. All cache cleanup commands handle this automatically.</p><hr />

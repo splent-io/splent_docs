@@ -44,8 +44,8 @@ Feature identifiers follow this format throughout the CLI:
 |---------|---------|
 | `splent_feature_auth` | Editable, default namespace (`splent_io`) |
 | `splent-io/splent_feature_auth` | Editable, explicit namespace |
-| `splent_feature_auth@v1.1.1` | Versioned, default namespace |
-| `splent-io/splent_feature_auth v1.1.1` | Versioned, two-argument form (used by `feature:attach`) |
+| `splent_feature_auth@v1.2.0` | Versioned, default namespace |
+| `splent-io/splent_feature_auth v1.2.0` | Versioned, two-argument form (used by `feature:attach`) |
 
 Namespaces use `_` on the filesystem and `-` on GitHub. The CLI normalises this automatically.
 
@@ -78,7 +78,7 @@ Flask startup (FeatureManager.register_features)
 Use `splent feature:status` to see the current state of every feature at a glance.
 Use `splent feature:order` to verify the topological load order before syncing or seeding.
 
-For the full state machine see [Feature lifecycle](/feature-lifecycle).
+For the full state machine see [Feature lifecycle](/foundations/feature-lifecycle).
 
 ---
 
@@ -88,16 +88,16 @@ For the full state machine see [Feature lifecycle](/feature-lifecycle).
 .splent_cache/features/
 └── splent_io/
     ├── splent_feature_auth/           ← editable clone
-    ├── splent_feature_auth@v1.1.0/    ← versioned snapshot
-    ├── splent_feature_auth@v1.1.1/    ← versioned snapshot
-    └── splent_feature_redis@v1.1.0/   ← versioned snapshot
+    ├── splent_feature_auth@v1.2.0/    ← versioned snapshot
+    ├── splent_feature_auth@v1.2.0/    ← versioned snapshot
+    └── splent_feature_redis@v1.2.0/   ← versioned snapshot
 ```
 
 Products reference features via symlinks:
 
 ```
-sample_splent_app/features/splent_io/splent_feature_auth@v1.1.1
-  → .splent_cache/features/splent_io/splent_feature_auth@v1.1.1
+sample_splent_app/features/splent_io/splent_feature_auth@v1.2.0
+  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.0
 ```
 
 ---
