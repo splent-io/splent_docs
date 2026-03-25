@@ -201,6 +201,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
@@ -454,7 +456,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent cache:versions FEATURE_REF
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent cache:versions &lt;feature_name&gt;
 </code></pre></div></div>
 
 <div class="table-wrapper"><table>
@@ -466,7 +468,7 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">FEATURE_REF</code></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
       <td>Feature to inspect, in <code class="language-plaintext highlighter-rouge">namespace/feature_name</code> format (e.g. <code class="language-plaintext highlighter-rouge">splent_io/splent_feature_auth</code>).</td>
     </tr>
   </tbody>

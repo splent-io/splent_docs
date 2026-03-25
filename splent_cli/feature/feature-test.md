@@ -17,12 +17,12 @@ Run the test suite for one or all features of the active product.
 ## Usage
 
 ```
-splent feature:test [FEATURE_REF] [-k KEYWORD] [-v]
+splent feature:test [<feature_name>] [-k KEYWORD] [-v]
 ```
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `FEATURE_REF` | Optional. Run tests only for this feature (e.g. `splent_feature_auth` or just `auth`). If omitted, all declared features are tested. |
+| `<feature_name>` | Optional. Run tests only for this feature (e.g. `splent_feature_auth` or just `auth`). If omitted, all declared features are tested. |
 | `-k KEYWORD` | Only run tests whose name matches this keyword (passed directly to pytest). |
 | `-v` | Verbose pytest output. |
 

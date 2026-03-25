@@ -201,6 +201,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
@@ -570,16 +572,16 @@
 </h3>
     
 
-<pre><code class="language-uvl">features
-    &lt;product_name&gt;
-        // Add your features here, e.g.:
-        // mandatory
-        //     auth {org 'splent-io', package 'splent_feature_auth', version 'v1_0_0'}
+<div class="language-uvl highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">features</span><span class="w">
+    </span>&lt;<span class="n">product_name</span>&gt;<span class="w">
+        </span><span class="c1">// Add your features here, e.g.:</span><span class="w">
+        </span><span class="c1">// mandatory</span><span class="w">
+        </span><span class="c1">//     auth {org 'splent-io', package 'splent_feature_auth'}</span><span class="w">
 
-constraints
-    // Add dependency constraints here, e.g.:
-    // profile =&gt; auth
-</code></pre>
+</span><span class="k">constraints</span><span class="w">
+    </span><span class="c1">// Add dependency constraints here, e.g.:</span><span class="w">
+    </span><span class="c1">// profile =&gt; auth</span><span class="w">
+</span></code></pre></div></div>
 
 <p>Edit this file to declare which features belong to your product and what constraints exist between them.</p>
 <h3 id="startup-scripts">

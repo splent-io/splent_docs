@@ -201,6 +201,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
@@ -524,7 +526,7 @@
 
 <p>Reads the UVL model and the current feature selection in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>, then computes the full transitive closure of required features via <code class="language-plaintext highlighter-rouge">A =&gt; B</code> implication constraints. Any feature that is required but not yet declared is added to <code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code>.</p>
 
-<p>The dependency spec is built from the UVL feature metadata (<code class="language-plaintext highlighter-rouge">org</code>, <code class="language-plaintext highlighter-rouge">package</code>, <code class="language-plaintext highlighter-rouge">version</code>), producing entries in the form <code class="language-plaintext highlighter-rouge">org/package@version</code>.</p>
+<p>The dependency spec is built from the UVL feature metadata (<code class="language-plaintext highlighter-rouge">org</code>, <code class="language-plaintext highlighter-rouge">package</code>), producing entries in the form <code class="language-plaintext highlighter-rouge">org/package</code> (without version). Versions are pinned separately via <code class="language-plaintext highlighter-rouge">feature:attach</code>.</p>
 
 <p>Use <code class="language-plaintext highlighter-rouge">--dry-run</code> to audit what would be added before committing changes. Use <code class="language-plaintext highlighter-rouge">uvl:missing</code> to inspect the missing features without modifying <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</p>
 

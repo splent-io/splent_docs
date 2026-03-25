@@ -55,7 +55,7 @@ features = [
 
 [tool.splent.uvl]
 mirror = "uvlhub.io"
-doi    = "10.5281/zenodo.18873372"
+doi    = "10.5281/zenodo.19219696"
 file   = "sample_splent_app.uvl"
 ```
 

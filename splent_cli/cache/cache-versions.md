@@ -17,12 +17,12 @@ List all cached entries (editable and versioned snapshots) for a specific featur
 ## Usage
 
 ```
-splent cache:versions FEATURE_REF
+splent cache:versions <feature_name>
 ```
 
 | Argument | Description |
 |----------|-------------|
-| `FEATURE_REF` | Feature to inspect, in `namespace/feature_name` format (e.g. `splent_io/splent_feature_auth`). |
+| `<feature_name>` | Feature to inspect, in `namespace/feature_name` format (e.g. `splent_io/splent_feature_auth`). |
 
 ### Example
 

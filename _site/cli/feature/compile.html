@@ -20,7 +20,7 @@
 
 .site-nav > ul.nav-list:first-child > li > a,
 .site-nav > ul.nav-list:first-child > li > ul > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(20)) > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(21)) > a {
   background-image: none;
 }
 
@@ -29,7 +29,7 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > ul > li:nth-child(20) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > ul > li:nth-child(21) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg,
@@ -200,6 +200,8 @@
                 <a href="/cli/feature/search" class="nav-list-link">feature:search</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
@@ -454,7 +456,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:compile [FEATURE_NAME] [--watch] [--dev | --prod]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:compile [&lt;feature_name&gt;] [--watch] [--dev | --prod]
 </code></pre></div></div>
 <h3 id="examples">
   
@@ -502,7 +504,7 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">FEATURE_NAME</code></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
       <td>Optional. Compile only this feature’s assets. If omitted, compiles all features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</td>
     </tr>
     <tr>

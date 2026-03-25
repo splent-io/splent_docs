@@ -274,7 +274,7 @@
   },"39": {
     "doc": "cache:versions",
     "title": "Usage",
-    "content": "splent cache:versions FEATURE_REF . | Argument | Description | . | FEATURE_REF | Feature to inspect, in namespace/feature_name format (e.g. splent_io/splent_feature_auth). | . Example . splent cache:versions splent_io/splent_feature_auth . Output: . Cache entries for splent_io/splent_feature_auth: - editable (no version) - @v1.0.0 - @v1.1.0 . ",
+    "content": "splent cache:versions &lt;feature_name&gt; . | Argument | Description | . | &lt;feature_name&gt; | Feature to inspect, in namespace/feature_name format (e.g. splent_io/splent_feature_auth). | . Example . splent cache:versions splent_io/splent_feature_auth . Output: . Cache entries for splent_io/splent_feature_auth: - editable (no version) - @v1.0.0 - @v1.1.0 . ",
     "url": "/cli/cache/versions#usage",
     
     "relUrl": "/cli/cache/versions#usage"
@@ -1310,14 +1310,14 @@
   },"187": {
     "doc": "feature:compile",
     "title": "Usage",
-    "content": "splent feature:compile [FEATURE_NAME] [--watch] [--dev | --prod] . Examples . Compile all features: . splent feature:compile . Compile a specific feature: . splent feature:compile splent_feature_auth . Watch mode (recompile on change): . splent feature:compile --watch . Compile in production mode: . splent feature:compile --prod . ",
+    "content": "splent feature:compile [&lt;feature_name&gt;] [--watch] [--dev | --prod] . Examples . Compile all features: . splent feature:compile . Compile a specific feature: . splent feature:compile splent_feature_auth . Watch mode (recompile on change): . splent feature:compile --watch . Compile in production mode: . splent feature:compile --prod . ",
     "url": "/cli/feature/compile#usage",
     
     "relUrl": "/cli/feature/compile#usage"
   },"188": {
     "doc": "feature:compile",
     "title": "Options",
-    "content": "| Option | Description | . | FEATURE_NAME | Optional. Compile only this feature’s assets. If omitted, compiles all features declared in pyproject.toml. | . | --watch | Enable watch mode — recompiles on file changes (development only). | . | --dev | Force development environment. | . | --prod | Force production environment (minified output, no source maps). | . ",
+    "content": "| Option | Description | . | &lt;feature_name&gt; | Optional. Compile only this feature’s assets. If omitted, compiles all features declared in pyproject.toml. | . | --watch | Enable watch mode — recompiles on file changes (development only). | . | --dev | Force development environment. | . | --prod | Force production environment (minified output, no source maps). | . ",
     "url": "/cli/feature/compile#options",
     
     "relUrl": "/cli/feature/compile#options"
@@ -1758,7 +1758,7 @@
   },"251": {
     "doc": "feature:git",
     "title": "Usage",
-    "content": "splent feature:git FEATURE_REF GIT_ARGS... | Argument | Description | . | FEATURE_REF | Feature name — short (auth) or full (splent_feature_auth). | . | GIT_ARGS | Any git subcommand and its arguments, passed through verbatim. | . ",
+    "content": "splent feature:git &lt;feature_name&gt; &lt;git_args&gt;... | Argument | Description | . | &lt;feature_name&gt; | Feature name — short (auth) or full (splent_feature_auth). | . | &lt;git_args&gt; | Any git subcommand and its arguments, passed through verbatim. | . ",
     "url": "/cli/feature/git#usage",
     
     "relUrl": "/cli/feature/git#usage"
@@ -1772,7 +1772,7 @@
   },"253": {
     "doc": "feature:git",
     "title": "Description",
-    "content": "Resolves the feature’s root directory from the local cache and executes git &lt;GIT_ARGS&gt; inside it. The resolved path is printed before the git output so you always know which directory is being targeted. Resolution order: . | Symlinks in {product}/features/{namespace}/ (resolves to the cache entry). | .splent_cache/features/{namespace}/{name}[@version]/ directly. | Bare directory at /workspace/{name}/ (legacy manual clone). | . The git exit code is propagated, so feature:git is safe to use in scripts and CI steps. ",
+    "content": "Resolves the feature’s root directory from the local cache and executes git &lt;git_args&gt; inside it. The resolved path is printed before the git output so you always know which directory is being targeted. Resolution order: . | Symlinks in {product}/features/{namespace}/ (resolves to the cache entry). | .splent_cache/features/{namespace}/{name}[@version]/ directly. | Bare directory at /workspace/{name}/ (legacy manual clone). | . The git exit code is propagated, so feature:git is safe to use in scripts and CI steps. ",
     "url": "/cli/feature/git#description",
     
     "relUrl": "/cli/feature/git#description"
@@ -2108,21 +2108,21 @@
   },"301": {
     "doc": "feature:order",
     "title": "Usage",
-    "content": "splent feature:order [--json] . ",
+    "content": "splent feature:order [--json] [--no-namespace] [--no-version] [--short] . ",
     "url": "/cli/feature/order#usage",
     
     "relUrl": "/cli/feature/order#usage"
   },"302": {
     "doc": "feature:order",
     "title": "Options",
-    "content": "| Option | Description | . | --json | Output the resolved order as a JSON array. | . ",
+    "content": "| Option | Description | . | --json | Output the resolved order as a JSON array. | . | --no-namespace | Hide the org/ prefix from feature names. | . | --no-version | Hide the @vX.Y.Z suffix from feature names. | . | --short | Shorthand for --no-namespace --no-version. | . ",
     "url": "/cli/feature/order#options",
     
     "relUrl": "/cli/feature/order#options"
   },"303": {
     "doc": "feature:order",
     "title": "Example output",
-    "content": "Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent_feature_redis@v1.1.0 — 2 splent_feature_public@v1.1.0 — 3 splent_feature_mail@v1.1.0 — 4 splent_feature_confirmemail@v1.1.0 mail 5 splent_feature_auth@v1.1.1 — 6 splent_feature_profile@v1.1.0 auth 7 splent_feature_reset@v1.1.0 mail UVL: sample_splent_app.uvl . ",
+    "content": "splent feature:order . Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent-io/splent_feature_redis@v1.1.0 — 2 splent-io/splent_feature_public@v1.1.0 — 3 splent-io/splent_feature_mail@v1.1.0 — 4 splent-io/splent_feature_confirmemail@v1.1.0 splent_feature_mail 5 splent-io/splent_feature_auth@v1.1.1 — 6 splent-io/splent_feature_profile@v1.1.0 splent_feature_auth 7 splent-io/splent_feature_reset@v1.1.0 splent_feature_mail UVL: sample_splent_app.uvl . splent feature:order --short . Feature load order — sample_splent_app ────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────── 1 splent_feature_redis — 2 splent_feature_public — 3 splent_feature_mail — 4 splent_feature_confirmemail splent_feature_mail 5 splent_feature_auth — 6 splent_feature_profile splent_feature_auth 7 splent_feature_reset splent_feature_mail UVL: sample_splent_app.uvl . ",
     "url": "/cli/feature/order#example-output",
     
     "relUrl": "/cli/feature/order#example-output"
@@ -2150,14 +2150,14 @@
   },"307": {
     "doc": "feature:order",
     "title": "Requires column",
-    "content": "The Requires column shows direct dependencies declared in each feature’s [tool.splent.contract.requires].features. This is read from the feature’s own pyproject.toml via the symlink in features/. ",
+    "content": "The Requires column shows direct dependencies read from the UVL constraints (A =&gt; B means A requires B). This is always available as long as the UVL file is present — no feature:release needed. ",
     "url": "/cli/feature/order#requires-column",
     
     "relUrl": "/cli/feature/order#requires-column"
   },"308": {
     "doc": "feature:order",
     "title": "JSON output",
-    "content": "splent feature:order --json . [ { \"position\": 1, \"feature\": \"splent_feature_redis@v1.1.0\", \"namespace\": \"splent_io\", \"name\": \"splent_feature_redis\", \"version\": \"v1.1.0\", \"requires\": [] }, { \"position\": 6, \"feature\": \"splent_feature_profile@v1.1.0\", \"namespace\": \"splent_io\", \"name\": \"splent_feature_profile\", \"version\": \"v1.1.0\", \"requires\": [\"auth\"] } ] . ",
+    "content": "splent feature:order --json . [ { \"position\": 1, \"feature\": \"splent-io/splent_feature_redis@v1.1.0\", \"namespace\": \"splent-io\", \"name\": \"splent_feature_redis\", \"version\": \"v1.1.0\", \"requires\": [] }, { \"position\": 6, \"feature\": \"splent-io/splent_feature_profile@v1.1.0\", \"namespace\": \"splent-io\", \"name\": \"splent_feature_profile\", \"version\": \"v1.1.0\", \"requires\": [\"splent_feature_auth\"] } ] . ",
     "url": "/cli/feature/order#json-output",
     
     "relUrl": "/cli/feature/order#json-output"
@@ -2185,14 +2185,14 @@
   },"312": {
     "doc": "feature:pull",
     "title": "Usage",
-    "content": "splent feature:pull [FEATURE_REF] . | Argument | Description | . | FEATURE_REF | Optional. Pull only this feature (e.g. splent_io/splent_feature_auth). If omitted, all editable features are pulled. | . Examples . Pull all editable features: . splent feature:pull . Pull a specific feature: . splent feature:pull splent_io/splent_feature_auth . Example output . Pulling 4 editable feature(s): ✔ splent_io/splent_feature_auth Already up to date. ✔ splent_io/splent_feature_redis Updating a1b2c3d..e4f5g6h ✖ splent_io/splent_feature_mail not a git repo ✔ splent_io/splent_feature_profile Already up to date. 3/4 pulled successfully. ",
+    "content": "splent feature:pull [&lt;feature_name&gt;] . | Argument | Description | . | &lt;feature_name&gt; | Optional. Pull only this feature (e.g. splent_io/splent_feature_auth). If omitted, all editable features are pulled. | . Examples . Pull all editable features: . splent feature:pull . Pull a specific feature: . splent feature:pull splent_io/splent_feature_auth . Example output . Pulling 4 editable feature(s): ✔ splent_io/splent_feature_auth Already up to date. ✔ splent_io/splent_feature_redis Updating a1b2c3d..e4f5g6h ✖ splent_io/splent_feature_mail not a git repo ✔ splent_io/splent_feature_profile Already up to date. 3/4 pulled successfully. ",
     "url": "/cli/feature/pull#usage",
     
     "relUrl": "/cli/feature/pull#usage"
   },"313": {
     "doc": "feature:pull",
     "title": "Description",
-    "content": "Scans .splent_cache/features/ for editable entries (directories without a @version suffix) and runs git pull --ff-only in each one. Versioned snapshots (e.g. splent_feature_auth@v1.1.0) are skipped — they are immutable by design. FEATURE_REF accepts both namespace/feature_name and plain feature_name formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace. If a feature has uncommitted local changes, --ff-only will refuse to pull and report an error. Commit or stash changes before pulling. ",
+    "content": "Scans .splent_cache/features/ for editable entries (directories without a @version suffix) and runs git pull --ff-only in each one. Versioned snapshots (e.g. splent_feature_auth@v1.1.0) are skipped — they are immutable by design. &lt;feature_name&gt; accepts both namespace/feature_name and plain feature_name formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace. If a feature has uncommitted local changes, --ff-only will refuse to pull and report an error. Commit or stash changes before pulling. ",
     "url": "/cli/feature/pull#description",
     
     "relUrl": "/cli/feature/pull#description"
@@ -2472,7 +2472,7 @@
   },"353": {
     "doc": "feature:test",
     "title": "Usage",
-    "content": "splent feature:test [FEATURE_REF] [-k KEYWORD] [-v] . | Argument / Option | Description | . | FEATURE_REF | Optional. Run tests only for this feature (e.g. splent_feature_auth or just auth). If omitted, all declared features are tested. | . | -k KEYWORD | Only run tests whose name matches this keyword (passed directly to pytest). | . | -v | Verbose pytest output. | . ",
+    "content": "splent feature:test [&lt;feature_name&gt;] [-k KEYWORD] [-v] . | Argument / Option | Description | . | &lt;feature_name&gt; | Optional. Run tests only for this feature (e.g. splent_feature_auth or just auth). If omitted, all declared features are tested. | . | -k KEYWORD | Only run tests whose name matches this keyword (passed directly to pytest). | . | -v | Verbose pytest output. | . ",
     "url": "/cli/feature/test#usage",
     
     "relUrl": "/cli/feature/test#usage"
@@ -2507,1768 +2507,1817 @@
   },"358": {
     "doc": "feature:upgrade",
     "title": "feature:upgrade",
-    "content": "Upgrade declared features to the latest version available in the local cache. ",
+    "content": "Upgrade declared features to the latest version available on GitHub. ",
     "url": "/cli/feature/upgrade",
     
     "relUrl": "/cli/feature/upgrade"
   },"359": {
     "doc": "feature:upgrade",
     "title": "Usage",
-    "content": "splent feature:upgrade [FEATURE_REF] [--yes] . | Argument / Option | Description | . | FEATURE_REF | Optional. Upgrade only this feature (e.g. splent_feature_auth). If omitted, all declared features are checked. | . | --yes | Skip the confirmation prompt. | . Examples . Check and upgrade all declared features: . splent feature:upgrade . Upgrade a specific feature: . splent feature:upgrade splent_feature_auth . Non-interactive upgrade (CI/scripts): . splent feature:upgrade --yes . Example output . Features to upgrade (2): splent_io/splent_feature_auth v1.0.0 → v1.2.0 splent_io/splent_feature_mail editable → v0.9.1 Proceed with upgrade? [y/N]: y ✔ splent_io/splent_feature_auth → v1.2.0 ✔ splent_io/splent_feature_mail → v0.9.1 Done. Run 'splent product:sync' if any feature was missing from cache. ",
+    "content": "splent feature:upgrade [&lt;feature_name&gt;] [--yes] . | Argument / Option | Description | . | &lt;feature_name&gt; | Optional. Upgrade only this feature (e.g. splent_feature_auth). If omitted, all declared features are checked. | . | --yes | Skip the confirmation prompt. | . Examples . Check and upgrade all declared features: . splent feature:upgrade . Upgrade a specific feature: . splent feature:upgrade splent_feature_auth . Non-interactive upgrade (CI/scripts): . splent feature:upgrade --yes . Example output . Checking latest versions on GitHub... Features to upgrade (2): splent_io/splent_feature_auth v1.0.2 → v1.1.1 splent_io/splent_feature_mail editable → v0.9.1 Proceed with upgrade? [y/N]: y ⬇️ Cloning splent_io/splent_feature_auth@v1.1.1... ✔ splent_io/splent_feature_auth → v1.1.1 ✔ splent_io/splent_feature_mail → v0.9.1 Done. Run 'splent product:sync' to reinstall pip dependencies. ",
     "url": "/cli/feature/upgrade#usage",
     
     "relUrl": "/cli/feature/upgrade#usage"
   },"360": {
     "doc": "feature:upgrade",
     "title": "Description",
-    "content": "Reads the features declared in the active product’s pyproject.toml ([project.optional-dependencies].features) and compares each one against the versions present in .splent_cache/features/. If a newer version exists in the cache it is listed as an upgrade candidate. For each confirmed upgrade the command: . | Clones the new version from GitHub if it is not already in the cache. | Updates the version reference in pyproject.toml (name@old_ver → name@new_ver). | Replaces the symlink in {product}/features/{namespace}/ to point to the new cached version. | . Features pinned to a specific version (name@v1.0.0) are upgraded only if a strictly newer version exists in the cache. Features declared without a version (editable) are always offered for upgrade to the latest cached version. feature:upgrade only promotes to versions already in the cache. To download newer versions from GitHub first, run feature:add with the desired version or pull the latest tags manually. ",
+    "content": "Queries the GitHub API to find the latest tag for each declared feature, then upgrades any that are behind: . | Calls the GitHub tags API to resolve the true latest version. | Clones the new version into .splent_cache if not already present. | Updates the version reference in pyproject.toml (name@old_ver → name@new_ver). | Replaces the symlink in {product}/features/{namespace}/ to point to the new cached version. | . Features declared without a version (editable) are always offered for upgrade to the latest tagged release. After upgrading, run splent product:sync to reinstall pip dependencies with the new versions. ",
     "url": "/cli/feature/upgrade#description",
     
     "relUrl": "/cli/feature/upgrade#description"
   },"361": {
     "doc": "feature:upgrade",
+    "title": "Notes",
+    "content": ". | Set GITHUB_TOKEN to raise the API rate limit from 60 to 5 000 requests per hour. | To check what versions are available without upgrading, use feature:versions --all. | To pin a specific version (not the latest), use feature:attach instead. | . ",
+    "url": "/cli/feature/upgrade#notes",
+    
+    "relUrl": "/cli/feature/upgrade#notes"
+  },"362": {
+    "doc": "feature:upgrade",
     "title": "Pairs well with",
-    "content": ". | cache:outdated — shows which products are behind without making any changes. | product:sync — re-installs pip dependencies after an upgrade. | feature:pull — keeps editable features up to date via git pull. | . ",
+    "content": ". | feature:versions --all — preview latest versions and status before upgrading. | product:sync — reinstalls pip dependencies after an upgrade. | feature:pull — keeps editable features up to date via git pull. | . ",
     "url": "/cli/feature/upgrade#pairs-well-with",
     
     "relUrl": "/cli/feature/upgrade#pairs-well-with"
-  },"362": {
+  },"363": {
+    "doc": "feature:versions",
+    "title": "feature:versions",
+    "content": "List all available versions of a feature from GitHub tags and PyPI releases. ",
+    "url": "/cli/feature/versions",
+    
+    "relUrl": "/cli/feature/versions"
+  },"364": {
+    "doc": "feature:versions",
+    "title": "Table of contents",
+    "content": ". | Usage | Examples . | List all versions | Show only the latest version (--latest) | Compare against declared version (--status) | Check GitHub/PyPI sync (--diff) | Check all product features (--all) | . | Description | Notes | . ",
+    "url": "/cli/feature/versions#table-of-contents",
+    
+    "relUrl": "/cli/feature/versions#table-of-contents"
+  },"365": {
+    "doc": "feature:versions",
+    "title": "Usage",
+    "content": "splent feature:versions [&lt;feature_name&gt;] [--github] [--pypi] [--latest] [--status] [--diff] [--all] . | Argument / Option | Description | . | &lt;feature_name&gt; | Feature name (splent_feature_auth) or namespaced form (splent-io/splent_feature_auth). A version suffix is ignored if present. Required unless --all is used. | . | --github | Show only GitHub tags. | . | --pypi | Show only PyPI releases. | . | --latest | Show only the latest available version from each source. | . | --status | Compare the version declared in pyproject.toml against the latest on GitHub. | . | --diff | Show versions missing from one source or the other. | . | --all | Check all features declared in the active product. | . ",
+    "url": "/cli/feature/versions#usage",
+    
+    "relUrl": "/cli/feature/versions#usage"
+  },"366": {
+    "doc": "feature:versions",
+    "title": "Examples",
+    "content": "List all versions . splent feature:versions splent_feature_auth . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── GitHub tags v1.1.1 v1.1.0 v1.0.4 v1.0.3 v1.0.2 v1.0.0 PyPI releases 1.1.1 1.1.0 1.0.4 1.0.3 1.0.2 1.0.1 💡 Set GITHUB_TOKEN to avoid rate limits. Show only the latest version (--latest) . splent feature:versions splent_feature_auth --latest . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── GitHub: v1.1.1 PyPI: 1.1.1 . Compare against declared version (--status) . Shows the version pinned in pyproject.toml and how many GitHub tags behind it is. splent feature:versions splent_feature_auth --status . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── Declared: v1.0.2 Latest (GH): v1.1.1 Status: ⚠ 3 behind . Check GitHub/PyPI sync (--diff) . splent feature:versions splent_feature_auth --diff . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── Sync diff Tagged on GitHub but missing on PyPI: v1.0.0 Published on PyPI but missing GitHub tag: 1.0.1 . Check all product features (--all) . splent feature:versions --all . Feature Declared Latest (GH) Status ────────────────────────────────────────────────────────────────────────────── splent_feature_auth v1.0.2 v1.1.1 ⚠ 3 behind splent_feature_mail v0.9.1 v0.9.1 ✔ up to date splent_feature_profile (editable) v1.0.0 (editable) 💡 Set GITHUB_TOKEN to avoid rate limits. ",
+    "url": "/cli/feature/versions#examples",
+    
+    "relUrl": "/cli/feature/versions#examples"
+  },"367": {
+    "doc": "feature:versions",
+    "title": "Description",
+    "content": "Queries GitHub and PyPI independently: . | GitHub tags — paginates through all tags in github.com/&lt;namespace&gt;/&lt;feature_name&gt;, newest first. | PyPI releases — fetches pypi.org/pypi/&lt;feature_name&gt;/json and sorts by upload date, newest first. | . Version strings are normalised before comparison (leading v is stripped), so v1.1.1 and 1.1.1 are treated as the same version. --all reads the features group from the active product’s pyproject.toml and makes one GitHub API call per feature. ",
+    "url": "/cli/feature/versions#description",
+    
+    "relUrl": "/cli/feature/versions#description"
+  },"368": {
+    "doc": "feature:versions",
+    "title": "Notes",
+    "content": ". | Set GITHUB_TOKEN to raise the GitHub API rate limit from 60 to 5 000 requests per hour and to access private repositories. | --all makes one GitHub request per feature — set GITHUB_TOKEN to avoid hitting the rate limit. | To pin a specific version to the active product, use feature:attach: . splent feature:attach splent_feature_auth v1.1.1 . | . ",
+    "url": "/cli/feature/versions#notes",
+    
+    "relUrl": "/cli/feature/versions#notes"
+  },"369": {
     "doc": "Working with features",
     "title": "Working with features",
     "content": "In SPLENT, a feature is a self-contained, independently versioned Python package that adds functionality to a product. Features own their own routes, models, migrations, templates, assets, seeders, and tests. A product is a composition of features. ",
     "url": "/cli/feature",
     
     "relUrl": "/cli/feature"
-  },"363": {
+  },"370": {
     "doc": "Working with features",
     "title": "Table of contents",
     "content": ". | Feature types | Feature reference format | Lifecycle | Cache structure | Command reference . | Discovery and inspection | Template hooks | Creating and acquiring | Linking to a product | Development | Contract management | Releasing and publishing | Cleanup | . | . ",
     "url": "/cli/feature#table-of-contents",
     
     "relUrl": "/cli/feature#table-of-contents"
-  },"364": {
+  },"371": {
     "doc": "Working with features",
     "title": "Feature types",
     "content": "| Type | Description | . | Editable | Full git clone in .splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;/. No version pin — changes take effect immediately. Used during development. | . | Versioned snapshot | Shallow clone at a specific tag in .splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;/. Immutable. Used in stable and production products. | . ",
     "url": "/cli/feature#feature-types",
     
     "relUrl": "/cli/feature#feature-types"
-  },"365": {
+  },"372": {
     "doc": "Working with features",
     "title": "Feature reference format",
     "content": "Feature identifiers follow this format throughout the CLI: . [namespace/]feature_name[@version] . | Example | Meaning | . | splent_feature_auth | Editable, default namespace (splent_io) | . | splent-io/splent_feature_auth | Editable, explicit namespace | . | splent_feature_auth@v1.1.1 | Versioned, default namespace | . | splent-io/splent_feature_auth v1.1.1 | Versioned, two-argument form (used by feature:attach) | . Namespaces use _ on the filesystem and - on GitHub. The CLI normalises this automatically. ",
     "url": "/cli/feature#feature-reference-format",
     
     "relUrl": "/cli/feature#feature-reference-format"
-  },"366": {
+  },"373": {
     "doc": "Working with features",
     "title": "Lifecycle",
     "content": "feature:create / feature:clone / feature:fork ↓ [cached] — exists in .splent_cache, not linked to any product feature:add / feature:attach ↓ [declared] — registered in pyproject.toml + symlinked + tracked in splent.manifest.json product:sync / 00_install_features.sh ↓ [installed] — pip-installed, importable db:upgrade / 04_handle_migrations.sh ↓ [migrated] — database tables created Flask startup (FeatureManager.register_features) ↓ [active] — blueprints registered, routes live . Use splent feature:status to see the current state of every feature at a glance. Use splent feature:order to verify the topological load order before syncing or seeding. For the full state machine see Feature lifecycle. ",
     "url": "/cli/feature#lifecycle",
     
     "relUrl": "/cli/feature#lifecycle"
-  },"367": {
+  },"374": {
     "doc": "Working with features",
     "title": "Cache structure",
     "content": ".splent_cache/features/ └── splent_io/ ├── splent_feature_auth/ ← editable clone ├── splent_feature_auth@v1.1.0/ ← versioned snapshot ├── splent_feature_auth@v1.1.1/ ← versioned snapshot └── splent_feature_redis@v1.1.0/ ← versioned snapshot . Products reference features via symlinks: . sample_splent_app/features/splent_io/splent_feature_auth@v1.1.1 → .splent_cache/features/splent_io/splent_feature_auth@v1.1.1 . ",
     "url": "/cli/feature#cache-structure",
     
     "relUrl": "/cli/feature#cache-structure"
-  },"368": {
+  },"375": {
     "doc": "Working with features",
     "title": "Command reference",
-    "content": "Discovery and inspection . | Command | Description | . | feature:list | List features declared in the active product’s pyproject.toml | . | feature:status | Show lifecycle state of all features (declared → installed → migrated → active) | . | feature:order | Show the topological load order resolved by UVL constraints | . | feature:search | Browse available features on GitHub | . | feature:diff | Compare two feature contracts (or all product features with --all) and report conflicts | . Template hooks . | Command | Description | . | feature:hooks | List all template hook registrations in a feature’s hooks.py | . | feature:hook:add | Add a new hook registration to a feature | . | feature:hook:remove | Remove a hook registration from a feature | . Creating and acquiring . | Command | Description | . | feature:create | Scaffold a new feature locally | . | feature:clone | Clone a feature from GitHub into the cache | . | feature:fork | Fork a feature on GitHub and clone it locally | . Linking to a product . | Command | Description | . | feature:add | Add an editable feature to the active product | . | feature:remove | Remove an editable feature from the active product | . | feature:attach | Pin a released version to the active product | . | feature:detach | Unpin a versioned feature from the active product | . Development . | Command | Description | . | feature:edit | Convert a versioned snapshot to an editable clone | . | feature:pull | git pull on one or all editable features | . | feature:git | Run any git command inside a feature’s directory | . | feature:rename | Rename a feature in the cache and update product references | . | feature:compile | Compile frontend assets (JS/CSS) | . | feature:test | Run the test suite for one or all features | . | feature:env | Manage .env files for a feature | . Contract management . | Command | Description | . | feature:contract | Infer and optionally update the feature contract from source code (no release required) | . Releasing and publishing . | Command | Description | . | feature:release | Auto-infer contract, bump version, tag, publish to GitHub &amp; PyPI | . | feature:upgrade | Upgrade declared features to the latest cached version | . Cleanup . | Command | Description | . | feature:delete | Delete a versioned snapshot from the cache | . | feature:discard | Discard an editable clone from the cache | . ",
+    "content": "Discovery and inspection . | Command | Description | . | feature:list | List features declared in the active product’s pyproject.toml | . | feature:status | Show lifecycle state of all features (declared → installed → migrated → active) | . | feature:order | Show the topological load order resolved by UVL constraints | . | feature:search | Browse available features on GitHub | . | feature:versions | List all available versions of a feature on GitHub and PyPI | . | feature:diff | Compare two feature contracts (or all product features with --all) and report conflicts | . Template hooks . | Command | Description | . | feature:hooks | List all template hook registrations in a feature’s hooks.py | . | feature:hook:add | Add a new hook registration to a feature | . | feature:hook:remove | Remove a hook registration from a feature | . Creating and acquiring . | Command | Description | . | feature:create | Scaffold a new feature locally | . | feature:clone | Clone a feature from GitHub into the cache | . | feature:fork | Fork a feature on GitHub and clone it locally | . Linking to a product . | Command | Description | . | feature:add | Add an editable feature to the active product | . | feature:remove | Remove an editable feature from the active product | . | feature:attach | Pin a released version to the active product | . | feature:detach | Unpin a versioned feature from the active product | . Development . | Command | Description | . | feature:edit | Convert a versioned snapshot to an editable clone | . | feature:pull | git pull on one or all editable features | . | feature:git | Run any git command inside a feature’s directory | . | feature:rename | Rename a feature in the cache and update product references | . | feature:compile | Compile frontend assets (JS/CSS) | . | feature:test | Run the test suite for one or all features | . | feature:env | Manage .env files for a feature | . Contract management . | Command | Description | . | feature:contract | Infer and optionally update the feature contract from source code (no release required) | . Releasing and publishing . | Command | Description | . | feature:release | Auto-infer contract, bump version, tag, publish to GitHub &amp; PyPI | . | feature:upgrade | Upgrade declared features to the latest cached version | . Cleanup . | Command | Description | . | feature:delete | Delete a versioned snapshot from the cache | . | feature:discard | Discard an editable clone from the cache | . ",
     "url": "/cli/feature#command-reference",
     
     "relUrl": "/cli/feature#command-reference"
-  },"369": {
+  },"376": {
     "doc": "Getting started",
     "title": "Getting started",
     "content": "This section describes how to set up the SPLENT development environment: create the workspace, clone the repositories, initialize Docker, and derive a first product. After completing these steps, the environment is ready for development. ",
     "url": "/getting-started/",
     
     "relUrl": "/getting-started/"
-  },"370": {
+  },"377": {
     "doc": "Getting started",
     "title": "Table of contents",
-    "content": ". | System requirements | Workspace | Configure SSH access to GitHub (DiversoLab developers only) | Clone repositories | Setting up the Docker environment | Create a product | Add features | Declare variability constraints in the UVL . | Register the UVL on UVLHub and add the DOI | Fetch the canonical UVL from UVLHub | . | Validate the product configuration . | 1. Validate the UVL feature selection | 2. Check for conflicts between feature contracts | 3. Verify the load order | . | Derive the product | SPL derivation in a nutshell | . ",
+    "content": ". | System requirements | Workspace | Configure SSH access to GitHub (DiversoLab developers only) | Clone repositories | Setting up the Docker environment | Create a product | Add features | Set up the UVL . | Option A — The UVL is already published on UVLHub | Option B — You are creating the UVL from scratch | . | Validate the product configuration . | 1. Validate the UVL feature selection | 2. Check for conflicts between feature contracts | 3. Verify the load order | . | Derive the product | SPL derivation in a nutshell | . ",
     "url": "/getting-started/#table-of-contents",
     
     "relUrl": "/getting-started/#table-of-contents"
-  },"371": {
+  },"378": {
     "doc": "Getting started",
     "title": "System requirements",
     "content": "SPLENT runs natively on Linux and macOS. If you are using Windows, you must work inside WSL (Windows Subsystem for Linux). All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell. Before continuing, ensure that the following tools are installed: . | Git | Docker | SSH configured with GitHub | GNU Make | . On Windows, also ensure that: . | WSL is installed | Docker Desktop is integrated with WSL | Git is configured | . 👉 See the detailed Windows setup guide: Windows development environment (WSL + Docker + Git) . ",
     "url": "/getting-started/#system-requirements",
     
     "relUrl": "/getting-started/#system-requirements"
-  },"372": {
+  },"379": {
     "doc": "Getting started",
     "title": "Workspace",
     "content": "SPLENT is not a single repository, but rather an ecosystem composed of two basic components: the SPLENT Framework and the SPLENT CLI . For everything to work coherently, it is necessary to have a single root directory where all repositories are placed and where the products and functions that are created are also stored. That root directory is the workspace. First, create it: . mkdir splent_workspace cd splent_workspace . ",
     "url": "/getting-started/#workspace",
     
     "relUrl": "/getting-started/#workspace"
-  },"373": {
+  },"380": {
     "doc": "Getting started",
     "title": "Configure SSH access to GitHub (DiversoLab developers only)",
     "content": "This step is only required for DiversoLab developers who have write access to the SPLENT repositories and need to modify the CLI, the framework, or other core components of the ecosystem. If you are only using SPLENT to develop products, you can skip this section. To clone the SPLENT repositories using SSH, configure an SSH key. Generate a key: . ssh-keygen -t ed25519 -C \"your_email@example.com\" . Start the SSH agent and add the key: . eval \"$(ssh-agent -s)\" ssh-add ~/.ssh/id_ed25519 . Copy the public key and add it to your GitHub account: . cat ~/.ssh/id_ed25519.pub . Then add the key in: . GitHub → Settings → SSH and GPG keys → New SSH key . Test the connection: . ssh -T git@github.com . If everything is configured correctly, GitHub will confirm the authentication. ",
     "url": "/getting-started/#configure-ssh-access-to-github-diversolab-developers-only",
     
     "relUrl": "/getting-started/#configure-ssh-access-to-github-diversolab-developers-only"
-  },"374": {
+  },"381": {
     "doc": "Getting started",
     "title": "Clone repositories",
     "content": "SPLENT is divided into two separate repositories. Each one plays a different role within the ecosystem, and all of them must be present in the workspace for the SPLENT CLI and SPLENT Framework to function correctly. Clone them into the workspace: . git clone https://github.com/diverso-lab/splent_framework.git git clone https://github.com/diverso-lab/splent_cli.git . If you are an authorized SPLENT developer and have SSH access to the repositories, clone them using SSH instead of HTTPS: . git clone git@github.com:diverso-lab/splent_framework.git git clone git@github.com:diverso-lab/splent_cli.git . Once cloned, your workspace will have this minimal structure: . splent_workspace/ splent_framework/ splent_cli/ . ",
     "url": "/getting-started/#clone-repositories",
     
     "relUrl": "/getting-started/#clone-repositories"
-  },"375": {
+  },"382": {
     "doc": "Getting started",
     "title": "Setting up the Docker environment",
     "content": "The SPLENT ecosystem uses its own Docker environment to run the SPLENT CLI and products in an isolated and consistent manner. To activate it for the first time, enter the splent_cli repository and run: . cd splent_cli make setup . These actions set up the entire SPLENT ecosystem in Docker and take us to the SPLENT CLI . Once inside, you will see a prompt similar to: . (detached) /workspace$ . At that point, you are already working within the official SPLENT environment, with Python, Docker, and all paths configured correctly. From there, you can create products, features, and run any SPLENT command. ",
     "url": "/getting-started/#setting-up-the-docker-environment",
     
     "relUrl": "/getting-started/#setting-up-the-docker-environment"
-  },"376": {
+  },"383": {
     "doc": "Getting started",
     "title": "Create a product",
-    "content": "When you first enter the SPLENT CLI , you will see that it appears in detached mode. This simply means that the SPLENT CLI is not yet associated with any product within the workspace. To create a product called my_app, run: . splent product:create my_app . This command generates the full scaffolding for the product within the workspace: . | Standard folder structure (src/, scripts/, docker/, entrypoints/, uvl/) | Product pyproject.toml (empty feature registry) | UVL variability model at uvl/my_app.uvl | Docker Compose files and startup scripts | Minimum configuration for the product to run | . Once created, select it as the active product: . splent product:select my_app . From that moment on, the prompt reflects the active product: . (my_app) /workspace$ . ",
+    "content": "When you first enter the SPLENT CLI , you will see that it appears in detached mode. This simply means that the SPLENT CLI is not yet associated with any product within the workspace. To create a product called sample_splent_app, run: . splent product:create sample_splent_app . This command generates the full scaffolding for the product within the workspace: . | Standard folder structure (src/, scripts/, docker/, entrypoints/, uvl/) | Product pyproject.toml (empty feature registry) | UVL variability model at uvl/sample_splent_app.uvl | Docker Compose files and startup scripts | Minimum configuration for the product to run | . Once created, select it as the active product: . splent product:select sample_splent_app . From that moment on, the prompt reflects the active product: . (sample_splent_app) /workspace$ . ",
     "url": "/getting-started/#create-a-product",
     
     "relUrl": "/getting-started/#create-a-product"
-  },"377": {
+  },"384": {
     "doc": "Getting started",
     "title": "Add features",
     "content": "A freshly created product has an empty feature list. You add features using feature:attach (for a versioned release from the cache) or feature:add (for an editable local feature). Attach all seven features that make up sample_splent_app: . splent feature:attach splent-io/splent_feature_redis v1.1.0 splent feature:attach splent-io/splent_feature_public v1.1.0 splent feature:attach splent-io/splent_feature_mail v1.1.0 splent feature:attach splent-io/splent_feature_confirmemail v1.1.0 splent feature:attach splent-io/splent_feature_auth v1.1.1 splent feature:attach splent-io/splent_feature_profile v1.1.0 splent feature:attach splent-io/splent_feature_reset v1.1.0 . Each command: . | Registers the feature in pyproject.toml | Creates a symlink in features/&lt;namespace&gt;/ | Records the feature in splent.manifest.json with state declared | . To verify the lifecycle state of all features at any time: . splent feature:status . ",
     "url": "/getting-started/#add-features",
     
     "relUrl": "/getting-started/#add-features"
-  },"378": {
+  },"385": {
     "doc": "Getting started",
-    "title": "Declare variability constraints in the UVL",
-    "content": "The file uvl/sample_splent_app.uvl was generated automatically with a blank scaffold. Open it and declare all features and their dependency constraints: . features sample_splent_app mandatory auth {org 'splent-io', package 'splent_feature_auth', version 'v1_1_1'} mandatory public {org 'splent-io', package 'splent_feature_public', version 'v1_1_0'} optional redis {org 'splent-io', package 'splent_feature_redis', version 'v1_1_0'} optional mail {org 'splent-io', package 'splent_feature_mail', version 'v1_1_0'} optional confirmemail {org 'splent-io', package 'splent_feature_confirmemail', version 'v1_1_0'} optional profile {org 'splent-io', package 'splent_feature_profile', version 'v1_1_0'} optional reset {org 'splent-io', package 'splent_feature_reset', version 'v1_1_0'} constraints profile =&gt; auth confirmemail =&gt; mail reset =&gt; mail . These constraints mean: profile requires auth, and both confirmemail and reset require mail. The SPLENT runtime will enforce this order automatically. Register the UVL on UVLHub and add the DOI . Once you have published your UVL model to UVLHub, add the assigned DOI to pyproject.toml: . [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"10.5281/zenodo.18873372\" file = \"sample_splent_app.uvl\" . For sample_splent_app the DOI is already known. For a brand-new product, publish the UVL first and then fill in the doi field. Fetch the canonical UVL from UVLHub . splent uvl:fetch . This downloads the published UVL file from UVLHub into uvl/ so that local validation tools can use it. ",
-    "url": "/getting-started/#declare-variability-constraints-in-the-uvl",
+    "title": "Set up the UVL",
+    "content": "The UVL declares which features exist and their dependency constraints. Versions are managed separately in pyproject.toml via feature:attach — the UVL only captures structure and constraints. There are two paths depending on whether the product’s UVL is already published on UVLHub or not. Option A — The UVL is already published on UVLHub . If the product already has a DOI in pyproject.toml (as is the case for sample_splent_app), simply fetch the canonical UVL from UVLHub: . splent uvl:fetch . This downloads the UVL file into uvl/ and it is ready to use immediately. No manual editing needed. Option B — You are creating the UVL from scratch . If the product is brand new and no UVL has been published yet, create it manually. Open uvl/sample_splent_app.uvl (generated as a blank scaffold by product:create) and declare all features and their dependency constraints: . features sample_splent_app mandatory auth {org 'splent-io', package 'splent_feature_auth'} mandatory public {org 'splent-io', package 'splent_feature_public'} optional redis {org 'splent-io', package 'splent_feature_redis'} optional mail {org 'splent-io', package 'splent_feature_mail'} optional confirmemail {org 'splent-io', package 'splent_feature_confirmemail'} optional profile {org 'splent-io', package 'splent_feature_profile'} optional reset {org 'splent-io', package 'splent_feature_reset'} constraints profile =&gt; auth confirmemail =&gt; mail reset =&gt; mail . These constraints mean: profile requires auth, and both confirmemail and reset require mail. The SPLENT runtime will enforce this order automatically. Once the UVL is ready, publish it to UVLHub and add the assigned DOI to pyproject.toml: . [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"10.5281/zenodo.19219696\" file = \"sample_splent_app.uvl\" . Then run splent uvl:fetch to keep the local copy in sync with the published version. ",
+    "url": "/getting-started/#set-up-the-uvl",
     
-    "relUrl": "/getting-started/#declare-variability-constraints-in-the-uvl"
-  },"379": {
+    "relUrl": "/getting-started/#set-up-the-uvl"
+  },"386": {
     "doc": "Getting started",
     "title": "Validate the product configuration",
-    "content": "Before deriving a product, SPLENT requires that the configuration is provably valid. Two checks must pass: . 1. Validate the UVL feature selection . splent uvl:check . This compares the features declared in pyproject.toml against the UVL constraints using Flamapy. It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints. OK: configuration is satisfiable. Run splent uvl:check every time you add or remove a feature to make sure the product configuration stays valid. 2. Check for conflicts between feature contracts . splent feature:diff --all . This compares the contracts of all declared features and reports potential conflicts: . | Severity | Meaning | . | 🚨 ERROR | Route or blueprint name collision — Flask will fail to start. | . | ⚠️ WARNING | Model/service name collision or a declared dependency is missing from the product. | . | ℹ️ INFO | Shared hook slots or env vars — additive, worth reviewing. | . ✅ No conflicts detected. Only ERROR-level findings block derivation. Resolve any errors before proceeding. 3. Verify the load order . splent feature:order . Expected output: . Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent_feature_redis@v1.1.0 — 2 splent_feature_public@v1.1.0 — 3 splent_feature_mail@v1.1.0 — 4 splent_feature_confirmemail@v1.1.0 mail 5 splent_feature_auth@v1.1.1 — 6 splent_feature_profile@v1.1.0 auth 7 splent_feature_reset@v1.1.0 mail UVL: sample_splent_app.uvl . Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database. ",
+    "content": "Before deriving a product, SPLENT requires that the configuration is provably valid. Two checks must pass: . 1. Validate the UVL feature selection . splent uvl:check . This compares the features declared in pyproject.toml against the UVL constraints using Flamapy. It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints. OK: configuration is satisfiable. Run splent uvl:check every time you add or remove a feature to make sure the product configuration stays valid. 2. Check for conflicts between feature contracts . splent feature:diff --all . This compares the contracts of all declared features and reports potential conflicts: . | Severity | Meaning | . | 🚨 ERROR | Route or blueprint name collision — Flask will fail to start. | . | ⚠️ WARNING | Model/service name collision or a declared dependency is missing from the product. | . | ℹ️ INFO | Shared hook slots or env vars — additive, worth reviewing. | . ✅ No conflicts detected. Only ERROR-level findings block derivation. Resolve any errors before proceeding. 3. Verify the load order . splent feature:order . Expected output: . Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent-io/splent_feature_redis@v1.1.0 — 2 splent-io/splent_feature_public@v1.1.0 — 3 splent-io/splent_feature_mail@v1.1.0 — 4 splent-io/splent_feature_confirmemail@v1.1.0 splent_feature_mail 5 splent-io/splent_feature_auth@v1.1.1 — 6 splent-io/splent_feature_profile@v1.1.0 splent_feature_auth 7 splent-io/splent_feature_reset@v1.1.0 splent_feature_mail UVL: sample_splent_app.uvl . For a more compact view, use --short (hides namespace and version) or combine --no-namespace / --no-version individually: . splent feature:order --short . Feature load order — sample_splent_app ────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────── 1 splent_feature_redis — 2 splent_feature_public — 3 splent_feature_mail — 4 splent_feature_confirmemail splent_feature_mail 5 splent_feature_auth — 6 splent_feature_profile splent_feature_auth 7 splent_feature_reset splent_feature_mail UVL: sample_splent_app.uvl . Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database. ",
     "url": "/getting-started/#validate-the-product-configuration",
     
     "relUrl": "/getting-started/#validate-the-product-configuration"
-  },"380": {
+  },"387": {
     "doc": "Getting started",
     "title": "Derive the product",
     "content": "Once the product configuration is valid, derive and launch it with a single command: . splent product:derive --dev . product:derive is the super-command for SPL product derivation. It first re-runs the two pre-flight checks automatically — if either fails the pipeline is aborted before anything is installed or started. If both pass, it executes the full derivation pipeline: . | Step | What it does | . | 1. product:sync | Downloads and installs all declared features from the cache. | . | 2. product:env --generate --all --dev | Generates .env files for the product and each feature. | . | 3. product:env --merge --dev | Merges all feature env vars into the product .env. | . | 4. product:up --dev | Starts all Docker Compose stacks (Redis, Mailhog, etc.). | . | 5. product:run --dev | Starts the product container, runs migrations, activates features. | . | 6. product:port | Prints the URL and port the product is running on. | . Successful output ends with: . ✅ Product derived successfully. Open the browser and navigate to the printed URL. The startup scripts inside the container automatically apply migrations and advance feature states to migrated and then active. You can check the state of each feature at any time with splent feature:status. ",
     "url": "/getting-started/#derive-the-product",
     
     "relUrl": "/getting-started/#derive-the-product"
-  },"381": {
+  },"388": {
     "doc": "Getting started",
     "title": "SPL derivation in a nutshell",
     "content": "The full flow from empty workspace to running product follows the Software Product Line lifecycle: . product:create → scaffold the product feature:attach → select features (declare the configuration) UVL → formalise variability constraints uvl:fetch → download the canonical model uvl:check → prove the configuration is satisfiable ┐ feature:diff --all → prove there are no inter-feature conflicts ┤ pre-flight feature:order → inspect the derived load order ┘ product:derive --dev → install, build, and launch . product:derive owns the last phase. The commands before it own the configuration phase. Keep both phases clean and the product is always derivable. ",
     "url": "/getting-started/#spl-derivation-in-a-nutshell",
     
     "relUrl": "/getting-started/#spl-derivation-in-a-nutshell"
-  },"382": {
+  },"389": {
     "doc": "Home",
     "title": "SPLENT",
     "content": "A toolkit for building, composing, and shipping feature-based Python applications. Get started GitHub . ",
     "url": "/#splent",
     
     "relUrl": "/#splent"
-  },"383": {
+  },"390": {
     "doc": "Home",
     "title": "What is SPLENT",
     "content": "SPLENT is a Software Product Line (SPL) toolkit for Python. It lets you decompose an application into independently versioned features — each owning its own routes, models, migrations, templates, and assets — and compose them into deployable products. The core idea: a product is a thin shell that declares which features it includes. SPLENT handles the rest. ",
     "url": "/#what-is-splent",
     
     "relUrl": "/#what-is-splent"
-  },"384": {
+  },"391": {
     "doc": "Home",
     "title": "Components",
     "content": "** SPLENT Framework ** The runtime core. Defines how features are discovered, composed, and orchestrated inside a Flask application. Handles configuration layering, template overrides, and per-feature migration tracking. ** SPLENT CLI ** The command-line interface. Manages the full feature and product lifecycle: scaffolding, versioning, cache management, Docker orchestration, database migrations, and deployments. SPLENT Cache Local storage for all feature versions, organised by namespace. Keeps editable clones and versioned snapshots side by side so products can reference either at any time. ",
     "url": "/#components",
     
     "relUrl": "/#components"
-  },"385": {
+  },"392": {
     "doc": "Home",
     "title": "How it works",
     "content": "# 1. Create or clone a feature splent feature:create splent_io/splent_feature_auth # 2. Develop, then release it splent feature:release splent_io/splent_feature_auth v1.0.0 # 3. Attach it to a product splent feature:attach splent_feature_auth v1.0.0 # 4. Sync, start, and run splent product:sync splent product:up --dev splent product:run --dev . ",
     "url": "/#how-it-works",
     
     "relUrl": "/#how-it-works"
-  },"386": {
+  },"393": {
     "doc": "Home",
     "title": "Project",
     "content": "SPLENT is developed by DiversoLab at the University of Seville. Repositories: splent_cli · splent_framework · splent_docs . ",
     "url": "/#project",
     
     "relUrl": "/#project"
-  },"387": {
+  },"394": {
     "doc": "Home",
     "title": "Home",
     "content": " ",
     "url": "/",
     
     "relUrl": "/"
-  },"388": {
+  },"395": {
     "doc": "linter",
     "title": "linter",
     "content": "Run Ruff to lint and optionally auto-fix and reformat the project. ",
     "url": "/cli/testing/linter",
     
     "relUrl": "/cli/testing/linter"
-  },"389": {
+  },"396": {
     "doc": "linter",
     "title": "Usage",
     "content": "splent linter [--fix] [--target &lt;target&gt;]... Examples . Lint everything: . splent linter . Lint and auto-fix + reformat everything: . splent linter --fix . Lint only the CLI: . splent linter --target cli . Fix only the app and its features: . splent linter --fix --target app --target features . ",
     "url": "/cli/testing/linter#usage",
     
     "relUrl": "/cli/testing/linter#usage"
-  },"390": {
+  },"397": {
     "doc": "linter",
     "title": "Options",
     "content": "| Option | Description | . | --fix | Auto-fix lint issues and reformat code in one step. Without this flag, the command only reports issues. | . | --target | Scope the run to one or more targets. Repeatable. Defaults to all targets. | . Targets . | Target | Path linted | . | cli | SPLENT CLI source (splent_cli/src/splent_cli) | . | framework | SPLENT Framework source (splent_framework/src/splent_framework) | . | app | Active product source (&lt;product&gt;/src/&lt;product&gt;) | . | features | All installed features (&lt;product&gt;/features/) — symlinks are resolved automatically | . ",
     "url": "/cli/testing/linter#options",
     
     "relUrl": "/cli/testing/linter#options"
-  },"391": {
+  },"398": {
     "doc": "linter",
     "title": "Description",
     "content": "Without --fix the command runs: . | ruff check — reports lint violations | ruff format --check — reports files that need reformatting (without modifying them) | . With --fix the command runs: . | ruff check --fix — fixes auto-fixable lint issues | ruff format — reformats all code | . Exits with code 2 if any lint or format check fails, making it suitable for use in CI pipelines. ",
     "url": "/cli/testing/linter#description",
     
     "relUrl": "/cli/testing/linter#description"
-  },"392": {
+  },"399": {
     "doc": "locust",
     "title": "locust",
     "content": "Launch Locust for load testing. ",
     "url": "/cli/testing/locust",
     
     "relUrl": "/cli/testing/locust"
-  },"393": {
+  },"400": {
     "doc": "locust",
     "title": "Usage",
     "content": "splent locust [MODULE] splent locust:stop . Examples . Start Locust with all feature locust files: . splent locust . Start with a specific feature: . splent locust splent_feature_auth . Stop the running Locust instance: . splent locust:stop . ",
     "url": "/cli/testing/locust#usage",
     
     "relUrl": "/cli/testing/locust#usage"
-  },"394": {
+  },"401": {
     "doc": "locust",
     "title": "Description",
     "content": "Discovers locustfile.py files from installed features and launches Locust. The execution mode (Docker or local) is determined automatically based on the environment. Once running, open the Locust web UI at http://localhost:8089. locust:stop . Stops the Locust container or process if currently running. ",
     "url": "/cli/testing/locust#description",
     
     "relUrl": "/cli/testing/locust#description"
-  },"395": {
+  },"402": {
     "doc": "Utilities",
     "title": "Utilities",
     "content": "Miscellaneous development utility commands. ",
     "url": "/cli/misc",
     
     "relUrl": "/cli/misc"
-  },"396": {
+  },"403": {
     "doc": "product:build",
     "title": "product:build",
     "content": "Build deployment artifacts (.env.deploy.example and docker-compose.deploy.yml) by merging the product and its features. ",
     "url": "/cli/product/build",
     
     "relUrl": "/cli/product/build"
-  },"397": {
+  },"404": {
     "doc": "product:build",
     "title": "Usage",
     "content": "splent product:build . ",
     "url": "/cli/product/build#usage",
     
     "relUrl": "/cli/product/build#usage"
-  },"398": {
+  },"405": {
     "doc": "product:build",
     "title": "Description",
     "content": "This command generates two deployment-oriented files inside the product docker/ directory: . | .env.deploy.example Merges environment variables from: . | the product (.env.prod.example preferred, otherwise .env.example) | all feature docker directories (.env.prod.example preferred, otherwise .env.example) | . When merging, later values override earlier ones (features can override product keys). | docker-compose.deploy.yml Merges Compose definitions from: . | the product (docker-compose.prod.yml preferred, otherwise docker-compose.yml) | all feature docker directories (docker-compose.prod.yml preferred, otherwise docker-compose.yml) | . When merging: . | services: product overrides same-named feature services | networks and volumes: dictionaries are merged | . | . The result is a single deploy-ready compose file and a single deploy-ready env template. ",
     "url": "/cli/product/build#description",
     
     "relUrl": "/cli/product/build#description"
-  },"399": {
+  },"406": {
     "doc": "product:build",
     "title": "Output files",
     "content": "Created under: . &lt;product&gt;/docker/ . Files: . | .env.deploy.example | docker-compose.deploy.yml | . ",
     "url": "/cli/product/build#output-files",
     
     "relUrl": "/cli/product/build#output-files"
-  },"400": {
+  },"407": {
     "doc": "product:build",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The product must include a docker/ directory. | Features must be linked under &lt;product&gt;/features/ to be included. | . ",
     "url": "/cli/product/build#requirements",
     
     "relUrl": "/cli/product/build#requirements"
-  },"401": {
+  },"408": {
     "doc": "product:clean",
     "title": "product:clean",
     "content": "Nuclear reset: stop all containers, wipe volumes, reset the database, and clear uploads and logs. ",
     "url": "/cli/product/clean",
     
     "relUrl": "/cli/product/clean"
-  },"402": {
+  },"409": {
     "doc": "product:clean",
     "title": "Usage",
     "content": "splent product:clean [--dev] [--prod] [--yes] . Options . | Option | Description | . | --dev | Use the development Docker Compose file. | . | --prod | Use the production Docker Compose file. | . | --yes | Skip the confirmation prompt. | . If neither --dev nor --prod is given, SPLENT_ENV is used (defaults to dev). ",
     "url": "/cli/product/clean#usage",
     
     "relUrl": "/cli/product/clean#usage"
-  },"403": {
+  },"410": {
     "doc": "product:clean",
     "title": "What it does",
     "content": "Executes four steps in order: . 1. Docker Compose down –volumes . Runs docker compose down -v for the product itself and for every feature declared in pyproject.toml. All containers are stopped and all named volumes are deleted. 2. Database reset . Runs splent db:reset --clear-migrations --yes to drop and recreate the database and regenerate all migrations from scratch. 3. Clear uploads . Runs splent clear:uploads to empty the uploads directory. 4. Clear application log . Runs splent clear:log to truncate the application log file. Example output . ⚠️ This will completely wipe sample_splent_app (dev): - Stop all Docker containers and remove volumes - Reset the database and regenerate migrations - Clear uploads and application log Continue? [y/N]: y 🐳 Stopping containers and removing volumes... 🛑 sample_splent_app stopped and volumes removed. 🛑 splent_io/splent_feature_auth stopped and volumes removed. 🗄️ Resetting database... ✔ Database reset. 🗂️ Clearing uploads... ✔ Uploads cleared. 📋 Clearing application log... ✔ Log cleared. ✅ sample_splent_app (dev) fully cleaned. Run 'splent product:up' to start fresh. ",
     "url": "/cli/product/clean#what-it-does",
     
     "relUrl": "/cli/product/clean#what-it-does"
-  },"404": {
+  },"411": {
     "doc": "product:clean",
     "title": "When to use this",
     "content": ". | After pulling breaking changes that require a clean database schema. | When the environment has drifted and you need a guaranteed clean slate. | Before running integration tests that require a pristine state. | . This command is irreversible. All data in Docker volumes and the database will be permanently deleted. Use --yes only in automated pipelines where you are certain this is the intended action. ",
     "url": "/cli/product/clean#when-to-use-this",
     
     "relUrl": "/cli/product/clean#when-to-use-this"
-  },"405": {
+  },"412": {
     "doc": "product:clean",
     "title": "See also",
     "content": ". | product:up — start the product after a clean. | db:reset — reset only the database without touching Docker or files. | product:down — stop containers without removing volumes. | . ",
     "url": "/cli/product/clean#see-also",
     
     "relUrl": "/cli/product/clean#see-also"
-  },"406": {
+  },"413": {
     "doc": "product:create",
     "title": "product:create",
     "content": "Create a new product inside the workspace with a complete scaffold. ",
     "url": "/cli/product/create",
     
     "relUrl": "/cli/product/create"
-  },"407": {
+  },"414": {
     "doc": "product:create",
     "title": "Usage",
     "content": "splent product:create &lt;product_name&gt; . ",
     "url": "/cli/product/create#usage",
     
     "relUrl": "/cli/product/create#usage"
-  },"408": {
+  },"415": {
     "doc": "product:create",
     "title": "Example",
     "content": "splent product:create sample_splent_app . The product name must be unique inside the workspace and must be a valid Python identifier (lowercase, underscores). ",
     "url": "/cli/product/create#example",
     
     "relUrl": "/cli/product/create#example"
-  },"409": {
+  },"416": {
     "doc": "product:create",
     "title": "Description",
     "content": "Generates a fully scaffolded product from official Jinja templates. No manual setup is required. After creation, the product has no features — add them with feature:attach or feature:add. ",
     "url": "/cli/product/create#description",
     
     "relUrl": "/cli/product/create#description"
-  },"410": {
+  },"417": {
     "doc": "product:create",
     "title": "Generated structure",
     "content": "&lt;workspace&gt;/ └── &lt;product_name&gt;/ ├── docker/ │ ├── .env.dev.example │ ├── .env.prod.example │ ├── docker-compose.dev.yml │ ├── docker-compose.prod.yml │ ├── Dockerfile.&lt;product_name&gt;.dev │ └── Dockerfile.&lt;product_name&gt;.prod ├── entrypoints/ │ ├── entrypoint.dev.sh │ └── entrypoint.prod.sh ├── scripts/ │ ├── 00_core_requirements_dev.sh │ ├── 00_install_features.sh │ ├── 01_compile_assets.sh │ ├── 02_0_db_wait_connection.sh │ ├── 02_1_db_create_db_test.sh │ ├── 02_2_db_create_splent_migrations.sh │ ├── 03_initialize_migrations.sh │ ├── 04_handle_migrations.sh │ ├── 05_0_start_app_dev.sh │ └── 05_1_start_app_prod.sh ├── uvl/ │ └── &lt;product_name&gt;.uvl ← UVL variability model scaffold ├── src/ │ └── &lt;product_name&gt;/ │ ├── __init__.py │ ├── config.py │ ├── errors.py │ ├── logging.py │ ├── static/ │ └── templates/ ├── pyproject.toml ├── package.json ├── .gitignore ├── LICENSE └── README.md . ",
     "url": "/cli/product/create#generated-structure",
     
     "relUrl": "/cli/product/create#generated-structure"
-  },"411": {
+  },"418": {
     "doc": "product:create",
     "title": "Key generated files",
-    "content": "pyproject.toml — empty feature registry . [project] name = \"&lt;product_name&gt;\" version = \"0.0.1\" requires-python = \"&gt;=3.13\" [project.optional-dependencies] features = [] ← add features with splent feature:attach / feature:add [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"\" file = \"&lt;product_name&gt;.uvl\" . Fill in doi after publishing your UVL model to UVLHub. uvl/&lt;product_name&gt;.uvl — variability model scaffold . features &lt;product_name&gt; // Add your features here, e.g.: // mandatory // auth {org 'splent-io', package 'splent_feature_auth', version 'v1_0_0'} constraints // Add dependency constraints here, e.g.: // profile =&gt; auth . Edit this file to declare which features belong to your product and what constraints exist between them. Startup scripts . The startup pipeline runs in numbered order: . | Script | Purpose | . | 00_core_requirements_dev.sh | Install core Python dependencies | . | 00_install_features.sh | Pip-install all declared features → state: installed | . | 01_compile_assets.sh | Build frontend assets (Webpack) | . | 02_0_db_wait_connection.sh | Wait for MariaDB to be ready | . | 02_1_db_create_db_test.sh | Create the test database | . | 02_2_db_create_splent_migrations.sh | Create the splent_migrations tracking table | . | 03_initialize_migrations.sh | Run splent db:migrate (generate migration files) | . | 04_handle_migrations.sh | Run splent db:upgrade → state: migrated | . | 05_0_start_app_dev.sh | Start Flask dev server → state: active | . ",
+    "content": "pyproject.toml — empty feature registry . [project] name = \"&lt;product_name&gt;\" version = \"0.0.1\" requires-python = \"&gt;=3.13\" [project.optional-dependencies] features = [] ← add features with splent feature:attach / feature:add [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"\" file = \"&lt;product_name&gt;.uvl\" . Fill in doi after publishing your UVL model to UVLHub. uvl/&lt;product_name&gt;.uvl — variability model scaffold . features &lt;product_name&gt; // Add your features here, e.g.: // mandatory // auth {org 'splent-io', package 'splent_feature_auth'} constraints // Add dependency constraints here, e.g.: // profile =&gt; auth . Edit this file to declare which features belong to your product and what constraints exist between them. Startup scripts . The startup pipeline runs in numbered order: . | Script | Purpose | . | 00_core_requirements_dev.sh | Install core Python dependencies | . | 00_install_features.sh | Pip-install all declared features → state: installed | . | 01_compile_assets.sh | Build frontend assets (Webpack) | . | 02_0_db_wait_connection.sh | Wait for MariaDB to be ready | . | 02_1_db_create_db_test.sh | Create the test database | . | 02_2_db_create_splent_migrations.sh | Create the splent_migrations tracking table | . | 03_initialize_migrations.sh | Run splent db:migrate (generate migration files) | . | 04_handle_migrations.sh | Run splent db:upgrade → state: migrated | . | 05_0_start_app_dev.sh | Start Flask dev server → state: active | . ",
     "url": "/cli/product/create#key-generated-files",
     
     "relUrl": "/cli/product/create#key-generated-files"
-  },"412": {
+  },"419": {
     "doc": "product:create",
     "title": "Requirements",
     "content": ". | A valid workspace must exist. | The command must be executed inside the SPLENT CLI environment. | . ",
     "url": "/cli/product/create#requirements",
     
     "relUrl": "/cli/product/create#requirements"
-  },"413": {
+  },"420": {
     "doc": "product:create",
     "title": "Next steps after creation",
     "content": "splent product:select &lt;product_name&gt; splent feature:attach splent-io/splent_feature_auth v1.1.1 # ... attach more features ... # edit uvl/&lt;product_name&gt;.uvl splent uvl:fetch splent uvl:check splent feature:order splent product:sync splent product:run --dev . See the Getting started guide for the complete walkthrough. ",
     "url": "/cli/product/create#next-steps-after-creation",
     
     "relUrl": "/cli/product/create#next-steps-after-creation"
-  },"414": {
+  },"421": {
     "doc": "product:deploy",
     "title": "product:deploy",
     "content": "Deploy the product using docker-compose.deploy.yml and the product docker/.env. ",
     "url": "/cli/product/deploy",
     
     "relUrl": "/cli/product/deploy"
-  },"415": {
+  },"422": {
     "doc": "product:deploy",
     "title": "Usage",
     "content": "splent product:deploy . ",
     "url": "/cli/product/deploy#usage",
     
     "relUrl": "/cli/product/deploy#usage"
-  },"416": {
+  },"423": {
     "doc": "product:deploy",
     "title": "Description",
     "content": "This command deploys the active product using the deployment artifacts generated by product:build. It: . | Requires: . | &lt;product&gt;/docker/.env.deploy.example | &lt;product&gt;/docker/docker-compose.deploy.yml | . | Ensures &lt;product&gt;/docker/.env exists (creates it from .env.deploy.example if missing). | Prompts interactively for variables whose value is &lt;SET&gt;. | Writes the final .env. | Runs: | . docker compose -f docker-compose.deploy.yml --env-file .env up -d . ",
     "url": "/cli/product/deploy#description",
     
     "relUrl": "/cli/product/deploy#description"
-  },"417": {
+  },"424": {
     "doc": "product:deploy",
     "title": "Workflow",
     "content": "Typical deployment flow: . splent product:build splent product:deploy . ",
     "url": "/cli/product/deploy#workflow",
     
     "relUrl": "/cli/product/deploy#workflow"
-  },"418": {
+  },"425": {
     "doc": "product:deploy",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | You must run splent product:build before deploying. | . ",
     "url": "/cli/product/deploy#requirements",
     
     "relUrl": "/cli/product/deploy#requirements"
-  },"419": {
+  },"426": {
     "doc": "product:derive",
     "title": "product:derive",
     "content": "Full SPL product derivation pipeline — validates the product configuration, then syncs, configures, builds and launches it in one command. ",
     "url": "/cli/product/derive",
     
     "relUrl": "/cli/product/derive"
-  },"420": {
+  },"427": {
     "doc": "product:derive",
     "title": "Usage",
     "content": "splent product:derive --dev . ",
     "url": "/cli/product/derive#usage",
     
     "relUrl": "/cli/product/derive#usage"
-  },"421": {
+  },"428": {
     "doc": "product:derive",
     "title": "Options",
     "content": "| Option | Description | . | --dev | Derive in development mode. | . | --prod | Not yet available. | . ",
     "url": "/cli/product/derive#options",
     
     "relUrl": "/cli/product/derive#options"
-  },"422": {
+  },"429": {
     "doc": "product:derive",
     "title": "Description",
     "content": "product:derive is the super-command for product derivation in the SPLENT Software Product Line methodology. Before running the derivation pipeline, the command executes two pre-flight checks. If either check fails, the pipeline is aborted — a product that is not configuration-valid is never derived. Pre-flight checks . | Check | Command | What it validates | . | 1 | uvl:check | The product’s feature selection is satisfiable under the UVL variability model. | . | 2 | feature:diff --all | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | . product:derive will not proceed if uvl:check fails or if feature:diff --all reports any 🚨 ERROR. Warnings and info findings do not block derivation. Derivation pipeline . | Step | Command | Description | . | 1 | product:sync | Download and cache all versioned features declared in pyproject.toml. | . | 2 | product:env --generate --all --dev | Generate .env files for the product and all its features. | . | 3 | product:env --merge --dev | Merge feature environment variables into the product .env. | . | 4 | product:up --dev | Start all Docker Compose stacks (features + product). | . | 5 | product:run --dev | Run the product entrypoint inside its main container. | . | 6 | product:port | Display the running service ports and URLs. | . If any pipeline step fails, the pipeline stops at that point. ",
     "url": "/cli/product/derive#description",
     
     "relUrl": "/cli/product/derive#description"
-  },"423": {
+  },"430": {
     "doc": "product:derive",
     "title": "Example output",
     "content": "🧬 SPL Product Derivation — dev ━━ Pre-flight checks [1/2] uvl:check ✅ UVL configuration is satisfiable. [2/2] feature:diff --all ✅ No conflicts detected. ────────────────────────────────────────────────────────────────────────── ━━ [1/6] product:sync ... ✅ Product derived successfully. If a pre-flight check fails: . [1/2] uvl:check 🚨 Configuration is NOT satisfiable under the UVL constraints. → Run: splent uvl:check ❌ Pre-flight checks failed. Fix the issues above before deriving the product. ",
     "url": "/cli/product/derive#example-output",
     
     "relUrl": "/cli/product/derive#example-output"
-  },"424": {
+  },"431": {
     "doc": "product:derive",
     "title": "Requirements",
     "content": ". | SPLENT_APP must be set. | Docker must be available. | The product must contain pyproject.toml and a docker/ directory. | The UVL model file must be downloaded (splent uvl:fetch). | . ",
     "url": "/cli/product/derive#requirements",
     
     "relUrl": "/cli/product/derive#requirements"
-  },"425": {
+  },"432": {
     "doc": "product:derive",
     "title": "Notes",
     "content": ". | --prod derivation is planned for a future release. | Individual steps can always be run separately if you need finer control. | To inspect pre-flight results without running the pipeline use splent uvl:check and splent feature:diff --all directly. | . ",
     "url": "/cli/product/derive#notes",
     
     "relUrl": "/cli/product/derive#notes"
-  },"426": {
+  },"433": {
     "doc": "product:derive",
     "title": "See also",
     "content": ". | uvl:check — validate the feature selection against the UVL model | feature:diff — compare feature contracts and report conflicts | product:sync — step 1 of the pipeline, run independently | . ",
     "url": "/cli/product/derive#see-also",
     
     "relUrl": "/cli/product/derive#see-also"
-  },"427": {
+  },"434": {
     "doc": "product:down",
     "title": "product:down",
     "content": "Stop the active product and its features using Docker Compose. ",
     "url": "/cli/product/down",
     
     "relUrl": "/cli/product/down"
-  },"428": {
+  },"435": {
     "doc": "product:down",
     "title": "Development environment",
     "content": " ",
     "url": "/cli/product/down#development-environment",
     
     "relUrl": "/cli/product/down#development-environment"
-  },"429": {
+  },"436": {
     "doc": "product:down",
     "title": "Stop (dev)",
     "content": "splent product:down --env dev . ",
     "url": "/cli/product/down#stop-dev",
     
     "relUrl": "/cli/product/down#stop-dev"
-  },"430": {
+  },"437": {
     "doc": "product:down",
     "title": "Production environment",
     "content": " ",
     "url": "/cli/product/down#production-environment",
     
     "relUrl": "/cli/product/down#production-environment"
-  },"431": {
+  },"438": {
     "doc": "product:down",
     "title": "Stop (prod)",
     "content": "splent product:down --env prod . ",
     "url": "/cli/product/down#stop-prod",
     
     "relUrl": "/cli/product/down#stop-prod"
-  },"432": {
+  },"439": {
     "doc": "product:down",
     "title": "Description",
     "content": "This command: . | Stops the product Docker Compose stack first. | Then stops all declared feature stacks. | Uses docker compose down for each component. | If --v is provided, also removes volumes (docker compose down -v) after confirmation. | . Compose files are resolved in this order: . | docker-compose.&lt;env&gt;.yml (preferred) | docker-compose.yml (fallback) | . ",
     "url": "/cli/product/down#description",
     
     "relUrl": "/cli/product/down#description"
-  },"433": {
+  },"440": {
     "doc": "product:down",
     "title": "Options",
     "content": "--env &lt;dev|prod&gt; . Selects which compose file variant to use. --v . Removes volumes for the product and all its features (asks before proceeding). ",
     "url": "/cli/product/down#options",
     
     "relUrl": "/cli/product/down#options"
-  },"434": {
+  },"441": {
     "doc": "product:down",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The product must contain pyproject.toml. | . ",
     "url": "/cli/product/down#requirements",
     
     "relUrl": "/cli/product/down#requirements"
-  },"435": {
+  },"442": {
     "doc": "product:env",
     "title": "product:env",
     "content": "Generate or merge .env files for the active product (and optionally its features). ",
     "url": "/cli/product/env",
     
     "relUrl": "/cli/product/env"
-  },"436": {
+  },"443": {
     "doc": "product:env",
     "title": "Table of contents",
     "content": ". | Development environment . | Generate .env for the product | Generate .env for product and all features | Merge feature variables into product .env | . | Production environment . | Generate .env for the product | Generate .env for product and features | Merge feature variables into the product .env | . | Requirements | . ",
     "url": "/cli/product/env#table-of-contents",
     
     "relUrl": "/cli/product/env#table-of-contents"
-  },"437": {
+  },"444": {
     "doc": "product:env",
     "title": "Development environment",
     "content": "Used during local development. ",
     "url": "/cli/product/env#development-environment",
     
     "relUrl": "/cli/product/env#development-environment"
-  },"438": {
+  },"445": {
     "doc": "product:env",
     "title": "Generate .env for the product",
     "content": "splent product:env --generate --dev . Creates: . &lt;product&gt;/docker/.env . From: . | .env.dev.example (preferred) | .env.example | . ",
     "url": "/cli/product/env#generate-env-for-the-product",
     
     "relUrl": "/cli/product/env#generate-env-for-the-product"
-  },"439": {
+  },"446": {
     "doc": "product:env",
     "title": "Generate .env for product and all features",
     "content": "splent product:env --generate --all --dev . This: . | Generates the product .env | Generates .env for every declared feature | . Internally calls: . splent feature:env &lt;feature&gt; --generate --dev . ",
     "url": "/cli/product/env#generate-env-for-product-and-all-features",
     
     "relUrl": "/cli/product/env#generate-env-for-product-and-all-features"
-  },"440": {
+  },"447": {
     "doc": "product:env",
     "title": "Merge feature variables into product .env",
     "content": "splent product:env --merge --dev . This command: . | Loads the product .env | Reads .env files from all features | Adds missing variables to the product .env | . Product variables are never overridden. ",
     "url": "/cli/product/env#merge-feature-variables-into-product-env",
     
     "relUrl": "/cli/product/env#merge-feature-variables-into-product-env"
-  },"441": {
+  },"448": {
     "doc": "product:env",
     "title": "Production environment",
     "content": "Used for deployment environments. ",
     "url": "/cli/product/env#production-environment",
     
     "relUrl": "/cli/product/env#production-environment"
-  },"442": {
+  },"449": {
     "doc": "product:env",
     "title": "Generate .env for the product",
     "content": "splent product:env --generate --prod . Creates: . &lt;product&gt;/docker/.env . From: . | .env.prod.example (preferred) | .env.example | . ",
     "url": "/cli/product/env#generate-env-for-the-product-1",
     
     "relUrl": "/cli/product/env#generate-env-for-the-product-1"
-  },"443": {
+  },"450": {
     "doc": "product:env",
     "title": "Generate .env for product and features",
     "content": "splent product:env --generate --all --prod . Generates .env for: . | the product | every declared feature | . ",
     "url": "/cli/product/env#generate-env-for-product-and-features",
     
     "relUrl": "/cli/product/env#generate-env-for-product-and-features"
-  },"444": {
+  },"451": {
     "doc": "product:env",
     "title": "Merge feature variables into the product .env",
     "content": "splent product:env --merge --prod . The merge process: . | Uses the product .env as the base | Reads .env files from features | Adds missing keys to the product .env | . Existing product variables remain unchanged. ",
     "url": "/cli/product/env#merge-feature-variables-into-the-product-env",
     
     "relUrl": "/cli/product/env#merge-feature-variables-into-the-product-env"
-  },"445": {
+  },"452": {
     "doc": "product:env",
     "title": "Requirements",
     "content": ". | A product must be selected: | . splent product:select &lt;product&gt; . | The product must contain: | . pyproject.toml docker/ . ",
     "url": "/cli/product/env#requirements",
     
     "relUrl": "/cli/product/env#requirements"
-  },"446": {
+  },"453": {
     "doc": "product:list",
     "title": "product:list",
     "content": "List all products found in the workspace. ",
     "url": "/cli/product/list",
     
     "relUrl": "/cli/product/list"
-  },"447": {
+  },"454": {
     "doc": "product:list",
     "title": "Usage",
     "content": "splent product:list . Example output . Products in /workspace (3): sample_splent_app v0.0.1 (7 features) ◀ active another_product v1.2.0 (3 features) legacy_app v0.5.0 (0 features) . ",
     "url": "/cli/product/list#usage",
     
     "relUrl": "/cli/product/list#usage"
-  },"448": {
+  },"455": {
     "doc": "product:list",
     "title": "Description",
     "content": "Scans WORKING_DIR for directories that contain a pyproject.toml and reads each product’s name, version, and declared feature count from it. The currently active product (set via SPLENT_APP) is marked with ◀ active. Useful as a quick overview before running product:select. ",
     "url": "/cli/product/list#description",
     
     "relUrl": "/cli/product/list#description"
-  },"449": {
+  },"456": {
     "doc": "product:logs",
     "title": "product:logs",
     "content": "Stream logs from the active product’s Docker Compose services. ",
     "url": "/cli/product/logs",
     
     "relUrl": "/cli/product/logs"
-  },"450": {
+  },"457": {
     "doc": "product:logs",
     "title": "Usage",
     "content": "splent product:logs [--dev] [--prod] [--tail N] [--no-follow] [--service SERVICE] . Examples . Follow all logs (default): . splent product:logs . Show the last 100 lines and exit: . splent product:logs --tail 100 --no-follow . Follow logs from a specific service: . splent product:logs --service web . ",
     "url": "/cli/product/logs#usage",
     
     "relUrl": "/cli/product/logs#usage"
-  },"451": {
+  },"458": {
     "doc": "product:logs",
     "title": "Options",
     "content": "| Option | Description | . | --dev | Use the development Docker Compose file. | . | --prod | Use the production Docker Compose file. | . | --tail N | Number of lines to show from the end (default: 50). | . | --no-follow | Print a snapshot and exit instead of following. | . | --service | Restrict output to a specific service name. | . If neither --dev nor --prod is provided, SPLENT_ENV is used (defaults to dev). ",
     "url": "/cli/product/logs#options",
     
     "relUrl": "/cli/product/logs#options"
-  },"452": {
+  },"459": {
     "doc": "product:logs",
     "title": "Description",
     "content": "Wraps docker compose logs for the active product. By default it follows new output (equivalent to docker compose logs -f). Press Ctrl+C to stop. Use --service to limit output to one container when debugging a specific component. ",
     "url": "/cli/product/logs#description",
     
     "relUrl": "/cli/product/logs#description"
-  },"453": {
+  },"460": {
     "doc": "product:port",
     "title": "product:port",
     "content": "Show the real URL and port where the active product is running. ",
     "url": "/cli/product/port",
     
     "relUrl": "/cli/product/port"
-  },"454": {
+  },"461": {
     "doc": "product:port",
     "title": "Usage",
     "content": "Inspect default environment (resolved automatically): . splent product:port . Inspect a specific environment: . splent product:port --env dev splent product:port --env prod . ",
     "url": "/cli/product/port#usage",
     
     "relUrl": "/cli/product/port#usage"
-  },"455": {
+  },"462": {
     "doc": "product:port",
     "title": "Development environment",
     "content": "In development, SPLENT prints the URL of the running product based on the published Docker port. If running inside the official Vagrant VM, SPLENT uses: . | 10.10.10.10 | . Otherwise it uses: . | localhost | . ",
     "url": "/cli/product/port#development-environment",
     
     "relUrl": "/cli/product/port#development-environment"
-  },"456": {
+  },"463": {
     "doc": "product:port",
     "title": "Production environment",
     "content": "In production mode, the command behaves the same: it selects the compose file for prod and prints the actual published port. ",
     "url": "/cli/product/port#production-environment",
     
     "relUrl": "/cli/product/port#production-environment"
-  },"457": {
+  },"464": {
     "doc": "product:port",
     "title": "Description",
     "content": "This command: . | Loads /workspace/.env to determine the active product (SPLENT_APP). | Loads the product env file: &lt;product&gt;/docker/.env. | Resolves the environment in this order: . | --env | SPLENT_ENV in the product .env | default: dev | . | Chooses the compose file in: . | docker-compose.&lt;env&gt;.yml | docker-compose.yml (fallback) | . | Finds the product web service (service name containing the product name). | Reads the published runtime ports from Docker. | Prints the final URL. | . ",
     "url": "/cli/product/port#description",
     
     "relUrl": "/cli/product/port#description"
-  },"458": {
+  },"465": {
     "doc": "product:port",
     "title": "Requirements",
     "content": ". | /workspace/.env must exist and include SPLENT_APP. | &lt;product&gt;/docker/.env must exist. | The product must be running (a container must exist with published ports). | . ",
     "url": "/cli/product/port#requirements",
     
     "relUrl": "/cli/product/port#requirements"
-  },"459": {
+  },"466": {
     "doc": "product:release",
     "title": "product:release",
     "content": "Release a product: bump version, create Git tag, publish GitHub Release, publish to PyPI, and push a Docker image to Docker Hub. ",
     "url": "/cli/product/release",
     
     "relUrl": "/cli/product/release"
-  },"460": {
+  },"467": {
     "doc": "product:release",
     "title": "Usage",
     "content": "Release the active product: . splent product:release &lt;version&gt; . Release a specific product (override SPLENT_APP): . splent product:release &lt;version&gt; --product &lt;product_name&gt; . Example . splent product:release v1.2.0 . ",
     "url": "/cli/product/release#usage",
     
     "relUrl": "/cli/product/release#usage"
-  },"461": {
+  },"468": {
     "doc": "product:release",
     "title": "Description",
     "content": "This command performs a full product release pipeline: . | Updates the product version in pyproject.toml. | Commits and pushes local changes (if needed). | Creates and pushes a Git tag. | Creates a GitHub Release (if GITHUB_TOKEN is set). | Builds and uploads the product package to PyPI. | Builds and pushes Docker images to Docker Hub: . | &lt;user&gt;/&lt;product&gt;:&lt;version&gt; | &lt;user&gt;/&lt;product&gt;:latest | . | . ",
     "url": "/cli/product/release#description",
     
     "relUrl": "/cli/product/release#description"
-  },"462": {
+  },"469": {
     "doc": "product:release",
     "title": "Requirements",
     "content": "Required environment variables: . | TWINE_USERNAME or PYPI_USERNAME | TWINE_PASSWORD or PYPI_PASSWORD | DOCKERHUB_USERNAME | DOCKERHUB_PASSWORD | . Optional: . | GITHUB_TOKEN (required for automatic GitHub Release) | . A Git remote (origin) must be configured for the product repository. ",
     "url": "/cli/product/release#requirements",
     
     "relUrl": "/cli/product/release#requirements"
-  },"463": {
+  },"470": {
     "doc": "product:run",
     "title": "product:run",
     "content": "Execute the product entrypoint inside the main container. ",
     "url": "/cli/product/run",
     
     "relUrl": "/cli/product/run"
-  },"464": {
+  },"471": {
     "doc": "product:run",
     "title": "Development environment",
     "content": " ",
     "url": "/cli/product/run#development-environment",
     
     "relUrl": "/cli/product/run#development-environment"
-  },"465": {
+  },"472": {
     "doc": "product:run",
     "title": "Run (dev)",
     "content": "splent product:run --dev . If no flag is provided, the default environment is dev. ",
     "url": "/cli/product/run#run-dev",
     
     "relUrl": "/cli/product/run#run-dev"
-  },"466": {
+  },"473": {
     "doc": "product:run",
     "title": "Production environment",
     "content": " ",
     "url": "/cli/product/run#production-environment",
     
     "relUrl": "/cli/product/run#production-environment"
-  },"467": {
+  },"474": {
     "doc": "product:run",
     "title": "Run (prod)",
     "content": "splent product:run --prod . ",
     "url": "/cli/product/run#run-prod",
     
     "relUrl": "/cli/product/run#run-prod"
-  },"468": {
+  },"475": {
     "doc": "product:run",
     "title": "Description",
     "content": "This command executes the product entrypoint script inside the main Docker container of the active product. The entrypoint executed is: . &lt;product&gt;/entrypoints/entrypoint.&lt;env&gt;.sh . Where &lt;env&gt; is either: . | dev | prod | . The command: . | Detects the Docker Compose project for the selected product. | Locates the container belonging to that project. | Identifies the container that mounts /workspace (preferred). | Executes the entrypoint inside that container using: | . docker exec . If no container is running, the entrypoint is executed locally. ",
     "url": "/cli/product/run#description",
     
     "relUrl": "/cli/product/run#description"
-  },"469": {
+  },"476": {
     "doc": "product:run",
     "title": "Compose file resolution",
     "content": "Compose files are resolved in this order: . | docker-compose.&lt;env&gt;.yml | docker-compose.yml | . ",
     "url": "/cli/product/run#compose-file-resolution",
     
     "relUrl": "/cli/product/run#compose-file-resolution"
-  },"470": {
+  },"477": {
     "doc": "product:run",
     "title": "Requirements",
     "content": ". | A product must be selected: | . splent product:select &lt;product&gt; . | The product must provide: | . entrypoints/entrypoint.dev.sh entrypoints/entrypoint.prod.sh . inside the product directory. ",
     "url": "/cli/product/run#requirements",
     
     "relUrl": "/cli/product/run#requirements"
-  },"471": {
+  },"478": {
     "doc": "product:select",
     "title": "product:select",
     "content": "Select the active product in the workspace. ",
     "url": "/cli/product/select",
     
     "relUrl": "/cli/product/select"
-  },"472": {
+  },"479": {
     "doc": "product:select",
     "title": "Usage",
     "content": "splent product:select &lt;product_name&gt; . Example . splent product:select sample_splent_app . ",
     "url": "/cli/product/select#usage",
     
     "relUrl": "/cli/product/select#usage"
-  },"473": {
+  },"480": {
     "doc": "product:select",
     "title": "Description",
     "content": "This command sets the active product used by the SPLENT CLI. It updates the workspace .env file with: . SPLENT_APP=&lt;product_name&gt; . Once selected, all commands that operate on a product (features, environment, containers, etc.) will use this product by default. ",
     "url": "/cli/product/select#description",
     
     "relUrl": "/cli/product/select#description"
-  },"474": {
+  },"481": {
     "doc": "product:select",
     "title": "Options",
     "content": "--shell . Instead of modifying the environment directly, prints the shell commands needed to export the variables. This is useful when integrating with shell prompts or scripts. Example: . splent product:select sample_splent_app --shell . ",
     "url": "/cli/product/select#options",
     
     "relUrl": "/cli/product/select#options"
-  },"475": {
+  },"482": {
     "doc": "product:select",
     "title": "Requirements",
     "content": ". | The product directory must exist in /workspace. | . ",
     "url": "/cli/product/select#requirements",
     
     "relUrl": "/cli/product/select#requirements"
-  },"476": {
+  },"483": {
     "doc": "product:shell",
     "title": "product:shell",
     "content": "Open an interactive shell inside the active product’s main container. ",
     "url": "/cli/product/shell",
     
     "relUrl": "/cli/product/shell"
-  },"477": {
+  },"484": {
     "doc": "product:shell",
     "title": "Usage",
     "content": "splent product:shell [--dev] [--prod] [--service SERVICE] [--cmd CMD] . Examples . Open an interactive bash shell: . splent product:shell . Run a one-off command without an interactive shell: . splent product:shell --cmd \"flask db upgrade\" . Open a shell in a specific service: . splent product:shell --service db . ",
     "url": "/cli/product/shell#usage",
     
     "relUrl": "/cli/product/shell#usage"
-  },"478": {
+  },"485": {
     "doc": "product:shell",
     "title": "Options",
     "content": "| Option | Description | . | --dev | Use the development Docker Compose file. | . | --prod | Use the production Docker Compose file. | . | --service | Target a specific service by name instead of the main container. | . | --cmd | Run a single command and exit instead of opening an interactive shell. | . If neither --dev nor --prod is provided, SPLENT_ENV is used (defaults to dev). ",
     "url": "/cli/product/shell#options",
     
     "relUrl": "/cli/product/shell#options"
-  },"479": {
+  },"486": {
     "doc": "product:shell",
     "title": "Description",
     "content": "Identifies the main product container as the one with /workspace mounted and opens bash inside it (falls back to sh if bash is not available). Use --service to target a different container by its Docker Compose service name. Use --cmd to run automation or one-off tasks without an interactive session. ",
     "url": "/cli/product/shell#description",
     
     "relUrl": "/cli/product/shell#description"
-  },"480": {
+  },"487": {
     "doc": "product:status",
     "title": "product:status",
     "content": "Show the Docker container status for the active product. ",
     "url": "/cli/product/status",
     
     "relUrl": "/cli/product/status"
-  },"481": {
+  },"488": {
     "doc": "product:status",
     "title": "Usage",
     "content": "splent product:status [--dev] [--prod] . Example output . sample_splent_app [dev] SERVICE STATUS PORTS ──────────────────────────────────────────────────────────────────────── web running 5000→5000 db running (healthy) 3306→3306 redis running 6379→6379 worker exited (1) — . ",
     "url": "/cli/product/status#usage",
     
     "relUrl": "/cli/product/status#usage"
-  },"482": {
+  },"489": {
     "doc": "product:status",
     "title": "Options",
     "content": "| Option | Description | . | --dev | Use the development Docker Compose file. | . | --prod | Use the production Docker Compose file. | . If neither flag is provided, SPLENT_ENV is used (defaults to dev). ",
     "url": "/cli/product/status#options",
     
     "relUrl": "/cli/product/status#options"
-  },"483": {
+  },"490": {
     "doc": "product:status",
     "title": "Description",
     "content": "Runs docker compose ps for the active product’s Docker Compose project and displays each service with its current state. Status is colour-coded: . | Green — running / healthy | Yellow — starting / restarting | Red — exited / stopped / unhealthy | . Use product:logs to inspect output from a specific service, or product:up to start stopped containers. ",
     "url": "/cli/product/status#description",
     
     "relUrl": "/cli/product/status#description"
-  },"484": {
+  },"491": {
     "doc": "product:sync",
     "title": "product:sync",
     "content": "Synchronize all versioned features declared in the active product. ",
     "url": "/cli/product/sync",
     
     "relUrl": "/cli/product/sync"
-  },"485": {
+  },"492": {
     "doc": "product:sync",
     "title": "Usage",
     "content": "splent product:sync . Force re-download of features: . splent product:sync --force . ",
     "url": "/cli/product/sync#usage",
     
     "relUrl": "/cli/product/sync#usage"
-  },"486": {
+  },"493": {
     "doc": "product:sync",
     "title": "Description",
     "content": "This command: . | Reads the feature list from the product pyproject.toml. | Detects versioned features (feature@version). | Ensures each feature exists in .splent_cache. | Clones missing versions using feature:clone. | Creates or updates symlinks under &lt;product&gt;/features/&lt;namespace&gt;/. | . Local features (those without @version) are skipped. ",
     "url": "/cli/product/sync#description",
     
     "relUrl": "/cli/product/sync#description"
-  },"487": {
+  },"494": {
     "doc": "product:sync",
     "title": "Options",
     "content": "--force . Deletes the cached version of each feature before cloning it again. This is useful if the cache is corrupted or outdated. ",
     "url": "/cli/product/sync#options",
     
     "relUrl": "/cli/product/sync#options"
-  },"488": {
+  },"495": {
     "doc": "product:sync",
     "title": "Requirements",
     "content": ". | A product must be selected (splent product:select). | The product must contain a valid pyproject.toml. | . ",
     "url": "/cli/product/sync#requirements",
     
     "relUrl": "/cli/product/sync#requirements"
-  },"489": {
+  },"496": {
     "doc": "product:up",
     "title": "product:up",
     "content": "Start the active product and all its declared features using Docker Compose. ",
     "url": "/cli/product/up",
     
     "relUrl": "/cli/product/up"
-  },"490": {
+  },"497": {
     "doc": "product:up",
     "title": "Development environment",
     "content": " ",
     "url": "/cli/product/up#development-environment",
     
     "relUrl": "/cli/product/up#development-environment"
-  },"491": {
+  },"498": {
     "doc": "product:up",
     "title": "Start (dev)",
     "content": "splent product:up --dev . Uses, in order: . | docker-compose.dev.yml (preferred) | docker-compose.yml (fallback) | . ",
     "url": "/cli/product/up#start-dev",
     
     "relUrl": "/cli/product/up#start-dev"
-  },"492": {
+  },"499": {
     "doc": "product:up",
     "title": "Production environment",
     "content": " ",
     "url": "/cli/product/up#production-environment",
     
     "relUrl": "/cli/product/up#production-environment"
-  },"493": {
+  },"500": {
     "doc": "product:up",
     "title": "Start (prod)",
     "content": "splent product:up --prod . Uses, in order: . | docker-compose.prod.yml (preferred) | docker-compose.yml (fallback) | . ",
     "url": "/cli/product/up#start-prod",
     
     "relUrl": "/cli/product/up#start-prod"
-  },"494": {
+  },"501": {
     "doc": "product:up",
     "title": "Description",
     "content": "This command: . | Reads the declared features from the active product pyproject.toml. | For each feature, launches its Docker Compose stack from the cached feature directory: . | &lt;workspace&gt;/.splent_cache/features/&lt;feature&gt;/docker/ | . | Launches the product Docker Compose stack last from: . | &lt;workspace&gt;/&lt;product&gt;/docker/ | . | . Each stack is started with docker compose up -d using an isolated compose project name derived from the component name and the environment. ",
     "url": "/cli/product/up#description",
     
     "relUrl": "/cli/product/up#description"
-  },"495": {
+  },"502": {
     "doc": "product:up",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | The product must contain pyproject.toml. | Each component (feature/product) must provide a Docker Compose file under its docker/ directory. | . ",
     "url": "/cli/product/up#requirements",
     
     "relUrl": "/cli/product/up#requirements"
-  },"496": {
+  },"503": {
     "doc": "Working with products",
     "title": "Working with products",
     "content": "In SPLENT, a product is a Flask application that composes one or more features. A product declares its features in pyproject.toml, manages its own Docker configuration, database, and deployment pipeline, and can be derived from a UVL variability model. ",
     "url": "/cli/product",
     
     "relUrl": "/cli/product"
-  },"497": {
+  },"504": {
     "doc": "Working with products",
     "title": "Product structure",
     "content": "my_product/ ├── pyproject.toml ← declares features, version, metadata ├── src/my_product/ ← application source ├── docker/ ← docker-compose files per environment ├── entrypoints/ ← entrypoint scripts (dev/prod) ├── features/ ← symlinks to .splent_cache/features/ └── uvl/ ← optional UVL variability model . Features are not copied into the product — they are symlinked from .splent_cache/features/ and installed as editable pip packages. ",
     "url": "/cli/product#product-structure",
     
     "relUrl": "/cli/product#product-structure"
-  },"498": {
+  },"505": {
     "doc": "Working with products",
     "title": "Declaring features",
     "content": "Features are declared in [project.optional-dependencies].features: . [project.optional-dependencies] features = [ \"splent_feature_auth@v1.1.0\", \"splent_feature_redis@v1.1.0\", \"splent_feature_mail@v1.1.0\", ] . Run product:sync to clone any missing features and create their symlinks. ",
     "url": "/cli/product#declaring-features",
     
     "relUrl": "/cli/product#declaring-features"
-  },"499": {
+  },"506": {
     "doc": "Working with products",
     "title": "Typical development workflow",
     "content": "product:select → set the active product product:sync → clone &amp; link all declared features product:env → generate and merge .env files product:up → start Docker Compose services product:run → execute the entrypoint inside the container product:logs → follow container output product:shell → open a shell in the main container product:down → stop all services . ",
     "url": "/cli/product#typical-development-workflow",
     
     "relUrl": "/cli/product#typical-development-workflow"
-  },"500": {
+  },"507": {
     "doc": "Working with products",
     "title": "Environments",
     "content": "Most product commands accept --dev or --prod. If neither is provided, SPLENT_ENV is used (defaults to dev). Each environment maps to a separate Docker Compose file: . docker/docker-compose.dev.yml docker/docker-compose.prod.yml . ",
     "url": "/cli/product#environments",
     
     "relUrl": "/cli/product#environments"
-  },"501": {
+  },"508": {
     "doc": "Working with products",
     "title": "Command reference",
     "content": "| Command | Description | . | product:list | List all products in the workspace | . | product:select | Set the active product (SPLENT_APP) | . | product:create | Scaffold a new product | . | product:sync | Clone and link all declared features | . | product:env | Generate and merge .env files | . | product:up | Start product and features with Docker Compose | . | product:down | Stop all services | . | product:run | Execute the entrypoint inside the main container | . | product:logs | Stream logs from Docker Compose services | . | product:shell | Open a shell inside the main container | . | product:status | Show Docker container status | . | product:port | Show the product URL and port | . | product:build | Build deployment configuration | . | product:deploy | Deploy using the production Compose file | . | product:release | Bump version, tag, publish to GitHub/PyPI/DockerHub | . | product:derive | Full SPL derivation pipeline (sync → env → up → run) | . ",
     "url": "/cli/product#command-reference",
     
     "relUrl": "/cli/product#command-reference"
-  },"502": {
+  },"509": {
     "doc": "Pyproject.toml — Single source of truth",
     "title": "Pyproject.toml — Single source of truth",
     "content": "Every moving part of SPLENT reads from pyproject.toml. It is the only place where you declare what something is, what version it is, and what it depends on. ",
     "url": "/pyproject",
     
     "relUrl": "/pyproject"
-  },"503": {
+  },"510": {
     "doc": "Pyproject.toml — Single source of truth",
     "title": "Table of contents",
     "content": ". | Why it matters | In a product | In a feature . | The feature contract | . | In splent_cli and splent_framework | Key sections reference | . ",
     "url": "/pyproject#table-of-contents",
     
     "relUrl": "/pyproject#table-of-contents"
-  },"504": {
+  },"511": {
     "doc": "Pyproject.toml — Single source of truth",
     "title": "Why it matters",
     "content": "SPLENT does not use separate config files for versioning, feature declarations, deployment metadata, UVL configuration, or feature contracts. Everything lives in pyproject.toml. This means: . | There is no version drift between what is declared and what is installed. | The CLI, the framework, and the cache all read from the same file. | A product’s entire composition — which features, at which version — is readable in one place. | A feature’s public interface (routes, blueprints, models, dependencies) is declared alongside its version. | . ",
     "url": "/pyproject#why-it-matters",
     
     "relUrl": "/pyproject#why-it-matters"
-  },"505": {
+  },"512": {
     "doc": "Pyproject.toml — Single source of truth",
     "title": "In a product",
-    "content": "A product’s pyproject.toml is the authoritative definition of what that product is and what it is made of. [project] name = \"sample_splent_app\" version = \"0.0.1\" requires-python = \"&gt;=3.13\" [project.optional-dependencies] features = [ \"splent_feature_redis@v1.1.0\", \"splent_feature_public@v1.1.0\", \"splent_feature_mail@v1.1.0\", \"splent_feature_confirmemail@v1.1.0\", \"splent_feature_auth@v1.1.1\", \"splent_feature_profile@v1.1.0\", \"splent_feature_reset@v1.1.0\", ] [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"10.5281/zenodo.18873372\" file = \"sample_splent_app.uvl\" . Who reads this: . | Consumer | What it reads | Why | . | splent_framework | [project.optional-dependencies].features | Discovers and loads features at runtime (in topological order) | . | product:sync | [project.optional-dependencies].features | Clones and installs all declared features | . | feature:order | [project.optional-dependencies].features + UVL | Resolves and displays the topological load order | . | db:seed | [project.optional-dependencies].features + UVL | Runs seeders in topological order | . | cache:orphans, cache:usage, cache:outdated | [project.optional-dependencies].features | Determines which cache entries are referenced | . | uvl:* | [tool.splent.uvl] | Resolves the UVL model location and DOI | . | doctor | [project].dependencies, .features, [tool.splent.uvl] | Validates the full product configuration | . ",
+    "content": "A product’s pyproject.toml is the authoritative definition of what that product is and what it is made of. [project] name = \"sample_splent_app\" version = \"0.0.1\" requires-python = \"&gt;=3.13\" [project.optional-dependencies] features = [ \"splent_feature_redis@v1.1.0\", \"splent_feature_public@v1.1.0\", \"splent_feature_mail@v1.1.0\", \"splent_feature_confirmemail@v1.1.0\", \"splent_feature_auth@v1.1.1\", \"splent_feature_profile@v1.1.0\", \"splent_feature_reset@v1.1.0\", ] [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"10.5281/zenodo.19219696\" file = \"sample_splent_app.uvl\" . Who reads this: . | Consumer | What it reads | Why | . | splent_framework | [project.optional-dependencies].features | Discovers and loads features at runtime (in topological order) | . | product:sync | [project.optional-dependencies].features | Clones and installs all declared features | . | feature:order | [project.optional-dependencies].features + UVL | Resolves and displays the topological load order | . | db:seed | [project.optional-dependencies].features + UVL | Runs seeders in topological order | . | cache:orphans, cache:usage, cache:outdated | [project.optional-dependencies].features | Determines which cache entries are referenced | . | uvl:* | [tool.splent.uvl] | Resolves the UVL model location and DOI | . | doctor | [project].dependencies, .features, [tool.splent.uvl] | Validates the full product configuration | . ",
     "url": "/pyproject#in-a-product",
     
     "relUrl": "/pyproject#in-a-product"
-  },"506": {
+  },"513": {
     "doc": "Pyproject.toml — Single source of truth",
     "title": "In a feature",
     "content": "Each feature is its own Python package with its own pyproject.toml. It contains the package metadata and the feature contract — a machine-readable declaration of what the feature provides and requires. [project] name = \"splent_feature_auth\" version = \"1.1.1\" requires-python = \"&gt;=3.13\" [tool.setuptools] package-dir = { \"\" = \"src\" } [tool.setuptools.packages.find] where = [\"src\"] # ── Feature Contract ────────────────────────────────────────────────────────── [tool.splent.contract] description = \"Authentication feature: JWT sessions, login, register, password reset.\" [tool.splent.contract.provides] routes = [\"/auth/login\", \"/auth/logout\", \"/auth/register\"] blueprints = [\"auth_bp\"] models = [\"User\"] commands = [] hooks = [\"layout.anonymous_sidebar\", \"layout.authenticated_sidebar\"] services = [\"AuthService\"] docker = [] [tool.splent.contract.requires] features = [] env_vars = [\"SECRET_KEY\", \"MAIL_SERVER\"] . The feature contract . The [tool.splent.contract] section is auto-generated and kept up to date by splent feature:release. You do not need to maintain it manually. Before every release, feature:release scans the feature source and rewrites the contract: . | Field | Inferred from | . | provides.routes | @&lt;bp&gt;.route(...) decorators in routes.py | . | provides.blueprints | Blueprint variable names in __init__.py | . | provides.models | class &lt;Name&gt;(db.Model) in models.py | . | provides.hooks | register_template_hook(\"slot\", func) calls in hooks.py | . | provides.services | class &lt;Name&gt;(BaseService) definitions in services.py | . | provides.docker | docker-compose*.yml / docker-compose*.yaml files at feature root | . | requires.features | Imports of other splent_feature_* packages | . | requires.env_vars | os.getenv(...) and os.environ[...] calls | . The description field is preserved across releases — set it once and it stays. Who reads the contract: . | Consumer | What it reads | Why | . | feature:remove / feature:detach | requires.features | Blocks removal if another installed feature depends on this one | . | feature:order | requires.features | Populates the Requires column in the load order table | . | uvl:check | (indirect, via UVL) | Validates overall product configuration consistency | . Who reads the rest: . | Consumer | What it reads | Why | . | feature:release | [project].version | Bumps the version before tagging and publishing | . | feature_installer | [project].name | Confirms the package name before editable install | . | doctor | [project].version, structure | Validates the feature cache entry is well-formed | . | cache:size, cache:status | presence of the file | Health indicator for each cache entry | . ",
     "url": "/pyproject#in-a-feature",
     
     "relUrl": "/pyproject#in-a-feature"
-  },"507": {
+  },"514": {
     "doc": "Pyproject.toml — Single source of truth",
     "title": "In splent_cli and splent_framework",
     "content": "The CLI and the framework are themselves Python packages with their own pyproject.toml files inside the workspace. [project] name = \"splent_cli\" version = \"1.1.1\" . Who reads this: . | Consumer | What it reads | Why | . | version | [project].version | Reads directly from source — never from stale installed metadata | . | doctor | [project].version | Cross-checks CLI and framework major versions for compatibility | . | release:cli, release:framework | [project].version | Bumps the version before tagging and publishing | . The version command reads CLI and framework versions directly from their pyproject.toml files in the workspace, not from importlib.metadata. This ensures the version shown is always current, even if the editable install has not been refreshed since the last version bump. ",
     "url": "/pyproject#in-splent_cli-and-splent_framework",
     
     "relUrl": "/pyproject#in-splent_cli-and-splent_framework"
-  },"508": {
+  },"515": {
     "doc": "Pyproject.toml — Single source of truth",
     "title": "Key sections reference",
     "content": "| Section | Used by | Purpose | . | [project].name | pip, framework, CLI | Package identity | . | [project].version | version, doctor, release commands | Current version | . | [project].requires-python | pip | Python version constraint | . | [project].dependencies | doctor | Runtime dependency validation | . | [project.optional-dependencies].features | framework, product:sync, cache commands, feature:order, db:seed | Feature composition and load order | . | [project.optional-dependencies].dev | pip | Development dependencies | . | [tool.splent.uvl] | uvl:*, doctor, feature:order | UVL model location and metadata | . | [tool.splent.contract] | feature:remove, feature:detach, feature:order | Feature public interface declaration | . | [tool.setuptools] | pip | Package discovery (src/ layout) | . ",
     "url": "/pyproject#key-sections-reference",
     
     "relUrl": "/pyproject#key-sections-reference"
-  },"509": {
+  },"516": {
     "doc": "release:cli",
     "title": "release:cli",
     "content": "Release a new version of splent_cli to GitHub and PyPI. ",
     "url": "/cli/release/cli",
     
     "relUrl": "/cli/release/cli"
-  },"510": {
+  },"517": {
     "doc": "release:cli",
     "title": "Usage",
     "content": "splent release:cli &lt;version&gt; . Examples . splent release:cli v1.2.0 . ",
     "url": "/cli/release/cli#usage",
     
     "relUrl": "/cli/release/cli#usage"
-  },"511": {
+  },"518": {
     "doc": "release:cli",
     "title": "Description",
     "content": "Full release pipeline for the splent_cli package: . | Bumps the version in splent_cli/pyproject.toml. | Commits and pushes changes to main (with confirmation prompt if there are local changes). | Creates and pushes a Git tag (v&lt;version&gt;). | Creates a GitHub Release with a formatted description. | Builds the package (python -m build). | Uploads to PyPI via twine. | . ",
     "url": "/cli/release/cli#description",
     
     "relUrl": "/cli/release/cli#description"
-  },"512": {
+  },"519": {
     "doc": "release:cli",
     "title": "Requirements",
     "content": "| Variable | Description | . | GITHUB_TOKEN | Optional. Required for automatic GitHub Release creation. | . | TWINE_USERNAME | PyPI username (usually __token__). | . | TWINE_PASSWORD | PyPI API token. | . Verify credentials before releasing: . splent check:github splent check:pypi . ",
     "url": "/cli/release/cli#requirements",
     
     "relUrl": "/cli/release/cli#requirements"
-  },"513": {
+  },"520": {
     "doc": "release:framework",
     "title": "release:framework",
     "content": "Release a new version of splent_framework to GitHub and PyPI. ",
     "url": "/cli/release/framework",
     
     "relUrl": "/cli/release/framework"
-  },"514": {
+  },"521": {
     "doc": "release:framework",
     "title": "Usage",
     "content": "splent release:framework &lt;version&gt; . Examples . splent release:framework v1.2.0 . ",
     "url": "/cli/release/framework#usage",
     
     "relUrl": "/cli/release/framework#usage"
-  },"515": {
+  },"522": {
     "doc": "release:framework",
     "title": "Description",
     "content": "Full release pipeline for the splent_framework package: . | Bumps the version in splent_framework/pyproject.toml. | Commits and pushes changes to main (with confirmation prompt if there are local changes). | Creates and pushes a Git tag (v&lt;version&gt;). | Creates a GitHub Release with a formatted description. | Builds the package (python -m build). | Uploads to PyPI via twine. | . ",
     "url": "/cli/release/framework#description",
     
     "relUrl": "/cli/release/framework#description"
-  },"516": {
+  },"523": {
     "doc": "release:framework",
     "title": "Requirements",
     "content": "| Variable | Description | . | GITHUB_TOKEN | Optional. Required for automatic GitHub Release creation. | . | TWINE_USERNAME | PyPI username (usually __token__). | . | TWINE_PASSWORD | PyPI API token. | . Verify credentials before releasing: . splent check:github splent check:pypi . ",
     "url": "/cli/release/framework#requirements",
     
     "relUrl": "/cli/release/framework#requirements"
-  },"517": {
+  },"524": {
     "doc": "Release",
     "title": "Release",
     "content": "Commands for releasing SPLENT core packages (splent_cli and splent_framework) to GitHub and PyPI. These commands follow the same pipeline as feature:release but target the framework packages themselves. ",
     "url": "/cli/release",
     
     "relUrl": "/cli/release"
-  },"518": {
+  },"525": {
     "doc": "route:list",
     "title": "route:list",
     "content": "List all routes registered by the Flask application. ",
     "url": "/cli/misc/route-list",
     
     "relUrl": "/cli/misc/route-list"
-  },"519": {
+  },"526": {
     "doc": "route:list",
     "title": "Usage",
-    "content": "splent route:list [FEATURE_NAME] [--group] . Examples . List all routes: . splent route:list . List routes for a specific feature: . splent route:list splent_feature_auth . Group routes by feature: . splent route:list --group . ",
+    "content": "splent route:list [&lt;feature_name&gt;] [--group] . Examples . List all routes: . splent route:list . List routes for a specific feature: . splent route:list splent_feature_auth . Group routes by feature: . splent route:list --group . ",
     "url": "/cli/misc/route-list#usage",
     
     "relUrl": "/cli/misc/route-list#usage"
-  },"520": {
+  },"527": {
     "doc": "route:list",
     "title": "Options",
-    "content": "| Option | Description | . | FEATURE_NAME | Optional. Show only routes registered by this feature. | . | --group | Group output by feature. | . ",
+    "content": "| Option | Description | . | &lt;feature_name&gt; | Optional. Show only routes registered by this feature. | . | --group | Group output by feature. | . ",
     "url": "/cli/misc/route-list#options",
     
     "relUrl": "/cli/misc/route-list#options"
-  },"521": {
+  },"528": {
     "doc": "route:list",
     "title": "Requirements",
     "content": ". | SPLENT_APP must be set and the app must be importable. | . ",
     "url": "/cli/misc/route-list#requirements",
     
     "relUrl": "/cli/misc/route-list#requirements"
-  },"522": {
+  },"529": {
     "doc": "selenium",
     "title": "selenium",
     "content": "Execute Selenium end-to-end tests. ",
     "url": "/cli/testing/selenium",
     
     "relUrl": "/cli/testing/selenium"
-  },"523": {
+  },"530": {
     "doc": "selenium",
     "title": "Usage",
     "content": "splent selenium [MODULE] . Examples . Run all Selenium tests: . splent selenium . Run tests for a specific feature: . splent selenium splent_feature_auth . ",
     "url": "/cli/testing/selenium#usage",
     
     "relUrl": "/cli/testing/selenium#usage"
-  },"524": {
+  },"531": {
     "doc": "selenium",
     "title": "Description",
     "content": "Discovers test_selenium.py files from installed features and runs them. Execution mode (local or Docker) is selected based on the environment. ",
     "url": "/cli/testing/selenium#description",
     
     "relUrl": "/cli/testing/selenium#description"
-  },"525": {
+  },"532": {
     "doc": "SPLENT Cache",
     "title": "SPLENT Cache",
     "content": "The local feature cache is the central store that makes SPLENT work offline, fast, and reproducibly. ",
     "url": "/cache",
     
     "relUrl": "/cache"
-  },"526": {
+  },"533": {
     "doc": "SPLENT Cache",
     "title": "What is the cache",
     "content": "The cache is a directory at .splent_cache/features/ inside the workspace. Every feature you work with — whether you cloned it, released it, or attached it to a product — ends up here. Products never contain feature code directly; they hold symlinks into the cache.splent_cache/features/ └── splent_io/ ├── splent_feature_auth/ ← editable clone (development) ├── splent_feature_auth@v1.0.0/ ← versioned snapshot ├── splent_feature_auth@v1.1.0/ ← versioned snapshot └── splent_feature_redis@v1.1.0/ ← versioned snapshot . Namespaces map to GitHub organisations, with - replaced by _ on the filesystem. ",
     "url": "/cache#what-is-the-cache",
     
     "relUrl": "/cache#what-is-the-cache"
-  },"527": {
+  },"534": {
     "doc": "SPLENT Cache",
     "title": "Two kinds of entries",
     "content": "Editable entries have no version suffix. They are full git clones — you can edit the code, commit, and push directly from the cache. When a product references an editable feature, changes are reflected immediately without re-installing anything. Versioned snapshots are shallow clones (--depth 1) of a specific git tag. They are immutable by design: once cloned, they never change. A product pinned to splent_feature_auth@v1.1.0 will always get exactly that code, regardless of what happens upstream. ",
     "url": "/cache#two-kinds-of-entries",
     
     "relUrl": "/cache#two-kinds-of-entries"
-  },"528": {
+  },"535": {
     "doc": "SPLENT Cache",
     "title": "What problems it solves",
     "content": "Reproducibility. A product that declares splent_feature_auth@v1.1.0 will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes. Speed. Features are cloned once and reused. Running product:sync on a machine that already has the cache is near-instant. Multiple versions coexisting. You can have @v1.0.0 and @v1.1.0 of the same feature cached at the same time. Different products can reference different versions without conflict. Decoupled development. You can develop a feature in editable mode while another product in the same workspace uses a pinned release of the same feature. ",
     "url": "/cache#what-problems-it-solves",
     
     "relUrl": "/cache#what-problems-it-solves"
-  },"529": {
+  },"536": {
     "doc": "SPLENT Cache",
     "title": "Symlinks",
     "content": "Each versioned feature attached to a product gets a symlink inside the product’s features/ directory: . sample_splent_app/features/splent_io/splent_feature_auth@v1.1.0 → .splent_cache/features/splent_io/splent_feature_auth@v1.1.0 . If a cache entry is deleted without going through the CLI, the symlink becomes broken. All cache cleanup commands handle this automatically. ",
     "url": "/cache#symlinks",
     
     "relUrl": "/cache#symlinks"
-  },"530": {
+  },"537": {
     "doc": "SPLENT Cache",
     "title": "Managing the cache",
     "content": "The CLI provides a dedicated set of commands for inspecting and maintaining the cache. See the Cache CLI reference for the full list. | Command | Description | . | cache:status | Overview of all cached entries (editable vs versioned) | . | cache:size | Disk usage per namespace and entry | . | cache:versions | All cached versions of a specific feature | . | cache:usage | Which products reference each feature | . | cache:orphans | Entries not referenced by any product | . | cache:outdated | Products using an older version than what is cached | . | cache:prune | Delete orphaned entries and clean broken symlinks | . | cache:clear | Full or partial cache wipe (by namespace, by feature) | . cache:prune is the safe option — it removes only what no product uses. cache:clear is the nuclear option. ",
     "url": "/cache#managing-the-cache",
     
     "relUrl": "/cache#managing-the-cache"
-  },"531": {
+  },"538": {
     "doc": "SPLENT CLI",
     "title": "SPLENT CLI",
     "content": " ",
     "url": "/cli",
     
     "relUrl": "/cli"
-  },"532": {
+  },"539": {
     "doc": "SPLENT Framework",
     "title": "SPLENT Framework",
     "content": "splent_framework is the core library that every SPLENT product runs on. It wires together Flask, SQLAlchemy, Alembic, Flask-Session, and a feature loading pipeline into a single coherent application factory. Developers building features or products almost never call framework internals directly — the CLI scaffolds the right hooks, and the factory wires everything at startup. This section documents the internals for contributors, advanced users, and anyone who wants to understand exactly what happens when create_app() runs. ",
     "url": "/framework",
     
     "relUrl": "/framework"
-  },"533": {
+  },"540": {
     "doc": "SPLENT Framework",
     "title": "Architecture",
     "content": "The framework is organised around a manager pattern: each subsystem is owned by a single manager class that is instantiated once during create_app() and never touched again at runtime. splent_framework/ ├── managers/ │ ├── config_manager.py ConfigManager │ ├── migration_manager.py MigrationManager (+ db alias) │ ├── feature_manager.py FeatureManager │ ├── feature_loader.py FeatureLoader + collaborators │ ├── feature_order.py FeatureLoadOrderResolver │ ├── namespace_manager.py NamespaceManager │ ├── session_manager.py SessionManager │ ├── jinja_manager.py JinjaManager │ ├── error_handler_manager.py ErrorHandlerManager │ └── task_queue_manager.py TaskQueueManager ├── blueprints/ │ └── base_blueprint.py BaseBlueprint ├── repositories/ │ └── BaseRepository.py BaseRepository[T] ├── services/ │ └── BaseService.py BaseService ├── seeders/ │ └── BaseSeeder.py BaseSeeder ├── resources/ │ └── generic_resource.py GenericResource ├── serialisers/ │ └── serializer.py Serializer ├── hooks/ │ └── template_hooks.py Template hook registry ├── context/ │ └── context_manager.py Jinja context builder ├── utils/ │ ├── path_utils.py PathUtils │ ├── pyproject_reader.py PyprojectReader │ └── feature_utils.py get_features_from_pyproject ├── configuration/ │ └── default_config.py Config / DevelopmentConfig / ... ├── fixtures/ │ └── fixtures.py pytest fixtures └── db.py SQLAlchemy singleton . ",
     "url": "/framework#architecture",
     
     "relUrl": "/framework#architecture"
-  },"534": {
+  },"541": {
     "doc": "SPLENT Framework",
     "title": "Initialization sequence",
     "content": "create_app() in every SPLENT product runs the same pipeline, in this order: . create_app(config_name) │ ├── NamespaceManager.init_app() set up Python namespace packages ├── ConfigManager.init_app() load product or default config ├── MigrationManager(app) init SQLAlchemy + Alembic ├── SessionManager(app) init Flask-Session ├── LoggingManager(app) configure logging ├── ErrorHandlerManager(app) register HTTP error handlers ├── JinjaManager(app, context) context processors + template hooks └── FeatureManager(app).register_features() │ ├── read pyproject.toml feature list ├── resolve topological load order via UVL └── for each feature (in order): ├── locate symlink in features/ ├── validate src/ structure ├── add to sys.path + import ├── call feature.config.inject_config(app) ├── call feature.init_feature(app) └── register Blueprint instances . See Application initialization for the full breakdown. ",
     "url": "/framework#initialization-sequence",
     
     "relUrl": "/framework#initialization-sequence"
-  },"535": {
+  },"542": {
     "doc": "SPLENT Framework",
     "title": "What features must provide",
     "content": "A feature loaded by FeatureManager must expose certain hooks in its __init__.py. The framework calls them in order: . | Hook | Required | Purpose | . | &lt;bp_name&gt; = BaseBlueprint(...) | Yes | Blueprint the framework registers with Flask | . | init_feature(app) | No | One-time setup (register extensions, configure services) | . | inject_context_vars(app) | No | Return a dict injected into every Jinja template as globals | . In config.py (optional, at the feature root): . | Hook | Required | Purpose | . | inject_config(app) | No | Modify app.config before any blueprint is registered | . ",
     "url": "/framework#what-features-must-provide",
     
     "relUrl": "/framework#what-features-must-provide"
-  },"536": {
+  },"543": {
     "doc": "SPLENT Framework",
     "title": "Manager reference",
     "content": "| Manager | File | Responsibility | . | ConfigManager | managers/config_manager.py | Load product or default config into app.config | . | MigrationManager | managers/migration_manager.py | SQLAlchemy + Flask-Migrate + splent_migrations table | . | FeatureManager | managers/feature_manager.py | High-level feature registration orchestrator | . | FeatureLoader | managers/feature_loader.py | Full pipeline for a single feature (resolve → validate → import → integrate) | . | FeatureLoadOrderResolver | managers/feature_order.py | Kahn topological sort using UVL constraints | . | NamespaceManager | managers/namespace_manager.py | Python namespace packages for .splent_cache/features/ | . | SessionManager | managers/session_manager.py | Flask-Session (Redis-backed or filesystem) | . | JinjaManager | managers/jinja_manager.py | Context processors + template hook globals | . | ErrorHandlerManager | managers/error_handler_manager.py | 400/401/404/500 error handlers with product override | . | TaskQueueManager | managers/task_queue_manager.py | RQ (Redis Queue) singleton for background tasks | . ",
     "url": "/framework#manager-reference",
     
     "relUrl": "/framework#manager-reference"
-  },"537": {
+  },"544": {
     "doc": "SPLENT Framework",
     "title": "Base classes reference",
     "content": "| Class | File | What it gives you | . | BaseBlueprint | blueprints/base_blueprint.py | Blueprint with automatic asset routing | . | BaseRepository[T] | repositories/BaseRepository.py | Generic CRUD over a SQLAlchemy model | . | BaseService | services/BaseService.py | Service layer wrapping a repository | . | BaseSeeder | seeders/BaseSeeder.py | Database seeding abstraction with error handling | . ",
     "url": "/framework#base-classes-reference",
     
     "relUrl": "/framework#base-classes-reference"
-  },"538": {
+  },"545": {
     "doc": "SPLENT Framework",
     "title": "Docs in this section",
     "content": "| Page | What it covers | . | Application initialization | create_app() factory, manager wiring, initialization order | . | Configuration | Config hierarchy: framework defaults → product → feature → service | . | Feature loading | FeatureManager, FeatureLoader, FeatureLoadOrderResolver, FeatureRef | . | Base classes | BaseBlueprint, BaseRepository, BaseService, BaseSeeder | . | Database | db singleton, MigrationManager, splent_migrations table | . | Template system | JinjaManager, template hooks, inject_context_vars | . | Testing | pytest fixtures, test client, DB isolation | . ",
     "url": "/framework#docs-in-this-section",
     
     "relUrl": "/framework#docs-in-this-section"
-  },"539": {
+  },"546": {
     "doc": "Template system",
     "title": "Template system",
     "content": "SPLENT extends Flask’s Jinja2 engine with two mechanisms: context processors that inject variables into every template automatically, and template hooks that let features contribute HTML fragments to named slots in layouts. ",
     "url": "/framework/template-system",
     
     "relUrl": "/framework/template-system"
-  },"540": {
+  },"547": {
     "doc": "Template system",
     "title": "Table of contents",
     "content": ". | JinjaManager . | What it does | Context processor pipeline | . | inject_context_vars . | Naming collisions | Access in templates | . | Template hooks . | How it works | Registering a hook | Calling hooks in a template | Hook registry API | . | Summary: variables available in every template | See also | . ",
     "url": "/framework/template-system#table-of-contents",
     
     "relUrl": "/framework/template-system#table-of-contents"
-  },"541": {
+  },"548": {
     "doc": "Template system",
     "title": "JinjaManager",
     "content": "File: managers/jinja_manager.py . Initialized in create_app() after all managers but before features: . context = {\"SPLENT_APP\": os.getenv(\"SPLENT_APP\")} JinjaManager(app, context) . What it does . | Registers a context processor — merges the base context dict with every feature’s inject_context_vars() return value. The result is available in every Jinja template without passing anything to render_template. | Registers Jinja globals — exposes get_template_hooks(name) as a global function callable from any template. | . Context processor pipeline . On every request, Flask calls all registered context processors to build the template context. JinjaManager registers one that: . | Starts with the base context passed at construction (e.g., {\"SPLENT_APP\": \"sample_splent_app\"}) | Iterates over all registered feature context processors | Calls each feature’s inject_context_vars(app) and merges the returned dict | Returns the merged dict | . If a feature’s inject_context_vars raises an exception or returns a non-dict, a warning is logged and that feature’s contribution is skipped — it does not crash the request. ",
     "url": "/framework/template-system#jinjamanager",
     
     "relUrl": "/framework/template-system#jinjamanager"
-  },"542": {
+  },"549": {
     "doc": "Template system",
     "title": "inject_context_vars",
     "content": "Defined in: each feature’s __init__.py . def inject_context_vars(app): return { \"is_redis_enabled\": True, \"app_version\": \"1.1.0\", } . The dict returned here becomes available in every Jinja template in the application, not just templates from that feature. Use it for: . | Feature flags (auth_enabled, profile_enabled) | Configuration values that templates need (mail_sender, app_name) | Current user utilities | Any computed value that is expensive to re-pass on every render_template call | . Naming collisions . If two features return the same key, the last feature in the topological load order wins. Prefix your keys with the feature name to avoid collisions: . # Risky — \"enabled\" is too generic return {\"enabled\": True} # Safe return {\"notes_enabled\": True} . Access in templates . &lt;!-- No argument needed in render_template — available automatically --&gt; {% if auth_enabled %} &lt;a href=\"{{ url_for('splent_feature_auth.login') }}\"&gt;Login&lt;/a&gt; {% endif %} . ",
     "url": "/framework/template-system#inject_context_vars",
     
     "relUrl": "/framework/template-system#inject_context_vars"
-  },"543": {
+  },"550": {
     "doc": "Template system",
     "title": "Template hooks",
     "content": "File: hooks/template_hooks.py . Template hooks are named slots in layouts that features can contribute HTML to. They let features inject navigation items, scripts, styles, or any other HTML into any layout without modifying the layout file. How it works . Feature A registers a hook → \"nav_items\" Feature B registers a hook → \"nav_items\" Layout template calls: get_template_hooks(\"nav_items\") → returns [result_of_A, result_of_B] → template renders each one . Registering a hook . In a feature’s init_feature(app) or init_app(): . from splent_framework.hooks.template_hooks import register_template_hook def init_feature(app): register_template_hook(\"nav_items\", render_nav_item) def render_nav_item(): return '&lt;li&gt;&lt;a href=\"/notes\"&gt;Notes&lt;/a&gt;&lt;/li&gt;' . register_template_hook(name, func) adds func to the list for slot name. Calling hooks in a template . &lt;!-- base.html or any layout --&gt; &lt;ul class=\"nav\"&gt; {% for item in get_template_hooks(\"nav_items\") %} {{ item | safe }} {% endfor %} &lt;/ul&gt; . get_template_hooks(name) is injected as a Jinja global by JinjaManager. It returns the list of return values from all functions registered under name, in registration order (which follows the topological feature load order). Hook registry API . | Function | Description | . | register_template_hook(name, func) | Add func to the hook list for slot name | . | get_template_hooks(name) | Return the list of hook results for slot name | . | clear_hooks() | Reset the entire registry (used in tests) | . The registry is a module-level dict and is not thread-safe for concurrent writes. Populate hooks only during app startup (inside init_feature), never during request handling. ",
     "url": "/framework/template-system#template-hooks",
     
     "relUrl": "/framework/template-system#template-hooks"
-  },"544": {
+  },"551": {
     "doc": "Template system",
     "title": "Summary: variables available in every template",
     "content": "By default, every SPLENT template has access to: . | Variable | Type | Source | . | SPLENT_APP | str | Base context in create_app() | . | get_template_hooks(name) | function | JinjaManager global | . | Everything returned by each feature’s inject_context_vars(app) | varies | Feature context processors | . | Standard Flask globals | varies | request, session, g, url_for, config, … | . ",
     "url": "/framework/template-system#summary-variables-available-in-every-template",
     
     "relUrl": "/framework/template-system#summary-variables-available-in-every-template"
-  },"545": {
+  },"552": {
     "doc": "Template system",
     "title": "See also",
     "content": ". | Feature loading — when inject_context_vars is collected | Application initialization — where JinjaManager is called | Base classes — BaseBlueprint for template folder resolution | feature:hooks — list all hooks registered by a feature | feature:hook:add — add a new hook to a feature | feature:hook:remove — remove a hook from a feature | . ",
     "url": "/framework/template-system#see-also",
     
     "relUrl": "/framework/template-system#see-also"
-  },"546": {
+  },"553": {
     "doc": "Testing the CLI",
     "title": "Testing the CLI",
     "content": "How to write and run tests for splent_cli commands. | Overview | Running the tests | Test structure | The three testing patterns . | Pattern 1 — Pure logic (no mocking) | Pattern 2 — Filesystem commands | Pattern 3 — Subprocess commands | . | Shared fixtures . | runner | workspace | product_workspace | Helper functions | . | What to assert | Testing error paths | Adding tests for a new command | Important: avoid string substring traps | . ",
     "url": "/cli/contributing/testing",
     
     "relUrl": "/cli/contributing/testing"
-  },"547": {
+  },"554": {
     "doc": "Testing the CLI",
     "title": "Overview",
     "content": "Testing a CLI is different from testing a library. The challenge is that commands: . | read environment variables (SPLENT_APP, WORKING_DIR) | touch the filesystem (pyproject.toml, cache, symlinks) | call external processes (docker, git, splent) | . The solution is click.testing.CliRunner — Click’s built-in test runner — combined with pytest’s tmp_path fixture and unittest.mock.patch. The key insight: because all commands read context through the service layer (context.workspace(), context.require_app()), a single monkeypatch.setenv(\"WORKING_DIR\", ...) redirects an entire command to a temporary directory. No Docker needed. ",
     "url": "/cli/contributing/testing#overview",
     
     "relUrl": "/cli/contributing/testing#overview"
-  },"548": {
+  },"555": {
     "doc": "Testing the CLI",
     "title": "Running the tests",
     "content": "From inside the Docker container: . cd /workspace/splent_cli # Run all tests pytest tests/ -v # Run a specific file pytest tests/unit/commands/product/test_product_status.py -v # Run a specific test class or case pytest tests/unit/commands/env/test_env_list.py::TestFilter -v pytest tests/unit/commands/env/test_env_list.py::TestFilter::test_filter_by_prefix -v # With coverage pytest tests/ -v --cov=splent_cli --cov-report=term-missing . ",
     "url": "/cli/contributing/testing#running-the-tests",
     
     "relUrl": "/cli/contributing/testing#running-the-tests"
-  },"549": {
+  },"556": {
     "doc": "Testing the CLI",
     "title": "Test structure",
     "content": "splent_cli/ tests/ conftest.py # shared fixtures (runner, workspace, product_workspace) unit/ services/ test_context.py # context.workspace(), require_app(), resolve_env() test_compose.py # project_name(), resolve_file(), normalize_feature_ref() commands/ cache/ test_cache_status.py env/ test_env_list.py product/ test_product_status.py test_product_up.py feature/ test_feature_add.py . ",
     "url": "/cli/contributing/testing#test-structure",
     
     "relUrl": "/cli/contributing/testing#test-structure"
-  },"550": {
+  },"557": {
     "doc": "Testing the CLI",
     "title": "The three testing patterns",
     "content": "Every CLI command falls into one of three categories, each with its own testing approach. Pattern 1 — Pure logic (no mocking) . Commands that are just functions with no side effects (service helpers, string transformations). from splent_cli.services.compose import project_name, normalize_feature_ref def test_project_name_replaces_special_chars(): assert project_name(\"splent_io/auth@v1.0\", \"prod\") == \"splent_io_auth_v1_0_prod\" def test_normalize_bare_name(): assert normalize_feature_ref(\"splent_feature_auth\") == \"splent_io/splent_feature_auth\" . Pattern 2 — Filesystem commands . Commands that read or write files (pyproject.toml, .env, cache directories). Use tmp_path + monkeypatch.setenv(\"WORKING_DIR\", ...). No Docker needed. from click.testing import CliRunner from splent_cli.commands.cache.cache_status import cache_status def test_cache_shows_versioned_feature(tmp_path, monkeypatch): monkeypatch.setenv(\"WORKING_DIR\", str(tmp_path)) # Build a fake cache entry cache = tmp_path / \".splent_cache\" / \"features\" / \"splent_io\" / \"splent_feature_auth@v1.0.0\" cache.mkdir(parents=True) result = CliRunner().invoke(cache_status, []) assert result.exit_code == 0 assert \"splent_feature_auth\" in result.output assert \"v1.0.0\" in result.output . Pattern 3 — Subprocess commands . Commands that call docker, git, or other processes. Mock subprocess.run to avoid needing Docker. Return a MagicMock with the right shape. import json from unittest.mock import patch, MagicMock from click.testing import CliRunner from splent_cli.commands.product.product_status import product_status def test_shows_running_containers(product_workspace): containers = [{\"Service\": \"web\", \"State\": \"running\", \"Publishers\": []}] mock_output = json.dumps(containers[0]) with patch(\"subprocess.run\", return_value=MagicMock(returncode=0, stdout=mock_output, stderr=\"\")): result = CliRunner().invoke(product_status, [\"--dev\"]) assert result.exit_code == 0 assert \"web\" in result.output assert \"running\" in result.output . ",
     "url": "/cli/contributing/testing#the-three-testing-patterns",
     
     "relUrl": "/cli/contributing/testing#the-three-testing-patterns"
-  },"551": {
+  },"558": {
     "doc": "Testing the CLI",
     "title": "Shared fixtures",
     "content": "Defined in tests/conftest.py. Import them by name — pytest injects them automatically. runner . A CliRunner with stderr separated from stdout. def test_something(runner): result = runner.invoke(my_command, [\"--flag\"]) assert result.exit_code == 0 . workspace . A tmp_path directory wired as the workspace root. Sets WORKING_DIR, clears SPLENT_APP and SPLENT_ENV. def test_something(workspace): # workspace == Path(\"/tmp/pytest-.../test_something0\") # WORKING_DIR is set to str(workspace) (workspace / \".env\").write_text(\"FOO=bar\\n\") ... product_workspace . A complete workspace with a test_app product. Sets WORKING_DIR, SPLENT_APP=test_app, SPLENT_ENV=dev. Creates pyproject.toml and docker-compose files. def test_something(product_workspace): # Ready to test any product:* command with patch(\"subprocess.run\", ...): result = runner.invoke(product_up, [\"--dev\"]) assert result.exit_code == 0 . Helper functions . from tests.conftest import make_env_file, make_cache_entry # Write a .env file into a workspace make_env_file(workspace, \"SPLENT_APP=my_app\\nGITHUB_TOKEN=secret\\n\") # Create a cache directory entry make_cache_entry(workspace, \"splent_io\", \"splent_feature_auth\", \"v1.0.0\") # versioned make_cache_entry(workspace, \"splent_io\", \"splent_feature_notes\") # editable . ",
     "url": "/cli/contributing/testing#shared-fixtures",
     
     "relUrl": "/cli/contributing/testing#shared-fixtures"
-  },"552": {
+  },"559": {
     "doc": "Testing the CLI",
     "title": "What to assert",
     "content": "result from runner.invoke() has three useful attributes: . | Attribute | What it contains | . | result.exit_code | 0 = success, 1 = error, 0 with raise SystemExit(0) = cancelled | . | result.output | Everything printed to stdout (and stderr if mix_stderr=True) | . | result.exception | The exception if the command crashed (not SystemExit) | . Always assert exit_code first. If a test fails unexpectedly, print result.output to debug: . result = runner.invoke(my_command, [\"--flag\"]) print(result.output) # see what was printed print(result.exception) # see if it crashed assert result.exit_code == 0 . ",
     "url": "/cli/contributing/testing#what-to-assert",
     
     "relUrl": "/cli/contributing/testing#what-to-assert"
-  },"553": {
+  },"560": {
     "doc": "Testing the CLI",
     "title": "Testing error paths",
     "content": "Error paths are as important as the happy path. For every command, test: . # Missing required env var def test_requires_splent_app(runner, workspace): result = runner.invoke(product_up, [\"--dev\"]) assert result.exit_code == 1 assert \"SPLENT_APP\" in result.output # Mutually exclusive flags def test_rejects_both_dev_and_prod(runner, product_workspace): result = runner.invoke(product_status, [\"--dev\", \"--prod\"]) assert result.exit_code == 1 assert \"Cannot specify both\" in result.output # Missing file def test_exits_when_no_env_file(runner, workspace): result = runner.invoke(env_list, []) assert result.exit_code == 1 assert \".env\" in result.output . ",
     "url": "/cli/contributing/testing#testing-error-paths",
     
     "relUrl": "/cli/contributing/testing#testing-error-paths"
-  },"554": {
+  },"561": {
     "doc": "Testing the CLI",
     "title": "Adding tests for a new command",
     "content": ". | Create tests/unit/commands/&lt;group&gt;/test_&lt;command&gt;.py | Import the command function directly (not through the CLI entry point) | Use the appropriate fixture (workspace, product_workspace, or tmp_path) | Mock subprocess if the command calls external tools | Test at minimum: flag validation, happy path, one error path | . from click.testing import CliRunner from splent_cli.commands.mygroup.my_command import my_command class TestFlagValidation: def test_requires_splent_app(self, runner, workspace): result = runner.invoke(my_command, []) assert result.exit_code == 1 assert \"SPLENT_APP\" in result.output class TestHappyPath: def test_success(self, runner, product_workspace): result = runner.invoke(my_command, [\"--some-flag\"]) assert result.exit_code == 0 assert \"expected output\" in result.output . ",
     "url": "/cli/contributing/testing#adding-tests-for-a-new-command",
     
     "relUrl": "/cli/contributing/testing#adding-tests-for-a-new-command"
-  },"555": {
+  },"562": {
     "doc": "Testing the CLI",
     "title": "Important: avoid string substring traps",
     "content": "When asserting that a variable name does NOT appear in output, make sure your test variable names are not substrings of each other. For example, \"SET_VAR\" is a substring of \"UNSET_VAR\", so assert \"SET_VAR\" not in output would fail even when SET_VAR itself is absent. Use clearly distinct names like LOADED_KEY and MISSING_KEY. ",
     "url": "/cli/contributing/testing#important-avoid-string-substring-traps",
     
     "relUrl": "/cli/contributing/testing#important-avoid-string-substring-traps"
-  },"556": {
+  },"563": {
     "doc": "Testing",
     "title": "Testing",
     "content": "Commands for running tests, measuring coverage, and load testing in the SPLENT workspace. ",
     "url": "/cli/testing",
     
     "relUrl": "/cli/testing"
-  },"557": {
+  },"564": {
     "doc": "Testing",
     "title": "Testing",
     "content": "splent_framework ships a set of pytest fixtures and helpers that handle app creation, database lifecycle, and test client setup for feature tests. Use them instead of writing your own to stay consistent with the framework conventions. ",
     "url": "/framework/testing",
     
     "relUrl": "/framework/testing"
-  },"558": {
+  },"565": {
     "doc": "Testing",
     "title": "Table of contents",
     "content": ". | Fixtures . | test_app (session scope) | test_client (function scope) | test_client_module (module scope) | clean_database (function scope) | . | Test helpers . | Auth helpers | DB helpers | . | Writing tests for a feature . | Typical unit test | Running feature tests | . | app_loader | See also | . ",
     "url": "/framework/testing#table-of-contents",
     
     "relUrl": "/framework/testing#table-of-contents"
-  },"559": {
+  },"566": {
     "doc": "Testing",
     "title": "Fixtures",
     "content": "File: splent_framework.fixtures.fixtures . Import and use the fixtures in your feature’s conftest.py: . # tests/conftest.py from splent_framework.fixtures.fixtures import test_client . Or use them directly in test files — pytest discovers them from the package. test_app (session scope) . Creates the Flask application in testing mode once per test session, then drops and recreates all database tables. @pytest.fixture(scope=\"session\") def test_app(): app = create_app(\"testing\") with app.app_context(): db.drop_all() db.create_all() yield app . Use when: you need direct access to the Flask app object (e.g., to read app.config or push a context manually). Scope: session — the app is created once and shared across all tests in the session. test_client (function scope) . Provides a Flask test client with full database isolation per test. Before each test, all tables are truncated and recreated. @pytest.fixture(scope=\"function\") def test_client(test_app): with test_app.test_client() as client: with test_app.app_context(): db.session.remove() db.drop_all() db.create_all() yield client db.session.remove() . Use when: you want a clean database for every single test function. Example: . def test_login(test_client): response = test_client.post(\"/auth/login\", data={ \"email\": \"user@example.com\", \"password\": \"secret\", }) assert response.status_code == 302 . test_client_module (module scope) . Same as test_client but scoped to the module. The database is reset once at the start of each test module, not between individual tests. @pytest.fixture(scope=\"module\") def test_client_module(test_app): ... Use when: tests in the same module share state (e.g., a sequence of operations that build on each other) and resetting the database between each test would be too expensive or would break the intended flow. clean_database (function scope) . Manually resets the database within a test. Does not provide a client — combine with test_client_module when you need selective resets within a module-scoped client. @pytest.fixture(scope=\"function\") def clean_database(test_app): with test_app.app_context(): db.session.remove() db.drop_all() db.create_all() yield db.session.remove() . Use when: you have module-scoped state for most tests but one specific test must start with an empty database. ",
     "url": "/framework/testing#fixtures",
     
     "relUrl": "/framework/testing#fixtures"
-  },"560": {
+  },"567": {
     "doc": "Testing",
     "title": "Test helpers",
     "content": "Auth helpers . File: splent_framework.helpers.test_helpers_auth . Utilities for authenticating test clients: . from splent_framework.helpers.test_helpers_auth import login, logout def test_protected_route(test_client): login(test_client, \"user@example.com\", \"secret\") response = test_client.get(\"/profile\") assert response.status_code == 200 logout(test_client) . DB helpers . File: splent_framework.helpers.test_helpers_db . Utilities for seeding test data: . from splent_framework.helpers.test_helpers_db import seed_user def test_user_exists(test_client): user = seed_user(email=\"test@example.com\", password=\"pass\") assert user.id is not None . ",
     "url": "/framework/testing#test-helpers",
     
     "relUrl": "/framework/testing#test-helpers"
-  },"561": {
+  },"568": {
     "doc": "Testing",
     "title": "Writing tests for a feature",
     "content": "Each feature scaffold generated by feature:create includes three test files: . tests/ ├── test_unit.py ← unit tests (services, repositories) ├── test_selenium.py ← browser tests via Selenium WebDriver └── locustfile.py ← load tests via Locust . Typical unit test . # tests/test_unit.py import pytest from splent_framework.fixtures.fixtures import test_client class TestAuth: def test_register_success(self, test_client): response = test_client.post(\"/auth/register\", data={ \"email\": \"new@example.com\", \"name\": \"Test User\", \"password\": \"secure123\", \"confirm_password\": \"secure123\", }) assert response.status_code == 302 def test_register_duplicate_email(self, test_client): data = {\"email\": \"a@b.com\", \"password\": \"pass\", \"confirm_password\": \"pass\"} test_client.post(\"/auth/register\", data=data) response = test_client.post(\"/auth/register\", data=data) assert response.status_code == 200 # re-renders form with error . Running feature tests . From inside the SPLENT CLI container: . # run all tests for one feature splent feature:test splent_feature_auth # run all feature tests splent feature:test # or use pytest directly pytest .splent_cache/features/splent_io/splent_feature_auth/tests/ . ",
     "url": "/framework/testing#writing-tests-for-a-feature",
     
     "relUrl": "/framework/testing#writing-tests-for-a-feature"
-  },"562": {
+  },"569": {
     "doc": "Testing",
     "title": "app_loader",
     "content": "File: splent_framework.utils.app_loader . Used internally by the fixtures to import the active product’s create_app: . def get_create_app_in_testing_mode(): app_name = os.getenv(\"SPLENT_APP\") module = importlib.import_module(app_name) return module.create_app(\"testing\") . This avoids any dependency on the CLI during test execution. Tests run purely in the Python environment with no Docker or CLI involvement. ",
     "url": "/framework/testing#app_loader",
     
     "relUrl": "/framework/testing#app_loader"
-  },"563": {
+  },"570": {
     "doc": "Testing",
     "title": "See also",
     "content": ". | feature:test — CLI command to run a feature’s test suite | Application initialization — TestingConfig details | Database — db singleton used by fixtures | . ",
     "url": "/framework/testing#see-also",
     
     "relUrl": "/framework/testing#see-also"
-  },"564": {
+  },"571": {
     "doc": "uvl:check",
     "title": "uvl:check",
     "content": "Validate the current feature selection in pyproject.toml against the UVL model. ",
     "url": "/cli/uvl/check",
     
     "relUrl": "/cli/uvl/check"
-  },"565": {
+  },"572": {
     "doc": "uvl:check",
     "title": "Usage",
     "content": "splent uvl:check [--workspace PATH] [--pyproject PATH] [--print-config] . ",
     "url": "/cli/uvl/check#usage",
     
     "relUrl": "/cli/uvl/check#usage"
-  },"566": {
+  },"573": {
     "doc": "uvl:check",
     "title": "Options",
     "content": "| Option | Description | . | --workspace | Override the workspace path. | . | --pyproject | Override the pyproject.toml path. | . | --print-config | Print the resolved feature configuration before validation. | . ",
     "url": "/cli/uvl/check#options",
     
     "relUrl": "/cli/uvl/check#options"
-  },"567": {
+  },"574": {
     "doc": "uvl:check",
     "title": "Description",
     "content": "Compares the features listed in pyproject.toml against the constraints defined in the UVL model. Reports any violations (e.g. mandatory features missing, mutually exclusive features selected, unsatisfied cross-tree constraints). Run this after adding or removing features to ensure the product configuration remains valid. ",
     "url": "/cli/uvl/check#description",
     
     "relUrl": "/cli/uvl/check#description"
-  },"568": {
+  },"575": {
     "doc": "uvl:configs",
     "title": "uvl:configs",
     "content": "Print the number of valid configurations represented by the UVL model. ",
     "url": "/cli/uvl/configs",
     
     "relUrl": "/cli/uvl/configs"
-  },"569": {
+  },"576": {
     "doc": "uvl:configs",
     "title": "Usage",
     "content": "splent uvl:configs [--workspace PATH] [--pyproject PATH] [--with-sat] . ",
     "url": "/cli/uvl/configs#usage",
     
     "relUrl": "/cli/uvl/configs#usage"
-  },"570": {
+  },"577": {
     "doc": "uvl:configs",
     "title": "Options",
     "content": "| Option | Description | . | --workspace | Override the workspace path. | . | --pyproject | Override the pyproject.toml path. | . | --with-sat | Force the PySAT backend (slower but more compatible). | . ",
     "url": "/cli/uvl/configs#options",
     
     "relUrl": "/cli/uvl/configs#options"
-  },"571": {
+  },"578": {
     "doc": "uvl:configs",
     "title": "Description",
     "content": "Uses a SAT solver to count the number of valid feature combinations allowed by the model. Useful for understanding the variability space of the product line. Requires flamapy with PySAT support (splent_cli[uvl]). Install with pip install splent_cli[uvl]. ",
     "url": "/cli/uvl/configs#description",
     
     "relUrl": "/cli/uvl/configs#description"
-  },"572": {
+  },"579": {
     "doc": "uvl:deps",
     "title": "uvl:deps",
     "content": "Show dependencies implied by UVL constraints for a given feature. ",
     "url": "/cli/uvl/deps",
     
     "relUrl": "/cli/uvl/deps"
-  },"573": {
+  },"580": {
     "doc": "uvl:deps",
     "title": "Usage",
     "content": "splent uvl:deps &lt;feature&gt; [--reverse] . Examples . Show what splent_feature_profile requires: . splent uvl:deps splent_feature_profile . Show what features require splent_feature_auth: . splent uvl:deps splent_feature_auth --reverse . ",
     "url": "/cli/uvl/deps#usage",
     
     "relUrl": "/cli/uvl/deps#usage"
-  },"574": {
+  },"581": {
     "doc": "uvl:deps",
     "title": "Options",
     "content": "| Option | Description | . | --reverse | Show reverse dependencies — which features depend on the given one. | . ",
     "url": "/cli/uvl/deps#options",
     
     "relUrl": "/cli/uvl/deps#options"
-  },"575": {
+  },"582": {
     "doc": "uvl:deps",
     "title": "Description",
     "content": "Analyzes A =&gt; B implication constraints in the UVL model and traces the dependency closure for the specified feature. ",
     "url": "/cli/uvl/deps#description",
     
     "relUrl": "/cli/uvl/deps#description"
-  },"576": {
+  },"583": {
     "doc": "uvl:features",
     "title": "uvl:features",
     "content": "List all features defined in the downloaded UVL model. ",
     "url": "/cli/uvl/features",
     
     "relUrl": "/cli/uvl/features"
-  },"577": {
+  },"584": {
     "doc": "uvl:features",
     "title": "Usage",
     "content": "splent uvl:features [--workspace PATH] [--pyproject PATH] . ",
     "url": "/cli/uvl/features#usage",
     
     "relUrl": "/cli/uvl/features#usage"
-  },"578": {
+  },"585": {
     "doc": "uvl:features",
     "title": "Options",
     "content": "| Option | Default | Description | . | --workspace | /workspace | Override the workspace path. | . | --pyproject | auto | Override the pyproject.toml path. | . ",
     "url": "/cli/uvl/features#options",
     
     "relUrl": "/cli/uvl/features#options"
-  },"579": {
+  },"586": {
     "doc": "uvl:features",
     "title": "Description",
     "content": "Parses the local UVL file and prints all feature names defined in the model tree. Use this to explore what features are available before adding them to the product. ",
     "url": "/cli/uvl/features#description",
     
     "relUrl": "/cli/uvl/features#description"
-  },"580": {
+  },"587": {
     "doc": "uvl:fetch",
     "title": "uvl:fetch",
     "content": "Download the UVL model defined in the product’s pyproject.toml. ",
     "url": "/cli/uvl/fetch",
     
     "relUrl": "/cli/uvl/fetch"
-  },"581": {
+  },"588": {
     "doc": "uvl:fetch",
     "title": "Usage",
     "content": "splent uvl:fetch [--force] . ",
     "url": "/cli/uvl/fetch#usage",
     
     "relUrl": "/cli/uvl/fetch#usage"
-  },"582": {
+  },"589": {
     "doc": "uvl:fetch",
     "title": "Options",
     "content": "| Option | Description | . | --force | Re-download even if the model is already cached locally. | . ",
     "url": "/cli/uvl/fetch#options",
     
     "relUrl": "/cli/uvl/fetch#options"
-  },"583": {
+  },"590": {
     "doc": "uvl:fetch",
     "title": "Description",
     "content": "Fetches the UVL file from UVLHub (or the configured mirror) based on the [tool.splent.uvl] section in pyproject.toml and caches it locally for use by other uvl:* commands. ",
     "url": "/cli/uvl/fetch#description",
     
     "relUrl": "/cli/uvl/fetch#description"
-  },"584": {
+  },"591": {
     "doc": "uvl:info",
     "title": "uvl:info",
     "content": "Show UVL configuration and the resolved local path for the active product. ",
     "url": "/cli/uvl/info",
     
     "relUrl": "/cli/uvl/info"
-  },"585": {
+  },"592": {
     "doc": "uvl:info",
     "title": "Usage",
     "content": "splent uvl:info . ",
     "url": "/cli/uvl/info#usage",
     
     "relUrl": "/cli/uvl/info#usage"
-  },"586": {
+  },"593": {
     "doc": "uvl:info",
     "title": "Description",
     "content": "Reads [tool.splent.uvl] from pyproject.toml and displays the configured DOI, mirror, filename, and the resolved local cache path. Useful for verifying the UVL setup before running other uvl:* commands. ",
     "url": "/cli/uvl/info#description",
     
     "relUrl": "/cli/uvl/info#description"
-  },"587": {
+  },"594": {
     "doc": "uvl:missing",
     "title": "uvl:missing",
     "content": "Show features required by the UVL model that are not present in pyproject.toml. ",
     "url": "/cli/uvl/missing",
     
     "relUrl": "/cli/uvl/missing"
-  },"588": {
+  },"595": {
     "doc": "uvl:missing",
     "title": "Usage",
     "content": "splent uvl:missing [--workspace PATH] [--pyproject PATH] . ",
     "url": "/cli/uvl/missing#usage",
     
     "relUrl": "/cli/uvl/missing#usage"
-  },"589": {
+  },"596": {
     "doc": "uvl:missing",
     "title": "Description",
     "content": "Compares the selected features in pyproject.toml against the implied dependencies from the UVL model. Reports any features that are required (via =&gt; constraints) but not declared. Use this to identify missing dependencies before running uvl:check. ",
     "url": "/cli/uvl/missing#description",
     
     "relUrl": "/cli/uvl/missing#description"
-  },"590": {
+  },"597": {
     "doc": "uvl:sync",
     "title": "uvl:sync",
     "content": "Automatically add missing required features to pyproject.toml based on UVL constraints. ",
     "url": "/cli/uvl/sync",
     
     "relUrl": "/cli/uvl/sync"
-  },"591": {
+  },"598": {
     "doc": "uvl:sync",
     "title": "Usage",
     "content": "splent uvl:sync [--workspace PATH] [--pyproject PATH] [--default-org ORG] [--yes] [--dry-run] . Examples . Preview what would be added without modifying files: . splent uvl:sync --dry-run . Apply changes automatically without a confirmation prompt: . splent uvl:sync --yes . ",
     "url": "/cli/uvl/sync#usage",
     
     "relUrl": "/cli/uvl/sync#usage"
-  },"592": {
+  },"599": {
     "doc": "uvl:sync",
     "title": "Options",
     "content": "| Option | Description | . | --workspace | Override the workspace path. | . | --pyproject | Override the pyproject.toml path. | . | --default-org | If set, omit the org/ prefix for that org when writing dependency specs. | . | --yes | Apply changes without prompting for confirmation. | . | --dry-run | Show what would change without modifying any files. | . ",
     "url": "/cli/uvl/sync#options",
     
     "relUrl": "/cli/uvl/sync#options"
-  },"593": {
+  },"600": {
     "doc": "uvl:sync",
     "title": "Description",
-    "content": "Reads the UVL model and the current feature selection in pyproject.toml, then computes the full transitive closure of required features via A =&gt; B implication constraints. Any feature that is required but not yet declared is added to [project.optional-dependencies].features. The dependency spec is built from the UVL feature metadata (org, package, version), producing entries in the form org/package@version. Use --dry-run to audit what would be added before committing changes. Use uvl:missing to inspect the missing features without modifying pyproject.toml. Requires a locally downloaded UVL file. Run splent uvl:fetch first if the model has not been downloaded yet. ",
+    "content": "Reads the UVL model and the current feature selection in pyproject.toml, then computes the full transitive closure of required features via A =&gt; B implication constraints. Any feature that is required but not yet declared is added to [project.optional-dependencies].features. The dependency spec is built from the UVL feature metadata (org, package), producing entries in the form org/package (without version). Versions are pinned separately via feature:attach. Use --dry-run to audit what would be added before committing changes. Use uvl:missing to inspect the missing features without modifying pyproject.toml. Requires a locally downloaded UVL file. Run splent uvl:fetch first if the model has not been downloaded yet. ",
     "url": "/cli/uvl/sync#description",
     
     "relUrl": "/cli/uvl/sync#description"
-  },"594": {
+  },"601": {
     "doc": "uvl:valid",
     "title": "uvl:valid",
     "content": "Validate an explicit feature selection against the UVL model. ",
     "url": "/cli/uvl/valid",
     
     "relUrl": "/cli/uvl/valid"
-  },"595": {
+  },"602": {
     "doc": "uvl:valid",
     "title": "Usage",
     "content": "splent uvl:valid &lt;feature1&gt; &lt;feature2&gt; ... Examples . splent uvl:valid splent_feature_auth splent_feature_profile . ",
     "url": "/cli/uvl/valid#usage",
     
     "relUrl": "/cli/uvl/valid#usage"
-  },"596": {
+  },"603": {
     "doc": "uvl:valid",
     "title": "Description",
     "content": "Takes an explicit list of feature names and checks whether that exact combination is a valid configuration according to the UVL model constraints. Unlike uvl:check (which reads pyproject.toml), this command lets you test arbitrary combinations directly. ",
     "url": "/cli/uvl/valid#description",
     
     "relUrl": "/cli/uvl/valid#description"
-  },"597": {
+  },"604": {
     "doc": "UVL",
     "title": "UVL — Feature Model",
     "content": "Commands for working with the UVL (Universal Variability Language) feature model of the active product. SPLENT supports SPL (Software Product Line) methodology through UVL models hosted on UVLHub. The UVL model defines which features exist, their constraints, and valid configurations. ",
     "url": "/cli/uvl#uvl--feature-model",
     
     "relUrl": "/cli/uvl#uvl--feature-model"
-  },"598": {
+  },"605": {
     "doc": "UVL",
     "title": "Configuration",
     "content": "The UVL model is declared in the product’s pyproject.toml: . [tool.splent.uvl] doi = \"10.1234/uvlhub.splent_app\" mirror = \"uvlhub\" file = \"model.uvl\" . ",
     "url": "/cli/uvl#configuration",
     
     "relUrl": "/cli/uvl#configuration"
-  },"599": {
+  },"606": {
     "doc": "UVL",
     "title": "UVL",
     "content": " ",
     "url": "/cli/uvl",
     
     "relUrl": "/cli/uvl"
-  },"600": {
+  },"607": {
     "doc": "Version",
     "title": "version",
     "content": "Show a complete version snapshot of the SPLENT workspace. ",
     "url": "/cli/version#version",
     
     "relUrl": "/cli/version#version"
-  },"601": {
+  },"608": {
     "doc": "Version",
     "title": "Usage",
     "content": "splent version [--json] . ",
     "url": "/cli/version#usage",
     
     "relUrl": "/cli/version#usage"
-  },"602": {
+  },"609": {
     "doc": "Version",
     "title": "Options",
     "content": "| Option | Description | . | --json | Output in JSON format (useful for CI and scripting). | . ",
     "url": "/cli/version#options",
     
     "relUrl": "/cli/version#options"
-  },"603": {
+  },"610": {
     "doc": "Version",
     "title": "Description",
     "content": "Displays the full version state of the workspace in a single view: . | splent_cli and splent_framework versions, read directly from their pyproject.toml files in the workspace (always up to date, regardless of when the editable install was last run) | Python version | Active product and its version | Every feature declared in [project.optional-dependencies].features, with its pinned version and whether it is present in the local cache | A short fingerprint — an 8-character hash of the entire version state | . Two workspaces with the same fingerprint are identical in terms of versions. Use it when reporting bugs or comparing environments. Example output . SPLENT workspace snapshot ──────────────────────────────────────────────────────── CLI 1.1.1 Framework 1.1.1 ✔ compatible Python 3.13.2 Product sample_splent_app 0.0.1 Features declared in pyproject: ├── splent_feature_auth @v1.1.0 ✔ in cache ├── splent_feature_redis @v1.1.0 ✔ in cache ├── splent_feature_mail @v1.1.0 ✔ in cache ├── splent_feature_public @v1.1.0 ✔ in cache ├── splent_feature_profile @v1.1.0 ✔ in cache ├── splent_feature_confirmemail @v1.1.0 ✔ in cache └── splent_feature_reset @v1.1.0 ✖ missing from cache ──────────────────────────────────────────────────────── Fingerprint a3f9c21e . JSON output . splent version --json . { \"cli\": \"1.1.1\", \"framework\": \"1.1.1\", \"python\": \"3.13.2\", \"compatible\": true, \"product\": { \"name\": \"sample_splent_app\", \"version\": \"0.0.1\" }, \"features\": [ { \"name\": \"splent_feature_auth\", \"version\": \"v1.1.0\", \"in_cache\": true }, { \"name\": \"splent_feature_redis\", \"version\": \"v1.1.0\", \"in_cache\": true } ], \"fingerprint\": \"a3f9c21e\" } . ",
     "url": "/cli/version#description",
     
     "relUrl": "/cli/version#description"
-  },"604": {
+  },"611": {
     "doc": "Version",
     "title": "Version source",
     "content": "CLI and Framework versions are read directly from their pyproject.toml files in the workspace, not from installed package metadata. This ensures the version shown is always current, even if the editable install has not been refreshed since the last version bump. If neither source is available (e.g. installed from PyPI with no local source), importlib.metadata is used as a fallback. ",
     "url": "/cli/version#version-source",
     
     "relUrl": "/cli/version#version-source"
-  },"605": {
+  },"612": {
     "doc": "Version",
     "title": "Version",
     "content": " ",
     "url": "/cli/version",
     
     "relUrl": "/cli/version"
-  },"606": {
+  },"613": {
     "doc": "Windows development environment",
     "title": "Windows development environment",
     "content": "This guide explains how to prepare a Windows machine to run SPLENT. The development environment relies on WSL, Docker Desktop, and GitHub SSH access. ",
     "url": "/windows-environment/",
     
     "relUrl": "/windows-environment/"
-  },"607": {
+  },"614": {
     "doc": "Windows development environment",
     "title": "Table of contents",
     "content": ". | Install WSL | Install Docker Desktop | Configure Git | . ",
     "url": "/windows-environment/#table-of-contents",
     
     "relUrl": "/windows-environment/#table-of-contents"
-  },"608": {
+  },"615": {
     "doc": "Windows development environment",
     "title": "Install WSL",
     "content": "First install Windows Subsystem for Linux (WSL) and a Linux distribution such as Ubuntu. Open PowerShell and run: . wsl --install . After installation, reboot your computer if required. Once installed, you can open your Linux environment in several ways: . | Search Ubuntu in the Start Menu | Run from PowerShell: | . wsl . This opens the Linux shell where all SPLENT commands must be executed. All SPLENT commands must run inside WSL, not in PowerShell. ",
     "url": "/windows-environment/#install-wsl",
     
     "relUrl": "/windows-environment/#install-wsl"
-  },"609": {
+  },"616": {
     "doc": "Windows development environment",
     "title": "Install Docker Desktop",
     "content": "Download and install Docker Desktop for Windows. https://www.docker.com/products/docker-desktop/ . After installation, enable integration with WSL. Open Docker Desktop and go to: . Settings → Resources → WSL Integration . Enable integration with your Linux distribution (for example Ubuntu). Verify Docker works inside WSL: . docker --version docker ps . ",
     "url": "/windows-environment/#install-docker-desktop",
     
     "relUrl": "/windows-environment/#install-docker-desktop"
-  },"610": {
+  },"617": {
     "doc": "Windows development environment",
     "title": "Configure Git",
     "content": "Before running SPLENT, ensure that your Git configuration file exists inside WSL. In some Windows/WSL setups, Docker may mount .gitconfig as a directory instead of a file, which causes Git to fail inside containers. To avoid this issue, create the file manually and configure your identity. Run inside WSL: . rm -rf ~/.gitconfig touch ~/.gitconfig git config --global user.name \"Your Name\" git config --global user.email \"your_email@example.com\" . Verify that .gitconfig is a file: . ls -l ~/.gitconfig . It should appear as a regular file, not a directory. Once this is done, you can continue with the SPLENT installation guide . ",

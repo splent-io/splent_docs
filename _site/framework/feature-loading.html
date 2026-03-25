@@ -201,6 +201,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
@@ -757,11 +759,11 @@
 
 <p>Given these UVL constraints:</p>
 
-<pre><code class="language-uvl">constraints
-    profile =&gt; auth
-    confirmemail =&gt; mail
-    reset =&gt; mail
-</code></pre>
+<div class="language-uvl highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">constraints</span><span class="w">
+    </span><span class="n">profile</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">auth</span><span class="w">
+    </span><span class="n">confirmemail</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
+    </span><span class="n">reset</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
+</span></code></pre></div></div>
 
 <p>And this <code class="language-plaintext highlighter-rouge">pyproject.toml</code> order:</p>
 

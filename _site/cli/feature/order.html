@@ -20,7 +20,7 @@
 
 .site-nav > ul.nav-list:first-child > li > a,
 .site-nav > ul.nav-list:first-child > li > ul > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(22)) > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(23)) > a {
   background-image: none;
 }
 
@@ -29,7 +29,7 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > ul > li:nth-child(22) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > ul > li:nth-child(23) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg,
@@ -200,6 +200,8 @@
                 <a href="/cli/feature/search" class="nav-list-link">feature:search</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
@@ -475,7 +477,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:order [--json]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:order [--json] [--no-namespace] [--no-version] [--short]
 </code></pre></div></div><hr />
 <h2 id="options">
   
@@ -498,6 +500,18 @@
       <td><code class="language-plaintext highlighter-rouge">--json</code></td>
       <td>Output the resolved order as a JSON array.</td>
     </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--no-namespace</code></td>
+      <td>Hide the <code class="language-plaintext highlighter-rouge">org/</code> prefix from feature names.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--no-version</code></td>
+      <td>Hide the <code class="language-plaintext highlighter-rouge">@vX.Y.Z</code> suffix from feature names.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--short</code></td>
+      <td>Shorthand for <code class="language-plaintext highlighter-rouge">--no-namespace --no-version</code>.</td>
+    </tr>
   </tbody>
 </table></div><hr />
 <h2 id="example-output">
@@ -509,17 +523,38 @@
 </h2>
     
 
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:order
+</code></pre></div></div>
+
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature load order — sample_splent_app
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent_feature_redis@v1.1.0                  —
-  2    splent_feature_public@v1.1.0                 —
-  3    splent_feature_mail@v1.1.0                   —
-  4    splent_feature_confirmemail@v1.1.0           mail
-  5    splent_feature_auth@v1.1.1                   —
-  6    splent_feature_profile@v1.1.0                auth
-  7    splent_feature_reset@v1.1.0                  mail
+  1    splent-io/splent_feature_redis@v1.1.0        —
+  2    splent-io/splent_feature_public@v1.1.0       —
+  3    splent-io/splent_feature_mail@v1.1.0         —
+  4    splent-io/splent_feature_confirmemail@v1.1.0 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.1.1         —
+  6    splent-io/splent_feature_profile@v1.1.0      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.1.0        splent_feature_mail
+
+  UVL: sample_splent_app.uvl
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:order --short
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature load order — sample_splent_app
+  ──────────────────────────────────────────────────────
+  #    Feature                            Requires
+  ──────────────────────────────────────────────────────
+  1    splent_feature_redis               —
+  2    splent_feature_public              —
+  3    splent_feature_mail                —
+  4    splent_feature_confirmemail        splent_feature_mail
+  5    splent_feature_auth                —
+  6    splent_feature_profile             splent_feature_auth
+  7    splent_feature_reset               splent_feature_mail
 
   UVL: sample_splent_app.uvl
 </code></pre></div></div><hr />
@@ -582,7 +617,7 @@ resolved order:         redis, public, mail, confirmemail, auth, profile, reset
 </h2>
     
 
-<p>The <code class="language-plaintext highlighter-rouge">Requires</code> column shows direct dependencies declared in each feature’s <code class="language-plaintext highlighter-rouge">[tool.splent.contract.requires].features</code>. This is read from the feature’s own <code class="language-plaintext highlighter-rouge">pyproject.toml</code> via the symlink in <code class="language-plaintext highlighter-rouge">features/</code>.</p><hr />
+<p>The <code class="language-plaintext highlighter-rouge">Requires</code> column shows direct dependencies read from the UVL constraints (<code class="language-plaintext highlighter-rouge">A =&gt; B</code> means A requires B). This is always available as long as the UVL file is present — no <code class="language-plaintext highlighter-rouge">feature:release</code> needed.</p><hr />
 <h2 id="json-output">
   
   
@@ -598,19 +633,19 @@ resolved order:         redis, public, mail, confirmemail, auth, profile, reset
 <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">[</span><span class="w">
   </span><span class="p">{</span><span class="w">
     </span><span class="nl">"position"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
-    </span><span class="nl">"feature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_redis@v1.1.0"</span><span class="p">,</span><span class="w">
-    </span><span class="nl">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_io"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"feature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent-io/splent_feature_redis@v1.1.0"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent-io"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_redis"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.1.0"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"requires"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w">
   </span><span class="p">},</span><span class="w">
   </span><span class="p">{</span><span class="w">
     </span><span class="nl">"position"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w">
-    </span><span class="nl">"feature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_profile@v1.1.0"</span><span class="p">,</span><span class="w">
-    </span><span class="nl">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_io"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"feature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent-io/splent_feature_profile@v1.1.0"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent-io"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_profile"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.1.0"</span><span class="p">,</span><span class="w">
-    </span><span class="nl">"requires"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"auth"</span><span class="p">]</span><span class="w">
+    </span><span class="nl">"requires"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"splent_feature_auth"</span><span class="p">]</span><span class="w">
   </span><span class="p">}</span><span class="w">
 </span><span class="p">]</span><span class="w">
 </span></code></pre></div></div><hr />

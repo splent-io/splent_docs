@@ -115,7 +115,7 @@ features
     <product_name>
         // Add your features here, e.g.:
         // mandatory
-        //     auth {org 'splent-io', package 'splent_feature_auth', version 'v1_0_0'}
+        //     auth {org 'splent-io', package 'splent_feature_auth'}
 
 constraints
     // Add dependency constraints here, e.g.:

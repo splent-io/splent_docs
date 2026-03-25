@@ -20,7 +20,7 @@
 
 .site-nav > ul.nav-list:first-child > li > a,
 .site-nav > ul.nav-list:first-child > li > ul > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(19)) > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(20)) > a {
   background-image: none;
 }
 
@@ -29,7 +29,7 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > ul > li:nth-child(19) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(1) > ul > li:nth-child(20) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg,
@@ -200,6 +200,8 @@
                 <a href="/cli/feature/search" class="nav-list-link">feature:search</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
@@ -454,7 +456,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:git FEATURE_REF GIT_ARGS...
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:git &lt;feature_name&gt; &lt;git_args&gt;...
 </code></pre></div></div>
 
 <div class="table-wrapper"><table>
@@ -466,11 +468,11 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">FEATURE_REF</code></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
       <td>Feature name — short (<code class="language-plaintext highlighter-rouge">auth</code>) or full (<code class="language-plaintext highlighter-rouge">splent_feature_auth</code>).</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">GIT_ARGS</code></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;git_args&gt;</code></td>
       <td>Any git subcommand and its arguments, passed through verbatim.</td>
     </tr>
   </tbody>
@@ -516,7 +518,7 @@ Changes not staged for commit:
 </h2>
     
 
-<p>Resolves the feature’s root directory from the local cache and executes <code class="language-plaintext highlighter-rouge">git &lt;GIT_ARGS&gt;</code> inside it. The resolved path is printed before the git output so you always know which directory is being targeted.</p>
+<p>Resolves the feature’s root directory from the local cache and executes <code class="language-plaintext highlighter-rouge">git &lt;git_args&gt;</code> inside it. The resolved path is printed before the git output so you always know which directory is being targeted.</p>
 
 <p>Resolution order:</p>
 

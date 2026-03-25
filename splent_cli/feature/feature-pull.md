@@ -17,12 +17,12 @@ Run `git pull` on editable features in the local cache.
 ## Usage
 
 ```
-splent feature:pull [FEATURE_REF]
+splent feature:pull [<feature_name>]
 ```
 
 | Argument | Description |
 |----------|-------------|
-| `FEATURE_REF` | Optional. Pull only this feature (e.g. `splent_io/splent_feature_auth`). If omitted, all editable features are pulled. |
+| `<feature_name>` | Optional. Pull only this feature (e.g. `splent_io/splent_feature_auth`). If omitted, all editable features are pulled. |
 
 ### Examples
 
@@ -57,7 +57,7 @@ Pulling 4 editable feature(s):
 
 Scans `.splent_cache/features/` for editable entries (directories without a `@version` suffix) and runs `git pull --ff-only` in each one. Versioned snapshots (e.g. `splent_feature_auth@v1.1.0`) are skipped — they are immutable by design.
 
-`FEATURE_REF` accepts both `namespace/feature_name` and plain `feature_name` formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace.
+`<feature_name>` accepts both `namespace/feature_name` and plain `feature_name` formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace.
 
 {: .note }
 If a feature has uncommitted local changes, `--ff-only` will refuse to pull and report an error. Commit or stash changes before pulling.

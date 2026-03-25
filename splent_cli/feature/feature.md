@@ -112,6 +112,7 @@ sample_splent_app/features/splent_io/splent_feature_auth@v1.1.1
 | [`feature:status`](/cli/feature/status) | Show lifecycle state of all features (`declared` → `installed` → `migrated` → `active`) |
 | [`feature:order`](/cli/feature/order) | Show the topological load order resolved by UVL constraints |
 | [`feature:search`](/cli/feature/search) | Browse available features on GitHub |
+| [`feature:versions`](/cli/feature/versions) | List all available versions of a feature on GitHub and PyPI |
 | [`feature:diff`](/cli/feature/diff) | Compare two feature contracts (or all product features with `--all`) and report conflicts |
 
 ### Template hooks

@@ -17,13 +17,13 @@ Run any git command inside a feature's directory without knowing where it lives 
 ## Usage
 
 ```
-splent feature:git FEATURE_REF GIT_ARGS...
+splent feature:git <feature_name> <git_args>...
 ```
 
 | Argument | Description |
 |----------|-------------|
-| `FEATURE_REF` | Feature name — short (`auth`) or full (`splent_feature_auth`). |
-| `GIT_ARGS` | Any git subcommand and its arguments, passed through verbatim. |
+| `<feature_name>` | Feature name — short (`auth`) or full (`splent_feature_auth`). |
+| `<git_args>` | Any git subcommand and its arguments, passed through verbatim. |
 
 ---
 
@@ -53,7 +53,7 @@ Changes not staged for commit:
 
 ## Description
 
-Resolves the feature's root directory from the local cache and executes `git <GIT_ARGS>` inside it. The resolved path is printed before the git output so you always know which directory is being targeted.
+Resolves the feature's root directory from the local cache and executes `git <git_args>` inside it. The resolved path is printed before the git output so you always know which directory is being targeted.
 
 Resolution order:
 

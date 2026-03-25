@@ -26,7 +26,7 @@ Show the topological load order of features in the active product, resolved agai
 ## Usage
 
 ```
-splent feature:order [--json]
+splent feature:order [--json] [--no-namespace] [--no-version] [--short]
 ```
 
 ---
@@ -36,23 +36,50 @@ splent feature:order [--json]
 | Option | Description |
 |--------|-------------|
 | `--json` | Output the resolved order as a JSON array. |
+| `--no-namespace` | Hide the `org/` prefix from feature names. |
+| `--no-version` | Hide the `@vX.Y.Z` suffix from feature names. |
+| `--short` | Shorthand for `--no-namespace --no-version`. |
 
 ---
 
 ## Example output
 
 ```
+splent feature:order
+```
+
+```
   Feature load order — sample_splent_app
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent_feature_redis@v1.1.0                  —
-  2    splent_feature_public@v1.1.0                 —
-  3    splent_feature_mail@v1.1.0                   —
-  4    splent_feature_confirmemail@v1.1.0           mail
-  5    splent_feature_auth@v1.1.1                   —
-  6    splent_feature_profile@v1.1.0                auth
-  7    splent_feature_reset@v1.1.0                  mail
+  1    splent-io/splent_feature_redis@v1.1.0        —
+  2    splent-io/splent_feature_public@v1.1.0       —
+  3    splent-io/splent_feature_mail@v1.1.0         —
+  4    splent-io/splent_feature_confirmemail@v1.1.0 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.1.1         —
+  6    splent-io/splent_feature_profile@v1.1.0      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.1.0        splent_feature_mail
+
+  UVL: sample_splent_app.uvl
+```
+
+```
+splent feature:order --short
+```
+
+```
+  Feature load order — sample_splent_app
+  ──────────────────────────────────────────────────────
+  #    Feature                            Requires
+  ──────────────────────────────────────────────────────
+  1    splent_feature_redis               —
+  2    splent_feature_public              —
+  3    splent_feature_mail                —
+  4    splent_feature_confirmemail        splent_feature_mail
+  5    splent_feature_auth                —
+  6    splent_feature_profile             splent_feature_auth
+  7    splent_feature_reset               splent_feature_mail
 
   UVL: sample_splent_app.uvl
 ```
@@ -99,7 +126,7 @@ If the constraints form a cycle, the command aborts with an error:
 
 ## Requires column
 
-The `Requires` column shows direct dependencies declared in each feature's `[tool.splent.contract.requires].features`. This is read from the feature's own `pyproject.toml` via the symlink in `features/`.
+The `Requires` column shows direct dependencies read from the UVL constraints (`A => B` means A requires B). This is always available as long as the UVL file is present — no `feature:release` needed.
 
 ---
 
@@ -113,19 +140,19 @@ splent feature:order --json
 [
   {
     "position": 1,
-    "feature": "splent_feature_redis@v1.1.0",
-    "namespace": "splent_io",
+    "feature": "splent-io/splent_feature_redis@v1.1.0",
+    "namespace": "splent-io",
     "name": "splent_feature_redis",
     "version": "v1.1.0",
     "requires": []
   },
   {
     "position": 6,
-    "feature": "splent_feature_profile@v1.1.0",
-    "namespace": "splent_io",
+    "feature": "splent-io/splent_feature_profile@v1.1.0",
+    "namespace": "splent-io",
     "name": "splent_feature_profile",
     "version": "v1.1.0",
-    "requires": ["auth"]
+    "requires": ["splent_feature_auth"]
   }
 ]
 ```

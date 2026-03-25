@@ -199,6 +199,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
@@ -456,9 +458,9 @@ After completing these steps, the environment is ready for development.</p><hr /
   <li><a href="#setting-up-the-docker-environment" id="markdown-toc-setting-up-the-docker-environment">Setting up the Docker environment</a></li>
   <li><a href="#create-a-product" id="markdown-toc-create-a-product">Create a product</a></li>
   <li><a href="#add-features" id="markdown-toc-add-features">Add features</a></li>
-  <li><a href="#declare-variability-constraints-in-the-uvl" id="markdown-toc-declare-variability-constraints-in-the-uvl">Declare variability constraints in the UVL</a>    <ol>
-      <li><a href="#register-the-uvl-on-uvlhub-and-add-the-doi" id="markdown-toc-register-the-uvl-on-uvlhub-and-add-the-doi">Register the UVL on UVLHub and add the DOI</a></li>
-      <li><a href="#fetch-the-canonical-uvl-from-uvlhub" id="markdown-toc-fetch-the-canonical-uvl-from-uvlhub">Fetch the canonical UVL from UVLHub</a></li>
+  <li><a href="#set-up-the-uvl" id="markdown-toc-set-up-the-uvl">Set up the UVL</a>    <ol>
+      <li><a href="#option-a--the-uvl-is-already-published-on-uvlhub" id="markdown-toc-option-a--the-uvl-is-already-published-on-uvlhub">Option A — The UVL is already published on UVLHub</a></li>
+      <li><a href="#option-b--you-are-creating-the-uvl-from-scratch" id="markdown-toc-option-b--you-are-creating-the-uvl-from-scratch">Option B — You are creating the UVL from scratch</a></li>
     </ol>
   </li>
   <li><a href="#validate-the-product-configuration" id="markdown-toc-validate-the-product-configuration">Validate the product configuration</a>    <ol>
@@ -655,9 +657,9 @@ This simply means that the <!-- _includes/splent.html -->
 <span class="splent">SPLENT CLI</span>
  is not yet associated with any product within the workspace.</p>
 
-<p>To create a product called <code class="language-plaintext highlighter-rouge">my_app</code>, run:</p>
+<p>To create a product called <code class="language-plaintext highlighter-rouge">sample_splent_app</code>, run:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:create my_app
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:create sample_splent_app
 </code></pre></div></div>
 
 <blockquote class="important">
@@ -666,7 +668,7 @@ This simply means that the <!-- _includes/splent.html -->
   <ul>
     <li>Standard folder structure (<code class="language-plaintext highlighter-rouge">src/</code>, <code class="language-plaintext highlighter-rouge">scripts/</code>, <code class="language-plaintext highlighter-rouge">docker/</code>, <code class="language-plaintext highlighter-rouge">entrypoints/</code>, <code class="language-plaintext highlighter-rouge">uvl/</code>)</li>
     <li>Product <code class="language-plaintext highlighter-rouge">pyproject.toml</code> (empty feature registry)</li>
-    <li>UVL variability model at <code class="language-plaintext highlighter-rouge">uvl/my_app.uvl</code></li>
+    <li>UVL variability model at <code class="language-plaintext highlighter-rouge">uvl/sample_splent_app.uvl</code></li>
     <li>Docker Compose files and startup scripts</li>
     <li>Minimum configuration for the product to run</li>
   </ul>
@@ -674,12 +676,12 @@ This simply means that the <!-- _includes/splent.html -->
 
 <p>Once created, select it as the active product:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:select my_app
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:select sample_splent_app
 </code></pre></div></div>
 
 <p>From that moment on, the prompt reflects the active product:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(my_app) /workspace$
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(sample_splent_app) /workspace$
 </code></pre></div></div><hr />
 <h2 id="add-features">
   
@@ -714,72 +716,78 @@ splent feature:attach splent-io/splent_feature_reset v1.1.0
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status
 </code></pre></div></div><hr />
-<h2 id="declare-variability-constraints-in-the-uvl">
+<h2 id="set-up-the-uvl">
   
   
-    <a href="#declare-variability-constraints-in-the-uvl" class="anchor-heading" aria-labelledby="declare-variability-constraints-in-the-uvl"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Declare variability constraints in the UVL
+    <a href="#set-up-the-uvl" class="anchor-heading" aria-labelledby="set-up-the-uvl"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Set up the UVL
   
   
 </h2>
     
 
-<p>The file <code class="language-plaintext highlighter-rouge">uvl/sample_splent_app.uvl</code> was generated automatically with a blank scaffold. Open it and declare all features and their dependency constraints:</p>
+<p>The UVL declares which features exist and their dependency constraints. Versions are managed separately in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> via <code class="language-plaintext highlighter-rouge">feature:attach</code> — the UVL only captures structure and constraints.</p>
 
-<pre><code class="language-uvl">features
-    sample_splent_app
-        mandatory
-            auth {org 'splent-io', package 'splent_feature_auth', version 'v1_1_1'}
-        mandatory
-            public {org 'splent-io', package 'splent_feature_public', version 'v1_1_0'}
-        optional
-            redis {org 'splent-io', package 'splent_feature_redis', version 'v1_1_0'}
-        optional
-            mail {org 'splent-io', package 'splent_feature_mail', version 'v1_1_0'}
-        optional
-            confirmemail {org 'splent-io', package 'splent_feature_confirmemail', version 'v1_1_0'}
-        optional
-            profile {org 'splent-io', package 'splent_feature_profile', version 'v1_1_0'}
-        optional
-            reset {org 'splent-io', package 'splent_feature_reset', version 'v1_1_0'}
-
-constraints
-    profile =&gt; auth
-    confirmemail =&gt; mail
-    reset =&gt; mail
-</code></pre>
-
-<p>These constraints mean: <code class="language-plaintext highlighter-rouge">profile</code> requires <code class="language-plaintext highlighter-rouge">auth</code>, and both <code class="language-plaintext highlighter-rouge">confirmemail</code> and <code class="language-plaintext highlighter-rouge">reset</code> require <code class="language-plaintext highlighter-rouge">mail</code>. The SPLENT runtime will enforce this order automatically.</p>
-<h3 id="register-the-uvl-on-uvlhub-and-add-the-doi">
+<p>There are two paths depending on whether the product’s UVL is already published on UVLHub or not.</p><hr />
+<h3 id="option-a--the-uvl-is-already-published-on-uvlhub">
   
   
-    <a href="#register-the-uvl-on-uvlhub-and-add-the-doi" class="anchor-heading" aria-labelledby="register-the-uvl-on-uvlhub-and-add-the-doi"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Register the UVL on UVLHub and add the DOI
+    <a href="#option-a--the-uvl-is-already-published-on-uvlhub" class="anchor-heading" aria-labelledby="option-a--the-uvl-is-already-published-on-uvlhub"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Option A — The UVL is already published on UVLHub
   
   
 </h3>
     
 
-<p>Once you have published your UVL model to <a href="https://uvlhub.io">UVLHub</a>, add the assigned DOI to <code class="language-plaintext highlighter-rouge">pyproject.toml</code>:</p>
-
-<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[tool.splent.uvl]</span>
-<span class="py">mirror</span> <span class="p">=</span> <span class="s">"uvlhub.io"</span>
-<span class="py">doi</span>    <span class="p">=</span> <span class="s">"10.5281/zenodo.18873372"</span>
-<span class="py">file</span>   <span class="p">=</span> <span class="s">"sample_splent_app.uvl"</span>
-</code></pre></div></div>
-
-<p>For <code class="language-plaintext highlighter-rouge">sample_splent_app</code> the DOI is already known. For a brand-new product, publish the UVL first and then fill in the <code class="language-plaintext highlighter-rouge">doi</code> field.</p>
-<h3 id="fetch-the-canonical-uvl-from-uvlhub">
-  
-  
-    <a href="#fetch-the-canonical-uvl-from-uvlhub" class="anchor-heading" aria-labelledby="fetch-the-canonical-uvl-from-uvlhub"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Fetch the canonical UVL from UVLHub
-  
-  
-</h3>
-    
+<p>If the product already has a DOI in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> (as is the case for <code class="language-plaintext highlighter-rouge">sample_splent_app</code>), simply fetch the canonical UVL from UVLHub:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent uvl:fetch
 </code></pre></div></div>
 
-<p>This downloads the published UVL file from UVLHub into <code class="language-plaintext highlighter-rouge">uvl/</code> so that local validation tools can use it.</p><hr />
+<p>This downloads the UVL file into <code class="language-plaintext highlighter-rouge">uvl/</code> and it is ready to use immediately. No manual editing needed.</p><hr />
+<h3 id="option-b--you-are-creating-the-uvl-from-scratch">
+  
+  
+    <a href="#option-b--you-are-creating-the-uvl-from-scratch" class="anchor-heading" aria-labelledby="option-b--you-are-creating-the-uvl-from-scratch"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Option B — You are creating the UVL from scratch
+  
+  
+</h3>
+    
+
+<p>If the product is brand new and no UVL has been published yet, create it manually. Open <code class="language-plaintext highlighter-rouge">uvl/sample_splent_app.uvl</code> (generated as a blank scaffold by <code class="language-plaintext highlighter-rouge">product:create</code>) and declare all features and their dependency constraints:</p>
+
+<div class="language-uvl highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">features</span><span class="w">
+    </span><span class="n">sample_splent_app</span><span class="w">
+        </span><span class="k">mandatory</span><span class="w">
+            </span><span class="n">auth</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_auth'</span><span class="p">}</span><span class="w">
+        </span><span class="k">mandatory</span><span class="w">
+            </span><span class="n">public</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_public'</span><span class="p">}</span><span class="w">
+        </span><span class="k">optional</span><span class="w">
+            </span><span class="n">redis</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_redis'</span><span class="p">}</span><span class="w">
+        </span><span class="k">optional</span><span class="w">
+            </span><span class="n">mail</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_mail'</span><span class="p">}</span><span class="w">
+        </span><span class="k">optional</span><span class="w">
+            </span><span class="n">confirmemail</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_confirmemail'</span><span class="p">}</span><span class="w">
+        </span><span class="k">optional</span><span class="w">
+            </span><span class="n">profile</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_profile'</span><span class="p">}</span><span class="w">
+        </span><span class="k">optional</span><span class="w">
+            </span><span class="n">reset</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_reset'</span><span class="p">}</span><span class="w">
+
+</span><span class="k">constraints</span><span class="w">
+    </span><span class="n">profile</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">auth</span><span class="w">
+    </span><span class="n">confirmemail</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
+    </span><span class="n">reset</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
+</span></code></pre></div></div>
+
+<p>These constraints mean: <code class="language-plaintext highlighter-rouge">profile</code> requires <code class="language-plaintext highlighter-rouge">auth</code>, and both <code class="language-plaintext highlighter-rouge">confirmemail</code> and <code class="language-plaintext highlighter-rouge">reset</code> require <code class="language-plaintext highlighter-rouge">mail</code>. The SPLENT runtime will enforce this order automatically.</p>
+
+<p>Once the UVL is ready, publish it to <a href="https://uvlhub.io">UVLHub</a> and add the assigned DOI to <code class="language-plaintext highlighter-rouge">pyproject.toml</code>:</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[tool.splent.uvl]</span>
+<span class="py">mirror</span> <span class="p">=</span> <span class="s">"uvlhub.io"</span>
+<span class="py">doi</span>    <span class="p">=</span> <span class="s">"10.5281/zenodo.19219696"</span>
+<span class="py">file</span>   <span class="p">=</span> <span class="s">"sample_splent_app.uvl"</span>
+</code></pre></div></div>
+
+<p>Then run <code class="language-plaintext highlighter-rouge">splent uvl:fetch</code> to keep the local copy in sync with the published version.</p><hr />
 <h2 id="validate-the-product-configuration">
   
   
@@ -802,7 +810,7 @@ constraints
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent uvl:check
 </code></pre></div></div>
 
-<p>This compares the features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> against the UVL constraints using <a href="https://flamapy.github.io">Flamapy</a>. It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints.</p>
+<p>This compares the features declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> against the UVL constraints using <a href="https://www.flamapy.org">Flamapy</a>. It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints.</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>OK: configuration is satisfiable.
 </code></pre></div></div>
@@ -867,13 +875,33 @@ constraints
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent_feature_redis@v1.1.0                  —
-  2    splent_feature_public@v1.1.0                 —
-  3    splent_feature_mail@v1.1.0                   —
-  4    splent_feature_confirmemail@v1.1.0           mail
-  5    splent_feature_auth@v1.1.1                   —
-  6    splent_feature_profile@v1.1.0                auth
-  7    splent_feature_reset@v1.1.0                  mail
+  1    splent-io/splent_feature_redis@v1.1.0        —
+  2    splent-io/splent_feature_public@v1.1.0       —
+  3    splent-io/splent_feature_mail@v1.1.0         —
+  4    splent-io/splent_feature_confirmemail@v1.1.0 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.1.1         —
+  6    splent-io/splent_feature_profile@v1.1.0      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.1.0        splent_feature_mail
+
+  UVL: sample_splent_app.uvl
+</code></pre></div></div>
+
+<p>For a more compact view, use <code class="language-plaintext highlighter-rouge">--short</code> (hides namespace and version) or combine <code class="language-plaintext highlighter-rouge">--no-namespace</code> / <code class="language-plaintext highlighter-rouge">--no-version</code> individually:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:order --short
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature load order — sample_splent_app
+  ──────────────────────────────────────────────────────
+  #    Feature                            Requires
+  ──────────────────────────────────────────────────────
+  1    splent_feature_redis               —
+  2    splent_feature_public              —
+  3    splent_feature_mail                —
+  4    splent_feature_confirmemail        splent_feature_mail
+  5    splent_feature_auth                —
+  6    splent_feature_profile             splent_feature_auth
+  7    splent_feature_reset               splent_feature_mail
 
   UVL: sample_splent_app.uvl
 </code></pre></div></div>

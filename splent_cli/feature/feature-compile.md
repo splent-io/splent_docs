@@ -17,7 +17,7 @@ Compile frontend assets (JS/CSS) for one or all features of the active product.
 ## Usage
 
 ```
-splent feature:compile [FEATURE_NAME] [--watch] [--dev | --prod]
+splent feature:compile [<feature_name>] [--watch] [--dev | --prod]
 ```
 
 ### Examples
@@ -52,7 +52,7 @@ splent feature:compile --prod
 
 | Option | Description |
 |--------|-------------|
-| `FEATURE_NAME` | Optional. Compile only this feature's assets. If omitted, compiles all features declared in `pyproject.toml`. |
+| `<feature_name>` | Optional. Compile only this feature's assets. If omitted, compiles all features declared in `pyproject.toml`. |
 | `--watch` | Enable watch mode — recompiles on file changes (development only). |
 | `--dev` | Force development environment. |
 | `--prod` | Force production environment (minified output, no source maps). |

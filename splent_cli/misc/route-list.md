@@ -17,7 +17,7 @@ List all routes registered by the Flask application.
 ## Usage
 
 ```
-splent route:list [FEATURE_NAME] [--group]
+splent route:list [<feature_name>] [--group]
 ```
 
 ### Examples
@@ -46,7 +46,7 @@ splent route:list --group
 
 | Option | Description |
 |--------|-------------|
-| `FEATURE_NAME` | Optional. Show only routes registered by this feature. |
+| `<feature_name>` | Optional. Show only routes registered by this feature. |
 | `--group` | Group output by feature. |
 
 ---

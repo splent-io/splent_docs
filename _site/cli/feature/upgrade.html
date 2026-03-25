@@ -201,6 +201,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
@@ -444,7 +446,7 @@
 </h1>
     
 
-<p>Upgrade declared features to the latest version available in the local cache.</p><hr />
+<p>Upgrade declared features to the latest version available on GitHub.</p><hr />
 <h2 id="usage">
   
   
@@ -454,7 +456,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:upgrade [FEATURE_REF] [--yes]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:upgrade [&lt;feature_name&gt;] [--yes]
 </code></pre></div></div>
 
 <div class="table-wrapper"><table>
@@ -466,7 +468,7 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">FEATURE_REF</code></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
       <td>Optional. Upgrade only this feature (e.g. <code class="language-plaintext highlighter-rouge">splent_feature_auth</code>). If omitted, all declared features are checked.</td>
     </tr>
     <tr>
@@ -507,16 +509,20 @@
 </h3>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Features to upgrade (2):
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Checking latest versions on GitHub...
 
-  splent_io/splent_feature_auth    v1.0.0 → v1.2.0
-  splent_io/splent_feature_mail    editable → v0.9.1
+  Features to upgrade (2):
 
-Proceed with upgrade? [y/N]: y
-  ✔ splent_io/splent_feature_auth → v1.2.0
-  ✔ splent_io/splent_feature_mail → v0.9.1
+    splent_io/splent_feature_auth    v1.0.2 → v1.1.1
+    splent_io/splent_feature_mail    editable → v0.9.1
 
-Done. Run 'splent product:sync' if any feature was missing from cache.
+  Proceed with upgrade? [y/N]: y
+
+  ⬇️  Cloning splent_io/splent_feature_auth@v1.1.1...
+  ✔  splent_io/splent_feature_auth → v1.1.1
+  ✔  splent_io/splent_feature_mail → v0.9.1
+
+  Done. Run 'splent product:sync' to reinstall pip dependencies.
 </code></pre></div></div><hr />
 <h2 id="description">
   
@@ -527,19 +533,32 @@ Done. Run 'splent product:sync' if any feature was missing from cache.
 </h2>
     
 
-<p>Reads the features declared in the active product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> (<code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code>) and compares each one against the versions present in <code class="language-plaintext highlighter-rouge">.splent_cache/features/</code>. If a newer version exists in the cache it is listed as an upgrade candidate.</p>
-
-<p>For each confirmed upgrade the command:</p>
+<p>Queries the GitHub API to find the latest tag for each declared feature, then upgrades any that are behind:</p>
 
 <ol>
-  <li>Clones the new version from GitHub if it is not already in the cache.</li>
+  <li>Calls the GitHub tags API to resolve the true latest version.</li>
+  <li>Clones the new version into <code class="language-plaintext highlighter-rouge">.splent_cache</code> if not already present.</li>
   <li>Updates the version reference in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> (<code class="language-plaintext highlighter-rouge">name@old_ver</code> → <code class="language-plaintext highlighter-rouge">name@new_ver</code>).</li>
   <li>Replaces the symlink in <code class="language-plaintext highlighter-rouge">{product}/features/{namespace}/</code> to point to the new cached version.</li>
 </ol>
 
-<p>Features pinned to a specific version (<code class="language-plaintext highlighter-rouge">name@v1.0.0</code>) are upgraded only if a strictly newer version exists in the cache. Features declared without a version (editable) are always offered for upgrade to the latest cached version.</p>
+<p>Features declared without a version (editable) are always offered for upgrade to the latest tagged release.</p>
 
-<p class="note"><code class="language-plaintext highlighter-rouge">feature:upgrade</code> only promotes to versions already in the cache. To download newer versions from GitHub first, run <code class="language-plaintext highlighter-rouge">feature:add</code> with the desired version or pull the latest tags manually.</p><hr />
+<p>After upgrading, run <code class="language-plaintext highlighter-rouge">splent product:sync</code> to reinstall pip dependencies with the new versions.</p><hr />
+<h2 id="notes">
+  
+  
+    <a href="#notes" class="anchor-heading" aria-labelledby="notes"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Notes
+  
+  
+</h2>
+    
+
+<ul>
+  <li>Set <code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code> to raise the API rate limit from 60 to 5 000 requests per hour.</li>
+  <li>To check what versions are available without upgrading, use <code class="language-plaintext highlighter-rouge">feature:versions --all</code>.</li>
+  <li>To pin a specific version (not the latest), use <code class="language-plaintext highlighter-rouge">feature:attach</code> instead.</li>
+</ul><hr />
 <h2 id="pairs-well-with">
   
   
@@ -550,8 +569,8 @@ Done. Run 'splent product:sync' if any feature was missing from cache.
     
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">cache:outdated</code> — shows which products are behind without making any changes.</li>
-  <li><code class="language-plaintext highlighter-rouge">product:sync</code> — re-installs pip dependencies after an upgrade.</li>
+  <li><code class="language-plaintext highlighter-rouge">feature:versions --all</code> — preview latest versions and status before upgrading.</li>
+  <li><code class="language-plaintext highlighter-rouge">product:sync</code> — reinstalls pip dependencies after an upgrade.</li>
   <li><code class="language-plaintext highlighter-rouge">feature:pull</code> — keeps editable features up to date via <code class="language-plaintext highlighter-rouge">git pull</code>.</li>
 </ul>
           

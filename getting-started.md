@@ -158,17 +158,17 @@ At that point, you are already working within the official {% include splent.htm
 When you first enter the {% include splent_cli.html %}, you will see that it appears in `detached` mode.
 This simply means that the {% include splent_cli.html %} is not yet associated with any product within the workspace.
 
-To create a product called `my_app`, run:
+To create a product called `sample_splent_app`, run:
 
 ```
-splent product:create my_app
+splent product:create sample_splent_app
 ```
 
 > This command generates the full scaffolding for the product within the workspace:
 >
 > - Standard folder structure (`src/`, `scripts/`, `docker/`, `entrypoints/`, `uvl/`)
 > - Product `pyproject.toml` (empty feature registry)
-> - UVL variability model at `uvl/my_app.uvl`
+> - UVL variability model at `uvl/sample_splent_app.uvl`
 > - Docker Compose files and startup scripts
 > - Minimum configuration for the product to run
 {: .important}
@@ -176,13 +176,13 @@ splent product:create my_app
 Once created, select it as the active product:
 
 ```
-splent product:select my_app
+splent product:select sample_splent_app
 ```
 
 From that moment on, the prompt reflects the active product:
 
 ```
-(my_app) /workspace$
+(sample_splent_app) /workspace$
 ```
 
 ---
@@ -191,7 +191,7 @@ From that moment on, the prompt reflects the active product:
 
 A freshly created product has an empty feature list. You add features using `feature:attach` (for a versioned release from the cache) or `feature:add` (for an editable local feature).
 
-Attach all seven features that make up `my_app`:
+Attach all seven features that make up `sample_splent_app`:
 
 ```
 splent feature:attach splent-io/splent_feature_redis v1.1.0
@@ -216,27 +216,47 @@ splent feature:status
 
 ---
 
-## Declare variability constraints in the UVL
+## Set up the UVL
 
-The file `uvl/my_app.uvl` was generated automatically with a blank scaffold. Open it and declare all features and their dependency constraints:
+The UVL declares which features exist and their dependency constraints. Versions are managed separately in `pyproject.toml` via `feature:attach` — the UVL only captures structure and constraints.
+
+There are two paths depending on whether the product's UVL is already published on UVLHub or not.
+
+---
+
+### Option A — The UVL is already published on UVLHub
+
+If the product already has a DOI in `pyproject.toml` (as is the case for `sample_splent_app`), simply fetch the canonical UVL from UVLHub:
+
+```
+splent uvl:fetch
+```
+
+This downloads the UVL file into `uvl/` and it is ready to use immediately. No manual editing needed.
+
+---
+
+### Option B — You are creating the UVL from scratch
+
+If the product is brand new and no UVL has been published yet, create it manually. Open `uvl/sample_splent_app.uvl` (generated as a blank scaffold by `product:create`) and declare all features and their dependency constraints:
 
 ```uvl
 features
-    my_app
+    sample_splent_app
         mandatory
-            auth {org 'splent-io', package 'splent_feature_auth', version 'v1_1_1'}
+            auth {org 'splent-io', package 'splent_feature_auth'}
         mandatory
-            public {org 'splent-io', package 'splent_feature_public', version 'v1_1_0'}
+            public {org 'splent-io', package 'splent_feature_public'}
         optional
-            redis {org 'splent-io', package 'splent_feature_redis', version 'v1_1_0'}
+            redis {org 'splent-io', package 'splent_feature_redis'}
         optional
-            mail {org 'splent-io', package 'splent_feature_mail', version 'v1_1_0'}
+            mail {org 'splent-io', package 'splent_feature_mail'}
         optional
-            confirmemail {org 'splent-io', package 'splent_feature_confirmemail', version 'v1_1_0'}
+            confirmemail {org 'splent-io', package 'splent_feature_confirmemail'}
         optional
-            profile {org 'splent-io', package 'splent_feature_profile', version 'v1_1_0'}
+            profile {org 'splent-io', package 'splent_feature_profile'}
         optional
-            reset {org 'splent-io', package 'splent_feature_reset', version 'v1_1_0'}
+            reset {org 'splent-io', package 'splent_feature_reset'}
 
 constraints
     profile => auth
@@ -246,26 +266,16 @@ constraints
 
 These constraints mean: `profile` requires `auth`, and both `confirmemail` and `reset` require `mail`. The SPLENT runtime will enforce this order automatically.
 
-### Register the UVL on UVLHub and add the DOI
-
-Once you have published your UVL model to [UVLHub](https://uvlhub.io), add the assigned DOI to `pyproject.toml`:
+Once the UVL is ready, publish it to [UVLHub](https://uvlhub.io) and add the assigned DOI to `pyproject.toml`:
 
 ```toml
 [tool.splent.uvl]
 mirror = "uvlhub.io"
-doi    = "10.5281/zenodo.18873372"
-file   = "my_app.uvl"
+doi    = "10.5281/zenodo.19219696"
+file   = "sample_splent_app.uvl"
 ```
 
-For `my_app` the DOI is already known. For a brand-new product, publish the UVL first and then fill in the `doi` field.
-
-### Fetch the canonical UVL from UVLHub
-
-```
-splent uvl:fetch
-```
-
-This downloads the published UVL file from UVLHub into `uvl/` so that local validation tools can use it.
+Then run `splent uvl:fetch` to keep the local copy in sync with the published version.
 
 ---
 
@@ -279,7 +289,7 @@ Before deriving a product, SPLENT requires that the configuration is **provably 
 splent uvl:check
 ```
 
-This compares the features declared in `pyproject.toml` against the UVL constraints using [Flamapy](https://flamapy.github.io). It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints.
+This compares the features declared in `pyproject.toml` against the UVL constraints using [Flamapy](https://www.flamapy.org). It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints.
 
 ```
 OK: configuration is satisfiable.
@@ -316,19 +326,41 @@ splent feature:order
 Expected output:
 
 ```
-  Feature load order — my_app
+  Feature load order — sample_splent_app
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent_feature_redis@v1.1.0                  —
-  2    splent_feature_public@v1.1.0                 —
-  3    splent_feature_mail@v1.1.0                   —
-  4    splent_feature_confirmemail@v1.1.0           mail
-  5    splent_feature_auth@v1.1.1                   —
-  6    splent_feature_profile@v1.1.0                auth
-  7    splent_feature_reset@v1.1.0                  mail
+  1    splent-io/splent_feature_redis@v1.1.0        —
+  2    splent-io/splent_feature_public@v1.1.0       —
+  3    splent-io/splent_feature_mail@v1.1.0         —
+  4    splent-io/splent_feature_confirmemail@v1.1.0 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.1.1         —
+  6    splent-io/splent_feature_profile@v1.1.0      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.1.0        splent_feature_mail
 
-  UVL: my_app.uvl
+  UVL: sample_splent_app.uvl
+```
+
+For a more compact view, use `--short` (hides namespace and version) or combine `--no-namespace` / `--no-version` individually:
+
+```
+splent feature:order --short
+```
+
+```
+  Feature load order — sample_splent_app
+  ──────────────────────────────────────────────────────
+  #    Feature                            Requires
+  ──────────────────────────────────────────────────────
+  1    splent_feature_redis               —
+  2    splent_feature_public              —
+  3    splent_feature_mail                —
+  4    splent_feature_confirmemail        splent_feature_mail
+  5    splent_feature_auth                —
+  6    splent_feature_profile             splent_feature_auth
+  7    splent_feature_reset               splent_feature_mail
+
+  UVL: sample_splent_app.uvl
 ```
 
 Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database.
