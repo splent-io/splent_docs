@@ -194,13 +194,13 @@ A freshly created product has an empty feature list. You add features using `fea
 Attach all seven features that make up `sample_splent_app`:
 
 ```
-splent feature:attach splent-io/splent_feature_redis v1.1.0
-splent feature:attach splent-io/splent_feature_public v1.1.0
-splent feature:attach splent-io/splent_feature_mail v1.1.0
-splent feature:attach splent-io/splent_feature_confirmemail v1.1.0
-splent feature:attach splent-io/splent_feature_auth v1.1.1
-splent feature:attach splent-io/splent_feature_profile v1.1.0
-splent feature:attach splent-io/splent_feature_reset v1.1.0
+splent feature:attach splent-io/splent_feature_redis v1.2.0
+splent feature:attach splent-io/splent_feature_public v1.2.0
+splent feature:attach splent-io/splent_feature_mail v1.2.0
+splent feature:attach splent-io/splent_feature_confirmemail v1.2.0
+splent feature:attach splent-io/splent_feature_auth v1.2.1
+splent feature:attach splent-io/splent_feature_profile v1.2.0
+splent feature:attach splent-io/splent_feature_reset v1.2.0
 ```
 
 Each command:

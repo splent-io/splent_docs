@@ -114,6 +114,8 @@ sample_splent_app/features/splent_io/splent_feature_auth@v1.1.1
 | [`feature:search`](/cli/feature/search) | Browse available features on GitHub |
 | [`feature:versions`](/cli/feature/versions) | List all available versions of a feature on GitHub and PyPI |
 | [`feature:diff`](/cli/feature/diff) | Compare two feature contracts (or all product features with `--all`) and report conflicts |
+| [`feature:drift`](/cli/feature/drift) | Show which SPLENT-owned scaffold files have drifted from the current templates |
+| [`feature:sync-template`](/cli/feature/sync-template) | Apply template updates to SPLENT-owned feature scaffold files |
 
 ### Template hooks
 

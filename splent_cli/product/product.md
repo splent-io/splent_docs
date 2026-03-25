@@ -92,3 +92,5 @@ docker/docker-compose.prod.yml
 | `product:deploy` | Deploy using the production Compose file |
 | `product:release` | Bump version, tag, publish to GitHub/PyPI/DockerHub |
 | `product:derive` | Full SPL derivation pipeline (sync → env → up → run) |
+| [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
+| [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |

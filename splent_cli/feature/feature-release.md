@@ -26,21 +26,56 @@ Release a feature: auto-infer its contract, bump version, tag, publish to GitHub
 ## Usage
 
 ```
-splent feature:release <namespace>/<feature_name> <version> [--attach]
+splent feature:release <feature_name> [<version>] [--attach]
 ```
+
+| Argument / Option | Description |
+|-------------------|-------------|
+| `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
+| `<version>` | Optional. Version to release (e.g. `v1.2.0`). If omitted, the semver wizard runs. |
+| `--attach` | After release, attach the new version to the active product. |
 
 ---
 
 ## Examples
 
-```
-splent feature:release splent-io/splent_feature_auth v1.2.0
-```
+### With the semver wizard (recommended)
 
-Release and automatically attach to the current product:
+Omit the version and the wizard fetches the current tag from GitHub, shows the three semver options, and asks you to choose:
 
 ```
-splent feature:release splent-io/splent_feature_auth v1.2.0 --attach
+splent feature:release splent_feature_auth
+```
+
+```
+  Fetching current version from GitHub...
+  Current version: v1.1.1
+
+  Bump type:
+    [1] patch  →  v1.1.2   bug fixes, no new features
+    [2] minor  →  v1.2.0   new features, backward compatible
+    [3] major  →  v2.0.0   breaking changes
+
+  Choice: 2
+
+  Will release as v1.2.0
+  Proceed? [y/N]: y
+
+🚀 Releasing splent_io/splent_feature_auth@v1.2.0
+...
+🎉 Release completed!
+```
+
+### With an explicit version
+
+```
+splent feature:release splent_feature_auth v1.2.0
+```
+
+### Release and attach to the active product
+
+```
+splent feature:release splent_feature_auth --attach
 ```
 
 ---
@@ -104,14 +139,6 @@ Run `splent feature:release` after every meaningful change to keep the contract 
 
 ---
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--attach` | After release, attach the new version to the active product. |
-
----
-
 ## Requirements
 
 Environment variables:
@@ -121,7 +148,7 @@ Environment variables:
 | `SPLENT_APP` | Active product (required for `--attach`) |
 | `TWINE_USERNAME` / `PYPI_USERNAME` | PyPI authentication |
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | PyPI authentication |
-| `GITHUB_TOKEN` | Required for creating GitHub Releases |
+| `GITHUB_TOKEN` | Required for creating GitHub Releases and for the semver wizard to fetch the current version without rate limits |
 
 ---
 
@@ -145,8 +172,10 @@ If `--attach` is used, the feature version is also linked to the active product 
 
 ## Notes
 
-- The feature must be in editable (non-versioned) state in the cache.
-- Versioned snapshots (`feature@v1.0.0`) cannot be released — use `feature:edit` first to convert to editable.
+- The feature must be in editable (non-versioned) state in the cache. Use `feature:edit` first to convert a versioned snapshot.
+- The semver wizard fetches the latest GitHub tag to compute the next version. If no tags exist yet, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`.
+- The wizard always ends with a `Proceed?` confirmation before doing anything irreversible. Cancelling at that point is safe.
+- Passing an explicit `<version>` skips the wizard entirely — useful in CI or when you know exactly what to release.
 
 ---
 

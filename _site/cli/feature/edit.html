@@ -209,9 +209,13 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
               </li><li class="nav-list-item">
@@ -258,6 +262,10 @@
                 <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -366,7 +374,7 @@
                 <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
               </li><li class="nav-list-item">
                 <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
@@ -446,7 +454,7 @@
 </h1>
     
 
-<p>Convert a released (versioned) feature into a local editable version.</p><hr />
+<p>Convert one or all versioned features in the active product to local editable versions.</p><hr />
 <h2 id="usage">
   
   
@@ -456,19 +464,68 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit &lt;workspace&gt;/&lt;feature_name&gt;
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit [&lt;feature_name&gt;] [--all]
 </code></pre></div></div>
-<h3 id="examples">
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Argument / Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
+      <td>Feature to convert (<code class="language-plaintext highlighter-rouge">splent_feature_auth</code> or <code class="language-plaintext highlighter-rouge">splent_io/splent_feature_auth</code>).</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--all</code></td>
+      <td>Convert every versioned feature declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="examples">
   
   
     <a href="#examples" class="anchor-heading" aria-labelledby="examples"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Examples
   
   
-</h3>
+</h2>
     
+
+<p>Convert a single feature:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit splent_feature_auth
 splent feature:edit splent_io/splent_feature_auth
+</code></pre></div></div>
+
+<p>Convert all versioned features at once:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit --all
+</code></pre></div></div>
+<h3 id="example-output---all">
+  
+  
+    <a href="#example-output---all" class="anchor-heading" aria-labelledby="example-output---all"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example output (<code class="language-plaintext highlighter-rouge">--all</code>)
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  ℹ️  2 feature(s) already editable — skipping.
+  Converting 5 feature(s) to editable:
+
+  🧩 splent-io/splent_feature_auth@v1.1.1
+     📦 Creating editable copy → .splent_cache/features/splent_io/splent_feature_auth
+     ✔  ready for editing.
+
+  🧩 splent-io/splent_feature_mail@v1.1.0
+     ✔  ready for editing.
+
+  ...
+
+  5/5 feature(s) converted.
 </code></pre></div></div><hr />
 <h2 id="description">
   
@@ -479,18 +536,18 @@ splent feature:edit splent_io/splent_feature_auth
 </h2>
     
 
-<p>This command:</p>
+<p>For each versioned feature, this command:</p>
 
-<ul>
-  <li>Detects a versioned feature reference (e.g., <code class="language-plaintext highlighter-rouge">feature@v1.2.0</code>) in the active product.</li>
-  <li>Creates a local editable copy in <code class="language-plaintext highlighter-rouge">.splent_cache</code> (if missing).</li>
-  <li>Switches the feature to the <code class="language-plaintext highlighter-rouge">main</code> branch.</li>
-  <li>Fixes the Git remote origin.</li>
-  <li>Updates <code class="language-plaintext highlighter-rouge">pyproject.toml</code> to remove the <code class="language-plaintext highlighter-rouge">@version</code>.</li>
+<ol>
+  <li>Detects the <code class="language-plaintext highlighter-rouge">@version</code> pin in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
+  <li>Creates a local editable copy in <code class="language-plaintext highlighter-rouge">.splent_cache</code> from the versioned snapshot (if not already present).</li>
+  <li>Switches the Git working copy to the <code class="language-plaintext highlighter-rouge">main</code> branch.</li>
+  <li>Fixes the Git remote origin to use SSH.</li>
+  <li>Removes the <code class="language-plaintext highlighter-rouge">@version</code> from <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>Replaces the versioned symlink with an editable one.</li>
-</ul>
+</ol>
 
-<p>After execution, the feature becomes editable and ready for development.</p><hr />
+<p>Features that are already editable (no <code class="language-plaintext highlighter-rouge">@version</code>) are skipped silently.</p><hr />
 <h2 id="requirements">
   
   
@@ -502,7 +559,7 @@ splent feature:edit splent_io/splent_feature_auth
 
 <ul>
   <li>A product must be selected (<code class="language-plaintext highlighter-rouge">SPLENT_APP</code> set).</li>
-  <li>The feature must be declared in the product.</li>
+  <li>The feature must be declared in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>A versioned snapshot must exist in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</li>
 </ul><hr />
 <h2 id="result">
@@ -516,12 +573,12 @@ splent feature:edit splent_io/splent_feature_auth
 
 <p>Before:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/&lt;namespace&gt;/&lt;feature&gt;@v1.2.0
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/&lt;namespace&gt;/&lt;feature&gt;@v1.2.0  →  .splent_cache/features/&lt;namespace&gt;/&lt;feature&gt;@v1.2.0
 </code></pre></div></div>
 
 <p>After:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/&lt;namespace&gt;/&lt;feature&gt;
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/&lt;namespace&gt;/&lt;feature&gt;         →  .splent_cache/features/&lt;namespace&gt;/&lt;feature&gt;
 </code></pre></div></div>
 
 <p>The feature is now linked to an editable working copy on the <code class="language-plaintext highlighter-rouge">main</code> branch.</p>

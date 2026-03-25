@@ -209,9 +209,13 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
               </li><li class="nav-list-item">
@@ -258,6 +262,10 @@
                 <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -366,7 +374,7 @@
                 <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
               </li><li class="nav-list-item">
                 <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
@@ -645,6 +653,14 @@ Use <code class="language-plaintext highlighter-rouge">splent feature:order</cod
     <tr>
       <td><a href="/cli/feature/diff"><code class="language-plaintext highlighter-rouge">feature:diff</code></a></td>
       <td>Compare two feature contracts (or all product features with <code class="language-plaintext highlighter-rouge">--all</code>) and report conflicts</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/drift"><code class="language-plaintext highlighter-rouge">feature:drift</code></a></td>
+      <td>Show which SPLENT-owned scaffold files have drifted from the current templates</td>
+    </tr>
+    <tr>
+      <td><a href="/cli/feature/sync-template"><code class="language-plaintext highlighter-rouge">feature:sync-template</code></a></td>
+      <td>Apply template updates to SPLENT-owned feature scaffold files</td>
     </tr>
   </tbody>
 </table></div>
@@ -962,11 +978,19 @@ Use <code class="language-plaintext highlighter-rouge">splent feature:order</cod
   </li>
 
   <li>
+    <a href="/cli/feature/drift">feature:drift</a>
+  </li>
+
+  <li>
     <a href="/cli/feature/status">feature:status</a>
   </li>
 
   <li>
     <a href="/cli/feature/order">feature:order</a>
+  </li>
+
+  <li>
+    <a href="/cli/feature/sync-template">feature:sync-template</a>
   </li>
 
   <li>

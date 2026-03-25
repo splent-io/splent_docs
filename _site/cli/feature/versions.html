@@ -209,9 +209,13 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
               </li><li class="nav-list-item">
@@ -258,6 +262,10 @@
                 <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -366,7 +374,7 @@
                 <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
               </li><li class="nav-list-item">
                 <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
@@ -608,18 +616,49 @@
 </h3>
     
 
+<p>Muestra una tabla unificada con todas las versiones de ambas fuentes, con flechas y colores indicando el estado de cada una:</p>
+
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:versions splent_feature_auth --diff
 </code></pre></div></div>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Versions for splent-io/splent_feature_auth
-  ──────────────────────────────────────────────────
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Version     GitHub                PyPI
+  ──────────────────────────────────────────────────────────────────
+  v1.2.0      ✔  tagged            ↔   ✔  published
+  v1.1.1      ✔  tagged            ↔   ✔  published
+  v1.1.0      ✔  tagged            ↔   ✔  published
+  v1.0.4      ✔  tagged            ↔   ✔  published
+  v1.0.3      ✔  tagged            ↔   ✔  published
+  v1.0.2      ✔  tagged            ↔   ✔  published
+  v1.0.1      ✗  no tag            ←   ✔  published
+  v1.0.0      ✔  tagged            →   ✗  not published
 
-  Sync diff
-    Tagged on GitHub but missing on PyPI:
-      v1.0.0
-    Published on PyPI but missing GitHub tag:
-      1.0.1
+  ↔  in sync   →  only on GitHub   ←  only on PyPI
 </code></pre></div></div>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Símbolo</th>
+      <th>Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">↔</code> verde</td>
+      <td>Versión presente en ambas fuentes — en sync</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">→</code> amarillo</td>
+      <td>Tagueada en GitHub pero no publicada en PyPI</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">←</code> amarillo</td>
+      <td>Publicada en PyPI pero sin tag en GitHub</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p class="note"><code class="language-plaintext highlighter-rouge">--diff</code> evita falsos positivos por caché del CDN de PyPI: si una versión aparece solo en GitHub, se verifica directamente contra el endpoint de versión específica de PyPI antes de marcarla como ausente.</p>
 <h3 id="check-all-product-features---all">
   
   
@@ -657,6 +696,8 @@
 </ul>
 
 <p>Version strings are normalised before comparison (leading <code class="language-plaintext highlighter-rouge">v</code> is stripped), so <code class="language-plaintext highlighter-rouge">v1.1.1</code> and <code class="language-plaintext highlighter-rouge">1.1.1</code> are treated as the same version.</p>
+
+<p><code class="language-plaintext highlighter-rouge">--diff</code> merges both version lists into a single sorted table and verifies “only on GitHub” candidates against PyPI’s per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release.</p>
 
 <p><code class="language-plaintext highlighter-rouge">--all</code> reads the <code class="language-plaintext highlighter-rouge">features</code> group from the active product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> and makes one GitHub API call per feature.</p><hr />
 <h2 id="notes">

@@ -1,0 +1,96 @@
+---
+layout: default
+title: tokens
+parent: SPLENT CLI
+permalink: /cli/tokens
+nav_order: 99
+---
+
+# tokens
+{: .no_toc }
+
+Show step-by-step instructions for obtaining and configuring the tokens required by SPLENT commands.
+{: .fs-4 .fw-300 }
+
+---
+
+## Usage
+
+```
+splent tokens
+```
+
+No arguments or options.
+
+---
+
+## Description
+
+Prints instructions for obtaining and setting up the two credentials that SPLENT needs:
+
+| Token | Used by |
+|-------|---------|
+| `GITHUB_TOKEN` | `feature:release`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:github` |
+| `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `check:pypi` |
+
+---
+
+## GITHUB_TOKEN
+
+A GitHub **Personal Access Token (classic)** with `repo` scope.
+
+**How to get it:**
+
+1. Go to [github.com](https://github.com) → **Settings** → **Developer settings**
+   → **Personal access tokens** → **Tokens (classic)**
+2. Click **Generate new token (classic)**
+3. Enable scope: `repo` (full control of private repos)
+4. Copy the token — it is shown only once
+
+**Add to your `.env`:**
+
+```
+GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+---
+
+## TWINE\_USERNAME + TWINE\_PASSWORD
+
+A PyPI **API token** used to publish packages.
+
+**How to get it:**
+
+1. Go to [pypi.org](https://pypi.org) → **Account settings** → **API tokens**
+2. Click **Add API token**
+3. Choose scope: `Entire account` or limit to a specific project
+4. Copy the token — it is shown only once
+
+**Add to your `.env`:**
+
+```
+TWINE_USERNAME=__token__
+TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+{: .note }
+`TWINE_USERNAME` is always the literal string `__token__`, not your PyPI username.
+
+---
+
+## Verify
+
+Once the tokens are set, confirm they work:
+
+```
+splent check:github
+splent check:pypi
+```
+
+---
+
+## See also
+
+- [`check:github`](/cli/check/github) — verify GitHub token and connectivity
+- [`check:pypi`](/cli/check/pypi) — verify PyPI credentials
+- [`feature:release`](/cli/feature/release) — requires both tokens

@@ -104,20 +104,35 @@ splent feature:versions splent_feature_auth --status
 
 ### Check GitHub/PyPI sync (`--diff`)
 
+Muestra una tabla unificada con todas las versiones de ambas fuentes, con flechas y colores indicando el estado de cada una:
+
 ```
 splent feature:versions splent_feature_auth --diff
 ```
 
 ```
-  Versions for splent-io/splent_feature_auth
-  ──────────────────────────────────────────────────
+  Version     GitHub                PyPI
+  ──────────────────────────────────────────────────────────────────
+  v1.2.0      ✔  tagged            ↔   ✔  published
+  v1.1.1      ✔  tagged            ↔   ✔  published
+  v1.1.0      ✔  tagged            ↔   ✔  published
+  v1.0.4      ✔  tagged            ↔   ✔  published
+  v1.0.3      ✔  tagged            ↔   ✔  published
+  v1.0.2      ✔  tagged            ↔   ✔  published
+  v1.0.1      ✗  no tag            ←   ✔  published
+  v1.0.0      ✔  tagged            →   ✗  not published
 
-  Sync diff
-    Tagged on GitHub but missing on PyPI:
-      v1.0.0
-    Published on PyPI but missing GitHub tag:
-      1.0.1
+  ↔  in sync   →  only on GitHub   ←  only on PyPI
 ```
+
+| Símbolo | Significado |
+|---------|-------------|
+| `↔` verde | Versión presente en ambas fuentes — en sync |
+| `→` amarillo | Tagueada en GitHub pero no publicada en PyPI |
+| `←` amarillo | Publicada en PyPI pero sin tag en GitHub |
+
+{: .note }
+`--diff` evita falsos positivos por caché del CDN de PyPI: si una versión aparece solo en GitHub, se verifica directamente contra el endpoint de versión específica de PyPI antes de marcarla como ausente.
 
 ### Check all product features (`--all`)
 
@@ -145,6 +160,8 @@ Queries GitHub and PyPI independently:
 - **PyPI releases** — fetches `pypi.org/pypi/<feature_name>/json` and sorts by upload date, newest first.
 
 Version strings are normalised before comparison (leading `v` is stripped), so `v1.1.1` and `1.1.1` are treated as the same version.
+
+`--diff` merges both version lists into a single sorted table and verifies "only on GitHub" candidates against PyPI's per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release.
 
 `--all` reads the `features` group from the active product's `pyproject.toml` and makes one GitHub API call per feature.
 

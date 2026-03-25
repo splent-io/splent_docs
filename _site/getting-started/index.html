@@ -207,9 +207,13 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
               </li><li class="nav-list-item">
@@ -256,6 +260,10 @@
                 <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -364,7 +372,7 @@
                 <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
               </li><li class="nav-list-item">
                 <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
@@ -696,13 +704,13 @@ This simply means that the <!-- _includes/splent.html -->
 
 <p>Attach all seven features that make up <code class="language-plaintext highlighter-rouge">sample_splent_app</code>:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_redis v1.1.0
-splent feature:attach splent-io/splent_feature_public v1.1.0
-splent feature:attach splent-io/splent_feature_mail v1.1.0
-splent feature:attach splent-io/splent_feature_confirmemail v1.1.0
-splent feature:attach splent-io/splent_feature_auth v1.1.1
-splent feature:attach splent-io/splent_feature_profile v1.1.0
-splent feature:attach splent-io/splent_feature_reset v1.1.0
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_redis v1.2.0
+splent feature:attach splent-io/splent_feature_public v1.2.0
+splent feature:attach splent-io/splent_feature_mail v1.2.0
+splent feature:attach splent-io/splent_feature_confirmemail v1.2.0
+splent feature:attach splent-io/splent_feature_auth v1.2.1
+splent feature:attach splent-io/splent_feature_profile v1.2.0
+splent feature:attach splent-io/splent_feature_reset v1.2.0
 </code></pre></div></div>
 
 <p>Each command:</p>

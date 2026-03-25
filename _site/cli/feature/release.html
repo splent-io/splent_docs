@@ -209,9 +209,13 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
               </li><li class="nav-list-item">
@@ -258,6 +262,10 @@
                 <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -366,7 +374,7 @@
                 <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
               </li><li class="nav-list-item">
                 <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
 
@@ -458,10 +466,14 @@
 
 <ol id="markdown-toc">
   <li><a href="#usage" id="markdown-toc-usage">Usage</a></li>
-  <li><a href="#examples" id="markdown-toc-examples">Examples</a></li>
+  <li><a href="#examples" id="markdown-toc-examples">Examples</a>    <ol>
+      <li><a href="#with-the-semver-wizard-recommended" id="markdown-toc-with-the-semver-wizard-recommended">With the semver wizard (recommended)</a></li>
+      <li><a href="#with-an-explicit-version" id="markdown-toc-with-an-explicit-version">With an explicit version</a></li>
+      <li><a href="#release-and-attach-to-the-active-product" id="markdown-toc-release-and-attach-to-the-active-product">Release and attach to the active product</a></li>
+    </ol>
+  </li>
   <li><a href="#description" id="markdown-toc-description">Description</a></li>
   <li><a href="#automatic-contract-inference" id="markdown-toc-automatic-contract-inference">Automatic contract inference</a></li>
-  <li><a href="#options" id="markdown-toc-options">Options</a></li>
   <li><a href="#requirements" id="markdown-toc-requirements">Requirements</a></li>
   <li><a href="#result" id="markdown-toc-result">Result</a></li>
   <li><a href="#notes" id="markdown-toc-notes">Notes</a></li>
@@ -476,8 +488,31 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; [--attach]
-</code></pre></div></div><hr />
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release &lt;feature_name&gt; [&lt;version&gt;] [--attach]
+</code></pre></div></div>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Argument / Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
+      <td>Feature to release (<code class="language-plaintext highlighter-rouge">splent_feature_auth</code> or <code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth</code>).</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;version&gt;</code></td>
+      <td>Optional. Version to release (e.g. <code class="language-plaintext highlighter-rouge">v1.2.0</code>). If omitted, the semver wizard runs.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--attach</code></td>
+      <td>After release, attach the new version to the active product.</td>
+    </tr>
+  </tbody>
+</table></div><hr />
 <h2 id="examples">
   
   
@@ -486,13 +521,58 @@
   
 </h2>
     
+<h3 id="with-the-semver-wizard-recommended">
+  
+  
+    <a href="#with-the-semver-wizard-recommended" class="anchor-heading" aria-labelledby="with-the-semver-wizard-recommended"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> With the semver wizard (recommended)
+  
+  
+</h3>
+    
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent-io/splent_feature_auth v1.2.0
+<p>Omit the version and the wizard fetches the current tag from GitHub, shows the three semver options, and asks you to choose:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent_feature_auth
 </code></pre></div></div>
 
-<p>Release and automatically attach to the current product:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Fetching current version from GitHub...
+  Current version: v1.1.1
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent-io/splent_feature_auth v1.2.0 --attach
+  Bump type:
+    [1] patch  →  v1.1.2   bug fixes, no new features
+    [2] minor  →  v1.2.0   new features, backward compatible
+    [3] major  →  v2.0.0   breaking changes
+
+  Choice: 2
+
+  Will release as v1.2.0
+  Proceed? [y/N]: y
+
+🚀 Releasing splent_io/splent_feature_auth@v1.2.0
+...
+🎉 Release completed!
+</code></pre></div></div>
+<h3 id="with-an-explicit-version">
+  
+  
+    <a href="#with-an-explicit-version" class="anchor-heading" aria-labelledby="with-an-explicit-version"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> With an explicit version
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent_feature_auth v1.2.0
+</code></pre></div></div>
+<h3 id="release-and-attach-to-the-active-product">
+  
+  
+    <a href="#release-and-attach-to-the-active-product" class="anchor-heading" aria-labelledby="release-and-attach-to-the-active-product"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Release and attach to the active product
+  
+  
+</h3>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent_feature_auth --attach
 </code></pre></div></div><hr />
 <h2 id="description">
   
@@ -606,29 +686,6 @@
 <p>The developer’s <code class="language-plaintext highlighter-rouge">description</code> field is preserved across releases. Everything else is regenerated from source.</p>
 
 <p class="important">Run <code class="language-plaintext highlighter-rouge">splent feature:release</code> after every meaningful change to keep the contract accurate. Other products and <code class="language-plaintext highlighter-rouge">uvl:check</code> rely on this data.</p><hr />
-<h2 id="options">
-  
-  
-    <a href="#options" class="anchor-heading" aria-labelledby="options"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Options
-  
-  
-</h2>
-    
-
-<div class="table-wrapper"><table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">--attach</code></td>
-      <td>After release, attach the new version to the active product.</td>
-    </tr>
-  </tbody>
-</table></div><hr />
 <h2 id="requirements">
   
   
@@ -662,7 +719,7 @@
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code></td>
-      <td>Required for creating GitHub Releases</td>
+      <td>Required for creating GitHub Releases and for the semver wizard to fetch the current version without rate limits</td>
     </tr>
   </tbody>
 </table></div><hr />
@@ -699,8 +756,10 @@
     
 
 <ul>
-  <li>The feature must be in editable (non-versioned) state in the cache.</li>
-  <li>Versioned snapshots (<code class="language-plaintext highlighter-rouge">feature@v1.0.0</code>) cannot be released — use <code class="language-plaintext highlighter-rouge">feature:edit</code> first to convert to editable.</li>
+  <li>The feature must be in editable (non-versioned) state in the cache. Use <code class="language-plaintext highlighter-rouge">feature:edit</code> first to convert a versioned snapshot.</li>
+  <li>The semver wizard fetches the latest GitHub tag to compute the next version. If no tags exist yet, it starts from <code class="language-plaintext highlighter-rouge">v0.0.0</code> and suggests <code class="language-plaintext highlighter-rouge">v0.0.1</code> / <code class="language-plaintext highlighter-rouge">v0.1.0</code> / <code class="language-plaintext highlighter-rouge">v1.0.0</code>.</li>
+  <li>The wizard always ends with a <code class="language-plaintext highlighter-rouge">Proceed?</code> confirmation before doing anything irreversible. Cancelling at that point is safe.</li>
+  <li>Passing an explicit <code class="language-plaintext highlighter-rouge">&lt;version&gt;</code> skips the wizard entirely — useful in CI or when you know exactly what to release.</li>
 </ul><hr />
 <h2 id="see-also">
   
