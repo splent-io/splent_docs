@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -503,13 +511,13 @@
 </h2>
     
 
-<p>Scans every product directory in the workspace for <code class="language-plaintext highlighter-rouge">pyproject.toml</code> files and collects all feature references declared under <code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code>. It then compares them against every entry in <code class="language-plaintext highlighter-rouge">.splent_cache/features/</code>.</p>
+<p>Scans every product directory in the workspace for <code class="language-plaintext highlighter-rouge">pyproject.toml</code> files and collects all feature references declared under <code class="language-plaintext highlighter-rouge">[tool.splent].features</code>. It then compares them against every entry in <code class="language-plaintext highlighter-rouge">.splent_cache/features/</code>.</p>
 
 <p>A cache entry is considered orphaned if no product references it — either as a versioned snapshot (<code class="language-plaintext highlighter-rouge">feature@version</code>) or as an editable entry (no version suffix).</p>
 
 <p>This command is read-only. To remove orphaned entries, run <code class="language-plaintext highlighter-rouge">cache:prune</code>.</p>
 
-<p class="note">Feature references in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> can omit the namespace (<code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.1</code>) or include it (<code class="language-plaintext highlighter-rouge">splent_io/splent_feature_auth@v1.2.1</code>). Both formats are handled correctly.</p>
+<p class="note">Feature references in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> can omit the namespace (<code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.4</code>) or include it (<code class="language-plaintext highlighter-rouge">splent_io/splent_feature_auth@v1.2.4</code>). Both formats are handled correctly.</p>
           
 
           

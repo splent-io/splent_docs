@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -468,7 +476,7 @@
 </h1>
     
 
-<p>List all features declared in the active product.</p><hr />
+<p>List all features declared in the active product, grouped by environment.</p><hr />
 <h2 id="usage">
   
   
@@ -480,6 +488,30 @@
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:list
 </code></pre></div></div><hr />
+<h2 id="example-output">
+  
+  
+    <a href="#example-output" class="anchor-heading" aria-labelledby="example-output"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example output
+  
+  
+</h2>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  All environments — [tool.splent.features] (5):
+    - splent-io/splent_feature_auth@v1.2.4
+    - splent-io/splent_feature_public@v1.2.4
+    - splent-io/splent_feature_redis@v1.2.4
+    - splent-io/splent_feature_mail@v1.2.4
+    - splent-io/splent_feature_profile@v1.2.4
+
+  Dev only — [tool.splent.features_dev] (1):
+    - splent-io/splent_feature_debug@v1.0.0
+
+  Prod only — [tool.splent.features_prod] (1):
+    - splent-io/splent_feature_monitoring@v1.0.0
+
+  Total: 7 features
+</code></pre></div></div><hr />
 <h2 id="description">
   
   
@@ -489,15 +521,36 @@
 </h2>
     
 
-<p>This command:</p>
+<p>Reads the active product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> and displays features from three groups:</p>
 
-<ul>
-  <li>Reads the active product configuration.</li>
-  <li>Retrieves the list of declared features from <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
-  <li>Displays them in a simple list format.</li>
-</ul>
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Group</th>
+      <th>pyproject.toml key</th>
+      <th>When loaded</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>All environments</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code></td>
+      <td>Always</td>
+    </tr>
+    <tr>
+      <td><strong>Dev only</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features_dev</code></td>
+      <td>Only with <code class="language-plaintext highlighter-rouge">--dev</code> / <code class="language-plaintext highlighter-rouge">SPLENT_ENV=dev</code></td>
+    </tr>
+    <tr>
+      <td><strong>Prod only</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features_prod</code></td>
+      <td>Only with <code class="language-plaintext highlighter-rouge">--prod</code> / <code class="language-plaintext highlighter-rouge">SPLENT_ENV=prod</code></td>
+    </tr>
+  </tbody>
+</table></div>
 
-<p>If no features are declared, a message is shown.</p><hr />
+<p>Empty groups are hidden from the output.</p><hr />
 <h2 id="requirements">
   
   
@@ -508,8 +561,21 @@
     
 
 <ul>
-  <li>A product must be selected (<code class="language-plaintext highlighter-rouge">splent product:select</code>).</li>
-  <li>The command must be executed inside the SPLENT runtime environment.</li>
+  <li>A product must be selected (<code class="language-plaintext highlighter-rouge">SPLENT_APP</code> set).</li>
+</ul>
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/feature/status">feature:status</a> — Show lifecycle state of each feature</li>
+  <li><a href="/cli/feature/order">feature:order</a> — Show UVL-based load order</li>
+  <li><a href="/foundations/sources-of-truth/pyproject">pyproject.toml reference</a> — Feature group format</li>
 </ul>
           
 

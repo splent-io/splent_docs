@@ -50,7 +50,7 @@ splent uvl:sync --yes
 
 ## Description
 
-Reads the UVL model and the current feature selection in `pyproject.toml`, then computes the full transitive closure of required features via `A => B` implication constraints. Any feature that is required but not yet declared is added to `[project.optional-dependencies].features`.
+Reads the UVL model and the current feature selection in `pyproject.toml`, then computes the full transitive closure of required features via `A => B` implication constraints. Any feature that is required but not yet declared is added to `[tool.splent].features`.
 
 The dependency spec is built from the UVL feature metadata (`org`, `package`), producing entries in the form `org/package` (without version). Versions are pinned separately via `feature:attach`.
 

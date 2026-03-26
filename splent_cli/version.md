@@ -36,7 +36,7 @@ Displays the full version state of the workspace in a single view:
 - `splent_cli` and `splent_framework` versions, read directly from their `pyproject.toml` files in the workspace (always up to date, regardless of when the editable install was last run)
 - Python version
 - Active product and its version
-- Every feature declared in `[project.optional-dependencies].features`, with its pinned version and whether it is present in the local cache
+- Every feature declared in `[tool.splent].features`, with its pinned version and whether it is present in the local cache
 - A short **fingerprint** — an 8-character hash of the entire version state
 
 {: .important }
@@ -54,13 +54,13 @@ SPLENT workspace snapshot
   Product        sample_splent_app  0.0.1
 
   Features declared in pyproject:
-  ├── splent_feature_auth          @v1.2.1   ✔ in cache
-  ├── splent_feature_redis         @v1.2.1   ✔ in cache
-  ├── splent_feature_mail          @v1.2.1   ✔ in cache
-  ├── splent_feature_public        @v1.2.1   ✔ in cache
-  ├── splent_feature_profile       @v1.2.1   ✔ in cache
-  ├── splent_feature_confirmemail  @v1.2.1   ✔ in cache
-  └── splent_feature_reset         @v1.2.1   ✖ missing from cache
+  ├── splent_feature_auth          @v1.2.4   ✔ in cache
+  ├── splent_feature_redis         @v1.2.4   ✔ in cache
+  ├── splent_feature_mail          @v1.2.4   ✔ in cache
+  ├── splent_feature_public        @v1.2.4   ✔ in cache
+  ├── splent_feature_profile       @v1.2.4   ✔ in cache
+  ├── splent_feature_confirmemail  @v1.2.4   ✔ in cache
+  └── splent_feature_reset         @v1.2.4   ✖ missing from cache
 ────────────────────────────────────────────────────────
   Fingerprint  a3f9c21e
 ```
@@ -82,8 +82,8 @@ splent version --json
     "version": "0.0.1"
   },
   "features": [
-    { "name": "splent_feature_auth", "version": "v1.2.1", "in_cache": true },
-    { "name": "splent_feature_redis", "version": "v1.2.1", "in_cache": true }
+    { "name": "splent_feature_auth", "version": "v1.2.4", "in_cache": true },
+    { "name": "splent_feature_redis", "version": "v1.2.4", "in_cache": true }
   ],
   "fingerprint": "a3f9c21e"
 }

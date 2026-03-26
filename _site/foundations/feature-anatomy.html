@@ -1,0 +1,973 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-default.css">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-head-nav.css" id="jtd-head-nav-stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/custom.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style id="jtd-nav-activation">
+  
+
+.site-nav > ul.nav-list:first-child > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(2)) > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li > a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:not(:first-child) a,
+.site-nav li.external a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > a {
+  font-weight: 600;
+  text-decoration: none;
+}.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > button svg {
+  transform: rotate(-90deg);
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(2) > ul.nav-list {
+  display: block;
+}
+  </style>
+
+  
+
+  
+    <script src="/assets/js/vendor/lunr.min.js"></script>
+  
+
+  <script src="/assets/js/just-the-docs.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+
+
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Feature anatomy | SPLENT official docs</title>
+<meta name="generator" content="Jekyll v4.3.3" />
+<meta property="og:title" content="Feature anatomy" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
+<meta property="og:description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
+<link rel="canonical" href="http://0.0.0.0:4000/foundations/feature-anatomy" />
+<meta property="og:url" content="http://0.0.0.0:4000/foundations/feature-anatomy" />
+<meta property="og:site_name" content="SPLENT official docs" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Feature anatomy" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"Feature anatomy","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/foundations/feature-anatomy"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+  
+
+</head>
+
+<body>
+  <a class="skip-to-main" href="#main-content">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>Link</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>Menu</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>Expand</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">(external link)</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>Document</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>Search</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>Copy</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>Copied</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <div class="side-bar">
+  <div class="site-header" role="banner">
+    <a href="/" class="site-title lh-tight">
+  <div class="site-logo" role="img" aria-label="SPLENT official docs"></div>
+
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="Toggle menu" aria-pressed="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Main" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
+              </li><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/uvl" class="nav-list-link">UVL feature model</a>
+              </li><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
+              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with features category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/feature" class="nav-list-link">Working with features</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/feature/create" class="nav-list-link">feature:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/add" class="nav-list-link">feature:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/clone" class="nav-list-link">feature:clone</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/fork" class="nav-list-link">feature:fork</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/attach" class="nav-list-link">feature:attach</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/detach" class="nav-list-link">feature:detach</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/edit" class="nav-list-link">feature:edit</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/rename" class="nav-list-link">feature:rename</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/discard" class="nav-list-link">feature:discard</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/remove" class="nav-list-link">feature:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/delete" class="nav-list-link">feature:delete</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pull" class="nav-list-link">feature:pull</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/list" class="nav-list-link">feature:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/env" class="nav-list-link">feature:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/search" class="nav-list-link">feature:search</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/versions" class="nav-list-link">feature:versions</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/test" class="nav-list-link">feature:test</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/git" class="nav-list-link">feature:git</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/compile" class="nav-list-link">feature:compile</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/status" class="nav-list-link">feature:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/order" class="nav-list-link">feature:order</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hooks" class="nav-list-link">feature:hooks</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/product/list" class="nav-list-link">product:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/select" class="nav-list-link">product:select</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/create" class="nav-list-link">product:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync" class="nav-list-link">product:sync</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/env" class="nav-list-link">product:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/up" class="nav-list-link">product:up</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/down" class="nav-list-link">product:down</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/run" class="nav-list-link">product:run</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/logs" class="nav-list-link">product:logs</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/shell" class="nav-list-link">product:shell</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/port" class="nav-list-link">product:port</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/build" class="nav-list-link">product:build</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/release" class="nav-list-link">product:release</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/deploy" class="nav-list-link">product:deploy</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/derive" class="nav-list-link">product:derive</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/database/migrate" class="nav-list-link">db:migrate</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/upgrade" class="nav-list-link">db:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/rollback" class="nav-list-link">db:rollback</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/status" class="nav-list-link">db:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/reset" class="nav-list-link">db:reset</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/console" class="nav-list-link">db:console</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/dump" class="nav-list-link">db:dump</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/seed" class="nav-list-link">db:seed</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/database/restore" class="nav-list-link">db:restore</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Check category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/check" class="nav-list-link">Check</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/check/github" class="nav-list-link">check:github</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/release/cli" class="nav-list-link">release:cli</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/release/framework" class="nav-list-link">release:framework</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Environment category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/env" class="nav-list-link">Environment</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/env/set" class="nav-list-link">env:set</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/env/show" class="nav-list-link">env:show</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/env/list" class="nav-list-link">env:list</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Clear category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/clear" class="nav-list-link">Clear</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/clear/pycache" class="nav-list-link">clear:pycache</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/clear/log" class="nav-list-link">clear:log</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/clear/uploads" class="nav-list-link">clear:uploads</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Cache category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/cache" class="nav-list-link">Cache</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/cache/status" class="nav-list-link">cache:status</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/orphans" class="nav-list-link">cache:orphans</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/versions" class="nav-list-link">cache:versions</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/usage" class="nav-list-link">cache:usage</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/size" class="nav-list-link">cache:size</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/outdated" class="nav-list-link">cache:outdated</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/prune" class="nav-list-link">cache:prune</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/cache/clear" class="nav-list-link">cache:clear</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Testing category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/testing" class="nav-list-link">Testing</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/testing/coverage" class="nav-list-link">coverage</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/linter" class="nav-list-link">linter</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/misc/route-list" class="nav-list-link">route:list</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/misc/makefile" class="nav-list-link">Makefile</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Export category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/export" class="nav-list-link">Export</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/export/puml" class="nav-list-link">export:puml</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/uvl/fetch" class="nav-list-link">uvl:fetch</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/info" class="nav-list-link">uvl:info</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/features" class="nav-list-link">uvl:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/check" class="nav-list-link">uvl:check</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/valid" class="nav-list-link">uvl:valid</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/configs" class="nav-list-link">uvl:configs</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/deps" class="nav-list-link">uvl:deps</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
+              </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/contributing" class="nav-list-link">Contributing</a><ul class="nav-list"><li class="nav-list-item"><a href="/contributing/testing-the-cli" class="nav-list-link">Testing the CLI</a></li><li class="nav-list-item"><a href="/contributing/testing-the-framework" class="nav-list-link">Testing the Framework</a></li></ul></li><li class="nav-list-item"><a href="/windows-environment/" class="nav-list-link">Windows development environment</a></li></ul>
+
+  <ul class="nav-list"><li class="nav-list-item external">
+          <a href="https://github.com/splent-io" class="nav-list-link external"
+            
+          >
+            Official GitHub
+            <svg viewBox="0 0 24 24" aria-labelledby="svg-external-link-title"><use xlink:href="#svg-external-link"></use></svg>
+          </a>
+        </li></ul>
+</nav>
+
+
+  
+  
+    <footer class="site-footer"> 
+    
+    <!-- _includes/splent.html -->
+<span class="splent">SPLENT</span> is sponsored by <a href="https://www.us.es/">University of Seville</a>
+
+</footer>
+  
+</div>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="Search on SPLENT docs" aria-label="Search on SPLENT docs" autocomplete="off">
+    <label for="search-input" class="search-label"><svg viewBox="0 0 24 24" class="search-icon"><use xlink:href="#svg-search"></use></svg></label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+    <nav aria-label="Auxiliary" class="aux-nav">
+  <ul class="aux-nav-list">
+    
+      <li class="aux-nav-list-item">
+        <a href="https://github.com/splent-io" class="site-button"
+          
+        >
+          SPLENT on GitHub
+        </a>
+      </li>
+    
+  </ul>
+</nav>
+
+  
+</div>
+
+    <div class="main-content-wrap">
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb-nav-list">
+    <li class="breadcrumb-nav-list-item"><a href="/foundations">Foundations</a></li>
+    <li class="breadcrumb-nav-list-item"><span>Feature anatomy</span></li>
+  </ol>
+</nav>
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <h1 class="no_toc" id="feature-anatomy">
+  
+  
+    <a href="#feature-anatomy" class="anchor-heading" aria-labelledby="feature-anatomy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature anatomy
+  
+  
+</h1>
+    
+
+<p class="fs-4 fw-300">A feature in SPLENT is an <strong>independent, self-contained Python package</strong> that adds a specific capability to a product. It ships its own models, routes, templates, migrations, assets, tests, and configuration — everything needed to function as a standalone unit within the product line.</p>
+<h2 class="no_toc text-delta" id="table-of-contents">
+  
+  
+    <a href="#table-of-contents" class="anchor-heading" aria-labelledby="table-of-contents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Table of contents
+  
+  
+</h2>
+    
+
+<ol id="markdown-toc">
+  <li><a href="#what-is-a-feature" id="markdown-toc-what-is-a-feature">What is a feature</a></li>
+  <li><a href="#directory-structure" id="markdown-toc-directory-structure">Directory structure</a></li>
+  <li><a href="#key-files-explained" id="markdown-toc-key-files-explained">Key files explained</a>    <ol>
+      <li><a href="#__init__py" id="markdown-toc-__init__py"><code class="language-plaintext highlighter-rouge">__init__.py</code></a></li>
+      <li><a href="#modelspy" id="markdown-toc-modelspy"><code class="language-plaintext highlighter-rouge">models.py</code></a></li>
+      <li><a href="#servicespy" id="markdown-toc-servicespy"><code class="language-plaintext highlighter-rouge">services.py</code></a></li>
+      <li><a href="#signalspy" id="markdown-toc-signalspy"><code class="language-plaintext highlighter-rouge">signals.py</code></a></li>
+      <li><a href="#hookspy" id="markdown-toc-hookspy"><code class="language-plaintext highlighter-rouge">hooks.py</code></a></li>
+      <li><a href="#seederspy" id="markdown-toc-seederspy"><code class="language-plaintext highlighter-rouge">seeders.py</code></a></li>
+      <li><a href="#migrations" id="markdown-toc-migrations"><code class="language-plaintext highlighter-rouge">migrations/</code></a></li>
+      <li><a href="#docker" id="markdown-toc-docker"><code class="language-plaintext highlighter-rouge">docker/</code></a></li>
+    </ol>
+  </li>
+  <li><a href="#feature-contract" id="markdown-toc-feature-contract">Feature contract</a></li>
+  <li><a href="#dependency-rules" id="markdown-toc-dependency-rules">Dependency rules</a></li>
+  <li><a href="#naming-conventions" id="markdown-toc-naming-conventions">Naming conventions</a></li>
+  <li><a href="#creating-a-feature" id="markdown-toc-creating-a-feature">Creating a feature</a></li>
+  <li><a href="#see-also" id="markdown-toc-see-also">See also</a></li>
+</ol><hr />
+<h2 id="what-is-a-feature">
+  
+  
+    <a href="#what-is-a-feature" class="anchor-heading" aria-labelledby="what-is-a-feature"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> What is a feature
+  
+  
+</h2>
+    
+
+<p>A feature is:</p>
+
+<ul>
+  <li>A <strong>Python package</strong> under the <code class="language-plaintext highlighter-rouge">splent_io</code> namespace (e.g., <code class="language-plaintext highlighter-rouge">splent_io.splent_feature_auth</code>)</li>
+  <li>Published to <strong>GitHub</strong> (versioned via git tags) and <strong>PyPI</strong> (installable via pip)</li>
+  <li>Declared in a product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> under <code class="language-plaintext highlighter-rouge">[tool.splent.features]</code></li>
+  <li>Managed through an explicit <a href="/foundations/feature-lifecycle">lifecycle</a> (declared → installed → migrated → active)</li>
+  <li>Described by a machine-readable <a href="/foundations/sources-of-truth/pyproject#in-a-feature">contract</a> in its own <code class="language-plaintext highlighter-rouge">pyproject.toml</code></li>
+</ul>
+
+<p>A feature is <strong>not</strong> a plugin, a module, or a loose collection of files. It is a formally defined variability unit in a Software Product Line, with declared dependencies, a versioned API surface, and an observable lifecycle.</p><hr />
+<h2 id="directory-structure">
+  
+  
+    <a href="#directory-structure" class="anchor-heading" aria-labelledby="directory-structure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Directory structure
+  
+  
+</h2>
+    
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent_feature_auth/
+├── pyproject.toml              # Package metadata + feature contract
+├── MANIFEST.in                 # Files to include in distribution
+├── .gitignore
+│
+├── src/
+│   └── splent_io/              # Namespace package (shared across all features)
+│       └── splent_feature_auth/
+│           ├── __init__.py     # Blueprint + init_feature() + inject_context_vars()
+│           ├── models.py       # SQLAlchemy models
+│           ├── repositories.py # Data access layer (BaseRepository)
+│           ├── services.py     # Business logic (BaseService) + signals
+│           ├── routes.py       # Flask routes (registered via blueprint)
+│           ├── forms.py        # WTForms form classes
+│           ├── decorators.py   # Feature-specific decorators
+│           ├── hooks.py        # Template hook registrations
+│           ├── seeders.py      # Database seeder (BaseSeeder)
+│           ├── signals.py      # Signal handlers (listens to other features)
+│           │
+│           ├── templates/      # Jinja2 templates
+│           │   ├── auth/       # Feature templates (namespaced by blueprint)
+│           │   │   ├── login_form.html
+│           │   │   └── signup_form.html
+│           │   └── hooks/      # Template hook fragments
+│           │       └── sidebar_items.html
+│           │
+│           ├── assets/         # Frontend assets
+│           │   ├── js/
+│           │   │   ├── scripts.js          # Entry point
+│           │   │   └── webpack.config.js   # Webpack config
+│           │   ├── css/
+│           │   └── dist/                   # Compiled bundles
+│           │       └── auth.bundle.js
+│           │
+│           ├── migrations/     # Alembic migrations (per-feature)
+│           │   ├── alembic.ini
+│           │   ├── env.py
+│           │   ├── script.py.mako
+│           │   └── versions/
+│           │       └── 990210b54b52_splent_feature_auth.py
+│           │
+│           └── tests/          # Feature tests
+│               ├── __init__.py
+│               ├── conftest.py
+│               ├── unit/
+│               ├── integration/
+│               └── functional/
+│
+└── docker/                     # Optional: Docker services for this feature
+    ├── docker-compose.yml
+    ├── docker-compose.dev.yml
+    └── .env.example
+</code></pre></div></div><hr />
+<h2 id="key-files-explained">
+  
+  
+    <a href="#key-files-explained" class="anchor-heading" aria-labelledby="key-files-explained"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Key files explained
+  
+  
+</h2>
+    
+<h3 id="__init__py">
+  
+  
+    <a href="#__init__py" class="anchor-heading" aria-labelledby="__init__py"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">__init__.py</code>
+  
+  
+</h3>
+    
+
+<p>The entry point. Defines the Flask blueprint and two optional hooks:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.blueprints.base_blueprint</span> <span class="kn">import</span> <span class="n">BaseBlueprint</span>
+
+<span class="n">auth_bp</span> <span class="o">=</span> <span class="nc">BaseBlueprint</span><span class="p">(</span><span class="sh">"</span><span class="s">auth</span><span class="sh">"</span><span class="p">,</span> <span class="n">__name__</span><span class="p">,</span> <span class="n">template_folder</span><span class="o">=</span><span class="sh">"</span><span class="s">templates</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">init_feature</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="sh">"""</span><span class="s">Called once during app initialization. Use for app-level setup.</span><span class="sh">"""</span>
+    <span class="k">pass</span>
+
+<span class="k">def</span> <span class="nf">inject_context_vars</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="sh">"""</span><span class="s">Return a dict of variables available in all Jinja templates.</span><span class="sh">"""</span>
+    <span class="k">return</span> <span class="p">{}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">BaseBlueprint</code> extends Flask’s <code class="language-plaintext highlighter-rouge">Blueprint</code> with automatic asset route registration and feature path resolution.</p>
+<h3 id="modelspy">
+  
+  
+    <a href="#modelspy" class="anchor-heading" aria-labelledby="modelspy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">models.py</code>
+  
+  
+</h3>
+    
+
+<p>SQLAlchemy models. Each model should be <strong>self-contained</strong> — it must not import models from other features.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.db</span> <span class="kn">import</span> <span class="n">db</span>
+
+<span class="k">class</span> <span class="nc">User</span><span class="p">(</span><span class="n">db</span><span class="p">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">db</span><span class="p">.</span><span class="nc">Column</span><span class="p">(</span><span class="n">db</span><span class="p">.</span><span class="n">Integer</span><span class="p">,</span> <span class="n">primary_key</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">email</span> <span class="o">=</span> <span class="n">db</span><span class="p">.</span><span class="nc">Column</span><span class="p">(</span><span class="n">db</span><span class="p">.</span><span class="nc">String</span><span class="p">(</span><span class="mi">256</span><span class="p">),</span> <span class="n">unique</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">password</span> <span class="o">=</span> <span class="n">db</span><span class="p">.</span><span class="nc">Column</span><span class="p">(</span><span class="n">db</span><span class="p">.</span><span class="nc">String</span><span class="p">(</span><span class="mi">256</span><span class="p">),</span> <span class="n">nullable</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+    <span class="n">active</span> <span class="o">=</span> <span class="n">db</span><span class="p">.</span><span class="nc">Column</span><span class="p">(</span><span class="n">db</span><span class="p">.</span><span class="n">Boolean</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</code></pre></div></div>
+
+<blockquote class="warning">
+  <p>If the UVL declares <code class="language-plaintext highlighter-rouge">profile =&gt; auth</code>, then <strong>profile may import from auth</strong>, but <strong>auth must not import from profile</strong>. The dependency direction in code must match the UVL. Use <a href="/cli/check/deps"><code class="language-plaintext highlighter-rouge">check:deps</code></a> to validate this.</p>
+</blockquote>
+<h3 id="servicespy">
+  
+  
+    <a href="#servicespy" class="anchor-heading" aria-labelledby="servicespy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">services.py</code>
+  
+  
+</h3>
+    
+
+<p>Business logic layer. Extends <code class="language-plaintext highlighter-rouge">BaseService</code> for CRUD operations. Can emit <strong>signals</strong> for cross-feature communication:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">blinker</span> <span class="kn">import</span> <span class="n">Namespace</span>
+<span class="kn">from</span> <span class="n">splent_framework.services.BaseService</span> <span class="kn">import</span> <span class="n">BaseService</span>
+
+<span class="n">auth_signals</span> <span class="o">=</span> <span class="nc">Namespace</span><span class="p">()</span>
+<span class="n">user_registered</span> <span class="o">=</span> <span class="n">auth_signals</span><span class="p">.</span><span class="nf">signal</span><span class="p">(</span><span class="sh">"</span><span class="s">user-registered</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="k">class</span> <span class="nc">AuthenticationService</span><span class="p">(</span><span class="n">BaseService</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">create_user</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="n">user</span> <span class="o">=</span> <span class="n">self</span><span class="p">.</span><span class="nf">create</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">user_registered</span><span class="p">.</span><span class="nf">send</span><span class="p">(</span><span class="n">current_app</span><span class="p">.</span><span class="nf">_get_current_object</span><span class="p">(),</span> <span class="n">user</span><span class="o">=</span><span class="n">user</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">user</span>
+</code></pre></div></div>
+<h3 id="signalspy">
+  
+  
+    <a href="#signalspy" class="anchor-heading" aria-labelledby="signalspy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">signals.py</code>
+  
+  
+</h3>
+    
+
+<p>Listens to signals from features this one depends on. Created in features that need to react to events in upstream features:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_io.splent_feature_auth.services</span> <span class="kn">import</span> <span class="n">user_registered</span>
+<span class="kn">from</span> <span class="n">splent_io.splent_feature_profile.models</span> <span class="kn">import</span> <span class="n">UserProfile</span>
+<span class="kn">from</span> <span class="n">splent_framework.db</span> <span class="kn">import</span> <span class="n">db</span>
+
+<span class="nd">@user_registered.connect</span>
+<span class="k">def</span> <span class="nf">on_user_registered</span><span class="p">(</span><span class="n">sender</span><span class="p">,</span> <span class="n">user</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="n">profile</span> <span class="o">=</span> <span class="nc">UserProfile</span><span class="p">(</span><span class="n">user_id</span><span class="o">=</span><span class="n">user</span><span class="p">.</span><span class="nb">id</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">kwargs</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="sh">"</span><span class="s">name</span><span class="sh">"</span><span class="p">,</span> <span class="sh">""</span><span class="p">))</span>
+    <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">add</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span>
+    <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">commit</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Must be imported in <code class="language-plaintext highlighter-rouge">__init__.py</code> to register the handlers:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_io.splent_feature_profile</span> <span class="kn">import</span> <span class="n">signals</span>  <span class="c1"># noqa: F401
+</span></code></pre></div></div>
+<h3 id="hookspy">
+  
+  
+    <a href="#hookspy" class="anchor-heading" aria-labelledby="hookspy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">hooks.py</code>
+  
+  
+</h3>
+    
+
+<p>Registers template hooks — named slots where this feature injects HTML into the product layout:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">register_template_hook</span>
+
+<span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">layout.sidebar</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">hooks/sidebar_items.html</span><span class="sh">"</span><span class="p">)</span>
+</code></pre></div></div>
+<h3 id="seederspy">
+  
+  
+    <a href="#seederspy" class="anchor-heading" aria-labelledby="seederspy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">seeders.py</code>
+  
+  
+</h3>
+    
+
+<p>Database seeder for development/testing data. Extends <code class="language-plaintext highlighter-rouge">BaseSeeder</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.seeders.BaseSeeder</span> <span class="kn">import</span> <span class="n">BaseSeeder</span>
+<span class="kn">from</span> <span class="n">splent_io.splent_feature_auth.models</span> <span class="kn">import</span> <span class="n">User</span>
+
+<span class="k">class</span> <span class="nc">AuthSeeder</span><span class="p">(</span><span class="n">BaseSeeder</span><span class="p">):</span>
+    <span class="n">priority</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># Lower number = runs first
+</span>
+    <span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="n">self</span><span class="p">.</span><span class="nf">seed</span><span class="p">([</span>
+            <span class="nc">User</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="sh">"</span><span class="s">admin@example.com</span><span class="sh">"</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="sh">"</span><span class="s">1234</span><span class="sh">"</span><span class="p">),</span>
+        <span class="p">])</span>
+</code></pre></div></div>
+<h3 id="migrations">
+  
+  
+    <a href="#migrations" class="anchor-heading" aria-labelledby="migrations"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">migrations/</code>
+  
+  
+</h3>
+    
+
+<p>Per-feature Alembic migrations. Each feature has its own <code class="language-plaintext highlighter-rouge">alembic_&lt;feature&gt;</code> version table in the database, so migrations never conflict between features.</p>
+
+<p>Generated with <code class="language-plaintext highlighter-rouge">splent db:migrate &lt;feature&gt;</code>, applied with <code class="language-plaintext highlighter-rouge">splent db:upgrade</code>.</p>
+<h3 id="docker">
+  
+  
+    <a href="#docker" class="anchor-heading" aria-labelledby="docker"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">docker/</code>
+  
+  
+</h3>
+    
+
+<p>Optional. Features that need infrastructure (Redis, MailHog, etc.) ship their own <code class="language-plaintext highlighter-rouge">docker-compose.yml</code>. These are started by <code class="language-plaintext highlighter-rouge">product:up</code> alongside the product’s containers.</p><hr />
+<h2 id="feature-contract">
+  
+  
+    <a href="#feature-contract" class="anchor-heading" aria-labelledby="feature-contract"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature contract
+  
+  
+</h2>
+    
+
+<p>Every feature’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> contains a <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> section — a machine-readable declaration of what it provides and requires:</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[tool.splent.contract]</span>
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Authentication feature"</span>
+
+<span class="nn">[tool.splent.contract.provides]</span>
+<span class="py">routes</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"/login"</span><span class="p">,</span> <span class="s">"/logout"</span><span class="p">,</span> <span class="s">"/signup/"</span><span class="p">]</span>
+<span class="py">blueprints</span> <span class="p">=</span> <span class="p">[</span><span class="s">"auth_bp"</span><span class="p">]</span>
+<span class="py">models</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"User"</span><span class="p">]</span>
+<span class="py">hooks</span>      <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">]</span>
+<span class="py">services</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"AuthenticationService"</span><span class="p">]</span>
+
+<span class="nn">[tool.splent.contract.requires]</span>
+<span class="py">features</span>   <span class="p">=</span> <span class="p">[]</span>
+<span class="py">env_vars</span>   <span class="p">=</span> <span class="p">[]</span>
+</code></pre></div></div>
+
+<p>The contract is <strong>auto-generated</strong> by <a href="/cli/feature/contract"><code class="language-plaintext highlighter-rouge">feature:contract --write</code></a> and updated automatically during <a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a>.</p>
+
+<p>See <a href="/foundations/sources-of-truth/pyproject#in-a-feature">pyproject.toml reference</a> for the full format.</p><hr />
+<h2 id="dependency-rules">
+  
+  
+    <a href="#dependency-rules" class="anchor-heading" aria-labelledby="dependency-rules"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Dependency rules
+  
+  
+</h2>
+    
+
+<p>Features declare dependencies via the UVL model. The fundamental rule:</p>
+
+<blockquote>
+  <p><strong>If A depends on B (<code class="language-plaintext highlighter-rouge">A =&gt; B</code>), then A may import from B, but B must never import from A.</strong></p>
+</blockquote>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Allowed</th>
+      <th>Forbidden</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">profile</code> imports from <code class="language-plaintext highlighter-rouge">auth</code></td>
+      <td><code class="language-plaintext highlighter-rouge">auth</code> imports from <code class="language-plaintext highlighter-rouge">profile</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">confirmemail</code> imports from <code class="language-plaintext highlighter-rouge">auth</code></td>
+      <td><code class="language-plaintext highlighter-rouge">auth</code> imports from <code class="language-plaintext highlighter-rouge">confirmemail</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">confirmemail</code> imports from <code class="language-plaintext highlighter-rouge">mail</code></td>
+      <td><code class="language-plaintext highlighter-rouge">mail</code> imports from <code class="language-plaintext highlighter-rouge">confirmemail</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>For business logic that needs to flow “upstream” (e.g., auth notifying profile when a user registers), use <a href="/foundations/feature-lifecycle#signal-based-decoupling">signals</a> — never direct imports.</p>
+
+<p>Validate with:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent check:deps
+</code></pre></div></div><hr />
+<h2 id="naming-conventions">
+  
+  
+    <a href="#naming-conventions" class="anchor-heading" aria-labelledby="naming-conventions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Naming conventions
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Element</th>
+      <th>Convention</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Package name</td>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_&lt;name&gt;</code></td>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_auth</code></td>
+    </tr>
+    <tr>
+      <td>Namespace</td>
+      <td><code class="language-plaintext highlighter-rouge">splent_io</code> (org underscore-safe)</td>
+      <td><code class="language-plaintext highlighter-rouge">splent_io.splent_feature_auth</code></td>
+    </tr>
+    <tr>
+      <td>Blueprint</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;name&gt;_bp</code></td>
+      <td><code class="language-plaintext highlighter-rouge">auth_bp</code></td>
+    </tr>
+    <tr>
+      <td>Template dir</td>
+      <td><code class="language-plaintext highlighter-rouge">templates/&lt;name&gt;/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">templates/auth/</code></td>
+    </tr>
+    <tr>
+      <td>Bundle file</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;name&gt;.bundle.js</code></td>
+      <td><code class="language-plaintext highlighter-rouge">auth.bundle.js</code></td>
+    </tr>
+    <tr>
+      <td>Migration message</td>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_&lt;name&gt;</code></td>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_auth</code></td>
+    </tr>
+    <tr>
+      <td>Seeder class</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;Name&gt;Seeder</code></td>
+      <td><code class="language-plaintext highlighter-rouge">AuthSeeder</code></td>
+    </tr>
+    <tr>
+      <td>Service class</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;Name&gt;Service</code></td>
+      <td><code class="language-plaintext highlighter-rouge">AuthenticationService</code></td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="creating-a-feature">
+  
+  
+    <a href="#creating-a-feature" class="anchor-heading" aria-labelledby="creating-a-feature"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Creating a feature
+  
+  
+</h2>
+    
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:create splent-io/splent_feature_notes
+</code></pre></div></div>
+
+<p>This scaffolds the full directory structure from templates. See <a href="/cli/feature/create"><code class="language-plaintext highlighter-rouge">feature:create</code></a> for details.</p><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/foundations/feature-lifecycle">Feature lifecycle</a> — states, transitions, guards, signals</li>
+  <li><a href="/foundations/sources-of-truth/pyproject">pyproject.toml</a> — contract format, feature declarations</li>
+  <li><a href="/cli/feature/create">feature:create</a> — scaffold a new feature</li>
+  <li><a href="/cli/feature/contract">feature:contract</a> — infer contract from source</li>
+  <li><a href="/cli/check/deps">check:deps</a> — validate dependency constraints</li>
+  <li><a href="/cli/export/puml">export:puml –classes</a> — generate UML class diagram</li>
+</ul>
+          
+
+          
+        </main>
+        
+
+  <hr>
+  <footer>
+    
+      <p><a href="#top" id="back-to-top">Back to top</a></p>
+    
+
+    <p class="text-small text-grey-dk-100 mb-0"><span class='splent'>splent</span>. Distributed by an <a href='https://www.gnu.org/licenses/lgpl-3.0.en.html'>LGPL license v3.</a> Contact us: <a href='mailto:drorganvidez@us.es'>drorganvidez@us.es</a></p>
+
+    
+      <div class="d-flex mt-2">
+        
+        
+      </div>
+    
+  </footer>
+
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+    
+
+
+
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@9.1.6/dist/mermaid.min.js"></script>
+
+
+<script>
+  var config = {}
+;
+  mermaid.initialize(config);
+  window.mermaid.init(undefined, document.querySelectorAll('.language-mermaid'));
+</script>
+
+
+
+  
+</body>
+</html>
+

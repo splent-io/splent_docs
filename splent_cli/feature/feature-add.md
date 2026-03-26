@@ -37,7 +37,7 @@ This command:
 
 1. Validates the `<namespace>/<feature_name>` format.
 2. Checks that the feature exists in `.splent_cache`.
-3. Adds the feature to `[project.optional-dependencies].features` in the product's `pyproject.toml`.
+3. Adds the feature to `[tool.splent].features` in the product's `pyproject.toml`.
 4. Creates a symlink at `<product>/features/<namespace>/<feature_name>` pointing to the cache entry.
 5. Records the feature in `splent.manifest.json` with state **`declared`**.
 

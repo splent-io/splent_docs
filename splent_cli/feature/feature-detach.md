@@ -26,7 +26,7 @@ splent feature:detach <namespace>/<feature_name> <version> [--force]
 ## Example
 
 ```
-splent feature:detach splent-io/splent_feature_auth v1.2.1
+splent feature:detach splent-io/splent_feature_auth v1.2.4
 ```
 
 ---
@@ -37,7 +37,7 @@ This command:
 
 1. Checks that no other installed feature depends on `<feature_name>` (dependency guard).
 2. Checks that the feature has not had migrations applied (migration state guard).
-3. Removes the `feature_name@version` reference from `[project.optional-dependencies].features` in `pyproject.toml`.
+3. Removes the `feature_name@version` reference from `[tool.splent].features` in `pyproject.toml`.
 4. Removes the versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
 5. Removes the feature entry from `splent.manifest.json`.
 

@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -467,18 +475,7 @@
 </h1>
     
 
-<p class="fs-4 fw-300"><code class="language-plaintext highlighter-rouge">doctor</code> diagnoses workspace consistency and the feature cache state. It runs a series of checks to detect common problems before they become runtime errors.</p>
-
-<p class="fs-4 fw-300">Typical use cases:</p>
-
-<ul class="fs-4 fw-300">
-  <li>SPLENT fails to start after switching products</li>
-  <li>Features are declared but not found at runtime</li>
-  <li>Cache is corrupted or incomplete</li>
-  <li>Symlinks between the product and <code class="language-plaintext highlighter-rouge">.splent_cache</code> are broken</li>
-  <li>CLI and Framework versions are incompatible</li>
-  <li>Editable features have uncommitted changes</li>
-</ul><hr />
+<p class="fs-4 fw-300"><code class="language-plaintext highlighter-rouge">doctor</code> orchestrates all diagnostic commands in sequence and reports a summary. Each phase is a standalone command you can run independently.</p><hr />
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -490,301 +487,236 @@
 
 <ol id="markdown-toc">
   <li><a href="#usage" id="markdown-toc-usage">Usage</a></li>
+  <li><a href="#options" id="markdown-toc-options">Options</a></li>
   <li><a href="#exit-codes" id="markdown-toc-exit-codes">Exit codes</a></li>
-  <li><a href="#what-it-checks" id="markdown-toc-what-it-checks">What it checks</a>    <ol>
-      <li><a href="#phase-1-environment" id="markdown-toc-phase-1-environment">Phase 1: Environment</a></li>
-      <li><a href="#phase-2-pyprojecttoml" id="markdown-toc-phase-2-pyprojecttoml">Phase 2: pyproject.toml</a></li>
-      <li><a href="#phase-3-dependencies" id="markdown-toc-phase-3-dependencies">Phase 3: Dependencies</a></li>
-      <li><a href="#phase-4-features--cache" id="markdown-toc-phase-4-features--cache">Phase 4: Features &amp; cache</a></li>
-      <li><a href="#phase-5-symlink-validation" id="markdown-toc-phase-5-symlink-validation">Phase 5: Symlink validation</a></li>
-      <li><a href="#phase-6-feature-pip-install" id="markdown-toc-phase-6-feature-pip-install">Phase 6: Feature pip install</a></li>
-      <li><a href="#phase-7-editable-feature-git-status" id="markdown-toc-phase-7-editable-feature-git-status">Phase 7: Editable feature git status</a></li>
-      <li><a href="#phase-8-uvl" id="markdown-toc-phase-8-uvl">Phase 8: UVL</a></li>
+  <li><a href="#phases" id="markdown-toc-phases">Phases</a>    <ol>
+      <li><a href="#running-phases-independently" id="markdown-toc-running-phases-independently">Running phases independently</a></li>
     </ol>
   </li>
-  <li><a href="#feature-naming-rules-as-interpreted-by-doctor" id="markdown-toc-feature-naming-rules-as-interpreted-by-doctor">Feature naming rules (as interpreted by <code class="language-plaintext highlighter-rouge">doctor</code>)</a></li>
-  <li><a href="#output-and-summary" id="markdown-toc-output-and-summary">Output and summary</a></li>
+  <li><a href="#example-output" id="markdown-toc-example-output">Example output</a></li>
   <li><a href="#recommended-workflow" id="markdown-toc-recommended-workflow">Recommended workflow</a></li>
+  <li><a href="#see-also" id="markdown-toc-see-also">See also</a></li>
 </ol><hr />
-<h1 id="usage">
+<h2 id="usage">
   
   
     <a href="#usage" class="anchor-heading" aria-labelledby="usage"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Usage
   
   
-</h1>
+</h2>
     
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent doctor
+splent doctor <span class="nt">--fast</span>    <span class="c"># skip network and database checks</span>
 </code></pre></div></div>
-<h1 id="exit-codes">
+<h2 id="options">
+  
+  
+    <a href="#options" class="anchor-heading" aria-labelledby="options"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Options
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--fast</code></td>
+      <td>Skip slow checks: <code class="language-plaintext highlighter-rouge">check:github</code>, <code class="language-plaintext highlighter-rouge">check:pypi</code>, <code class="language-plaintext highlighter-rouge">db:status</code></td>
+    </tr>
+  </tbody>
+</table></div>
+<h2 id="exit-codes">
   
   
     <a href="#exit-codes" class="anchor-heading" aria-labelledby="exit-codes"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Exit codes
   
   
-</h1>
+</h2>
     
 
 <ul>
-  <li>0: all checks passed</li>
-  <li>2: one or more checks failed (workspace should be fixed)</li>
-</ul>
-<h1 id="what-it-checks">
+  <li><strong>0</strong>: all checks passed</li>
+  <li><strong>1</strong>: one or more checks failed</li>
+</ul><hr />
+<h2 id="phases">
   
   
-    <a href="#what-it-checks" class="anchor-heading" aria-labelledby="what-it-checks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> What it checks
-  
-  
-</h1>
-    
-
-<p>The command runs eight phases.</p>
-<h2 id="phase-1-environment">
-  
-  
-    <a href="#phase-1-environment" class="anchor-heading" aria-labelledby="phase-1-environment"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 1: Environment
+    <a href="#phases" class="anchor-heading" aria-labelledby="phases"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phases
   
   
 </h2>
     
 
-<p>Validates the basic runtime and workspace context:</p>
+<p>Doctor runs 10 phases in order. Each is a standalone command.</p>
 
-<ul>
-  <li>Python version</li>
-  <li><code class="language-plaintext highlighter-rouge">WORKING_DIR</code> is explicitly set (warns if using the <code class="language-plaintext highlighter-rouge">/workspace</code> fallback)</li>
-  <li><code class="language-plaintext highlighter-rouge">.env</code> file exists in the workspace root</li>
-  <li>Installed versions of <code class="language-plaintext highlighter-rouge">splent_cli</code> and <code class="language-plaintext highlighter-rouge">splent_framework</code> and major-version compatibility</li>
-  <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> is set and the product folder exists</li>
-  <li>Detects whether the product uses <code class="language-plaintext highlighter-rouge">src/</code> layout or flat layout</li>
-  <li><code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code> is set (warns if missing — required for releases and private repos)</li>
-  <li><code class="language-plaintext highlighter-rouge">PYPI_TOKEN</code> / <code class="language-plaintext highlighter-rouge">TWINE_PASSWORD</code> is set (warns if missing — required for PyPI publishing)</li>
-</ul>
-
-<p>Common failures:</p>
-
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> not set</li>
-  <li>App folder not found</li>
-  <li>Version mismatch: CLI=… / Framework=…</li>
-</ul>
-<h2 id="phase-2-pyprojecttoml">
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Command</th>
+      <th>What it checks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><a href="/cli/misc/version"><code class="language-plaintext highlighter-rouge">version</code></a></td>
+      <td>CLI, framework, Python versions, declared features, cache status, fingerprint</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><a href="/cli/check/env"><code class="language-plaintext highlighter-rouge">check:env</code></a></td>
+      <td>Python, <code class="language-plaintext highlighter-rouge">WORKING_DIR</code>, <code class="language-plaintext highlighter-rouge">.env</code>, <code class="language-plaintext highlighter-rouge">SPLENT_APP</code>, <code class="language-plaintext highlighter-rouge">SPLENT_ENV</code>, CLI/framework compatibility, credentials</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><a href="/cli/check/pyproject"><code class="language-plaintext highlighter-rouge">check:pyproject</code></a></td>
+      <td>Parsing, project metadata, dependencies, feature declarations, UVL file</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><a href="/cli/check/features"><code class="language-plaintext highlighter-rouge">check:features</code></a></td>
+      <td>Per-feature: cache structure, symlink (relative), pip install, git state</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a></td>
+      <td>Lifecycle state of each feature (declared → installed → migrated → active)</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><a href="/cli/check/docker"><code class="language-plaintext highlighter-rouge">check:docker</code></a></td>
+      <td>Docker binary, Compose, daemon, running containers</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><a href="/cli/product/status"><code class="language-plaintext highlighter-rouge">product:status</code></a></td>
+      <td>Docker containers for the product and all its features</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><a href="/cli/database/status"><code class="language-plaintext highlighter-rouge">db:status</code></a></td>
+      <td>Migration revisions per feature</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><a href="/cli/check/github"><code class="language-plaintext highlighter-rouge">check:github</code></a></td>
+      <td>GitHub credentials, API authentication, rate limits</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><a href="/cli/check/pypi"><code class="language-plaintext highlighter-rouge">check:pypi</code></a></td>
+      <td>PyPI credentials, token format, upload endpoint</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="running-phases-independently">
   
   
-    <a href="#phase-2-pyprojecttoml" class="anchor-heading" aria-labelledby="phase-2-pyprojecttoml"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 2: pyproject.toml
+    <a href="#running-phases-independently" class="anchor-heading" aria-labelledby="running-phases-independently"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Running phases independently
+  
+  
+</h3>
+    
+
+<p>Every phase is a standalone command:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent check:env          <span class="c"># Just environment checks</span>
+splent check:features     <span class="c"># Just feature validation</span>
+splent feature:status     <span class="c"># Just lifecycle states</span>
+splent db:status          <span class="c"># Just migration status</span>
+splent product:status     <span class="c"># Just Docker container status</span>
+</code></pre></div></div><hr />
+<h2 id="example-output">
+  
+  
+    <a href="#example-output" class="anchor-heading" aria-labelledby="example-output"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example output
   
   
 </h2>
     
 
-<p>Validates that the active product has a valid <code class="language-plaintext highlighter-rouge">pyproject.toml</code>:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>🩺 SPLENT Doctor
 
-<ul>
-  <li>Ensures the file exists</li>
-  <li>Ensures it parses correctly</li>
-</ul>
+━━ version
+SPLENT workspace snapshot
+  CLI 1.1.1 / Framework 1.1.1 ✔ compatible
+  Product: sample_splent_app 0.0.1 (7 features)
 
-<p>This phase is critical. If it fails, the command stops early.</p>
+━━ check:env
+  [✔] Python 3.13.12
+  [✔] SPLENT_APP = sample_splent_app
+  [✔] CLI 1.1.1 / Framework 1.1.1 — compatible
 
-<p class="note">If <code class="language-plaintext highlighter-rouge">SPLENT_APP</code> is not set or <code class="language-plaintext highlighter-rouge">pyproject.toml</code> is missing/invalid, <code class="language-plaintext highlighter-rouge">doctor</code> exits immediately with code 2.</p>
-<h2 id="phase-3-dependencies">
-  
-  
-    <a href="#phase-3-dependencies" class="anchor-heading" aria-labelledby="phase-3-dependencies"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 3: Dependencies
-  
-  
-</h2>
-    
+━━ check:features
+  splent_io/splent_feature_auth@v1.2.4
+  [✔] Cache OK
+  [✔] Symlink OK (relative)
+  [✔] pip installed
 
-<p>Checks whether the dependencies declared in <code class="language-plaintext highlighter-rouge">[project].dependencies</code> are installed in the current Python environment.</p>
+━━ feature:status
+  splent_io/splent_feature_auth@v1.2.4  pinned  ●─●─●─●  active
 
-<p>Reports missing packages (based on installed distribution metadata). Version specifiers (<code class="language-plaintext highlighter-rouge">==</code>, <code class="language-plaintext highlighter-rouge">&gt;=</code>, etc.) are stripped before the lookup.</p>
+━━ product:status
+  SOURCE                        SERVICE                   STATUS     PORTS
+  splent_feature_redis@v1.2.4   splent_feature_redis      running    6380→6379
+  sample_splent_app             sample_splent_app_web     running    5269→5000
 
-<p>Common failure:</p>
+━━ db:status
+  splent_feature_auth → 990210b54b52
 
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">Missing: flask, redis, ...</code></li>
-</ul>
-<h2 id="phase-4-features--cache">
-  
-  
-    <a href="#phase-4-features--cache" class="anchor-heading" aria-labelledby="phase-4-features--cache"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 4: Features &amp; cache
-  
-  
-</h2>
-    
-
-<p>Reads the list of features declared under <code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code> and verifies their presence in <code class="language-plaintext highlighter-rouge">.splent_cache/features/</code>.</p>
-
-<p>For every declared feature, it checks:</p>
-
-<ul>
-  <li>the cache folder exists: <code class="language-plaintext highlighter-rouge">org/feature@version</code> (versioned) or <code class="language-plaintext highlighter-rouge">org/feature</code> (editable)</li>
-  <li>the Python package structure exists: <code class="language-plaintext highlighter-rouge">src/&lt;org&gt;/&lt;feature&gt;</code></li>
-  <li><code class="language-plaintext highlighter-rouge">pyproject.toml</code> exists inside the cached feature (warn if missing)</li>
-</ul>
-
-<p>Results:</p>
-
-<ul>
-  <li>OK: feature exists and looks well-formed in cache</li>
-  <li>WARN: no features declared (valid — not all products use external features)</li>
-  <li>WARN: cache exists but <code class="language-plaintext highlighter-rouge">pyproject.toml</code> is missing</li>
-  <li>FAIL: cache entry missing or malformed</li>
-</ul>
-<h2 id="phase-5-symlink-validation">
-  
-  
-    <a href="#phase-5-symlink-validation" class="anchor-heading" aria-labelledby="phase-5-symlink-validation"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 5: Symlink validation
-  
-  
-</h2>
-    
-
-<p>Validates that the product’s <code class="language-plaintext highlighter-rouge">features/</code> directory contains correct symlinks pointing to the cache for versioned features.</p>
-
-<p>Expected layout:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature&gt;@&lt;version&gt;  →  &lt;workspace&gt;/.splent_cache/features/&lt;namespace&gt;/&lt;feature&gt;@&lt;version&gt;
-</code></pre></div></div>
-
-<p>Checks performed:</p>
-
-<ul>
-  <li>the symlink exists inside the product</li>
-  <li>the path is actually a symlink (not a folder/file)</li>
-  <li>the symlink target exists in <code class="language-plaintext highlighter-rouge">.splent_cache</code></li>
-</ul>
-
-<p>Common failures:</p>
-
-<ul>
-  <li>Missing symlink: <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/...</code></li>
-  <li>Expected symlink but found directory/file</li>
-  <li>Broken symlink → target missing</li>
-</ul>
-<h2 id="phase-6-feature-pip-install">
-  
-  
-    <a href="#phase-6-feature-pip-install" class="anchor-heading" aria-labelledby="phase-6-feature-pip-install"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 6: Feature pip install
-  
-  
-</h2>
-    
-
-<p>For each editable feature (declared without <code class="language-plaintext highlighter-rouge">@version</code>), checks that the package is installed in the current Python environment using distribution metadata.</p>
-
-<p>Common failure:</p>
-
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">splent_feature_auth not installed — run: pip install -e .splent_cache/features/.../splent_feature_auth</code></li>
-</ul>
-<h2 id="phase-7-editable-feature-git-status">
-  
-  
-    <a href="#phase-7-editable-feature-git-status" class="anchor-heading" aria-labelledby="phase-7-editable-feature-git-status"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 7: Editable feature git status
-  
-  
-</h2>
-    
-
-<p>For each editable feature found in cache, runs <code class="language-plaintext highlighter-rouge">git status --porcelain</code> in its directory to detect uncommitted changes.</p>
-
-<p>Results:</p>
-
-<ul>
-  <li>OK: working tree is clean</li>
-  <li>WARN: feature has uncommitted changes</li>
-  <li>WARN: not a git repo or git not available</li>
-</ul>
-
-<p class="note">Versioned snapshots (cloned with <code class="language-plaintext highlighter-rouge">--depth 1</code>) are skipped — only editable clones are checked.</p>
-<h2 id="phase-8-uvl">
-  
-  
-    <a href="#phase-8-uvl" class="anchor-heading" aria-labelledby="phase-8-uvl"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 8: UVL
-  
-  
-</h2>
-    
-
-<p>If the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> declares a <code class="language-plaintext highlighter-rouge">[tool.splent.uvl]</code> section, verifies:</p>
-
-<ul>
-  <li>the <code class="language-plaintext highlighter-rouge">.uvl</code> file referenced by <code class="language-plaintext highlighter-rouge">file</code> exists (checked in the product root and in <code class="language-plaintext highlighter-rouge">uvl/</code>)</li>
-  <li><code class="language-plaintext highlighter-rouge">mirror</code> is set</li>
-  <li><code class="language-plaintext highlighter-rouge">doi</code> is set</li>
-</ul>
-
-<p>Common failure:</p>
-
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">UVL file not found: sample_splent_app.uvl</code></li>
-</ul>
-<h1 id="feature-naming-rules-as-interpreted-by-doctor">
-  
-  
-    <a href="#feature-naming-rules-as-interpreted-by-doctor" class="anchor-heading" aria-labelledby="feature-naming-rules-as-interpreted-by-doctor"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature naming rules (as interpreted by <code class="language-plaintext highlighter-rouge">doctor</code>)
-  
-  
-</h1>
-    
-
-<p>Declared feature strings can be expressed as:</p>
-
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">feature_name@v1.2.3</code> (defaults to org <code class="language-plaintext highlighter-rouge">splent_io</code>)</li>
-  <li><code class="language-plaintext highlighter-rouge">org/feature_name@v1.2.3</code></li>
-  <li><code class="language-plaintext highlighter-rouge">feature_name</code> (editable; checked against cache and pip)</li>
-  <li><code class="language-plaintext highlighter-rouge">org/feature_name</code> (editable; checked against cache and pip)</li>
-</ul>
-
-<p>For cache and symlink paths, the org/namespace is normalized: <code class="language-plaintext highlighter-rouge">-</code> and <code class="language-plaintext highlighter-rouge">.</code> are converted to <code class="language-plaintext highlighter-rouge">_</code>.</p>
-<h1 id="output-and-summary">
-  
-  
-    <a href="#output-and-summary" class="anchor-heading" aria-labelledby="output-and-summary"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Output and summary
-  
-  
-</h1>
-    
-
-<p>At the end, <code class="language-plaintext highlighter-rouge">doctor</code> prints a summary:</p>
-
-<ul>
-  <li>number of OK checks</li>
-  <li>number of warnings</li>
-  <li>number of failures</li>
-</ul>
-
-<p>If there is at least one failure, it exits with code 2. Warnings do not affect the exit code.</p>
-<h1 id="recommended-workflow">
+━━ Summary
+  ✔ Passed: 10
+  ✅ All checks passed.
+</code></pre></div></div><hr />
+<h2 id="recommended-workflow">
   
   
     <a href="#recommended-workflow" class="anchor-heading" aria-labelledby="recommended-workflow"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Recommended workflow
   
   
-</h1>
+</h2>
     
 
-<p>When something feels “off” in your workspace (features not loading, import errors, broken cache), run:</p>
+<p>When something feels off in your workspace, run:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent doctor
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent doctor
 </code></pre></div></div>
 
 <p>Then fix issues in this order:</p>
 
 <ol>
-  <li>Ensure <code class="language-plaintext highlighter-rouge">WORKING_DIR</code> and <code class="language-plaintext highlighter-rouge">SPLENT_APP</code> point to the right locations</li>
-  <li>Fix <code class="language-plaintext highlighter-rouge">pyproject.toml</code> parsing errors</li>
-  <li>Install missing dependencies</li>
-  <li>Rebuild or restore the feature cache (<code class="language-plaintext highlighter-rouge">feature:clone</code>, <code class="language-plaintext highlighter-rouge">feature:attach</code>)</li>
-  <li>Regenerate symlinks (if applicable in your workflow)</li>
-  <li>Install editable features (<code class="language-plaintext highlighter-rouge">pip install -e .splent_cache/features/...</code>)</li>
-  <li>Commit or discard changes in dirty editable features</li>
-  <li>Ensure the <code class="language-plaintext highlighter-rouge">.uvl</code> file is present if UVL is configured</li>
-</ol>
+  <li><strong>Environment</strong> — ensure <code class="language-plaintext highlighter-rouge">SPLENT_APP</code> and <code class="language-plaintext highlighter-rouge">WORKING_DIR</code> are set correctly</li>
+  <li><strong>pyproject.toml</strong> — fix parsing errors or missing sections</li>
+  <li><strong>Features</strong> — rebuild cache (<code class="language-plaintext highlighter-rouge">product:sync</code>), fix broken symlinks</li>
+  <li><strong>Lifecycle</strong> — check <code class="language-plaintext highlighter-rouge">feature:status</code> for features stuck in wrong state</li>
+  <li><strong>Docker</strong> — start containers (<code class="language-plaintext highlighter-rouge">product:up --dev</code>)</li>
+  <li><strong>Database</strong> — apply migrations (<code class="language-plaintext highlighter-rouge">splent db:upgrade</code>)</li>
+  <li><strong>Credentials</strong> — configure tokens (<code class="language-plaintext highlighter-rouge">splent tokens</code>)</li>
+</ol><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/check/env">check:env</a> — Environment validation</li>
+  <li><a href="/cli/check/features">check:features</a> — Feature cache and symlink validation</li>
+  <li><a href="/cli/feature/status">feature:status</a> — Feature lifecycle states</li>
+  <li><a href="/cli/product/status">product:status</a> — Docker container status</li>
+  <li><a href="/cli/database/status">db:status</a> — Migration status</li>
+</ul>
           
 
           

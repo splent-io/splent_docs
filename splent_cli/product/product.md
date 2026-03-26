@@ -31,14 +31,14 @@ Features are not copied into the product — they are symlinked from `.splent_ca
 
 ## Declaring features
 
-Features are declared in `[project.optional-dependencies].features`:
+Features are declared in `[tool.splent].features`:
 
 ```toml
-[project.optional-dependencies]
+[tool.splent]
 features = [
-    "splent_feature_auth@v1.2.1",
-    "splent_feature_redis@v1.2.1",
-    "splent_feature_mail@v1.2.1",
+    "splent_feature_auth@v1.2.4",
+    "splent_feature_redis@v1.2.4",
+    "splent_feature_mail@v1.2.4",
 ]
 ```
 

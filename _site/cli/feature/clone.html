@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -496,7 +504,7 @@
 
 <p>Clone specific tag:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:clone splent_io/notepad@v1.2.1
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:clone splent_io/notepad@v1.2.4
 </code></pre></div></div><hr />
 <h2 id="description">
   

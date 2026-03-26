@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -471,7 +479,7 @@
 <span class="splent">SPLENT</span>, a feature is not just a Python module or a folder inside a product.
 It is a first-class unit in the product line, with an <strong>explicit lifecycle</strong> that spans configuration, installation, database evolution, and runtime activation.</p>
 
-<p class="fs-4 fw-300">State transitions are triggered by CLI commands and startup scripts. The current state of every feature is persisted in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> — the product’s source of truth for feature health.</p>
+<p class="fs-4 fw-300">State transitions are triggered by CLI commands, startup scripts, and the Flask application factory. The current state of every feature is persisted in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> — the product’s source of truth for feature health.</p>
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -493,7 +501,20 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
       <li><a href="#disabled" id="markdown-toc-disabled">disabled</a></li>
     </ol>
   </li>
+  <li><a href="#state-guards" id="markdown-toc-state-guards">State guards</a>    <ol>
+      <li><a href="#blocked-operations" id="markdown-toc-blocked-operations">Blocked operations</a></li>
+      <li><a href="#automatic-transitions" id="markdown-toc-automatic-transitions">Automatic transitions</a></li>
+    </ol>
+  </li>
+  <li><a href="#signal-based-decoupling" id="markdown-toc-signal-based-decoupling">Signal-based decoupling</a>    <ol>
+      <li><a href="#problem" id="markdown-toc-problem">Problem</a></li>
+      <li><a href="#pattern" id="markdown-toc-pattern">Pattern</a></li>
+      <li><a href="#key-properties" id="markdown-toc-key-properties">Key properties</a></li>
+      <li><a href="#when-to-use-signals-vs-template-hooks" id="markdown-toc-when-to-use-signals-vs-template-hooks">When to use signals vs template hooks</a></li>
+    </ol>
+  </li>
   <li><a href="#splentmanifestjson" id="markdown-toc-splentmanifestjson">splent.manifest.json</a></li>
+  <li><a href="#manifest-cleanup" id="markdown-toc-manifest-cleanup">Manifest cleanup</a></li>
   <li><a href="#lifecycle-layers" id="markdown-toc-lifecycle-layers">Lifecycle layers</a></li>
 </ol><hr />
 <h2 id="finite-state-machine">
@@ -584,6 +605,7 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
 <ul>
   <li><code class="language-plaintext highlighter-rouge">splent feature:add &lt;ns&gt;/&lt;name&gt;</code> — editable (unversioned) feature</li>
   <li><code class="language-plaintext highlighter-rouge">splent feature:attach &lt;ns&gt;/&lt;name&gt; &lt;version&gt;</code> — pinned release</li>
+  <li><code class="language-plaintext highlighter-rouge">splent product:sync</code> — ensures all features have at least a “declared” entry</li>
 </ul>
 
 <p>Reversed by:</p>
@@ -611,7 +633,7 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
 
 <p>Reached by:</p>
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">splent product:sync</code> or the <code class="language-plaintext highlighter-rouge">00_install_features.sh</code> startup script</li>
+  <li>The <code class="language-plaintext highlighter-rouge">00_install_features.sh</code> startup script (runs <code class="language-plaintext highlighter-rouge">pip install -e</code> and advances manifest)</li>
   <li>Manual <code class="language-plaintext highlighter-rouge">pip install -e .</code> inside the feature directory</li>
 </ul>
 
@@ -639,12 +661,15 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
 
 <p>Reached by:</p>
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">splent db:upgrade</code> or the <code class="language-plaintext highlighter-rouge">04_handle_migrations.sh</code> startup script</li>
+  <li><code class="language-plaintext highlighter-rouge">splent db:upgrade</code> — applies pending migrations and advances manifest to “migrated”</li>
+  <li><code class="language-plaintext highlighter-rouge">splent db:migrate</code> — generates + applies migrations and advances manifest</li>
+  <li>The <code class="language-plaintext highlighter-rouge">03_initialize_migrations.sh</code> startup script (calls <code class="language-plaintext highlighter-rouge">splent db:upgrade</code>)</li>
 </ul>
 
 <p>Reversed by:</p>
 <ul>
   <li><code class="language-plaintext highlighter-rouge">splent db:rollback</code> — rolls back migrations, returns to <em>installed</em></li>
+  <li><code class="language-plaintext highlighter-rouge">splent db:reset</code> — drops all tables and re-applies (returns to <em>migrated</em>)</li>
 </ul>
 
 <p>At this stage:</p>
@@ -654,7 +679,7 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
   <li>No blueprints are registered yet</li>
 </ul>
 
-<p class="warning">Removing a <em>migrated</em> feature requires manual data handling. The feature’s tables and data remain until explicitly rolled back.</p><hr />
+<p class="warning">Removing a <em>migrated</em> feature requires running <code class="language-plaintext highlighter-rouge">splent db:rollback &lt;feature&gt;</code> first. The CLI will block <code class="language-plaintext highlighter-rouge">feature:remove</code>, <code class="language-plaintext highlighter-rouge">feature:detach</code>, <code class="language-plaintext highlighter-rouge">feature:edit</code>, and <code class="language-plaintext highlighter-rouge">feature:upgrade</code> on migrated features unless <code class="language-plaintext highlighter-rouge">--force</code> is used.</p><hr />
 <h3 id="active">
   
   
@@ -668,12 +693,12 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
 
 <p>Reached by:</p>
 <ul>
-  <li>Flask startup — <code class="language-plaintext highlighter-rouge">FeatureManager(app).register_features()</code> inside <code class="language-plaintext highlighter-rouge">create_app()</code></li>
+  <li>Flask startup — <code class="language-plaintext highlighter-rouge">FeatureManager(app).register_features()</code> inside <code class="language-plaintext highlighter-rouge">create_app()</code> advances each feature to “active” in the manifest automatically.</li>
 </ul>
 
 <p>Reversed by:</p>
 <ul>
-  <li>Flask shutdown (state returns to <em>migrated</em>)</li>
+  <li>Flask shutdown (state remains “active” in the manifest until explicitly changed)</li>
 </ul>
 
 <p>This is the only state observable by end users.</p><hr />
@@ -694,6 +719,215 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
   <li>Feature flags</li>
   <li>Experimental functionality</li>
 </ul><hr />
+<h2 id="state-guards">
+  
+  
+    <a href="#state-guards" class="anchor-heading" aria-labelledby="state-guards"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> State guards
+  
+  
+</h2>
+    
+
+<p>The lifecycle module (<code class="language-plaintext highlighter-rouge">splent_cli.utils.lifecycle</code>) enforces valid transitions:</p>
+<h3 id="blocked-operations">
+  
+  
+    <a href="#blocked-operations" class="anchor-heading" aria-labelledby="blocked-operations"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Blocked operations
+  
+  
+</h3>
+    
+
+<p>Commands that modify a feature’s structure are blocked if the feature has applied migrations or is active:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Blocked in state</th>
+      <th>Guidance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feature:remove</code></td>
+      <td>migrated, active</td>
+      <td>Run <code class="language-plaintext highlighter-rouge">db:rollback &lt;feature&gt;</code> first</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feature:detach</code></td>
+      <td>migrated, active</td>
+      <td>Run <code class="language-plaintext highlighter-rouge">db:rollback &lt;feature&gt;</code> first</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feature:edit</code></td>
+      <td>migrated, active</td>
+      <td>Run <code class="language-plaintext highlighter-rouge">db:rollback &lt;feature&gt;</code> first</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feature:upgrade</code></td>
+      <td>migrated, active</td>
+      <td>Run <code class="language-plaintext highlighter-rouge">db:rollback &lt;feature&gt;</code> first</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>All blocked commands accept <code class="language-plaintext highlighter-rouge">--force</code> to bypass the check when you know what you’re doing.</p>
+<h3 id="automatic-transitions">
+  
+  
+    <a href="#automatic-transitions" class="anchor-heading" aria-labelledby="automatic-transitions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Automatic transitions
+  
+  
+</h3>
+    
+
+<p>These transitions happen automatically — no manual intervention needed:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Trigger</th>
+      <th>State transition</th>
+      <th>Where</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pip install -e</code> succeeds</td>
+      <td>declared → installed</td>
+      <td><code class="language-plaintext highlighter-rouge">00_install_features.sh</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent db:upgrade</code> succeeds</td>
+      <td>installed → migrated</td>
+      <td><code class="language-plaintext highlighter-rouge">db:upgrade</code>, <code class="language-plaintext highlighter-rouge">db:migrate</code>, <code class="language-plaintext highlighter-rouge">db:reset</code></td>
+    </tr>
+    <tr>
+      <td>Flask loads feature</td>
+      <td>migrated → active</td>
+      <td><code class="language-plaintext highlighter-rouge">FeatureManager.register_features()</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent db:rollback</code> (full)</td>
+      <td>migrated → installed</td>
+      <td><code class="language-plaintext highlighter-rouge">db:rollback</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent product:sync</code></td>
+      <td>(new entries) → declared</td>
+      <td><code class="language-plaintext highlighter-rouge">product:sync</code></td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="signal-based-decoupling">
+  
+  
+    <a href="#signal-based-decoupling" class="anchor-heading" aria-labelledby="signal-based-decoupling"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Signal-based decoupling
+  
+  
+</h2>
+    
+
+<p>Starting in v1.2.4, the recommended pattern for cross-feature business logic is <strong>signal-based decoupling</strong> using <a href="https://pypi.org/project/blinker/">blinker</a> signals.</p>
+<h3 id="problem">
+  
+  
+    <a href="#problem" class="anchor-heading" aria-labelledby="problem"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Problem
+  
+  
+</h3>
+    
+
+<p>When a user registers through <code class="language-plaintext highlighter-rouge">splent_feature_auth</code>, other features — such as <code class="language-plaintext highlighter-rouge">splent_feature_profile</code> (create a default profile) and <code class="language-plaintext highlighter-rouge">splent_feature_confirmemail</code> (send a verification email) — need to react. Without signals, <code class="language-plaintext highlighter-rouge">auth</code> would have to import and call those features directly, creating hard coupling and breaking the modular architecture.</p>
+<h3 id="pattern">
+  
+  
+    <a href="#pattern" class="anchor-heading" aria-labelledby="pattern"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Pattern
+  
+  
+</h3>
+    
+
+<p>The <strong>emitting</strong> feature defines a signal in its services layer:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># splent_feature_auth/services/auth_service.py
+</span><span class="kn">from</span> <span class="n">blinker</span> <span class="kn">import</span> <span class="n">Namespace</span>
+
+<span class="n">auth_signals</span> <span class="o">=</span> <span class="nc">Namespace</span><span class="p">()</span>
+<span class="n">user_registered</span> <span class="o">=</span> <span class="n">auth_signals</span><span class="p">.</span><span class="nf">signal</span><span class="p">(</span><span class="sh">"</span><span class="s">user_registered</span><span class="sh">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>When the business event occurs, the feature sends the signal:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">user_registered</span><span class="p">.</span><span class="nf">send</span><span class="p">(</span><span class="n">current_app</span><span class="p">.</span><span class="nf">_get_current_object</span><span class="p">(),</span> <span class="n">user</span><span class="o">=</span><span class="n">new_user</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Each <strong>listening</strong> feature subscribes in its own <code class="language-plaintext highlighter-rouge">signals.py</code> module:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># splent_feature_profile/signals.py
+</span><span class="kn">from</span> <span class="n">splent_io.splent_feature_auth.services.auth_service</span> <span class="kn">import</span> <span class="n">user_registered</span>
+
+<span class="nd">@user_registered.connect</span>
+<span class="k">def</span> <span class="nf">on_user_registered</span><span class="p">(</span><span class="n">sender</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="n">user</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="sh">"</span><span class="s">user</span><span class="sh">"</span><span class="p">]</span>
+    <span class="c1"># Create default profile for the new user
+</span>    <span class="bp">...</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># splent_feature_confirmemail/signals.py
+</span><span class="kn">from</span> <span class="n">splent_io.splent_feature_auth.services.auth_service</span> <span class="kn">import</span> <span class="n">user_registered</span>
+
+<span class="nd">@user_registered.connect</span>
+<span class="k">def</span> <span class="nf">on_user_registered</span><span class="p">(</span><span class="n">sender</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="n">user</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="sh">"</span><span class="s">user</span><span class="sh">"</span><span class="p">]</span>
+    <span class="c1"># Send verification email
+</span>    <span class="bp">...</span>
+</code></pre></div></div>
+<h3 id="key-properties">
+  
+  
+    <a href="#key-properties" class="anchor-heading" aria-labelledby="key-properties"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Key properties
+  
+  
+</h3>
+    
+
+<ul>
+  <li><strong>Auth has zero knowledge</strong> of which features listen to its signals. It only emits; it never imports downstream features.</li>
+  <li><strong>Adding or removing a listener</strong> requires no changes to the emitting feature. Install <code class="language-plaintext highlighter-rouge">splent_feature_profile</code> and the signal is connected; remove it and auth keeps working unchanged.</li>
+  <li><strong>Signals are for business logic</strong> (user created, order placed, payment received). For <strong>presentation-layer</strong> cross-feature integration (rendering a widget inside another feature’s template), use <a href="/splent_cli/feature/feature-hooks">template hooks</a> instead.</li>
+</ul>
+<h3 id="when-to-use-signals-vs-template-hooks">
+  
+  
+    <a href="#when-to-use-signals-vs-template-hooks" class="anchor-heading" aria-labelledby="when-to-use-signals-vs-template-hooks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> When to use signals vs template hooks
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Mechanism</th>
+      <th>Layer</th>
+      <th>Use case</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Blinker signals</td>
+      <td>Business logic (services)</td>
+      <td>React to domain events across features</td>
+    </tr>
+    <tr>
+      <td>Template hooks</td>
+      <td>Presentation (Jinja)</td>
+      <td>Inject HTML/components into another feature’s templates</td>
+    </tr>
+  </tbody>
+</table></div><hr />
 <h2 id="splentmanifestjson">
   
   
@@ -711,16 +945,35 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
 </code></pre></div></div>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature status — sample_splent_app
-  ──────────────────────────────────────────────────────────────────
-  Feature                                    Mode      Progress       State
-  ──────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.1       pinned    ●─●─●─●        active
-  splent_io/splent_feature_public@v1.2.1     pinned    ●─●─●─●        active
-  splent_io/splent_feature_redis@v1.2.1      pinned    ●─●─○─○        installed
-  splent_io/splent_feature_mail@v1.2.1       pinned    ○─○─○─○        declared
+  ─────────────────────────────────────────────────────────────────────────────
+  Feature                                        Mode      Progress   State
+  ─────────────────────────────────────────────────────────────────────────────
+  splent_io/splent_feature_auth@v1.2.4           pinned    ●─●─●─●   active
+  splent_io/splent_feature_public@v1.2.4         pinned    ●─●─●─●   active
+  splent_io/splent_feature_redis@v1.2.4          pinned    ●─●─○─○   installed
+  splent_io/splent_feature_mail@v1.2.4           pinned    ●─○─○─○   declared
+
+  ─────────────────────────────────────────────────────────────────────────────
+  Progress: declared → installed → migrated → active
+  Modes:    pinned = versioned release   editable = local development
 </code></pre></div></div>
 
-<p>Progress dots represent: <code class="language-plaintext highlighter-rouge">declared ─ installed ─ migrated ─ active</code></p><hr />
+<p><code class="language-plaintext highlighter-rouge">splent feature:status</code> only shows features declared in the current <code class="language-plaintext highlighter-rouge">pyproject.toml</code>. Stale entries from previous versions are hidden and can be cleaned up with <code class="language-plaintext highlighter-rouge">splent product:sync</code>.</p><hr />
+<h2 id="manifest-cleanup">
+  
+  
+    <a href="#manifest-cleanup" class="anchor-heading" aria-labelledby="manifest-cleanup"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Manifest cleanup
+  
+  
+</h2>
+    
+
+<p>When upgrading features to a new version (e.g., <code class="language-plaintext highlighter-rouge">v1.2.2</code> → <code class="language-plaintext highlighter-rouge">v1.2.4</code>), the old manifest entries become stale. <code class="language-plaintext highlighter-rouge">splent product:sync</code> automatically:</p>
+
+<ol>
+  <li>Removes entries for features no longer in <code class="language-plaintext highlighter-rouge">pyproject.toml</code></li>
+  <li>Ensures every current feature has at least a “declared” entry</li>
+</ol><hr />
 <h2 id="lifecycle-layers">
   
   
@@ -738,6 +991,7 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
       <th>Layer</th>
       <th>States</th>
       <th>System</th>
+      <th>Who updates manifest</th>
     </tr>
   </thead>
   <tbody>
@@ -745,21 +999,25 @@ It is a first-class unit in the product line, with an <strong>explicit lifecycle
       <td>Configuration</td>
       <td>declared</td>
       <td><code class="language-plaintext highlighter-rouge">pyproject.toml</code> + symlinks</td>
+      <td><code class="language-plaintext highlighter-rouge">feature:add</code>, <code class="language-plaintext highlighter-rouge">feature:attach</code>, <code class="language-plaintext highlighter-rouge">product:sync</code></td>
     </tr>
     <tr>
       <td>Environment</td>
       <td>installed</td>
       <td>Python environment, pip</td>
+      <td><code class="language-plaintext highlighter-rouge">00_install_features.sh</code> startup script</td>
     </tr>
     <tr>
       <td>Persistence</td>
       <td>migrated</td>
       <td>Database schema (Alembic)</td>
+      <td><code class="language-plaintext highlighter-rouge">db:upgrade</code>, <code class="language-plaintext highlighter-rouge">db:migrate</code>, <code class="language-plaintext highlighter-rouge">db:reset</code></td>
     </tr>
     <tr>
       <td>Runtime</td>
       <td>active, disabled</td>
       <td>Flask app, blueprints</td>
+      <td><code class="language-plaintext highlighter-rouge">FeatureManager.register_features()</code></td>
     </tr>
   </tbody>
 </table></div>

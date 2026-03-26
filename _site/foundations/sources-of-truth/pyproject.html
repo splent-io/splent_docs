@@ -29,14 +29,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > ul > li:nth-child(1) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(3) > ul > li:nth-child(1) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > button svg {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(3) > button svg {
   transform: rotate(-90deg);
 }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(2) > ul.nav-list {
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(3) > ul.nav-list {
   display: block;
 }
   </style>
@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -480,7 +488,11 @@
 
 <ol id="markdown-toc">
   <li><a href="#why-it-matters" id="markdown-toc-why-it-matters">Why it matters</a></li>
-  <li><a href="#in-a-product" id="markdown-toc-in-a-product">In a product</a></li>
+  <li><a href="#in-a-product" id="markdown-toc-in-a-product">In a product</a>    <ol>
+      <li><a href="#feature-groups" id="markdown-toc-feature-groups">Feature groups</a></li>
+      <li><a href="#who-reads-this" id="markdown-toc-who-reads-this">Who reads this</a></li>
+    </ol>
+  </li>
   <li><a href="#in-a-feature" id="markdown-toc-in-a-feature">In a feature</a>    <ol>
       <li><a href="#the-feature-contract" id="markdown-toc-the-feature-contract">The feature contract</a></li>
     </ol>
@@ -502,7 +514,7 @@
 <ul>
   <li>There is no version drift between what is declared and what is installed.</li>
   <li>The CLI, the framework, and the cache all read from the same file.</li>
-  <li>A product’s entire composition — which features, at which version — is readable in one place.</li>
+  <li>A product’s entire composition — which features, at which version, for which environment — is readable in one place.</li>
   <li>A feature’s public interface (routes, blueprints, models, dependencies) is declared alongside its version.</li>
 </ul><hr />
 <h2 id="in-a-product">
@@ -522,23 +534,83 @@
 <span class="py">requires-python</span> <span class="p">=</span> <span class="py">"&gt;</span><span class="p">=</span><span class="mf">3.13</span><span class="s">"</span><span class="err">
 </span>
 <span class="nn">[project.optional-dependencies]</span>
+<span class="py">dev</span> <span class="p">=</span> <span class="p">[</span><span class="s">"watchdog"</span><span class="p">]</span>
+<span class="py">core</span> <span class="p">=</span> <span class="p">[</span><span class="s">"splent_framework"</span><span class="p">]</span>
+
+<span class="nn">[tool.splent]</span>
+<span class="py">cli_version</span> <span class="p">=</span> <span class="s">"1.1.1"</span>
+
+<span class="c"># Features active in ALL environments</span>
 <span class="py">features</span> <span class="p">=</span> <span class="p">[</span>
-    <span class="s">"splent_feature_redis@v1.2.1"</span><span class="p">,</span>
-    <span class="s">"splent_feature_public@v1.2.1"</span><span class="p">,</span>
-    <span class="s">"splent_feature_mail@v1.2.1"</span><span class="p">,</span>
-    <span class="s">"splent_feature_confirmemail@v1.2.1"</span><span class="p">,</span>
-    <span class="s">"splent_feature_auth@v1.2.1"</span><span class="p">,</span>
-    <span class="s">"splent_feature_profile@v1.2.1"</span><span class="p">,</span>
-    <span class="s">"splent_feature_reset@v1.2.1"</span><span class="p">,</span>
+    <span class="s">"splent-io/splent_feature_auth@v1.2.4"</span><span class="p">,</span>
+    <span class="s">"splent-io/splent_feature_public@v1.2.4"</span><span class="p">,</span>
+    <span class="s">"splent-io/splent_feature_redis@v1.2.4"</span><span class="p">,</span>
+    <span class="s">"splent-io/splent_feature_mail@v1.2.4"</span><span class="p">,</span>
+    <span class="s">"splent-io/splent_feature_confirmemail@v1.2.4"</span><span class="p">,</span>
+    <span class="s">"splent-io/splent_feature_profile@v1.2.4"</span><span class="p">,</span>
+    <span class="s">"splent-io/splent_feature_reset@v1.2.4"</span><span class="p">,</span>
 <span class="p">]</span>
+
+<span class="c"># Features active only in dev (debug tools, fake data, etc.)</span>
+<span class="py">features_dev</span> <span class="p">=</span> <span class="p">[]</span>
+
+<span class="c"># Features active only in prod (monitoring, caching, etc.)</span>
+<span class="py">features_prod</span> <span class="p">=</span> <span class="p">[]</span>
 
 <span class="nn">[tool.splent.uvl]</span>
 <span class="py">mirror</span> <span class="p">=</span> <span class="s">"uvlhub.io"</span>
 <span class="py">doi</span>    <span class="p">=</span> <span class="s">"10.5281/zenodo.19219696"</span>
 <span class="py">file</span>   <span class="p">=</span> <span class="s">"sample_splent_app.uvl"</span>
 </code></pre></div></div>
+<h3 id="feature-groups">
+  
+  
+    <a href="#feature-groups" class="anchor-heading" aria-labelledby="feature-groups"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature groups
+  
+  
+</h3>
+    
 
-<p><strong>Who reads this:</strong></p>
+<p>Features are declared under <code class="language-plaintext highlighter-rouge">[tool.splent]</code> — not in <code class="language-plaintext highlighter-rouge">[project.optional-dependencies]</code> — because SPLENT feature entries use the <code class="language-plaintext highlighter-rouge">org/name@version</code> format which is not PEP 508 compliant.</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>When loaded</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">features</code></td>
+      <td>Always (all environments)</td>
+      <td>Core features needed everywhere</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">features_dev</code></td>
+      <td>Only when <code class="language-plaintext highlighter-rouge">SPLENT_ENV=dev</code> or <code class="language-plaintext highlighter-rouge">--dev</code></td>
+      <td>Debug panels, fake data generators, test seeders</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">features_prod</code></td>
+      <td>Only when <code class="language-plaintext highlighter-rouge">SPLENT_ENV=prod</code> or <code class="language-plaintext highlighter-rouge">--prod</code></td>
+      <td>Monitoring, caching, analytics</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>When running with <code class="language-plaintext highlighter-rouge">--dev</code>, the effective feature list is <code class="language-plaintext highlighter-rouge">features + features_dev</code>.
+When running with <code class="language-plaintext highlighter-rouge">--prod</code>, the effective feature list is <code class="language-plaintext highlighter-rouge">features + features_prod</code>.
+Features present in both base and env-specific lists are deduplicated automatically.</p>
+<h3 id="who-reads-this">
+  
+  
+    <a href="#who-reads-this" class="anchor-heading" aria-labelledby="who-reads-this"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Who reads this
+  
+  
+</h3>
+    
 
 <div class="table-wrapper"><table>
   <thead>
@@ -551,28 +623,43 @@
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">splent_framework</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + env-specific</td>
       <td>Discovers and loads features at runtime (in topological order)</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">product:sync</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + env-specific</td>
       <td>Clones and installs all declared features</td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">product:up</code> / <code class="language-plaintext highlighter-rouge">product:down</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + env-specific</td>
+      <td>Starts/stops Docker containers for features</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feature:compile</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + env-specific</td>
+      <td>Compiles webpack assets for active features</td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">feature:order</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code> + UVL</td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + UVL</td>
       <td>Resolves and displays the topological load order</td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">db:upgrade</code> / <code class="language-plaintext highlighter-rouge">db:migrate</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + env-specific</td>
+      <td>Applies migrations in dependency order</td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">db:seed</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code> + UVL</td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + UVL</td>
       <td>Runs seeders in topological order</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">cache:orphans</code>, <code class="language-plaintext highlighter-rouge">cache:usage</code>, <code class="language-plaintext highlighter-rouge">cache:outdated</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code></td>
-      <td>Determines which cache entries are referenced</td>
+      <td><code class="language-plaintext highlighter-rouge">feature:status</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code> + env-specific</td>
+      <td>Shows which features from pyproject are tracked in manifest</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">uvl:*</code></td>
@@ -581,11 +668,15 @@
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">doctor</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project].dependencies</code>, <code class="language-plaintext highlighter-rouge">.features</code>, <code class="language-plaintext highlighter-rouge">[tool.splent.uvl]</code></td>
+      <td>Multiple sections</td>
       <td>Validates the full product configuration</td>
     </tr>
   </tbody>
-</table></div><hr />
+</table></div>
+
+<blockquote class="note">
+  <p><strong>Legacy support</strong>: Products that still declare features under <code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code> continue to work. The framework and CLI read from <code class="language-plaintext highlighter-rouge">[tool.splent.features]</code> first, then fall back to the legacy location.</p>
+</blockquote><hr />
 <h2 id="in-a-feature">
   
   
@@ -599,7 +690,7 @@
 
 <div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[project]</span>
 <span class="py">name</span> <span class="p">=</span> <span class="s">"splent_feature_auth"</span>
-<span class="py">version</span> <span class="p">=</span> <span class="s">"1.1.1"</span>
+<span class="py">version</span> <span class="p">=</span> <span class="s">"1.2.2"</span>
 <span class="py">requires-python</span> <span class="p">=</span> <span class="py">"&gt;</span><span class="p">=</span><span class="mf">3.13</span><span class="s">"</span><span class="err">
 </span>
 <span class="nn">[tool.setuptools]</span>
@@ -610,20 +701,20 @@
 
 <span class="c"># ── Feature Contract ──────────────────────────────────────────────────────────</span>
 <span class="nn">[tool.splent.contract]</span>
-<span class="py">description</span> <span class="p">=</span> <span class="s">"Authentication feature: JWT sessions, login, register, password reset."</span>
+<span class="py">description</span> <span class="p">=</span> <span class="s">"Authentication feature: registration, login, logout, and session management"</span>
 
 <span class="nn">[tool.splent.contract.provides]</span>
-<span class="py">routes</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"/auth/login"</span><span class="p">,</span> <span class="s">"/auth/logout"</span><span class="p">,</span> <span class="s">"/auth/register"</span><span class="p">]</span>
+<span class="py">routes</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"/login"</span><span class="p">,</span> <span class="s">"/logout"</span><span class="p">,</span> <span class="s">"/signup/"</span><span class="p">]</span>
 <span class="py">blueprints</span> <span class="p">=</span> <span class="p">[</span><span class="s">"auth_bp"</span><span class="p">]</span>
 <span class="py">models</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"User"</span><span class="p">]</span>
 <span class="py">commands</span>   <span class="p">=</span> <span class="p">[]</span>
 <span class="py">hooks</span>      <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">,</span> <span class="s">"layout.authenticated_sidebar"</span><span class="p">]</span>
-<span class="py">services</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"AuthService"</span><span class="p">]</span>
+<span class="py">services</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"AuthenticationService"</span><span class="p">]</span>
 <span class="py">docker</span>     <span class="p">=</span> <span class="p">[]</span>
 
 <span class="nn">[tool.splent.contract.requires]</span>
-<span class="py">features</span>  <span class="p">=</span> <span class="p">[]</span>
-<span class="py">env_vars</span>  <span class="p">=</span> <span class="p">[</span><span class="s">"SECRET_KEY"</span><span class="p">,</span> <span class="s">"MAIL_SERVER"</span><span class="p">]</span>
+<span class="py">features</span>  <span class="p">=</span> <span class="p">[</span><span class="s">"confirmemail"</span><span class="p">,</span> <span class="s">"profile"</span><span class="p">]</span>
+<span class="py">env_vars</span>  <span class="p">=</span> <span class="p">[]</span>
 </code></pre></div></div>
 <h3 id="the-feature-contract">
   
@@ -634,9 +725,7 @@
 </h3>
     
 
-<p>The <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> section is <strong>auto-generated and kept up to date by <code class="language-plaintext highlighter-rouge">splent feature:release</code></strong>. You do not need to maintain it manually.</p>
-
-<p>Before every release, <code class="language-plaintext highlighter-rouge">feature:release</code> scans the feature source and rewrites the contract:</p>
+<p>The <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> section is <strong>auto-generated by <code class="language-plaintext highlighter-rouge">splent feature:contract --write</code></strong> and kept up to date by <code class="language-plaintext highlighter-rouge">splent feature:release</code>. You do not need to maintain it manually.</p>
 
 <div class="table-wrapper"><table>
   <thead>
@@ -700,48 +789,19 @@
       <td>Blocks removal if another installed feature depends on this one</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:order</code></td>
-      <td><code class="language-plaintext highlighter-rouge">requires.features</code></td>
-      <td>Populates the <code class="language-plaintext highlighter-rouge">Requires</code> column in the load order table</td>
+      <td><code class="language-plaintext highlighter-rouge">feature:diff</code></td>
+      <td>All contract fields</td>
+      <td>Detects conflicts between features</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">export:puml</code></td>
+      <td>All contract fields</td>
+      <td>Generates PlantUML diagrams</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">uvl:check</code></td>
       <td>(indirect, via UVL)</td>
       <td>Validates overall product configuration consistency</td>
-    </tr>
-  </tbody>
-</table></div>
-
-<p><strong>Who reads the rest:</strong></p>
-
-<div class="table-wrapper"><table>
-  <thead>
-    <tr>
-      <th>Consumer</th>
-      <th>What it reads</th>
-      <th>Why</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:release</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project].version</code></td>
-      <td>Bumps the version before tagging and publishing</td>
-    </tr>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature_installer</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project].name</code></td>
-      <td>Confirms the package name before editable install</td>
-    </tr>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">doctor</code></td>
-      <td><code class="language-plaintext highlighter-rouge">[project].version</code>, structure</td>
-      <td>Validates the feature cache entry is well-formed</td>
-    </tr>
-    <tr>
-      <td><code class="language-plaintext highlighter-rouge">cache:size</code>, <code class="language-plaintext highlighter-rouge">cache:status</code></td>
-      <td>presence of the file</td>
-      <td>Health indicator for each cache entry</td>
     </tr>
   </tbody>
 </table></div><hr />
@@ -830,14 +890,29 @@
       <td>Runtime dependency validation</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code></td>
-      <td>framework, <code class="language-plaintext highlighter-rouge">product:sync</code>, cache commands, <code class="language-plaintext highlighter-rouge">feature:order</code>, <code class="language-plaintext highlighter-rouge">db:seed</code></td>
-      <td>Feature composition and load order</td>
-    </tr>
-    <tr>
       <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].dev</code></td>
       <td>pip</td>
       <td>Development dependencies</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[project.optional-dependencies].core</code></td>
+      <td>pip</td>
+      <td>Core framework dependency</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features</code></td>
+      <td>framework, CLI, startup scripts</td>
+      <td>Base feature composition (all envs)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features_dev</code></td>
+      <td>framework, CLI, startup scripts</td>
+      <td>Dev-only features</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[tool.splent].features_prod</code></td>
+      <td>framework, CLI, startup scripts</td>
+      <td>Prod-only features</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">[tool.splent.uvl]</code></td>
@@ -846,7 +921,7 @@
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code></td>
-      <td><code class="language-plaintext highlighter-rouge">feature:remove</code>, <code class="language-plaintext highlighter-rouge">feature:detach</code>, <code class="language-plaintext highlighter-rouge">feature:order</code></td>
+      <td><code class="language-plaintext highlighter-rouge">feature:remove</code>, <code class="language-plaintext highlighter-rouge">feature:diff</code>, <code class="language-plaintext highlighter-rouge">export:puml</code></td>
       <td>Feature public interface declaration</td>
     </tr>
     <tr>

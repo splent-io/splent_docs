@@ -53,13 +53,13 @@ splent feature:order
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_redis@v1.2.1        —
-  2    splent-io/splent_feature_public@v1.2.1       —
-  3    splent-io/splent_feature_mail@v1.2.1         —
-  4    splent-io/splent_feature_confirmemail@v1.2.1 splent_feature_mail
-  5    splent-io/splent_feature_auth@v1.2.1         —
-  6    splent-io/splent_feature_profile@v1.2.1      splent_feature_auth
-  7    splent-io/splent_feature_reset@v1.2.1        splent_feature_mail
+  1    splent-io/splent_feature_redis@v1.2.4        —
+  2    splent-io/splent_feature_public@v1.2.4       —
+  3    splent-io/splent_feature_mail@v1.2.4         —
+  4    splent-io/splent_feature_confirmemail@v1.2.4 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.2.4         —
+  6    splent-io/splent_feature_profile@v1.2.4      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.2.4        splent_feature_mail
 
   UVL: sample_splent_app.uvl
 ```
@@ -140,18 +140,18 @@ splent feature:order --json
 [
   {
     "position": 1,
-    "feature": "splent-io/splent_feature_redis@v1.2.1",
+    "feature": "splent-io/splent_feature_redis@v1.2.4",
     "namespace": "splent-io",
     "name": "splent_feature_redis",
-    "version": "v1.2.1",
+    "version": "v1.2.4",
     "requires": []
   },
   {
     "position": 6,
-    "feature": "splent-io/splent_feature_profile@v1.2.1",
+    "feature": "splent-io/splent_feature_profile@v1.2.4",
     "namespace": "splent-io",
     "name": "splent_feature_profile",
-    "version": "v1.2.1",
+    "version": "v1.2.4",
     "requires": ["splent_feature_auth"]
   }
 ]

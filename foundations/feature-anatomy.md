@@ -1,0 +1,294 @@
+---
+layout: default
+title: Feature anatomy
+parent: Foundations
+permalink: /foundations/feature-anatomy
+nav_order: 2
+---
+
+# Feature anatomy
+{: .no_toc }
+
+A feature in SPLENT is an **independent, self-contained Python package** that adds a specific capability to a product. It ships its own models, routes, templates, migrations, assets, tests, and configuration — everything needed to function as a standalone unit within the product line.
+{: .fs-4 .fw-300 }
+
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## What is a feature
+
+A feature is:
+
+- A **Python package** under the `splent_io` namespace (e.g., `splent_io.splent_feature_auth`)
+- Published to **GitHub** (versioned via git tags) and **PyPI** (installable via pip)
+- Declared in a product's `pyproject.toml` under `[tool.splent.features]`
+- Managed through an explicit [lifecycle](/foundations/feature-lifecycle) (declared → installed → migrated → active)
+- Described by a machine-readable [contract](/foundations/sources-of-truth/pyproject#in-a-feature) in its own `pyproject.toml`
+
+A feature is **not** a plugin, a module, or a loose collection of files. It is a formally defined variability unit in a Software Product Line, with declared dependencies, a versioned API surface, and an observable lifecycle.
+
+---
+
+## Directory structure
+
+```
+splent_feature_auth/
+├── pyproject.toml              # Package metadata + feature contract
+├── MANIFEST.in                 # Files to include in distribution
+├── .gitignore
+│
+├── src/
+│   └── splent_io/              # Namespace package (shared across all features)
+│       └── splent_feature_auth/
+│           ├── __init__.py     # Blueprint + init_feature() + inject_context_vars()
+│           ├── models.py       # SQLAlchemy models
+│           ├── repositories.py # Data access layer (BaseRepository)
+│           ├── services.py     # Business logic (BaseService) + signals
+│           ├── routes.py       # Flask routes (registered via blueprint)
+│           ├── forms.py        # WTForms form classes
+│           ├── decorators.py   # Feature-specific decorators
+│           ├── hooks.py        # Template hook registrations
+│           ├── seeders.py      # Database seeder (BaseSeeder)
+│           ├── signals.py      # Signal handlers (listens to other features)
+│           │
+│           ├── templates/      # Jinja2 templates
+│           │   ├── auth/       # Feature templates (namespaced by blueprint)
+│           │   │   ├── login_form.html
+│           │   │   └── signup_form.html
+│           │   └── hooks/      # Template hook fragments
+│           │       └── sidebar_items.html
+│           │
+│           ├── assets/         # Frontend assets
+│           │   ├── js/
+│           │   │   ├── scripts.js          # Entry point
+│           │   │   └── webpack.config.js   # Webpack config
+│           │   ├── css/
+│           │   └── dist/                   # Compiled bundles
+│           │       └── auth.bundle.js
+│           │
+│           ├── migrations/     # Alembic migrations (per-feature)
+│           │   ├── alembic.ini
+│           │   ├── env.py
+│           │   ├── script.py.mako
+│           │   └── versions/
+│           │       └── 990210b54b52_splent_feature_auth.py
+│           │
+│           └── tests/          # Feature tests
+│               ├── __init__.py
+│               ├── conftest.py
+│               ├── unit/
+│               ├── integration/
+│               └── functional/
+│
+└── docker/                     # Optional: Docker services for this feature
+    ├── docker-compose.yml
+    ├── docker-compose.dev.yml
+    └── .env.example
+```
+
+---
+
+## Key files explained
+
+### `__init__.py`
+
+The entry point. Defines the Flask blueprint and two optional hooks:
+
+```python
+from splent_framework.blueprints.base_blueprint import BaseBlueprint
+
+auth_bp = BaseBlueprint("auth", __name__, template_folder="templates")
+
+def init_feature(app):
+    """Called once during app initialization. Use for app-level setup."""
+    pass
+
+def inject_context_vars(app):
+    """Return a dict of variables available in all Jinja templates."""
+    return {}
+```
+
+`BaseBlueprint` extends Flask's `Blueprint` with automatic asset route registration and feature path resolution.
+
+### `models.py`
+
+SQLAlchemy models. Each model should be **self-contained** — it must not import models from other features.
+
+```python
+from splent_framework.db import db
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(256), unique=True)
+    password = db.Column(db.String(256), nullable=False)
+    active = db.Column(db.Boolean, default=True)
+```
+
+{: .warning }
+> If the UVL declares `profile => auth`, then **profile may import from auth**, but **auth must not import from profile**. The dependency direction in code must match the UVL. Use [`check:deps`](/cli/check/deps) to validate this.
+
+### `services.py`
+
+Business logic layer. Extends `BaseService` for CRUD operations. Can emit **signals** for cross-feature communication:
+
+```python
+from blinker import Namespace
+from splent_framework.services.BaseService import BaseService
+
+auth_signals = Namespace()
+user_registered = auth_signals.signal("user-registered")
+
+class AuthenticationService(BaseService):
+    def create_user(self, **kwargs):
+        user = self.create(**kwargs)
+        user_registered.send(current_app._get_current_object(), user=user, **kwargs)
+        return user
+```
+
+### `signals.py`
+
+Listens to signals from features this one depends on. Created in features that need to react to events in upstream features:
+
+```python
+from splent_io.splent_feature_auth.services import user_registered
+from splent_io.splent_feature_profile.models import UserProfile
+from splent_framework.db import db
+
+@user_registered.connect
+def on_user_registered(sender, user, **kwargs):
+    profile = UserProfile(user_id=user.id, name=kwargs.get("name", ""))
+    db.session.add(profile)
+    db.session.commit()
+```
+
+Must be imported in `__init__.py` to register the handlers:
+
+```python
+from splent_io.splent_feature_profile import signals  # noqa: F401
+```
+
+### `hooks.py`
+
+Registers template hooks — named slots where this feature injects HTML into the product layout:
+
+```python
+from splent_framework.hooks.template_hooks import register_template_hook
+
+register_template_hook("layout.sidebar", "hooks/sidebar_items.html")
+```
+
+### `seeders.py`
+
+Database seeder for development/testing data. Extends `BaseSeeder`:
+
+```python
+from splent_framework.seeders.BaseSeeder import BaseSeeder
+from splent_io.splent_feature_auth.models import User
+
+class AuthSeeder(BaseSeeder):
+    priority = 1  # Lower number = runs first
+
+    def run(self):
+        self.seed([
+            User(email="admin@example.com", password="1234"),
+        ])
+```
+
+### `migrations/`
+
+Per-feature Alembic migrations. Each feature has its own `alembic_<feature>` version table in the database, so migrations never conflict between features.
+
+Generated with `splent db:migrate <feature>`, applied with `splent db:upgrade`.
+
+### `docker/`
+
+Optional. Features that need infrastructure (Redis, MailHog, etc.) ship their own `docker-compose.yml`. These are started by `product:up` alongside the product's containers.
+
+---
+
+## Feature contract
+
+Every feature's `pyproject.toml` contains a `[tool.splent.contract]` section — a machine-readable declaration of what it provides and requires:
+
+```toml
+[tool.splent.contract]
+description = "Authentication feature"
+
+[tool.splent.contract.provides]
+routes     = ["/login", "/logout", "/signup/"]
+blueprints = ["auth_bp"]
+models     = ["User"]
+hooks      = ["layout.anonymous_sidebar"]
+services   = ["AuthenticationService"]
+
+[tool.splent.contract.requires]
+features   = []
+env_vars   = []
+```
+
+The contract is **auto-generated** by [`feature:contract --write`](/cli/feature/contract) and updated automatically during [`feature:release`](/cli/feature/release).
+
+See [pyproject.toml reference](/foundations/sources-of-truth/pyproject#in-a-feature) for the full format.
+
+---
+
+## Dependency rules
+
+Features declare dependencies via the UVL model. The fundamental rule:
+
+> **If A depends on B (`A => B`), then A may import from B, but B must never import from A.**
+
+| Allowed | Forbidden |
+|---------|-----------|
+| `profile` imports from `auth` | `auth` imports from `profile` |
+| `confirmemail` imports from `auth` | `auth` imports from `confirmemail` |
+| `confirmemail` imports from `mail` | `mail` imports from `confirmemail` |
+
+For business logic that needs to flow "upstream" (e.g., auth notifying profile when a user registers), use [signals](/foundations/feature-lifecycle#signal-based-decoupling) — never direct imports.
+
+Validate with:
+
+```bash
+splent check:deps
+```
+
+---
+
+## Naming conventions
+
+| Element | Convention | Example |
+|---------|-----------|---------|
+| Package name | `splent_feature_<name>` | `splent_feature_auth` |
+| Namespace | `splent_io` (org underscore-safe) | `splent_io.splent_feature_auth` |
+| Blueprint | `<name>_bp` | `auth_bp` |
+| Template dir | `templates/<name>/` | `templates/auth/` |
+| Bundle file | `<name>.bundle.js` | `auth.bundle.js` |
+| Migration message | `splent_feature_<name>` | `splent_feature_auth` |
+| Seeder class | `<Name>Seeder` | `AuthSeeder` |
+| Service class | `<Name>Service` | `AuthenticationService` |
+
+---
+
+## Creating a feature
+
+```bash
+splent feature:create splent-io/splent_feature_notes
+```
+
+This scaffolds the full directory structure from templates. See [`feature:create`](/cli/feature/create) for details.
+
+---
+
+## See also
+
+- [Feature lifecycle](/foundations/feature-lifecycle) — states, transitions, guards, signals
+- [pyproject.toml](/foundations/sources-of-truth/pyproject) — contract format, feature declarations
+- [feature:create](/cli/feature/create) — scaffold a new feature
+- [feature:contract](/cli/feature/contract) — infer contract from source
+- [check:deps](/cli/check/deps) — validate dependency constraints
+- [export:puml --classes](/cli/export/puml) — generate UML class diagram

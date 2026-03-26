@@ -33,11 +33,11 @@ splent cache:orphans
 
 ## Description
 
-Scans every product directory in the workspace for `pyproject.toml` files and collects all feature references declared under `[project.optional-dependencies].features`. It then compares them against every entry in `.splent_cache/features/`.
+Scans every product directory in the workspace for `pyproject.toml` files and collects all feature references declared under `[tool.splent].features`. It then compares them against every entry in `.splent_cache/features/`.
 
 A cache entry is considered orphaned if no product references it — either as a versioned snapshot (`feature@version`) or as an editable entry (no version suffix).
 
 This command is read-only. To remove orphaned entries, run `cache:prune`.
 
 {: .note }
-Feature references in `pyproject.toml` can omit the namespace (`splent_feature_auth@v1.2.1`) or include it (`splent_io/splent_feature_auth@v1.2.1`). Both formats are handled correctly.
+Feature references in `pyproject.toml` can omit the namespace (`splent_feature_auth@v1.2.4`) or include it (`splent_io/splent_feature_auth@v1.2.4`). Both formats are handled correctly.

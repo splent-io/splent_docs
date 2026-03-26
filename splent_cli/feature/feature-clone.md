@@ -31,7 +31,7 @@ splent feature:clone splent_io/notepad
 Clone specific tag:
 
 ```
-splent feature:clone splent_io/notepad@v1.2.1
+splent feature:clone splent_io/notepad@v1.2.4
 ```
 
 ---

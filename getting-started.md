@@ -194,13 +194,13 @@ A freshly created product has an empty feature list. You add features using `fea
 Attach all seven features that make up `sample_splent_app`:
 
 ```
-splent feature:attach splent-io/splent_feature_redis v1.2.1
-splent feature:attach splent-io/splent_feature_public v1.2.1
-splent feature:attach splent-io/splent_feature_mail v1.2.1
-splent feature:attach splent-io/splent_feature_confirmemail v1.2.1
-splent feature:attach splent-io/splent_feature_auth v1.2.1
-splent feature:attach splent-io/splent_feature_profile v1.2.1
-splent feature:attach splent-io/splent_feature_reset v1.2.1
+splent feature:attach splent-io/splent_feature_redis v1.2.4
+splent feature:attach splent-io/splent_feature_public v1.2.4
+splent feature:attach splent-io/splent_feature_mail v1.2.4
+splent feature:attach splent-io/splent_feature_confirmemail v1.2.4
+splent feature:attach splent-io/splent_feature_auth v1.2.4
+splent feature:attach splent-io/splent_feature_profile v1.2.4
+splent feature:attach splent-io/splent_feature_reset v1.2.4
 ```
 
 Each command:
@@ -259,9 +259,11 @@ features
             reset {org 'splent-io', package 'splent_feature_reset'}
 
 constraints
-    profile => auth
-    confirmemail => mail
-    reset => mail
+	profile => auth
+	confirmemail => mail
+	reset => mail
+	confirmemail => auth
+	reset => auth
 ```
 
 These constraints mean: `profile` requires `auth`, and both `confirmemail` and `reset` require `mail`. The SPLENT runtime will enforce this order automatically.
@@ -330,13 +332,13 @@ Expected output:
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_redis@v1.2.1        —
-  2    splent-io/splent_feature_public@v1.2.1       —
-  3    splent-io/splent_feature_mail@v1.2.1         —
-  4    splent-io/splent_feature_confirmemail@v1.2.1 splent_feature_mail
-  5    splent-io/splent_feature_auth@v1.2.1         —
-  6    splent-io/splent_feature_profile@v1.2.1      splent_feature_auth
-  7    splent-io/splent_feature_reset@v1.2.1        splent_feature_mail
+  1    splent-io/splent_feature_redis@v1.2.4        —
+  2    splent-io/splent_feature_public@v1.2.4       —
+  3    splent-io/splent_feature_mail@v1.2.4         —
+  4    splent-io/splent_feature_confirmemail@v1.2.4 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.2.4         —
+  6    splent-io/splent_feature_profile@v1.2.4      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.2.4        splent_feature_mail
 
   UVL: sample_splent_app.uvl
 ```

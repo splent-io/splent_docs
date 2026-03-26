@@ -10,7 +10,7 @@ nav_order: 14
 # feature:list
 {: .no_toc }
 
-List all features declared in the active product.
+List all features declared in the active product, grouped by environment.
 
 ---
 
@@ -22,19 +22,47 @@ splent feature:list
 
 ---
 
+## Example output
+
+```
+  All environments — [tool.splent.features] (5):
+    - splent-io/splent_feature_auth@v1.2.4
+    - splent-io/splent_feature_public@v1.2.4
+    - splent-io/splent_feature_redis@v1.2.4
+    - splent-io/splent_feature_mail@v1.2.4
+    - splent-io/splent_feature_profile@v1.2.4
+
+  Dev only — [tool.splent.features_dev] (1):
+    - splent-io/splent_feature_debug@v1.0.0
+
+  Prod only — [tool.splent.features_prod] (1):
+    - splent-io/splent_feature_monitoring@v1.0.0
+
+  Total: 7 features
+```
+
+---
+
 ## Description
 
-This command:
+Reads the active product's `pyproject.toml` and displays features from three groups:
 
-- Reads the active product configuration.
-- Retrieves the list of declared features from `pyproject.toml`.
-- Displays them in a simple list format.
+| Group | pyproject.toml key | When loaded |
+|-------|-------------------|-------------|
+| **All environments** | `[tool.splent].features` | Always |
+| **Dev only** | `[tool.splent].features_dev` | Only with `--dev` / `SPLENT_ENV=dev` |
+| **Prod only** | `[tool.splent].features_prod` | Only with `--prod` / `SPLENT_ENV=prod` |
 
-If no features are declared, a message is shown.
+Empty groups are hidden from the output.
 
 ---
 
 ## Requirements
 
-- A product must be selected (`splent product:select`).
-- The command must be executed inside the SPLENT runtime environment.
+- A product must be selected (`SPLENT_APP` set).
+
+## See also
+
+- [feature:status](/cli/feature/status) — Show lifecycle state of each feature
+- [feature:order](/cli/feature/order) — Show UVL-based load order
+- [pyproject.toml reference](/foundations/sources-of-truth/pyproject) — Feature group format

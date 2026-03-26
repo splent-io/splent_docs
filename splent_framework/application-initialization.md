@@ -180,7 +180,7 @@ def _init_features(app):
 
 The final step. `FeatureManager`:
 
-1. Reads `[project.optional-dependencies].features` from the active product's `pyproject.toml`.
+1. Reads `[tool.splent].features` from the active product's `pyproject.toml`.
 2. Resolves the topological load order via `FeatureLoadOrderResolver` (UVL constraints).
 3. For each feature in order, calls `FeatureLoader.load(ref)` which:
    - Locates the symlink in `features/<namespace>/`

@@ -48,11 +48,11 @@ splent feature:edit --all
   ℹ️  2 feature(s) already editable — skipping.
   Converting 5 feature(s) to editable:
 
-  🧩 splent-io/splent_feature_auth@v1.2.1
+  🧩 splent-io/splent_feature_auth@v1.2.4
      📦 Creating editable copy → .splent_cache/features/splent_io/splent_feature_auth
      ✔  ready for editing.
 
-  🧩 splent-io/splent_feature_mail@v1.2.1
+  🧩 splent-io/splent_feature_mail@v1.2.4
      ✔  ready for editing.
 
   ...
@@ -90,7 +90,7 @@ Features that are already editable (no `@version`) are skipped silently.
 Before:
 
 ```
-features/<namespace>/<feature>@v1.2.1  →  .splent_cache/features/<namespace>/<feature>@v1.2.1
+features/<namespace>/<feature>@v1.2.4  →  .splent_cache/features/<namespace>/<feature>@v1.2.4
 ```
 
 After:

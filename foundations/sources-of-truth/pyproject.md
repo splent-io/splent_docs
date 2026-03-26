@@ -29,7 +29,7 @@ SPLENT does not use separate config files for versioning, feature declarations, 
 
 - There is no version drift between what is declared and what is installed.
 - The CLI, the framework, and the cache all read from the same file.
-- A product's entire composition — which features, at which version — is readable in one place.
+- A product's entire composition — which features, at which version, for which environment — is readable in one place.
 - A feature's public interface (routes, blueprints, models, dependencies) is declared alongside its version.
 
 ---
@@ -45,15 +45,28 @@ version = "0.0.1"
 requires-python = ">=3.13"
 
 [project.optional-dependencies]
+dev = ["watchdog"]
+core = ["splent_framework"]
+
+[tool.splent]
+cli_version = "1.1.1"
+
+# Features active in ALL environments
 features = [
-    "splent_feature_redis@v1.2.1",
-    "splent_feature_public@v1.2.1",
-    "splent_feature_mail@v1.2.1",
-    "splent_feature_confirmemail@v1.2.1",
-    "splent_feature_auth@v1.2.1",
-    "splent_feature_profile@v1.2.1",
-    "splent_feature_reset@v1.2.1",
+    "splent-io/splent_feature_auth@v1.2.4",
+    "splent-io/splent_feature_public@v1.2.4",
+    "splent-io/splent_feature_redis@v1.2.4",
+    "splent-io/splent_feature_mail@v1.2.4",
+    "splent-io/splent_feature_confirmemail@v1.2.4",
+    "splent-io/splent_feature_profile@v1.2.4",
+    "splent-io/splent_feature_reset@v1.2.4",
 ]
+
+# Features active only in dev (debug tools, fake data, etc.)
+features_dev = []
+
+# Features active only in prod (monitoring, caching, etc.)
+features_prod = []
 
 [tool.splent.uvl]
 mirror = "uvlhub.io"
@@ -61,17 +74,37 @@ doi    = "10.5281/zenodo.19219696"
 file   = "sample_splent_app.uvl"
 ```
 
-**Who reads this:**
+### Feature groups
+
+Features are declared under `[tool.splent]` — not in `[project.optional-dependencies]` — because SPLENT feature entries use the `org/name@version` format which is not PEP 508 compliant.
+
+| Key | When loaded | Example |
+|-----|-------------|---------|
+| `features` | Always (all environments) | Core features needed everywhere |
+| `features_dev` | Only when `SPLENT_ENV=dev` or `--dev` | Debug panels, fake data generators, test seeders |
+| `features_prod` | Only when `SPLENT_ENV=prod` or `--prod` | Monitoring, caching, analytics |
+
+When running with `--dev`, the effective feature list is `features + features_dev`.
+When running with `--prod`, the effective feature list is `features + features_prod`.
+Features present in both base and env-specific lists are deduplicated automatically.
+
+### Who reads this
 
 | Consumer | What it reads | Why |
 |----------|--------------|-----|
-| `splent_framework` | `[project.optional-dependencies].features` | Discovers and loads features at runtime (in topological order) |
-| `product:sync` | `[project.optional-dependencies].features` | Clones and installs all declared features |
-| `feature:order` | `[project.optional-dependencies].features` + UVL | Resolves and displays the topological load order |
-| `db:seed` | `[project.optional-dependencies].features` + UVL | Runs seeders in topological order |
-| `cache:orphans`, `cache:usage`, `cache:outdated` | `[project.optional-dependencies].features` | Determines which cache entries are referenced |
+| `splent_framework` | `[tool.splent].features` + env-specific | Discovers and loads features at runtime (in topological order) |
+| `product:sync` | `[tool.splent].features` + env-specific | Clones and installs all declared features |
+| `product:up` / `product:down` | `[tool.splent].features` + env-specific | Starts/stops Docker containers for features |
+| `feature:compile` | `[tool.splent].features` + env-specific | Compiles webpack assets for active features |
+| `feature:order` | `[tool.splent].features` + UVL | Resolves and displays the topological load order |
+| `db:upgrade` / `db:migrate` | `[tool.splent].features` + env-specific | Applies migrations in dependency order |
+| `db:seed` | `[tool.splent].features` + UVL | Runs seeders in topological order |
+| `feature:status` | `[tool.splent].features` + env-specific | Shows which features from pyproject are tracked in manifest |
 | `uvl:*` | `[tool.splent.uvl]` | Resolves the UVL model location and DOI |
-| `doctor` | `[project].dependencies`, `.features`, `[tool.splent.uvl]` | Validates the full product configuration |
+| `doctor` | Multiple sections | Validates the full product configuration |
+
+{: .note }
+> **Legacy support**: Products that still declare features under `[project.optional-dependencies].features` continue to work. The framework and CLI read from `[tool.splent.features]` first, then fall back to the legacy location.
 
 ---
 
@@ -82,7 +115,7 @@ Each feature is its own Python package with its own `pyproject.toml`. It contain
 ```toml
 [project]
 name = "splent_feature_auth"
-version = "1.1.1"
+version = "1.2.2"
 requires-python = ">=3.13"
 
 [tool.setuptools]
@@ -93,27 +126,25 @@ where = ["src"]
 
 # ── Feature Contract ──────────────────────────────────────────────────────────
 [tool.splent.contract]
-description = "Authentication feature: JWT sessions, login, register, password reset."
+description = "Authentication feature: registration, login, logout, and session management"
 
 [tool.splent.contract.provides]
-routes     = ["/auth/login", "/auth/logout", "/auth/register"]
+routes     = ["/login", "/logout", "/signup/"]
 blueprints = ["auth_bp"]
 models     = ["User"]
 commands   = []
 hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
-services   = ["AuthService"]
+services   = ["AuthenticationService"]
 docker     = []
 
 [tool.splent.contract.requires]
-features  = []
-env_vars  = ["SECRET_KEY", "MAIL_SERVER"]
+features  = ["confirmemail", "profile"]
+env_vars  = []
 ```
 
 ### The feature contract
 
-The `[tool.splent.contract]` section is **auto-generated and kept up to date by `splent feature:release`**. You do not need to maintain it manually.
-
-Before every release, `feature:release` scans the feature source and rewrites the contract:
+The `[tool.splent.contract]` section is **auto-generated by `splent feature:contract --write`** and kept up to date by `splent feature:release`. You do not need to maintain it manually.
 
 | Field | Inferred from |
 |-------|--------------|
@@ -133,17 +164,9 @@ The `description` field is preserved across releases — set it once and it stay
 | Consumer | What it reads | Why |
 |----------|--------------|-----|
 | `feature:remove` / `feature:detach` | `requires.features` | Blocks removal if another installed feature depends on this one |
-| `feature:order` | `requires.features` | Populates the `Requires` column in the load order table |
+| `feature:diff` | All contract fields | Detects conflicts between features |
+| `export:puml` | All contract fields | Generates PlantUML diagrams |
 | `uvl:check` | (indirect, via UVL) | Validates overall product configuration consistency |
-
-**Who reads the rest:**
-
-| Consumer | What it reads | Why |
-|----------|--------------|-----|
-| `feature:release` | `[project].version` | Bumps the version before tagging and publishing |
-| `feature_installer` | `[project].name` | Confirms the package name before editable install |
-| `doctor` | `[project].version`, structure | Validates the feature cache entry is well-formed |
-| `cache:size`, `cache:status` | presence of the file | Health indicator for each cache entry |
 
 ---
 
@@ -178,8 +201,11 @@ The `version` command reads CLI and framework versions directly from their `pypr
 | `[project].version` | `version`, `doctor`, release commands | Current version |
 | `[project].requires-python` | pip | Python version constraint |
 | `[project].dependencies` | `doctor` | Runtime dependency validation |
-| `[project.optional-dependencies].features` | framework, `product:sync`, cache commands, `feature:order`, `db:seed` | Feature composition and load order |
 | `[project.optional-dependencies].dev` | pip | Development dependencies |
+| `[project.optional-dependencies].core` | pip | Core framework dependency |
+| `[tool.splent].features` | framework, CLI, startup scripts | Base feature composition (all envs) |
+| `[tool.splent].features_dev` | framework, CLI, startup scripts | Dev-only features |
+| `[tool.splent].features_prod` | framework, CLI, startup scripts | Prod-only features |
 | `[tool.splent.uvl]` | `uvl:*`, `doctor`, `feature:order` | UVL model location and metadata |
-| `[tool.splent.contract]` | `feature:remove`, `feature:detach`, `feature:order` | Feature public interface declaration |
+| `[tool.splent.contract]` | `feature:remove`, `feature:diff`, `export:puml` | Feature public interface declaration |
 | `[tool.setuptools]` | pip | Package discovery (`src/` layout) |

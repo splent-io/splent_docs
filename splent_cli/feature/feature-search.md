@@ -53,7 +53,7 @@ splent feature:search --org my-company
 
 Found 4 feature(s) in splent-io:
 
-  splent_feature_auth      v1.2.1   Authentication with JWT and session support
+  splent_feature_auth      v1.2.4   Authentication with JWT and session support
   splent_feature_mail      v0.9.1   Transactional email via SMTP / Mailgun
   splent_feature_profile   v1.0.0   User profile management
   splent_feature_redis     no releases  Redis cache and queue integration

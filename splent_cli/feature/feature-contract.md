@@ -10,7 +10,7 @@ nav_order: 27
 # feature:contract
 {: .no_toc }
 
-Infer the feature contract from source code at any time during development — no release required.
+Infer the feature contract from source code at any time — no release required.
 {: .fs-4 .fw-300 }
 
 ---
@@ -31,6 +31,18 @@ Preview what the contract would look like (dry-run):
 splent feature:contract splent_feature_notes
 ```
 
+With org and version:
+
+```
+splent feature:contract splent-io/splent_feature_auth@v1.2.4
+```
+
+Without version (auto-detects the latest cached version):
+
+```
+splent feature:contract splent_feature_auth
+```
+
 Infer and write to `pyproject.toml`:
 
 ```
@@ -49,23 +61,38 @@ splent feature:contract splent_feature_notes --write
 
 ## Description
 
-`feature:release` infers the contract automatically as part of the release pipeline. `feature:contract` gives you the same inference **at any point during development**, so you can keep the contract accurate without having to cut a release.
+`feature:contract` scans a feature's source code and infers its contract — the same logic used by `feature:release`, but available **independently at any point**.
 
 The command:
 
-1. Scans the feature source code with the same logic as `feature:release`.
+1. Scans the feature source code (routes, models, hooks, services, imports, env vars).
 2. Shows the full inferred contract.
 3. Highlights any differences from what is currently written in `pyproject.toml`.
 4. If `--write` is passed, rewrites `[tool.splent.contract]` in `pyproject.toml`.
 
 No version bump. No git tag. No publish.
 
+### Feature resolution
+
+The command accepts features in multiple formats:
+
+| Input | Resolves to |
+|-------|-------------|
+| `splent_feature_auth` | Latest cached version (e.g., `splent_feature_auth@v1.2.4`) |
+| `splent-io/splent_feature_auth` | Same, with explicit org |
+| `splent-io/splent_feature_auth@v1.2.4` | Exact version in cache |
+| `splent_feature_notes` | Editable (unversioned) feature in cache |
+
+### Shared logic with feature:release
+
+`feature:release` delegates contract updates to the same `update_contract()` function used by this command. This ensures contracts are always inferred consistently, whether during development or at release time.
+
 ---
 
 ## Example output
 
 ```
-  feature:contract — splent_feature_notes
+  feature:contract — splent_feature_auth
   ────────────────────────────────────────────────────
 
   🔍 Scanning source code…
@@ -73,29 +100,29 @@ No version bump. No git tag. No publish.
   Inferred contract:
 
   [tool.splent.contract.provides]
-  routes     = ["/notes", "/notes/new", "/notes/<int:id>"]
-  blueprints = ["notes_bp"]
-  models     = ["Note"]
+  routes     = ["/login", "/logout", "/signup/"]
+  blueprints = ["auth_bp"]
+  models     = ["User"]
   commands   = []
-  hooks      = ["layout.sidebar"]
-  services   = ["NoteService"]
+  hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
+  services   = ["AuthenticationService"]
   docker     = []
 
   [tool.splent.contract.requires]
-  features   = ["auth"]
-  env_vars   = ["SECRET_KEY"]
+  features   = ["confirmemail", "profile"]
+  env_vars   = []
 
+  ✅ Contract is already up to date.
+```
+
+When changes are detected:
+
+```
   Changes detected:
     + hooks: layout.sidebar
     + requires.features: auth
 
   Dry-run — run with --write to update pyproject.toml.
-```
-
-After `--write`:
-
-```
-  ✅ Contract written to pyproject.toml.
 ```
 
 ---
@@ -129,13 +156,14 @@ After `--write`:
 
 ## Requirements
 
-- The feature must be editable (no `@version` suffix). Versioned snapshots are immutable.
+- The feature must exist in `.splent_cache/features/` (cloned or synced).
 
 ---
 
 ## See also
 
-- [`feature:release`](/cli/feature/release) — full release pipeline (also infers contract)
+- [`feature:release`](/cli/feature/release) — full release pipeline (delegates to `update_contract()`)
 - [`feature:diff`](/cli/feature/diff) — compare contracts between features
 - [`feature:hooks`](/cli/feature/hooks) — list registered hooks
+- [`export:puml`](/cli/export/puml) — generate diagrams from contracts
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference

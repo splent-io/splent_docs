@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -468,7 +476,7 @@
 </h1>
     
 
-<p>Show the Docker container status for the active product.</p><hr />
+<p>Show Docker container status for the active product <strong>and all its features</strong>.</p><hr />
 <h2 id="usage">
   
   
@@ -480,23 +488,23 @@
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:status [--dev] [--prod]
 </code></pre></div></div>
-<h3 id="example-output">
+<h2 id="example-output">
   
   
     <a href="#example-output" class="anchor-heading" aria-labelledby="example-output"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example output
   
   
-</h3>
+</h2>
     
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app  [dev]
 
-  SERVICE                              STATUS                   PORTS
-  ────────────────────────────────────────────────────────────────────────
-  web                                  running                  5000→5000
-  db                                   running (healthy)        3306→3306
-  redis                                running                  6379→6379
-  worker                               exited (1)               —
+  SOURCE                        SERVICE                        STATUS         PORTS
+  ─────────────────────────────────────────────────────────────────────────────────────────
+  splent_feature_redis@v1.2.4   splent_feature_redis           running        6380→6379
+  splent_feature_mail@v1.2.4    splent_feature_mail_mailhog    running        1025→1025, 8025→8025
+  sample_splent_app             sample_splent_app_db           running        33329→3306
+  sample_splent_app             sample_splent_app_web          running        5269→5000
 </code></pre></div></div><hr />
 <h2 id="options">
   
@@ -536,15 +544,70 @@
 </h2>
     
 
-<p>Runs <code class="language-plaintext highlighter-rouge">docker compose ps</code> for the active product’s Docker Compose project and displays each service with its current state. Status is colour-coded:</p>
+<p>Collects container status from <strong>all Docker Compose projects</strong> in the product:</p>
+
+<ol>
+  <li><strong>Feature containers</strong> — reads <code class="language-plaintext highlighter-rouge">[tool.splent].features</code> (+ env-specific) from <code class="language-plaintext highlighter-rouge">pyproject.toml</code>, resolves each feature’s <code class="language-plaintext highlighter-rouge">docker/docker-compose.yml</code>, and queries its containers.</li>
+  <li><strong>Product containers</strong> — queries the product’s own <code class="language-plaintext highlighter-rouge">docker/docker-compose.{env}.yml</code>.</li>
+</ol>
+
+<p>Each container is shown with:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Column</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>SOURCE</strong></td>
+      <td>Which feature or the product name — tells you where the container comes from</td>
+    </tr>
+    <tr>
+      <td><strong>SERVICE</strong></td>
+      <td>Docker Compose service name</td>
+    </tr>
+    <tr>
+      <td><strong>STATUS</strong></td>
+      <td>Container state, colour-coded</td>
+    </tr>
+    <tr>
+      <td><strong>PORTS</strong></td>
+      <td>Host→container port mappings</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="status-colours">
+  
+  
+    <a href="#status-colours" class="anchor-heading" aria-labelledby="status-colours"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Status colours
+  
+  
+</h3>
+    
 
 <ul>
-  <li>Green — running / healthy</li>
-  <li>Yellow — starting / restarting</li>
-  <li>Red — exited / stopped / unhealthy</li>
-</ul>
+  <li><strong>Green</strong> — running / healthy</li>
+  <li><strong>Yellow</strong> — starting / restarting</li>
+  <li><strong>Red</strong> — exited / stopped / unhealthy</li>
+</ul><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
 
-<p>Use <code class="language-plaintext highlighter-rouge">product:logs</code> to inspect output from a specific service, or <code class="language-plaintext highlighter-rouge">product:up</code> to start stopped containers.</p>
+<ul>
+  <li><a href="/cli/product/up">product:up</a> — Start containers</li>
+  <li><a href="/cli/product/down">product:down</a> — Stop containers</li>
+  <li><a href="/cli/product/logs">product:logs</a> — Tail container logs</li>
+  <li><a href="/cli/product/port">product:port</a> — Show product URL and port</li>
+</ul>
           
 
           

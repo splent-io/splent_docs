@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -517,7 +525,7 @@
   <li><code class="language-plaintext highlighter-rouge">splent_cli</code> and <code class="language-plaintext highlighter-rouge">splent_framework</code> versions, read directly from their <code class="language-plaintext highlighter-rouge">pyproject.toml</code> files in the workspace (always up to date, regardless of when the editable install was last run)</li>
   <li>Python version</li>
   <li>Active product and its version</li>
-  <li>Every feature declared in <code class="language-plaintext highlighter-rouge">[project.optional-dependencies].features</code>, with its pinned version and whether it is present in the local cache</li>
+  <li>Every feature declared in <code class="language-plaintext highlighter-rouge">[tool.splent].features</code>, with its pinned version and whether it is present in the local cache</li>
   <li>A short <strong>fingerprint</strong> — an 8-character hash of the entire version state</li>
 </ul>
 
@@ -539,13 +547,13 @@
   Product        sample_splent_app  0.0.1
 
   Features declared in pyproject:
-  ├── splent_feature_auth          @v1.2.1   ✔ in cache
-  ├── splent_feature_redis         @v1.2.1   ✔ in cache
-  ├── splent_feature_mail          @v1.2.1   ✔ in cache
-  ├── splent_feature_public        @v1.2.1   ✔ in cache
-  ├── splent_feature_profile       @v1.2.1   ✔ in cache
-  ├── splent_feature_confirmemail  @v1.2.1   ✔ in cache
-  └── splent_feature_reset         @v1.2.1   ✖ missing from cache
+  ├── splent_feature_auth          @v1.2.4   ✔ in cache
+  ├── splent_feature_redis         @v1.2.4   ✔ in cache
+  ├── splent_feature_mail          @v1.2.4   ✔ in cache
+  ├── splent_feature_public        @v1.2.4   ✔ in cache
+  ├── splent_feature_profile       @v1.2.4   ✔ in cache
+  ├── splent_feature_confirmemail  @v1.2.4   ✔ in cache
+  └── splent_feature_reset         @v1.2.4   ✖ missing from cache
 ────────────────────────────────────────────────────────
   Fingerprint  a3f9c21e
 </code></pre></div></div>
@@ -571,8 +579,8 @@
     </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.0.1"</span><span class="w">
   </span><span class="p">},</span><span class="w">
   </span><span class="nl">"features"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
-    </span><span class="p">{</span><span class="w"> </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_auth"</span><span class="p">,</span><span class="w"> </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.2.1"</span><span class="p">,</span><span class="w"> </span><span class="nl">"in_cache"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span><span class="w">
-    </span><span class="p">{</span><span class="w"> </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_redis"</span><span class="p">,</span><span class="w"> </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.2.1"</span><span class="p">,</span><span class="w"> </span><span class="nl">"in_cache"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w">
+    </span><span class="p">{</span><span class="w"> </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_auth"</span><span class="p">,</span><span class="w"> </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.2.4"</span><span class="p">,</span><span class="w"> </span><span class="nl">"in_cache"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span><span class="w">
+    </span><span class="p">{</span><span class="w"> </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"splent_feature_redis"</span><span class="p">,</span><span class="w"> </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"v1.2.4"</span><span class="p">,</span><span class="w"> </span><span class="nl">"in_cache"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w">
   </span><span class="p">],</span><span class="w">
   </span><span class="nl">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a3f9c21e"</span><span class="w">
 </span><span class="p">}</span><span class="w">

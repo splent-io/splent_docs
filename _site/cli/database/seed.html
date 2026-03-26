@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -499,10 +507,12 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:seed splent_feature_auth
 </code></pre></div></div>
 
-<p>Reset the database before seeding:</p>
+<p>Clear all data and re-seed from scratch:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:seed --reset -y
-</code></pre></div></div><hr />
+</code></pre></div></div>
+
+<p>This deletes all row data (using <code class="language-plaintext highlighter-rouge">DELETE</code>, not <code class="language-plaintext highlighter-rouge">DROP</code>) — tables, migrations, and schema stay intact.</p><hr />
 <h2 id="options">
   
   
@@ -526,7 +536,7 @@
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">--reset</code></td>
-      <td>Run <code class="language-plaintext highlighter-rouge">db:reset</code> before seeding.</td>
+      <td>Clear all row data before seeding (tables, migrations, and schema are preserved).</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">-y</code>, <code class="language-plaintext highlighter-rouge">--yes</code></td>
@@ -581,7 +591,53 @@
 
 <p><code class="language-plaintext highlighter-rouge">self.seed(data)</code> inserts a list of model instances and returns them with database IDs assigned. It raises <code class="language-plaintext highlighter-rouge">SeederError</code> on integrity violations.</p>
 
-<p class="note">There is no <code class="language-plaintext highlighter-rouge">priority</code> attribute. Execution order is determined exclusively by the UVL dependency constraints, the same mechanism used at runtime and in <code class="language-plaintext highlighter-rouge">feature:order</code>.</p><hr />
+<p class="note">There is no <code class="language-plaintext highlighter-rouge">priority</code> attribute. Execution order is determined exclusively by the UVL dependency constraints, the same mechanism used at runtime and in <code class="language-plaintext highlighter-rouge">feature:order</code>.</p>
+<h3 id="duplicate-data">
+  
+  
+    <a href="#duplicate-data" class="anchor-heading" aria-labelledby="duplicate-data"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Duplicate data
+  
+  
+</h3>
+    
+
+<p>If the database already contains seeded data and you run <code class="language-plaintext highlighter-rouge">db:seed</code> without <code class="language-plaintext highlighter-rouge">--reset</code>, seeders will fail on duplicate entries:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>❌ AuthSeeder: duplicate data detected.
+   The database already contains seeded data.
+   Run: splent db:seed --reset
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">--reset</code> to clear all data before re-seeding. This only deletes row data — tables, migrations, and schema stay intact.</p>
+<h3 id="--reset-vs-dbreset">
+  
+  
+    <a href="#--reset-vs-dbreset" class="anchor-heading" aria-labelledby="--reset-vs-dbreset"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">--reset</code> vs <code class="language-plaintext highlighter-rouge">db:reset</code>
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">db:seed --reset</code></td>
+      <td>Clears row data (<code class="language-plaintext highlighter-rouge">DELETE</code>), then seeds. Schema untouched.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">db:reset</code></td>
+      <td>Drops ALL tables (<code class="language-plaintext highlighter-rouge">DROP</code>), re-applies migrations, recreates schema.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">db:seed --reset</code> for day-to-day development. Use <code class="language-plaintext highlighter-rouge">db:reset</code> only when the schema itself needs to be rebuilt from scratch.</p><hr />
 <h2 id="requirements">
   
   

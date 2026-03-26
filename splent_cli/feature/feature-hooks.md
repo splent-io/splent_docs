@@ -28,7 +28,7 @@ splent feature:hooks <feature_ref> [--json]
 ```
 splent feature:hooks splent_feature_auth
 splent feature:hooks splent-io/splent_feature_auth
-splent feature:hooks splent_feature_auth@v1.2.1
+splent feature:hooks splent_feature_auth@v1.2.4
 splent feature:hooks splent_feature_auth --json
 ```
 

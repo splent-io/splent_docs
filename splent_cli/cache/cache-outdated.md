@@ -25,8 +25,8 @@ splent cache:outdated
 ```
 Outdated features (2):
 
-  sample_splent_app  splent_feature_redis  v1.0.0 → v1.2.1
-  sample_splent_app  splent_feature_auth   v1.0.0 → v1.2.1
+  sample_splent_app  splent_feature_redis  v1.0.0 → v1.2.4
+  sample_splent_app  splent_feature_auth   v1.0.0 → v1.2.4
     also cached: v1.0.5
 ```
 
@@ -34,7 +34,7 @@ Outdated features (2):
 
 ## Description
 
-Compares the version declared by each product in `[project.optional-dependencies].features` against all versioned snapshots available in `.splent_cache/features/`. If a newer version exists locally, the product is listed as outdated.
+Compares the version declared by each product in `[tool.splent].features` against all versioned snapshots available in `.splent_cache/features/`. If a newer version exists locally, the product is listed as outdated.
 
 Version comparison uses semantic versioning (`v` prefix is stripped before comparing). If a version string cannot be parsed as semver, equality comparison is used as a fallback.
 

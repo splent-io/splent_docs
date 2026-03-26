@@ -43,7 +43,7 @@ This command:
 
 1. Checks that no other installed feature depends on `<feature_name>` (dependency guard).
 2. Checks that the feature has not had migrations applied (migration state guard).
-3. Removes the feature entry from `[project.optional-dependencies].features` in `pyproject.toml`.
+3. Removes the feature entry from `[tool.splent].features` in `pyproject.toml`.
 4. Removes the symlink at `<product>/features/<namespace>/<feature_name>`.
 5. Removes the feature entry from `splent.manifest.json`.
 

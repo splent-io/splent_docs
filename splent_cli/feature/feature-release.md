@@ -32,7 +32,7 @@ splent feature:release <feature_name> [<version>] [--attach]
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
-| `<version>` | Optional. Version to release (e.g. `v1.2.1`). If omitted, the semver wizard runs. |
+| `<version>` | Optional. Version to release (e.g. `v1.2.4`). If omitted, the semver wizard runs. |
 | `--attach` | After release, attach the new version to the active product. |
 
 ---
@@ -49,19 +49,19 @@ splent feature:release splent_feature_auth
 
 ```
   Fetching current version from GitHub...
-  Current version: v1.2.1
+  Current version: v1.2.4
 
   Bump type:
     [1] patch  →  v1.1.2   bug fixes, no new features
-    [2] minor  →  v1.2.1   new features, backward compatible
+    [2] minor  →  v1.2.4   new features, backward compatible
     [3] major  →  v2.0.0   breaking changes
 
   Choice: 2
 
-  Will release as v1.2.1
+  Will release as v1.2.4
   Proceed? [y/N]: y
 
-🚀 Releasing splent_io/splent_feature_auth@v1.2.1
+🚀 Releasing splent_io/splent_feature_auth@v1.2.4
 ...
 🎉 Release completed!
 ```
@@ -69,7 +69,7 @@ splent feature:release splent_feature_auth
 ### With an explicit version
 
 ```
-splent feature:release splent_feature_auth v1.2.1
+splent feature:release splent_feature_auth v1.2.4
 ```
 
 ### Release and attach to the active product
@@ -98,7 +98,7 @@ Performs a full release pipeline:
 
 ## Automatic contract inference
 
-Before any versioning step, `feature:release` scans the feature's source code and rewrites `[tool.splent.contract]` in `pyproject.toml`:
+Before any versioning step, `feature:release` delegates to [`feature:contract --write`](/cli/feature/contract) to scan the feature's source code and rewrite `[tool.splent.contract]` in `pyproject.toml`. Both commands use the same `update_contract()` function, ensuring consistent inference whether done during development or at release time.
 
 ```toml
 [tool.splent.contract]
@@ -181,7 +181,9 @@ If `--attach` is used, the feature version is also linked to the active product 
 
 ## See also
 
+- [`feature:contract`](/cli/feature/contract) — infer/update contract independently (same logic used here)
 - [`feature:attach`](/cli/feature/attach) — pin a released version to a product
 - [`feature:diff`](/cli/feature/diff) — compare two feature contracts before releasing
 - [`feature:status`](/cli/feature/status) — verify state after attaching
+- [`export:puml`](/cli/export/puml) — generate diagrams from contracts
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference

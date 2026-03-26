@@ -37,11 +37,13 @@ Seed only one feature:
 splent db:seed splent_feature_auth
 ```
 
-Reset the database before seeding:
+Clear all data and re-seed from scratch:
 
 ```
 splent db:seed --reset -y
 ```
+
+This deletes all row data (using `DELETE`, not `DROP`) — tables, migrations, and schema stay intact.
 
 ---
 
@@ -50,7 +52,7 @@ splent db:seed --reset -y
 | Option | Description |
 |--------|-------------|
 | `<feature_name>` | Optional. Seed only this feature module. |
-| `--reset` | Run `db:reset` before seeding. |
+| `--reset` | Clear all row data before seeding (tables, migrations, and schema are preserved). |
 | `-y`, `--yes` | Skip confirmation prompts. |
 
 ---
@@ -86,6 +88,27 @@ class AuthSeeder(BaseSeeder):
 
 {: .note }
 There is no `priority` attribute. Execution order is determined exclusively by the UVL dependency constraints, the same mechanism used at runtime and in `feature:order`.
+
+### Duplicate data
+
+If the database already contains seeded data and you run `db:seed` without `--reset`, seeders will fail on duplicate entries:
+
+```
+❌ AuthSeeder: duplicate data detected.
+   The database already contains seeded data.
+   Run: splent db:seed --reset
+```
+
+Use `--reset` to clear all data before re-seeding. This only deletes row data — tables, migrations, and schema stay intact.
+
+### `--reset` vs `db:reset`
+
+| Command | What it does |
+|---------|-------------|
+| `db:seed --reset` | Clears row data (`DELETE`), then seeds. Schema untouched. |
+| `db:reset` | Drops ALL tables (`DROP`), re-applies migrations, recreates schema. |
+
+Use `db:seed --reset` for day-to-day development. Use `db:reset` only when the schema itself needs to be rebuilt from scratch.
 
 ---
 

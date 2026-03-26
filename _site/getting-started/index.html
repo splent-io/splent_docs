@@ -160,7 +160,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -302,6 +302,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -718,13 +726,13 @@ This simply means that the <!-- _includes/splent.html -->
 
 <p>Attach all seven features that make up <code class="language-plaintext highlighter-rouge">sample_splent_app</code>:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_redis v1.2.1
-splent feature:attach splent-io/splent_feature_public v1.2.1
-splent feature:attach splent-io/splent_feature_mail v1.2.1
-splent feature:attach splent-io/splent_feature_confirmemail v1.2.1
-splent feature:attach splent-io/splent_feature_auth v1.2.1
-splent feature:attach splent-io/splent_feature_profile v1.2.1
-splent feature:attach splent-io/splent_feature_reset v1.2.1
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_redis v1.2.4
+splent feature:attach splent-io/splent_feature_public v1.2.4
+splent feature:attach splent-io/splent_feature_mail v1.2.4
+splent feature:attach splent-io/splent_feature_confirmemail v1.2.4
+splent feature:attach splent-io/splent_feature_auth v1.2.4
+splent feature:attach splent-io/splent_feature_profile v1.2.4
+splent feature:attach splent-io/splent_feature_reset v1.2.4
 </code></pre></div></div>
 
 <p>Each command:</p>
@@ -794,9 +802,11 @@ splent feature:attach splent-io/splent_feature_reset v1.2.1
             </span><span class="n">reset</span><span class="w"> </span><span class="p">{</span><span class="na">org</span><span class="w"> </span><span class="s1">'splent-io'</span><span class="p">,</span><span class="w"> </span><span class="na">package</span><span class="w"> </span><span class="s1">'splent_feature_reset'</span><span class="p">}</span><span class="w">
 
 </span><span class="k">constraints</span><span class="w">
-    </span><span class="n">profile</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">auth</span><span class="w">
-    </span><span class="n">confirmemail</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
-    </span><span class="n">reset</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
+	</span><span class="n">profile</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">auth</span><span class="w">
+	</span><span class="n">confirmemail</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
+	</span><span class="n">reset</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mail</span><span class="w">
+	</span><span class="n">confirmemail</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">auth</span><span class="w">
+	</span><span class="n">reset</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">auth</span><span class="w">
 </span></code></pre></div></div>
 
 <p>These constraints mean: <code class="language-plaintext highlighter-rouge">profile</code> requires <code class="language-plaintext highlighter-rouge">auth</code>, and both <code class="language-plaintext highlighter-rouge">confirmemail</code> and <code class="language-plaintext highlighter-rouge">reset</code> require <code class="language-plaintext highlighter-rouge">mail</code>. The SPLENT runtime will enforce this order automatically.</p>
@@ -897,13 +907,13 @@ splent feature:attach splent-io/splent_feature_reset v1.2.1
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_redis@v1.2.1        —
-  2    splent-io/splent_feature_public@v1.2.1       —
-  3    splent-io/splent_feature_mail@v1.2.1         —
-  4    splent-io/splent_feature_confirmemail@v1.2.1 splent_feature_mail
-  5    splent-io/splent_feature_auth@v1.2.1         —
-  6    splent-io/splent_feature_profile@v1.2.1      splent_feature_auth
-  7    splent-io/splent_feature_reset@v1.2.1        splent_feature_mail
+  1    splent-io/splent_feature_redis@v1.2.4        —
+  2    splent-io/splent_feature_public@v1.2.4       —
+  3    splent-io/splent_feature_mail@v1.2.4         —
+  4    splent-io/splent_feature_confirmemail@v1.2.4 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.2.4         —
+  6    splent-io/splent_feature_profile@v1.2.4      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.2.4        splent_feature_mail
 
   UVL: sample_splent_app.uvl
 </code></pre></div></div>

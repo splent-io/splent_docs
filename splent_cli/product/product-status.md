@@ -10,7 +10,7 @@ nav_order: 11
 # product:status
 {: .no_toc }
 
-Show the Docker container status for the active product.
+Show Docker container status for the active product **and all its features**.
 
 ---
 
@@ -20,17 +20,17 @@ Show the Docker container status for the active product.
 splent product:status [--dev] [--prod]
 ```
 
-### Example output
+## Example output
 
 ```
 sample_splent_app  [dev]
 
-  SERVICE                              STATUS                   PORTS
-  ────────────────────────────────────────────────────────────────────────
-  web                                  running                  5000→5000
-  db                                   running (healthy)        3306→3306
-  redis                                running                  6379→6379
-  worker                               exited (1)               —
+  SOURCE                        SERVICE                        STATUS         PORTS
+  ─────────────────────────────────────────────────────────────────────────────────────────
+  splent_feature_redis@v1.2.4   splent_feature_redis           running        6380→6379
+  splent_feature_mail@v1.2.4    splent_feature_mail_mailhog    running        1025→1025, 8025→8025
+  sample_splent_app             sample_splent_app_db           running        33329→3306
+  sample_splent_app             sample_splent_app_web          running        5269→5000
 ```
 
 ---
@@ -48,10 +48,31 @@ If neither flag is provided, `SPLENT_ENV` is used (defaults to `dev`).
 
 ## Description
 
-Runs `docker compose ps` for the active product's Docker Compose project and displays each service with its current state. Status is colour-coded:
+Collects container status from **all Docker Compose projects** in the product:
 
-- Green — running / healthy
-- Yellow — starting / restarting
-- Red — exited / stopped / unhealthy
+1. **Feature containers** — reads `[tool.splent].features` (+ env-specific) from `pyproject.toml`, resolves each feature's `docker/docker-compose.yml`, and queries its containers.
+2. **Product containers** — queries the product's own `docker/docker-compose.{env}.yml`.
 
-Use `product:logs` to inspect output from a specific service, or `product:up` to start stopped containers.
+Each container is shown with:
+
+| Column | Description |
+|--------|-------------|
+| **SOURCE** | Which feature or the product name — tells you where the container comes from |
+| **SERVICE** | Docker Compose service name |
+| **STATUS** | Container state, colour-coded |
+| **PORTS** | Host→container port mappings |
+
+### Status colours
+
+- **Green** — running / healthy
+- **Yellow** — starting / restarting
+- **Red** — exited / stopped / unhealthy
+
+---
+
+## See also
+
+- [product:up](/cli/product/up) — Start containers
+- [product:down](/cli/product/down) — Stop containers
+- [product:logs](/cli/product/logs) — Tail container logs
+- [product:port](/cli/product/port) — Show product URL and port

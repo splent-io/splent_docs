@@ -39,14 +39,14 @@ splent cache:usage --feature auth
 ```
 Feature usage across 3 feature(s):
 
-  splent_feature_auth@v1.2.1
+  splent_feature_auth@v1.2.4
     └── sample_splent_app
 
-  splent_feature_redis@v1.2.1
+  splent_feature_redis@v1.2.4
     ├── sample_splent_app
     └── another_product
 
-  splent_feature_mail@v1.2.1
+  splent_feature_mail@v1.2.4
     └── sample_splent_app
 ```
 

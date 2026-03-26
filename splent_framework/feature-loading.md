@@ -54,7 +54,7 @@ FeatureManager(app, strict=False).register_features()
 
 ### What it does
 
-1. Reads `[project.optional-dependencies].features` from the active product's `pyproject.toml` via `PyprojectReader`.
+1. Reads `[tool.splent].features` from the active product's `pyproject.toml` via `PyprojectReader`.
 2. Passes the raw feature strings to `FeatureLoadOrderResolver` to get a dependency-ordered list.
 3. Instantiates `FeatureLoader` and calls `load(ref)` for each `FeatureRef` in order.
 
@@ -86,7 +86,7 @@ class FeatureRef:
     org: str        # "splent-io"  (GitHub org name, with dashes)
     org_safe: str   # "splent_io"  (filesystem-safe, underscores)
     name: str       # "splent_feature_auth"
-    version: str    # "v1.2.1" or None (editable)
+    version: str    # "v1.2.4" or None (editable)
 ```
 
 ### `import_name()`
@@ -109,8 +109,8 @@ Converts raw `pyproject.toml` entry strings into `FeatureRef` objects.
 
 | Entry string | Parsed result |
 |-------------|---------------|
-| `splent_feature_auth@v1.2.1` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.1` |
-| `splent-io/splent_feature_auth@v1.2.1` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.1` |
+| `splent_feature_auth@v1.2.4` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.4` |
+| `splent-io/splent_feature_auth@v1.2.4` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.4` |
 | `splent-io/splent_feature_auth` | org=`splent-io`, name=`splent_feature_auth`, version=`None` |
 | `splent_feature_auth` | org defaults to `splent-io`, version=`None` |
 

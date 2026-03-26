@@ -29,7 +29,7 @@ splent feature:fork notepad
 Specify version:
 
 ```
-splent feature:fork notepad --version v1.2.1
+splent feature:fork notepad --version v1.2.4
 ```
 
 ---

@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -468,7 +476,7 @@
 </h1>
     
 
-<p class="fs-4 fw-300">Infer the feature contract from source code at any time during development — no release required.</p><hr />
+<p class="fs-4 fw-300">Infer the feature contract from source code at any time — no release required.</p><hr />
 <h2 id="usage">
   
   
@@ -492,6 +500,16 @@
 <p>Preview what the contract would look like (dry-run):</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:contract splent_feature_notes
+</code></pre></div></div>
+
+<p>With org and version:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:contract splent-io/splent_feature_auth@v1.2.4
+</code></pre></div></div>
+
+<p>Without version (auto-detects the latest cached version):</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:contract splent_feature_auth
 </code></pre></div></div>
 
 <p>Infer and write to <code class="language-plaintext highlighter-rouge">pyproject.toml</code>:</p>
@@ -530,18 +548,65 @@
 </h2>
     
 
-<p><code class="language-plaintext highlighter-rouge">feature:release</code> infers the contract automatically as part of the release pipeline. <code class="language-plaintext highlighter-rouge">feature:contract</code> gives you the same inference <strong>at any point during development</strong>, so you can keep the contract accurate without having to cut a release.</p>
+<p><code class="language-plaintext highlighter-rouge">feature:contract</code> scans a feature’s source code and infers its contract — the same logic used by <code class="language-plaintext highlighter-rouge">feature:release</code>, but available <strong>independently at any point</strong>.</p>
 
 <p>The command:</p>
 
 <ol>
-  <li>Scans the feature source code with the same logic as <code class="language-plaintext highlighter-rouge">feature:release</code>.</li>
+  <li>Scans the feature source code (routes, models, hooks, services, imports, env vars).</li>
   <li>Shows the full inferred contract.</li>
   <li>Highlights any differences from what is currently written in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>If <code class="language-plaintext highlighter-rouge">--write</code> is passed, rewrites <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
 </ol>
 
-<p>No version bump. No git tag. No publish.</p><hr />
+<p>No version bump. No git tag. No publish.</p>
+<h3 id="feature-resolution">
+  
+  
+    <a href="#feature-resolution" class="anchor-heading" aria-labelledby="feature-resolution"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature resolution
+  
+  
+</h3>
+    
+
+<p>The command accepts features in multiple formats:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Input</th>
+      <th>Resolves to</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_auth</code></td>
+      <td>Latest cached version (e.g., <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.4</code>)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth</code></td>
+      <td>Same, with explicit org</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth@v1.2.4</code></td>
+      <td>Exact version in cache</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_notes</code></td>
+      <td>Editable (unversioned) feature in cache</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="shared-logic-with-featurerelease">
+  
+  
+    <a href="#shared-logic-with-featurerelease" class="anchor-heading" aria-labelledby="shared-logic-with-featurerelease"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Shared logic with feature:release
+  
+  
+</h3>
+    
+
+<p><code class="language-plaintext highlighter-rouge">feature:release</code> delegates contract updates to the same <code class="language-plaintext highlighter-rouge">update_contract()</code> function used by this command. This ensures contracts are always inferred consistently, whether during development or at release time.</p><hr />
 <h2 id="example-output">
   
   
@@ -551,7 +616,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  feature:contract — splent_feature_notes
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  feature:contract — splent_feature_auth
   ────────────────────────────────────────────────────
 
   🔍 Scanning source code…
@@ -559,28 +624,28 @@
   Inferred contract:
 
   [tool.splent.contract.provides]
-  routes     = ["/notes", "/notes/new", "/notes/&lt;int:id&gt;"]
-  blueprints = ["notes_bp"]
-  models     = ["Note"]
+  routes     = ["/login", "/logout", "/signup/"]
+  blueprints = ["auth_bp"]
+  models     = ["User"]
   commands   = []
-  hooks      = ["layout.sidebar"]
-  services   = ["NoteService"]
+  hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
+  services   = ["AuthenticationService"]
   docker     = []
 
   [tool.splent.contract.requires]
-  features   = ["auth"]
-  env_vars   = ["SECRET_KEY"]
+  features   = ["confirmemail", "profile"]
+  env_vars   = []
 
-  Changes detected:
+  ✅ Contract is already up to date.
+</code></pre></div></div>
+
+<p>When changes are detected:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Changes detected:
     + hooks: layout.sidebar
     + requires.features: auth
 
   Dry-run — run with --write to update pyproject.toml.
-</code></pre></div></div>
-
-<p>After <code class="language-plaintext highlighter-rouge">--write</code>:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  ✅ Contract written to pyproject.toml.
 </code></pre></div></div><hr />
 <h2 id="what-is-scanned">
   
@@ -682,7 +747,7 @@
     
 
 <ul>
-  <li>The feature must be editable (no <code class="language-plaintext highlighter-rouge">@version</code> suffix). Versioned snapshots are immutable.</li>
+  <li>The feature must exist in <code class="language-plaintext highlighter-rouge">.splent_cache/features/</code> (cloned or synced).</li>
 </ul><hr />
 <h2 id="see-also">
   
@@ -694,9 +759,10 @@
     
 
 <ul>
-  <li><a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a> — full release pipeline (also infers contract)</li>
+  <li><a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a> — full release pipeline (delegates to <code class="language-plaintext highlighter-rouge">update_contract()</code>)</li>
   <li><a href="/cli/feature/diff"><code class="language-plaintext highlighter-rouge">feature:diff</code></a> — compare contracts between features</li>
   <li><a href="/cli/feature/hooks"><code class="language-plaintext highlighter-rouge">feature:hooks</code></a> — list registered hooks</li>
+  <li><a href="/cli/export/puml"><code class="language-plaintext highlighter-rouge">export:puml</code></a> — generate diagrams from contracts</li>
   <li><a href="/foundations/sources-of-truth/pyproject#in-a-feature">Feature contract</a> — contract format reference</li>
 </ul>
           

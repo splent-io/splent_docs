@@ -162,7 +162,7 @@
   
     <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/getting-started/" class="nav-list-link">Getting started</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Foundations category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
+    </button><a href="/foundations" class="nav-list-link">Foundations</a><ul class="nav-list"><li class="nav-list-item"><a href="/foundations/feature-lifecycle" class="nav-list-link">Feature lifecycle</a></li><li class="nav-list-item"><a href="/foundations/feature-anatomy" class="nav-list-link">Feature anatomy</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Sources of truth category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/foundations/sources-of-truth" class="nav-list-link">Sources of truth</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/pyproject" class="nav-list-link">pyproject.toml</a>
@@ -304,6 +304,14 @@
                 <a href="/cli/check/pypi" class="nav-list-link">check:pypi</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/docker" class="nav-list-link">check:docker</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/env" class="nav-list-link">check:env</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/pyproject" class="nav-list-link">check:pyproject</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/features" class="nav-list-link">check:features</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -519,7 +527,7 @@
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">&lt;version&gt;</code></td>
-      <td>Optional. Version to release (e.g. <code class="language-plaintext highlighter-rouge">v1.2.1</code>). If omitted, the semver wizard runs.</td>
+      <td>Optional. Version to release (e.g. <code class="language-plaintext highlighter-rouge">v1.2.4</code>). If omitted, the semver wizard runs.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">--attach</code></td>
@@ -550,19 +558,19 @@
 </code></pre></div></div>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Fetching current version from GitHub...
-  Current version: v1.2.1
+  Current version: v1.2.4
 
   Bump type:
     [1] patch  →  v1.1.2   bug fixes, no new features
-    [2] minor  →  v1.2.1   new features, backward compatible
+    [2] minor  →  v1.2.4   new features, backward compatible
     [3] major  →  v2.0.0   breaking changes
 
   Choice: 2
 
-  Will release as v1.2.1
+  Will release as v1.2.4
   Proceed? [y/N]: y
 
-🚀 Releasing splent_io/splent_feature_auth@v1.2.1
+🚀 Releasing splent_io/splent_feature_auth@v1.2.4
 ...
 🎉 Release completed!
 </code></pre></div></div>
@@ -575,7 +583,7 @@
 </h3>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent_feature_auth v1.2.1
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:release splent_feature_auth v1.2.4
 </code></pre></div></div>
 <h3 id="release-and-attach-to-the-active-product">
   
@@ -619,7 +627,7 @@
 </h2>
     
 
-<p>Before any versioning step, <code class="language-plaintext highlighter-rouge">feature:release</code> scans the feature’s source code and rewrites <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>:</p>
+<p>Before any versioning step, <code class="language-plaintext highlighter-rouge">feature:release</code> delegates to <a href="/cli/feature/contract"><code class="language-plaintext highlighter-rouge">feature:contract --write</code></a> to scan the feature’s source code and rewrite <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>. Both commands use the same <code class="language-plaintext highlighter-rouge">update_contract()</code> function, ensuring consistent inference whether done during development or at release time.</p>
 
 <div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[tool.splent.contract]</span>
 <span class="py">description</span> <span class="p">=</span> <span class="s">"Authentication feature"</span>   <span class="c"># ← preserved if already set</span>
@@ -785,9 +793,11 @@
     
 
 <ul>
+  <li><a href="/cli/feature/contract"><code class="language-plaintext highlighter-rouge">feature:contract</code></a> — infer/update contract independently (same logic used here)</li>
   <li><a href="/cli/feature/attach"><code class="language-plaintext highlighter-rouge">feature:attach</code></a> — pin a released version to a product</li>
   <li><a href="/cli/feature/diff"><code class="language-plaintext highlighter-rouge">feature:diff</code></a> — compare two feature contracts before releasing</li>
   <li><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a> — verify state after attaching</li>
+  <li><a href="/cli/export/puml"><code class="language-plaintext highlighter-rouge">export:puml</code></a> — generate diagrams from contracts</li>
   <li><a href="/foundations/sources-of-truth/pyproject#in-a-feature">Feature contract</a> — contract format reference</li>
 </ul>
           

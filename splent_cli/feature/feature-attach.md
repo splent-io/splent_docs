@@ -26,7 +26,7 @@ splent feature:attach <namespace>/<feature_name> <version>
 ## Example
 
 ```
-splent feature:attach splent-io/splent_feature_auth v1.2.1
+splent feature:attach splent-io/splent_feature_auth v1.2.4
 ```
 
 ---
@@ -37,7 +37,7 @@ This command:
 
 1. Verifies that the specified GitHub tag exists.
 2. Clones the feature version into `.splent_cache` (if not already cached).
-3. Adds `<feature_name>@<version>` to `[project.optional-dependencies].features` in the product's `pyproject.toml`.
+3. Adds `<feature_name>@<version>` to `[tool.splent].features` in the product's `pyproject.toml`.
 4. Creates a versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
 5. Records the feature in `splent.manifest.json` with state **`declared`**.
 
