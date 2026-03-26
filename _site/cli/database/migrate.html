@@ -362,6 +362,10 @@
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li><li class="nav-list-item">
                 <a href="/cli/misc/makefile" class="nav-list-link">Makefile</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Export category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/export" class="nav-list-link">Export</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/export/puml" class="nav-list-link">export:puml</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
@@ -474,7 +478,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:migrate &lt;feature_name&gt;
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:migrate [FEATURE]
 </code></pre></div></div>
 <h3 id="examples">
   
@@ -507,11 +511,28 @@
 
 <ol>
   <li>Generates new migration scripts by comparing the current models against the database schema (<code class="language-plaintext highlighter-rouge">alembic revision --autogenerate</code>).</li>
+  <li><strong>Detects empty migrations</strong> (no schema changes) and removes them automatically — preventing accumulation of stub files with only <code class="language-plaintext highlighter-rouge">pass</code>.</li>
   <li>Applies all pending migrations (<code class="language-plaintext highlighter-rouge">alembic upgrade head</code>).</li>
   <li>Updates the <code class="language-plaintext highlighter-rouge">splent_migrations</code> table with the current revision.</li>
 </ol>
 
-<p>Each feature uses an isolated Alembic version table named <code class="language-plaintext highlighter-rouge">alembic_&lt;feature_name&gt;</code>, so migrations never interfere with each other.</p><hr />
+<p>Each feature uses an isolated Alembic version table named <code class="language-plaintext highlighter-rouge">alembic_&lt;feature_name&gt;</code>, so migrations never interfere with each other.</p>
+
+<p>Migration directories are resolved via the product’s <code class="language-plaintext highlighter-rouge">features/</code> symlinks first, falling back to <code class="language-plaintext highlighter-rouge">importlib</code> for pip-installed features.</p>
+
+<blockquote class="note">
+  <p>During product startup (<code class="language-plaintext highlighter-rouge">product:derive</code>), the entrypoint runs <code class="language-plaintext highlighter-rouge">db:upgrade</code> (not <code class="language-plaintext highlighter-rouge">db:migrate</code>) to apply existing migrations without generating new ones. Use <code class="language-plaintext highlighter-rouge">db:migrate</code> only during development when you have changed a model.</p>
+</blockquote><hr />
+<h2 id="migration-order">
+  
+  
+    <a href="#migration-order" class="anchor-heading" aria-labelledby="migration-order"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Migration order
+  
+  
+</h2>
+    
+
+<p>Migrations are applied in <strong>dependency order</strong> based on UVL constraints. For example, if <code class="language-plaintext highlighter-rouge">profile =&gt; auth</code> is declared in the UVL file, <code class="language-plaintext highlighter-rouge">auth</code> migrations run before <code class="language-plaintext highlighter-rouge">profile</code>.</p><hr />
 <h2 id="migration-system">
   
   
@@ -552,6 +573,20 @@
   <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> must be set.</li>
   <li>The database must be reachable.</li>
   <li>The feature must have a <code class="language-plaintext highlighter-rouge">migrations/</code> directory.</li>
+</ul>
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/database/upgrade">db:upgrade</a> — Apply pending migrations without generating new ones</li>
+  <li><a href="/cli/database/status">db:status</a> — Show current migration status</li>
+  <li><a href="/cli/database/reset">db:reset</a> — Drop all tables and re-apply migrations</li>
 </ul>
           
 

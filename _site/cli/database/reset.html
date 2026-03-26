@@ -362,6 +362,10 @@
                 <a href="/cli/misc/command-create" class="nav-list-link">command:create</a>
               </li><li class="nav-list-item">
                 <a href="/cli/misc/makefile" class="nav-list-link">Makefile</a>
+              </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Export category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button><a href="/cli/export" class="nav-list-link">Export</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/export/puml" class="nav-list-link">export:puml</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
@@ -464,7 +468,7 @@
 </h1>
     
 
-<p>Reset the database, optionally clearing all migration history and regenerating from scratch.</p><hr />
+<p>Drop all tables and re-apply migrations from scratch.</p><hr />
 <h2 id="usage">
   
   
@@ -474,7 +478,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:reset [--clear-migrations] [-y]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:reset [-y]
 </code></pre></div></div>
 <h3 id="examples">
   
@@ -485,17 +489,12 @@
 </h3>
     
 
-<p>Reset data only (keep migrations, re-apply them):</p>
+<p>Full reset with confirmation prompt:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:reset
 </code></pre></div></div>
 
-<p>Full reset — drop all tracking tables, wipe version files, regenerate:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:reset --clear-migrations
-</code></pre></div></div>
-
-<p>Skip confirmation prompt:</p>
+<p>Skip confirmation:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:reset -y
 </code></pre></div></div><hr />
@@ -517,10 +516,6 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">--clear-migrations</code></td>
-      <td>Drop <code class="language-plaintext highlighter-rouge">alembic_&lt;feature&gt;</code> tables, clear <code class="language-plaintext highlighter-rouge">versions/*.py</code>, wipe <code class="language-plaintext highlighter-rouge">splent_migrations</code>, and regenerate all migrations.</td>
-    </tr>
-    <tr>
       <td><code class="language-plaintext highlighter-rouge">-y</code>, <code class="language-plaintext highlighter-rouge">--yes</code></td>
       <td>Skip the confirmation prompt.</td>
     </tr>
@@ -534,37 +529,29 @@
   
 </h2>
     
-<h3 id="without---clear-migrations">
-  
-  
-    <a href="#without---clear-migrations" class="anchor-heading" aria-labelledby="without---clear-migrations"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Without <code class="language-plaintext highlighter-rouge">--clear-migrations</code>
-  
-  
-</h3>
-    
+
+<p>Performs a <strong>full database reset</strong> in this order:</p>
 
 <ol>
-  <li>Deletes all row data from every table (except Alembic tracking tables).</li>
-  <li>Clears uploaded files.</li>
-  <li>Re-applies existing migrations per feature via <code class="language-plaintext highlighter-rouge">alembic upgrade head</code>.</li>
+  <li><strong>Drops ALL tables</strong> — including data tables, <code class="language-plaintext highlighter-rouge">alembic_&lt;feature&gt;</code> version tables, and <code class="language-plaintext highlighter-rouge">splent_migrations</code>. Uses <code class="language-plaintext highlighter-rouge">SET FOREIGN_KEY_CHECKS = 0</code> to handle FK constraints.</li>
+  <li><strong>Recreates</strong> the <code class="language-plaintext highlighter-rouge">splent_migrations</code> tracking table.</li>
+  <li><strong>Clears uploaded files</strong>.</li>
+  <li><strong>Re-applies all existing feature migrations</strong> via <code class="language-plaintext highlighter-rouge">alembic upgrade head</code>, respecting UVL dependency order (e.g., <code class="language-plaintext highlighter-rouge">auth</code> before <code class="language-plaintext highlighter-rouge">profile</code>).</li>
 </ol>
-<h3 id="with---clear-migrations">
+
+<blockquote class="warning">
+  <p>This command destroys all data in the database. Feature migration <strong>files</strong> are NOT deleted — only the database is wiped and rebuilt.</p>
+</blockquote><hr />
+<h2 id="migration-order">
   
   
-    <a href="#with---clear-migrations" class="anchor-heading" aria-labelledby="with---clear-migrations"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> With <code class="language-plaintext highlighter-rouge">--clear-migrations</code>
+    <a href="#migration-order" class="anchor-heading" aria-labelledby="migration-order"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Migration order
   
   
-</h3>
+</h2>
     
 
-<ol>
-  <li>Deletes all row data.</li>
-  <li>Clears uploaded files.</li>
-  <li>Drops all <code class="language-plaintext highlighter-rouge">alembic_&lt;feature&gt;</code> version tables.</li>
-  <li>Deletes all <code class="language-plaintext highlighter-rouge">*.py</code> files from each feature’s <code class="language-plaintext highlighter-rouge">migrations/versions/</code>.</li>
-  <li>Clears the <code class="language-plaintext highlighter-rouge">splent_migrations</code> table.</li>
-  <li>Regenerates and applies fresh migrations for every feature.</li>
-</ol><hr />
+<p>Migrations are applied in <strong>dependency order</strong> based on UVL constraints, ensuring that tables referenced by foreign keys are created first.</p><hr />
 <h2 id="requirements">
   
   
@@ -577,6 +564,21 @@
 <ul>
   <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> must be set.</li>
   <li>The database must be reachable.</li>
+</ul>
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/cli/database/migrate">db:migrate</a> — Generate and apply new migrations</li>
+  <li><a href="/cli/database/upgrade">db:upgrade</a> — Apply pending migrations</li>
+  <li><a href="/cli/database/status">db:status</a> — Show current migration status</li>
+  <li><a href="/cli/database/seed">db:seed</a> — Populate the database after reset</li>
 </ul>
           
 

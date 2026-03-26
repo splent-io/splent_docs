@@ -10,31 +10,25 @@ nav_order: 5
 # db:reset
 {: .no_toc }
 
-Reset the database, optionally clearing all migration history and regenerating from scratch.
+Drop all tables and re-apply migrations from scratch.
 
 ---
 
 ## Usage
 
 ```
-splent db:reset [--clear-migrations] [-y]
+splent db:reset [-y]
 ```
 
 ### Examples
 
-Reset data only (keep migrations, re-apply them):
+Full reset with confirmation prompt:
 
 ```
 splent db:reset
 ```
 
-Full reset — drop all tracking tables, wipe version files, regenerate:
-
-```
-splent db:reset --clear-migrations
-```
-
-Skip confirmation prompt:
+Skip confirmation:
 
 ```
 splent db:reset -y
@@ -46,27 +40,27 @@ splent db:reset -y
 
 | Option | Description |
 |--------|-------------|
-| `--clear-migrations` | Drop `alembic_<feature>` tables, clear `versions/*.py`, wipe `splent_migrations`, and regenerate all migrations. |
 | `-y`, `--yes` | Skip the confirmation prompt. |
 
 ---
 
 ## Description
 
-### Without `--clear-migrations`
+Performs a **full database reset** in this order:
 
-1. Deletes all row data from every table (except Alembic tracking tables).
-2. Clears uploaded files.
-3. Re-applies existing migrations per feature via `alembic upgrade head`.
+1. **Drops ALL tables** — including data tables, `alembic_<feature>` version tables, and `splent_migrations`. Uses `SET FOREIGN_KEY_CHECKS = 0` to handle FK constraints.
+2. **Recreates** the `splent_migrations` tracking table.
+3. **Clears uploaded files**.
+4. **Re-applies all existing feature migrations** via `alembic upgrade head`, respecting UVL dependency order (e.g., `auth` before `profile`).
 
-### With `--clear-migrations`
+{: .warning }
+> This command destroys all data in the database. Feature migration **files** are NOT deleted — only the database is wiped and rebuilt.
 
-1. Deletes all row data.
-2. Clears uploaded files.
-3. Drops all `alembic_<feature>` version tables.
-4. Deletes all `*.py` files from each feature's `migrations/versions/`.
-5. Clears the `splent_migrations` table.
-6. Regenerates and applies fresh migrations for every feature.
+---
+
+## Migration order
+
+Migrations are applied in **dependency order** based on UVL constraints, ensuring that tables referenced by foreign keys are created first.
 
 ---
 
@@ -74,3 +68,10 @@ splent db:reset -y
 
 - `SPLENT_APP` must be set.
 - The database must be reachable.
+
+## See also
+
+- [db:migrate](/cli/database/migrate) — Generate and apply new migrations
+- [db:upgrade](/cli/database/upgrade) — Apply pending migrations
+- [db:status](/cli/database/status) — Show current migration status
+- [db:seed](/cli/database/seed) — Populate the database after reset

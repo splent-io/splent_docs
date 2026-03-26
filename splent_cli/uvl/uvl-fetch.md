@@ -32,4 +32,6 @@ splent uvl:fetch [--force]
 
 ## Description
 
-Fetches the UVL file from UVLHub (or the configured mirror) based on the `[tool.splent.uvl]` section in `pyproject.toml` and caches it locally for use by other `uvl:*` commands.
+Fetches the UVL file from UVLHub (or the configured mirror) based on the `[tool.splent.uvl]` section in `pyproject.toml` and saves it to `<product>/uvl/` for use by other `uvl:*` commands.
+
+If the UVL file already exists locally, the command will **ask for confirmation** before overwriting. Use `--force` to skip the prompt and always re-download.
