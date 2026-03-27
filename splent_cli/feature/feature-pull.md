@@ -55,7 +55,7 @@ Pulling 4 editable feature(s):
 
 ## Description
 
-Scans `.splent_cache/features/` for editable entries (directories without a `@version` suffix) and runs `git pull --ff-only` in each one. Versioned snapshots (e.g. `splent_feature_auth@v1.2.4`) are skipped — they are immutable by design.
+Scans `.splent_cache/features/` for editable entries (directories without a `@version` suffix) and runs `git pull --ff-only` in each one. Versioned snapshots (e.g. `splent_feature_auth@v1.2.5`) are skipped — they are immutable by design.
 
 `<feature_name>` accepts both `namespace/feature_name` and plain `feature_name` formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace.
 

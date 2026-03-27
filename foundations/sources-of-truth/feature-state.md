@@ -55,10 +55,10 @@ Every product has a `splent.manifest.json` file that tracks the lifecycle state 
   "schema_version": "1",
   "updated_at": "2026-03-23T12:00:00Z",
   "features": {
-    "splent_io/splent_feature_auth@v1.2.4": {
+    "splent_io/splent_feature_auth@v1.2.5": {
       "namespace": "splent_io",
       "name": "splent_feature_auth",
-      "version": "v1.2.4",
+      "version": "v1.2.5",
       "mode": "pinned",
       "state": "declared",
       "declared_at": "2026-03-23T12:00:00Z",
@@ -66,10 +66,10 @@ Every product has a `splent.manifest.json` file that tracks the lifecycle state 
       "migrated_at": null,
       "updated_at": "2026-03-23T12:00:00Z"
     },
-    "splent_io/splent_feature_redis@v1.2.4": {
+    "splent_io/splent_feature_redis@v1.2.5": {
       "namespace": "splent_io",
       "name": "splent_feature_redis",
-      "version": "v1.2.4",
+      "version": "v1.2.5",
       "mode": "pinned",
       "state": "active",
       "declared_at": "2026-03-22T09:00:00Z",
@@ -159,10 +159,10 @@ splent feature:status
   ──────────────────────────────────────────────────────────────────
   Feature                                    Mode      Progress       State
   ──────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.4       pinned    ●─●─●─●        active
-  splent_io/splent_feature_public@v1.2.4     pinned    ●─●─●─●        active
-  splent_io/splent_feature_redis@v1.2.4      pinned    ●─●─○─○        installed
-  splent_io/splent_feature_mail@v1.2.4       pinned    ○─○─○─○        declared
+  splent_io/splent_feature_auth@v1.2.5       pinned    ●─●─●─●        active
+  splent_io/splent_feature_public@v1.2.5     pinned    ●─●─●─●        active
+  splent_io/splent_feature_redis@v1.2.5      pinned    ●─●─○─○        installed
+  splent_io/splent_feature_mail@v1.2.5       pinned    ○─○─○─○        declared
 ```
 
 Progress dots represent: `declared ─ installed ─ migrated ─ active`

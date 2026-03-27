@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -476,7 +476,7 @@
 </h1>
     
 
-<p>Run the test suite for one or all features of the active product.</p><hr />
+<p>Run the test suite for one or all features of the active product, with granular level selection.</p><hr />
 <h2 id="usage">
   
   
@@ -486,7 +486,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test [&lt;feature_name&gt;] [-k KEYWORD] [-v]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test [&lt;feature_name&gt;] [--unit] [--integration] [--functional] [--e2e] [--load] [-k KEYWORD] [-v]
 </code></pre></div></div>
 
 <div class="table-wrapper"><table>
@@ -499,18 +499,40 @@
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
-      <td>Optional. Run tests only for this feature (e.g. <code class="language-plaintext highlighter-rouge">splent_feature_auth</code> or just <code class="language-plaintext highlighter-rouge">auth</code>). If omitted, all declared features are tested.</td>
+      <td>Optional. Run tests only for this feature (e.g. <code class="language-plaintext highlighter-rouge">auth</code>). If omitted, all declared features are tested.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--unit</code></td>
+      <td>Run only unit tests.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--integration</code></td>
+      <td>Run only integration tests.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--functional</code></td>
+      <td>Run only functional tests.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--e2e</code></td>
+      <td>Run only end-to-end (Selenium) tests.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--load</code></td>
+      <td>Run only load (Locust) tests.</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">-k KEYWORD</code></td>
-      <td>Only run tests whose name matches this keyword (passed directly to pytest).</td>
+      <td>Only run tests whose name matches this keyword (passed to pytest).</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">-v</code></td>
       <td>Verbose pytest output.</td>
     </tr>
   </tbody>
-</table></div><hr />
+</table></div>
+
+<p>When no level flags are given, the default is <code class="language-plaintext highlighter-rouge">--unit --integration --functional</code>.</p><hr />
 <h2 id="examples">
   
   
@@ -520,7 +542,7 @@
 </h2>
     
 
-<p>Test all features:</p>
+<p>Test all features (default levels):</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test
 </code></pre></div></div>
@@ -530,14 +552,19 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test auth
 </code></pre></div></div>
 
-<p>Run only tests matching a keyword:</p>
+<p>Only unit tests (fastest — no DB, no HTTP):</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test -k test_login
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test --unit
 </code></pre></div></div>
 
-<p>Single feature, verbose:</p>
+<p>Only integration tests for a specific feature:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test auth -v
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test profile --integration -v
+</code></pre></div></div>
+
+<p>Keyword filter across all features:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test -k test_login
 </code></pre></div></div>
 <h3 id="example-output">
   
@@ -548,71 +575,136 @@
 </h3>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>🧪 Running tests for 5 feature(s)...
-
-  ▶  splent_feature_confirmemail
-1 passed in 0.79s
-
-  ▶  splent_feature_auth
-5 passed in 1.42s
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>🧪 Running tests for profile [unit, integration, functional]...
 
   ▶  splent_feature_profile
-1 passed in 0.88s
+     unit
+4 passed in 0.15s
+     integration
+3 passed in 1.39s
+     functional
+1 passed in 1.22s
 
-  ▶  splent_feature_reset
-1 passed in 0.65s
-
-  ▶  splent_feature_mail
-1 passed in 0.71s
-
-✅ All 5 feature(s) passed.
+✅ 3 passed.
 </code></pre></div></div><hr />
-<h2 id="description">
+<h2 id="test-structure">
   
   
-    <a href="#description" class="anchor-heading" aria-labelledby="description"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Description
+    <a href="#test-structure" class="anchor-heading" aria-labelledby="test-structure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Test structure
   
   
 </h2>
     
 
-<p>Reads the features declared in the active product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code> and runs pytest on each one individually, each in its own session.</p>
-<h3 id="test-discovery">
+<p>Each feature follows a layered test structure:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tests/
+├── conftest.py           # Shared fixtures (imports from splent_framework.fixtures)
+├── unit/                 # Mocked dependencies, no DB, no HTTP — fast
+│   └── test_services.py
+├── integration/          # Real test DB, repositories, services
+│   └── test_repositories.py
+├── functional/           # Flask test_client, full HTTP request/response cycles
+│   └── test_routes.py
+├── e2e/                  # Selenium browser automation (real server required)
+│   └── test_browser.py
+└── load/                 # Locust performance tests
+    └── locustfile.py
+</code></pre></div></div>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>What it tests</th>
+      <th>Dependencies</th>
+      <th>Speed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>unit</strong></td>
+      <td>Services, helpers in isolation</td>
+      <td>Mocks only</td>
+      <td>~0.1s</td>
+    </tr>
+    <tr>
+      <td><strong>integration</strong></td>
+      <td>Repositories, DB queries, relationships</td>
+      <td>Test database</td>
+      <td>~1s</td>
+    </tr>
+    <tr>
+      <td><strong>functional</strong></td>
+      <td>HTTP endpoints, redirects, rendered HTML</td>
+      <td>Flask test client + DB</td>
+      <td>~1s</td>
+    </tr>
+    <tr>
+      <td><strong>e2e</strong></td>
+      <td>Full browser flows</td>
+      <td>Running server + Selenium</td>
+      <td>~10s</td>
+    </tr>
+    <tr>
+      <td><strong>load</strong></td>
+      <td>Performance under concurrent users</td>
+      <td>Running server + Locust</td>
+      <td>varies</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="writing-tests-at-each-level">
   
   
-    <a href="#test-discovery" class="anchor-heading" aria-labelledby="test-discovery"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Test discovery
+    <a href="#writing-tests-at-each-level" class="anchor-heading" aria-labelledby="writing-tests-at-each-level"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Writing tests at each level
   
   
 </h3>
     
 
-<p>Tests are discovered at <code class="language-plaintext highlighter-rouge">src/{namespace}/{feature_name}/tests/</code> inside each feature’s cache directory. Both flat and namespace-package layouts are supported:</p>
+<p><strong>Unit tests</strong> should mock all external dependencies:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>src/splent_io/splent_feature_auth/tests/   ← namespace package (standard)
-src/splent_feature_auth/tests/             ← flat layout (fallback)
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">unittest.mock</span> <span class="kn">import</span> <span class="n">MagicMock</span>
+<span class="kn">from</span> <span class="n">splent_io.splent_feature_auth.services</span> <span class="kn">import</span> <span class="n">AuthenticationService</span>
+
+<span class="k">def</span> <span class="nf">test_login_calls_repository</span><span class="p">():</span>
+    <span class="n">repo</span> <span class="o">=</span> <span class="nc">MagicMock</span><span class="p">()</span>
+    <span class="n">repo</span><span class="p">.</span><span class="n">get_by_email</span><span class="p">.</span><span class="n">return_value</span> <span class="o">=</span> <span class="nc">MagicMock</span><span class="p">(</span><span class="n">check_password</span><span class="o">=</span><span class="nc">MagicMock</span><span class="p">(</span><span class="n">return_value</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+    <span class="n">service</span> <span class="o">=</span> <span class="nc">AuthenticationService</span><span class="p">(</span><span class="n">user_repository</span><span class="o">=</span><span class="n">repo</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">service</span><span class="p">.</span><span class="nf">login</span><span class="p">(</span><span class="sh">"</span><span class="s">user@test.com</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">pass</span><span class="sh">"</span><span class="p">)</span> <span class="ow">is</span> <span class="bp">True</span>
 </code></pre></div></div>
 
-<p>Selenium tests are excluded automatically (<code class="language-plaintext highlighter-rouge">--ignore-glob=*selenium*</code>).</p>
-<h3 id="cross-feature-imports">
+<p><strong>Integration tests</strong> use the real database via <code class="language-plaintext highlighter-rouge">test_client</code> fixture:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.db</span> <span class="kn">import</span> <span class="n">db</span>
+<span class="kn">from</span> <span class="n">splent_io.splent_feature_auth.models</span> <span class="kn">import</span> <span class="n">User</span>
+
+<span class="k">def</span> <span class="nf">test_create_user</span><span class="p">(</span><span class="n">test_client</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">test_client</span><span class="p">.</span><span class="n">application</span><span class="p">.</span><span class="nf">app_context</span><span class="p">():</span>
+        <span class="n">user</span> <span class="o">=</span> <span class="nc">User</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="sh">"</span><span class="s">test@test.com</span><span class="sh">"</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+        <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">add</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
+        <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">commit</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="n">user</span><span class="p">.</span><span class="nb">id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span>
+</code></pre></div></div>
+
+<p><strong>Functional tests</strong> exercise HTTP endpoints:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">test_login_page_renders</span><span class="p">(</span><span class="n">test_client</span><span class="p">):</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">test_client</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="sh">"</span><span class="s">/login</span><span class="sh">"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">response</span><span class="p">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">200</span>
+    <span class="k">assert</span> <span class="sa">b</span><span class="sh">"</span><span class="s">Login</span><span class="sh">"</span> <span class="ow">in</span> <span class="n">response</span><span class="p">.</span><span class="n">data</span>
+</code></pre></div></div><hr />
+<h2 id="cross-feature-imports">
   
   
     <a href="#cross-feature-imports" class="anchor-heading" aria-labelledby="cross-feature-imports"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Cross-feature imports
   
   
-</h3>
+</h2>
     
 
-<p>The <code class="language-plaintext highlighter-rouge">PYTHONPATH</code> for every pytest session includes the <code class="language-plaintext highlighter-rouge">src/</code> directory of <strong>all</strong> cached features, not just the one being tested. This means a feature whose tests import models or services from another feature (e.g. <code class="language-plaintext highlighter-rouge">splent_feature_profile</code> importing <code class="language-plaintext highlighter-rouge">splent_feature_auth.models</code>) will resolve correctly even when run in isolation.</p>
-<h3 id="exit-code">
-  
-  
-    <a href="#exit-code" class="anchor-heading" aria-labelledby="exit-code"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Exit code
-  
-  
-</h3>
-    
-
-<p>Exits with code <code class="language-plaintext highlighter-rouge">1</code> if any feature has failing tests, making it suitable for CI pipelines.</p><hr />
+<p>The <code class="language-plaintext highlighter-rouge">PYTHONPATH</code> for every pytest session includes the <code class="language-plaintext highlighter-rouge">src/</code> directory of <strong>all</strong> features (workspace root + cache), not just the one being tested. This means a feature whose tests import models from another feature (e.g. <code class="language-plaintext highlighter-rouge">splent_feature_profile</code> importing <code class="language-plaintext highlighter-rouge">splent_feature_auth.models</code>) will resolve correctly.</p><hr />
 <h2 id="requirements">
   
   
@@ -622,11 +714,11 @@ src/splent_feature_auth/tests/             ← flat layout (fallback)
 </h2>
     
 
-<p>The command validates the testing environment before running any tests:</p>
+<p>The command validates the testing environment before running:</p>
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">TESTING</code> must be <code class="language-plaintext highlighter-rouge">True</code> in the Flask app configuration.</li>
-  <li><code class="language-plaintext highlighter-rouge">SQLALCHEMY_DATABASE_URI</code> must contain <code class="language-plaintext highlighter-rouge">test</code> to prevent accidentally running tests against a production database.</li>
+  <li><code class="language-plaintext highlighter-rouge">SQLALCHEMY_DATABASE_URI</code> must contain <code class="language-plaintext highlighter-rouge">test</code> to prevent running against a production database.</li>
 </ul>
 
 <p class="warning">Run this command inside the development container where the test database is available, not on the host machine.</p><hr />
@@ -640,9 +732,10 @@ src/splent_feature_auth/tests/             ← flat layout (fallback)
     
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">feature:test</code> replaces the old <code class="language-plaintext highlighter-rouge">splent test</code> command with consistent <code class="language-plaintext highlighter-rouge">entity:action</code> naming and proper namespace-package support.</li>
-  <li>Features that have no <code class="language-plaintext highlighter-rouge">tests/</code> directory are silently skipped.</li>
-  <li>Features not found on disk (not yet cloned or cached) are skipped with a warning.</li>
+  <li>Directories with no <code class="language-plaintext highlighter-rouge">test_*.py</code> files are skipped silently.</li>
+  <li>Features not found on disk are skipped with a warning.</li>
+  <li>Exit code <code class="language-plaintext highlighter-rouge">1</code> if any test suite fails — suitable for CI pipelines.</li>
+  <li><code class="language-plaintext highlighter-rouge">feature:create</code> scaffolds the full test directory structure automatically.</li>
 </ul>
           
 

@@ -23,13 +23,13 @@ splent feature:delete <namespace>/<feature_name> <version> [--force]
 ### Example
 
 ```
-splent feature:delete splent_io/notepad v1.2.4
+splent feature:delete splent_io/notepad v1.2.5
 ```
 
 Delete without confirmation:
 
 ```
-splent feature:delete splent_io/notepad v1.2.4 --force
+splent feature:delete splent_io/notepad v1.2.5 --force
 ```
 
 If no namespace is provided, `splent-io` is used by default.

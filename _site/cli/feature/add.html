@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -476,7 +476,7 @@
 </h1>
     
 
-<p class="fs-4 fw-300">Add a local (non-versioned) editable feature from the cache to the active product.</p><hr />
+<p class="fs-4 fw-300">Add a local (non-versioned) editable feature from the workspace root to the active product.</p><hr />
 <h2 id="usage">
   
   
@@ -512,13 +512,13 @@
 
 <ol>
   <li>Validates the <code class="language-plaintext highlighter-rouge">&lt;namespace&gt;/&lt;feature_name&gt;</code> format.</li>
-  <li>Checks that the feature exists in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</li>
+  <li>Checks that the feature exists at the <strong>workspace root</strong> (<code class="language-plaintext highlighter-rouge">/workspace/&lt;feature_name&gt;/</code>).</li>
   <li>Adds the feature to <code class="language-plaintext highlighter-rouge">[tool.splent].features</code> in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
-  <li>Creates a symlink at <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;</code> pointing to the cache entry.</li>
-  <li>Records the feature in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> with state <strong><code class="language-plaintext highlighter-rouge">declared</code></strong>.</li>
+  <li>Creates a symlink at <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;</code> pointing to the workspace root.</li>
+  <li>Records the feature in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> with state <strong><code class="language-plaintext highlighter-rouge">declared</code></strong> and mode <strong><code class="language-plaintext highlighter-rouge">editable</code></strong>.</li>
 </ol>
 
-<p>The feature is now part of the product but not yet installed. Run <code class="language-plaintext highlighter-rouge">splent product:sync</code> to pip-install it.</p><hr />
+<p>The feature is now part of the product but not yet installed. Run <code class="language-plaintext highlighter-rouge">splent product:run</code> to pip-install it.</p><hr />
 <h2 id="requirements">
   
   
@@ -530,7 +530,7 @@
 
 <ul>
   <li>A product must be selected (<code class="language-plaintext highlighter-rouge">splent product:select</code>).</li>
-  <li>The feature must already exist in the local cache. Use <code class="language-plaintext highlighter-rouge">splent feature:create</code> or <code class="language-plaintext highlighter-rouge">splent feature:clone</code> first if needed.</li>
+  <li>The feature must already exist at the workspace root. Use <code class="language-plaintext highlighter-rouge">splent feature:create</code> first if needed.</li>
   <li><code class="language-plaintext highlighter-rouge">SPLENT_APP</code> must be set.</li>
 </ul><hr />
 <h2 id="result">
@@ -542,10 +542,10 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;/  →  .splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;/
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt; → ../../../&lt;feature_name&gt;  (workspace root)
 </code></pre></div></div>
 
-<p>State in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code>: <code class="language-plaintext highlighter-rouge">declared</code></p><hr />
+<p>State in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code>: <code class="language-plaintext highlighter-rouge">declared</code>, mode: <code class="language-plaintext highlighter-rouge">editable</code></p><hr />
 <h2 id="see-also">
   
   
@@ -559,7 +559,7 @@
   <li><a href="/cli/feature/attach"><code class="language-plaintext highlighter-rouge">feature:attach</code></a> — add a versioned (pinned) release instead</li>
   <li><a href="/cli/feature/remove"><code class="language-plaintext highlighter-rouge">feature:remove</code></a> — undo this operation</li>
   <li><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a> — verify the feature state</li>
-  <li><a href="/cli/product/sync"><code class="language-plaintext highlighter-rouge">product:sync</code></a> — install all declared features</li>
+  <li><a href="/cli/product/sync"><code class="language-plaintext highlighter-rouge">product:sync</code></a> — re-sync all symlinks</li>
 </ul>
           
 

@@ -10,7 +10,7 @@ nav_order: 2
 # feature:add
 {: .no_toc }
 
-Add a local (non-versioned) editable feature from the cache to the active product.
+Add a local (non-versioned) editable feature from the workspace root to the active product.
 {: .fs-4 .fw-300 }
 
 ---
@@ -36,19 +36,19 @@ splent feature:add splent-io/splent_feature_auth
 This command:
 
 1. Validates the `<namespace>/<feature_name>` format.
-2. Checks that the feature exists in `.splent_cache`.
+2. Checks that the feature exists at the **workspace root** (`/workspace/<feature_name>/`).
 3. Adds the feature to `[tool.splent].features` in the product's `pyproject.toml`.
-4. Creates a symlink at `<product>/features/<namespace>/<feature_name>` pointing to the cache entry.
-5. Records the feature in `splent.manifest.json` with state **`declared`**.
+4. Creates a symlink at `<product>/features/<namespace>/<feature_name>` pointing to the workspace root.
+5. Records the feature in `splent.manifest.json` with state **`declared`** and mode **`editable`**.
 
-The feature is now part of the product but not yet installed. Run `splent product:sync` to pip-install it.
+The feature is now part of the product but not yet installed. Run `splent product:run` to pip-install it.
 
 ---
 
 ## Requirements
 
 - A product must be selected (`splent product:select`).
-- The feature must already exist in the local cache. Use `splent feature:create` or `splent feature:clone` first if needed.
+- The feature must already exist at the workspace root. Use `splent feature:create` first if needed.
 - `SPLENT_APP` must be set.
 
 ---
@@ -56,10 +56,10 @@ The feature is now part of the product but not yet installed. Run `splent produc
 ## Result
 
 ```
-<product>/features/<namespace>/<feature_name>/  →  .splent_cache/features/<namespace>/<feature_name>/
+<product>/features/<namespace>/<feature_name> → ../../../<feature_name>  (workspace root)
 ```
 
-State in `splent.manifest.json`: `declared`
+State in `splent.manifest.json`: `declared`, mode: `editable`
 
 ---
 
@@ -68,4 +68,4 @@ State in `splent.manifest.json`: `declared`
 - [`feature:attach`](/cli/feature/attach) — add a versioned (pinned) release instead
 - [`feature:remove`](/cli/feature/remove) — undo this operation
 - [`feature:status`](/cli/feature/status) — verify the feature state
-- [`product:sync`](/cli/product/sync) — install all declared features
+- [`product:sync`](/cli/product/sync) — re-sync all symlinks

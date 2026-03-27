@@ -10,7 +10,7 @@ nav_order: 1
 # feature:create
 {: .no_toc }
 
-Scaffold a new feature locally in the SPLENT cache.
+Scaffold a new feature at the workspace root.
 {: .fs-4 .fw-300 }
 
 ---
@@ -41,22 +41,22 @@ splent feature:create splent-io/splent_feature_notes
 
 ## Description
 
-Scaffolds a complete SPLENT feature inside `.splent_cache`. All files are generated from Jinja templates — no manual setup required.
+Scaffolds a complete SPLENT feature at the **workspace root** (`/workspace/splent_feature_notes/`). All files are generated from Jinja templates — no manual setup required.
 
-The feature is created locally and is **not** automatically added to any product. Use `feature:add` or `feature:attach` to link it to a product.
+The feature is created locally and is **not** automatically added to any product. Use `feature:add` to link it to a product.
 
 ---
 
 ## Generated structure
 
 ```
-.splent_cache/features/<namespace>/<feature_name>/
+splent_feature_notes/                     ← workspace root (editable)
 ├── pyproject.toml
 ├── MANIFEST.in
 ├── src/
 │   └── <namespace>/
-│       └── <feature_name>/
-│           ├── __init__.py         ← Blueprint + inject_context_vars
+│       └── splent_feature_notes/
+│           ├── __init__.py               ← Blueprint + inject_context_vars
 │           ├── routes.py
 │           ├── models.py
 │           ├── forms.py
@@ -64,16 +64,29 @@ The feature is created locally and is **not** automatically added to any product
 │           ├── services.py
 │           ├── seeders.py
 │           ├── templates/
-│           │   └── <feature_name>/
+│           │   └── splent_feature_notes/
 │           │       └── index.html
-│           └── assets/
-│               └── js/
-│                   ├── scripts.js
-│                   └── webpack.config.js
-└── tests/
-    ├── test_unit.py
-    ├── test_selenium.py
-    └── locustfile.py
+│           ├── assets/
+│           │   └── js/
+│           │       ├── scripts.js
+│           │       └── webpack.config.js
+│           ├── migrations/
+│           │   ├── alembic.ini
+│           │   ├── env.py
+│           │   ├── script.py.mako
+│           │   └── versions/
+│           └── tests/
+│               ├── conftest.py
+│               ├── unit/
+│               │   └── test_services.py
+│               ├── integration/
+│               │   └── test_repositories.py
+│               ├── functional/
+│               │   └── test_routes.py
+│               ├── e2e/
+│               │   └── test_browser.py
+│               └── load/
+│                   └── locustfile.py
 ```
 
 ---
@@ -93,8 +106,6 @@ def init_feature(app):
 def inject_context_vars(app):
     return {}
 ```
-
-`inject_context_vars` is the hook called by the framework at startup to inject Jinja2 globals into every template. Return a dict of variables to make them available in all templates of this feature.
 
 ### `pyproject.toml` — Package definition and contract
 
@@ -121,22 +132,30 @@ features  = []
 env_vars  = []
 ```
 
-The contract section documents what the feature provides to and requires from the product.
+### Test structure
 
-- **During development** — run `splent feature:contract <feature_name> --write` after adding routes, hooks, services or dependencies to keep the contract current without a release.
-- **At release time** — `feature:release` re-infers and rewrites the full contract automatically. You do not need to maintain it by hand.
+Tests are scaffolded with the layered structure:
+
+- `unit/test_services.py` — placeholder for unit tests (mocked dependencies)
+- `integration/test_repositories.py` — placeholder for DB integration tests
+- `functional/test_routes.py` — basic route smoke test
+- `e2e/test_browser.py` — Selenium browser test scaffold
+- `load/locustfile.py` — Locust load test scaffold
+
+See [`feature:test`](/cli/feature/test) for how to run tests at each level.
 
 ---
 
 ## Requirements
 
 - The `<namespace>/<feature_name>` format is mandatory.
-- The feature must not already exist in the cache.
+- The feature must not already exist at the workspace root.
 
 ---
 
 ## See also
 
-- [`feature:add`](/cli/feature/add) — link the new feature to the active product (editable)
+- [`feature:add`](/cli/feature/add) — link the new feature to the active product
 - [`feature:release`](/cli/feature/release) — publish the feature and auto-update its contract
+- [Feature anatomy](/foundations/feature-anatomy) — full directory structure reference
 - [Feature lifecycle](/foundations/feature-lifecycle)

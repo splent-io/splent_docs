@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -476,6 +476,77 @@
     
 
 <p>Commands for running tests, measuring coverage, and load testing in the SPLENT workspace.</p>
+<h2 id="test-levels">
+  
+  
+    <a href="#test-levels" class="anchor-heading" aria-labelledby="test-levels"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Test levels
+  
+  
+</h2>
+    
+
+<p>Features follow a layered test structure. Each level tests at a different scope:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Directory</th>
+      <th>Dependencies</th>
+      <th>Run with</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Unit</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">tests/unit/</code></td>
+      <td>Mocks only — no DB, no HTTP</td>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:test --unit</code></td>
+    </tr>
+    <tr>
+      <td><strong>Integration</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">tests/integration/</code></td>
+      <td>Real test database</td>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:test --integration</code></td>
+    </tr>
+    <tr>
+      <td><strong>Functional</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">tests/functional/</code></td>
+      <td>Flask test client + DB</td>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:test --functional</code></td>
+    </tr>
+    <tr>
+      <td><strong>E2E</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">tests/e2e/</code></td>
+      <td>Selenium + running server</td>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:test --e2e</code></td>
+    </tr>
+    <tr>
+      <td><strong>Load</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">tests/load/</code></td>
+      <td>Locust + running server</td>
+      <td><code class="language-plaintext highlighter-rouge">splent feature:test --load</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>By default (no flags), <code class="language-plaintext highlighter-rouge">feature:test</code> runs <strong>unit + integration + functional</strong>. E2E and load tests require explicit flags since they need external services.</p>
+<h2 id="quick-reference">
+  
+  
+    <a href="#quick-reference" class="anchor-heading" aria-labelledby="quick-reference"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Quick reference
+  
+  
+</h2>
+    
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test                      <span class="c"># All features, default levels</span>
+splent feature:test auth <span class="nt">--unit</span>          <span class="c"># Unit tests for auth only</span>
+splent feature:test <span class="nt">--integration</span> <span class="nt">-v</span>     <span class="c"># Integration tests, verbose</span>
+splent feature:test <span class="nt">-k</span> test_login        <span class="c"># Keyword filter</span>
+</code></pre></div></div>
+
+<p>See <a href="/cli/feature/test"><code class="language-plaintext highlighter-rouge">feature:test</code></a> for full documentation.</p>
           
 
           
@@ -493,11 +564,11 @@
   </li>
 
   <li>
-    <a href="/cli/testing/locust">locust</a>
+    <a href="/cli/testing/locust">Load (Locust)</a>
   </li>
 
   <li>
-    <a href="/cli/testing/selenium">selenium</a>
+    <a href="/cli/testing/selenium">E2E (Selenium)</a>
   </li>
 
 </ul>

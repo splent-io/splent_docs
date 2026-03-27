@@ -10,20 +10,21 @@ nav_order: 7
 # feature:edit
 {: .no_toc }
 
-Convert one or all versioned features in the active product to local editable versions.
+Convert one or all versioned (pinned) features to editable at the workspace root.
 
 ---
 
 ## Usage
 
 ```
-splent feature:edit [<feature_name>] [--all]
+splent feature:edit [<feature_name>] [--all] [--force]
 ```
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | Feature to convert (`splent_feature_auth` or `splent_io/splent_feature_auth`). |
+| `<feature_name>` | Feature to convert (`splent_feature_auth` or `auth`). |
 | `--all` | Convert every versioned feature declared in `pyproject.toml`. |
+| `--force` | Bypass lifecycle state checks (e.g. if feature is active). |
 
 ---
 
@@ -32,32 +33,22 @@ splent feature:edit [<feature_name>] [--all]
 Convert a single feature:
 
 ```
-splent feature:edit splent_feature_auth
-splent feature:edit splent_io/splent_feature_auth
+splent feature:edit auth --force
 ```
 
 Convert all versioned features at once:
 
 ```
-splent feature:edit --all
+splent feature:edit --all --force
 ```
 
-### Example output (`--all`)
+### Example output
 
 ```
-  ℹ️  2 feature(s) already editable — skipping.
-  Converting 5 feature(s) to editable:
-
-  🧩 splent-io/splent_feature_auth@v1.2.4
-     📦 Creating editable copy → .splent_cache/features/splent_io/splent_feature_auth
+  🧩 splent-io/splent_feature_auth@v1.2.5
+     📦 Creating editable copy → /workspace/splent_feature_auth
+     🔄 Reinstalling splent_feature_auth in web container...
      ✔  ready for editing.
-
-  🧩 splent-io/splent_feature_mail@v1.2.4
-     ✔  ready for editing.
-
-  ...
-
-  5/5 feature(s) converted.
 ```
 
 ---
@@ -66,14 +57,34 @@ splent feature:edit --all
 
 For each versioned feature, this command:
 
-1. Detects the `@version` pin in `pyproject.toml`.
-2. Creates a local editable copy in `.splent_cache` from the versioned snapshot (if not already present).
+1. Copies the versioned snapshot from `.splent_cache/` to the **workspace root** (`/workspace/<feature_name>/`).
+2. Unlocks files (restores write permissions — cached features are read-only).
 3. Switches the Git working copy to the `main` branch.
-4. Fixes the Git remote origin to use SSH.
+4. Fixes the Git remote origin (SSH or HTTPS depending on env).
 5. Removes the `@version` from `pyproject.toml`.
-6. Replaces the versioned symlink with an editable one.
+6. Replaces the versioned symlink (`→ cache`) with an editable symlink (`→ workspace root`).
+7. Runs `pip install -e` in the web container so the running Flask process picks up the new path.
+8. Touches `__init__.py` to trigger `watchmedo auto-restart` — **no manual restart needed**.
 
 Features that are already editable (no `@version`) are skipped silently.
+
+---
+
+## Result
+
+Before:
+
+```
+features/splent_io/splent_feature_auth@v1.2.5 → .splent_cache/features/splent_io/splent_feature_auth@v1.2.5
+```
+
+After:
+
+```
+features/splent_io/splent_feature_auth → ../../../splent_feature_auth  (workspace root)
+```
+
+The feature is now at the workspace root, fully writable, on the `main` branch, and the running Flask app has already reloaded.
 
 ---
 
@@ -85,18 +96,8 @@ Features that are already editable (no `@version`) are skipped silently.
 
 ---
 
-## Result
+## See also
 
-Before:
-
-```
-features/<namespace>/<feature>@v1.2.4  →  .splent_cache/features/<namespace>/<feature>@v1.2.4
-```
-
-After:
-
-```
-features/<namespace>/<feature>         →  .splent_cache/features/<namespace>/<feature>
-```
-
-The feature is now linked to an editable working copy on the `main` branch.
+- [`feature:release`](/cli/feature/release) — reverse: publish and pin back to a versioned release
+- [`feature:attach`](/cli/feature/attach) — attach a specific versioned release
+- [SPLENT Cache](/cache) — how pinned vs editable features work

@@ -357,9 +357,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -726,13 +726,13 @@ This simply means that the <!-- _includes/splent.html -->
 
 <p>Attach all seven features that make up <code class="language-plaintext highlighter-rouge">sample_splent_app</code>:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_redis v1.2.4
-splent feature:attach splent-io/splent_feature_public v1.2.4
-splent feature:attach splent-io/splent_feature_mail v1.2.4
-splent feature:attach splent-io/splent_feature_confirmemail v1.2.4
-splent feature:attach splent-io/splent_feature_auth v1.2.4
-splent feature:attach splent-io/splent_feature_profile v1.2.4
-splent feature:attach splent-io/splent_feature_reset v1.2.4
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:attach splent-io/splent_feature_redis v1.2.5
+splent feature:attach splent-io/splent_feature_public v1.2.5
+splent feature:attach splent-io/splent_feature_mail v1.2.5
+splent feature:attach splent-io/splent_feature_confirmemail v1.2.5
+splent feature:attach splent-io/splent_feature_auth v1.2.5
+splent feature:attach splent-io/splent_feature_profile v1.2.5
+splent feature:attach splent-io/splent_feature_reset v1.2.5
 </code></pre></div></div>
 
 <p>Each command:</p>
@@ -907,13 +907,13 @@ splent feature:attach splent-io/splent_feature_reset v1.2.4
   ──────────────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ──────────────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_redis@v1.2.4        —
-  2    splent-io/splent_feature_public@v1.2.4       —
-  3    splent-io/splent_feature_mail@v1.2.4         —
-  4    splent-io/splent_feature_confirmemail@v1.2.4 splent_feature_mail
-  5    splent-io/splent_feature_auth@v1.2.4         —
-  6    splent-io/splent_feature_profile@v1.2.4      splent_feature_auth
-  7    splent-io/splent_feature_reset@v1.2.4        splent_feature_mail
+  1    splent-io/splent_feature_redis@v1.2.5        —
+  2    splent-io/splent_feature_public@v1.2.5       —
+  3    splent-io/splent_feature_mail@v1.2.5         —
+  4    splent-io/splent_feature_confirmemail@v1.2.5 splent_feature_mail
+  5    splent-io/splent_feature_auth@v1.2.5         —
+  6    splent-io/splent_feature_profile@v1.2.5      splent_feature_auth
+  7    splent-io/splent_feature_reset@v1.2.5        splent_feature_mail
 
   UVL: sample_splent_app.uvl
 </code></pre></div></div>

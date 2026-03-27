@@ -43,7 +43,7 @@ splent feature:git auth checkout -b fix/my-fix
 ### Example output
 
 ```
-  📁 /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.4
+  📁 /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.5
 On branch main
 Changes not staged for commit:
   modified:   src/splent_io/splent_feature_auth/tests/unit/test_auth_service.py

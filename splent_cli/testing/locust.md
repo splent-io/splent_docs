@@ -1,54 +1,52 @@
 ---
 layout: default
-title: locust
+title: Load (Locust)
 parent: Testing
 grand_parent: SPLENT CLI
 permalink: /cli/testing/locust
 nav_order: 4
 ---
 
-# locust
+# Load tests (Locust)
 {: .no_toc }
 
-Launch Locust for load testing.
+Performance and load testing using Locust.
 
 ---
 
 ## Usage
 
 ```
-splent locust [MODULE]
-splent locust:stop
+splent feature:test --load
+splent feature:test auth --load
 ```
 
-### Examples
-
-Start Locust with all feature locust files:
-
-```
-splent locust
-```
-
-Start with a specific feature:
-
-```
-splent locust splent_feature_auth
-```
-
-Stop the running Locust instance:
-
-```
-splent locust:stop
-```
+Load tests live in `tests/load/locustfile.py` inside each feature and are **not** included in the default test run. Use the `--load` flag explicitly.
 
 ---
 
 ## Description
 
-Discovers `locustfile.py` files from installed features and launches Locust. The execution mode (Docker or local) is determined automatically based on the environment.
+Locust tests simulate concurrent users hitting the application to measure performance under load. Each feature can define its own user behavior:
 
-Once running, open the Locust web UI at `http://localhost:8089`.
+```python
+from locust import HttpUser, TaskSet, task
 
-### locust:stop
+class AuthBehavior(TaskSet):
+    @task
+    def login(self):
+        self.client.post("/login", data={"email": "user@test.com", "password": "1234"})
 
-Stops the Locust container or process if currently running.
+class AuthUser(HttpUser):
+    tasks = [AuthBehavior]
+    min_wait = 5000
+    max_wait = 9000
+```
+
+---
+
+## Requirements
+
+- The application must be running (`splent product:run`).
+- Locust must be installed in the environment.
+- Once running, the Locust web UI is available at `http://localhost:8089`.

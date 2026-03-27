@@ -26,9 +26,9 @@ splent cache:size
   splent_io  142.3 MB
     ├── splent_feature_auth  editable  8.1 MB
     ├── splent_feature_auth  @v1.0.0   6.4 MB
-    ├── splent_feature_auth  @v1.2.4   6.5 MB
+    ├── splent_feature_auth  @v1.2.5   6.5 MB
     ├── splent_feature_redis editable  12.3 MB
-    └── splent_feature_redis @v1.2.4   9.7 MB
+    └── splent_feature_redis @v1.2.5   9.7 MB
 
   Total: 142.3 MB
 ```

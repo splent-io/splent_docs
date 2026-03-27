@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -476,7 +476,7 @@
 </h1>
     
 
-<p>Convert one or all versioned features in the active product to local editable versions.</p><hr />
+<p>Convert one or all versioned (pinned) features to editable at the workspace root.</p><hr />
 <h2 id="usage">
   
   
@@ -486,7 +486,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit [&lt;feature_name&gt;] [--all]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit [&lt;feature_name&gt;] [--all] [--force]
 </code></pre></div></div>
 
 <div class="table-wrapper"><table>
@@ -499,11 +499,15 @@
   <tbody>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;</code></td>
-      <td>Feature to convert (<code class="language-plaintext highlighter-rouge">splent_feature_auth</code> or <code class="language-plaintext highlighter-rouge">splent_io/splent_feature_auth</code>).</td>
+      <td>Feature to convert (<code class="language-plaintext highlighter-rouge">splent_feature_auth</code> or <code class="language-plaintext highlighter-rouge">auth</code>).</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">--all</code></td>
       <td>Convert every versioned feature declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--force</code></td>
+      <td>Bypass lifecycle state checks (e.g. if feature is active).</td>
     </tr>
   </tbody>
 </table></div><hr />
@@ -518,36 +522,26 @@
 
 <p>Convert a single feature:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit splent_feature_auth
-splent feature:edit splent_io/splent_feature_auth
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit auth --force
 </code></pre></div></div>
 
 <p>Convert all versioned features at once:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit --all
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:edit --all --force
 </code></pre></div></div>
-<h3 id="example-output---all">
+<h3 id="example-output">
   
   
-    <a href="#example-output---all" class="anchor-heading" aria-labelledby="example-output---all"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example output (<code class="language-plaintext highlighter-rouge">--all</code>)
+    <a href="#example-output" class="anchor-heading" aria-labelledby="example-output"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example output
   
   
 </h3>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  ℹ️  2 feature(s) already editable — skipping.
-  Converting 5 feature(s) to editable:
-
-  🧩 splent-io/splent_feature_auth@v1.2.4
-     📦 Creating editable copy → .splent_cache/features/splent_io/splent_feature_auth
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  🧩 splent-io/splent_feature_auth@v1.2.5
+     📦 Creating editable copy → /workspace/splent_feature_auth
+     🔄 Reinstalling splent_feature_auth in web container...
      ✔  ready for editing.
-
-  🧩 splent-io/splent_feature_mail@v1.2.4
-     ✔  ready for editing.
-
-  ...
-
-  5/5 feature(s) converted.
 </code></pre></div></div><hr />
 <h2 id="description">
   
@@ -561,15 +555,37 @@ splent feature:edit splent_io/splent_feature_auth
 <p>For each versioned feature, this command:</p>
 
 <ol>
-  <li>Detects the <code class="language-plaintext highlighter-rouge">@version</code> pin in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
-  <li>Creates a local editable copy in <code class="language-plaintext highlighter-rouge">.splent_cache</code> from the versioned snapshot (if not already present).</li>
+  <li>Copies the versioned snapshot from <code class="language-plaintext highlighter-rouge">.splent_cache/</code> to the <strong>workspace root</strong> (<code class="language-plaintext highlighter-rouge">/workspace/&lt;feature_name&gt;/</code>).</li>
+  <li>Unlocks files (restores write permissions — cached features are read-only).</li>
   <li>Switches the Git working copy to the <code class="language-plaintext highlighter-rouge">main</code> branch.</li>
-  <li>Fixes the Git remote origin to use SSH.</li>
+  <li>Fixes the Git remote origin (SSH or HTTPS depending on env).</li>
   <li>Removes the <code class="language-plaintext highlighter-rouge">@version</code> from <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
-  <li>Replaces the versioned symlink with an editable one.</li>
+  <li>Replaces the versioned symlink (<code class="language-plaintext highlighter-rouge">→ cache</code>) with an editable symlink (<code class="language-plaintext highlighter-rouge">→ workspace root</code>).</li>
+  <li>Runs <code class="language-plaintext highlighter-rouge">pip install -e</code> in the web container so the running Flask process picks up the new path.</li>
+  <li>Touches <code class="language-plaintext highlighter-rouge">__init__.py</code> to trigger <code class="language-plaintext highlighter-rouge">watchmedo auto-restart</code> — <strong>no manual restart needed</strong>.</li>
 </ol>
 
 <p>Features that are already editable (no <code class="language-plaintext highlighter-rouge">@version</code>) are skipped silently.</p><hr />
+<h2 id="result">
+  
+  
+    <a href="#result" class="anchor-heading" aria-labelledby="result"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Result
+  
+  
+</h2>
+    
+
+<p>Before:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/splent_io/splent_feature_auth@v1.2.5 → .splent_cache/features/splent_io/splent_feature_auth@v1.2.5
+</code></pre></div></div>
+
+<p>After:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/splent_io/splent_feature_auth → ../../../splent_feature_auth  (workspace root)
+</code></pre></div></div>
+
+<p>The feature is now at the workspace root, fully writable, on the <code class="language-plaintext highlighter-rouge">main</code> branch, and the running Flask app has already reloaded.</p><hr />
 <h2 id="requirements">
   
   
@@ -584,26 +600,20 @@ splent feature:edit splent_io/splent_feature_auth
   <li>The feature must be declared in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>A versioned snapshot must exist in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</li>
 </ul><hr />
-<h2 id="result">
+<h2 id="see-also">
   
   
-    <a href="#result" class="anchor-heading" aria-labelledby="result"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Result
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
   
   
 </h2>
     
 
-<p>Before:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/&lt;namespace&gt;/&lt;feature&gt;@v1.2.4  →  .splent_cache/features/&lt;namespace&gt;/&lt;feature&gt;@v1.2.4
-</code></pre></div></div>
-
-<p>After:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/&lt;namespace&gt;/&lt;feature&gt;         →  .splent_cache/features/&lt;namespace&gt;/&lt;feature&gt;
-</code></pre></div></div>
-
-<p>The feature is now linked to an editable working copy on the <code class="language-plaintext highlighter-rouge">main</code> branch.</p>
+<ul>
+  <li><a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a> — reverse: publish and pin back to a versioned release</li>
+  <li><a href="/cli/feature/attach"><code class="language-plaintext highlighter-rouge">feature:attach</code></a> — attach a specific versioned release</li>
+  <li><a href="/cache">SPLENT Cache</a> — how pinned vs editable features work</li>
+</ul>
           
 
           

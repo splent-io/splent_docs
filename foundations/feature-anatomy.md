@@ -78,18 +78,37 @@ splent_feature_auth/
 │           │   └── versions/
 │           │       └── 990210b54b52_splent_feature_auth.py
 │           │
-│           └── tests/          # Feature tests
-│               ├── __init__.py
+│           └── tests/          # Feature tests (layered)
 │               ├── conftest.py
-│               ├── unit/
-│               ├── integration/
-│               └── functional/
+│               ├── unit/          # Mocked, no DB — fast
+│               │   └── test_services.py
+│               ├── integration/   # Real test DB
+│               │   └── test_repositories.py
+│               ├── functional/    # Flask test_client, HTTP
+│               │   └── test_routes.py
+│               ├── e2e/           # Selenium (browser)
+│               │   └── test_browser.py
+│               └── load/          # Locust (performance)
+│                   └── locustfile.py
 │
 └── docker/                     # Optional: Docker services for this feature
     ├── docker-compose.yml
     ├── docker-compose.dev.yml
     └── .env.example
 ```
+
+---
+
+## Where features live
+
+Features exist in one of two locations depending on their mode:
+
+| Mode | Location | Permissions |
+|------|----------|-------------|
+| **Editable** | Workspace root (`/workspace/splent_feature_auth/`) | Read-write |
+| **Pinned** | Cache (`.splent_cache/features/splent_io/splent_feature_auth@v1.2.5/`) | Read-only |
+
+Editable features are what you work with day to day. They live alongside `splent_framework/` and `splent_cli/` at the workspace root. When released and pinned, they move to the read-only cache. See [SPLENT Cache](/cache) for details.
 
 ---
 

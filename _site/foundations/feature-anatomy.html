@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -488,6 +488,7 @@
 <ol id="markdown-toc">
   <li><a href="#what-is-a-feature" id="markdown-toc-what-is-a-feature">What is a feature</a></li>
   <li><a href="#directory-structure" id="markdown-toc-directory-structure">Directory structure</a></li>
+  <li><a href="#where-features-live" id="markdown-toc-where-features-live">Where features live</a></li>
   <li><a href="#key-files-explained" id="markdown-toc-key-files-explained">Key files explained</a>    <ol>
       <li><a href="#__init__py" id="markdown-toc-__init__py"><code class="language-plaintext highlighter-rouge">__init__.py</code></a></li>
       <li><a href="#modelspy" id="markdown-toc-modelspy"><code class="language-plaintext highlighter-rouge">models.py</code></a></li>
@@ -575,18 +576,58 @@
 │           │   └── versions/
 │           │       └── 990210b54b52_splent_feature_auth.py
 │           │
-│           └── tests/          # Feature tests
-│               ├── __init__.py
+│           └── tests/          # Feature tests (layered)
 │               ├── conftest.py
-│               ├── unit/
-│               ├── integration/
-│               └── functional/
+│               ├── unit/          # Mocked, no DB — fast
+│               │   └── test_services.py
+│               ├── integration/   # Real test DB
+│               │   └── test_repositories.py
+│               ├── functional/    # Flask test_client, HTTP
+│               │   └── test_routes.py
+│               ├── e2e/           # Selenium (browser)
+│               │   └── test_browser.py
+│               └── load/          # Locust (performance)
+│                   └── locustfile.py
 │
 └── docker/                     # Optional: Docker services for this feature
     ├── docker-compose.yml
     ├── docker-compose.dev.yml
     └── .env.example
 </code></pre></div></div><hr />
+<h2 id="where-features-live">
+  
+  
+    <a href="#where-features-live" class="anchor-heading" aria-labelledby="where-features-live"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Where features live
+  
+  
+</h2>
+    
+
+<p>Features exist in one of two locations depending on their mode:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>Location</th>
+      <th>Permissions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Editable</strong></td>
+      <td>Workspace root (<code class="language-plaintext highlighter-rouge">/workspace/splent_feature_auth/</code>)</td>
+      <td>Read-write</td>
+    </tr>
+    <tr>
+      <td><strong>Pinned</strong></td>
+      <td>Cache (<code class="language-plaintext highlighter-rouge">.splent_cache/features/splent_io/splent_feature_auth@v1.2.5/</code>)</td>
+      <td>Read-only</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Editable features are what you work with day to day. They live alongside <code class="language-plaintext highlighter-rouge">splent_framework/</code> and <code class="language-plaintext highlighter-rouge">splent_cli/</code> at the workspace root. When released and pinned, they move to the read-only cache. See <a href="/cache">SPLENT Cache</a> for details.</p><hr />
 <h2 id="key-files-explained">
   
   

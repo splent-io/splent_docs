@@ -10,27 +10,34 @@ nav_order: 18
 # feature:test
 {: .no_toc }
 
-Run the test suite for one or all features of the active product.
+Run the test suite for one or all features of the active product, with granular level selection.
 
 ---
 
 ## Usage
 
 ```
-splent feature:test [<feature_name>] [-k KEYWORD] [-v]
+splent feature:test [<feature_name>] [--unit] [--integration] [--functional] [--e2e] [--load] [-k KEYWORD] [-v]
 ```
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | Optional. Run tests only for this feature (e.g. `splent_feature_auth` or just `auth`). If omitted, all declared features are tested. |
-| `-k KEYWORD` | Only run tests whose name matches this keyword (passed directly to pytest). |
+| `<feature_name>` | Optional. Run tests only for this feature (e.g. `auth`). If omitted, all declared features are tested. |
+| `--unit` | Run only unit tests. |
+| `--integration` | Run only integration tests. |
+| `--functional` | Run only functional tests. |
+| `--e2e` | Run only end-to-end (Selenium) tests. |
+| `--load` | Run only load (Locust) tests. |
+| `-k KEYWORD` | Only run tests whose name matches this keyword (passed to pytest). |
 | `-v` | Verbose pytest output. |
+
+When no level flags are given, the default is `--unit --integration --functional`.
 
 ---
 
 ## Examples
 
-Test all features:
+Test all features (default levels):
 
 ```
 splent feature:test
@@ -42,74 +49,121 @@ Test a single feature:
 splent feature:test auth
 ```
 
-Run only tests matching a keyword:
+Only unit tests (fastest — no DB, no HTTP):
+
+```
+splent feature:test --unit
+```
+
+Only integration tests for a specific feature:
+
+```
+splent feature:test profile --integration -v
+```
+
+Keyword filter across all features:
 
 ```
 splent feature:test -k test_login
 ```
 
-Single feature, verbose:
-
-```
-splent feature:test auth -v
-```
-
 ### Example output
 
 ```
-🧪 Running tests for 5 feature(s)...
-
-  ▶  splent_feature_confirmemail
-1 passed in 0.79s
-
-  ▶  splent_feature_auth
-5 passed in 1.42s
+🧪 Running tests for profile [unit, integration, functional]...
 
   ▶  splent_feature_profile
-1 passed in 0.88s
+     unit
+4 passed in 0.15s
+     integration
+3 passed in 1.39s
+     functional
+1 passed in 1.22s
 
-  ▶  splent_feature_reset
-1 passed in 0.65s
-
-  ▶  splent_feature_mail
-1 passed in 0.71s
-
-✅ All 5 feature(s) passed.
+✅ 3 passed.
 ```
 
 ---
 
-## Description
+## Test structure
 
-Reads the features declared in the active product's `pyproject.toml` and runs pytest on each one individually, each in its own session.
-
-### Test discovery
-
-Tests are discovered at `src/{namespace}/{feature_name}/tests/` inside each feature's cache directory. Both flat and namespace-package layouts are supported:
+Each feature follows a layered test structure:
 
 ```
-src/splent_io/splent_feature_auth/tests/   ← namespace package (standard)
-src/splent_feature_auth/tests/             ← flat layout (fallback)
+tests/
+├── conftest.py           # Shared fixtures (imports from splent_framework.fixtures)
+├── unit/                 # Mocked dependencies, no DB, no HTTP — fast
+│   └── test_services.py
+├── integration/          # Real test DB, repositories, services
+│   └── test_repositories.py
+├── functional/           # Flask test_client, full HTTP request/response cycles
+│   └── test_routes.py
+├── e2e/                  # Selenium browser automation (real server required)
+│   └── test_browser.py
+└── load/                 # Locust performance tests
+    └── locustfile.py
 ```
 
-Selenium tests are excluded automatically (`--ignore-glob=*selenium*`).
+| Level | What it tests | Dependencies | Speed |
+|-------|--------------|--------------|-------|
+| **unit** | Services, helpers in isolation | Mocks only | ~0.1s |
+| **integration** | Repositories, DB queries, relationships | Test database | ~1s |
+| **functional** | HTTP endpoints, redirects, rendered HTML | Flask test client + DB | ~1s |
+| **e2e** | Full browser flows | Running server + Selenium | ~10s |
+| **load** | Performance under concurrent users | Running server + Locust | varies |
 
-### Cross-feature imports
+### Writing tests at each level
 
-The `PYTHONPATH` for every pytest session includes the `src/` directory of **all** cached features, not just the one being tested. This means a feature whose tests import models or services from another feature (e.g. `splent_feature_profile` importing `splent_feature_auth.models`) will resolve correctly even when run in isolation.
+**Unit tests** should mock all external dependencies:
 
-### Exit code
+```python
+from unittest.mock import MagicMock
+from splent_io.splent_feature_auth.services import AuthenticationService
 
-Exits with code `1` if any feature has failing tests, making it suitable for CI pipelines.
+def test_login_calls_repository():
+    repo = MagicMock()
+    repo.get_by_email.return_value = MagicMock(check_password=MagicMock(return_value=True))
+    service = AuthenticationService(user_repository=repo)
+    assert service.login("user@test.com", "pass") is True
+```
+
+**Integration tests** use the real database via `test_client` fixture:
+
+```python
+from splent_framework.db import db
+from splent_io.splent_feature_auth.models import User
+
+def test_create_user(test_client):
+    with test_client.application.app_context():
+        user = User(email="test@test.com", active=True)
+        db.session.add(user)
+        db.session.commit()
+        assert user.id is not None
+```
+
+**Functional tests** exercise HTTP endpoints:
+
+```python
+def test_login_page_renders(test_client):
+    response = test_client.get("/login")
+    assert response.status_code == 200
+    assert b"Login" in response.data
+```
+
+---
+
+## Cross-feature imports
+
+The `PYTHONPATH` for every pytest session includes the `src/` directory of **all** features (workspace root + cache), not just the one being tested. This means a feature whose tests import models from another feature (e.g. `splent_feature_profile` importing `splent_feature_auth.models`) will resolve correctly.
 
 ---
 
 ## Requirements
 
-The command validates the testing environment before running any tests:
+The command validates the testing environment before running:
 
 - `TESTING` must be `True` in the Flask app configuration.
-- `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent accidentally running tests against a production database.
+- `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent running against a production database.
 
 {: .warning }
 Run this command inside the development container where the test database is available, not on the host machine.
@@ -118,6 +172,7 @@ Run this command inside the development container where the test database is ava
 
 ## Notes
 
-- `feature:test` replaces the old `splent test` command with consistent `entity:action` naming and proper namespace-package support.
-- Features that have no `tests/` directory are silently skipped.
-- Features not found on disk (not yet cloned or cached) are skipped with a warning.
+- Directories with no `test_*.py` files are skipped silently.
+- Features not found on disk are skipped with a warning.
+- Exit code `1` if any test suite fails — suitable for CI pipelines.
+- `feature:create` scaffolds the full test directory structure automatically.

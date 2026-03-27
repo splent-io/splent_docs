@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -537,7 +537,7 @@
 </h2>
     
 
-<p>Since v1.2.4, features use <a href="/foundations/feature-lifecycle#signal-based-decoupling">blinker signals</a> for cross-feature business logic. <code class="language-plaintext highlighter-rouge">check:deps</code> verifies that:</p>
+<p>Since v1.2.5, features use <a href="/foundations/feature-lifecycle#signal-based-decoupling">blinker signals</a> for cross-feature business logic. <code class="language-plaintext highlighter-rouge">check:deps</code> verifies that:</p>
 
 <ol>
   <li>The emitting feature (e.g., <code class="language-plaintext highlighter-rouge">splent_feature_auth</code>) is installed and its signal (e.g., <code class="language-plaintext highlighter-rouge">user_registered</code>) is importable.</li>
@@ -556,15 +556,15 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Dependency check — sample_splent_app
   ─────────────────────────────────────────────────────────────────────
   splent_feature_profile
-    [✔] requires splent_feature_auth          → v1.2.4 installed
+    [✔] requires splent_feature_auth          → v1.2.5 installed
     [✔] signal  user_registered               → connected
 
   splent_feature_confirmemail
-    [✔] requires splent_feature_mail          → v1.2.4 installed
+    [✔] requires splent_feature_mail          → v1.2.5 installed
     [✔] signal  user_registered               → connected
 
   splent_feature_reset
-    [✔] requires splent_feature_mail          → v1.2.4 installed
+    [✔] requires splent_feature_mail          → v1.2.5 installed
 
   ─────────────────────────────────────────────────────────────────────
   All dependency checks passed.

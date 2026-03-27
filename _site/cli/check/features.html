@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -476,7 +476,7 @@
 </h1>
     
 
-<p>Validate every declared feature: cache structure, symlinks, pip install, and git state.</p><hr />
+<p>Validate every declared feature: location, symlinks, pip install, and git state.</p><hr />
 <h2 id="usage">
   
   
@@ -501,30 +501,30 @@
   <thead>
     <tr>
       <th>Check</th>
-      <th>Pass</th>
-      <th>Fail/Warn</th>
+      <th>Pinned features</th>
+      <th>Editable features</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Cache directory</td>
-      <td>Exists with <code class="language-plaintext highlighter-rouge">src/</code> structure</td>
-      <td>Fail: missing</td>
+      <td>Location</td>
+      <td>Exists in <code class="language-plaintext highlighter-rouge">.splent_cache/</code> with <code class="language-plaintext highlighter-rouge">src/</code> structure</td>
+      <td>Exists at workspace root with <code class="language-plaintext highlighter-rouge">src/</code> structure</td>
     </tr>
     <tr>
       <td>Symlink</td>
-      <td>Relative symlink in <code class="language-plaintext highlighter-rouge">features/</code></td>
-      <td>Fail: broken or missing. Warn: absolute</td>
+      <td>Relative symlink in <code class="language-plaintext highlighter-rouge">features/</code> → cache</td>
+      <td>Relative symlink in <code class="language-plaintext highlighter-rouge">features/</code> → workspace root</td>
     </tr>
     <tr>
       <td>pip install</td>
       <td>Package metadata found</td>
-      <td>Warn: not installed</td>
+      <td>Package metadata found</td>
     </tr>
     <tr>
-      <td>Git state (editable only)</td>
-      <td>Clean working tree</td>
-      <td>Warn: uncommitted changes</td>
+      <td>Git state</td>
+      <td>— (not checked)</td>
+      <td>Clean working tree or warns about uncommitted changes</td>
     </tr>
   </tbody>
 </table></div>
@@ -537,10 +537,16 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  splent_io/splent_feature_auth@v1.2.4
-  [✔] Cache OK
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  splent_io/splent_feature_auth@v1.2.5
+  [✔] Found in cache
   [✔] Symlink OK (relative)
   [✔] pip installed
+
+  splent_io/splent_feature_profile
+  [✔] Found in workspace root
+  [✔] Symlink OK (relative)
+  [⚠] Not pip-installed (run product:run to install)
+  [⚠] Uncommitted changes
 </code></pre></div></div>
 
 <p>Also part of <a href="/cli/doctor"><code class="language-plaintext highlighter-rouge">splent doctor</code></a> (phase 4).</p>
@@ -554,7 +560,7 @@
     
 
 <ul>
-  <li><a href="/cli/feature/status">feature:status</a> — lifecycle state (declared → active)</li>
+  <li><a href="/cli/feature/status">feature:status</a> — lifecycle state (declared → active) and mode (pinned/editable)</li>
   <li><a href="/cli/product/sync">product:sync</a> — fix missing cache entries and symlinks</li>
 </ul>
           

@@ -53,8 +53,8 @@ splent feature:versions splent_feature_auth
   ──────────────────────────────────────────────────
 
   GitHub tags
-    v1.2.4
-    v1.2.4
+    v1.2.5
+    v1.2.5
     v1.0.4
     v1.0.3
     v1.0.2
@@ -81,7 +81,7 @@ splent feature:versions splent_feature_auth --latest
   Versions for splent-io/splent_feature_auth
   ──────────────────────────────────────────────────
 
-  GitHub:    v1.2.4
+  GitHub:    v1.2.5
   PyPI:      1.1.1
 ```
 
@@ -98,7 +98,7 @@ splent feature:versions splent_feature_auth --status
   ──────────────────────────────────────────────────
 
   Declared:    v1.0.2
-  Latest (GH): v1.2.4
+  Latest (GH): v1.2.5
   Status:      ⚠  3 behind
 ```
 
@@ -113,9 +113,9 @@ splent feature:versions splent_feature_auth --diff
 ```
   Version     GitHub                PyPI
   ──────────────────────────────────────────────────────────────────
-  v1.2.4      ✔  tagged            ↔   ✔  published
-  v1.2.4      ✔  tagged            ↔   ✔  published
-  v1.2.4      ✔  tagged            ↔   ✔  published
+  v1.2.5      ✔  tagged            ↔   ✔  published
+  v1.2.5      ✔  tagged            ↔   ✔  published
+  v1.2.5      ✔  tagged            ↔   ✔  published
   v1.0.4      ✔  tagged            ↔   ✔  published
   v1.0.3      ✔  tagged            ↔   ✔  published
   v1.0.2      ✔  tagged            ↔   ✔  published
@@ -143,7 +143,7 @@ splent feature:versions --all
 ```
   Feature                                Declared        Latest (GH)     Status
   ──────────────────────────────────────────────────────────────────────────────
-  splent_feature_auth                    v1.0.2          v1.2.4          ⚠  3 behind
+  splent_feature_auth                    v1.0.2          v1.2.5          ⚠  3 behind
   splent_feature_mail                    v0.9.1          v0.9.1          ✔ up to date
   splent_feature_profile                 (editable)      v1.0.0          (editable)
 
@@ -159,7 +159,7 @@ Queries GitHub and PyPI independently:
 - **GitHub tags** — paginates through all tags in `github.com/<namespace>/<feature_name>`, newest first.
 - **PyPI releases** — fetches `pypi.org/pypi/<feature_name>/json` and sorts by upload date, newest first.
 
-Version strings are normalised before comparison (leading `v` is stripped), so `v1.2.4` and `1.1.1` are treated as the same version.
+Version strings are normalised before comparison (leading `v` is stripped), so `v1.2.5` and `1.1.1` are treated as the same version.
 
 `--diff` merges both version lists into a single sorted table and verifies "only on GitHub" candidates against PyPI's per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release.
 
@@ -174,5 +174,5 @@ Version strings are normalised before comparison (leading `v` is stripped), so `
 - To pin a specific version to the active product, use `feature:attach`:
 
   ```
-  splent feature:attach splent_feature_auth v1.2.4
+  splent feature:attach splent_feature_auth v1.2.5
   ```

@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -476,7 +476,7 @@
 </h1>
     
 
-<p class="fs-4 fw-300">Scaffold a new feature locally in the SPLENT cache.</p><hr />
+<p class="fs-4 fw-300">Scaffold a new feature at the workspace root.</p><hr />
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -494,6 +494,7 @@
   <li><a href="#what-is-generated" id="markdown-toc-what-is-generated">What is generated</a>    <ol>
       <li><a href="#__init__py--blueprint-and-framework-hooks" id="markdown-toc-__init__py--blueprint-and-framework-hooks"><code class="language-plaintext highlighter-rouge">__init__.py</code> — Blueprint and framework hooks</a></li>
       <li><a href="#pyprojecttoml--package-definition-and-contract" id="markdown-toc-pyprojecttoml--package-definition-and-contract"><code class="language-plaintext highlighter-rouge">pyproject.toml</code> — Package definition and contract</a></li>
+      <li><a href="#test-structure" id="markdown-toc-test-structure">Test structure</a></li>
     </ol>
   </li>
   <li><a href="#requirements" id="markdown-toc-requirements">Requirements</a></li>
@@ -530,9 +531,9 @@
 </h2>
     
 
-<p>Scaffolds a complete SPLENT feature inside <code class="language-plaintext highlighter-rouge">.splent_cache</code>. All files are generated from Jinja templates — no manual setup required.</p>
+<p>Scaffolds a complete SPLENT feature at the <strong>workspace root</strong> (<code class="language-plaintext highlighter-rouge">/workspace/splent_feature_notes/</code>). All files are generated from Jinja templates — no manual setup required.</p>
 
-<p>The feature is created locally and is <strong>not</strong> automatically added to any product. Use <code class="language-plaintext highlighter-rouge">feature:add</code> or <code class="language-plaintext highlighter-rouge">feature:attach</code> to link it to a product.</p><hr />
+<p>The feature is created locally and is <strong>not</strong> automatically added to any product. Use <code class="language-plaintext highlighter-rouge">feature:add</code> to link it to a product.</p><hr />
 <h2 id="generated-structure">
   
   
@@ -542,13 +543,13 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.splent_cache/features/&lt;namespace&gt;/&lt;feature_name&gt;/
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent_feature_notes/                     ← workspace root (editable)
 ├── pyproject.toml
 ├── MANIFEST.in
 ├── src/
 │   └── &lt;namespace&gt;/
-│       └── &lt;feature_name&gt;/
-│           ├── __init__.py         ← Blueprint + inject_context_vars
+│       └── splent_feature_notes/
+│           ├── __init__.py               ← Blueprint + inject_context_vars
 │           ├── routes.py
 │           ├── models.py
 │           ├── forms.py
@@ -556,16 +557,29 @@
 │           ├── services.py
 │           ├── seeders.py
 │           ├── templates/
-│           │   └── &lt;feature_name&gt;/
+│           │   └── splent_feature_notes/
 │           │       └── index.html
-│           └── assets/
-│               └── js/
-│                   ├── scripts.js
-│                   └── webpack.config.js
-└── tests/
-    ├── test_unit.py
-    ├── test_selenium.py
-    └── locustfile.py
+│           ├── assets/
+│           │   └── js/
+│           │       ├── scripts.js
+│           │       └── webpack.config.js
+│           ├── migrations/
+│           │   ├── alembic.ini
+│           │   ├── env.py
+│           │   ├── script.py.mako
+│           │   └── versions/
+│           └── tests/
+│               ├── conftest.py
+│               ├── unit/
+│               │   └── test_services.py
+│               ├── integration/
+│               │   └── test_repositories.py
+│               ├── functional/
+│               │   └── test_routes.py
+│               ├── e2e/
+│               │   └── test_browser.py
+│               └── load/
+│                   └── locustfile.py
 </code></pre></div></div><hr />
 <h2 id="what-is-generated">
   
@@ -594,8 +608,6 @@
 <span class="k">def</span> <span class="nf">inject_context_vars</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">{}</span>
 </code></pre></div></div>
-
-<p><code class="language-plaintext highlighter-rouge">inject_context_vars</code> is the hook called by the framework at startup to inject Jinja2 globals into every template. Return a dict of variables to make them available in all templates of this feature.</p>
 <h3 id="pyprojecttoml--package-definition-and-contract">
   
   
@@ -626,13 +638,26 @@
 <span class="py">features</span>  <span class="p">=</span> <span class="p">[]</span>
 <span class="py">env_vars</span>  <span class="p">=</span> <span class="p">[]</span>
 </code></pre></div></div>
+<h3 id="test-structure">
+  
+  
+    <a href="#test-structure" class="anchor-heading" aria-labelledby="test-structure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Test structure
+  
+  
+</h3>
+    
 
-<p>The contract section documents what the feature provides to and requires from the product.</p>
+<p>Tests are scaffolded with the layered structure:</p>
 
 <ul>
-  <li><strong>During development</strong> — run <code class="language-plaintext highlighter-rouge">splent feature:contract &lt;feature_name&gt; --write</code> after adding routes, hooks, services or dependencies to keep the contract current without a release.</li>
-  <li><strong>At release time</strong> — <code class="language-plaintext highlighter-rouge">feature:release</code> re-infers and rewrites the full contract automatically. You do not need to maintain it by hand.</li>
-</ul><hr />
+  <li><code class="language-plaintext highlighter-rouge">unit/test_services.py</code> — placeholder for unit tests (mocked dependencies)</li>
+  <li><code class="language-plaintext highlighter-rouge">integration/test_repositories.py</code> — placeholder for DB integration tests</li>
+  <li><code class="language-plaintext highlighter-rouge">functional/test_routes.py</code> — basic route smoke test</li>
+  <li><code class="language-plaintext highlighter-rouge">e2e/test_browser.py</code> — Selenium browser test scaffold</li>
+  <li><code class="language-plaintext highlighter-rouge">load/locustfile.py</code> — Locust load test scaffold</li>
+</ul>
+
+<p>See <a href="/cli/feature/test"><code class="language-plaintext highlighter-rouge">feature:test</code></a> for how to run tests at each level.</p><hr />
 <h2 id="requirements">
   
   
@@ -644,7 +669,7 @@
 
 <ul>
   <li>The <code class="language-plaintext highlighter-rouge">&lt;namespace&gt;/&lt;feature_name&gt;</code> format is mandatory.</li>
-  <li>The feature must not already exist in the cache.</li>
+  <li>The feature must not already exist at the workspace root.</li>
 </ul><hr />
 <h2 id="see-also">
   
@@ -656,8 +681,9 @@
     
 
 <ul>
-  <li><a href="/cli/feature/add"><code class="language-plaintext highlighter-rouge">feature:add</code></a> — link the new feature to the active product (editable)</li>
+  <li><a href="/cli/feature/add"><code class="language-plaintext highlighter-rouge">feature:add</code></a> — link the new feature to the active product</li>
   <li><a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a> — publish the feature and auto-update its contract</li>
+  <li><a href="/foundations/feature-anatomy">Feature anatomy</a> — full directory structure reference</li>
   <li><a href="/foundations/feature-lifecycle">Feature lifecycle</a></li>
 </ul>
           

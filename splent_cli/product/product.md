@@ -36,9 +36,9 @@ Features are declared in `[tool.splent].features`:
 ```toml
 [tool.splent]
 features = [
-    "splent_feature_auth@v1.2.4",
-    "splent_feature_redis@v1.2.4",
-    "splent_feature_mail@v1.2.4",
+    "splent_feature_auth@v1.2.5",
+    "splent_feature_redis@v1.2.5",
+    "splent_feature_mail@v1.2.5",
 ]
 ```
 

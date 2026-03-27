@@ -58,9 +58,9 @@
 
 
   <!-- Begin Jekyll SEO tag v2.8.0 -->
-<title>locust | SPLENT official docs</title>
+<title>Load (Locust) | SPLENT official docs</title>
 <meta name="generator" content="Jekyll v4.3.3" />
-<meta property="og:title" content="locust" />
+<meta property="og:title" content="Load (Locust)" />
 <meta property="og:locale" content="en_US" />
 <meta name="description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
 <meta property="og:description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
@@ -69,9 +69,9 @@
 <meta property="og:site_name" content="SPLENT official docs" />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary" />
-<meta property="twitter:title" content="locust" />
+<meta property="twitter:title" content="Load (Locust)" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"locust","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/testing/locust"}</script>
+{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"Load (Locust)","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/testing/locust"}</script>
 <!-- End Jekyll SEO tag -->
 
 
@@ -359,9 +359,9 @@
               </li><li class="nav-list-item">
                 <a href="/cli/testing/linter" class="nav-list-link">linter</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/locust" class="nav-list-link">locust</a>
+                <a href="/cli/testing/locust" class="nav-list-link">Load (Locust)</a>
               </li><li class="nav-list-item">
-                <a href="/cli/testing/selenium" class="nav-list-link">selenium</a>
+                <a href="/cli/testing/selenium" class="nav-list-link">E2E (Selenium)</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Utilities category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/misc" class="nav-list-link">Utilities</a><ul class="nav-list"><li class="nav-list-item">
@@ -461,22 +461,22 @@
   <ol class="breadcrumb-nav-list">
     <li class="breadcrumb-nav-list-item"><a href="/cli">SPLENT CLI</a></li>
     <li class="breadcrumb-nav-list-item"><a href="/cli/testing">Testing</a></li>
-    <li class="breadcrumb-nav-list-item"><span>locust</span></li>
+    <li class="breadcrumb-nav-list-item"><span>Load (Locust)</span></li>
   </ol>
 </nav>
       <div id="main-content" class="main-content">
         <main>
           
-            <h1 class="no_toc" id="locust">
+            <h1 class="no_toc" id="load-tests-locust">
   
   
-    <a href="#locust" class="anchor-heading" aria-labelledby="locust"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> locust
+    <a href="#load-tests-locust" class="anchor-heading" aria-labelledby="load-tests-locust"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Load tests (Locust)
   
   
 </h1>
     
 
-<p>Launch Locust for load testing.</p><hr />
+<p>Performance and load testing using Locust.</p><hr />
 <h2 id="usage">
   
   
@@ -486,32 +486,11 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent locust [MODULE]
-splent locust:stop
-</code></pre></div></div>
-<h3 id="examples">
-  
-  
-    <a href="#examples" class="anchor-heading" aria-labelledby="examples"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Examples
-  
-  
-</h3>
-    
-
-<p>Start Locust with all feature locust files:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent locust
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test --load
+splent feature:test auth --load
 </code></pre></div></div>
 
-<p>Start with a specific feature:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent locust splent_feature_auth
-</code></pre></div></div>
-
-<p>Stop the running Locust instance:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent locust:stop
-</code></pre></div></div><hr />
+<p>Load tests live in <code class="language-plaintext highlighter-rouge">tests/load/locustfile.py</code> inside each feature and are <strong>not</strong> included in the default test run. Use the <code class="language-plaintext highlighter-rouge">--load</code> flag explicitly.</p><hr />
 <h2 id="description">
   
   
@@ -521,19 +500,34 @@ splent locust:stop
 </h2>
     
 
-<p>Discovers <code class="language-plaintext highlighter-rouge">locustfile.py</code> files from installed features and launches Locust. The execution mode (Docker or local) is determined automatically based on the environment.</p>
+<p>Locust tests simulate concurrent users hitting the application to measure performance under load. Each feature can define its own user behavior:</p>
 
-<p>Once running, open the Locust web UI at <code class="language-plaintext highlighter-rouge">http://localhost:8089</code>.</p>
-<h3 id="locuststop">
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">locust</span> <span class="kn">import</span> <span class="n">HttpUser</span><span class="p">,</span> <span class="n">TaskSet</span><span class="p">,</span> <span class="n">task</span>
+
+<span class="k">class</span> <span class="nc">AuthBehavior</span><span class="p">(</span><span class="n">TaskSet</span><span class="p">):</span>
+    <span class="nd">@task</span>
+    <span class="k">def</span> <span class="nf">login</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">client</span><span class="p">.</span><span class="nf">post</span><span class="p">(</span><span class="sh">"</span><span class="s">/login</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="sh">"</span><span class="s">email</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">user@test.com</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">password</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">1234</span><span class="sh">"</span><span class="p">})</span>
+
+<span class="k">class</span> <span class="nc">AuthUser</span><span class="p">(</span><span class="n">HttpUser</span><span class="p">):</span>
+    <span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span><span class="n">AuthBehavior</span><span class="p">]</span>
+    <span class="n">min_wait</span> <span class="o">=</span> <span class="mi">5000</span>
+    <span class="n">max_wait</span> <span class="o">=</span> <span class="mi">9000</span>
+</code></pre></div></div><hr />
+<h2 id="requirements">
   
   
-    <a href="#locuststop" class="anchor-heading" aria-labelledby="locuststop"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> locust:stop
+    <a href="#requirements" class="anchor-heading" aria-labelledby="requirements"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Requirements
   
   
-</h3>
+</h2>
     
 
-<p>Stops the Locust container or process if currently running.</p>
+<ul>
+  <li>The application must be running (<code class="language-plaintext highlighter-rouge">splent product:run</code>).</li>
+  <li>Locust must be installed in the environment.</li>
+  <li>Once running, the Locust web UI is available at <code class="language-plaintext highlighter-rouge">http://localhost:8089</code>.</li>
+</ul>
           
 
           

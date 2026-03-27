@@ -46,13 +46,13 @@ splent feature:status [--json]
   ─────────────────────────────────────────────────────────────────────────────
   Feature                                        Mode      Progress   State
   ─────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.4           pinned    ●─●─●─●   active
-  splent_io/splent_feature_confirmemail@v1.2.4   pinned    ●─●─●─●   active
-  splent_io/splent_feature_mail@v1.2.4           pinned    ●─●─○─○   installed
-  splent_io/splent_feature_profile@v1.2.4        pinned    ●─●─●─●   active
-  splent_io/splent_feature_public@v1.2.4         pinned    ●─●─●─●   active
-  splent_io/splent_feature_redis@v1.2.4          pinned    ●─●─○─○   installed
-  splent_io/splent_feature_reset@v1.2.4          pinned    ●─●─●─●   active
+  splent_io/splent_feature_auth@v1.2.5           pinned    ●─●─●─●   active
+  splent_io/splent_feature_confirmemail@v1.2.5   pinned    ●─●─●─●   active
+  splent_io/splent_feature_mail@v1.2.5           pinned    ●─●─○─○   installed
+  splent_io/splent_feature_profile@v1.2.5        pinned    ●─●─●─●   active
+  splent_io/splent_feature_public@v1.2.5         pinned    ●─●─●─●   active
+  splent_io/splent_feature_redis@v1.2.5          pinned    ●─●─○─○   installed
+  splent_io/splent_feature_reset@v1.2.5          pinned    ●─●─●─●   active
 
   ─────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active
@@ -136,10 +136,10 @@ Returns the full `splent.manifest.json`:
   "schema_version": "1",
   "updated_at": "2026-03-26T09:50:45+00:00",
   "features": {
-    "splent_io/splent_feature_auth@v1.2.4": {
+    "splent_io/splent_feature_auth@v1.2.5": {
       "namespace": "splent_io",
       "name": "splent_feature_auth",
-      "version": "v1.2.4",
+      "version": "v1.2.5",
       "mode": "pinned",
       "state": "active",
       "declared_at": "2026-03-26T09:47:00+00:00",
