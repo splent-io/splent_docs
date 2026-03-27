@@ -53,13 +53,13 @@ cli_version = "1.1.1"
 
 # Features active in ALL environments
 features = [
-    "splent-io/splent_feature_auth@v1.2.5",
-    "splent-io/splent_feature_public@v1.2.5",
-    "splent-io/splent_feature_redis@v1.2.5",
-    "splent-io/splent_feature_mail@v1.2.5",
-    "splent-io/splent_feature_confirmemail@v1.2.5",
-    "splent-io/splent_feature_profile@v1.2.5",
-    "splent-io/splent_feature_reset@v1.2.5",
+    "splent-io/splent_feature_auth@v1.2.7",
+    "splent-io/splent_feature_public@v1.2.7",
+    "splent-io/splent_feature_redis@v1.2.7",
+    "splent-io/splent_feature_mail@v1.2.7",
+    "splent-io/splent_feature_confirmemail@v1.2.7",
+    "splent-io/splent_feature_profile@v1.2.7",
+    "splent-io/splent_feature_reset@v1.2.7",
 ]
 
 # Features active only in dev (debug tools, fake data, etc.)

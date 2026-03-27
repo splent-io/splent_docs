@@ -534,7 +534,7 @@
 <p>Two-feature comparison:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:diff splent_feature_auth splent_feature_profile
-splent feature:diff splent_feature_auth@v1.2.5 splent_feature_profile@v1.2.5
+splent feature:diff splent_feature_auth@v1.2.7 splent_feature_profile@v1.2.7
 splent feature:diff splent_feature_auth splent_feature_profile --min-severity error
 </code></pre></div></div>
 
@@ -660,7 +660,7 @@ splent feature:diff --all --json
   ℹ️  INFO    [hooks]
               Hook slot 'layout.authenticated_sidebar' has 2 registered callbacks.
               Both will run — verify the combined output in your layouts.
-              Features: splent_feature_auth@v1.2.5, splent_feature_profile@v1.2.5
+              Features: splent_feature_auth@v1.2.7, splent_feature_profile@v1.2.7
 
   ──────────────────────────────────────────────────────────────────────────
   2 info
@@ -751,7 +751,7 @@ splent feature:diff --all --json
 <p>A feature declares a dependency on another feature that is not in the product:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>⚠️  WARNING [requires]
-           splent_feature_profile@v1.2.5 requires 'splent_feature_auth'
+           splent_feature_profile@v1.2.7 requires 'splent_feature_auth'
            but it is not declared in pyproject.toml.
 </code></pre></div></div>
 

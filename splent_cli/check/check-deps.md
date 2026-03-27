@@ -31,7 +31,7 @@ splent check:deps
 
 ## Signal validation
 
-Since v1.2.5, features use [blinker signals](/foundations/feature-lifecycle#signal-based-decoupling) for cross-feature business logic. `check:deps` verifies that:
+Since v1.2.7, features use [blinker signals](/foundations/feature-lifecycle#signal-based-decoupling) for cross-feature business logic. `check:deps` verifies that:
 
 1. The emitting feature (e.g., `splent_feature_auth`) is installed and its signal (e.g., `user_registered`) is importable.
 2. Each listening feature's `signals.py` can import and connect to the signal without errors.
@@ -43,15 +43,15 @@ Since v1.2.5, features use [blinker signals](/foundations/feature-lifecycle#sign
   Dependency check — sample_splent_app
   ─────────────────────────────────────────────────────────────────────
   splent_feature_profile
-    [✔] requires splent_feature_auth          → v1.2.5 installed
+    [✔] requires splent_feature_auth          → v1.2.7 installed
     [✔] signal  user_registered               → connected
 
   splent_feature_confirmemail
-    [✔] requires splent_feature_mail          → v1.2.5 installed
+    [✔] requires splent_feature_mail          → v1.2.7 installed
     [✔] signal  user_registered               → connected
 
   splent_feature_reset
-    [✔] requires splent_feature_mail          → v1.2.5 installed
+    [✔] requires splent_feature_mail          → v1.2.7 installed
 
   ─────────────────────────────────────────────────────────────────────
   All dependency checks passed.

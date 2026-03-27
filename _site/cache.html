@@ -483,8 +483,8 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>.splent_cache/features/
 └── splent_io/
     ├── splent_feature_auth@v1.0.0/    ← versioned snapshot (read-only)
-    ├── splent_feature_auth@v1.2.5/    ← versioned snapshot (read-only)
-    └── splent_feature_redis@v1.2.5/   ← versioned snapshot (read-only)
+    ├── splent_feature_auth@v1.2.7/    ← versioned snapshot (read-only)
+    └── splent_feature_redis@v1.2.7/   ← versioned snapshot (read-only)
 </code></pre></div></div>
 
 <p>Editable features live at the workspace root, alongside <code class="language-plaintext highlighter-rouge">splent_framework/</code> and <code class="language-plaintext highlighter-rouge">splent_cli/</code>:</p>
@@ -510,7 +510,7 @@
 
 <p><strong>Editable</strong> features have no version suffix in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> (e.g. <code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth</code>). They live at the workspace root as full git clones on the <code class="language-plaintext highlighter-rouge">main</code> branch — you edit code, commit, and push directly. Changes are reflected immediately without re-installing.</p>
 
-<p><strong>Pinned</strong> features have a version (e.g. <code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth@v1.2.5</code>). They are read-only shallow clones (<code class="language-plaintext highlighter-rouge">--depth 1</code>) of a specific git tag, stored in <code class="language-plaintext highlighter-rouge">.splent_cache/</code>. All files are <code class="language-plaintext highlighter-rouge">chmod</code> read-only after clone. The CLI blocks operations that would modify them (e.g., <code class="language-plaintext highlighter-rouge">db:migrate</code> refuses to generate migrations for pinned features).</p>
+<p><strong>Pinned</strong> features have a version (e.g. <code class="language-plaintext highlighter-rouge">splent-io/splent_feature_auth@v1.2.7</code>). They are read-only shallow clones (<code class="language-plaintext highlighter-rouge">--depth 1</code>) of a specific git tag, stored in <code class="language-plaintext highlighter-rouge">.splent_cache/</code>. All files are <code class="language-plaintext highlighter-rouge">chmod</code> read-only after clone. The CLI blocks operations that would modify them (e.g., <code class="language-plaintext highlighter-rouge">db:migrate</code> refuses to generate migrations for pinned features).</p>
 
 <p>To transition between modes:</p>
 <ul>
@@ -529,7 +529,7 @@
 <p>Products reference features through relative symlinks in <code class="language-plaintext highlighter-rouge">{product}/features/{org}/</code>:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Pinned → cache
-features/splent_io/splent_feature_auth@v1.2.5 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.5
+features/splent_io/splent_feature_auth@v1.2.7 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.7
 
 # Editable → workspace root
 features/splent_io/splent_feature_auth → ../../../splent_feature_auth
@@ -545,11 +545,11 @@ features/splent_io/splent_feature_auth → ../../../splent_feature_auth
 </h2>
     
 
-<p><strong>Reproducibility.</strong> A product that declares <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.5</code> will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.</p>
+<p><strong>Reproducibility.</strong> A product that declares <code class="language-plaintext highlighter-rouge">splent_feature_auth@v1.2.7</code> will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.</p>
 
 <p><strong>Speed.</strong> Features are cloned once and reused. Running <code class="language-plaintext highlighter-rouge">product:sync</code> on a machine that already has the cache is near-instant.</p>
 
-<p><strong>Multiple versions coexisting.</strong> You can have <code class="language-plaintext highlighter-rouge">@v1.0.0</code> and <code class="language-plaintext highlighter-rouge">@v1.2.5</code> of the same feature cached at the same time. Different products can reference different versions without conflict.</p>
+<p><strong>Multiple versions coexisting.</strong> You can have <code class="language-plaintext highlighter-rouge">@v1.0.0</code> and <code class="language-plaintext highlighter-rouge">@v1.2.7</code> of the same feature cached at the same time. Different products can reference different versions without conflict.</p>
 
 <p><strong>Decoupled development.</strong> You can develop a feature in editable mode (workspace root) while another product in the same workspace uses a pinned release (cache) of the same feature.</p>
 

@@ -27,8 +27,8 @@ sample_splent_app  [dev]
 
   SOURCE                        SERVICE                        STATUS         PORTS
   ─────────────────────────────────────────────────────────────────────────────────────────
-  splent_feature_redis@v1.2.5   splent_feature_redis           running        6380→6379
-  splent_feature_mail@v1.2.5    splent_feature_mail_mailhog    running        1025→1025, 8025→8025
+  splent_feature_redis@v1.2.7   splent_feature_redis           running        6380→6379
+  splent_feature_mail@v1.2.7    splent_feature_mail_mailhog    running        1025→1025, 8025→8025
   sample_splent_app             sample_splent_app_db           running        33329→3306
   sample_splent_app             sample_splent_app_web          running        5269→5000
 ```

@@ -20,8 +20,8 @@ The cache is a directory at `.splent_cache/features/` inside the workspace. It h
 .splent_cache/features/
 └── splent_io/
     ├── splent_feature_auth@v1.0.0/    ← versioned snapshot (read-only)
-    ├── splent_feature_auth@v1.2.5/    ← versioned snapshot (read-only)
-    └── splent_feature_redis@v1.2.5/   ← versioned snapshot (read-only)
+    ├── splent_feature_auth@v1.2.7/    ← versioned snapshot (read-only)
+    └── splent_feature_redis@v1.2.7/   ← versioned snapshot (read-only)
 ```
 
 Editable features live at the workspace root, alongside `splent_framework/` and `splent_cli/`:
@@ -44,7 +44,7 @@ Namespaces map to GitHub organisations, with `-` replaced by `_` on the filesyst
 
 **Editable** features have no version suffix in `pyproject.toml` (e.g. `splent-io/splent_feature_auth`). They live at the workspace root as full git clones on the `main` branch — you edit code, commit, and push directly. Changes are reflected immediately without re-installing.
 
-**Pinned** features have a version (e.g. `splent-io/splent_feature_auth@v1.2.5`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. All files are `chmod` read-only after clone. The CLI blocks operations that would modify them (e.g., `db:migrate` refuses to generate migrations for pinned features).
+**Pinned** features have a version (e.g. `splent-io/splent_feature_auth@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. All files are `chmod` read-only after clone. The CLI blocks operations that would modify them (e.g., `db:migrate` refuses to generate migrations for pinned features).
 
 To transition between modes:
 - **Pinned → editable**: `splent feature:edit <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
@@ -58,7 +58,7 @@ Products reference features through relative symlinks in `{product}/features/{or
 
 ```
 # Pinned → cache
-features/splent_io/splent_feature_auth@v1.2.5 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.5
+features/splent_io/splent_feature_auth@v1.2.7 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.7
 
 # Editable → workspace root
 features/splent_io/splent_feature_auth → ../../../splent_feature_auth
@@ -70,11 +70,11 @@ features/splent_io/splent_feature_auth → ../../../splent_feature_auth
 
 ## What problems it solves
 
-**Reproducibility.** A product that declares `splent_feature_auth@v1.2.5` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
+**Reproducibility.** A product that declares `splent_feature_auth@v1.2.7` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
 
 **Speed.** Features are cloned once and reused. Running `product:sync` on a machine that already has the cache is near-instant.
 
-**Multiple versions coexisting.** You can have `@v1.0.0` and `@v1.2.5` of the same feature cached at the same time. Different products can reference different versions without conflict.
+**Multiple versions coexisting.** You can have `@v1.0.0` and `@v1.2.7` of the same feature cached at the same time. Different products can reference different versions without conflict.
 
 **Decoupled development.** You can develop a feature in editable mode (workspace root) while another product in the same workspace uses a pinned release (cache) of the same feature.
 

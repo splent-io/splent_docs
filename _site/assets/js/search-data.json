@@ -141,7 +141,7 @@
   },"20": {
     "doc": "cache:orphans",
     "title": "Description",
-    "content": "Scans every product directory in the workspace for pyproject.toml files and collects all feature references declared under [tool.splent].features. It then compares them against every entry in .splent_cache/features/. A cache entry is considered orphaned if no product references it — either as a versioned snapshot (feature@version) or as an editable entry (no version suffix). This command is read-only. To remove orphaned entries, run cache:prune. Feature references in pyproject.toml can omit the namespace (splent_feature_auth@v1.2.5) or include it (splent_io/splent_feature_auth@v1.2.5). Both formats are handled correctly. ",
+    "content": "Scans every product directory in the workspace for pyproject.toml files and collects all feature references declared under [tool.splent].features. It then compares them against every entry in .splent_cache/features/. A cache entry is considered orphaned if no product references it — either as a versioned snapshot (feature@version) or as an editable entry (no version suffix). This command is read-only. To remove orphaned entries, run cache:prune. Feature references in pyproject.toml can omit the namespace (splent_feature_auth@v1.2.7) or include it (splent_io/splent_feature_auth@v1.2.7). Both formats are handled correctly. ",
     "url": "/cli/cache/orphans#description",
     
     "relUrl": "/cli/cache/orphans#description"
@@ -155,7 +155,7 @@
   },"22": {
     "doc": "cache:outdated",
     "title": "Usage",
-    "content": "splent cache:outdated . Example output . Outdated features (2): sample_splent_app splent_feature_redis v1.0.0 → v1.2.5 sample_splent_app splent_feature_auth v1.0.0 → v1.2.5 also cached: v1.0.5 . ",
+    "content": "splent cache:outdated . Example output . Outdated features (2): sample_splent_app splent_feature_redis v1.0.0 → v1.2.7 sample_splent_app splent_feature_auth v1.0.0 → v1.2.7 also cached: v1.0.5 . ",
     "url": "/cli/cache/outdated#usage",
     
     "relUrl": "/cli/cache/outdated#usage"
@@ -204,7 +204,7 @@
   },"29": {
     "doc": "cache:size",
     "title": "Usage",
-    "content": "splent cache:size . Example output . splent_io 142.3 MB ├── splent_feature_auth editable 8.1 MB ├── splent_feature_auth @v1.0.0 6.4 MB ├── splent_feature_auth @v1.2.5 6.5 MB ├── splent_feature_redis editable 12.3 MB └── splent_feature_redis @v1.2.5 9.7 MB Total: 142.3 MB . ",
+    "content": "splent cache:size . Example output . splent_io 142.3 MB ├── splent_feature_auth editable 8.1 MB ├── splent_feature_auth @v1.0.0 6.4 MB ├── splent_feature_auth @v1.2.7 6.5 MB ├── splent_feature_redis editable 12.3 MB └── splent_feature_redis @v1.2.7 9.7 MB Total: 142.3 MB . ",
     "url": "/cli/cache/size#usage",
     
     "relUrl": "/cli/cache/size#usage"
@@ -225,7 +225,7 @@
   },"32": {
     "doc": "cache:status",
     "title": "Usage",
-    "content": "splent cache:status . Example output . Feature cache — 7 feature(s), 8 total entries: splent_io/splent_feature_auth └── @v1.2.5 (pinned) splent_io/splent_feature_profile ├── @v1.2.5 (pinned) └── editable (workspace root) splent_io/splent_feature_redis └── @v1.2.5 (pinned) . ",
+    "content": "splent cache:status . Example output . Feature cache — 7 feature(s), 8 total entries: splent_io/splent_feature_auth └── @v1.2.7 (pinned) splent_io/splent_feature_profile ├── @v1.2.7 (pinned) └── editable (workspace root) splent_io/splent_feature_redis └── @v1.2.7 (pinned) . ",
     "url": "/cli/cache/status#usage",
     
     "relUrl": "/cli/cache/status#usage"
@@ -246,7 +246,7 @@
   },"35": {
     "doc": "cache:usage",
     "title": "Usage",
-    "content": "splent cache:usage [--feature FEATURE] . Examples . Show all feature-to-product mappings: . splent cache:usage . Filter by partial feature name: . splent cache:usage --feature auth . Example output . Feature usage across 3 feature(s): splent_feature_auth@v1.2.5 └── sample_splent_app splent_feature_redis@v1.2.5 ├── sample_splent_app └── another_product splent_feature_mail@v1.2.5 └── sample_splent_app . ",
+    "content": "splent cache:usage [--feature FEATURE] . Examples . Show all feature-to-product mappings: . splent cache:usage . Filter by partial feature name: . splent cache:usage --feature auth . Example output . Feature usage across 3 feature(s): splent_feature_auth@v1.2.7 └── sample_splent_app splent_feature_redis@v1.2.7 ├── sample_splent_app └── another_product splent_feature_mail@v1.2.7 └── sample_splent_app . ",
     "url": "/cli/cache/usage#usage",
     
     "relUrl": "/cli/cache/usage#usage"
@@ -274,7 +274,7 @@
   },"39": {
     "doc": "cache:versions",
     "title": "Usage",
-    "content": "splent cache:versions &lt;feature_name&gt; . | Argument | Description | . | &lt;feature_name&gt; | Feature to inspect, in namespace/feature_name format (e.g. splent_io/splent_feature_auth). | . Example . splent cache:versions splent_io/splent_feature_auth . Output: . Cache entries for splent_io/splent_feature_auth: - editable (no version) - @v1.0.0 - @v1.2.5 . ",
+    "content": "splent cache:versions &lt;feature_name&gt; . | Argument | Description | . | &lt;feature_name&gt; | Feature to inspect, in namespace/feature_name format (e.g. splent_io/splent_feature_auth). | . Example . splent cache:versions splent_io/splent_feature_auth . Output: . Cache entries for splent_io/splent_feature_auth: - editable (no version) - @v1.0.0 - @v1.2.7 . ",
     "url": "/cli/cache/versions#usage",
     
     "relUrl": "/cli/cache/versions#usage"
@@ -323,14 +323,14 @@
   },"46": {
     "doc": "check:deps",
     "title": "Signal validation",
-    "content": "Since v1.2.5, features use blinker signals for cross-feature business logic. check:deps verifies that: . | The emitting feature (e.g., splent_feature_auth) is installed and its signal (e.g., user_registered) is importable. | Each listening feature’s signals.py can import and connect to the signal without errors. | No listener references a signal from a feature that is not declared in pyproject.toml. | . ",
+    "content": "Since v1.2.7, features use blinker signals for cross-feature business logic. check:deps verifies that: . | The emitting feature (e.g., splent_feature_auth) is installed and its signal (e.g., user_registered) is importable. | Each listening feature’s signals.py can import and connect to the signal without errors. | No listener references a signal from a feature that is not declared in pyproject.toml. | . ",
     "url": "/cli/check/deps#signal-validation",
     
     "relUrl": "/cli/check/deps#signal-validation"
   },"47": {
     "doc": "check:deps",
     "title": "Example output",
-    "content": "Dependency check — sample_splent_app ───────────────────────────────────────────────────────────────────── splent_feature_profile [✔] requires splent_feature_auth → v1.2.5 installed [✔] signal user_registered → connected splent_feature_confirmemail [✔] requires splent_feature_mail → v1.2.5 installed [✔] signal user_registered → connected splent_feature_reset [✔] requires splent_feature_mail → v1.2.5 installed ───────────────────────────────────────────────────────────────────── All dependency checks passed. ",
+    "content": "Dependency check — sample_splent_app ───────────────────────────────────────────────────────────────────── splent_feature_profile [✔] requires splent_feature_auth → v1.2.7 installed [✔] signal user_registered → connected splent_feature_confirmemail [✔] requires splent_feature_mail → v1.2.7 installed [✔] signal user_registered → connected splent_feature_reset [✔] requires splent_feature_mail → v1.2.7 installed ───────────────────────────────────────────────────────────────────── All dependency checks passed. ",
     "url": "/cli/check/deps#example-output",
     
     "relUrl": "/cli/check/deps#example-output"
@@ -407,7 +407,7 @@
   },"58": {
     "doc": "check:features",
     "title": "Example output",
-    "content": "splent_io/splent_feature_auth@v1.2.5 [✔] Found in cache [✔] Symlink OK (relative) [✔] pip installed splent_io/splent_feature_profile [✔] Found in workspace root [✔] Symlink OK (relative) [⚠] Not pip-installed (run product:run to install) [⚠] Uncommitted changes . Also part of splent doctor (phase 4). ",
+    "content": "splent_io/splent_feature_auth@v1.2.7 [✔] Found in cache [✔] Symlink OK (relative) [✔] pip installed splent_io/splent_feature_profile [✔] Found in workspace root [✔] Symlink OK (relative) [⚠] Not pip-installed (run product:run to install) [⚠] Uncommitted changes . Also part of splent doctor (phase 4). ",
     "url": "/cli/check/features#example-output",
     
     "relUrl": "/cli/check/features#example-output"
@@ -1135,7 +1135,7 @@
   },"162": {
     "doc": "Doctor",
     "title": "Example output",
-    "content": "🩺 SPLENT Doctor ━━ version SPLENT workspace snapshot CLI 1.1.1 / Framework 1.1.1 ✔ compatible Product: sample_splent_app 0.0.1 (7 features) ━━ check:env [✔] Python 3.13.12 [✔] SPLENT_APP = sample_splent_app [✔] CLI 1.1.1 / Framework 1.1.1 — compatible ━━ check:features splent_io/splent_feature_auth@v1.2.5 [✔] Cache OK [✔] Symlink OK (relative) [✔] pip installed ━━ feature:status splent_io/splent_feature_auth@v1.2.5 pinned ●─●─●─● active ━━ product:status SOURCE SERVICE STATUS PORTS splent_feature_redis@v1.2.5 splent_feature_redis running 6380→6379 sample_splent_app sample_splent_app_web running 5269→5000 ━━ db:status splent_feature_auth → 990210b54b52 ━━ Summary ✔ Passed: 10 ✅ All checks passed. ",
+    "content": "🩺 SPLENT Doctor ━━ version SPLENT workspace snapshot CLI 1.1.1 / Framework 1.1.1 ✔ compatible Product: sample_splent_app 0.0.1 (7 features) ━━ check:env [✔] Python 3.13.12 [✔] SPLENT_APP = sample_splent_app [✔] CLI 1.1.1 / Framework 1.1.1 — compatible ━━ check:features splent_io/splent_feature_auth@v1.2.7 [✔] Cache OK [✔] Symlink OK (relative) [✔] pip installed ━━ feature:status splent_io/splent_feature_auth@v1.2.7 pinned ●─●─●─● active ━━ product:status SOURCE SERVICE STATUS PORTS splent_feature_redis@v1.2.7 splent_feature_redis running 6380→6379 sample_splent_app sample_splent_app_web running 5269→5000 ━━ db:status splent_feature_auth → 990210b54b52 ━━ Summary ✔ Passed: 10 ✅ All checks passed. ",
     "url": "/cli/doctor#example-output",
     
     "relUrl": "/cli/doctor#example-output"
@@ -1436,7 +1436,7 @@
   },"205": {
     "doc": "Feature anatomy",
     "title": "Where features live",
-    "content": "Features exist in one of two locations depending on their mode: . | Mode | Location | Permissions | . | Editable | Workspace root (/workspace/splent_feature_auth/) | Read-write | . | Pinned | Cache (.splent_cache/features/splent_io/splent_feature_auth@v1.2.5/) | Read-only | . Editable features are what you work with day to day. They live alongside splent_framework/ and splent_cli/ at the workspace root. When released and pinned, they move to the read-only cache. See SPLENT Cache for details. ",
+    "content": "Features exist in one of two locations depending on their mode: . | Mode | Location | Permissions | . | Editable | Workspace root (/workspace/splent_feature_auth/) | Read-write | . | Pinned | Cache (.splent_cache/features/splent_io/splent_feature_auth@v1.2.7/) | Read-only | . Editable features are what you work with day to day. They live alongside splent_framework/ and splent_cli/ at the workspace root. When released and pinned, they move to the read-only cache. See SPLENT Cache for details. ",
     "url": "/foundations/feature-anatomy#where-features-live",
     
     "relUrl": "/foundations/feature-anatomy#where-features-live"
@@ -1499,7 +1499,7 @@
   },"214": {
     "doc": "feature:attach",
     "title": "Example",
-    "content": "splent feature:attach splent-io/splent_feature_auth v1.2.5 . ",
+    "content": "splent feature:attach splent-io/splent_feature_auth v1.2.7 . ",
     "url": "/cli/feature/attach#example",
     
     "relUrl": "/cli/feature/attach#example"
@@ -1541,7 +1541,7 @@
   },"220": {
     "doc": "feature:clone",
     "title": "Usage",
-    "content": "splent feature:clone &lt;namespace&gt;/&lt;repo&gt;[@version] . Examples . Clone latest version: . splent feature:clone splent_io/notepad . Clone specific tag: . splent feature:clone splent_io/notepad@v1.2.5 . ",
+    "content": "splent feature:clone &lt;namespace&gt;/&lt;repo&gt;[@version] . Examples . Clone latest version: . splent feature:clone splent_io/notepad . Clone specific tag: . splent feature:clone splent_io/notepad@v1.2.7 . ",
     "url": "/cli/feature/clone#usage",
     
     "relUrl": "/cli/feature/clone#usage"
@@ -1618,7 +1618,7 @@
   },"231": {
     "doc": "feature:contract",
     "title": "Examples",
-    "content": "Preview what the contract would look like (dry-run): . splent feature:contract splent_feature_notes . With org and version: . splent feature:contract splent-io/splent_feature_auth@v1.2.5 . Without version (auto-detects the latest cached version): . splent feature:contract splent_feature_auth . Infer and write to pyproject.toml: . splent feature:contract splent_feature_notes --write . ",
+    "content": "Preview what the contract would look like (dry-run): . splent feature:contract splent_feature_notes . With org and version: . splent feature:contract splent-io/splent_feature_auth@v1.2.7 . Without version (auto-detects the latest cached version): . splent feature:contract splent_feature_auth . Infer and write to pyproject.toml: . splent feature:contract splent_feature_notes --write . ",
     "url": "/cli/feature/contract#examples",
     
     "relUrl": "/cli/feature/contract#examples"
@@ -1632,7 +1632,7 @@
   },"233": {
     "doc": "feature:contract",
     "title": "Description",
-    "content": "feature:contract scans a feature’s source code and infers its contract — the same logic used by feature:release, but available independently at any point. The command: . | Scans the feature source code (routes, models, hooks, services, imports, env vars). | Shows the full inferred contract. | Highlights any differences from what is currently written in pyproject.toml. | If --write is passed, rewrites [tool.splent.contract] in pyproject.toml. | . No version bump. No git tag. No publish. Feature resolution . The command accepts features in multiple formats: . | Input | Resolves to | . | splent_feature_auth | Latest cached version (e.g., splent_feature_auth@v1.2.5) | . | splent-io/splent_feature_auth | Same, with explicit org | . | splent-io/splent_feature_auth@v1.2.5 | Exact version in cache | . | splent_feature_notes | Editable (unversioned) feature in cache | . Shared logic with feature:release . feature:release delegates contract updates to the same update_contract() function used by this command. This ensures contracts are always inferred consistently, whether during development or at release time. ",
+    "content": "feature:contract scans a feature’s source code and infers its contract — the same logic used by feature:release, but available independently at any point. The command: . | Scans the feature source code (routes, models, hooks, services, imports, env vars). | Shows the full inferred contract. | Highlights any differences from what is currently written in pyproject.toml. | If --write is passed, rewrites [tool.splent.contract] in pyproject.toml. | . No version bump. No git tag. No publish. Feature resolution . The command accepts features in multiple formats: . | Input | Resolves to | . | splent_feature_auth | Latest cached version (e.g., splent_feature_auth@v1.2.7) | . | splent-io/splent_feature_auth | Same, with explicit org | . | splent-io/splent_feature_auth@v1.2.7 | Exact version in cache | . | splent_feature_notes | Editable (unversioned) feature in cache | . Shared logic with feature:release . feature:release delegates contract updates to the same update_contract() function used by this command. This ensures contracts are always inferred consistently, whether during development or at release time. ",
     "url": "/cli/feature/contract#description",
     
     "relUrl": "/cli/feature/contract#description"
@@ -1744,7 +1744,7 @@
   },"249": {
     "doc": "feature:delete",
     "title": "Usage",
-    "content": "splent feature:delete &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; [--force] . Example . splent feature:delete splent_io/notepad v1.2.5 . Delete without confirmation: . splent feature:delete splent_io/notepad v1.2.5 --force . If no namespace is provided, splent-io is used by default. ",
+    "content": "splent feature:delete &lt;namespace&gt;/&lt;feature_name&gt; &lt;version&gt; [--force] . Example . splent feature:delete splent_io/notepad v1.2.7 . Delete without confirmation: . splent feature:delete splent_io/notepad v1.2.7 --force . If no namespace is provided, splent-io is used by default. ",
     "url": "/cli/feature/delete#usage",
     
     "relUrl": "/cli/feature/delete#usage"
@@ -1779,7 +1779,7 @@
   },"254": {
     "doc": "feature:detach",
     "title": "Example",
-    "content": "splent feature:detach splent-io/splent_feature_auth v1.2.5 . ",
+    "content": "splent feature:detach splent-io/splent_feature_auth v1.2.7 . ",
     "url": "/cli/feature/detach#example",
     
     "relUrl": "/cli/feature/detach#example"
@@ -1842,7 +1842,7 @@
   },"263": {
     "doc": "feature:diff",
     "title": "Examples",
-    "content": "Two-feature comparison: . splent feature:diff splent_feature_auth splent_feature_profile splent feature:diff splent_feature_auth@v1.2.5 splent_feature_profile@v1.2.5 splent feature:diff splent_feature_auth splent_feature_profile --min-severity error . Full product compatibility check: . splent feature:diff --all splent feature:diff --all --min-severity warning splent feature:diff --all --json . ",
+    "content": "Two-feature comparison: . splent feature:diff splent_feature_auth splent_feature_profile splent feature:diff splent_feature_auth@v1.2.7 splent_feature_profile@v1.2.7 splent feature:diff splent_feature_auth splent_feature_profile --min-severity error . Full product compatibility check: . splent feature:diff --all splent feature:diff --all --min-severity warning splent feature:diff --all --json . ",
     "url": "/cli/feature/diff#examples",
     
     "relUrl": "/cli/feature/diff#examples"
@@ -1863,14 +1863,14 @@
   },"266": {
     "doc": "feature:diff",
     "title": "Two modes",
-    "content": "Pair mode . Compares exactly two features. Useful when you want to check a new feature against a specific existing one before adding it to a product. splent feature:diff splent_feature_auth splent_feature_profile . All-product mode (--all) . Reads every feature declared in the active product’s pyproject.toml, loads their contracts, and checks all N×(N-1)/2 pairs at once using inverted indexes — much faster than running pair comparisons manually. splent feature:diff --all . Example output for a product with 7 features (21 pairs): . Compatibility check — sample_splent_app (7 features, 21 pairs) ────────────────────────────────────────────────────────────────────────── ✅ No errors detected. ✅ No warnings detected. ℹ️ INFO [hooks] Hook slot 'layout.authenticated_sidebar' has 2 registered callbacks. Both will run — verify the combined output in your layouts. Features: splent_feature_auth@v1.2.5, splent_feature_profile@v1.2.5 ────────────────────────────────────────────────────────────────────────── 2 info . ",
+    "content": "Pair mode . Compares exactly two features. Useful when you want to check a new feature against a specific existing one before adding it to a product. splent feature:diff splent_feature_auth splent_feature_profile . All-product mode (--all) . Reads every feature declared in the active product’s pyproject.toml, loads their contracts, and checks all N×(N-1)/2 pairs at once using inverted indexes — much faster than running pair comparisons manually. splent feature:diff --all . Example output for a product with 7 features (21 pairs): . Compatibility check — sample_splent_app (7 features, 21 pairs) ────────────────────────────────────────────────────────────────────────── ✅ No errors detected. ✅ No warnings detected. ℹ️ INFO [hooks] Hook slot 'layout.authenticated_sidebar' has 2 registered callbacks. Both will run — verify the combined output in your layouts. Features: splent_feature_auth@v1.2.7, splent_feature_profile@v1.2.7 ────────────────────────────────────────────────────────────────────────── 2 info . ",
     "url": "/cli/feature/diff#two-modes",
     
     "relUrl": "/cli/feature/diff#two-modes"
   },"267": {
     "doc": "feature:diff",
     "title": "What is checked",
-    "content": "🚨 Route conflicts . Both features register the same HTTP path: . 🚨 ERROR [routes] Both features register route '/login'. Flask will raise an AssertionError at startup. Flask does not allow two blueprints to register the same URL path. If two features in the same product share a route, the second registration causes a fatal error at startup. 🚨 Blueprint name conflicts . Both features define a Blueprint with the same name: . 🚨 ERROR [blueprints] Both features declare a Blueprint named 'auth_bp'. The second registration will be silently ignored or may raise a conflict. Blueprint names must be unique across the entire Flask application. ⚠️ Model name conflicts . Both features define a model class with the same name: . ⚠️ WARNING [models] Both features define a model class named 'User'. If they share a table name (__tablename__) this will break migrations. Model class name collisions can cause import confusion and migration conflicts if the two classes map to the same database table. ⚠️ Service name conflicts . Both features define a service class with the same name: . ⚠️ WARNING [services] Both features define a service class named 'MailService'. This may cause import ambiguity if used from other features. ⚠️ Missing dependencies (--all only) . A feature declares a dependency on another feature that is not in the product: . ⚠️ WARNING [requires] splent_feature_profile@v1.2.5 requires 'splent_feature_auth' but it is not declared in pyproject.toml. This catches cases where a feature was removed from the product but others still depend on it. ℹ️ Shared hook slots . Both features register callbacks for the same template hook slot: . ℹ️ INFO [hooks] Both features register callbacks for hook slot 'layout.sidebar'. Both callbacks will run — verify the combined output in your layouts. In SPLENT, hooks are additive by design: all callbacks registered for a slot are called in load order. This is not a bug, but it is worth verifying that the combined output renders correctly. ℹ️ Cross-dependencies . One feature declares the other as a dependency: . ℹ️ INFO [requires] splent_feature_profile declares a dependency on splent_feature_auth. ℹ️ Shared environment variables . Both features require the same env var: . ℹ️ INFO [env_vars] Both features require env var 'SECRET_KEY'. Only one .env entry is needed, but both features will consume it. ",
+    "content": "🚨 Route conflicts . Both features register the same HTTP path: . 🚨 ERROR [routes] Both features register route '/login'. Flask will raise an AssertionError at startup. Flask does not allow two blueprints to register the same URL path. If two features in the same product share a route, the second registration causes a fatal error at startup. 🚨 Blueprint name conflicts . Both features define a Blueprint with the same name: . 🚨 ERROR [blueprints] Both features declare a Blueprint named 'auth_bp'. The second registration will be silently ignored or may raise a conflict. Blueprint names must be unique across the entire Flask application. ⚠️ Model name conflicts . Both features define a model class with the same name: . ⚠️ WARNING [models] Both features define a model class named 'User'. If they share a table name (__tablename__) this will break migrations. Model class name collisions can cause import confusion and migration conflicts if the two classes map to the same database table. ⚠️ Service name conflicts . Both features define a service class with the same name: . ⚠️ WARNING [services] Both features define a service class named 'MailService'. This may cause import ambiguity if used from other features. ⚠️ Missing dependencies (--all only) . A feature declares a dependency on another feature that is not in the product: . ⚠️ WARNING [requires] splent_feature_profile@v1.2.7 requires 'splent_feature_auth' but it is not declared in pyproject.toml. This catches cases where a feature was removed from the product but others still depend on it. ℹ️ Shared hook slots . Both features register callbacks for the same template hook slot: . ℹ️ INFO [hooks] Both features register callbacks for hook slot 'layout.sidebar'. Both callbacks will run — verify the combined output in your layouts. In SPLENT, hooks are additive by design: all callbacks registered for a slot are called in load order. This is not a bug, but it is worth verifying that the combined output renders correctly. ℹ️ Cross-dependencies . One feature declares the other as a dependency: . ℹ️ INFO [requires] splent_feature_profile declares a dependency on splent_feature_auth. ℹ️ Shared environment variables . Both features require the same env var: . ℹ️ INFO [env_vars] Both features require env var 'SECRET_KEY'. Only one .env entry is needed, but both features will consume it. ",
     "url": "/cli/feature/diff#what-is-checked",
     
     "relUrl": "/cli/feature/diff#what-is-checked"
@@ -1968,7 +1968,7 @@
   },"281": {
     "doc": "feature:edit",
     "title": "Examples",
-    "content": "Convert a single feature: . splent feature:edit auth --force . Convert all versioned features at once: . splent feature:edit --all --force . Example output . 🧩 splent-io/splent_feature_auth@v1.2.5 📦 Creating editable copy → /workspace/splent_feature_auth 🔄 Reinstalling splent_feature_auth in web container... ✔ ready for editing. ",
+    "content": "Convert a single feature: . splent feature:edit auth --force . Convert all versioned features at once: . splent feature:edit --all --force . Example output . 🧩 splent-io/splent_feature_auth@v1.2.7 📦 Creating editable copy → /workspace/splent_feature_auth 🔄 Reinstalling splent_feature_auth in web container... ✔ ready for editing. ",
     "url": "/cli/feature/edit#examples",
     
     "relUrl": "/cli/feature/edit#examples"
@@ -1982,7 +1982,7 @@
   },"283": {
     "doc": "feature:edit",
     "title": "Result",
-    "content": "Before: . features/splent_io/splent_feature_auth@v1.2.5 → .splent_cache/features/splent_io/splent_feature_auth@v1.2.5 . After: . features/splent_io/splent_feature_auth → ../../../splent_feature_auth (workspace root) . The feature is now at the workspace root, fully writable, on the main branch, and the running Flask app has already reloaded. ",
+    "content": "Before: . features/splent_io/splent_feature_auth@v1.2.7 → .splent_cache/features/splent_io/splent_feature_auth@v1.2.7 . After: . features/splent_io/splent_feature_auth → ../../../splent_feature_auth (workspace root) . The feature is now at the workspace root, fully writable, on the main branch, and the running Flask app has already reloaded. ",
     "url": "/cli/feature/edit#result",
     
     "relUrl": "/cli/feature/edit#result"
@@ -2038,7 +2038,7 @@
   },"291": {
     "doc": "feature:fork",
     "title": "Usage",
-    "content": "splent feature:fork &lt;feature_name&gt; [--version &lt;version&gt;] . Example . splent feature:fork notepad . Specify version: . splent feature:fork notepad --version v1.2.5 . ",
+    "content": "splent feature:fork &lt;feature_name&gt; [--version &lt;version&gt;] . Example . splent feature:fork notepad . Specify version: . splent feature:fork notepad --version v1.2.7 . ",
     "url": "/cli/feature/fork#usage",
     
     "relUrl": "/cli/feature/fork#usage"
@@ -2080,7 +2080,7 @@
   },"297": {
     "doc": "feature:git",
     "title": "Examples",
-    "content": "splent feature:git auth status splent feature:git auth commit -m \"fix test patch path\" splent feature:git auth push splent feature:git auth pull splent feature:git auth log --oneline -5 splent feature:git auth diff HEAD~1 splent feature:git auth stash splent feature:git auth checkout -b fix/my-fix . Example output . 📁 /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.5 On branch main Changes not staged for commit: modified: src/splent_io/splent_feature_auth/tests/unit/test_auth_service.py . ",
+    "content": "splent feature:git auth status splent feature:git auth commit -m \"fix test patch path\" splent feature:git auth push splent feature:git auth pull splent feature:git auth log --oneline -5 splent feature:git auth diff HEAD~1 splent feature:git auth stash splent feature:git auth checkout -b fix/my-fix . Example output . 📁 /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.7 On branch main Changes not staged for commit: modified: src/splent_io/splent_feature_auth/tests/unit/test_auth_service.py . ",
     "url": "/cli/feature/git#examples",
     
     "relUrl": "/cli/feature/git#examples"
@@ -2220,7 +2220,7 @@
   },"317": {
     "doc": "feature:hooks",
     "title": "Examples",
-    "content": "splent feature:hooks splent_feature_auth splent feature:hooks splent-io/splent_feature_auth splent feature:hooks splent_feature_auth@v1.2.5 splent feature:hooks splent_feature_auth --json . ",
+    "content": "splent feature:hooks splent_feature_auth splent feature:hooks splent-io/splent_feature_auth splent feature:hooks splent_feature_auth@v1.2.7 splent feature:hooks splent_feature_auth --json . ",
     "url": "/cli/feature/hooks#examples",
     
     "relUrl": "/cli/feature/hooks#examples"
@@ -2290,21 +2290,21 @@
   },"327": {
     "doc": "Feature lifecycle",
     "title": "Signal-based decoupling",
-    "content": "Starting in v1.2.5, the recommended pattern for cross-feature business logic is signal-based decoupling using blinker signals. Problem . When a user registers through splent_feature_auth, other features — such as splent_feature_profile (create a default profile) and splent_feature_confirmemail (send a verification email) — need to react. Without signals, auth would have to import and call those features directly, creating hard coupling and breaking the modular architecture. Pattern . The emitting feature defines a signal in its services layer: . # splent_feature_auth/services/auth_service.py from blinker import Namespace auth_signals = Namespace() user_registered = auth_signals.signal(\"user_registered\") . When the business event occurs, the feature sends the signal: . user_registered.send(current_app._get_current_object(), user=new_user) . Each listening feature subscribes in its own signals.py module: . # splent_feature_profile/signals.py from splent_io.splent_feature_auth.services.auth_service import user_registered @user_registered.connect def on_user_registered(sender, **kwargs): user = kwargs[\"user\"] # Create default profile for the new user ... # splent_feature_confirmemail/signals.py from splent_io.splent_feature_auth.services.auth_service import user_registered @user_registered.connect def on_user_registered(sender, **kwargs): user = kwargs[\"user\"] # Send verification email ... Key properties . | Auth has zero knowledge of which features listen to its signals. It only emits; it never imports downstream features. | Adding or removing a listener requires no changes to the emitting feature. Install splent_feature_profile and the signal is connected; remove it and auth keeps working unchanged. | Signals are for business logic (user created, order placed, payment received). For presentation-layer cross-feature integration (rendering a widget inside another feature’s template), use template hooks instead. | . When to use signals vs template hooks . | Mechanism | Layer | Use case | . | Blinker signals | Business logic (services) | React to domain events across features | . | Template hooks | Presentation (Jinja) | Inject HTML/components into another feature’s templates | . ",
+    "content": "Starting in v1.2.7, the recommended pattern for cross-feature business logic is signal-based decoupling using blinker signals. Problem . When a user registers through splent_feature_auth, other features — such as splent_feature_profile (create a default profile) and splent_feature_confirmemail (send a verification email) — need to react. Without signals, auth would have to import and call those features directly, creating hard coupling and breaking the modular architecture. Pattern . The emitting feature defines a signal in its services layer: . # splent_feature_auth/services/auth_service.py from blinker import Namespace auth_signals = Namespace() user_registered = auth_signals.signal(\"user_registered\") . When the business event occurs, the feature sends the signal: . user_registered.send(current_app._get_current_object(), user=new_user) . Each listening feature subscribes in its own signals.py module: . # splent_feature_profile/signals.py from splent_io.splent_feature_auth.services.auth_service import user_registered @user_registered.connect def on_user_registered(sender, **kwargs): user = kwargs[\"user\"] # Create default profile for the new user ... # splent_feature_confirmemail/signals.py from splent_io.splent_feature_auth.services.auth_service import user_registered @user_registered.connect def on_user_registered(sender, **kwargs): user = kwargs[\"user\"] # Send verification email ... Key properties . | Auth has zero knowledge of which features listen to its signals. It only emits; it never imports downstream features. | Adding or removing a listener requires no changes to the emitting feature. Install splent_feature_profile and the signal is connected; remove it and auth keeps working unchanged. | Signals are for business logic (user created, order placed, payment received). For presentation-layer cross-feature integration (rendering a widget inside another feature’s template), use template hooks instead. | . When to use signals vs template hooks . | Mechanism | Layer | Use case | . | Blinker signals | Business logic (services) | React to domain events across features | . | Template hooks | Presentation (Jinja) | Inject HTML/components into another feature’s templates | . ",
     "url": "/foundations/feature-lifecycle#signal-based-decoupling",
     
     "relUrl": "/foundations/feature-lifecycle#signal-based-decoupling"
   },"328": {
     "doc": "Feature lifecycle",
     "title": "splent.manifest.json",
-    "content": "The manifest tracks the known state of each feature. For the full format, field reference, and update rules, see Feature state — splent.manifest.json. Use splent feature:status to inspect the manifest: . splent feature:status . Feature status — sample_splent_app ───────────────────────────────────────────────────────────────────────────── Feature Mode Progress State ───────────────────────────────────────────────────────────────────────────── splent_io/splent_feature_auth@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_public@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_redis@v1.2.5 pinned ●─●─○─○ installed splent_io/splent_feature_mail@v1.2.5 pinned ●─○─○─○ declared ───────────────────────────────────────────────────────────────────────────── Progress: declared → installed → migrated → active Modes: pinned = versioned release editable = local development . splent feature:status only shows features declared in the current pyproject.toml. Stale entries from previous versions are hidden and can be cleaned up with splent product:sync. ",
+    "content": "The manifest tracks the known state of each feature. For the full format, field reference, and update rules, see Feature state — splent.manifest.json. Use splent feature:status to inspect the manifest: . splent feature:status . Feature status — sample_splent_app ───────────────────────────────────────────────────────────────────────────── Feature Mode Progress State ───────────────────────────────────────────────────────────────────────────── splent_io/splent_feature_auth@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_public@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_redis@v1.2.7 pinned ●─●─○─○ installed splent_io/splent_feature_mail@v1.2.7 pinned ●─○─○─○ declared ───────────────────────────────────────────────────────────────────────────── Progress: declared → installed → migrated → active Modes: pinned = versioned release editable = local development . splent feature:status only shows features declared in the current pyproject.toml. Stale entries from previous versions are hidden and can be cleaned up with splent product:sync. ",
     "url": "/foundations/feature-lifecycle#splentmanifestjson",
     
     "relUrl": "/foundations/feature-lifecycle#splentmanifestjson"
   },"329": {
     "doc": "Feature lifecycle",
     "title": "Manifest cleanup",
-    "content": "When upgrading features to a new version (e.g., v1.2.2 → v1.2.5), the old manifest entries become stale. splent product:sync automatically: . | Removes entries for features no longer in pyproject.toml | Ensures every current feature has at least a “declared” entry | . ",
+    "content": "When upgrading features to a new version (e.g., v1.2.2 → v1.2.7), the old manifest entries become stale. splent product:sync automatically: . | Removes entries for features no longer in pyproject.toml | Ensures every current feature has at least a “declared” entry | . ",
     "url": "/foundations/feature-lifecycle#manifest-cleanup",
     
     "relUrl": "/foundations/feature-lifecycle#manifest-cleanup"
@@ -2332,7 +2332,7 @@
   },"333": {
     "doc": "feature:list",
     "title": "Example output",
-    "content": "All environments — [tool.splent.features] (5): - splent-io/splent_feature_auth@v1.2.5 - splent-io/splent_feature_public@v1.2.5 - splent-io/splent_feature_redis@v1.2.5 - splent-io/splent_feature_mail@v1.2.5 - splent-io/splent_feature_profile@v1.2.5 Dev only — [tool.splent.features_dev] (1): - splent-io/splent_feature_debug@v1.0.0 Prod only — [tool.splent.features_prod] (1): - splent-io/splent_feature_monitoring@v1.0.0 Total: 7 features . ",
+    "content": "All environments — [tool.splent.features] (5): - splent-io/splent_feature_auth@v1.2.7 - splent-io/splent_feature_public@v1.2.7 - splent-io/splent_feature_redis@v1.2.7 - splent-io/splent_feature_mail@v1.2.7 - splent-io/splent_feature_profile@v1.2.7 Dev only — [tool.splent.features_dev] (1): - splent-io/splent_feature_debug@v1.0.0 Prod only — [tool.splent.features_prod] (1): - splent-io/splent_feature_monitoring@v1.0.0 Total: 7 features . ",
     "url": "/cli/feature/list#example-output",
     
     "relUrl": "/cli/feature/list#example-output"
@@ -2388,14 +2388,14 @@
   },"341": {
     "doc": "Feature loading",
     "title": "FeatureRef",
-    "content": "File: managers/feature_loader.py . Immutable value object representing a single feature reference. @dataclass(frozen=True) class FeatureRef: org: str # \"splent-io\" (GitHub org name, with dashes) org_safe: str # \"splent_io\" (filesystem-safe, underscores) name: str # \"splent_feature_auth\" version: str # \"v1.2.5\" or None (editable) . import_name() . Returns the fully qualified Python import path: . ref.import_name() # → \"splent_io.splent_feature_auth\" . ",
+    "content": "File: managers/feature_loader.py . Immutable value object representing a single feature reference. @dataclass(frozen=True) class FeatureRef: org: str # \"splent-io\" (GitHub org name, with dashes) org_safe: str # \"splent_io\" (filesystem-safe, underscores) name: str # \"splent_feature_auth\" version: str # \"v1.2.7\" or None (editable) . import_name() . Returns the fully qualified Python import path: . ref.import_name() # → \"splent_io.splent_feature_auth\" . ",
     "url": "/framework/feature-loading#featureref",
     
     "relUrl": "/framework/feature-loading#featureref"
   },"342": {
     "doc": "Feature loading",
     "title": "FeatureEntryParser",
-    "content": "File: managers/feature_loader.py . Converts raw pyproject.toml entry strings into FeatureRef objects. Accepted formats . | Entry string | Parsed result | . | splent_feature_auth@v1.2.5 | org=splent-io, name=splent_feature_auth, version=v1.2.5 | . | splent-io/splent_feature_auth@v1.2.5 | org=splent-io, name=splent_feature_auth, version=v1.2.5 | . | splent-io/splent_feature_auth | org=splent-io, name=splent_feature_auth, version=None | . | splent_feature_auth | org defaults to splent-io, version=None | . The default namespace (splent-io) is used when no org is specified. Filesystem safety (- → _) is applied automatically to the org name. ",
+    "content": "File: managers/feature_loader.py . Converts raw pyproject.toml entry strings into FeatureRef objects. Accepted formats . | Entry string | Parsed result | . | splent_feature_auth@v1.2.7 | org=splent-io, name=splent_feature_auth, version=v1.2.7 | . | splent-io/splent_feature_auth@v1.2.7 | org=splent-io, name=splent_feature_auth, version=v1.2.7 | . | splent-io/splent_feature_auth | org=splent-io, name=splent_feature_auth, version=None | . | splent_feature_auth | org defaults to splent-io, version=None | . The default namespace (splent-io) is used when no org is specified. Filesystem safety (- → _) is applied automatically to the org name. ",
     "url": "/framework/feature-loading#featureentryparser",
     
     "relUrl": "/framework/feature-loading#featureentryparser"
@@ -2465,7 +2465,7 @@
   },"352": {
     "doc": "feature:order",
     "title": "Example output",
-    "content": "splent feature:order . Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent-io/splent_feature_redis@v1.2.5 — 2 splent-io/splent_feature_public@v1.2.5 — 3 splent-io/splent_feature_mail@v1.2.5 — 4 splent-io/splent_feature_confirmemail@v1.2.5 splent_feature_mail 5 splent-io/splent_feature_auth@v1.2.5 — 6 splent-io/splent_feature_profile@v1.2.5 splent_feature_auth 7 splent-io/splent_feature_reset@v1.2.5 splent_feature_mail UVL: sample_splent_app.uvl . splent feature:order --short . Feature load order — sample_splent_app ────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────── 1 splent_feature_redis — 2 splent_feature_public — 3 splent_feature_mail — 4 splent_feature_confirmemail splent_feature_mail 5 splent_feature_auth — 6 splent_feature_profile splent_feature_auth 7 splent_feature_reset splent_feature_mail UVL: sample_splent_app.uvl . ",
+    "content": "splent feature:order . Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent-io/splent_feature_redis@v1.2.7 — 2 splent-io/splent_feature_public@v1.2.7 — 3 splent-io/splent_feature_mail@v1.2.7 — 4 splent-io/splent_feature_confirmemail@v1.2.7 splent_feature_mail 5 splent-io/splent_feature_auth@v1.2.7 — 6 splent-io/splent_feature_profile@v1.2.7 splent_feature_auth 7 splent-io/splent_feature_reset@v1.2.7 splent_feature_mail UVL: sample_splent_app.uvl . splent feature:order --short . Feature load order — sample_splent_app ────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────── 1 splent_feature_redis — 2 splent_feature_public — 3 splent_feature_mail — 4 splent_feature_confirmemail splent_feature_mail 5 splent_feature_auth — 6 splent_feature_profile splent_feature_auth 7 splent_feature_reset splent_feature_mail UVL: sample_splent_app.uvl . ",
     "url": "/cli/feature/order#example-output",
     
     "relUrl": "/cli/feature/order#example-output"
@@ -2500,7 +2500,7 @@
   },"357": {
     "doc": "feature:order",
     "title": "JSON output",
-    "content": "splent feature:order --json . [ { \"position\": 1, \"feature\": \"splent-io/splent_feature_redis@v1.2.5\", \"namespace\": \"splent-io\", \"name\": \"splent_feature_redis\", \"version\": \"v1.2.5\", \"requires\": [] }, { \"position\": 6, \"feature\": \"splent-io/splent_feature_profile@v1.2.5\", \"namespace\": \"splent-io\", \"name\": \"splent_feature_profile\", \"version\": \"v1.2.5\", \"requires\": [\"splent_feature_auth\"] } ] . ",
+    "content": "splent feature:order --json . [ { \"position\": 1, \"feature\": \"splent-io/splent_feature_redis@v1.2.7\", \"namespace\": \"splent-io\", \"name\": \"splent_feature_redis\", \"version\": \"v1.2.7\", \"requires\": [] }, { \"position\": 6, \"feature\": \"splent-io/splent_feature_profile@v1.2.7\", \"namespace\": \"splent-io\", \"name\": \"splent_feature_profile\", \"version\": \"v1.2.7\", \"requires\": [\"splent_feature_auth\"] } ] . ",
     "url": "/cli/feature/order#json-output",
     
     "relUrl": "/cli/feature/order#json-output"
@@ -2535,7 +2535,7 @@
   },"362": {
     "doc": "feature:pull",
     "title": "Description",
-    "content": "Scans .splent_cache/features/ for editable entries (directories without a @version suffix) and runs git pull --ff-only in each one. Versioned snapshots (e.g. splent_feature_auth@v1.2.5) are skipped — they are immutable by design. &lt;feature_name&gt; accepts both namespace/feature_name and plain feature_name formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace. If a feature has uncommitted local changes, --ff-only will refuse to pull and report an error. Commit or stash changes before pulling. ",
+    "content": "Scans .splent_cache/features/ for editable entries (directories without a @version suffix) and runs git pull --ff-only in each one. Versioned snapshots (e.g. splent_feature_auth@v1.2.7) are skipped — they are immutable by design. &lt;feature_name&gt; accepts both namespace/feature_name and plain feature_name formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace. If a feature has uncommitted local changes, --ff-only will refuse to pull and report an error. Commit or stash changes before pulling. ",
     "url": "/cli/feature/pull#description",
     
     "relUrl": "/cli/feature/pull#description"
@@ -2556,14 +2556,14 @@
   },"365": {
     "doc": "feature:release",
     "title": "Usage",
-    "content": "splent feature:release &lt;feature_name&gt; [&lt;version&gt;] [--attach] . | Argument / Option | Description | . | &lt;feature_name&gt; | Feature to release (splent_feature_auth or splent-io/splent_feature_auth). | . | &lt;version&gt; | Optional. Version to release (e.g. v1.2.5). If omitted, the semver wizard runs. | . | --attach | After release, attach the new version to the active product. | . ",
+    "content": "splent feature:release &lt;feature_name&gt; [&lt;version&gt;] [--attach] . | Argument / Option | Description | . | &lt;feature_name&gt; | Feature to release (splent_feature_auth or splent-io/splent_feature_auth). | . | &lt;version&gt; | Optional. Version to release (e.g. v1.2.7). If omitted, the semver wizard runs. | . | --attach | After release, attach the new version to the active product. | . ",
     "url": "/cli/feature/release#usage",
     
     "relUrl": "/cli/feature/release#usage"
   },"366": {
     "doc": "feature:release",
     "title": "Examples",
-    "content": "With the semver wizard (recommended) . Omit the version and the wizard fetches the current tag from GitHub, shows the three semver options, and asks you to choose: . splent feature:release splent_feature_auth . Fetching current version from GitHub... Current version: v1.2.5 Bump type: [1] patch → v1.1.2 bug fixes, no new features [2] minor → v1.2.5 new features, backward compatible [3] major → v2.0.0 breaking changes Choice: 2 Will release as v1.2.5 Proceed? [y/N]: y 🚀 Releasing splent_io/splent_feature_auth@v1.2.5 ... 🎉 Release completed! . With an explicit version . splent feature:release splent_feature_auth v1.2.5 . Release and attach to the active product . splent feature:release splent_feature_auth --attach . ",
+    "content": "With the semver wizard (recommended) . Omit the version and the wizard fetches the current tag from GitHub, shows the three semver options, and asks you to choose: . splent feature:release splent_feature_auth . Fetching current version from GitHub... Current version: v1.2.7 Bump type: [1] patch → v1.1.2 bug fixes, no new features [2] minor → v1.2.7 new features, backward compatible [3] major → v2.0.0 breaking changes Choice: 2 Will release as v1.2.7 Proceed? [y/N]: y 🚀 Releasing splent_io/splent_feature_auth@v1.2.7 ... 🎉 Release completed! . With an explicit version . splent feature:release splent_feature_auth v1.2.7 . Release and attach to the active product . splent feature:release splent_feature_auth --attach . ",
     "url": "/cli/feature/release#examples",
     
     "relUrl": "/cli/feature/release#examples"
@@ -2710,7 +2710,7 @@
   },"387": {
     "doc": "feature:search",
     "title": "Usage",
-    "content": "splent feature:search [QUERY] [--org ORG] [--all] . | Argument / Option | Description | . | QUERY | Optional. Filter results to repos whose name contains this string. | . | --org | GitHub organisation to search in. Defaults to splent-io. | . | --all | Show all public repos in the org, not just those matching feature in the name. | . Examples . List all features in the default org: . splent feature:search . Search for auth-related features: . splent feature:search auth . Browse a custom org: . splent feature:search --org my-company . Example output . 🔍 Searching features in splent-io... Found 4 feature(s) in splent-io: splent_feature_auth v1.2.5 Authentication with JWT and session support splent_feature_mail v0.9.1 Transactional email via SMTP / Mailgun splent_feature_profile v1.0.0 User profile management splent_feature_redis no releases Redis cache and queue integration 💡 Set GITHUB_TOKEN to avoid rate limits and access private repos. ",
+    "content": "splent feature:search [QUERY] [--org ORG] [--all] . | Argument / Option | Description | . | QUERY | Optional. Filter results to repos whose name contains this string. | . | --org | GitHub organisation to search in. Defaults to splent-io. | . | --all | Show all public repos in the org, not just those matching feature in the name. | . Examples . List all features in the default org: . splent feature:search . Search for auth-related features: . splent feature:search auth . Browse a custom org: . splent feature:search --org my-company . Example output . 🔍 Searching features in splent-io... Found 4 feature(s) in splent-io: splent_feature_auth v1.2.7 Authentication with JWT and session support splent_feature_mail v0.9.1 Transactional email via SMTP / Mailgun splent_feature_profile v1.0.0 User profile management splent_feature_redis no releases Redis cache and queue integration 💡 Set GITHUB_TOKEN to avoid rate limits and access private repos. ",
     "url": "/cli/feature/search#usage",
     
     "relUrl": "/cli/feature/search#usage"
@@ -2759,7 +2759,7 @@
   },"394": {
     "doc": "Feature state",
     "title": "Format",
-    "content": "{ \"product\": \"sample_splent_app\", \"schema_version\": \"1\", \"updated_at\": \"2026-03-23T12:00:00Z\", \"features\": { \"splent_io/splent_feature_auth@v1.2.5\": { \"namespace\": \"splent_io\", \"name\": \"splent_feature_auth\", \"version\": \"v1.2.5\", \"mode\": \"pinned\", \"state\": \"declared\", \"declared_at\": \"2026-03-23T12:00:00Z\", \"installed_at\": null, \"migrated_at\": null, \"updated_at\": \"2026-03-23T12:00:00Z\" }, \"splent_io/splent_feature_redis@v1.2.5\": { \"namespace\": \"splent_io\", \"name\": \"splent_feature_redis\", \"version\": \"v1.2.5\", \"mode\": \"pinned\", \"state\": \"active\", \"declared_at\": \"2026-03-22T09:00:00Z\", \"installed_at\": \"2026-03-22T09:05:00Z\", \"migrated_at\": null, \"updated_at\": \"2026-03-23T10:00:00Z\" } } } . ",
+    "content": "{ \"product\": \"sample_splent_app\", \"schema_version\": \"1\", \"updated_at\": \"2026-03-23T12:00:00Z\", \"features\": { \"splent_io/splent_feature_auth@v1.2.7\": { \"namespace\": \"splent_io\", \"name\": \"splent_feature_auth\", \"version\": \"v1.2.7\", \"mode\": \"pinned\", \"state\": \"declared\", \"declared_at\": \"2026-03-23T12:00:00Z\", \"installed_at\": null, \"migrated_at\": null, \"updated_at\": \"2026-03-23T12:00:00Z\" }, \"splent_io/splent_feature_redis@v1.2.7\": { \"namespace\": \"splent_io\", \"name\": \"splent_feature_redis\", \"version\": \"v1.2.7\", \"mode\": \"pinned\", \"state\": \"active\", \"declared_at\": \"2026-03-22T09:00:00Z\", \"installed_at\": \"2026-03-22T09:05:00Z\", \"migrated_at\": null, \"updated_at\": \"2026-03-23T10:00:00Z\" } } } . ",
     "url": "/foundations/sources-of-truth/feature-state#format",
     
     "relUrl": "/foundations/sources-of-truth/feature-state#format"
@@ -2794,7 +2794,7 @@
   },"399": {
     "doc": "Feature state",
     "title": "Inspecting feature state",
-    "content": "Use feature:status to view the manifest as a human-readable table: . splent feature:status . Feature status — sample_splent_app ────────────────────────────────────────────────────────────────── Feature Mode Progress State ────────────────────────────────────────────────────────────────── splent_io/splent_feature_auth@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_public@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_redis@v1.2.5 pinned ●─●─○─○ installed splent_io/splent_feature_mail@v1.2.5 pinned ○─○─○─○ declared . Progress dots represent: declared ─ installed ─ migrated ─ active . Pass --json to output the raw manifest: . splent feature:status --json . If splent.manifest.json does not exist, feature:status falls back to reading pyproject.toml and reports all features as declared. ",
+    "content": "Use feature:status to view the manifest as a human-readable table: . splent feature:status . Feature status — sample_splent_app ────────────────────────────────────────────────────────────────── Feature Mode Progress State ────────────────────────────────────────────────────────────────── splent_io/splent_feature_auth@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_public@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_redis@v1.2.7 pinned ●─●─○─○ installed splent_io/splent_feature_mail@v1.2.7 pinned ○─○─○─○ declared . Progress dots represent: declared ─ installed ─ migrated ─ active . Pass --json to output the raw manifest: . splent feature:status --json . If splent.manifest.json does not exist, feature:status falls back to reading pyproject.toml and reports all features as declared. ",
     "url": "/foundations/sources-of-truth/feature-state#inspecting-feature-state",
     
     "relUrl": "/foundations/sources-of-truth/feature-state#inspecting-feature-state"
@@ -2843,7 +2843,7 @@
   },"406": {
     "doc": "feature:status",
     "title": "Example output",
-    "content": "Feature status — sample_splent_app ───────────────────────────────────────────────────────────────────────────── Feature Mode Progress State ───────────────────────────────────────────────────────────────────────────── splent_io/splent_feature_auth@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_confirmemail@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_mail@v1.2.5 pinned ●─●─○─○ installed splent_io/splent_feature_profile@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_public@v1.2.5 pinned ●─●─●─● active splent_io/splent_feature_redis@v1.2.5 pinned ●─●─○─○ installed splent_io/splent_feature_reset@v1.2.5 pinned ●─●─●─● active ───────────────────────────────────────────────────────────────────────────── Progress: declared → installed → migrated → active Modes: pinned = versioned release editable = local development Last updated: 2026-03-26T09:50:45+00:00 . Reading the table . | Feature: namespace/name@version as declared in pyproject.toml | Mode: pinned (versioned release, cyan) or editable (local development, magenta) | Progress: visual dots mapping to the four core states | State: current lifecycle state with color coding | . ",
+    "content": "Feature status — sample_splent_app ───────────────────────────────────────────────────────────────────────────── Feature Mode Progress State ───────────────────────────────────────────────────────────────────────────── splent_io/splent_feature_auth@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_confirmemail@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_mail@v1.2.7 pinned ●─●─○─○ installed splent_io/splent_feature_profile@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_public@v1.2.7 pinned ●─●─●─● active splent_io/splent_feature_redis@v1.2.7 pinned ●─●─○─○ installed splent_io/splent_feature_reset@v1.2.7 pinned ●─●─●─● active ───────────────────────────────────────────────────────────────────────────── Progress: declared → installed → migrated → active Modes: pinned = versioned release editable = local development Last updated: 2026-03-26T09:50:45+00:00 . Reading the table . | Feature: namespace/name@version as declared in pyproject.toml | Mode: pinned (versioned release, cyan) or editable (local development, magenta) | Progress: visual dots mapping to the four core states | State: current lifecycle state with color coding | . ",
     "url": "/cli/feature/status#example-output",
     
     "relUrl": "/cli/feature/status#example-output"
@@ -2878,7 +2878,7 @@
   },"411": {
     "doc": "feature:status",
     "title": "JSON output",
-    "content": "splent feature:status --json . Returns the full splent.manifest.json: . { \"product\": \"sample_splent_app\", \"schema_version\": \"1\", \"updated_at\": \"2026-03-26T09:50:45+00:00\", \"features\": { \"splent_io/splent_feature_auth@v1.2.5\": { \"namespace\": \"splent_io\", \"name\": \"splent_feature_auth\", \"version\": \"v1.2.5\", \"mode\": \"pinned\", \"state\": \"active\", \"declared_at\": \"2026-03-26T09:47:00+00:00\", \"installed_at\": \"2026-03-26T09:47:30+00:00\", \"migrated_at\": \"2026-03-26T09:47:45+00:00\", \"updated_at\": \"2026-03-26T09:48:00+00:00\" } } } . ",
+    "content": "splent feature:status --json . Returns the full splent.manifest.json: . { \"product\": \"sample_splent_app\", \"schema_version\": \"1\", \"updated_at\": \"2026-03-26T09:50:45+00:00\", \"features\": { \"splent_io/splent_feature_auth@v1.2.7\": { \"namespace\": \"splent_io\", \"name\": \"splent_feature_auth\", \"version\": \"v1.2.7\", \"mode\": \"pinned\", \"state\": \"active\", \"declared_at\": \"2026-03-26T09:47:00+00:00\", \"installed_at\": \"2026-03-26T09:47:30+00:00\", \"migrated_at\": \"2026-03-26T09:47:45+00:00\", \"updated_at\": \"2026-03-26T09:48:00+00:00\" } } } . ",
     "url": "/cli/feature/status#json-output",
     
     "relUrl": "/cli/feature/status#json-output"
@@ -2990,7 +2990,7 @@
   },"427": {
     "doc": "feature:upgrade",
     "title": "Usage",
-    "content": "splent feature:upgrade [&lt;feature_name&gt;] [--yes] . | Argument / Option | Description | . | &lt;feature_name&gt; | Optional. Upgrade only this feature (e.g. splent_feature_auth). If omitted, all declared features are checked. | . | --yes | Skip the confirmation prompt. | . Examples . Check and upgrade all declared features: . splent feature:upgrade . Upgrade a specific feature: . splent feature:upgrade splent_feature_auth . Non-interactive upgrade (CI/scripts): . splent feature:upgrade --yes . Example output . Checking latest versions on GitHub... Features to upgrade (2): splent_io/splent_feature_auth v1.0.2 → v1.2.5 splent_io/splent_feature_mail editable → v0.9.1 Proceed with upgrade? [y/N]: y ⬇️ Cloning splent_io/splent_feature_auth@v1.2.5... ✔ splent_io/splent_feature_auth → v1.2.5 ✔ splent_io/splent_feature_mail → v0.9.1 Done. Run 'splent product:sync' to reinstall pip dependencies. ",
+    "content": "splent feature:upgrade [&lt;feature_name&gt;] [--yes] . | Argument / Option | Description | . | &lt;feature_name&gt; | Optional. Upgrade only this feature (e.g. splent_feature_auth). If omitted, all declared features are checked. | . | --yes | Skip the confirmation prompt. | . Examples . Check and upgrade all declared features: . splent feature:upgrade . Upgrade a specific feature: . splent feature:upgrade splent_feature_auth . Non-interactive upgrade (CI/scripts): . splent feature:upgrade --yes . Example output . Checking latest versions on GitHub... Features to upgrade (2): splent_io/splent_feature_auth v1.0.2 → v1.2.7 splent_io/splent_feature_mail editable → v0.9.1 Proceed with upgrade? [y/N]: y ⬇️ Cloning splent_io/splent_feature_auth@v1.2.7... ✔ splent_io/splent_feature_auth → v1.2.7 ✔ splent_io/splent_feature_mail → v0.9.1 Done. Run 'splent product:sync' to reinstall pip dependencies. ",
     "url": "/cli/feature/upgrade#usage",
     
     "relUrl": "/cli/feature/upgrade#usage"
@@ -3039,21 +3039,21 @@
   },"434": {
     "doc": "feature:versions",
     "title": "Examples",
-    "content": "List all versions . splent feature:versions splent_feature_auth . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── GitHub tags v1.2.5 v1.2.5 v1.0.4 v1.0.3 v1.0.2 v1.0.0 PyPI releases 1.1.1 1.1.0 1.0.4 1.0.3 1.0.2 1.0.1 💡 Set GITHUB_TOKEN to avoid rate limits. Show only the latest version (--latest) . splent feature:versions splent_feature_auth --latest . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── GitHub: v1.2.5 PyPI: 1.1.1 . Compare against declared version (--status) . Shows the version pinned in pyproject.toml and how many GitHub tags behind it is. splent feature:versions splent_feature_auth --status . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── Declared: v1.0.2 Latest (GH): v1.2.5 Status: ⚠ 3 behind . Check GitHub/PyPI sync (--diff) . Muestra una tabla unificada con todas las versiones de ambas fuentes, con flechas y colores indicando el estado de cada una: . splent feature:versions splent_feature_auth --diff . Version GitHub PyPI ────────────────────────────────────────────────────────────────── v1.2.5 ✔ tagged ↔ ✔ published v1.2.5 ✔ tagged ↔ ✔ published v1.2.5 ✔ tagged ↔ ✔ published v1.0.4 ✔ tagged ↔ ✔ published v1.0.3 ✔ tagged ↔ ✔ published v1.0.2 ✔ tagged ↔ ✔ published v1.0.1 ✗ no tag ← ✔ published v1.0.0 ✔ tagged → ✗ not published ↔ in sync → only on GitHub ← only on PyPI . | Símbolo | Significado | . | ↔ verde | Versión presente en ambas fuentes — en sync | . | → amarillo | Tagueada en GitHub pero no publicada en PyPI | . | ← amarillo | Publicada en PyPI pero sin tag en GitHub | . --diff evita falsos positivos por caché del CDN de PyPI: si una versión aparece solo en GitHub, se verifica directamente contra el endpoint de versión específica de PyPI antes de marcarla como ausente. Check all product features (--all) . splent feature:versions --all . Feature Declared Latest (GH) Status ────────────────────────────────────────────────────────────────────────────── splent_feature_auth v1.0.2 v1.2.5 ⚠ 3 behind splent_feature_mail v0.9.1 v0.9.1 ✔ up to date splent_feature_profile (editable) v1.0.0 (editable) 💡 Set GITHUB_TOKEN to avoid rate limits. ",
+    "content": "List all versions . splent feature:versions splent_feature_auth . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── GitHub tags v1.2.7 v1.2.7 v1.0.4 v1.0.3 v1.0.2 v1.0.0 PyPI releases 1.1.1 1.1.0 1.0.4 1.0.3 1.0.2 1.0.1 💡 Set GITHUB_TOKEN to avoid rate limits. Show only the latest version (--latest) . splent feature:versions splent_feature_auth --latest . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── GitHub: v1.2.7 PyPI: 1.1.1 . Compare against declared version (--status) . Shows the version pinned in pyproject.toml and how many GitHub tags behind it is. splent feature:versions splent_feature_auth --status . Versions for splent-io/splent_feature_auth ────────────────────────────────────────────────── Declared: v1.0.2 Latest (GH): v1.2.7 Status: ⚠ 3 behind . Check GitHub/PyPI sync (--diff) . Muestra una tabla unificada con todas las versiones de ambas fuentes, con flechas y colores indicando el estado de cada una: . splent feature:versions splent_feature_auth --diff . Version GitHub PyPI ────────────────────────────────────────────────────────────────── v1.2.7 ✔ tagged ↔ ✔ published v1.2.7 ✔ tagged ↔ ✔ published v1.2.7 ✔ tagged ↔ ✔ published v1.0.4 ✔ tagged ↔ ✔ published v1.0.3 ✔ tagged ↔ ✔ published v1.0.2 ✔ tagged ↔ ✔ published v1.0.1 ✗ no tag ← ✔ published v1.0.0 ✔ tagged → ✗ not published ↔ in sync → only on GitHub ← only on PyPI . | Símbolo | Significado | . | ↔ verde | Versión presente en ambas fuentes — en sync | . | → amarillo | Tagueada en GitHub pero no publicada en PyPI | . | ← amarillo | Publicada en PyPI pero sin tag en GitHub | . --diff evita falsos positivos por caché del CDN de PyPI: si una versión aparece solo en GitHub, se verifica directamente contra el endpoint de versión específica de PyPI antes de marcarla como ausente. Check all product features (--all) . splent feature:versions --all . Feature Declared Latest (GH) Status ────────────────────────────────────────────────────────────────────────────── splent_feature_auth v1.0.2 v1.2.7 ⚠ 3 behind splent_feature_mail v0.9.1 v0.9.1 ✔ up to date splent_feature_profile (editable) v1.0.0 (editable) 💡 Set GITHUB_TOKEN to avoid rate limits. ",
     "url": "/cli/feature/versions#examples",
     
     "relUrl": "/cli/feature/versions#examples"
   },"435": {
     "doc": "feature:versions",
     "title": "Description",
-    "content": "Queries GitHub and PyPI independently: . | GitHub tags — paginates through all tags in github.com/&lt;namespace&gt;/&lt;feature_name&gt;, newest first. | PyPI releases — fetches pypi.org/pypi/&lt;feature_name&gt;/json and sorts by upload date, newest first. | . Version strings are normalised before comparison (leading v is stripped), so v1.2.5 and 1.1.1 are treated as the same version. --diff merges both version lists into a single sorted table and verifies “only on GitHub” candidates against PyPI’s per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release. --all reads the features group from the active product’s pyproject.toml and makes one GitHub API call per feature. ",
+    "content": "Queries GitHub and PyPI independently: . | GitHub tags — paginates through all tags in github.com/&lt;namespace&gt;/&lt;feature_name&gt;, newest first. | PyPI releases — fetches pypi.org/pypi/&lt;feature_name&gt;/json and sorts by upload date, newest first. | . Version strings are normalised before comparison (leading v is stripped), so v1.2.7 and 1.1.1 are treated as the same version. --diff merges both version lists into a single sorted table and verifies “only on GitHub” candidates against PyPI’s per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release. --all reads the features group from the active product’s pyproject.toml and makes one GitHub API call per feature. ",
     "url": "/cli/feature/versions#description",
     
     "relUrl": "/cli/feature/versions#description"
   },"436": {
     "doc": "feature:versions",
     "title": "Notes",
-    "content": ". | Set GITHUB_TOKEN to raise the GitHub API rate limit from 60 to 5 000 requests per hour and to access private repositories. | --all makes one GitHub request per feature — set GITHUB_TOKEN to avoid hitting the rate limit. | To pin a specific version to the active product, use feature:attach: . splent feature:attach splent_feature_auth v1.2.5 . | . ",
+    "content": ". | Set GITHUB_TOKEN to raise the GitHub API rate limit from 60 to 5 000 requests per hour and to access private repositories. | --all makes one GitHub request per feature — set GITHUB_TOKEN to avoid hitting the rate limit. | To pin a specific version to the active product, use feature:attach: . splent feature:attach splent_feature_auth v1.2.7 . | . ",
     "url": "/cli/feature/versions#notes",
     
     "relUrl": "/cli/feature/versions#notes"
@@ -3081,7 +3081,7 @@
   },"440": {
     "doc": "Working with features",
     "title": "Feature reference format",
-    "content": "Feature identifiers follow this format throughout the CLI: . [namespace/]feature_name[@version] . | Example | Meaning | . | splent_feature_auth | Editable, default namespace (splent_io) | . | splent-io/splent_feature_auth | Editable, explicit namespace | . | splent_feature_auth@v1.2.5 | Versioned, default namespace | . | splent-io/splent_feature_auth v1.2.5 | Versioned, two-argument form (used by feature:attach) | . Namespaces use _ on the filesystem and - on GitHub. The CLI normalises this automatically. ",
+    "content": "Feature identifiers follow this format throughout the CLI: . [namespace/]feature_name[@version] . | Example | Meaning | . | splent_feature_auth | Editable, default namespace (splent_io) | . | splent-io/splent_feature_auth | Editable, explicit namespace | . | splent_feature_auth@v1.2.7 | Versioned, default namespace | . | splent-io/splent_feature_auth v1.2.7 | Versioned, two-argument form (used by feature:attach) | . Namespaces use _ on the filesystem and - on GitHub. The CLI normalises this automatically. ",
     "url": "/cli/feature#feature-reference-format",
     
     "relUrl": "/cli/feature#feature-reference-format"
@@ -3095,7 +3095,7 @@
   },"442": {
     "doc": "Working with features",
     "title": "Cache structure",
-    "content": ".splent_cache/features/ └── splent_io/ ├── splent_feature_auth/ ← editable clone ├── splent_feature_auth@v1.2.5/ ← versioned snapshot ├── splent_feature_auth@v1.2.5/ ← versioned snapshot └── splent_feature_redis@v1.2.5/ ← versioned snapshot . Products reference features via symlinks: . sample_splent_app/features/splent_io/splent_feature_auth@v1.2.5 → .splent_cache/features/splent_io/splent_feature_auth@v1.2.5 . ",
+    "content": ".splent_cache/features/ └── splent_io/ ├── splent_feature_auth/ ← editable clone ├── splent_feature_auth@v1.2.7/ ← versioned snapshot ├── splent_feature_auth@v1.2.7/ ← versioned snapshot └── splent_feature_redis@v1.2.7/ ← versioned snapshot . Products reference features via symlinks: . sample_splent_app/features/splent_io/splent_feature_auth@v1.2.7 → .splent_cache/features/splent_io/splent_feature_auth@v1.2.7 . ",
     "url": "/cli/feature#cache-structure",
     
     "relUrl": "/cli/feature#cache-structure"
@@ -3172,7 +3172,7 @@
   },"453": {
     "doc": "Getting started",
     "title": "Add features",
-    "content": "A freshly created product has an empty feature list. You add features using feature:attach (for a versioned release from the cache) or feature:add (for an editable local feature). Attach all seven features that make up sample_splent_app: . splent feature:attach splent-io/splent_feature_redis v1.2.5 splent feature:attach splent-io/splent_feature_public v1.2.5 splent feature:attach splent-io/splent_feature_mail v1.2.5 splent feature:attach splent-io/splent_feature_confirmemail v1.2.5 splent feature:attach splent-io/splent_feature_auth v1.2.5 splent feature:attach splent-io/splent_feature_profile v1.2.5 splent feature:attach splent-io/splent_feature_reset v1.2.5 . Each command: . | Registers the feature in pyproject.toml | Creates a symlink in features/&lt;namespace&gt;/ | Records the feature in splent.manifest.json with state declared | . To verify the lifecycle state of all features at any time: . splent feature:status . ",
+    "content": "A freshly created product has an empty feature list. You add features using feature:attach (for a versioned release from the cache) or feature:add (for an editable local feature). Attach all seven features that make up sample_splent_app: . splent feature:attach splent-io/splent_feature_redis v1.2.7 splent feature:attach splent-io/splent_feature_public v1.2.7 splent feature:attach splent-io/splent_feature_mail v1.2.7 splent feature:attach splent-io/splent_feature_confirmemail v1.2.7 splent feature:attach splent-io/splent_feature_auth v1.2.7 splent feature:attach splent-io/splent_feature_profile v1.2.7 splent feature:attach splent-io/splent_feature_reset v1.2.7 . Each command: . | Registers the feature in pyproject.toml | Creates a symlink in features/&lt;namespace&gt;/ | Records the feature in splent.manifest.json with state declared | . To verify the lifecycle state of all features at any time: . splent feature:status . ",
     "url": "/getting-started/#add-features",
     
     "relUrl": "/getting-started/#add-features"
@@ -3186,7 +3186,7 @@
   },"455": {
     "doc": "Getting started",
     "title": "Validate the product configuration",
-    "content": "Before deriving a product, SPLENT requires that the configuration is provably valid. Two checks must pass: . 1. Validate the UVL feature selection . splent uvl:check . This compares the features declared in pyproject.toml against the UVL constraints using Flamapy. It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints. OK: configuration is satisfiable. Run splent uvl:check every time you add or remove a feature to make sure the product configuration stays valid. 2. Check for conflicts between feature contracts . splent feature:diff --all . This compares the contracts of all declared features and reports potential conflicts: . | Severity | Meaning | . | 🚨 ERROR | Route or blueprint name collision — Flask will fail to start. | . | ⚠️ WARNING | Model/service name collision or a declared dependency is missing from the product. | . | ℹ️ INFO | Shared hook slots or env vars — additive, worth reviewing. | . ✅ No conflicts detected. Only ERROR-level findings block derivation. Resolve any errors before proceeding. 3. Verify the load order . splent feature:order . Expected output: . Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent-io/splent_feature_redis@v1.2.5 — 2 splent-io/splent_feature_public@v1.2.5 — 3 splent-io/splent_feature_mail@v1.2.5 — 4 splent-io/splent_feature_confirmemail@v1.2.5 splent_feature_mail 5 splent-io/splent_feature_auth@v1.2.5 — 6 splent-io/splent_feature_profile@v1.2.5 splent_feature_auth 7 splent-io/splent_feature_reset@v1.2.5 splent_feature_mail UVL: sample_splent_app.uvl . For a more compact view, use --short (hides namespace and version) or combine --no-namespace / --no-version individually: . splent feature:order --short . Feature load order — sample_splent_app ────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────── 1 splent_feature_redis — 2 splent_feature_public — 3 splent_feature_mail — 4 splent_feature_confirmemail splent_feature_mail 5 splent_feature_auth — 6 splent_feature_profile splent_feature_auth 7 splent_feature_reset splent_feature_mail UVL: sample_splent_app.uvl . Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database. ",
+    "content": "Before deriving a product, SPLENT requires that the configuration is provably valid. Two checks must pass: . 1. Validate the UVL feature selection . splent uvl:check . This compares the features declared in pyproject.toml against the UVL constraints using Flamapy. It catches problems such as mandatory features missing, mutually exclusive features selected together, or unsatisfied cross-tree constraints. OK: configuration is satisfiable. Run splent uvl:check every time you add or remove a feature to make sure the product configuration stays valid. 2. Check for conflicts between feature contracts . splent feature:diff --all . This compares the contracts of all declared features and reports potential conflicts: . | Severity | Meaning | . | 🚨 ERROR | Route or blueprint name collision — Flask will fail to start. | . | ⚠️ WARNING | Model/service name collision or a declared dependency is missing from the product. | . | ℹ️ INFO | Shared hook slots or env vars — additive, worth reviewing. | . ✅ No conflicts detected. Only ERROR-level findings block derivation. Resolve any errors before proceeding. 3. Verify the load order . splent feature:order . Expected output: . Feature load order — sample_splent_app ────────────────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────────────────── 1 splent-io/splent_feature_redis@v1.2.7 — 2 splent-io/splent_feature_public@v1.2.7 — 3 splent-io/splent_feature_mail@v1.2.7 — 4 splent-io/splent_feature_confirmemail@v1.2.7 splent_feature_mail 5 splent-io/splent_feature_auth@v1.2.7 — 6 splent-io/splent_feature_profile@v1.2.7 splent_feature_auth 7 splent-io/splent_feature_reset@v1.2.7 splent_feature_mail UVL: sample_splent_app.uvl . For a more compact view, use --short (hides namespace and version) or combine --no-namespace / --no-version individually: . splent feature:order --short . Feature load order — sample_splent_app ────────────────────────────────────────────────────── # Feature Requires ────────────────────────────────────────────────────── 1 splent_feature_redis — 2 splent_feature_public — 3 splent_feature_mail — 4 splent_feature_confirmemail splent_feature_mail 5 splent_feature_auth — 6 splent_feature_profile splent_feature_auth 7 splent_feature_reset splent_feature_mail UVL: sample_splent_app.uvl . Dependencies always appear before the features that require them. This is the order used at runtime and when seeding the database. ",
     "url": "/getting-started/#validate-the-product-configuration",
     
     "relUrl": "/getting-started/#validate-the-product-configuration"
@@ -3466,7 +3466,7 @@
   },"495": {
     "doc": "product:create",
     "title": "Next steps after creation",
-    "content": "splent product:select &lt;product_name&gt; splent feature:attach splent-io/splent_feature_auth v1.2.5 # ... attach more features ... # edit uvl/&lt;product_name&gt;.uvl splent uvl:fetch splent uvl:check splent feature:order splent product:sync splent product:run --dev . See the Getting started guide for the complete walkthrough. ",
+    "content": "splent product:select &lt;product_name&gt; splent feature:attach splent-io/splent_feature_auth v1.2.7 # ... attach more features ... # edit uvl/&lt;product_name&gt;.uvl splent uvl:fetch splent uvl:check splent feature:order splent product:sync splent product:run --dev . See the Getting started guide for the complete walkthrough. ",
     "url": "/cli/product/create#next-steps-after-creation",
     
     "relUrl": "/cli/product/create#next-steps-after-creation"
@@ -3984,7 +3984,7 @@
   },"569": {
     "doc": "product:status",
     "title": "Example output",
-    "content": "sample_splent_app [dev] SOURCE SERVICE STATUS PORTS ───────────────────────────────────────────────────────────────────────────────────────── splent_feature_redis@v1.2.5 splent_feature_redis running 6380→6379 splent_feature_mail@v1.2.5 splent_feature_mail_mailhog running 1025→1025, 8025→8025 sample_splent_app sample_splent_app_db running 33329→3306 sample_splent_app sample_splent_app_web running 5269→5000 . ",
+    "content": "sample_splent_app [dev] SOURCE SERVICE STATUS PORTS ───────────────────────────────────────────────────────────────────────────────────────── splent_feature_redis@v1.2.7 splent_feature_redis running 6380→6379 splent_feature_mail@v1.2.7 splent_feature_mail_mailhog running 1025→1025, 8025→8025 sample_splent_app sample_splent_app_db running 33329→3306 sample_splent_app sample_splent_app_web running 5269→5000 . ",
     "url": "/cli/product/status#example-output",
     
     "relUrl": "/cli/product/status#example-output"
@@ -4145,7 +4145,7 @@
   },"592": {
     "doc": "Working with products",
     "title": "Declaring features",
-    "content": "Features are declared in [tool.splent].features: . [tool.splent] features = [ \"splent_feature_auth@v1.2.5\", \"splent_feature_redis@v1.2.5\", \"splent_feature_mail@v1.2.5\", ] . Run product:sync to clone any missing features and create their symlinks. ",
+    "content": "Features are declared in [tool.splent].features: . [tool.splent] features = [ \"splent_feature_auth@v1.2.7\", \"splent_feature_redis@v1.2.7\", \"splent_feature_mail@v1.2.7\", ] . Run product:sync to clone any missing features and create their symlinks. ",
     "url": "/cli/product#declaring-features",
     
     "relUrl": "/cli/product#declaring-features"
@@ -4194,7 +4194,7 @@
   },"599": {
     "doc": "pyproject.toml",
     "title": "In a product",
-    "content": "A product’s pyproject.toml is the authoritative definition of what that product is and what it is made of. [project] name = \"sample_splent_app\" version = \"0.0.1\" requires-python = \"&gt;=3.13\" [project.optional-dependencies] dev = [\"watchdog\"] core = [\"splent_framework\"] [tool.splent] cli_version = \"1.1.1\" # Features active in ALL environments features = [ \"splent-io/splent_feature_auth@v1.2.5\", \"splent-io/splent_feature_public@v1.2.5\", \"splent-io/splent_feature_redis@v1.2.5\", \"splent-io/splent_feature_mail@v1.2.5\", \"splent-io/splent_feature_confirmemail@v1.2.5\", \"splent-io/splent_feature_profile@v1.2.5\", \"splent-io/splent_feature_reset@v1.2.5\", ] # Features active only in dev (debug tools, fake data, etc.) features_dev = [] # Features active only in prod (monitoring, caching, etc.) features_prod = [] [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"10.5281/zenodo.19219696\" file = \"sample_splent_app.uvl\" . Feature groups . Features are declared under [tool.splent] — not in [project.optional-dependencies] — because SPLENT feature entries use the org/name@version format which is not PEP 508 compliant. | Key | When loaded | Example | . | features | Always (all environments) | Core features needed everywhere | . | features_dev | Only when SPLENT_ENV=dev or --dev | Debug panels, fake data generators, test seeders | . | features_prod | Only when SPLENT_ENV=prod or --prod | Monitoring, caching, analytics | . When running with --dev, the effective feature list is features + features_dev. When running with --prod, the effective feature list is features + features_prod. Features present in both base and env-specific lists are deduplicated automatically. Who reads this . | Consumer | What it reads | Why | . | splent_framework | [tool.splent].features + env-specific | Discovers and loads features at runtime (in topological order) | . | product:sync | [tool.splent].features + env-specific | Clones and installs all declared features | . | product:up / product:down | [tool.splent].features + env-specific | Starts/stops Docker containers for features | . | feature:compile | [tool.splent].features + env-specific | Compiles webpack assets for active features | . | feature:order | [tool.splent].features + UVL | Resolves and displays the topological load order | . | db:upgrade / db:migrate | [tool.splent].features + env-specific | Applies migrations in dependency order | . | db:seed | [tool.splent].features + UVL | Runs seeders in topological order | . | feature:status | [tool.splent].features + env-specific | Shows which features from pyproject are tracked in manifest | . | uvl:* | [tool.splent.uvl] | Resolves the UVL model location and DOI | . | doctor | Multiple sections | Validates the full product configuration | . Legacy support: Products that still declare features under [project.optional-dependencies].features continue to work. The framework and CLI read from [tool.splent.features] first, then fall back to the legacy location. ",
+    "content": "A product’s pyproject.toml is the authoritative definition of what that product is and what it is made of. [project] name = \"sample_splent_app\" version = \"0.0.1\" requires-python = \"&gt;=3.13\" [project.optional-dependencies] dev = [\"watchdog\"] core = [\"splent_framework\"] [tool.splent] cli_version = \"1.1.1\" # Features active in ALL environments features = [ \"splent-io/splent_feature_auth@v1.2.7\", \"splent-io/splent_feature_public@v1.2.7\", \"splent-io/splent_feature_redis@v1.2.7\", \"splent-io/splent_feature_mail@v1.2.7\", \"splent-io/splent_feature_confirmemail@v1.2.7\", \"splent-io/splent_feature_profile@v1.2.7\", \"splent-io/splent_feature_reset@v1.2.7\", ] # Features active only in dev (debug tools, fake data, etc.) features_dev = [] # Features active only in prod (monitoring, caching, etc.) features_prod = [] [tool.splent.uvl] mirror = \"uvlhub.io\" doi = \"10.5281/zenodo.19219696\" file = \"sample_splent_app.uvl\" . Feature groups . Features are declared under [tool.splent] — not in [project.optional-dependencies] — because SPLENT feature entries use the org/name@version format which is not PEP 508 compliant. | Key | When loaded | Example | . | features | Always (all environments) | Core features needed everywhere | . | features_dev | Only when SPLENT_ENV=dev or --dev | Debug panels, fake data generators, test seeders | . | features_prod | Only when SPLENT_ENV=prod or --prod | Monitoring, caching, analytics | . When running with --dev, the effective feature list is features + features_dev. When running with --prod, the effective feature list is features + features_prod. Features present in both base and env-specific lists are deduplicated automatically. Who reads this . | Consumer | What it reads | Why | . | splent_framework | [tool.splent].features + env-specific | Discovers and loads features at runtime (in topological order) | . | product:sync | [tool.splent].features + env-specific | Clones and installs all declared features | . | product:up / product:down | [tool.splent].features + env-specific | Starts/stops Docker containers for features | . | feature:compile | [tool.splent].features + env-specific | Compiles webpack assets for active features | . | feature:order | [tool.splent].features + UVL | Resolves and displays the topological load order | . | db:upgrade / db:migrate | [tool.splent].features + env-specific | Applies migrations in dependency order | . | db:seed | [tool.splent].features + UVL | Runs seeders in topological order | . | feature:status | [tool.splent].features + env-specific | Shows which features from pyproject are tracked in manifest | . | uvl:* | [tool.splent.uvl] | Resolves the UVL model location and DOI | . | doctor | Multiple sections | Validates the full product configuration | . Legacy support: Products that still declare features under [project.optional-dependencies].features continue to work. The framework and CLI read from [tool.splent.features] first, then fall back to the legacy location. ",
     "url": "/foundations/sources-of-truth/pyproject#in-a-product",
     
     "relUrl": "/foundations/sources-of-truth/pyproject#in-a-product"
@@ -4362,28 +4362,28 @@
   },"623": {
     "doc": "SPLENT Cache",
     "title": "What is the cache",
-    "content": "The cache is a directory at .splent_cache/features/ inside the workspace. It holds only versioned snapshots — shallow clones of specific git tags. The cache is read-only (filesystem-enforced) and developers should never edit files there directly.splent_cache/features/ └── splent_io/ ├── splent_feature_auth@v1.0.0/ ← versioned snapshot (read-only) ├── splent_feature_auth@v1.2.5/ ← versioned snapshot (read-only) └── splent_feature_redis@v1.2.5/ ← versioned snapshot (read-only) . Editable features live at the workspace root, alongside splent_framework/ and splent_cli/: . splent_workspace/ ├── splent_feature_auth/ ← editable (read-write, workspace root) ├── splent_feature_profile/ ← editable (read-write, workspace root) ├── splent_framework/ ├── splent_cli/ ├── sample_splent_app/ └── .splent_cache/ ← pinned only, read-only . Namespaces map to GitHub organisations, with - replaced by _ on the filesystem. ",
+    "content": "The cache is a directory at .splent_cache/features/ inside the workspace. It holds only versioned snapshots — shallow clones of specific git tags. The cache is read-only (filesystem-enforced) and developers should never edit files there directly.splent_cache/features/ └── splent_io/ ├── splent_feature_auth@v1.0.0/ ← versioned snapshot (read-only) ├── splent_feature_auth@v1.2.7/ ← versioned snapshot (read-only) └── splent_feature_redis@v1.2.7/ ← versioned snapshot (read-only) . Editable features live at the workspace root, alongside splent_framework/ and splent_cli/: . splent_workspace/ ├── splent_feature_auth/ ← editable (read-write, workspace root) ├── splent_feature_profile/ ← editable (read-write, workspace root) ├── splent_framework/ ├── splent_cli/ ├── sample_splent_app/ └── .splent_cache/ ← pinned only, read-only . Namespaces map to GitHub organisations, with - replaced by _ on the filesystem. ",
     "url": "/cache#what-is-the-cache",
     
     "relUrl": "/cache#what-is-the-cache"
   },"624": {
     "doc": "SPLENT Cache",
     "title": "Two kinds of features",
-    "content": "Editable features have no version suffix in pyproject.toml (e.g. splent-io/splent_feature_auth). They live at the workspace root as full git clones on the main branch — you edit code, commit, and push directly. Changes are reflected immediately without re-installing. Pinned features have a version (e.g. splent-io/splent_feature_auth@v1.2.5). They are read-only shallow clones (--depth 1) of a specific git tag, stored in .splent_cache/. All files are chmod read-only after clone. The CLI blocks operations that would modify them (e.g., db:migrate refuses to generate migrations for pinned features). To transition between modes: . | Pinned → editable: splent feature:edit &lt;name&gt; (copies to workspace root, unlocks, updates symlink, triggers Flask reload) | Editable → pinned: splent feature:release + splent feature:attach (publishes, clones snapshot, locks) | . ",
+    "content": "Editable features have no version suffix in pyproject.toml (e.g. splent-io/splent_feature_auth). They live at the workspace root as full git clones on the main branch — you edit code, commit, and push directly. Changes are reflected immediately without re-installing. Pinned features have a version (e.g. splent-io/splent_feature_auth@v1.2.7). They are read-only shallow clones (--depth 1) of a specific git tag, stored in .splent_cache/. All files are chmod read-only after clone. The CLI blocks operations that would modify them (e.g., db:migrate refuses to generate migrations for pinned features). To transition between modes: . | Pinned → editable: splent feature:edit &lt;name&gt; (copies to workspace root, unlocks, updates symlink, triggers Flask reload) | Editable → pinned: splent feature:release + splent feature:attach (publishes, clones snapshot, locks) | . ",
     "url": "/cache#two-kinds-of-features",
     
     "relUrl": "/cache#two-kinds-of-features"
   },"625": {
     "doc": "SPLENT Cache",
     "title": "Symlinks",
-    "content": "Products reference features through relative symlinks in {product}/features/{org}/: . # Pinned → cache features/splent_io/splent_feature_auth@v1.2.5 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.5 # Editable → workspace root features/splent_io/splent_feature_auth → ../../../splent_feature_auth . product:sync creates and updates these symlinks automatically. If a cache entry or workspace root directory is deleted without going through the CLI, the symlink becomes broken. Cache cleanup commands handle this automatically. ",
+    "content": "Products reference features through relative symlinks in {product}/features/{org}/: . # Pinned → cache features/splent_io/splent_feature_auth@v1.2.7 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.7 # Editable → workspace root features/splent_io/splent_feature_auth → ../../../splent_feature_auth . product:sync creates and updates these symlinks automatically. If a cache entry or workspace root directory is deleted without going through the CLI, the symlink becomes broken. Cache cleanup commands handle this automatically. ",
     "url": "/cache#symlinks",
     
     "relUrl": "/cache#symlinks"
   },"626": {
     "doc": "SPLENT Cache",
     "title": "What problems it solves",
-    "content": "Reproducibility. A product that declares splent_feature_auth@v1.2.5 will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes. Speed. Features are cloned once and reused. Running product:sync on a machine that already has the cache is near-instant. Multiple versions coexisting. You can have @v1.0.0 and @v1.2.5 of the same feature cached at the same time. Different products can reference different versions without conflict. Decoupled development. You can develop a feature in editable mode (workspace root) while another product in the same workspace uses a pinned release (cache) of the same feature. Safety. Developers cannot accidentally modify pinned features. The filesystem permissions (r--r--r--) prevent writes, and the CLI guards block mutation commands. ",
+    "content": "Reproducibility. A product that declares splent_feature_auth@v1.2.7 will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes. Speed. Features are cloned once and reused. Running product:sync on a machine that already has the cache is near-instant. Multiple versions coexisting. You can have @v1.0.0 and @v1.2.7 of the same feature cached at the same time. Different products can reference different versions without conflict. Decoupled development. You can develop a feature in editable mode (workspace root) while another product in the same workspace uses a pinned release (cache) of the same feature. Safety. Developers cannot accidentally modify pinned features. The filesystem permissions (r--r--r--) prevent writes, and the CLI guards block mutation commands. ",
     "url": "/cache#what-problems-it-solves",
     
     "relUrl": "/cache#what-problems-it-solves"
@@ -5027,7 +5027,7 @@
   },"718": {
     "doc": "Version",
     "title": "Description",
-    "content": "Displays the full version state of the workspace in a single view: . | splent_cli and splent_framework versions, read directly from their pyproject.toml files in the workspace (always up to date, regardless of when the editable install was last run) | Python version | Active product and its version | Every feature declared in [tool.splent].features, with its pinned version and whether it is present in the local cache | A short fingerprint — an 8-character hash of the entire version state | . Two workspaces with the same fingerprint are identical in terms of versions. Use it when reporting bugs or comparing environments. Example output . SPLENT workspace snapshot ──────────────────────────────────────────────────────── CLI 1.1.1 Framework 1.1.1 ✔ compatible Python 3.13.2 Product sample_splent_app 0.0.1 Features declared in pyproject: ├── splent_feature_auth @v1.2.5 ✔ in cache ├── splent_feature_redis @v1.2.5 ✔ in cache ├── splent_feature_mail @v1.2.5 ✔ in cache ├── splent_feature_public @v1.2.5 ✔ in cache ├── splent_feature_profile @v1.2.5 ✔ in cache ├── splent_feature_confirmemail @v1.2.5 ✔ in cache └── splent_feature_reset @v1.2.5 ✖ missing from cache ──────────────────────────────────────────────────────── Fingerprint a3f9c21e . JSON output . splent version --json . { \"cli\": \"1.1.1\", \"framework\": \"1.1.1\", \"python\": \"3.13.2\", \"compatible\": true, \"product\": { \"name\": \"sample_splent_app\", \"version\": \"0.0.1\" }, \"features\": [ { \"name\": \"splent_feature_auth\", \"version\": \"v1.2.5\", \"in_cache\": true }, { \"name\": \"splent_feature_redis\", \"version\": \"v1.2.5\", \"in_cache\": true } ], \"fingerprint\": \"a3f9c21e\" } . ",
+    "content": "Displays the full version state of the workspace in a single view: . | splent_cli and splent_framework versions, read directly from their pyproject.toml files in the workspace (always up to date, regardless of when the editable install was last run) | Python version | Active product and its version | Every feature declared in [tool.splent].features, with its pinned version and whether it is present in the local cache | A short fingerprint — an 8-character hash of the entire version state | . Two workspaces with the same fingerprint are identical in terms of versions. Use it when reporting bugs or comparing environments. Example output . SPLENT workspace snapshot ──────────────────────────────────────────────────────── CLI 1.1.1 Framework 1.1.1 ✔ compatible Python 3.13.2 Product sample_splent_app 0.0.1 Features declared in pyproject: ├── splent_feature_auth @v1.2.7 ✔ in cache ├── splent_feature_redis @v1.2.7 ✔ in cache ├── splent_feature_mail @v1.2.7 ✔ in cache ├── splent_feature_public @v1.2.7 ✔ in cache ├── splent_feature_profile @v1.2.7 ✔ in cache ├── splent_feature_confirmemail @v1.2.7 ✔ in cache └── splent_feature_reset @v1.2.7 ✖ missing from cache ──────────────────────────────────────────────────────── Fingerprint a3f9c21e . JSON output . splent version --json . { \"cli\": \"1.1.1\", \"framework\": \"1.1.1\", \"python\": \"3.13.2\", \"compatible\": true, \"product\": { \"name\": \"sample_splent_app\", \"version\": \"0.0.1\" }, \"features\": [ { \"name\": \"splent_feature_auth\", \"version\": \"v1.2.7\", \"in_cache\": true }, { \"name\": \"splent_feature_redis\", \"version\": \"v1.2.7\", \"in_cache\": true } ], \"fingerprint\": \"a3f9c21e\" } . ",
     "url": "/cli/version#description",
     
     "relUrl": "/cli/version#description"

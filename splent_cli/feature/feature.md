@@ -44,8 +44,8 @@ Feature identifiers follow this format throughout the CLI:
 |---------|---------|
 | `splent_feature_auth` | Editable, default namespace (`splent_io`) |
 | `splent-io/splent_feature_auth` | Editable, explicit namespace |
-| `splent_feature_auth@v1.2.5` | Versioned, default namespace |
-| `splent-io/splent_feature_auth v1.2.5` | Versioned, two-argument form (used by `feature:attach`) |
+| `splent_feature_auth@v1.2.7` | Versioned, default namespace |
+| `splent-io/splent_feature_auth v1.2.7` | Versioned, two-argument form (used by `feature:attach`) |
 
 Namespaces use `_` on the filesystem and `-` on GitHub. The CLI normalises this automatically.
 
@@ -88,16 +88,16 @@ For the full state machine see [Feature lifecycle](/foundations/feature-lifecycl
 .splent_cache/features/
 └── splent_io/
     ├── splent_feature_auth/           ← editable clone
-    ├── splent_feature_auth@v1.2.5/    ← versioned snapshot
-    ├── splent_feature_auth@v1.2.5/    ← versioned snapshot
-    └── splent_feature_redis@v1.2.5/   ← versioned snapshot
+    ├── splent_feature_auth@v1.2.7/    ← versioned snapshot
+    ├── splent_feature_auth@v1.2.7/    ← versioned snapshot
+    └── splent_feature_redis@v1.2.7/   ← versioned snapshot
 ```
 
 Products reference features via symlinks:
 
 ```
-sample_splent_app/features/splent_io/splent_feature_auth@v1.2.5
-  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.5
+sample_splent_app/features/splent_io/splent_feature_auth@v1.2.7
+  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.7
 ```
 
 ---

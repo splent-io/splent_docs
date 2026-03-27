@@ -32,7 +32,7 @@ splent check:features
 ## Example output
 
 ```
-  splent_io/splent_feature_auth@v1.2.5
+  splent_io/splent_feature_auth@v1.2.7
   [✔] Found in cache
   [✔] Symlink OK (relative)
   [✔] pip installed

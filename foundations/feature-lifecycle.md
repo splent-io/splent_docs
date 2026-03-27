@@ -196,7 +196,7 @@ These transitions happen automatically — no manual intervention needed:
 
 ## Signal-based decoupling
 
-Starting in v1.2.5, the recommended pattern for cross-feature business logic is **signal-based decoupling** using [blinker](https://pypi.org/project/blinker/) signals.
+Starting in v1.2.7, the recommended pattern for cross-feature business logic is **signal-based decoupling** using [blinker](https://pypi.org/project/blinker/) signals.
 
 ### Problem
 
@@ -274,10 +274,10 @@ splent feature:status
   ─────────────────────────────────────────────────────────────────────────────
   Feature                                        Mode      Progress   State
   ─────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.5           pinned    ●─●─●─●   active
-  splent_io/splent_feature_public@v1.2.5         pinned    ●─●─●─●   active
-  splent_io/splent_feature_redis@v1.2.5          pinned    ●─●─○─○   installed
-  splent_io/splent_feature_mail@v1.2.5           pinned    ●─○─○─○   declared
+  splent_io/splent_feature_auth@v1.2.7           pinned    ●─●─●─●   active
+  splent_io/splent_feature_public@v1.2.7         pinned    ●─●─●─●   active
+  splent_io/splent_feature_redis@v1.2.7          pinned    ●─●─○─○   installed
+  splent_io/splent_feature_mail@v1.2.7           pinned    ●─○─○─○   declared
 
   ─────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active
@@ -290,7 +290,7 @@ splent feature:status
 
 ## Manifest cleanup
 
-When upgrading features to a new version (e.g., `v1.2.2` → `v1.2.5`), the old manifest entries become stale. `splent product:sync` automatically:
+When upgrading features to a new version (e.g., `v1.2.2` → `v1.2.7`), the old manifest entries become stale. `splent product:sync` automatically:
 
 1. Removes entries for features no longer in `pyproject.toml`
 2. Ensures every current feature has at least a "declared" entry

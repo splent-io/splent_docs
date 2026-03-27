@@ -54,13 +54,13 @@ SPLENT workspace snapshot
   Product        sample_splent_app  0.0.1
 
   Features declared in pyproject:
-  ├── splent_feature_auth          @v1.2.5   ✔ in cache
-  ├── splent_feature_redis         @v1.2.5   ✔ in cache
-  ├── splent_feature_mail          @v1.2.5   ✔ in cache
-  ├── splent_feature_public        @v1.2.5   ✔ in cache
-  ├── splent_feature_profile       @v1.2.5   ✔ in cache
-  ├── splent_feature_confirmemail  @v1.2.5   ✔ in cache
-  └── splent_feature_reset         @v1.2.5   ✖ missing from cache
+  ├── splent_feature_auth          @v1.2.7   ✔ in cache
+  ├── splent_feature_redis         @v1.2.7   ✔ in cache
+  ├── splent_feature_mail          @v1.2.7   ✔ in cache
+  ├── splent_feature_public        @v1.2.7   ✔ in cache
+  ├── splent_feature_profile       @v1.2.7   ✔ in cache
+  ├── splent_feature_confirmemail  @v1.2.7   ✔ in cache
+  └── splent_feature_reset         @v1.2.7   ✖ missing from cache
 ────────────────────────────────────────────────────────
   Fingerprint  a3f9c21e
 ```
@@ -82,8 +82,8 @@ splent version --json
     "version": "0.0.1"
   },
   "features": [
-    { "name": "splent_feature_auth", "version": "v1.2.5", "in_cache": true },
-    { "name": "splent_feature_redis", "version": "v1.2.5", "in_cache": true }
+    { "name": "splent_feature_auth", "version": "v1.2.7", "in_cache": true },
+    { "name": "splent_feature_redis", "version": "v1.2.7", "in_cache": true }
   ],
   "fingerprint": "a3f9c21e"
 }

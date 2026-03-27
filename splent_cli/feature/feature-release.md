@@ -32,7 +32,7 @@ splent feature:release <feature_name> [<version>] [--attach]
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
-| `<version>` | Optional. Version to release (e.g. `v1.2.5`). If omitted, the semver wizard runs. |
+| `<version>` | Optional. Version to release (e.g. `v1.2.7`). If omitted, the semver wizard runs. |
 | `--attach` | After release, attach the new version to the active product. |
 
 ---
@@ -49,19 +49,19 @@ splent feature:release splent_feature_auth
 
 ```
   Fetching current version from GitHub...
-  Current version: v1.2.5
+  Current version: v1.2.7
 
   Bump type:
     [1] patch  →  v1.1.2   bug fixes, no new features
-    [2] minor  →  v1.2.5   new features, backward compatible
+    [2] minor  →  v1.2.7   new features, backward compatible
     [3] major  →  v2.0.0   breaking changes
 
   Choice: 2
 
-  Will release as v1.2.5
+  Will release as v1.2.7
   Proceed? [y/N]: y
 
-🚀 Releasing splent_io/splent_feature_auth@v1.2.5
+🚀 Releasing splent_io/splent_feature_auth@v1.2.7
 ...
 🎉 Release completed!
 ```
@@ -69,7 +69,7 @@ splent feature:release splent_feature_auth
 ### With an explicit version
 
 ```
-splent feature:release splent_feature_auth v1.2.5
+splent feature:release splent_feature_auth v1.2.7
 ```
 
 ### Release and attach to the active product

@@ -26,14 +26,14 @@ splent cache:status
 Feature cache — 7 feature(s), 8 total entries:
 
   splent_io/splent_feature_auth
-    └── @v1.2.5 (pinned)
+    └── @v1.2.7 (pinned)
 
   splent_io/splent_feature_profile
-    ├── @v1.2.5 (pinned)
+    ├── @v1.2.7 (pinned)
     └── editable (workspace root)
 
   splent_io/splent_feature_redis
-    └── @v1.2.5 (pinned)
+    └── @v1.2.7 (pinned)
 ```
 
 ---

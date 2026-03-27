@@ -153,7 +153,7 @@ The startup pipeline runs in numbered order:
 
 ```bash
 splent product:select <product_name>
-splent feature:attach splent-io/splent_feature_auth v1.2.5
+splent feature:attach splent-io/splent_feature_auth v1.2.7
 # ... attach more features ...
 # edit uvl/<product_name>.uvl
 splent uvl:fetch

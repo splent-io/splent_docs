@@ -34,7 +34,7 @@ splent feature:contract splent_feature_notes
 With org and version:
 
 ```
-splent feature:contract splent-io/splent_feature_auth@v1.2.5
+splent feature:contract splent-io/splent_feature_auth@v1.2.7
 ```
 
 Without version (auto-detects the latest cached version):
@@ -78,9 +78,9 @@ The command accepts features in multiple formats:
 
 | Input | Resolves to |
 |-------|-------------|
-| `splent_feature_auth` | Latest cached version (e.g., `splent_feature_auth@v1.2.5`) |
+| `splent_feature_auth` | Latest cached version (e.g., `splent_feature_auth@v1.2.7`) |
 | `splent-io/splent_feature_auth` | Same, with explicit org |
-| `splent-io/splent_feature_auth@v1.2.5` | Exact version in cache |
+| `splent-io/splent_feature_auth@v1.2.7` | Exact version in cache |
 | `splent_feature_notes` | Editable (unversioned) feature in cache |
 
 ### Shared logic with feature:release

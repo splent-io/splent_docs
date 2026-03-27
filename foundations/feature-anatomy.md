@@ -106,7 +106,7 @@ Features exist in one of two locations depending on their mode:
 | Mode | Location | Permissions |
 |------|----------|-------------|
 | **Editable** | Workspace root (`/workspace/splent_feature_auth/`) | Read-write |
-| **Pinned** | Cache (`.splent_cache/features/splent_io/splent_feature_auth@v1.2.5/`) | Read-only |
+| **Pinned** | Cache (`.splent_cache/features/splent_io/splent_feature_auth@v1.2.7/`) | Read-only |
 
 Editable features are what you work with day to day. They live alongside `splent_framework/` and `splent_cli/` at the workspace root. When released and pinned, they move to the read-only cache. See [SPLENT Cache](/cache) for details.
 

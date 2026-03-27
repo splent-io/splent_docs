@@ -537,7 +537,7 @@
 </h2>
     
 
-<p>Since v1.2.5, features use <a href="/foundations/feature-lifecycle#signal-based-decoupling">blinker signals</a> for cross-feature business logic. <code class="language-plaintext highlighter-rouge">check:deps</code> verifies that:</p>
+<p>Since v1.2.7, features use <a href="/foundations/feature-lifecycle#signal-based-decoupling">blinker signals</a> for cross-feature business logic. <code class="language-plaintext highlighter-rouge">check:deps</code> verifies that:</p>
 
 <ol>
   <li>The emitting feature (e.g., <code class="language-plaintext highlighter-rouge">splent_feature_auth</code>) is installed and its signal (e.g., <code class="language-plaintext highlighter-rouge">user_registered</code>) is importable.</li>
@@ -556,15 +556,15 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Dependency check — sample_splent_app
   ─────────────────────────────────────────────────────────────────────
   splent_feature_profile
-    [✔] requires splent_feature_auth          → v1.2.5 installed
+    [✔] requires splent_feature_auth          → v1.2.7 installed
     [✔] signal  user_registered               → connected
 
   splent_feature_confirmemail
-    [✔] requires splent_feature_mail          → v1.2.5 installed
+    [✔] requires splent_feature_mail          → v1.2.7 installed
     [✔] signal  user_registered               → connected
 
   splent_feature_reset
-    [✔] requires splent_feature_mail          → v1.2.5 installed
+    [✔] requires splent_feature_mail          → v1.2.7 installed
 
   ─────────────────────────────────────────────────────────────────────
   All dependency checks passed.
