@@ -220,6 +220,57 @@ Because features load in topological order, the refinement feature always loads 
 
 ---
 
+## Frontend asset loading
+
+Features include their compiled JS bundles via the `layout.scripts` template hook, not by overriding `{% block scripts %}` in templates.
+
+### Old pattern (avoid)
+
+Previously, features loaded scripts by hardcoding asset references in their own templates:
+
+{% raw %}
+```html
+<!-- feature template — creates coupling -->
+{% block scripts %}
+  <script src="{{ url_for('auth.assets', filename='dist/auth.bundle.js') }}"></script>
+  <script src="{{ url_for('profile.assets', filename='dist/profile.bundle.js') }}"></script>
+{% endblock %}
+```
+{% endraw %}
+
+This created **invisible frontend coupling**: one feature's template referenced another feature's assets. Removing `profile` from the product would break `auth`'s template.
+
+### New pattern: `layout.scripts` hook
+
+Each feature registers its own bundle in `hooks.py`:
+
+```python
+# splent_feature_auth/hooks.py
+from splent_framework.hooks.template_hooks import register_template_hook
+from flask import render_template
+
+def auth_scripts():
+    return render_template("hooks/scripts.html")
+
+register_template_hook("layout.scripts", auth_scripts)
+```
+
+The product's `base_template.html` renders all registered scripts automatically:
+
+{% raw %}
+```html
+{% for hook in get_template_hooks("layout.scripts") %}
+    {{ hook() | safe }}
+{% endfor %}
+```
+{% endraw %}
+
+### Convention
+
+Features **never** reference another feature's assets directly. Each feature registers only its own bundle through `layout.scripts`. When a feature is added or removed from the product, its scripts appear or disappear automatically — no template edits required.
+
+---
+
 ## Summary: variables available in every template
 
 By default, every SPLENT template has access to:

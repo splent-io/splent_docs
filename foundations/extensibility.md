@@ -114,6 +114,34 @@ Hooks are **additive**. Both `auth` and `profile` register callbacks for `layout
 
 Both callbacks execute in feature load order (UVL-determined). The HTML is concatenated.
 
+### Bundle registration via `layout.scripts`
+
+Features register their compiled JS bundles through the `layout.scripts` hook in `hooks.py`. The product's `base_template.html` renders all registered scripts automatically before `</body>` — features never hardcode `{% block scripts %}` in their own templates.
+
+```python
+# splent_feature_auth/hooks.py
+from splent_framework.hooks.template_hooks import register_template_hook
+from flask import render_template
+
+def auth_scripts():
+    return render_template("hooks/scripts.html")
+
+register_template_hook("layout.scripts", auth_scripts)
+```
+
+Where `hooks/scripts.html` contains:
+
+{% raw %}
+```html
+<script src="{{ url_for('auth.assets', filename='dist/auth.bundle.js') }}"></script>
+```
+{% endraw %}
+
+This pattern has two important properties:
+
+- **Each feature registers only its own bundle.** A feature must never reference another feature's assets in its templates or hooks.
+- **No invisible frontend coupling.** Because the layout renders all `layout.scripts` callbacks automatically, adding or removing a feature automatically adds or removes its JS — no manual `{% block scripts %}` edits needed.
+
 ### Visualizing hook usage
 
 ```bash
@@ -132,7 +160,7 @@ splent feature:xray --hooks
         hook: layout.navbar.anonymous  ← splent_feature_auth
         hook: layout.navbar.authenticated  ← splent_feature_auth, splent_feature_profile
         hook: layout.footer  (unused)
-        hook: layout.scripts  (unused)
+        hook: layout.scripts  ← splent_feature_auth
 ```
 
 ---

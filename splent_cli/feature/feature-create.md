@@ -62,6 +62,7 @@ splent_feature_notes/                     ← workspace root (editable)
 │           ├── forms.py
 │           ├── repositories.py
 │           ├── services.py
+│           ├── hooks.py                  ← Bundle registration via layout.scripts
 │           ├── seeders.py
 │           ├── templates/
 │           │   └── splent_feature_notes/
@@ -131,6 +132,20 @@ docker     = []
 features  = []
 env_vars  = []
 ```
+
+### `hooks.py` — Bundle registration
+
+```python
+from splent_framework.hooks.template_hooks import register_template_hook
+from flask import render_template
+
+def <feature_name>_scripts():
+    return render_template("hooks/scripts.html")
+
+register_template_hook("layout.scripts", <feature_name>_scripts)
+```
+
+Registers the feature's compiled JS bundle via the `layout.scripts` hook. The product's `base_template.html` renders all registered scripts automatically -- features never hardcode `{% block scripts %}` in their own templates. See [Extensibility: bundle registration](/foundations/extensibility#bundle-registration-via-layoutscripts) for details.
 
 ### Test structure
 

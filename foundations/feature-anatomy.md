@@ -193,13 +193,23 @@ from splent_io.splent_feature_profile import signals  # noqa: F401
 
 ### `hooks.py`
 
-Registers template hooks — named slots where this feature injects HTML into the product layout:
+Registers template hooks — named slots where this feature injects HTML into the product layout. This includes UI fragments (sidebar items, navbar entries) and **bundle registration** via the `layout.scripts` hook:
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
+from flask import render_template
 
-register_template_hook("layout.sidebar", "hooks/sidebar_items.html")
+def sidebar_items():
+    return render_template("hooks/sidebar_items.html")
+
+def auth_scripts():
+    return render_template("hooks/scripts.html")
+
+register_template_hook("layout.sidebar", sidebar_items)
+register_template_hook("layout.scripts", auth_scripts)
 ```
+
+Features register their compiled JS bundles through `layout.scripts` rather than hardcoding `{% block scripts %}` in templates. This ensures that adding or removing a feature automatically includes or excludes its frontend assets.
 
 ### `seeders.py`
 
