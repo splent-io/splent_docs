@@ -116,7 +116,7 @@ Both callbacks execute in feature load order (UVL-determined). The HTML is conca
 
 ### Bundle registration via `layout.scripts`
 
-Features register their compiled JS bundles through the `layout.scripts` hook in `hooks.py`. The product's `base_template.html` renders all registered scripts automatically before `</body>` — features never hardcode `{% block scripts %}` in their own templates.
+Features register their compiled JS bundles through the `layout.scripts` hook in `hooks.py`. The product's `base_template.html` renders all registered scripts automatically before `</body>` — features never hardcode `{% raw %}{% block scripts %}{% endraw %}` in their own templates.
 
 ```python
 # splent_feature_auth/hooks.py
@@ -140,7 +140,7 @@ Where `hooks/scripts.html` contains:
 This pattern has two important properties:
 
 - **Each feature registers only its own bundle.** A feature must never reference another feature's assets in its templates or hooks.
-- **No invisible frontend coupling.** Because the layout renders all `layout.scripts` callbacks automatically, adding or removing a feature automatically adds or removes its JS — no manual `{% block scripts %}` edits needed.
+- **No invisible frontend coupling.** Because the layout renders all `layout.scripts` callbacks automatically, adding or removing a feature automatically adds or removes its JS — no manual `{% raw %}{% block scripts %}{% endraw %}` edits needed.
 
 ### Visualizing hook usage
 

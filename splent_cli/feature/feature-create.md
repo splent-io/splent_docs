@@ -145,7 +145,7 @@ def <feature_name>_scripts():
 register_template_hook("layout.scripts", <feature_name>_scripts)
 ```
 
-Registers the feature's compiled JS bundle via the `layout.scripts` hook. The product's `base_template.html` renders all registered scripts automatically -- features never hardcode `{% block scripts %}` in their own templates. See [Extensibility: bundle registration](/foundations/extensibility#bundle-registration-via-layoutscripts) for details.
+Registers the feature's compiled JS bundle via the `layout.scripts` hook. The product's `base_template.html` renders all registered scripts automatically -- features never hardcode `{% raw %}{% block scripts %}{% endraw %}` in their own templates. See [Extensibility: bundle registration](/foundations/extensibility#bundle-registration-via-layoutscripts) for details.
 
 ### Test structure
 
