@@ -28,7 +28,7 @@ splent product:derive --dev
 | Option | Description |
 |--------|-------------|
 | `--dev` | Derive in development mode. |
-| `--prod` | Not yet available. |
+| `--prod` | Derive in production mode. Runs `product:build` + `product:deploy`. |
 
 ---
 
@@ -36,7 +36,9 @@ splent product:derive --dev
 
 `product:derive` is the super-command for product derivation in the SPLENT Software Product Line methodology.
 
-Before running the derivation pipeline, the command executes two **pre-flight checks**. If either check fails, the pipeline is aborted — a product that is not configuration-valid is never derived.
+Before running the derivation pipeline, the command executes **pre-flight checks**. If any check fails, the pipeline is aborted — a product that is not configuration-valid is never derived.
+
+For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another product (dev or prod), the command reports which environment is blocking and suggests a fix (e.g., `Run 'splent product:down --prod' to stop...`).
 
 ### Pre-flight checks
 
@@ -106,7 +108,7 @@ If a pre-flight check fails:
 
 ## Notes
 
-- `--prod` derivation is planned for a future release.
+- In `--prod` mode, the pipeline runs `product:build` followed by `product:deploy` instead of the dev-oriented steps.
 - Individual steps can always be run separately if you need finer control.
 - To inspect pre-flight results without running the pipeline use `splent uvl:check` and `splent feature:diff --all` directly.
 

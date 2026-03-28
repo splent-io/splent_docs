@@ -14,56 +14,50 @@ Stop the active product and its features using Docker Compose.
 
 ---
 
-# Development environment
-
-## Stop (dev)
+## Usage
 
 ```
-splent product:down --env dev
-```
-
-
----
-
-# Production environment
-
-## Stop (prod)
-
-```
-splent product:down --env prod
+splent product:down [--dev | --prod] [-v]
 ```
 
 ---
 
-# Description
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--dev` | Stop the development environment (compose files: `docker-compose.dev.yml` or `docker-compose.yml`). |
+| `--prod` | Stop the production deployment (`docker-compose.deploy.yml`). |
+| `-v` | Remove volumes for the product and all its features (asks for confirmation). |
+
+If neither `--dev` nor `--prod` is provided, the command auto-detects which environment is currently running and stops it.
+
+---
+
+## Description
 
 This command:
 
 - Stops the product Docker Compose stack first.
 - Then stops all declared feature stacks.
 - Uses `docker compose down` for each component.
-- If `--v` is provided, also removes volumes (`docker compose down -v`) after confirmation.
-
-Compose files are resolved in this order:
-
-- `docker-compose.<env>.yml` (preferred)
-- `docker-compose.yml` (fallback)
+- `--prod` targets `docker-compose.deploy.yml` specifically.
+- If `-v` is provided, also removes volumes (`docker compose down -v`) after confirmation.
 
 ---
 
-# Options
+## Examples
 
-`--env <dev|prod>`
-
-Selects which compose file variant to use.
-
-`--v`
-
-Removes volumes for the product and all its features (asks before proceeding).
+```bash
+splent product:down --dev       # Stop the dev environment
+splent product:down --prod      # Stop the production deployment
+splent product:down --prod -v   # Stop prod and remove volumes
+splent product:down             # Auto-detect and stop whichever is running
+```
 
 ---
 
-# Requirements
+## Requirements
 
 - A product must be selected (`SPLENT_APP` set).
 - The product must contain `pyproject.toml`.

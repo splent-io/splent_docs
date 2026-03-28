@@ -32,11 +32,16 @@ splent product:create sample_splent_app
 {: .important }
 The product name must be unique inside the workspace and must be a valid Python identifier (lowercase, underscores).
 
+{: .warning }
+If the CRC32-based port generation produces ports that collide with an existing product in the workspace, a warning is displayed. Review the generated Docker files and adjust ports if needed.
+
 ---
 
 ## Description
 
 Generates a fully scaffolded product from official Jinja templates. No manual setup is required.
+
+The template context includes a `network_name` variable (default: `splent_network`) used in generated Compose files.
 
 After creation, the product has **no features** — add them with `feature:attach` or `feature:add`.
 

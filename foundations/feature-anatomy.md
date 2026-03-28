@@ -228,6 +228,8 @@ Generated with `splent db:migrate <feature>`, applied with `splent db:upgrade`.
 
 Optional. Features that need infrastructure (Redis, MailHog, etc.) ship their own `docker-compose.yml`. These are started by `product:up` alongside the product's containers.
 
+Compose templates use pinned image versions (e.g., `mariadb:11.4` instead of `latest`) to ensure reproducible builds. During `product:build`, all feature docker-compose files are merged into a single compose configuration; if multiple features declare conflicting services or ports, the CLI emits warnings. Use [`check:infra`](/cli/check/infra) to validate infrastructure declarations before starting containers.
+
 ---
 
 ## Feature contract

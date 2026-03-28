@@ -44,7 +44,7 @@ splent doctor --fast    # skip network and database checks
 
 ## Phases
 
-Doctor runs 10 phases in order. Each is a standalone command.
+Doctor runs 12 phases in order. Each is a standalone command.
 
 | # | Command | What it checks |
 |---|---------|---------------|
@@ -54,10 +54,12 @@ Doctor runs 10 phases in order. Each is a standalone command.
 | 4 | [`check:features`](/cli/check/features) | Per-feature: cache structure, symlink (relative), pip install, git state |
 | 5 | [`feature:status`](/cli/feature/status) | Lifecycle state of each feature (declared → installed → migrated → active) |
 | 6 | [`check:docker`](/cli/check/docker) | Docker binary, Compose, daemon, running containers |
-| 7 | [`product:status`](/cli/product/status) | Docker containers for the product and all its features |
-| 8 | [`db:status`](/cli/database/status) | Migration revisions per feature |
-| 9 | [`check:github`](/cli/check/github) | GitHub credentials, API authentication, rate limits |
-| 10 | [`check:pypi`](/cli/check/pypi) | PyPI credentials, token format, upload endpoint |
+| 7 | [`check:uvl`](/cli/uvl/check) | UVL variability model satisfiability |
+| 8 | [`check:infra`](/cli/check/infra) | Docker infrastructure: ports, services, containers, networks |
+| 9 | [`product:status`](/cli/product/status) | Docker containers for the product and all its features |
+| 10 | [`db:status`](/cli/database/status) | Migration revisions per feature |
+| 11 | [`check:github`](/cli/check/github) | GitHub credentials, API authentication, rate limits |
+| 12 | [`check:pypi`](/cli/check/pypi) | PyPI credentials, token format, upload endpoint |
 
 ### Running phases independently
 
@@ -106,7 +108,7 @@ SPLENT workspace snapshot
   splent_feature_auth → 990210b54b52
 
 ━━ Summary
-  ✔ Passed: 10
+  ✔ Passed: 12
   ✅ All checks passed.
 ```
 

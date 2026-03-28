@@ -17,8 +17,14 @@ Build deployment artifacts (`.env.deploy.example` and `docker-compose.deploy.yml
 ## Usage
 
 ```
-splent product:build
+splent product:build [--no-image]
 ```
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--no-image` | Skip building the Docker image. Only generate the compose and env files. |
 
 
 ---
@@ -34,14 +40,15 @@ This command generates two deployment-oriented files inside the product `docker/
 
    When merging, later values override earlier ones (features can override product keys).
 
-2. `docker-compose.deploy.yml`  
+2. `docker-compose.deploy.yml`
    Merges Compose definitions from:
    - the product (`docker-compose.prod.yml` preferred, otherwise `docker-compose.yml`)
    - all feature docker directories (`docker-compose.prod.yml` preferred, otherwise `docker-compose.yml`)
 
    When merging:
-   - `services`: product overrides same-named feature services
+   - `services`: product overrides same-named feature services. **A warning is shown when a feature service name collides with an existing one.**
    - `networks` and `volumes`: dictionaries are merged
+   - **Port conflicts**: the command warns if two services expose the same host port in the merged compose file.
 
 The result is a single deploy-ready compose file and a single deploy-ready env template.
 
@@ -67,4 +74,4 @@ Files:
 
 - A product must be selected (`SPLENT_APP` set).
 - The product must include a `docker/` directory.
-- Features must be linked under `<product>/features/` to be included.
+- Features are read from `pyproject.toml` (not from filesystem glob). Only features declared in `[tool.splent].features` are included in the build.

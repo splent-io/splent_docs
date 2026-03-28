@@ -9,4 +9,11 @@ nav_order: 5
 
 # Check
 
-Commands for verifying external credentials and service connectivity.
+Commands for verifying external credentials, service connectivity, and infrastructure declarations.
+
+| Command | Description |
+|---------|-------------|
+| [check:docker](check-docker) | Docker daemon and Compose availability |
+| [check:infra](check-infra) | Validate Docker infrastructure declarations (ports, services, networks) |
+| [check:features](check-features) | Feature cache, symlinks, install state |
+| [check:deps](check-deps) | Dependency constraint validation |

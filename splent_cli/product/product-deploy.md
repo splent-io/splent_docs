@@ -10,15 +10,22 @@ nav_order: 15
 # product:deploy
 {: .no_toc }
 
-Deploy the product using `docker-compose.deploy.yml` and the product `docker/.env`.
+Deploy the product using `docker-compose.deploy.yml` and `.env.deploy`.
 
 ---
 
 ## Usage
 
 ```
-splent product:deploy
+splent product:deploy [--ci] [--down]
 ```
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--ci` | Non-interactive mode for CI/CD pipelines. Variables marked `<SET>` are read from system environment variables instead of prompting. |
+| `--down` | Stop the running deployment instead of starting it. |
 
 ---
 
@@ -31,14 +38,17 @@ It:
 - Requires:
   - `<product>/docker/.env.deploy.example`
   - `<product>/docker/docker-compose.deploy.yml`
-- Ensures `<product>/docker/.env` exists (creates it from `.env.deploy.example` if missing).
-- Prompts interactively for variables whose value is `<SET>`.
-- Writes the final `.env`.
+- Uses `.env.deploy` (separate from the dev `.env`) as the deployment environment file.
+- Creates `.env.deploy` from `.env.deploy.example` if missing.
+- Prompts interactively for variables whose value is `<SET>`. In `--ci` mode, these values are read from system environment variables instead.
+- Writes the final `.env.deploy`.
 - Runs:
 
 ```
-docker compose -f docker-compose.deploy.yml --env-file .env up -d
+docker compose -f docker-compose.deploy.yml --env-file .env.deploy up -d
 ```
+
+- Shows the app URL after a successful deploy.
 
 ---
 
@@ -57,3 +67,16 @@ splent product:deploy
 
 - A product must be selected (`SPLENT_APP` set).
 - You must run `splent product:build` before deploying.
+
+---
+
+## CI/CD example
+
+```bash
+export DB_PASSWORD=secret
+export SECRET_KEY=abc123
+splent product:build
+splent product:deploy --ci
+```
+
+In `--ci` mode, every `<SET>` placeholder in `.env.deploy.example` is resolved from the corresponding system environment variable. If a variable is missing, the command fails with an error.
