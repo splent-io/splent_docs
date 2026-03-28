@@ -14,7 +14,7 @@ SPLENT does not scatter configuration across dozens of files. Four artefacts def
 | Source | File | What it governs |
 |--------|------|-----------------|
 | [pyproject.toml](/foundations/sources-of-truth/pyproject) | `<product>/pyproject.toml` | Identity, versions, feature list, contracts, UVL pointer |
-| [UVL feature model](/foundations/sources-of-truth/uvl) | `uvl/<product>.uvl` | Variability structure, mandatory/optional features, cross-tree constraints |
+| [UVL feature model](/foundations/sources-of-truth/uvl) | `splent_catalog/<spl>/<spl>.uvl` | Variability structure, mandatory/optional features, cross-tree constraints (shared across products) |
 | [Feature state](/foundations/sources-of-truth/feature-state) | `<product>/splent.manifest.json` | Lifecycle state of every feature (declared → installed → migrated → active) |
 | [Environment files](/foundations/sources-of-truth/env-files) | `docker/.env*` | Runtime configuration: hostnames, ports, credentials, service URLs |
 

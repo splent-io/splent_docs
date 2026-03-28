@@ -101,7 +101,7 @@ SPLENT keeps configuration minimal and centralised. Four artefacts define the fu
 | Source | What it governs |
 |--------|-----------------|
 | [`pyproject.toml`](/foundations/sources-of-truth/pyproject) | Identity, versions, feature list, contracts |
-| [UVL feature model](/foundations/sources-of-truth/uvl) | Variability structure, constraints between features |
+| [UVL feature model](/foundations/sources-of-truth/uvl) | Variability structure, constraints between features (lives in `splent_catalog/`) |
 | [`splent.manifest.json`](/foundations/sources-of-truth/feature-state) | Lifecycle state of every feature |
 | [Environment files](/foundations/sources-of-truth/env-files) | Runtime configuration: hostnames, ports, credentials |
 

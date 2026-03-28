@@ -10,7 +10,7 @@ nav_order: 2
 # UVL feature model
 {: .no_toc }
 
-The UVL (Universal Variability Language) file is the formal model of a product's variability. It defines which features exist, whether they are mandatory or optional, and what constraints govern their combination.
+The UVL (Universal Variability Language) file is the formal model of an SPL's variability. It defines which features exist, whether they are mandatory or optional, and what constraints govern their combination. The UVL lives in the shared `splent_catalog/` repository at workspace root — not inside individual products.
 {: .fs-5 .fw-300 }
 
 ---
@@ -40,23 +40,38 @@ The UVL does not contain version numbers. Versions are managed exclusively in `p
 
 ## Location
 
+The UVL lives in the **SPL catalog** — a shared `splent_catalog/` git repository at workspace root. Each SPL has its own directory containing a `metadata.toml` and the `.uvl` file:
+
 ```
 <workspace>/
-└── <product_name>/
-    ├── pyproject.toml
-    ├── splent.manifest.json
-    └── uvl/
-        └── <product_name>.uvl    <- here
+├── splent_catalog/                          <- shared catalog repo
+│   └── <spl_name>/
+│       ├── metadata.toml                    <- DOI, mirror, description
+│       └── <spl_name>.uvl                   <- the feature model
+├── <product_a>/
+│   └── pyproject.toml                       <- spl = "<spl_name>"
+└── <product_b>/
+    └── pyproject.toml                       <- spl = "<spl_name>" (same SPL)
 ```
 
-The `[tool.splent.uvl]` section in `pyproject.toml` points to this file:
+Products reference an SPL by name in `pyproject.toml`:
 
 ```toml
-[tool.splent.uvl]
+[tool.splent]
+spl = "sample_splent_app"
+```
+
+The catalog's `metadata.toml` holds the UVLHub metadata:
+
+```toml
 mirror = "uvlhub.io"
 doi    = "10.5281/zenodo.19219696"
-file   = "sample_splent_app.uvl"
 ```
+
+Multiple products can derive from the same SPL. Constraints are properties of the feature model (the SPL), not of individual products.
+
+{: .note }
+**Legacy support**: Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `product/uvl/`) continue to work. All UVL commands resolve from the catalog first, then fall back to the legacy per-product location.
 
 ---
 
@@ -119,17 +134,21 @@ These constraints are enforced by `uvl:check` before derivation.
 
 ### Fetching from UVLHub
 
-If the product's UVL is already published on [UVLHub](https://www.uvlhub.io/), fetch it:
+If the SPL's UVL is already published on [UVLHub](https://www.uvlhub.io/), fetch it:
 
 ```bash
 splent uvl:fetch
 ```
 
-This downloads the canonical model into `uvl/` using the DOI declared in `pyproject.toml`.
+This downloads the canonical model into `splent_catalog/<spl_name>/` using the DOI declared in the catalog's `metadata.toml`.
 
 ### Creating from scratch
 
-For new products, `product:create` generates a blank scaffold at `uvl/<product>.uvl`. Edit it manually, then publish to UVLHub and add the DOI to `pyproject.toml`.
+For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold the catalog entry at `splent_catalog/<name>/`. Edit the `.uvl` file manually, then publish to UVLHub and add the DOI to `metadata.toml`.
+
+### Fixing constraints
+
+`uvl:fix` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model — they are shared across all products that derive from it.
 
 ### Validating
 

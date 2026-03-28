@@ -44,7 +44,7 @@ For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict c
 
 | Check | Command | What it validates |
 |-------|---------|-------------------|
-| 1 | `uvl:check` | The product's feature selection is satisfiable under the UVL variability model. |
+| 1 | `uvl:check` | The product's feature selection is satisfiable under the UVL variability model (resolved from `splent_catalog/` via the product's `spl` setting, with legacy fallback). |
 | 2 | `feature:diff --all` | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). |
 
 {: .warning }
@@ -102,7 +102,7 @@ If a pre-flight check fails:
 - `SPLENT_APP` must be set.
 - Docker must be available.
 - The product must contain `pyproject.toml` and a `docker/` directory.
-- The UVL model file must be downloaded (`splent uvl:fetch`).
+- The UVL model file must be present in the catalog (`splent uvl:fetch`) or at the legacy per-product location.
 
 ---
 

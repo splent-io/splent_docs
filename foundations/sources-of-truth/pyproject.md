@@ -50,6 +50,7 @@ core = ["splent_framework"]
 
 [tool.splent]
 cli_version = "1.1.1"
+spl = "sample_splent_app"
 
 # Features active in ALL environments
 features = [
@@ -100,7 +101,7 @@ Features present in both base and env-specific lists are deduplicated automatica
 | `db:upgrade` / `db:migrate` | `[tool.splent].features` + env-specific | Applies migrations in dependency order |
 | `db:seed` | `[tool.splent].features` + UVL | Runs seeders in topological order |
 | `feature:status` | `[tool.splent].features` + env-specific | Shows which features from pyproject are tracked in manifest |
-| `uvl:*` | `[tool.splent.uvl]` | Resolves the UVL model location and DOI |
+| `uvl:*` | `[tool.splent].spl` or `[tool.splent.uvl]` | Resolves the UVL model from the catalog (preferred) or legacy per-product location |
 | `doctor` | Multiple sections | Validates the full product configuration |
 
 {: .note }
@@ -206,6 +207,7 @@ The `version` command reads CLI and framework versions directly from their `pypr
 | `[tool.splent].features` | framework, CLI, startup scripts | Base feature composition (all envs) |
 | `[tool.splent].features_dev` | framework, CLI, startup scripts | Dev-only features |
 | `[tool.splent].features_prod` | framework, CLI, startup scripts | Prod-only features |
-| `[tool.splent.uvl]` | `uvl:*`, `doctor`, `feature:order` | UVL model location and metadata |
+| `[tool.splent].spl` | `uvl:*`, `doctor`, `feature:order` | SPL name — resolves the UVL from `splent_catalog/` |
+| `[tool.splent.uvl]` | `uvl:*`, `doctor`, `feature:order` | **(Legacy)** UVL model location and metadata — still supported, but `spl` is preferred |
 | `[tool.splent.contract]` | `feature:remove`, `feature:diff`, `export:puml` | Feature public interface declaration |
 | `[tool.setuptools]` | pip | Package discovery (`src/` layout) |

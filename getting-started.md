@@ -166,9 +166,8 @@ splent product:create sample_splent_app
 
 > This command generates the full scaffolding for the product within the workspace:
 >
-> - Standard folder structure (`src/`, `scripts/`, `docker/`, `entrypoints/`, `uvl/`)
-> - Product `pyproject.toml` (empty feature registry)
-> - UVL variability model at `uvl/sample_splent_app.uvl`
+> - Standard folder structure (`src/`, `scripts/`, `docker/`, `entrypoints/`)
+> - Product `pyproject.toml` (empty feature registry, with `spl` reference)
 > - Docker Compose files and startup scripts
 > - Minimum configuration for the product to run
 {: .important}
@@ -220,25 +219,49 @@ splent feature:status
 
 The UVL declares which features exist and their dependency constraints. Versions are managed separately in `pyproject.toml` via `feature:attach` — the UVL only captures structure and constraints.
 
-There are two paths depending on whether the product's UVL is already published on UVLHub or not.
+The UVL does **not** live inside the product. It lives in the **SPL catalog** — a shared repository at workspace root (`splent_catalog/`) that contains SPL definitions. Each SPL has a `metadata.toml` and a `.uvl` file:
+
+```
+splent_catalog/
+└── sample_splent_app/
+    ├── metadata.toml              # DOI, mirror, description
+    └── sample_splent_app.uvl      # The feature model
+```
+
+Products reference an SPL by name in `pyproject.toml`:
+
+```toml
+[tool.splent]
+spl = "sample_splent_app"
+```
+
+Multiple products can derive from the same SPL — the variability model is shared, not duplicated per product.
+
+There are two paths depending on whether the SPL's UVL is already published on UVLHub or not.
 
 ---
 
 ### Option A — The UVL is already published on UVLHub
 
-If the product already has a DOI in `pyproject.toml` (as is the case for `sample_splent_app`), simply fetch the canonical UVL from UVLHub:
+If the SPL already has a DOI in its `metadata.toml` (as is the case for `sample_splent_app`), simply fetch the canonical UVL from UVLHub:
 
 ```
 splent uvl:fetch
 ```
 
-This downloads the UVL file into `uvl/` and it is ready to use immediately. No manual editing needed.
+This downloads the UVL file into `splent_catalog/sample_splent_app/` and it is ready to use immediately. No manual editing needed.
 
 ---
 
 ### Option B — You are creating the UVL from scratch
 
-If the product is brand new and no UVL has been published yet, create it manually. Open `uvl/sample_splent_app.uvl` (generated as a blank scaffold by `product:create`) and declare all features and their dependency constraints:
+If the SPL is brand new and no UVL has been published yet, create it using the `spl:create` command (available in detached mode):
+
+```
+splent spl:create sample_splent_app
+```
+
+This scaffolds the catalog entry. Then edit `splent_catalog/sample_splent_app/sample_splent_app.uvl` and declare all features and their dependency constraints:
 
 ```uvl
 features
@@ -268,16 +291,17 @@ constraints
 
 These constraints mean: `profile` requires `auth`, and both `confirmemail` and `reset` require `mail`. The SPLENT runtime will enforce this order automatically.
 
-Once the UVL is ready, publish it to [UVLHub](https://uvlhub.io) and add the assigned DOI to `pyproject.toml`:
+Once the UVL is ready, publish it to [UVLHub](https://uvlhub.io) and add the assigned DOI to the catalog's `metadata.toml`:
 
 ```toml
-[tool.splent.uvl]
 mirror = "uvlhub.io"
 doi    = "10.5281/zenodo.19219696"
-file   = "sample_splent_app.uvl"
 ```
 
 Then run `splent uvl:fetch` to keep the local copy in sync with the published version.
+
+{: .note }
+**Legacy support**: Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `product/uvl/`) continue to work. All UVL commands resolve from the catalog first, then fall back to the legacy per-product location.
 
 ---
 
