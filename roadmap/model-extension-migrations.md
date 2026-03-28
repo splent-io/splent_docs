@@ -1,72 +1,90 @@
-# Model Extension Migrations — Open Problem
+# Model Extension Migrations — RESOLVED
 
-> Status: UNRESOLVED — March 2026
+> Status: RESOLVED — March 2026
 
 ## The problem
 
-`model_extender.py` injects mixin columns into SQLAlchemy models at runtime,
-but the migration system doesn't know about these columns.
+`model_extender.py` injects mixin columns into SQLAlchemy models at runtime.
+The question was: who owns the migration for those columns, and how do you
+roll back when the refiner is uninstalled?
 
-### What happens today
+## The solution
 
-1. `auth_2fa` declares `extends_models = [{target = "User", mixin = "User2FAMixin"}]`
-2. At startup, `FeatureIntegrator` applies the mixin → `User` class gets `totp_secret` column
-3. `db:migrate` detects a new column on `user` table → generates migration
-4. **Problem**: The migration goes under `auth`'s Alembic branch (auth owns the table)
-5. If `auth_2fa` is uninstalled, the column is orphaned — no DOWN migration
+**The refiner owns its own migrations with manual `ALTER TABLE` operations.**
 
-### What should happen
+The existing migration infrastructure already supports this:
 
-1. The refiner (`auth_2fa`) owns the migration for columns it adds
-2. `db:migrate` generates the migration under `auth_2fa`'s branch, not `auth`'s
-3. `feature:detach auth_2fa` runs the DOWN migration first (removes columns)
-4. If the DB has the columns but `auth_2fa` is not installed, `db:status` warns
+### How it works
 
-## Design options
+1. The refiner feature has its own `migrations/` directory with `env.py`:
+   ```python
+   from splent_framework.migrations.feature_env import run_feature_migrations
 
-### Option A — Refiner owns its migration branch
+   FEATURE_NAME = "splent_feature_auth_2fa"
+   FEATURE_TABLES = set()  # Empty — no autogenerate for shared tables
 
-- `auth_2fa` has its own `migrations/` directory
-- `MigrationManager` resolves: "this column belongs to auth_2fa because it's declared in `extends_models`"
-- `db:migrate auth_2fa` generates: `ALTER TABLE user ADD COLUMN totp_secret`
-- `feature:detach auth_2fa` runs: `db:rollback auth_2fa` → `ALTER TABLE user DROP COLUMN totp_secret`
-- **Challenge**: Alembic needs to know the migration targets a different feature's table
+   run_feature_migrations(FEATURE_NAME, FEATURE_TABLES)
+   ```
 
-### Option B — Synthetic migration in the base feature
+2. The refiner writes manual migrations:
+   ```python
+   # migrations/versions/001_add_totp_columns.py
+   def upgrade():
+       op.add_column("user", sa.Column("totp_secret", sa.String(32), nullable=True))
+       op.add_column("user", sa.Column("totp_enabled", sa.Boolean, default=False))
 
-- When `auth_2fa` is installed, generate a migration under `auth`'s branch
-- Tag the migration as "owned by auth_2fa"
-- On uninstall, generate a reverse migration also under `auth`'s branch
-- **Challenge**: Pollutes auth's migration history with another feature's changes
+   def downgrade():
+       op.drop_column("user", "totp_enabled")
+       op.drop_column("user", "totp_secret")
+   ```
 
-### Option C — Separate migration table for extensions
+3. `db:upgrade` applies the refiner's migrations **after** the base feature's
+   (guaranteed by UVL load order: `auth_2fa => auth`).
 
-- New table: `splent_model_extensions` tracking which columns were added by which refiner
-- `db:migrate` generates extension migrations in a separate Alembic env
-- `db:rollback-extension auth_2fa` reverses the columns
-- **Challenge**: Another migration env to manage, more complexity
+4. `db:rollback splent_feature_auth_2fa` runs the downgrade, removing the columns.
 
-## Recommendation
+5. `feature:detach splent_feature_auth_2fa` is blocked if the feature state
+   is `migrated` or `active` — the developer must rollback first.
 
-Option A is the cleanest. The refiner owns everything about its extension,
-including the migration. The `MigrationManager` needs to:
+### Why FEATURE_TABLES = set() is the key
 
-1. Accept that a migration can target a table owned by another feature
-2. Order migrations: base feature first, then refiners (already guaranteed by UVL)
-3. On rollback: roll back the refiner's migration before the base's
-4. On detach: require `db:rollback refiner` before removing
+- `FEATURE_TABLES = set()` means Alembic autogenerate **ignores all tables**
+  for this feature. It won't try to generate migrations for the `user` table
+  (which belongs to auth).
+- The refiner's migrations are **manual** — the developer writes explicit
+  `add_column` / `drop_column` operations.
+- `db:migrate` for this feature detects no schema changes (empty tables set),
+  generates an empty migration, and auto-removes it. Only manual migrations persist.
+- `db:upgrade` still applies any existing migration files in `versions/`.
 
-## What works today (safely)
+### What already existed and made this work
 
-- Service override — no migration impact
-- Template override — no migration impact
-- Hook replacement — no migration impact
-- Route addition — no migration impact
-- **Model extension — NOT SAFE for production until this is resolved**
+| Mechanism | How it helps |
+|-----------|-------------|
+| `FEATURE_TABLES` filter in `env.py` | Prevents cross-feature autogenerate interference |
+| Per-feature Alembic version table (`alembic_<feature>`) | Each feature tracks its own revision independently |
+| `splent_migrations` central table | Tracks which revision each feature is at |
+| UVL-ordered migration application | Base feature migrates before refiner |
+| `feature:detach` guard | Blocks uninstall if migrations are applied |
+| `db:rollback <feature>` | Rolls back a specific feature's migrations |
 
-## Next steps
+### The lifecycle
 
-1. Implement Option A in `MigrationManager`
-2. Add `db:rollback <feature>` command
-3. Add pre-check in `feature:detach` that refuses if migrations are pending rollback
-4. Test: install auth_2fa → migrate → use → uninstall → verify clean DB
+```
+1. Install auth_2fa (feature:attach)
+2. db:upgrade → applies auth_2fa's manual migration (ADD COLUMN)
+3. Feature state → "migrated"
+4. Use the feature normally
+5. Want to uninstall:
+   a. db:rollback splent_feature_auth_2fa → runs downgrade (DROP COLUMN)
+   b. Feature state → "installed"
+   c. feature:detach splent_feature_auth_2fa → removes from product
+```
+
+### Convention for refiners that extend models
+
+- Set `FEATURE_TABLES = set()` in `env.py` (never claim another feature's tables)
+- Write migrations manually with explicit `op.add_column()` / `op.drop_column()`
+- Never use `db:migrate` autogenerate for shared tables — it will correctly skip
+- Always provide a `downgrade()` that cleanly reverses the changes
+- The model mixin (used at runtime) and the migration (used at DB level) must declare the same columns

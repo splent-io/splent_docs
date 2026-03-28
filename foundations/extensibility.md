@@ -283,6 +283,45 @@ class User2FAMixin:
 
 At startup, `FeatureIntegrator._apply_model_extensions()` finds the mixin and injects its columns and methods into the `User` model via `apply_model_mixin()`. No changes to `splent_feature_auth` are needed.
 
+#### Migrations for extended models
+
+The refiner owns its own migrations with **manual `ALTER TABLE` operations**. It never uses autogenerate for shared tables.
+
+In `splent_feature_auth_2fa/migrations/env.py`:
+
+```python
+from splent_framework.migrations.feature_env import run_feature_migrations
+
+FEATURE_NAME = "splent_feature_auth_2fa"
+FEATURE_TABLES = set()  # Empty — no autogenerate for shared tables
+
+run_feature_migrations(FEATURE_NAME, FEATURE_TABLES)
+```
+
+In `splent_feature_auth_2fa/migrations/versions/001_add_totp.py`:
+
+```python
+def upgrade():
+    op.add_column("user", sa.Column("totp_secret", sa.String(32), nullable=True))
+    op.add_column("user", sa.Column("totp_enabled", sa.Boolean, default=False))
+
+def downgrade():
+    op.drop_column("user", "totp_enabled")
+    op.drop_column("user", "totp_secret")
+```
+
+`FEATURE_TABLES = set()` is the key: Alembic autogenerate ignores all tables for this feature, so `db:migrate` won't interfere with `auth`'s table. Only the manual migration applies.
+
+To uninstall:
+
+```bash
+splent db:rollback splent_feature_auth_2fa    # DROP COLUMN
+splent feature:detach splent_feature_auth_2fa  # remove from product
+```
+
+{: .warning }
+> `feature:detach` blocks if the feature has applied migrations. Always roll back first.
+
 #### Add routes: /login/2fa
 
 In `splent_feature_auth_2fa/routes_2fa.py`:
