@@ -222,7 +222,7 @@ Because features load in topological order, the refinement feature always loads 
 
 ## Frontend asset loading
 
-Features include their compiled JS bundles via the `layout.scripts` template hook, not by overriding `{% block scripts %}` in templates.
+Features include their compiled JS bundles via the `layout.scripts` template hook, not by overriding block-scripts tags in templates.
 
 ### Old pattern (avoid)
 

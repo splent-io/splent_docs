@@ -209,7 +209,7 @@ register_template_hook("layout.sidebar", sidebar_items)
 register_template_hook("layout.scripts", auth_scripts)
 ```
 
-Features register their compiled JS bundles through `layout.scripts` rather than hardcoding `{% block scripts %}` in templates. This ensures that adding or removing a feature automatically includes or excludes its frontend assets.
+Features register their compiled JS bundles through `layout.scripts` rather than hardcoding block-scripts tags in templates. This ensures that adding or removing a feature automatically includes or excludes its frontend assets.
 
 ### `seeders.py`
 
