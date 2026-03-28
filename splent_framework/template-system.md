@@ -175,14 +175,14 @@ The product's `base_template.html` defines 8 standard hook slots. Features fill 
 
 | Hook name | Purpose |
 |-----------|---------|
-| `layout.head` | Extra `<head>` elements (meta tags, stylesheets) |
-| `layout.nav_start` | Content at the beginning of the navigation bar |
-| `layout.nav_end` | Content at the end of the navigation bar |
+| `layout.head.css` | Extra stylesheets in `<head>` |
 | `layout.anonymous_sidebar` | Sidebar items shown to unauthenticated users |
 | `layout.authenticated_sidebar` | Sidebar items shown to authenticated users |
+| `layout.sidebar.authenticated.items` | Individual menu items inside the authenticated sidebar |
+| `layout.navbar.anonymous` | Navbar content for unauthenticated users |
+| `layout.navbar.authenticated` | Navbar content for authenticated users |
 | `layout.footer` | Footer content |
 | `layout.scripts` | Extra `<script>` tags before `</body>` |
-| `layout.modals` | Modal dialogs appended to the page body |
 
 ### How features register hook callbacks
 

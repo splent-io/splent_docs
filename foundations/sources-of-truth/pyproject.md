@@ -69,7 +69,7 @@ features_dev = []
 # Features active only in prod (monitoring, caching, etc.)
 features_prod = []
 
-[tool.splent.uvl]
+[tool.splent.uvl]  # Legacy — use [tool.splent].spl instead
 mirror = "uvlhub.io"
 doi    = "10.5281/zenodo.19219696"
 file   = "sample_splent_app.uvl"
@@ -101,7 +101,7 @@ Features present in both base and env-specific lists are deduplicated automatica
 | `db:upgrade` / `db:migrate` | `[tool.splent].features` + env-specific | Applies migrations in dependency order |
 | `db:seed` | `[tool.splent].features` + UVL | Runs seeders in topological order |
 | `feature:status` | `[tool.splent].features` + env-specific | Shows which features from pyproject are tracked in manifest |
-| `uvl:*` | `[tool.splent].spl` or `[tool.splent.uvl]` | Resolves the UVL model from the catalog (preferred) or legacy per-product location |
+| `spl:*` / `uvl:*` | `[tool.splent].spl` or `[tool.splent.uvl]` | Resolves the UVL model from the catalog (preferred) or legacy per-product location |
 | `doctor` | Multiple sections | Validates the full product configuration |
 
 {: .note }

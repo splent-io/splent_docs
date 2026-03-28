@@ -137,7 +137,7 @@ These constraints are enforced by `uvl:check` before derivation.
 If the SPL's UVL is already published on [UVLHub](https://www.uvlhub.io/), fetch it:
 
 ```bash
-splent uvl:fetch
+splent spl:fetch
 ```
 
 This downloads the canonical model into `splent_catalog/<spl_name>/` using the DOI declared in the catalog's `metadata.toml`.
@@ -148,7 +148,7 @@ For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold t
 
 ### Fixing constraints
 
-`uvl:fix` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model — they are shared across all products that derive from it.
+`spl:fix` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model — they are shared across all products that derive from it.
 
 ### Validating
 
@@ -179,7 +179,7 @@ Both are required. A product with a valid `pyproject.toml` but an invalid UVL co
 
 ## See also
 
-- [`uvl:fetch`](/cli/uvl/fetch) — download the canonical UVL from UVLHub
+- [`spl:fetch`](/cli/spl/fetch) — download the canonical UVL from UVLHub
 - [`uvl:check`](/cli/uvl/check) — validate the current feature selection
 - [`uvl:sync`](/cli/uvl/sync) — synchronise the local UVL with the published version
 - [`feature:order`](/cli/feature/order) — display the resolved load order
