@@ -401,6 +401,37 @@ The startup scripts inside the container automatically apply migrations and adva
 
 ---
 
+## Deploy to production
+
+Once the product works in development, deploy it to production from the same workspace:
+
+```
+splent product:derive --prod
+```
+
+This runs the same pre-flight checks and then:
+
+| Step | What it does |
+|------|-------------|
+| 1. `product:build` | Merges all feature `.env` and `docker-compose` files into single deploy-ready artifacts. Builds a multi-stage Docker image (Node.js for asset compilation at build time, slim Python runtime). |
+| 2. `product:deploy` | Prompts for credentials marked as `<SET>`, starts production containers with health checks. |
+
+The production environment uses separate files (`.env.deploy`, `docker-compose.deploy.yml`) and container names (`_deploy` suffix) to avoid collisions with development.
+
+To stop production:
+
+```
+splent product:down --prod
+```
+
+For CI/CD pipelines, use `--ci` to read credentials from environment variables instead of interactive prompts:
+
+```
+splent product:deploy --ci
+```
+
+---
+
 ## SPL derivation in a nutshell
 
 The full flow from empty workspace to running product follows the Software Product Line lifecycle:
@@ -413,7 +444,8 @@ uvl:fetch             → download the canonical model
 uvl:check             → prove the configuration is satisfiable        ┐
 feature:diff --all    → prove there are no inter-feature conflicts     ┤ pre-flight
 feature:order         → inspect the derived load order                 ┘
-product:derive --dev  → install, build, and launch
+product:derive --dev  → install, build, and launch (development)
+product:derive --prod → build image and deploy (production)
 ```
 
 `product:derive` owns the last phase. The commands before it own the configuration phase. Keep both phases clean and the product is always derivable.

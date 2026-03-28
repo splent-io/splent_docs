@@ -9,7 +9,7 @@ permalink: /
 # SPLENT
 {: .fs-9 }
 
-A toolkit for building, composing, and shipping feature-based Python applications.
+From feature model to running product — in one command.
 {: .fs-5 .fw-300 }
 
 [Get started](getting-started){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
@@ -19,42 +19,100 @@ A toolkit for building, composing, and shipping feature-based Python application
 
 ## What is SPLENT
 
-SPLENT is a Software Product Line (SPL) toolkit for Python. It lets you decompose an application into independently versioned **features** — each owning its own routes, models, migrations, templates, and assets — and compose them into deployable **products**.
+SPLENT is a Software Product Line (SPL) toolkit for Python. It connects a **formal variability model** (what features exist and how they can be combined) with **executable infrastructure** (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible.
 
-The core idea: a product is a thin shell that declares which features it includes. SPLENT handles the rest.
+A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, mail, etc.). SPLENT handles composition, validation, and deployment.
 
-## Components
+---
 
-**{% include splent_framework.html %}**
-The runtime core. Defines how features are discovered, composed, and orchestrated inside a Flask application. Handles configuration layering, template overrides, and per-feature migration tracking.
+## The problem
 
-**{% include splent_cli.html %}**
-The command-line interface. Manages the full feature and product lifecycle: scaffolding, versioning, cache management, Docker orchestration, database migrations, and deployments.
+Building software that must exist in multiple variants (different clients, plans, or research configurations) forces teams into one of three paths:
 
-**{% include splent_cache.html %}**
-Local storage for all feature versions, organised by namespace. Keeps editable clones and versioned snapshots side by side so products can reference either at any time.
+- **Copy and diverge.** Fork the codebase per variant. Changes drift. Bugs get fixed in one fork but not the others.
+- **Feature flags everywhere.** One codebase, hundreds of conditionals. Every deploy ships everything. Testing the matrix is impractical.
+- **Microservices.** Each capability is a service. Operational complexity explodes — each service needs its own pipeline, database, deploy, and monitoring.
+
+SPL research solves the variability problem formally (feature models, UVL, constraint satisfaction), but stops at the model. DevOps tooling solves the deployment problem practically (Docker, CI/CD), but treats the application as a monolith.
+
+SPLENT connects both worlds: the variability model drives the infrastructure.
+
+---
 
 ## How it works
 
 ```
-# 1. Create or clone a feature
-splent feature:create splent_io/splent_feature_auth
-
-# 2. Develop, then release it
-splent feature:release splent_io/splent_feature_auth v1.0.0
-
-# 3. Attach it to a product
+# Define which features the product includes
 splent feature:attach splent_feature_auth v1.0.0
+splent feature:attach splent_feature_profile v1.0.0
 
-# 4. Sync, start, and run
-splent product:sync
-splent product:up --dev
-splent product:run --dev
+# Validate, build, and launch — one command
+splent product:derive --dev
 ```
+
+`product:derive` runs a full pipeline:
+
+1. **Validates** the feature selection against the UVL model (satisfiability) and feature contracts (no route or model collisions).
+2. **Syncs** all declared features from the cache or PyPI.
+3. **Generates** environment files and merges Docker Compose definitions from all features.
+4. **Starts** containers, applies database migrations in dependency order, and launches the application.
+
+For production:
+
+```
+splent product:derive --prod
+```
+
+This builds a multi-stage Docker image, merges feature infrastructure into a single deploy-ready compose file, and launches production containers — with health checks, pinned image versions, and credential prompts.
+
+---
+
+## What SPLENT validates before anything runs
+
+Every `product:derive` and `product:build` runs pre-flight checks:
+
+| Check | What it catches |
+|-------|-----------------|
+| `uvl:check` | Mandatory features missing, unsatisfied constraints, invalid combinations |
+| `feature:diff` | Route collisions, blueprint name conflicts, missing dependencies |
+| `check:infra` | Port conflicts, duplicate container names, missing Docker networks |
+
+Problems are caught before Docker starts — not after a failed deploy.
+
+---
+
+## Components
+
+**{% include splent_framework.html %}**
+The runtime core. Discovers, composes, and orchestrates features inside a Flask application. Handles configuration layering, template resolution, per-feature migration tracking, and production fallback to PyPI-installed packages.
+
+**{% include splent_cli.html %}**
+The command-line interface. Manages the full lifecycle: feature scaffolding, versioning, cache management, Docker orchestration, database migrations, testing (unit / integration / functional / e2e / load), and deployment to development and production environments.
+
+**{% include splent_cache.html %}**
+Local storage for pinned feature versions, organised by namespace. Read-only by design — editable features live at the workspace root.
+
+---
+
+## Sources of truth
+
+SPLENT keeps configuration minimal and centralised. Four artefacts define the full state of a product:
+
+| Source | What it governs |
+|--------|-----------------|
+| [`pyproject.toml`](/foundations/sources-of-truth/pyproject) | Identity, versions, feature list, contracts |
+| [UVL feature model](/foundations/sources-of-truth/uvl) | Variability structure, constraints between features |
+| [`splent.manifest.json`](/foundations/sources-of-truth/feature-state) | Lifecycle state of every feature |
+| [Environment files](/foundations/sources-of-truth/env-files) | Runtime configuration: hostnames, ports, credentials |
+
+The first three define **what** a product is. Environment files define **how it runs**.
+
+---
 
 ## Project
 
 SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville.
+
 Repositories: [splent_cli](https://github.com/diverso-lab/splent_cli) · [splent_framework](https://github.com/diverso-lab/splent_framework) · [splent_docs](https://github.com/diverso-lab/splent_docs)
 
 [getting-started]: {% link getting-started.md %}
