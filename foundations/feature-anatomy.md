@@ -258,6 +258,32 @@ See [pyproject.toml reference](/foundations/sources-of-truth/pyproject#in-a-feat
 
 ---
 
+## Extension points
+
+Features can declare which parts of themselves are safe for refinement features to override. This is done via the `[tool.splent.contract.extensible]` section in `pyproject.toml`:
+
+```toml
+[tool.splent.contract.extensible]
+services   = ["AuthenticationService"]
+models     = ["User"]
+templates  = ["auth/login_form.html"]
+hooks      = ["layout.anonymous_sidebar"]
+```
+
+Each key lists the names of services, models, templates, or hooks that refinement features are allowed to extend or replace.
+
+### Auto-inferred by `feature:release`
+
+You do not need to maintain this section manually. When you run [`feature:release`](/cli/feature/release), the CLI auto-infers extensible items from the source code and writes them to the contract. If you need finer control — for example, marking a service as extensible but a model as not — you can edit the section by hand after the auto-inference runs.
+
+### How refinements use it
+
+A refinement feature declares what it overrides in its own `[tool.splent.contract.refines]` section. The framework validates at load time that every override target is listed as extensible in the base feature. If a refinement tries to override something not marked extensible, the framework raises a warning (or an error in `strict=True` mode).
+
+See [Extensibility](/foundations/extensibility) for the full explanation of how extension points, refinement features, and the `RefinementRegistry` work together.
+
+---
+
 ## Dependency rules
 
 Features declare dependencies via the UVL model. The fundamental rule:

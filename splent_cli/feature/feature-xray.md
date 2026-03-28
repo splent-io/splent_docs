@@ -1,0 +1,139 @@
+---
+layout: default
+title: "feature:xray"
+parent: Working with features
+grand_parent: SPLENT CLI
+permalink: /cli/feature/xray
+nav_order: 30
+---
+
+# feature:xray
+{: .no_toc }
+
+Inspect a feature's extension points, template hook registrations, and refinement map. Shows what a feature exposes, what it fills, and what has been overridden by refinement features.
+{: .fs-4 .fw-300 }
+
+---
+
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Usage
+
+```
+splent feature:xray [FEATURE] [--services] [--templates] [--models] [--routes] [--hooks]
+```
+
+When called without a `FEATURE` argument, inspects all features in the active product. When called with a feature name, inspects only that feature.
+
+When called without any filter flags, all sections are shown. Use flags to narrow the output.
+
+---
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--services` | Show service classes and any overrides |
+| `--templates` | Show template files and any overrides |
+| `--models` | Show model classes and any extensions |
+| `--routes` | Show registered routes |
+| `--hooks` | Show template hook registrations and slot assignments |
+
+---
+
+## Examples
+
+```bash
+splent feature:xray                           # All features, all sections
+splent feature:xray splent_feature_auth       # Single feature, all sections
+splent feature:xray --hooks                   # All features, hooks only
+splent feature:xray splent_feature_auth --services --models
+```
+
+---
+
+## Product layout hooks
+
+When `--hooks` is active (or no flags are given), the output includes a **layout hook map** showing which feature fills each slot in the product's `base_template.html`:
+
+```
+  Product layout hooks
+  ────────────────────────────────────────────────────────────
+  Slot                              Feature
+  ────────────────────────────────────────────────────────────
+  layout.head                       splent_feature_public
+  layout.nav_start                  splent_feature_public
+  layout.nav_end                    splent_feature_auth
+  layout.anonymous_sidebar          splent_feature_auth
+  layout.authenticated_sidebar      splent_feature_auth
+                                    splent_feature_profile
+  layout.footer                     splent_feature_public
+  layout.scripts                    splent_feature_auth
+  layout.modals                     (empty)
+```
+
+Multiple features can contribute to the same slot — they are listed in load order.
+
+---
+
+## Feature extension points
+
+For each feature, shows what it declares as extensible in `[tool.splent.contract.extensible]`:
+
+```
+  Extension points — splent_feature_auth
+  ────────────────────────────────────────────────────────────
+  Type          Name                        Extensible
+  ────────────────────────────────────────────────────────────
+  service       AuthenticationService        yes
+  model         User                         yes (columns, relationships)
+  template      auth/login_form.html         yes
+  hook          layout.anonymous_sidebar     yes
+```
+
+---
+
+## Refinement map
+
+Shows what has been overridden by refinement features:
+
+```
+  Refinement map
+  ────────────────────────────────────────────────────────────
+  Base feature        Type       Name                      Refined by
+  ────────────────────────────────────────────────────────────
+  auth                service    AuthenticationService      premium_auth
+  auth                template   auth/login_form.html       premium_auth
+  auth                hook       layout.anonymous_sidebar   premium_auth
+```
+
+This is the runtime view of the `RefinementRegistry` — it shows exactly what is overridden and by whom.
+
+---
+
+## Description
+
+`feature:xray` reads the feature contract (`[tool.splent.contract]` in `pyproject.toml`), the source code (models, services, routes, hooks), and the runtime `RefinementRegistry` to produce a complete picture of a feature's integration surface.
+
+It is useful for:
+
+- Understanding which slots in the product layout are filled and by whom
+- Verifying that a refinement feature is correctly overriding its target
+- Auditing the extension surface before releasing a feature
+- Debugging template or service resolution issues
+
+---
+
+## See also
+
+- [`feature:hooks`](/cli/feature/hooks) — list hook registrations for a single feature
+- [`feature:contract`](/cli/feature/contract) — infer and update the feature contract
+- [Template system](/framework/template-system) — how hooks work at runtime
+- [Feature loading](/framework/feature-loading) — the integration pipeline and RefinementRegistry
+- [Extensibility](/foundations/extensibility) — how extension points and refinements work

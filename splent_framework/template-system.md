@@ -26,12 +26,7 @@ SPLENT extends Flask's Jinja2 engine with two mechanisms: **context processors**
 
 **File:** `managers/jinja_manager.py`
 
-Initialized in `create_app()` after all managers but before features:
-
-```python
-context = {"SPLENT_APP": os.getenv("SPLENT_APP")}
-JinjaManager(app, context)
-```
+Initialized in `create_splent_app()` as step 7 of the pipeline, after all managers but before features.
 
 ### What it does
 
@@ -113,9 +108,21 @@ Layout template calls: get_template_hooks("nav_items")
 → template renders each one
 ```
 
+### Hook registry API
+
+| Function | Description |
+|----------|-------------|
+| `register_template_hook(name, func)` | Add `func` to the hook list for slot `name` |
+| `replace_template_hook(name, func)` | Replace all existing callbacks for slot `name` with `func` |
+| `get_template_hooks(name)` | Return the list of hook results for slot `name` |
+| `clear_hooks()` | Reset the entire registry (used in tests) |
+
+{: .note }
+The registry is a module-level dict and is not thread-safe for concurrent writes. Populate hooks only during app startup (inside `init_feature`), never during request handling.
+
 ### Registering a hook
 
-In a feature's `init_feature(app)` or `init_app()`:
+In a feature's `init_feature(app)` or `hooks.py`:
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -128,6 +135,22 @@ def render_nav_item():
 ```
 
 `register_template_hook(name, func)` adds `func` to the list for slot `name`.
+
+### Replacing a hook
+
+Refinement features can replace an existing hook's callbacks entirely using `replace_template_hook`:
+
+```python
+from splent_framework.hooks.template_hooks import replace_template_hook
+
+def init_feature(app):
+    replace_template_hook("nav_items", custom_nav_item)
+
+def custom_nav_item():
+    return '<li><a href="/custom-notes">Custom Notes</a></li>'
+```
+
+`replace_template_hook(name, func)` removes all previously registered callbacks for that slot and registers `func` as the sole callback. This is how refinement features override behavior from base features.
 
 ### Calling hooks in a template
 
@@ -144,16 +167,56 @@ def render_nav_item():
 
 `get_template_hooks(name)` is injected as a Jinja global by `JinjaManager`. It returns the list of return values from all functions registered under `name`, in registration order (which follows the topological feature load order).
 
-### Hook registry API
+---
 
-| Function | Description |
-|----------|-------------|
-| `register_template_hook(name, func)` | Add `func` to the hook list for slot `name` |
-| `get_template_hooks(name)` | Return the list of hook results for slot `name` |
-| `clear_hooks()` | Reset the entire registry (used in tests) |
+## Product layout hooks
 
-{: .note }
-The registry is a module-level dict and is not thread-safe for concurrent writes. Populate hooks only during app startup (inside `init_feature`), never during request handling.
+The product's `base_template.html` defines 8 standard hook slots. Features fill these slots to contribute UI fragments to the shared layout:
+
+| Hook name | Purpose |
+|-----------|---------|
+| `layout.head` | Extra `<head>` elements (meta tags, stylesheets) |
+| `layout.nav_start` | Content at the beginning of the navigation bar |
+| `layout.nav_end` | Content at the end of the navigation bar |
+| `layout.anonymous_sidebar` | Sidebar items shown to unauthenticated users |
+| `layout.authenticated_sidebar` | Sidebar items shown to authenticated users |
+| `layout.footer` | Footer content |
+| `layout.scripts` | Extra `<script>` tags before `</body>` |
+| `layout.modals` | Modal dialogs appended to the page body |
+
+### How features register hook callbacks
+
+A feature registers callbacks during `init_feature(app)` or in its `hooks.py`:
+
+```python
+from splent_framework.hooks.template_hooks import register_template_hook
+
+def init_feature(app):
+    register_template_hook("layout.anonymous_sidebar", render_login_link)
+    register_template_hook("layout.scripts", render_auth_scripts)
+
+def render_login_link():
+    return '<li><a href="/login">Login</a></li>'
+
+def render_auth_scripts():
+    return '<script src="/static/auth/auth.bundle.js"></script>'
+```
+
+### How refinement features replace hooks
+
+A refinement feature that depends on a base feature can replace its hook output. For example, a `premium_auth` feature that refines `auth`:
+
+```python
+from splent_framework.hooks.template_hooks import replace_template_hook
+
+def init_feature(app):
+    replace_template_hook("layout.anonymous_sidebar", render_premium_login)
+
+def render_premium_login():
+    return '<li><a href="/premium-login">Premium Login</a></li>'
+```
+
+Because features load in topological order, the refinement feature always loads after the base feature, so `replace_template_hook` is guaranteed to see the existing registration.
 
 ---
 
@@ -163,10 +226,10 @@ By default, every SPLENT template has access to:
 
 | Variable | Type | Source |
 |----------|------|--------|
-| `SPLENT_APP` | `str` | Base context in `create_app()` |
+| `SPLENT_APP` | `str` | Base context in `create_splent_app()` |
 | `get_template_hooks(name)` | `function` | `JinjaManager` global |
 | Everything returned by each feature's `inject_context_vars(app)` | varies | Feature context processors |
-| Standard Flask globals | varies | `request`, `session`, `g`, `url_for`, `config`, … |
+| Standard Flask globals | varies | `request`, `session`, `g`, `url_for`, `config`, ... |
 
 ---
 
@@ -175,6 +238,7 @@ By default, every SPLENT template has access to:
 - [Feature loading](/framework/feature-loading) — when `inject_context_vars` is collected
 - [Application initialization](/framework/application-initialization) — where `JinjaManager` is called
 - [Base classes](/framework/base-classes) — `BaseBlueprint` for template folder resolution
+- [Extensibility](/foundations/extensibility) — how refinement features extend and override base features
 - [`feature:hooks`](/cli/feature/hooks) — list all hooks registered by a feature
 - [`feature:hook:add`](/cli/feature/hook-add) — add a new hook to a feature
 - [`feature:hook:remove`](/cli/feature/hook-remove) — remove a hook from a feature

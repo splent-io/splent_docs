@@ -9,7 +9,7 @@ nav_order: 1
 # Application initialization
 {: .no_toc }
 
-Every SPLENT product boots through a single function: `create_app()`. It creates the Flask app, wires every manager in a fixed order, and returns a fully configured application — no global state, no side effects outside the factory.
+Every SPLENT product boots through a single function: `create_splent_app()`. It creates the Flask app, runs a fixed initialization pipeline, and returns a fully configured application — no global state, no side effects outside the factory.
 {: .fs-4 .fw-300 }
 
 ---
@@ -22,9 +22,11 @@ Every SPLENT product boots through a single function: `create_app()`. It creates
 
 ---
 
-## The factory function
+## The old way vs the new way
 
-`create_app()` lives in `<product>/src/<product>/__init__.py` and is generated automatically by `product:create`. All products share the same structure:
+### Before: 8 manual manager imports
+
+Previous versions of SPLENT required every product to import and wire each manager individually:
 
 ```python
 import os
@@ -53,18 +55,27 @@ def create_app(config_name="development"):
     return app
 ```
 
-Each `_init_*` function is a thin wrapper that instantiates one manager. The order is intentional and must not be changed — each step depends on the previous ones.
+This was verbose, error-prone (wrong order broke things silently), and created drift between products.
+
+### Now: 1 import, 5 lines
+
+```python
+from splent_framework import create_splent_app
+
+
+def create_app(config_name="development"):
+    return create_splent_app(__name__, config_name)
+```
+
+That is the entire `<product>/src/<product>/__init__.py`. The framework owns the pipeline — products just call it.
 
 ---
 
-## Initialization steps
+## The initialization pipeline
+
+`create_splent_app()` runs 8 steps in a fixed order. The pipeline cannot be reordered — each step depends on the previous ones.
 
 ### 1. Namespace initialization
-
-```python
-def _init_namespaces(app):
-    NamespaceManager.init_app(app)
-```
 
 Sets up Python namespace packages for every organisation directory found in `.splent_cache/features/`. This makes features importable under paths like `splent_io.splent_feature_auth` before any feature is loaded.
 
@@ -73,11 +84,6 @@ Sets up Python namespace packages for every organisation directory found in `.sp
 ---
 
 ### 2. Configuration loading
-
-```python
-def _load_config(app, config_name):
-    ConfigManager.init_app(app, config_name)
-```
 
 `ConfigManager` locates the active product via `SPLENT_APP`, imports `<product>.config`, selects the correct class (`DevelopmentConfig`, `ProductionConfig`, or `TestingConfig`), and copies all uppercase attributes into `app.config`.
 
@@ -88,11 +94,6 @@ If the product does not have a `config.py`, the framework falls back to its own 
 ---
 
 ### 3. Database initialization
-
-```python
-def _init_db(app):
-    MigrationManager(app)
-```
 
 `MigrationManager`:
 1. Initializes the `db` SQLAlchemy singleton with the Flask app.
@@ -107,11 +108,6 @@ The per-feature Alembic version tables (`alembic_<feature_name>`) are managed se
 
 ### 4. Session initialization
 
-```python
-def _init_sessions(app):
-    SessionManager(app)
-```
-
 Initializes Flask-Session. The session backend is determined by `SESSION_TYPE` in `app.config`:
 
 - `"redis"` — server-side sessions stored in Redis (requires `SESSION_REDIS` config key)
@@ -121,23 +117,13 @@ Initializes Flask-Session. The session backend is determined by `SESSION_TYPE` i
 
 ### 5. Logging
 
-```python
-def _init_logging(app):
-    LoggingManager(app).setup_logging()
-```
-
 Configures log handlers, formatters, and log level. The log file path resolves to `<product>/app.log` via `PathUtils.get_app_log_dir()`.
 
 ---
 
 ### 6. Error handlers
 
-```python
-def _init_error_handlers(app):
-    ErrorHandlerManager(app).register_error_handlers()
-```
-
-Registers Flask error handlers for `400`, `401`, `404`, and `500`. `ErrorHandlerManager` first attempts to import custom handlers from `<product>.errors`; if that module is missing, it falls back to built-in template-based responses.
+Registers Flask error handlers for `400`, `401`, `404`, and `500`. The framework first attempts to import custom handlers from `<product>.errors`; if that module is missing, it falls back to built-in template-based responses.
 
 To customize error pages, define handler functions in your product's `errors.py`:
 
@@ -155,14 +141,8 @@ def handle_404(e):
 
 ### 7. Jinja context
 
-```python
-def _init_jinja_context(app):
-    context = {"SPLENT_APP": os.getenv("SPLENT_APP")}
-    JinjaManager(app, context)
-```
-
 `JinjaManager` registers a Flask context processor that merges:
-- The base context dict passed here (e.g., `SPLENT_APP`)
+- The base context dict (e.g., `SPLENT_APP`)
 - Each feature's `inject_context_vars(app)` return value
 
 The result is available in every Jinja template as template globals, without any explicit `render_template` argument.
@@ -172,11 +152,6 @@ The result is available in every Jinja template as template globals, without any
 ---
 
 ### 8. Feature registration
-
-```python
-def _init_features(app):
-    FeatureManager(app, strict=False).register_features()
-```
 
 The final step. `FeatureManager`:
 
@@ -191,24 +166,39 @@ The final step. `FeatureManager`:
    - Calls `feature.init_feature(app)` if present
    - Registers all `Blueprint` instances found in the module
 
-`strict=False` means missing optional submodules (`routes`, `models`, `hooks`) are silently ignored. Set `strict=True` to raise on any missing dependency during development.
+---
 
-After all features are loaded, the app is fully initialized and ready to serve requests.
+## Pipeline order summary
+
+| Step | Name | Depends on |
+|------|------|-----------|
+| 1 | Namespaces | Nothing — must be first |
+| 2 | Config | Namespaces (product module importable) |
+| 3 | Database | Config (`SQLALCHEMY_DATABASE_URI`) |
+| 4 | Sessions | Config (`SESSION_TYPE`, `SESSION_REDIS`) |
+| 5 | Logging | Config |
+| 6 | Error handlers | Nothing strict, but by convention after config |
+| 7 | Jinja context | Nothing strict |
+| 8 | Features | **Everything above** — features may use db, sessions, config, Jinja |
+
+The pipeline is fixed and cannot be reordered. If you need to run custom logic, do it in a feature's `init_feature(app)` hook, which runs at step 8 after the entire infrastructure is ready.
 
 ---
 
-## Why this order matters
+## strict mode
 
-| Step | Depends on |
-|------|-----------|
-| Namespace init | Nothing — must be first |
-| Config | Namespace (product module importable) |
-| Database | Config (`SQLALCHEMY_DATABASE_URI`) |
-| Sessions | Config (`SESSION_TYPE`, `SESSION_REDIS`) |
-| Logging | Config |
-| Error handlers | Nothing strict, but by convention after config |
-| Jinja | Nothing strict |
-| Features | **Everything above** — features may use db, sessions, config, Jinja |
+By default, `create_splent_app()` initializes the feature manager with `strict=False`. This means:
+
+- Missing optional submodules (`routes`, `models`, `hooks`) in a feature are treated as **warnings**, not errors.
+- The app still boots even if a feature is incomplete.
+- A warning is logged for each missing submodule so you can spot issues in development.
+
+Set `strict=True` to raise `FeatureError` on any missing dependency — useful in CI or when debugging feature loading issues:
+
+```python
+def create_app(config_name="development"):
+    return create_splent_app(__name__, config_name, strict=True)
+```
 
 ---
 
