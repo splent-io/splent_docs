@@ -24,17 +24,7 @@ Use {% include splent.html %}'s inspection tools to understand how features are 
 
 ## Prerequisites
 
-You completed [Tutorial 1](/tutorials/first-product) and have `my_first_app` created with auth, public, redis, and profile.
-
----
-
-## Start the product
-
-```bash
-splent product:select my_first_app
-splent product:up --dev
-splent product:run --dev
-```
+You completed [Tutorial 1](/tutorials/first-product) and have `my_first_app` running with auth, public, redis, and profile.
 
 ---
 
@@ -47,15 +37,15 @@ splent feature:status
 This shows every feature and its current lifecycle state:
 
 ```
-Feature                   State       Mode
-─────────────────────────────────────────────
-splent_feature_auth       active      pinned
-splent_feature_public     active      pinned
-splent_feature_redis      active      pinned
-splent_feature_profile    active      pinned
+  Feature                                   Mode      Progress   State
+  ────────────────────────────────────────────────────────────────────────
+  splent_io/splent_feature_auth@v1.2.9      pinned    ●─●─●─●   active
+  splent_io/splent_feature_public@v1.2.9    pinned    ●─●─●─●   active
+  splent_io/splent_feature_redis@v1.2.9     pinned    ●─●─●─●   active
+  splent_io/splent_feature_profile@v1.2.9   pinned    ●─●─●─●   active
 ```
 
-States progress through the lifecycle: **cached** (downloaded), **declared** (in pyproject.toml), **installed** (pip-installed and symlinked), **migrated** (database tables created), **active** (registered in Flask). The `feature:status` command shows you exactly where each feature stands.
+States progress through the lifecycle: **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All four features are `active` because `product:derive` ran the full pipeline.
 
 ---
 
@@ -65,16 +55,16 @@ States progress through the lifecycle: **cached** (downloaded), **declared** (in
 splent feature:order --short
 ```
 
-Output:
-
 ```
-1. auth
-2. public
-3. redis
-4. profile
+  #    Feature                            Requires
+  ──────────────────────────────────────────────
+  1    splent_feature_auth                —
+  2    splent_feature_public              —
+  3    splent_feature_redis               —
+  4    splent_feature_profile             splent_feature_auth
 ```
 
-Load order matters because features can depend on each other's models, routes, and hooks. The order is resolved from UVL constraints: since `profile => auth`, profile always loads after auth. This guarantees that `User` model exists before `Profile` tries to reference it.
+Load order matters because features depend on each other's models and hooks. The order comes from UVL constraints: `profile => auth` means profile always loads after auth. This guarantees that the `User` model exists before `UserProfile` tries to reference it via foreign key.
 
 ---
 
@@ -84,22 +74,39 @@ Load order matters because features can depend on each other's models, routes, a
 splent feature:xray
 ```
 
-This prints the full composition map of your product: which features contribute routes, models, hooks, templates, migrations, and assets. It is the single best command for understanding what your product is made of.
+This prints the full composition of your product:
 
-Key sections in the output:
+- **Product layout** — which hooks are active in `base_template.html` and which features fill them
+- **Extension points** — what each feature declares as overridable (services, templates, models, hooks)
+- **Refinements** — what's been overridden by refinement features (none yet)
 
-- **Routes** -- every URL endpoint and which feature provides it
-- **Models** -- every SQLAlchemy model and its feature origin
-- **Template hooks** -- layout extension points (sidebar items, navbar, scripts) and which features register into them
-- **Migrations** -- the ordered list of Alembic migrations per feature
-
-To verify the composition is clean (no broken hooks, missing templates, or orphaned routes):
+To validate the composition is clean:
 
 ```bash
 splent feature:xray --validate
 ```
 
-If everything is green, your product is correctly composed.
+```
+  ✅ Services: no collisions (2 unique)
+  ✅ Models: no collisions (2 unique)
+  ✅ Routes: no collisions (5 unique)
+  ✅ Blueprints: no collisions (4 unique)
+  ✅ Hooks: 2 shared slot(s) — additive, OK
+  ✅ Layout: 6/8 hooks active
+  ✅ All 6 checks passed.
+```
+
+If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated` used by both auth and profile) are OK — they're additive by design.
+
+---
+
+## Infrastructure check
+
+```bash
+splent check:infra
+```
+
+This validates Docker infrastructure without starting any containers: port conflicts between features, duplicate container names, and missing external networks. Useful when adding new features with Docker services.
 
 ---
 
@@ -109,35 +116,69 @@ If everything is green, your product is correctly composed.
 splent product:validate
 ```
 
-This checks your product's feature selection against the SPL constraints. It verifies that:
-
-- All mandatory features are present
-- All dependency constraints are satisfied (e.g., `profile => auth`)
-- No conflicting features are selected
+Checks your product's feature selection against the SPL constraints:
+- All mandatory features present
+- All dependency constraints satisfied (`profile => auth`)
+- No conflicting features selected
 
 ---
 
 ## SPL queries
 
-To see all features available in the SPL:
+These commands operate on the SPL itself (the feature model), not your product. They require **detached mode**:
+
+```bash
+splent product:deselect
+```
+
+List all features defined in the SPL:
 
 ```bash
 splent spl:features sample_splent_spl
 ```
 
-To understand why a specific feature has dependencies:
+```
+  - auth
+  - confirmemail
+  - mail
+  - profile
+  - public
+  - redis
+  - reset
+  - sample_splent_spl  (root)
+```
+
+The `(root)` entry is the SPL itself — it's the top-level feature in the UVL hierarchy, not a real feature you install.
+
+Check why a feature has dependencies:
 
 ```bash
 splent spl:deps profile sample_splent_spl
 ```
 
-Output:
+```
+  Dependencies of 'profile' (features it requires):
+  - auth
+```
+
+See who depends on a feature (reverse lookup):
+
+```bash
+splent spl:deps auth sample_splent_spl --reverse
+```
 
 ```
-profile => auth
+  Reverse dependencies of 'auth' (features that require it):
+  - confirmemail
+  - profile
+  - reset
 ```
 
-This tells you that `profile` requires `auth` -- the UVL constraint that forces auth to load first and ensures the `User` model is available when `Profile` defines its foreign key.
+When you're done, re-select the product:
+
+```bash
+splent product:select my_first_app
+```
 
 ---
 
@@ -147,21 +188,20 @@ This tells you that `profile` requires `auth` -- the UVL constraint that forces 
 splent doctor --fast
 ```
 
-This runs a comprehensive health check: Docker status, database connectivity, feature integrity, symlink validity, migration state, and configuration consistency. Use it whenever something feels off.
+Runs 9 checks in sequence: environment, pyproject, features, dependencies, Docker, infrastructure, containers, and more. Use it whenever something feels off.
 
 ---
 
 ## Where things live
 
-Now that you have seen the tools, here is where the key files are:
-
 | File | Purpose |
 |------|---------|
-| `my_first_app/pyproject.toml` | Feature declarations, SPL reference, product metadata |
-| `splent_catalog/sample_splent_spl/sample_splent_spl.uvl` | The UVL feature model (constraints, hierarchy) |
-| `my_first_app/splent.manifest.json` | Runtime source of truth for feature state |
+| `my_first_app/pyproject.toml` | Feature declarations, SPL reference, layout hooks |
+| `splent_catalog/sample_splent_spl/` | The SPL definition (UVL model + metadata) |
+| `my_first_app/splent.manifest.json` | Lifecycle state of every feature |
 | `.splent_cache/features/` | Read-only clones of pinned feature versions |
-| `my_first_app/features/splent_io/` | Symlinks pointing to cached or editable features |
+| `my_first_app/features/splent_io/` | Symlinks to cached or editable features |
+| `my_first_app/docker/` | Docker Compose files, Dockerfiles, .env files |
 
 ---
 
@@ -169,10 +209,12 @@ Now that you have seen the tools, here is where the key files are:
 
 | Tool | Purpose |
 |------|---------|
-| `feature:status` | See lifecycle state of every feature |
-| `feature:order` | See the UVL-resolved load order |
-| `feature:xray` | Full composition map (routes, models, hooks, migrations) |
-| `product:validate` | Check feature selection against SPL constraints |
+| `feature:status` | Lifecycle state of every feature |
+| `feature:order` | UVL-resolved load order |
+| `feature:xray` | Full composition map |
+| `feature:xray --validate` | Validate extensibility (collisions, hooks, refinements) |
+| `check:infra` | Docker port/container/network validation |
+| `product:validate` | Check configuration against SPL constraints |
 | `spl:features` / `spl:deps` | Query the SPL catalog |
 | `doctor` | Comprehensive health check |
 
@@ -180,4 +222,4 @@ Now that you have seen the tools, here is where the key files are:
 
 ## Next
 
-[Tutorial 3: Create a feature](/tutorials/create-feature) -- build a note-taking feature from scratch.
+[Tutorial 3: Create a feature](/tutorials/create-feature) — build a note-taking feature from scratch.
