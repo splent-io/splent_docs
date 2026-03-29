@@ -389,13 +389,25 @@ This declares the feature in `pyproject.toml` and creates the symlink in `my_fir
 splent db:migrate splent_feature_notes
 ```
 
-This generates an Alembic migration file for the `Note` model. Then apply it:
+SPLENT auto-detects which tables belong to the feature by scanning the imported models. You should see:
 
-```bash
-splent db:upgrade
+```
+Detected added table 'note'
+📝 splent_feature_notes: new migration generated
+✅ splent_feature_notes → a35d10f0157f
 ```
 
-The migration runs in UVL order -- auth's tables are already in place, so the `user.id` foreign key resolves correctly.
+Check the migration status:
+
+```bash
+splent db:status
+```
+
+```
+  splent_feature_notes      a35d10f0157f    a35d10f0157f    ✔ synced
+```
+
+The migration ran in UVL order — auth's tables were already in place, so the `user.id` foreign key resolved correctly.
 
 ---
 
