@@ -29,14 +29,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(4) > ul > li:nth-child(3) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(3) > a {
   font-weight: 600;
   text-decoration: none;
-}.site-nav > ul.nav-list:first-child > li:nth-child(4) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(4) > ul > li:nth-child(3) > button svg {
+}.site-nav > ul.nav-list:first-child > li:nth-child(5) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(3) > button svg {
   transform: rotate(-90deg);
-}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(4) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(4) > ul.nav-list > li.nav-list-item:nth-child(3) > ul.nav-list {
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list > li.nav-list-item:nth-child(3) > ul.nav-list {
   display: block;
 }
   </style>
@@ -170,7 +170,11 @@
                 <a href="/foundations/sources-of-truth/uvl" class="nav-list-link">UVL feature model</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+              </li><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -236,6 +240,8 @@
                 <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/xray" class="nav-list-link">feature:xray</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -244,6 +250,8 @@
                 <a href="/cli/product/select" class="nav-list-link">product:select</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/create" class="nav-list-link">product:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/deselect" class="nav-list-link">product:deselect</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/sync" class="nav-list-link">product:sync</a>
               </li><li class="nav-list-item">
@@ -276,6 +284,14 @@
                 <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/test" class="nav-list-link">product:test</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/validate" class="nav-list-link">product:validate</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/missing" class="nav-list-link">product:missing</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/complete" class="nav-list-link">product:complete</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -312,6 +328,8 @@
                 <a href="/cli/check/features" class="nav-list-link">check:features</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
+              </li><li class="nav-list-item">
+                <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -374,26 +392,24 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/export" class="nav-list-link">Export</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/export/puml" class="nav-list-link">export:puml</a>
-              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/uvl/fetch" class="nav-list-link">uvl:fetch</a>
+          </button><a href="/splent_cli/spl/spl/" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/spl/create" class="nav-list-link">spl:create</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/info" class="nav-list-link">uvl:info</a>
+                <a href="/cli/spl/fetch" class="nav-list-link">spl:fetch</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/features" class="nav-list-link">uvl:features</a>
+                <a href="/cli/spl/info" class="nav-list-link">spl:info</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/check" class="nav-list-link">uvl:check</a>
+                <a href="/cli/spl/list" class="nav-list-link">spl:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/valid" class="nav-list-link">uvl:valid</a>
+                <a href="/cli/spl/features" class="nav-list-link">spl:features</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/configs" class="nav-list-link">uvl:configs</a>
+                <a href="/cli/spl/configs" class="nav-list-link">spl:configs</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/deps" class="nav-list-link">uvl:deps</a>
+                <a href="/cli/spl/deps" class="nav-list-link">spl:deps</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
-              </li><li class="nav-list-item">
-                <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
+                <a href="/cli/spl/fix" class="nav-list-link">spl:fix</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing category" aria-pressed="false">
@@ -497,25 +513,30 @@
       <li><a href="#import_name" id="markdown-toc-import_name"><code class="language-plaintext highlighter-rouge">import_name()</code></a></li>
     </ol>
   </li>
-  <li><a href="#featureentryparser" id="markdown-toc-featureentryparser">FeatureEntryParser</a>    <ol>
+  <li><a href="#phase-1--parse-featureentryparser" id="markdown-toc-phase-1--parse-featureentryparser">Phase 1 — Parse (<code class="language-plaintext highlighter-rouge">FeatureEntryParser</code>)</a>    <ol>
       <li><a href="#accepted-formats" id="markdown-toc-accepted-formats">Accepted formats</a></li>
     </ol>
   </li>
-  <li><a href="#featureloadorderresolver" id="markdown-toc-featureloadorderresolver">FeatureLoadOrderResolver</a>    <ol>
+  <li><a href="#phase-2--resolve-featureloadorderresolver" id="markdown-toc-phase-2--resolve-featureloadorderresolver">Phase 2 — Resolve (<code class="language-plaintext highlighter-rouge">FeatureLoadOrderResolver</code>)</a>    <ol>
       <li><a href="#algorithm" id="markdown-toc-algorithm">Algorithm</a></li>
       <li><a href="#fallback" id="markdown-toc-fallback">Fallback</a></li>
       <li><a href="#cycle-detection" id="markdown-toc-cycle-detection">Cycle detection</a></li>
       <li><a href="#example" id="markdown-toc-example">Example</a></li>
     </ol>
   </li>
-  <li><a href="#featureloader-pipeline" id="markdown-toc-featureloader-pipeline">FeatureLoader pipeline</a>    <ol>
-      <li><a href="#stage-1--resolve-symlink-featurelinkresolver" id="markdown-toc-stage-1--resolve-symlink-featurelinkresolver">Stage 1 — Resolve symlink (<code class="language-plaintext highlighter-rouge">FeatureLinkResolver</code>)</a></li>
-      <li><a href="#stage-2--validate-structure-featurestructurevalidator" id="markdown-toc-stage-2--validate-structure-featurestructurevalidator">Stage 2 — Validate structure (<code class="language-plaintext highlighter-rouge">FeatureStructureValidator</code>)</a></li>
-      <li><a href="#stage-3--add-to-syspath-featureimporter" id="markdown-toc-stage-3--add-to-syspath-featureimporter">Stage 3 — Add to sys.path (<code class="language-plaintext highlighter-rouge">FeatureImporter</code>)</a></li>
-      <li><a href="#stage-4--import-featureimporter" id="markdown-toc-stage-4--import-featureimporter">Stage 4 — Import (<code class="language-plaintext highlighter-rouge">FeatureImporter</code>)</a></li>
-      <li><a href="#stage-5--integrate-featureintegrator" id="markdown-toc-stage-5--integrate-featureintegrator">Stage 5 — Integrate (<code class="language-plaintext highlighter-rouge">FeatureIntegrator</code>)</a></li>
+  <li><a href="#phase-3--validate-featurestructurevalidator" id="markdown-toc-phase-3--validate-featurestructurevalidator">Phase 3 — Validate (<code class="language-plaintext highlighter-rouge">FeatureStructureValidator</code>)</a></li>
+  <li><a href="#phase-4--import-featureimporter" id="markdown-toc-phase-4--import-featureimporter">Phase 4 — Import (<code class="language-plaintext highlighter-rouge">FeatureImporter</code>)</a></li>
+  <li><a href="#phase-5--integrate-featureintegrator" id="markdown-toc-phase-5--integrate-featureintegrator">Phase 5 — Integrate (<code class="language-plaintext highlighter-rouge">FeatureIntegrator</code>)</a>    <ol>
+      <li><a href="#5a-config-injection-inject_config" id="markdown-toc-5a-config-injection-inject_config">5a. Config injection (<code class="language-plaintext highlighter-rouge">inject_config</code>)</a></li>
+      <li><a href="#5b-model-extensions-apply_model_extensions" id="markdown-toc-5b-model-extensions-apply_model_extensions">5b. Model extensions (<code class="language-plaintext highlighter-rouge">apply_model_extensions</code>)</a></li>
+      <li><a href="#5c-feature-init-init_feature" id="markdown-toc-5c-feature-init-init_feature">5c. Feature init (<code class="language-plaintext highlighter-rouge">init_feature</code>)</a></li>
+      <li><a href="#5d-service-overrides-apply_service_overrides" id="markdown-toc-5d-service-overrides-apply_service_overrides">5d. Service overrides (<code class="language-plaintext highlighter-rouge">apply_service_overrides</code>)</a></li>
+      <li><a href="#5e-blueprint-registration-register_blueprints" id="markdown-toc-5e-blueprint-registration-register_blueprints">5e. Blueprint registration (<code class="language-plaintext highlighter-rouge">register_blueprints</code>)</a></li>
     </ol>
   </li>
+  <li><a href="#refinementregistry" id="markdown-toc-refinementregistry">RefinementRegistry</a></li>
+  <li><a href="#service-locator" id="markdown-toc-service-locator">Service locator</a></li>
+  <li><a href="#template-override" id="markdown-toc-template-override">Template override</a></li>
   <li><a href="#feature-hooks-reference" id="markdown-toc-feature-hooks-reference">Feature hooks reference</a>    <ol>
       <li><a href="#__init__py" id="markdown-toc-__init__py"><code class="language-plaintext highlighter-rouge">__init__.py</code></a></li>
       <li><a href="#configpy" id="markdown-toc-configpy"><code class="language-plaintext highlighter-rouge">config.py</code></a></li>
@@ -534,19 +555,15 @@
 </h2>
     
 
-<p>Three classes work together:</p>
+<p>The loading pipeline has 5 phases, each handled by a dedicated class:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FeatureManager                ← entry point (called from create_app)
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FeatureManager                ← entry point (called from create_splent_app)
     │
-    ├── FeatureLoadOrderResolver  ← sorts features topologically
-    │
-    └── FeatureLoader             ← loads one feature at a time
-            │
-            ├── FeatureEntryParser      parse "org/name@vX.Y.Z" → FeatureRef
-            ├── FeatureLinkResolver     locate symlink on filesystem
-            ├── FeatureStructureValidator  validate src/ layout
-            ├── FeatureImporter         add to sys.path + import
-            └── FeatureIntegrator       register blueprints + call hooks
+    ├── 1. Parse     FeatureEntryParser       "org/name@vX.Y.Z" → FeatureRef
+    ├── 2. Resolve   FeatureLoadOrderResolver  topological sort via UVL
+    ├── 3. Validate  FeatureStructureValidator  check src/ layout
+    ├── 4. Import    FeatureImporter           add to sys.path + import
+    └── 5. Integrate FeatureIntegrator         wire into Flask app
 </code></pre></div></div><hr />
 <h2 id="featuremanager">
   
@@ -670,10 +687,10 @@
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ref</span><span class="p">.</span><span class="nf">import_name</span><span class="p">()</span>  <span class="c1"># → "splent_io.splent_feature_auth"
 </span></code></pre></div></div><hr />
-<h2 id="featureentryparser">
+<h2 id="phase-1--parse-featureentryparser">
   
   
-    <a href="#featureentryparser" class="anchor-heading" aria-labelledby="featureentryparser"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> FeatureEntryParser
+    <a href="#phase-1--parse-featureentryparser" class="anchor-heading" aria-labelledby="phase-1--parse-featureentryparser"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 1 — Parse (<code class="language-plaintext highlighter-rouge">FeatureEntryParser</code>)
   
   
 </h2>
@@ -718,11 +735,11 @@
   </tbody>
 </table></div>
 
-<p>The default namespace (<code class="language-plaintext highlighter-rouge">splent-io</code>) is used when no org is specified. Filesystem safety (<code class="language-plaintext highlighter-rouge">-</code> → <code class="language-plaintext highlighter-rouge">_</code>) is applied automatically to the org name.</p><hr />
-<h2 id="featureloadorderresolver">
+<p>The default namespace (<code class="language-plaintext highlighter-rouge">splent-io</code>) is used when no org is specified. Filesystem safety (<code class="language-plaintext highlighter-rouge">-</code> to <code class="language-plaintext highlighter-rouge">_</code>) is applied automatically to the org name.</p><hr />
+<h2 id="phase-2--resolve-featureloadorderresolver">
   
   
-    <a href="#featureloadorderresolver" class="anchor-heading" aria-labelledby="featureloadorderresolver"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> FeatureLoadOrderResolver
+    <a href="#phase-2--resolve-featureloadorderresolver" class="anchor-heading" aria-labelledby="phase-2--resolve-featureloadorderresolver"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 2 — Resolve (<code class="language-plaintext highlighter-rouge">FeatureLoadOrderResolver</code>)
   
   
 </h2>
@@ -775,7 +792,7 @@
 </h3>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>❌ Circular dependency detected among features: ['auth', 'profile'].
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Circular dependency detected among features: ['auth', 'profile'].
    Review the 'constraints' section in your .uvl file.
 </code></pre></div></div>
 <h3 id="example">
@@ -812,46 +829,16 @@
 </code></pre></div></div>
 
 <p>This is the same order shown by <code class="language-plaintext highlighter-rouge">splent feature:order</code> and used by <code class="language-plaintext highlighter-rouge">db:seed</code>.</p><hr />
-<h2 id="featureloader-pipeline">
+<h2 id="phase-3--validate-featurestructurevalidator">
   
   
-    <a href="#featureloader-pipeline" class="anchor-heading" aria-labelledby="featureloader-pipeline"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> FeatureLoader pipeline
+    <a href="#phase-3--validate-featurestructurevalidator" class="anchor-heading" aria-labelledby="phase-3--validate-featurestructurevalidator"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 3 — Validate (<code class="language-plaintext highlighter-rouge">FeatureStructureValidator</code>)
   
   
 </h2>
     
 
-<p><strong>File:</strong> <code class="language-plaintext highlighter-rouge">managers/feature_loader.py</code></p>
-
-<p><code class="language-plaintext highlighter-rouge">FeatureLoader.load(ref)</code> runs a five-stage pipeline for a single feature:</p>
-<h3 id="stage-1--resolve-symlink-featurelinkresolver">
-  
-  
-    <a href="#stage-1--resolve-symlink-featurelinkresolver" class="anchor-heading" aria-labelledby="stage-1--resolve-symlink-featurelinkresolver"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 1 — Resolve symlink (<code class="language-plaintext highlighter-rouge">FeatureLinkResolver</code>)
-  
-  
-</h3>
-    
-
-<p>Looks for the feature directory under the product’s <code class="language-plaintext highlighter-rouge">features/&lt;org_safe&gt;/</code> directory:</p>
-
-<ol>
-  <li>First tries <code class="language-plaintext highlighter-rouge">&lt;name&gt;@&lt;version&gt;</code> (exact versioned path)</li>
-  <li>Falls back to <code class="language-plaintext highlighter-rouge">&lt;name&gt;</code> (editable / unversioned)</li>
-  <li>Falls back to any directory whose name starts with <code class="language-plaintext highlighter-rouge">&lt;name&gt;</code></li>
-</ol>
-
-<p>Follows symlinks to get the real path. Raises <code class="language-plaintext highlighter-rouge">FeatureError</code> if nothing is found.</p>
-<h3 id="stage-2--validate-structure-featurestructurevalidator">
-  
-  
-    <a href="#stage-2--validate-structure-featurestructurevalidator" class="anchor-heading" aria-labelledby="stage-2--validate-structure-featurestructurevalidator"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 2 — Validate structure (<code class="language-plaintext highlighter-rouge">FeatureStructureValidator</code>)
-  
-  
-</h3>
-    
-
-<p>Checks that the resolved directory contains:</p>
+<p>For each feature, checks that the resolved directory contains:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;feature_dir&gt;/
 └── src/
@@ -859,47 +846,156 @@
         └── &lt;name&gt;/
 </code></pre></div></div>
 
-<p>Returns <code class="language-plaintext highlighter-rouge">(src_root, org_ns_dir, pkg_dir)</code>. Raises <code class="language-plaintext highlighter-rouge">FeatureError</code> if the layout is wrong.</p>
-<h3 id="stage-3--add-to-syspath-featureimporter">
+<p>Returns <code class="language-plaintext highlighter-rouge">(src_root, org_ns_dir, pkg_dir)</code>. Raises <code class="language-plaintext highlighter-rouge">FeatureError</code> if the layout is wrong.</p><hr />
+<h2 id="phase-4--import-featureimporter">
   
   
-    <a href="#stage-3--add-to-syspath-featureimporter" class="anchor-heading" aria-labelledby="stage-3--add-to-syspath-featureimporter"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 3 — Add to sys.path (<code class="language-plaintext highlighter-rouge">FeatureImporter</code>)
+    <a href="#phase-4--import-featureimporter" class="anchor-heading" aria-labelledby="phase-4--import-featureimporter"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 4 — Import (<code class="language-plaintext highlighter-rouge">FeatureImporter</code>)
   
   
-</h3>
+</h2>
     
-
-<p>Inserts <code class="language-plaintext highlighter-rouge">src_root</code> into <code class="language-plaintext highlighter-rouge">sys.path</code> so that <code class="language-plaintext highlighter-rouge">import splent_io.splent_feature_auth</code> works.</p>
-<h3 id="stage-4--import-featureimporter">
-  
-  
-    <a href="#stage-4--import-featureimporter" class="anchor-heading" aria-labelledby="stage-4--import-featureimporter"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 4 — Import (<code class="language-plaintext highlighter-rouge">FeatureImporter</code>)
-  
-  
-</h3>
-    
-
-<ul>
-  <li>Imports the feature root package via <code class="language-plaintext highlighter-rouge">importlib.import_module(ref.import_name())</code></li>
-  <li>Attempts to import conventional submodules in order: <code class="language-plaintext highlighter-rouge">routes</code>, <code class="language-plaintext highlighter-rouge">models</code>, <code class="language-plaintext highlighter-rouge">hooks</code></li>
-  <li>Missing submodules are silently ignored in lenient mode (<code class="language-plaintext highlighter-rouge">strict=False</code>), or raise <code class="language-plaintext highlighter-rouge">FeatureError</code> in strict mode</li>
-</ul>
-<h3 id="stage-5--integrate-featureintegrator">
-  
-  
-    <a href="#stage-5--integrate-featureintegrator" class="anchor-heading" aria-labelledby="stage-5--integrate-featureintegrator"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 5 — Integrate (<code class="language-plaintext highlighter-rouge">FeatureIntegrator</code>)
-  
-  
-</h3>
-    
-
-<p>Runs Flask integration hooks in this order:</p>
 
 <ol>
-  <li><strong>Config injection</strong> — calls <code class="language-plaintext highlighter-rouge">&lt;feature&gt;.config.inject_config(app)</code> if a <code class="language-plaintext highlighter-rouge">config.py</code> exists</li>
-  <li><strong>Feature init</strong> — calls <code class="language-plaintext highlighter-rouge">&lt;feature&gt;.init_feature(app)</code> if the function is present in <code class="language-plaintext highlighter-rouge">__init__.py</code></li>
-  <li><strong>Blueprint registration</strong> — finds all <code class="language-plaintext highlighter-rouge">Blueprint</code> instances defined in the module and registers them with <code class="language-plaintext highlighter-rouge">app.register_blueprint(bp)</code></li>
+  <li><strong>Resolve symlink</strong> (<code class="language-plaintext highlighter-rouge">FeatureLinkResolver</code>) — looks for the feature directory under the product’s <code class="language-plaintext highlighter-rouge">features/&lt;org_safe&gt;/</code> directory. Tries <code class="language-plaintext highlighter-rouge">&lt;name&gt;@&lt;version&gt;</code> first, falls back to <code class="language-plaintext highlighter-rouge">&lt;name&gt;</code>, then any prefix match.</li>
+  <li><strong>Add to sys.path</strong> — inserts <code class="language-plaintext highlighter-rouge">src_root</code> into <code class="language-plaintext highlighter-rouge">sys.path</code> so that <code class="language-plaintext highlighter-rouge">import splent_io.splent_feature_auth</code> works.</li>
+  <li><strong>Import the package</strong> — imports the feature root package via <code class="language-plaintext highlighter-rouge">importlib.import_module(ref.import_name())</code>.</li>
+  <li><strong>Import submodules</strong> — attempts to import conventional submodules in order: <code class="language-plaintext highlighter-rouge">routes</code>, <code class="language-plaintext highlighter-rouge">models</code>, <code class="language-plaintext highlighter-rouge">hooks</code>. Missing submodules are silently ignored in lenient mode (<code class="language-plaintext highlighter-rouge">strict=False</code>), or raise <code class="language-plaintext highlighter-rouge">FeatureError</code> in strict mode.</li>
 </ol><hr />
+<h2 id="phase-5--integrate-featureintegrator">
+  
+  
+    <a href="#phase-5--integrate-featureintegrator" class="anchor-heading" aria-labelledby="phase-5--integrate-featureintegrator"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Phase 5 — Integrate (<code class="language-plaintext highlighter-rouge">FeatureIntegrator</code>)
+  
+  
+</h2>
+    
+
+<p>The integration phase wires each feature into the running Flask app. It runs 5 sub-steps in this fixed order:</p>
+<h3 id="5a-config-injection-inject_config">
+  
+  
+    <a href="#5a-config-injection-inject_config" class="anchor-heading" aria-labelledby="5a-config-injection-inject_config"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5a. Config injection (<code class="language-plaintext highlighter-rouge">inject_config</code>)
+  
+  
+</h3>
+    
+
+<p>Calls <code class="language-plaintext highlighter-rouge">&lt;feature&gt;.config.inject_config(app)</code> if a <code class="language-plaintext highlighter-rouge">config.py</code> exists. This lets features set <code class="language-plaintext highlighter-rouge">app.config</code> values before anything else runs.</p>
+<h3 id="5b-model-extensions-apply_model_extensions">
+  
+  
+    <a href="#5b-model-extensions-apply_model_extensions" class="anchor-heading" aria-labelledby="5b-model-extensions-apply_model_extensions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5b. Model extensions (<code class="language-plaintext highlighter-rouge">apply_model_extensions</code>)
+  
+  
+</h3>
+    
+
+<p>Applies any model extensions declared by the feature. This is how refinement features add columns or relationships to models owned by other features without modifying the original code.</p>
+<h3 id="5c-feature-init-init_feature">
+  
+  
+    <a href="#5c-feature-init-init_feature" class="anchor-heading" aria-labelledby="5c-feature-init-init_feature"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5c. Feature init (<code class="language-plaintext highlighter-rouge">init_feature</code>)
+  
+  
+</h3>
+    
+
+<p>Calls <code class="language-plaintext highlighter-rouge">&lt;feature&gt;.init_feature(app)</code> if the function is present in <code class="language-plaintext highlighter-rouge">__init__.py</code>. This is the feature’s main startup hook — register template hooks, initialize extensions, configure services.</p>
+<h3 id="5d-service-overrides-apply_service_overrides">
+  
+  
+    <a href="#5d-service-overrides-apply_service_overrides" class="anchor-heading" aria-labelledby="5d-service-overrides-apply_service_overrides"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5d. Service overrides (<code class="language-plaintext highlighter-rouge">apply_service_overrides</code>)
+  
+  
+</h3>
+    
+
+<p>Applies service class overrides from the <code class="language-plaintext highlighter-rouge">RefinementRegistry</code>. If a refinement feature has registered a replacement for a service class, the override is applied here so that all subsequent <code class="language-plaintext highlighter-rouge">get_service_class()</code> lookups return the refinement’s version.</p>
+<h3 id="5e-blueprint-registration-register_blueprints">
+  
+  
+    <a href="#5e-blueprint-registration-register_blueprints" class="anchor-heading" aria-labelledby="5e-blueprint-registration-register_blueprints"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5e. Blueprint registration (<code class="language-plaintext highlighter-rouge">register_blueprints</code>)
+  
+  
+</h3>
+    
+
+<p>Finds all <code class="language-plaintext highlighter-rouge">Blueprint</code> instances defined in the feature module and registers them with <code class="language-plaintext highlighter-rouge">app.register_blueprint(bp)</code>.</p><hr />
+<h2 id="refinementregistry">
+  
+  
+    <a href="#refinementregistry" class="anchor-heading" aria-labelledby="refinementregistry"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> RefinementRegistry
+  
+  
+</h2>
+    
+
+<p>The <code class="language-plaintext highlighter-rouge">RefinementRegistry</code> is populated <strong>before</strong> the loading pipeline runs and is read <strong>during</strong> the integrate phase (steps 5b and 5d).</p>
+
+<p>When a refinement feature is declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>, the framework parses its <code class="language-plaintext highlighter-rouge">[tool.splent.contract.refines]</code> section to build a map of what it overrides. This map is available to <code class="language-plaintext highlighter-rouge">FeatureIntegrator</code> so that model extensions and service overrides are applied at the correct point in the pipeline.</p>
+
+<p>The registry is read-only during loading — no feature can modify it at runtime.</p><hr />
+<h2 id="service-locator">
+  
+  
+    <a href="#service-locator" class="anchor-heading" aria-labelledby="service-locator"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Service locator
+  
+  
+</h2>
+    
+
+<p>The framework provides a lightweight service locator for cross-feature service resolution:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Function</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">register_service(name, cls)</code></td>
+      <td>Register a service class under a string name</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">get_service_class(name)</code></td>
+      <td>Look up the current class for a service name</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Features register their services during <code class="language-plaintext highlighter-rouge">init_feature(app)</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.services.service_locator</span> <span class="kn">import</span> <span class="n">register_service</span>
+
+<span class="k">def</span> <span class="nf">init_feature</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="nf">register_service</span><span class="p">(</span><span class="sh">"</span><span class="s">authentication</span><span class="sh">"</span><span class="p">,</span> <span class="n">AuthenticationService</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Other features (or the product) retrieve the class by name:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.services.service_locator</span> <span class="kn">import</span> <span class="n">get_service_class</span>
+
+<span class="n">AuthService</span> <span class="o">=</span> <span class="nf">get_service_class</span><span class="p">(</span><span class="sh">"</span><span class="s">authentication</span><span class="sh">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>When a refinement feature overrides a service via <code class="language-plaintext highlighter-rouge">apply_service_overrides</code>, the locator transparently returns the refined class. Callers do not need to know whether a refinement is active.</p><hr />
+<h2 id="template-override">
+  
+  
+    <a href="#template-override" class="anchor-heading" aria-labelledby="template-override"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Template override
+  
+  
+</h2>
+    
+
+<p>Features can override templates from other features (or the product) by placing a file at the same relative path in their own <code class="language-plaintext highlighter-rouge">templates/</code> directory.</p>
+
+<p>This works automatically via Flask’s Jinja template loader order. Because features are registered as blueprints in topological order, a refinement feature’s templates directory is searched <strong>after</strong> the base feature’s. To override a base template, the refinement feature places a template at the same path — Flask’s blueprint loader resolves it based on registration order.</p>
+
+<p>No configuration is needed. The loader order follows the feature load order.</p><hr />
 <h2 id="feature-hooks-reference">
   
   
@@ -960,10 +1056,12 @@
 </h3>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>inject_config(app)       ← config.py
-init_feature(app)        ← __init__.py
-register_blueprint(bp)   ← framework, for each Blueprint in module
-inject_context_vars(app) ← __init__.py, called later by JinjaManager
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>inject_config(app)            ← config.py              (5a)
+apply_model_extensions()      ← framework               (5b)
+init_feature(app)             ← __init__.py             (5c)
+apply_service_overrides()     ← RefinementRegistry      (5d)
+register_blueprint(bp)        ← framework, per Blueprint (5e)
+inject_context_vars(app)      ← __init__.py, called later by JinjaManager
 </code></pre></div></div>
 
 <p><code class="language-plaintext highlighter-rouge">inject_context_vars</code> is not called during feature loading — it is collected by <code class="language-plaintext highlighter-rouge">JinjaManager</code> and called on every request as part of the context processor pipeline.</p><hr />
@@ -995,9 +1093,11 @@ inject_context_vars(app) ← __init__.py, called later by JinjaManager
 
 <ul>
   <li><a href="/cli/feature/order"><code class="language-plaintext highlighter-rouge">feature:order</code></a> — CLI command that uses <code class="language-plaintext highlighter-rouge">FeatureLoadOrderResolver</code></li>
+  <li><a href="/cli/feature/xray"><code class="language-plaintext highlighter-rouge">feature:xray</code></a> — inspect extension points, hooks, and refinements</li>
   <li><a href="/cli/database/seed"><code class="language-plaintext highlighter-rouge">db:seed</code></a> — runs seeders in the same topological order</li>
   <li><a href="/framework/application-initialization">Application initialization</a> — where <code class="language-plaintext highlighter-rouge">FeatureManager</code> is called</li>
   <li><a href="/framework/base-classes">Base classes</a> — <code class="language-plaintext highlighter-rouge">BaseBlueprint</code> used in every feature</li>
+  <li><a href="/foundations/extensibility">Extensibility</a> — refinement features, service overrides, template hooks</li>
   <li><a href="/cli/feature/contract"><code class="language-plaintext highlighter-rouge">feature:contract</code></a> — update <code class="language-plaintext highlighter-rouge">inject_context_vars</code> and contract at any time during development</li>
 </ul>
           

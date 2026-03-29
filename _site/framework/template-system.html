@@ -29,14 +29,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(4) > ul > li:nth-child(6) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(6) > a {
   font-weight: 600;
   text-decoration: none;
-}.site-nav > ul.nav-list:first-child > li:nth-child(4) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(4) > ul > li:nth-child(6) > button svg {
+}.site-nav > ul.nav-list:first-child > li:nth-child(5) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(6) > button svg {
   transform: rotate(-90deg);
-}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(4) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(4) > ul.nav-list > li.nav-list-item:nth-child(6) > ul.nav-list {
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list > li.nav-list-item:nth-child(6) > ul.nav-list {
   display: block;
 }
   </style>
@@ -170,7 +170,11 @@
                 <a href="/foundations/sources-of-truth/uvl" class="nav-list-link">UVL feature model</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+              </li><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -236,6 +240,8 @@
                 <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/xray" class="nav-list-link">feature:xray</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -244,6 +250,8 @@
                 <a href="/cli/product/select" class="nav-list-link">product:select</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/create" class="nav-list-link">product:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/deselect" class="nav-list-link">product:deselect</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/sync" class="nav-list-link">product:sync</a>
               </li><li class="nav-list-item">
@@ -276,6 +284,14 @@
                 <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/test" class="nav-list-link">product:test</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/validate" class="nav-list-link">product:validate</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/missing" class="nav-list-link">product:missing</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/complete" class="nav-list-link">product:complete</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -312,6 +328,8 @@
                 <a href="/cli/check/features" class="nav-list-link">check:features</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
+              </li><li class="nav-list-item">
+                <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -374,26 +392,24 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/export" class="nav-list-link">Export</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/export/puml" class="nav-list-link">export:puml</a>
-              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/uvl/fetch" class="nav-list-link">uvl:fetch</a>
+          </button><a href="/splent_cli/spl/spl/" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/spl/create" class="nav-list-link">spl:create</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/info" class="nav-list-link">uvl:info</a>
+                <a href="/cli/spl/fetch" class="nav-list-link">spl:fetch</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/features" class="nav-list-link">uvl:features</a>
+                <a href="/cli/spl/info" class="nav-list-link">spl:info</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/check" class="nav-list-link">uvl:check</a>
+                <a href="/cli/spl/list" class="nav-list-link">spl:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/valid" class="nav-list-link">uvl:valid</a>
+                <a href="/cli/spl/features" class="nav-list-link">spl:features</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/configs" class="nav-list-link">uvl:configs</a>
+                <a href="/cli/spl/configs" class="nav-list-link">spl:configs</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/deps" class="nav-list-link">uvl:deps</a>
+                <a href="/cli/spl/deps" class="nav-list-link">spl:deps</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
-              </li><li class="nav-list-item">
-                <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
+                <a href="/cli/spl/fix" class="nav-list-link">spl:fix</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing category" aria-pressed="false">
@@ -498,9 +514,21 @@
   </li>
   <li><a href="#template-hooks" id="markdown-toc-template-hooks">Template hooks</a>    <ol>
       <li><a href="#how-it-works" id="markdown-toc-how-it-works">How it works</a></li>
-      <li><a href="#registering-a-hook" id="markdown-toc-registering-a-hook">Registering a hook</a></li>
-      <li><a href="#calling-hooks-in-a-template" id="markdown-toc-calling-hooks-in-a-template">Calling hooks in a template</a></li>
       <li><a href="#hook-registry-api" id="markdown-toc-hook-registry-api">Hook registry API</a></li>
+      <li><a href="#registering-a-hook" id="markdown-toc-registering-a-hook">Registering a hook</a></li>
+      <li><a href="#replacing-a-hook" id="markdown-toc-replacing-a-hook">Replacing a hook</a></li>
+      <li><a href="#calling-hooks-in-a-template" id="markdown-toc-calling-hooks-in-a-template">Calling hooks in a template</a></li>
+    </ol>
+  </li>
+  <li><a href="#product-layout-hooks" id="markdown-toc-product-layout-hooks">Product layout hooks</a>    <ol>
+      <li><a href="#how-features-register-hook-callbacks" id="markdown-toc-how-features-register-hook-callbacks">How features register hook callbacks</a></li>
+      <li><a href="#how-refinement-features-replace-hooks" id="markdown-toc-how-refinement-features-replace-hooks">How refinement features replace hooks</a></li>
+    </ol>
+  </li>
+  <li><a href="#frontend-asset-loading" id="markdown-toc-frontend-asset-loading">Frontend asset loading</a>    <ol>
+      <li><a href="#old-pattern-avoid" id="markdown-toc-old-pattern-avoid">Old pattern (avoid)</a></li>
+      <li><a href="#new-pattern-layoutscripts-hook" id="markdown-toc-new-pattern-layoutscripts-hook">New pattern: <code class="language-plaintext highlighter-rouge">layout.scripts</code> hook</a></li>
+      <li><a href="#convention" id="markdown-toc-convention">Convention</a></li>
     </ol>
   </li>
   <li><a href="#summary-variables-available-in-every-template" id="markdown-toc-summary-variables-available-in-every-template">Summary: variables available in every template</a></li>
@@ -517,11 +545,7 @@
 
 <p><strong>File:</strong> <code class="language-plaintext highlighter-rouge">managers/jinja_manager.py</code></p>
 
-<p>Initialized in <code class="language-plaintext highlighter-rouge">create_app()</code> after all managers but before features:</p>
-
-<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">context</span> <span class="o">=</span> <span class="p">{</span><span class="sh">"</span><span class="s">SPLENT_APP</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">SPLENT_APP</span><span class="sh">"</span><span class="p">)}</span>
-<span class="nc">JinjaManager</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
-</code></pre></div></div>
+<p>Initialized in <code class="language-plaintext highlighter-rouge">create_splent_app()</code> as step 7 of the pipeline, after all managers but before features.</p>
 <h3 id="what-it-does">
   
   
@@ -643,45 +667,6 @@ Layout template calls: get_template_hooks("nav_items")
 → returns [result_of_A, result_of_B]
 → template renders each one
 </code></pre></div></div>
-<h3 id="registering-a-hook">
-  
-  
-    <a href="#registering-a-hook" class="anchor-heading" aria-labelledby="registering-a-hook"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Registering a hook
-  
-  
-</h3>
-    
-
-<p>In a feature’s <code class="language-plaintext highlighter-rouge">init_feature(app)</code> or <code class="language-plaintext highlighter-rouge">init_app()</code>:</p>
-
-<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">register_template_hook</span>
-
-<span class="k">def</span> <span class="nf">init_feature</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
-    <span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">nav_items</span><span class="sh">"</span><span class="p">,</span> <span class="n">render_nav_item</span><span class="p">)</span>
-
-<span class="k">def</span> <span class="nf">render_nav_item</span><span class="p">():</span>
-    <span class="k">return</span> <span class="sh">'</span><span class="s">&lt;li&gt;&lt;a href=</span><span class="sh">"</span><span class="s">/notes</span><span class="sh">"</span><span class="s">&gt;Notes&lt;/a&gt;&lt;/li&gt;</span><span class="sh">'</span>
-</code></pre></div></div>
-
-<p><code class="language-plaintext highlighter-rouge">register_template_hook(name, func)</code> adds <code class="language-plaintext highlighter-rouge">func</code> to the list for slot <code class="language-plaintext highlighter-rouge">name</code>.</p>
-<h3 id="calling-hooks-in-a-template">
-  
-  
-    <a href="#calling-hooks-in-a-template" class="anchor-heading" aria-labelledby="calling-hooks-in-a-template"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Calling hooks in a template
-  
-  
-</h3>
-    
-
-<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- base.html or any layout --&gt;</span>
-<span class="nt">&lt;ul</span> <span class="na">class=</span><span class="s">"nav"</span><span class="nt">&gt;</span>
-  {% for item in get_template_hooks("nav_items") %}
-    {{ item | safe }}
-  {% endfor %}
-<span class="nt">&lt;/ul&gt;</span>
-</code></pre></div></div>
-
-<p><code class="language-plaintext highlighter-rouge">get_template_hooks(name)</code> is injected as a Jinja global by <code class="language-plaintext highlighter-rouge">JinjaManager</code>. It returns the list of return values from all functions registered under <code class="language-plaintext highlighter-rouge">name</code>, in registration order (which follows the topological feature load order).</p>
 <h3 id="hook-registry-api">
   
   
@@ -704,6 +689,10 @@ Layout template calls: get_template_hooks("nav_items")
       <td>Add <code class="language-plaintext highlighter-rouge">func</code> to the hook list for slot <code class="language-plaintext highlighter-rouge">name</code></td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">replace_template_hook(name, func)</code></td>
+      <td>Replace all existing callbacks for slot <code class="language-plaintext highlighter-rouge">name</code> with <code class="language-plaintext highlighter-rouge">func</code></td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">get_template_hooks(name)</code></td>
       <td>Return the list of hook results for slot <code class="language-plaintext highlighter-rouge">name</code></td>
     </tr>
@@ -714,7 +703,230 @@ Layout template calls: get_template_hooks("nav_items")
   </tbody>
 </table></div>
 
-<p class="note">The registry is a module-level dict and is not thread-safe for concurrent writes. Populate hooks only during app startup (inside <code class="language-plaintext highlighter-rouge">init_feature</code>), never during request handling.</p><hr />
+<p class="note">The registry is a module-level dict and is not thread-safe for concurrent writes. Populate hooks only during app startup (inside <code class="language-plaintext highlighter-rouge">init_feature</code>), never during request handling.</p>
+<h3 id="registering-a-hook">
+  
+  
+    <a href="#registering-a-hook" class="anchor-heading" aria-labelledby="registering-a-hook"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Registering a hook
+  
+  
+</h3>
+    
+
+<p>In a feature’s <code class="language-plaintext highlighter-rouge">init_feature(app)</code> or <code class="language-plaintext highlighter-rouge">hooks.py</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">register_template_hook</span>
+
+<span class="k">def</span> <span class="nf">init_feature</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">nav_items</span><span class="sh">"</span><span class="p">,</span> <span class="n">render_nav_item</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">render_nav_item</span><span class="p">():</span>
+    <span class="k">return</span> <span class="sh">'</span><span class="s">&lt;li&gt;&lt;a href=</span><span class="sh">"</span><span class="s">/notes</span><span class="sh">"</span><span class="s">&gt;Notes&lt;/a&gt;&lt;/li&gt;</span><span class="sh">'</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">register_template_hook(name, func)</code> adds <code class="language-plaintext highlighter-rouge">func</code> to the list for slot <code class="language-plaintext highlighter-rouge">name</code>.</p>
+<h3 id="replacing-a-hook">
+  
+  
+    <a href="#replacing-a-hook" class="anchor-heading" aria-labelledby="replacing-a-hook"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Replacing a hook
+  
+  
+</h3>
+    
+
+<p>Refinement features can replace an existing hook’s callbacks entirely using <code class="language-plaintext highlighter-rouge">replace_template_hook</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">replace_template_hook</span>
+
+<span class="k">def</span> <span class="nf">init_feature</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="nf">replace_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">nav_items</span><span class="sh">"</span><span class="p">,</span> <span class="n">custom_nav_item</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">custom_nav_item</span><span class="p">():</span>
+    <span class="k">return</span> <span class="sh">'</span><span class="s">&lt;li&gt;&lt;a href=</span><span class="sh">"</span><span class="s">/custom-notes</span><span class="sh">"</span><span class="s">&gt;Custom Notes&lt;/a&gt;&lt;/li&gt;</span><span class="sh">'</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">replace_template_hook(name, func)</code> removes all previously registered callbacks for that slot and registers <code class="language-plaintext highlighter-rouge">func</code> as the sole callback. This is how refinement features override behavior from base features.</p>
+<h3 id="calling-hooks-in-a-template">
+  
+  
+    <a href="#calling-hooks-in-a-template" class="anchor-heading" aria-labelledby="calling-hooks-in-a-template"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Calling hooks in a template
+  
+  
+</h3>
+    
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- base.html or any layout --&gt;</span>
+<span class="nt">&lt;ul</span> <span class="na">class=</span><span class="s">"nav"</span><span class="nt">&gt;</span>
+  {% for item in get_template_hooks("nav_items") %}
+    {{ item | safe }}
+  {% endfor %}
+<span class="nt">&lt;/ul&gt;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">get_template_hooks(name)</code> is injected as a Jinja global by <code class="language-plaintext highlighter-rouge">JinjaManager</code>. It returns the list of return values from all functions registered under <code class="language-plaintext highlighter-rouge">name</code>, in registration order (which follows the topological feature load order).</p><hr />
+<h2 id="product-layout-hooks">
+  
+  
+    <a href="#product-layout-hooks" class="anchor-heading" aria-labelledby="product-layout-hooks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Product layout hooks
+  
+  
+</h2>
+    
+
+<p>The product’s <code class="language-plaintext highlighter-rouge">base_template.html</code> defines 8 standard hook slots. Features fill these slots to contribute UI fragments to the shared layout:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Hook name</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.head.css</code></td>
+      <td>Extra stylesheets in <code class="language-plaintext highlighter-rouge">&lt;head&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.anonymous_sidebar</code></td>
+      <td>Sidebar items shown to unauthenticated users</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.authenticated_sidebar</code></td>
+      <td>Sidebar items shown to authenticated users</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.sidebar.authenticated.items</code></td>
+      <td>Individual menu items inside the authenticated sidebar</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.navbar.anonymous</code></td>
+      <td>Navbar content for unauthenticated users</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.navbar.authenticated</code></td>
+      <td>Navbar content for authenticated users</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.footer</code></td>
+      <td>Footer content</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">layout.scripts</code></td>
+      <td>Extra <code class="language-plaintext highlighter-rouge">&lt;script&gt;</code> tags before <code class="language-plaintext highlighter-rouge">&lt;/body&gt;</code></td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="how-features-register-hook-callbacks">
+  
+  
+    <a href="#how-features-register-hook-callbacks" class="anchor-heading" aria-labelledby="how-features-register-hook-callbacks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> How features register hook callbacks
+  
+  
+</h3>
+    
+
+<p>A feature registers callbacks during <code class="language-plaintext highlighter-rouge">init_feature(app)</code> or in its <code class="language-plaintext highlighter-rouge">hooks.py</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">register_template_hook</span>
+
+<span class="k">def</span> <span class="nf">init_feature</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">layout.anonymous_sidebar</span><span class="sh">"</span><span class="p">,</span> <span class="n">render_login_link</span><span class="p">)</span>
+    <span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">layout.scripts</span><span class="sh">"</span><span class="p">,</span> <span class="n">render_auth_scripts</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">render_login_link</span><span class="p">():</span>
+    <span class="k">return</span> <span class="sh">'</span><span class="s">&lt;li&gt;&lt;a href=</span><span class="sh">"</span><span class="s">/login</span><span class="sh">"</span><span class="s">&gt;Login&lt;/a&gt;&lt;/li&gt;</span><span class="sh">'</span>
+
+<span class="k">def</span> <span class="nf">render_auth_scripts</span><span class="p">():</span>
+    <span class="k">return</span> <span class="sh">'</span><span class="s">&lt;script src=</span><span class="sh">"</span><span class="s">/static/auth/auth.bundle.js</span><span class="sh">"</span><span class="s">&gt;&lt;/script&gt;</span><span class="sh">'</span>
+</code></pre></div></div>
+<h3 id="how-refinement-features-replace-hooks">
+  
+  
+    <a href="#how-refinement-features-replace-hooks" class="anchor-heading" aria-labelledby="how-refinement-features-replace-hooks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> How refinement features replace hooks
+  
+  
+</h3>
+    
+
+<p>A refinement feature that depends on a base feature can replace its hook output. For example, a <code class="language-plaintext highlighter-rouge">premium_auth</code> feature that refines <code class="language-plaintext highlighter-rouge">auth</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">replace_template_hook</span>
+
+<span class="k">def</span> <span class="nf">init_feature</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="nf">replace_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">layout.anonymous_sidebar</span><span class="sh">"</span><span class="p">,</span> <span class="n">render_premium_login</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">render_premium_login</span><span class="p">():</span>
+    <span class="k">return</span> <span class="sh">'</span><span class="s">&lt;li&gt;&lt;a href=</span><span class="sh">"</span><span class="s">/premium-login</span><span class="sh">"</span><span class="s">&gt;Premium Login&lt;/a&gt;&lt;/li&gt;</span><span class="sh">'</span>
+</code></pre></div></div>
+
+<p>Because features load in topological order, the refinement feature always loads after the base feature, so <code class="language-plaintext highlighter-rouge">replace_template_hook</code> is guaranteed to see the existing registration.</p><hr />
+<h2 id="frontend-asset-loading">
+  
+  
+    <a href="#frontend-asset-loading" class="anchor-heading" aria-labelledby="frontend-asset-loading"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Frontend asset loading
+  
+  
+</h2>
+    
+
+<p>Features include their compiled JS bundles via the <code class="language-plaintext highlighter-rouge">layout.scripts</code> template hook, not by overriding block-scripts tags in templates.</p>
+<h3 id="old-pattern-avoid">
+  
+  
+    <a href="#old-pattern-avoid" class="anchor-heading" aria-labelledby="old-pattern-avoid"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Old pattern (avoid)
+  
+  
+</h3>
+    
+
+<p>Previously, features loaded scripts by hardcoding asset references in their own templates:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- feature template — creates coupling --&gt;</span>
+{% block scripts %}
+  <span class="nt">&lt;script </span><span class="na">src=</span><span class="s">"{{ url_for('auth.assets', filename='dist/auth.bundle.js') }}"</span><span class="nt">&gt;&lt;/script&gt;</span>
+  <span class="nt">&lt;script </span><span class="na">src=</span><span class="s">"{{ url_for('profile.assets', filename='dist/profile.bundle.js') }}"</span><span class="nt">&gt;&lt;/script&gt;</span>
+{% endblock %}
+</code></pre></div></div>
+
+<p>This created <strong>invisible frontend coupling</strong>: one feature’s template referenced another feature’s assets. Removing <code class="language-plaintext highlighter-rouge">profile</code> from the product would break <code class="language-plaintext highlighter-rouge">auth</code>’s template.</p>
+<h3 id="new-pattern-layoutscripts-hook">
+  
+  
+    <a href="#new-pattern-layoutscripts-hook" class="anchor-heading" aria-labelledby="new-pattern-layoutscripts-hook"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> New pattern: <code class="language-plaintext highlighter-rouge">layout.scripts</code> hook
+  
+  
+</h3>
+    
+
+<p>Each feature registers its own bundle in <code class="language-plaintext highlighter-rouge">hooks.py</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># splent_feature_auth/hooks.py
+</span><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">register_template_hook</span>
+<span class="kn">from</span> <span class="n">flask</span> <span class="kn">import</span> <span class="n">render_template</span>
+
+<span class="k">def</span> <span class="nf">auth_scripts</span><span class="p">():</span>
+    <span class="k">return</span> <span class="nf">render_template</span><span class="p">(</span><span class="sh">"</span><span class="s">hooks/scripts.html</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">layout.scripts</span><span class="sh">"</span><span class="p">,</span> <span class="n">auth_scripts</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The product’s <code class="language-plaintext highlighter-rouge">base_template.html</code> renders all registered scripts automatically:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{% for hook in get_template_hooks("layout.scripts") %}
+    {{ hook() | safe }}
+{% endfor %}
+</code></pre></div></div>
+<h3 id="convention">
+  
+  
+    <a href="#convention" class="anchor-heading" aria-labelledby="convention"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Convention
+  
+  
+</h3>
+    
+
+<p>Features <strong>never</strong> reference another feature’s assets directly. Each feature registers only its own bundle through <code class="language-plaintext highlighter-rouge">layout.scripts</code>. When a feature is added or removed from the product, its scripts appear or disappear automatically — no template edits required.</p><hr />
 <h2 id="summary-variables-available-in-every-template">
   
   
@@ -738,7 +950,7 @@ Layout template calls: get_template_hooks("nav_items")
     <tr>
       <td><code class="language-plaintext highlighter-rouge">SPLENT_APP</code></td>
       <td><code class="language-plaintext highlighter-rouge">str</code></td>
-      <td>Base context in <code class="language-plaintext highlighter-rouge">create_app()</code></td>
+      <td>Base context in <code class="language-plaintext highlighter-rouge">create_splent_app()</code></td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">get_template_hooks(name)</code></td>
@@ -770,6 +982,7 @@ Layout template calls: get_template_hooks("nav_items")
   <li><a href="/framework/feature-loading">Feature loading</a> — when <code class="language-plaintext highlighter-rouge">inject_context_vars</code> is collected</li>
   <li><a href="/framework/application-initialization">Application initialization</a> — where <code class="language-plaintext highlighter-rouge">JinjaManager</code> is called</li>
   <li><a href="/framework/base-classes">Base classes</a> — <code class="language-plaintext highlighter-rouge">BaseBlueprint</code> for template folder resolution</li>
+  <li><a href="/foundations/extensibility">Extensibility</a> — how refinement features extend and override base features</li>
   <li><a href="/cli/feature/hooks"><code class="language-plaintext highlighter-rouge">feature:hooks</code></a> — list all hooks registered by a feature</li>
   <li><a href="/cli/feature/hook-add"><code class="language-plaintext highlighter-rouge">feature:hook:add</code></a> — add a new hook to a feature</li>
   <li><a href="/cli/feature/hook-remove"><code class="language-plaintext highlighter-rouge">feature:hook:remove</code></a> — remove a hook from a feature</li>

@@ -29,14 +29,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(6) > ul > li:nth-child(2) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(6) > ul > li:nth-child(2) > a {
   font-weight: 600;
   text-decoration: none;
-}.site-nav > ul.nav-list:first-child > li:nth-child(5) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(5) > ul > li:nth-child(6) > button svg {
+}.site-nav > ul.nav-list:first-child > li:nth-child(6) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(6) > ul > li:nth-child(6) > button svg {
   transform: rotate(-90deg);
-}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(5) > ul.nav-list > li.nav-list-item:nth-child(6) > ul.nav-list {
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(6) > ul.nav-list > li.nav-list-item:nth-child(6) > ul.nav-list {
   display: block;
 }
   </style>
@@ -170,7 +170,11 @@
                 <a href="/foundations/sources-of-truth/uvl" class="nav-list-link">UVL feature model</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
-              </li></ul></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
+              </li><li class="nav-list-item">
+                <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -236,6 +240,8 @@
                 <a href="/cli/feature/diff" class="nav-list-link">feature:diff</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/contract" class="nav-list-link">feature:contract</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/xray" class="nav-list-link">feature:xray</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Working with products category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product" class="nav-list-link">Working with products</a><ul class="nav-list"><li class="nav-list-item">
@@ -244,6 +250,8 @@
                 <a href="/cli/product/select" class="nav-list-link">product:select</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/create" class="nav-list-link">product:create</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/deselect" class="nav-list-link">product:deselect</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/sync" class="nav-list-link">product:sync</a>
               </li><li class="nav-list-item">
@@ -276,6 +284,14 @@
                 <a href="/cli/product/drift" class="nav-list-link">product:drift</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/test" class="nav-list-link">product:test</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/validate" class="nav-list-link">product:validate</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/missing" class="nav-list-link">product:missing</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/complete" class="nav-list-link">product:complete</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/doctor" class="nav-list-link">Doctor</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Database category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/database" class="nav-list-link">Database</a><ul class="nav-list"><li class="nav-list-item">
@@ -312,6 +328,8 @@
                 <a href="/cli/check/features" class="nav-list-link">check:features</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
+              </li><li class="nav-list-item">
+                <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -374,26 +392,24 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/export" class="nav-list-link">Export</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/export/puml" class="nav-list-link">export:puml</a>
-              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in UVL category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/cli/version" class="nav-list-link">Version</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/cli/uvl" class="nav-list-link">UVL</a><ul class="nav-list"><li class="nav-list-item">
-                <a href="/cli/uvl/fetch" class="nav-list-link">uvl:fetch</a>
+          </button><a href="/splent_cli/spl/spl/" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
+                <a href="/cli/spl/create" class="nav-list-link">spl:create</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/info" class="nav-list-link">uvl:info</a>
+                <a href="/cli/spl/fetch" class="nav-list-link">spl:fetch</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/features" class="nav-list-link">uvl:features</a>
+                <a href="/cli/spl/info" class="nav-list-link">spl:info</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/check" class="nav-list-link">uvl:check</a>
+                <a href="/cli/spl/list" class="nav-list-link">spl:list</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/valid" class="nav-list-link">uvl:valid</a>
+                <a href="/cli/spl/features" class="nav-list-link">spl:features</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/configs" class="nav-list-link">uvl:configs</a>
+                <a href="/cli/spl/configs" class="nav-list-link">spl:configs</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/deps" class="nav-list-link">uvl:deps</a>
+                <a href="/cli/spl/deps" class="nav-list-link">spl:deps</a>
               </li><li class="nav-list-item">
-                <a href="/cli/uvl/missing" class="nav-list-link">uvl:missing</a>
-              </li><li class="nav-list-item">
-                <a href="/cli/uvl/sync" class="nav-list-link">uvl:sync</a>
+                <a href="/cli/spl/fix" class="nav-list-link">spl:fix</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/tokens" class="nav-list-link">tokens</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Cache category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cache" class="nav-list-link">SPLENT Cache</a><ul class="nav-list"></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Contributing category" aria-pressed="false">
