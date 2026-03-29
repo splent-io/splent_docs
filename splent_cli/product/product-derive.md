@@ -44,11 +44,11 @@ For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict c
 
 | Check | Command | What it validates |
 |-------|---------|-------------------|
-| 1 | `uvl:check` | The product's feature selection is satisfiable under the UVL variability model (resolved from `splent_catalog/` via the product's `spl` setting, with legacy fallback). |
+| 1 | `product:validate` | The product's feature selection is satisfiable under the UVL variability model (resolved from `splent_catalog/` via the product's `spl` setting, with legacy fallback). |
 | 2 | `feature:diff --all` | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). |
 
 {: .warning }
-`product:derive` will **not** proceed if `uvl:check` fails or if `feature:diff --all` reports any `🚨 ERROR`. Warnings and info findings do not block derivation.
+`product:derive` will **not** proceed if `product:validate` fails or if `feature:diff --all` reports any `🚨 ERROR`. Warnings and info findings do not block derivation.
 
 ### Derivation pipeline
 
@@ -72,7 +72,7 @@ If any pipeline step fails, the pipeline stops at that point.
 
 ━━ Pre-flight checks
 
-  [1/2] uvl:check
+  [1/2] product:validate
         ✅ UVL configuration is satisfiable.
 
   [2/2] feature:diff --all
@@ -88,9 +88,9 @@ If any pipeline step fails, the pipeline stops at that point.
 If a pre-flight check fails:
 
 ```
-  [1/2] uvl:check
+  [1/2] product:validate
         🚨 Configuration is NOT satisfiable under the UVL constraints.
-        → Run: splent uvl:check
+        → Run: splent product:validate
 
 ❌ Pre-flight checks failed. Fix the issues above before deriving the product.
 ```
@@ -110,12 +110,12 @@ If a pre-flight check fails:
 
 - In `--prod` mode, the pipeline runs `product:build` followed by `product:deploy` instead of the dev-oriented steps.
 - Individual steps can always be run separately if you need finer control.
-- To inspect pre-flight results without running the pipeline use `splent uvl:check` and `splent feature:diff --all` directly.
+- To inspect pre-flight results without running the pipeline use `splent product:validate` and `splent feature:diff --all` directly.
 
 ---
 
 ## See also
 
-- [`uvl:check`](/cli/uvl/check) — validate the feature selection against the UVL model
+- [`product:validate`](/cli/product/validate) — validate the feature selection against the UVL model
 - [`feature:diff`](/cli/feature/diff) — compare feature contracts and report conflicts
 - [`product:sync`](/cli/product/sync) — step 1 of the pipeline, run independently

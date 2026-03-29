@@ -1,13 +1,13 @@
 ---
 layout: default
-title: uvl:sync
-parent: UVL
+title: product:complete
+parent: Working with products
 grand_parent: SPLENT CLI
-permalink: /cli/uvl/sync
-nav_order: 9
+permalink: /cli/product/complete
+nav_order: 25
 ---
 
-# uvl:sync
+# product:complete
 {: .no_toc }
 
 Automatically add missing required features to `pyproject.toml` based on UVL constraints.
@@ -17,7 +17,7 @@ Automatically add missing required features to `pyproject.toml` based on UVL con
 ## Usage
 
 ```
-splent uvl:sync [--workspace PATH] [--pyproject PATH] [--default-org ORG] [--yes] [--dry-run]
+splent product:complete [--workspace PATH] [--pyproject PATH] [--default-org ORG] [--yes] [--dry-run]
 ```
 
 ### Examples
@@ -25,13 +25,13 @@ splent uvl:sync [--workspace PATH] [--pyproject PATH] [--default-org ORG] [--yes
 Preview what would be added without modifying files:
 
 ```
-splent uvl:sync --dry-run
+splent product:complete --dry-run
 ```
 
 Apply changes automatically without a confirmation prompt:
 
 ```
-splent uvl:sync --yes
+splent product:complete --yes
 ```
 
 ---
@@ -54,7 +54,7 @@ Reads the UVL model and the current feature selection in `pyproject.toml`, then 
 
 The dependency spec is built from the UVL feature metadata (`org`, `package`), producing entries in the form `org/package` (without version). Versions are pinned separately via `feature:attach`.
 
-Use `--dry-run` to audit what would be added before committing changes. Use `uvl:missing` to inspect the missing features without modifying `pyproject.toml`.
+Use `--dry-run` to audit what would be added before committing changes. Use `product:missing` to inspect the missing features without modifying `pyproject.toml`.
 
 {: .note }
 Requires a locally downloaded UVL file. Run `splent uvl:fetch` first if the model has not been downloaded yet.

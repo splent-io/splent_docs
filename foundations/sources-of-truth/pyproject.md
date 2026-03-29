@@ -101,7 +101,7 @@ Features present in both base and env-specific lists are deduplicated automatica
 | `db:upgrade` / `db:migrate` | `[tool.splent].features` + env-specific | Applies migrations in dependency order |
 | `db:seed` | `[tool.splent].features` + UVL | Runs seeders in topological order |
 | `feature:status` | `[tool.splent].features` + env-specific | Shows which features from pyproject are tracked in manifest |
-| `spl:*` / `uvl:*` | `[tool.splent].spl` or `[tool.splent.uvl]` | Resolves the UVL model from the catalog (preferred) or legacy per-product location |
+| `spl:*` / `product:validate` / `product:missing` / `product:complete` | `[tool.splent].spl` or `[tool.splent.uvl]` | Resolves the UVL model from the catalog (preferred) or legacy per-product location |
 | `doctor` | Multiple sections | Validates the full product configuration |
 
 {: .note }
@@ -167,7 +167,7 @@ The `description` field is preserved across releases — set it once and it stay
 | `feature:remove` / `feature:detach` | `requires.features` | Blocks removal if another installed feature depends on this one |
 | `feature:diff` | All contract fields | Detects conflicts between features |
 | `export:puml` | All contract fields | Generates PlantUML diagrams |
-| `uvl:check` | (indirect, via UVL) | Validates overall product configuration consistency |
+| `product:validate` | (indirect, via UVL) | Validates overall product configuration consistency |
 
 ---
 
@@ -207,7 +207,7 @@ The `version` command reads CLI and framework versions directly from their `pypr
 | `[tool.splent].features` | framework, CLI, startup scripts | Base feature composition (all envs) |
 | `[tool.splent].features_dev` | framework, CLI, startup scripts | Dev-only features |
 | `[tool.splent].features_prod` | framework, CLI, startup scripts | Prod-only features |
-| `[tool.splent].spl` | `uvl:*`, `doctor`, `feature:order` | SPL name — resolves the UVL from `splent_catalog/` |
-| `[tool.splent.uvl]` | `uvl:*`, `doctor`, `feature:order` | **(Legacy)** UVL model location and metadata — still supported, but `spl` is preferred |
+| `[tool.splent].spl` | `product:validate`, `product:missing`, `product:complete`, `doctor`, `feature:order` | SPL name — resolves the UVL from `splent_catalog/` |
+| `[tool.splent.uvl]` | `product:validate`, `product:missing`, `product:complete`, `doctor`, `feature:order` | **(Legacy)** UVL model location and metadata — still supported, but `spl` is preferred |
 | `[tool.splent.contract]` | `feature:remove`, `feature:diff`, `export:puml` | Feature public interface declaration |
 | `[tool.setuptools]` | pip | Package discovery (`src/` layout) |

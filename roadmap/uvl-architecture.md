@@ -30,13 +30,13 @@ sample_splent_app/
 |----------|-------------|---------------------|
 | `feature_order.py` (framework) | Topological sort for load order | `product_dir/uvl/{file}` from pyproject |
 | `feature_manager.py` (framework) | Passes UVL path to order resolver | `_resolve_uvl_path()` reads pyproject |
-| `uvl:check` | Validates selection is satisfiable | `product_dir/uvl/{file}` |
+| `product:validate` | Validates selection is satisfiable | `product_dir/uvl/{file}` |
 | `uvl:fix` | Adds missing constraints interactively | `product_dir/uvl/{file}` |
 | `uvl:fetch` | Downloads UVL from UVLHub | Writes to `product_dir/uvl/{file}` |
-| `uvl:deps`, `uvl:missing`, `uvl:features` | Read-only queries | `product_dir/uvl/{file}` |
+| `uvl:deps`, `product:missing`, `uvl:features` | Read-only queries | `product_dir/uvl/{file}` |
 | `check:deps` | Compares code imports vs UVL constraints | `product_dir/uvl/{file}` |
 | `db:seed` | Seed features in dependency order | `product_dir/uvl/{file}` |
-| `preflight.py` | Pre-flight checks (build, derive) | Via `uvl:check` |
+| `preflight.py` | Pre-flight checks (build, derive) | Via `product:validate` |
 | `export:puml` | PlantUML feature model diagram | `product_dir/uvl/{file}` |
 
 **Total touchpoints: 14 files across CLI and framework.**
@@ -154,7 +154,7 @@ This means existing products keep working without changes. New products use the 
 | Command | What changes |
 |---------|-------------|
 | `product:create` | Asks which SPL (or creates one). Sets `[tool.splent.spl]` instead of `[tool.splent.uvl]` |
-| `uvl:check` | Resolves UVL from catalog via `[tool.splent.spl]` |
+| `product:validate` | Resolves UVL from catalog via `[tool.splent.spl]` |
 | `uvl:fix` | Same — resolves from catalog. The fix applies to the SPL, not the product |
 | `uvl:fetch` | Moves to `spl:fetch` (operates on catalog, not product) |
 | `feature:order` | Resolves UVL from catalog |
@@ -189,7 +189,7 @@ Each product is a different configuration of the same SPL. Change the UVL once, 
 
 ### 2. SPL evolution is tracked separately
 
-The UVL evolves independently of products. When you add a new feature to the SPL, existing products don't change — only their validation (`uvl:check`) might flag new mandatory features.
+The UVL evolves independently of products. When you add a new feature to the SPL, existing products don't change — only their validation (`product:validate`) might flag new mandatory features.
 
 ### 3. product:test-matrix operates on the SPL
 

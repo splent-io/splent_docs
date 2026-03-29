@@ -73,7 +73,7 @@ Every `product:derive` and `product:build` runs pre-flight checks:
 
 | Check | What it catches |
 |-------|-----------------|
-| `uvl:check` | Mandatory features missing, unsatisfied constraints, invalid combinations |
+| `product:validate` | Mandatory features missing, unsatisfied constraints, invalid combinations |
 | `feature:diff` | Route collisions, blueprint name conflicts, missing dependencies |
 | `check:infra` | Port conflicts, duplicate container names, missing Docker networks |
 

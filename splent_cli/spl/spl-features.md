@@ -1,13 +1,13 @@
 ---
 layout: default
-title: uvl:features
-parent: UVL
+title: "spl:features"
+parent: SPL
 grand_parent: SPLENT CLI
-permalink: /cli/uvl/features
+permalink: /cli/spl/features
 nav_order: 3
 ---
 
-# uvl:features
+# spl:features
 {: .no_toc }
 
 List all features defined in the downloaded UVL model.
@@ -17,7 +17,7 @@ List all features defined in the downloaded UVL model.
 ## Usage
 
 ```
-splent uvl:features [--workspace PATH] [--pyproject PATH]
+splent spl:features [--workspace PATH] [--pyproject PATH]
 ```
 
 ---

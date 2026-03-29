@@ -50,6 +50,7 @@ Run `product:sync` to clone any missing features and create their symlinks.
 
 ```
 product:select   →  set the active product
+product:deselect →  enter detached mode
 product:sync     →  clone & link all declared features
 product:env      →  generate and merge .env files
 product:up       →  start Docker Compose services
@@ -78,6 +79,7 @@ docker/docker-compose.prod.yml
 |---------|-------------|
 | `product:list` | List all products in the workspace |
 | `product:select` | Set the active product (`SPLENT_APP`) |
+| `product:deselect` | Enter detached mode (clear `SPLENT_APP`) |
 | `product:create` | Scaffold a new product |
 | `product:sync` | Clone and link all declared features |
 | `product:env` | Generate and merge `.env` files |
@@ -92,5 +94,10 @@ docker/docker-compose.prod.yml
 | `product:deploy` | Deploy using the production Compose file |
 | `product:release` | Bump version, tag, publish to GitHub/PyPI/DockerHub |
 | `product:derive` | Full SPL derivation pipeline (sync → env → up → run) |
+| `product:configure` | Interactive feature configurator with constraint propagation |
+| `product:validate` | Validate product configuration against the SPL |
+| `product:missing` | List features required by UVL but not declared |
+| `product:complete` | Add missing required features to pyproject |
+| `product:test` | Batch test all features (detached mode) |
 | [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
 | [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |

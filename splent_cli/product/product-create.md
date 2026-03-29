@@ -162,7 +162,7 @@ splent feature:attach splent-io/splent_feature_auth v1.2.7
 # ... attach more features ...
 # edit uvl/<product_name>.uvl
 splent uvl:fetch
-splent uvl:check
+splent product:validate
 splent feature:order
 splent product:sync
 splent product:run --dev

@@ -236,4 +236,4 @@ Both features require the same env var:
 - [`feature:release`](/cli/feature/release) — auto-infers and writes the feature contract
 - [`feature:hooks`](/cli/feature/hooks) — list hooks for a single feature
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference
-- [`uvl:check`](/cli/uvl/check) — validates the full product configuration against UVL constraints
+- [`product:validate`](/cli/product/validate) — validates the full product configuration against UVL constraints

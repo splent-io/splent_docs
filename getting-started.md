@@ -58,17 +58,19 @@ cd splent_workspace
 
 ## Clone repositories
 
-Clone the two core repositories:
+Clone the core repositories and the SPL catalog:
 
 ```
 git clone https://github.com/diverso-lab/splent_framework.git
 git clone https://github.com/diverso-lab/splent_cli.git
+git clone https://github.com/splent-io/splent_catalog.git
 ```
 
 > If you have SSH access to the repositories, clone via SSH instead:
 > ```
 > git clone git@github.com:diverso-lab/splent_framework.git
 > git clone git@github.com:diverso-lab/splent_cli.git
+> git clone git@github.com:splent-io/splent_catalog.git
 > ```
 {: .important}
 
@@ -76,8 +78,9 @@ Your workspace now looks like:
 
 ```
 splent_workspace/
-  splent_framework/
-  splent_cli/
+  splent_framework/       # Runtime core
+  splent_cli/             # Command-line interface
+  splent_catalog/         # SPL definitions (UVL feature models)
 ```
 
 ---
@@ -101,57 +104,20 @@ You are now inside the {% include splent.html %} environment. Every command from
 
 ---
 
-## Create an SPL
+## Explore available SPLs
 
-Before creating a product, you need a **Software Product Line** (SPL). The SPL defines which features exist and how they can be combined. It lives in the **SPL catalog** (`splent_catalog/`):
-
-```
-splent spl:create sample_splent_spl
-```
-
-This creates `splent_catalog/sample_splent_spl/` with a blank UVL template and a `metadata.toml`.
-
-If the SPL is already published on [UVLHub](https://uvlhub.io), download it instead:
-
-```
-splent spl:fetch sample_splent_spl
-```
-
-Otherwise, edit the UVL manually at `splent_catalog/sample_splent_spl/sample_splent_spl.uvl`:
-
-```uvl
-features
-    sample_splent_spl
-        mandatory
-            auth {org 'splent-io', package 'splent_feature_auth'}
-        mandatory
-            public {org 'splent-io', package 'splent_feature_public'}
-        optional
-            redis {org 'splent-io', package 'splent_feature_redis'}
-        optional
-            mail {org 'splent-io', package 'splent_feature_mail'}
-        optional
-            confirmemail {org 'splent-io', package 'splent_feature_confirmemail'}
-        optional
-            profile {org 'splent-io', package 'splent_feature_profile'}
-        optional
-            reset {org 'splent-io', package 'splent_feature_reset'}
-
-constraints
-    profile => auth
-    confirmemail => mail
-    reset => mail
-    confirmemail => auth
-    reset => auth
-```
-
-These constraints mean: `profile` requires `auth`, and both `confirmemail` and `reset` require `mail` and `auth`.
-
-You can list available SPLs at any time:
+The `splent_catalog/` you cloned contains **Software Product Line** definitions. Each SPL defines which features exist and how they can be combined (via a UVL feature model):
 
 ```
 splent spl:list
 ```
+
+```
+  sample_splent_spl — Sample SPL with auth, profile, mail features
+```
+
+> To create your own SPL from scratch, use `splent spl:create my_spl` (in detached mode). This is for advanced users building new product lines — not needed when getting started.
+{: .note}
 
 ---
 
@@ -241,6 +207,9 @@ splent feature:attach splent-io/splent_feature_auth v1.2.9
 splent feature:attach splent-io/splent_feature_profile v1.2.9
 ```
 
+{: .warning }
+> Manual attachment does not validate constraints. You can attach features that violate the UVL model (e.g., `profile` without `auth`). Always run `splent product:validate` after manual changes to catch invalid configurations before they break at runtime.
+
 ---
 
 ## Validate
@@ -248,7 +217,7 @@ splent feature:attach splent-io/splent_feature_profile v1.2.9
 Before deriving, verify that the configuration is valid:
 
 ```
-splent uvl:check
+splent product:validate
 ```
 
 ```
@@ -337,7 +306,7 @@ splent product:deploy --ci    # non-interactive for CI/CD
 spl:create            → define the SPL (features + constraints)
 product:create --spl  → scaffold a product from the SPL
 product:configure     → interactive feature selection with constraint propagation
-uvl:check             → prove the configuration is satisfiable        ┐
+product:validate      → prove the configuration is satisfiable        ┐
 feature:diff --all    → prove there are no inter-feature conflicts     ┤ pre-flight
 feature:order         → inspect the derived load order                 ┘
 product:derive --dev  → install, build, and launch (development)

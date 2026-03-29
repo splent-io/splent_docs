@@ -14,7 +14,7 @@ Three possible directions. Not mutually exclusive, but each has a different impa
 
 ## Option A — Automated combinatorial testing
 
-The strongest argument of SPL is: "I can reason about all valid combinations of my product". But right now that's theoretical. SPLENT validates that a configuration is satisfiable (`uvl:check`), but doesn't test that it **works at runtime**.
+The strongest argument of SPL is: "I can reason about all valid combinations of my product". But right now that's theoretical. SPLENT validates that a configuration is satisfiable (`product:validate`), but doesn't test that it **works at runtime**.
 
 The idea:
 

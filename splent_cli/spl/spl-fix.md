@@ -1,13 +1,13 @@
 ---
 layout: default
-title: uvl:fix
-parent: UVL
+title: "spl:fix"
+parent: SPL
 grand_parent: SPLENT CLI
-permalink: /cli/uvl/fix
+permalink: /cli/spl/fix
 nav_order: 9
 ---
 
-# uvl:fix
+# spl:fix
 {: .no_toc }
 
 Interactive wizard to add missing UVL constraints based on code analysis.
@@ -17,7 +17,7 @@ Interactive wizard to add missing UVL constraints based on code analysis.
 ## Usage
 
 ```
-splent uvl:fix
+splent spl:fix
 ```
 
 ---
@@ -39,7 +39,7 @@ This ensures the UVL model stays in sync with the actual code dependencies witho
 ## Example
 
 ```
-splent uvl:fix
+splent spl:fix
 
   Scanning feature imports...
 
@@ -66,6 +66,6 @@ splent uvl:fix
 
 ## See also
 
-- [`uvl:check`](/cli/uvl/check) — validate UVL model syntax
-- [`uvl:deps`](/cli/uvl/deps) — show dependency tree from UVL
+- [`product:validate`](/cli/product/validate) — validate UVL model syntax
+- [`spl:deps`](/cli/uvl/deps) — show dependency tree from UVL
 - [`check:deps`](/cli/check/deps) — validate code imports match UVL constraints

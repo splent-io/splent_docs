@@ -114,7 +114,7 @@ Cross-tree constraints express dependencies between features:
 - `profile => auth` — selecting `profile` requires `auth`
 - `confirmemail => mail` — selecting `confirmemail` requires `mail`
 
-These constraints are enforced by `uvl:check` before derivation.
+These constraints are enforced by `product:validate` before derivation.
 
 ---
 
@@ -122,7 +122,7 @@ These constraints are enforced by `uvl:check` before derivation.
 
 | Consumer | What it reads | Why |
 |----------|--------------|-----|
-| `uvl:check` | Full model + constraints | Validates that the product's feature selection satisfies all constraints (uses [Flamapy](https://www.flamapy.org)) |
+| `product:validate` | Full model + constraints | Validates that the product's feature selection satisfies all constraints (uses [Flamapy](https://www.flamapy.org)) |
 | `feature:order` | Feature tree + constraints | Resolves the topological load order (dependencies load first) |
 | `db:seed` | Feature tree + constraints | Runs seeders in topological order |
 | `splent_framework` (FeatureLoadOrderResolver) | Feature tree + constraints | Determines runtime feature registration order |
@@ -152,10 +152,10 @@ For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold t
 
 ### Validating
 
-Run `uvl:check` every time you add or remove a feature:
+Run `product:validate` every time you add or remove a feature:
 
 ```bash
-splent uvl:check
+splent product:validate
 ```
 
 ```
@@ -180,7 +180,7 @@ Both are required. A product with a valid `pyproject.toml` but an invalid UVL co
 ## See also
 
 - [`spl:fetch`](/cli/spl/fetch) — download the canonical UVL from UVLHub
-- [`uvl:check`](/cli/uvl/check) — validate the current feature selection
-- [`uvl:sync`](/cli/uvl/sync) — synchronise the local UVL with the published version
+- [`product:validate`](/cli/product/validate) — validate the current feature selection
+- [`product:complete`](/cli/product/complete) — synchronise the local UVL with the published version
 - [`feature:order`](/cli/feature/order) — display the resolved load order
 - [UVLHub](https://www.uvlhub.io/) — public registry for UVL models

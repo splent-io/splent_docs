@@ -1,13 +1,13 @@
 ---
 layout: default
-title: uvl:deps
-parent: UVL
+title: "spl:deps"
+parent: SPL
 grand_parent: SPLENT CLI
-permalink: /cli/uvl/deps
+permalink: /cli/spl/deps
 nav_order: 7
 ---
 
-# uvl:deps
+# spl:deps
 {: .no_toc }
 
 Show dependencies implied by UVL constraints for a given feature.
@@ -17,7 +17,7 @@ Show dependencies implied by UVL constraints for a given feature.
 ## Usage
 
 ```
-splent uvl:deps <feature> [--reverse]
+splent spl:deps <feature> [--reverse]
 ```
 
 ### Examples
@@ -25,13 +25,13 @@ splent uvl:deps <feature> [--reverse]
 Show what `splent_feature_profile` requires:
 
 ```
-splent uvl:deps splent_feature_profile
+splent spl:deps splent_feature_profile
 ```
 
 Show what features require `splent_feature_auth`:
 
 ```
-splent uvl:deps splent_feature_auth --reverse
+splent spl:deps splent_feature_auth --reverse
 ```
 
 ---

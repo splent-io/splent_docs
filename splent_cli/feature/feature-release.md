@@ -135,7 +135,7 @@ env_vars  = ["SECRET_KEY", "MAIL_SERVER"]
 The developer's `description` field is preserved across releases. Everything else is regenerated from source.
 
 {: .important }
-Run `splent feature:release` after every meaningful change to keep the contract accurate. Other products and `uvl:check` rely on this data.
+Run `splent feature:release` after every meaningful change to keep the contract accurate. Other products and `product:validate` rely on this data.
 
 ---
 

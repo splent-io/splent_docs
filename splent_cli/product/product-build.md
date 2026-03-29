@@ -33,7 +33,7 @@ splent product:build [--no-image]
 
 Before generating any artifacts, `product:build` runs the same validation checks as `product:derive`:
 
-1. **uvl:check** — verifies the feature selection is satisfiable under the UVL model.
+1. **product:validate** — verifies the feature selection is satisfiable under the UVL model.
 2. **feature:diff** — verifies no ERROR-level conflicts between feature contracts.
 
 If any check fails, the build is aborted. Use `--skip-preflight` (internal flag, used by `product:derive` to avoid double-checking) to bypass.

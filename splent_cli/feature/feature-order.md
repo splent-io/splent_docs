@@ -170,5 +170,5 @@ splent feature:order --json
 ## See also
 
 - [Feature lifecycle](/foundations/feature-lifecycle) — full state machine
-- [`uvl:check`](/cli/uvl/check) — validates the feature selection is satisfiable under UVL constraints
+- [`product:validate`](/cli/product/validate) — validates the feature selection is satisfiable under UVL constraints
 - [`db:seed`](/cli/database/seed) — uses this same order when running seeders

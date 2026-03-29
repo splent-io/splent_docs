@@ -54,7 +54,7 @@ Doctor runs 12 phases in order. Each is a standalone command.
 | 4 | [`check:features`](/cli/check/features) | Per-feature: cache structure, symlink (relative), pip install, git state |
 | 5 | [`feature:status`](/cli/feature/status) | Lifecycle state of each feature (declared → installed → migrated → active) |
 | 6 | [`check:docker`](/cli/check/docker) | Docker binary, Compose, daemon, running containers |
-| 7 | [`check:uvl`](/cli/uvl/check) | UVL variability model satisfiability |
+| 7 | [`product:validate`](/cli/product/validate) | UVL variability model satisfiability |
 | 8 | [`check:infra`](/cli/check/infra) | Docker infrastructure: ports, services, containers, networks |
 | 9 | [`product:status`](/cli/product/status) | Docker containers for the product and all its features |
 | 10 | [`db:status`](/cli/database/status) | Migration revisions per feature |
