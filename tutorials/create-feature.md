@@ -330,50 +330,43 @@ This registers a sidebar link that appears for authenticated users. The hook nam
 
 ## Step 9 -- Integrate into the SPL
 
-Your feature imports `User` from auth (the FK), so the SPL needs to know that `notes` depends on `auth`. Without this constraint, `product:validate` would not enforce the dependency and `feature:order` could load notes before auth.
+Your feature has a foreign key to `user.id` (from auth), so the SPL needs to know that `notes` depends on `auth`. Without this constraint, `product:validate` would not enforce the dependency and `feature:order` could load notes before auth.
 
-First, deselect the product (SPL commands require detached mode):
+Deselect the product (SPL commands require detached mode):
 
 ```bash
 splent product:deselect
 ```
 
-Now run `spl:fix` to auto-detect the missing constraint from your code:
+Add the feature to the SPL:
 
 ```bash
-splent spl:fix sample_splent_spl
+splent spl:add-feature sample_splent_spl splent_feature_notes
 ```
 
 ```
-  splent_feature_notes imports splent_feature_auth
-    → constraint "notes => auth" not in UVL
-    Add it? [Y/n]: y
-    ✅ Added: notes => auth
+  Adding notes to sample_splent_spl
 
-  1 constraint(s) added.
+  Scanning for dependencies...
+
+  Detected dependencies:
+    notes => auth
+
+  Add 'notes' to sample_splent_spl? [Y/n]: y
+
+  ✅ Feature 'notes' added to sample_splent_spl.
+     Constraints: notes => auth
 ```
 
-`spl:fix` scanned the source code of all features declared in the SPL, found that `splent_feature_notes` imports from `splent_feature_auth`, and offered to add the constraint.
+`spl:add-feature` scanned the source code of `splent_feature_notes`, found `db.ForeignKey("user.id")` in `models.py`, looked up which feature owns the `user` table (auth), and added the constraint `notes => auth` automatically.
 
-Verify the result:
+Verify:
 
 ```bash
 splent spl:features sample_splent_spl
 ```
 
-```
-  - auth
-  - confirmemail
-  - mail
-  - notes          ← your new feature
-  - profile
-  - public
-  - redis
-  - reset
-  - sample_splent_spl  (root)
-```
-
-Check the dependency:
+`notes` now appears in the feature list. Check the dependency:
 
 ```bash
 splent spl:deps notes sample_splent_spl
@@ -384,10 +377,7 @@ splent spl:deps notes sample_splent_spl
   - auth
 ```
 
-{: .note }
-> You can also edit the UVL file manually at `splent_catalog/sample_splent_spl/sample_splent_spl.uvl`. Add `notes` as an optional feature with `{org 'splent-io', package 'splent_feature_notes'}` and the constraint `notes => auth`. `spl:fix` does this automatically.
-
-Now re-select the product:
+Re-select the product:
 
 ```bash
 splent product:select my_first_app
