@@ -7,8 +7,7 @@ nav_order: 2
 # Getting started
 {: .no_toc }
 
-This section describes how to set up the {% include splent.html %} development environment: create the workspace, clone the repositories, initialize Docker, and derive a first product.
-After completing these steps, the environment is ready for development.
+Install the {% include splent.html %} development environment in under 5 minutes.
 {: .fs-4 .fw-300 }
 
 ---
@@ -45,7 +44,7 @@ See the detailed Windows setup guide: [Windows development environment (WSL + Do
 
 ---
 
-## Workspace
+## Create the workspace
 
 {% include splent.html %} is not a single repository — it is an ecosystem. All components live in a single root directory called the **workspace**:
 
@@ -58,15 +57,13 @@ cd splent_workspace
 
 ## Clone repositories
 
-Clone the core repositories and the SPL catalog:
-
 ```
 git clone https://github.com/diverso-lab/splent_framework.git
 git clone https://github.com/diverso-lab/splent_cli.git
 git clone https://github.com/splent-io/splent_catalog.git
 ```
 
-> If you have SSH access to the repositories, clone via SSH instead:
+> If you have SSH access, clone via SSH instead:
 > ```
 > git clone git@github.com:diverso-lab/splent_framework.git
 > git clone git@github.com:diverso-lab/splent_cli.git
@@ -85,9 +82,7 @@ splent_workspace/
 
 ---
 
-## Set up Docker
-
-Enter the {% include splent_cli.html %} and run the setup:
+## Start Docker
 
 ```
 cd splent_cli
@@ -104,211 +99,6 @@ You are now inside the {% include splent.html %} environment. Every command from
 
 ---
 
-## Explore available SPLs
+## Next steps
 
-The `splent_catalog/` you cloned contains **Software Product Line** definitions. Each SPL defines which features exist and how they can be combined (via a UVL feature model):
-
-```
-splent spl:list
-```
-
-```
-  sample_splent_spl — Sample SPL with auth, profile, mail features
-```
-
-> To create your own SPL from scratch, use `splent spl:create my_spl` (in detached mode). This is for advanced users building new product lines — not needed when getting started.
-{: .note}
-
----
-
-## Create a product
-
-A product is a **configuration** of an SPL — a selection of features.
-
-```
-splent product:create sample_splent_app
-```
-
-The CLI asks which SPL to use:
-
-```
-  Available SPLs:
-    1. sample_splent_spl
-    0. No SPL (empty product)
-
-  Select SPL [0]: 1
-```
-
-Or pass it directly: `splent product:create sample_splent_app --spl sample_splent_spl`
-
-Select the product:
-
-```
-splent product:select sample_splent_app
-```
-
-The prompt changes:
-
-```
-(sample_splent_app) /workspace$
-```
-
----
-
-## Configure features
-
-Use the **interactive configurator** to select features with constraint propagation:
-
-```
-splent product:configure
-```
-
-```
-  🧬 SPL Configurator — sample_splent_spl
-
-  Mandatory (auto-selected):
-    ✅ auth
-    ✅ public
-
-  Optional features:
-
-    Include redis? [y/N]: y
-    Include mail? [y/N]: y
-    Include confirmemail?  (requires: mail ✅, auth ✅) [y/N]: y
-    Include profile?  (requires: auth ✅) [y/N]: y
-    Include reset?  (requires: mail ✅, auth ✅) [y/N]: y
-
-  Configuration:
-    ✅ auth (mandatory)
-    ✅ public (mandatory)
-    ✅ redis
-    ✅ mail
-    ✅ confirmemail
-    ✅ profile
-    ✅ reset
-
-  Validating... ✅ satisfiable
-  Apply? [y/N]: y
-
-  ✅ Configuration applied.
-```
-
-The configurator:
-- Auto-selects mandatory features
-- Shows dependency requirements for each optional feature
-- Propagates constraints in real time (selecting `reset` auto-selects `mail` if not yet selected)
-- Validates the full configuration with [Flamapy](https://www.flamapy.org) before applying
-- Attaches all selected features to the product
-
-Alternatively, attach features manually:
-
-```
-splent feature:attach splent-io/splent_feature_auth v1.2.9
-splent feature:attach splent-io/splent_feature_profile v1.2.9
-```
-
-{: .warning }
-> Manual attachment does not validate constraints. You can attach features that violate the UVL model (e.g., `profile` without `auth`). Always run `splent product:validate` after manual changes to catch invalid configurations before they break at runtime.
-
----
-
-## Validate
-
-Before deriving, verify that the configuration is valid:
-
-```
-splent product:validate
-```
-
-```
-OK: configuration is satisfiable.
-```
-
-Check for conflicts between feature contracts:
-
-```
-splent feature:diff --all
-```
-
-```
-✅ No conflicts detected.
-```
-
-Inspect the load order:
-
-```
-splent feature:order --short
-```
-
-```
-  #    Feature                     Requires
-  1    splent_feature_auth         —
-  2    splent_feature_public       —
-  3    splent_feature_mail         —
-  4    splent_feature_confirmemail splent_feature_mail, splent_feature_auth
-  5    splent_feature_redis        —
-  6    splent_feature_profile      splent_feature_auth
-  7    splent_feature_reset        splent_feature_mail, splent_feature_auth
-```
-
----
-
-## Derive the product
-
-Launch with a single command:
-
-```
-splent product:derive --dev
-```
-
-This runs pre-flight checks automatically, then:
-
-| Step | What it does |
-|------|-------------|
-| `product:sync` | Downloads all declared features |
-| `product:env --generate --all --dev` | Generates `.env` files |
-| `product:env --merge --dev` | Merges feature env vars |
-| `product:up --dev` | Starts Docker containers |
-| `product:run --dev` | Runs migrations, activates features |
-| `product:port` | Prints the URL |
-
-```
-✅ Product derived successfully.
-```
-
-Open the printed URL in your browser.
-
----
-
-## Deploy to production
-
-```
-splent product:derive --prod
-```
-
-| Step | What it does |
-|------|-------------|
-| `product:build` | Merges env + compose, builds multi-stage Docker image |
-| `product:deploy` | Prompts for credentials, starts production containers with health checks |
-
-Production uses separate files (`.env.deploy`, `docker-compose.deploy.yml`) and container names (`_deploy` suffix) to avoid collisions with development.
-
-```
-splent product:down --prod    # stop production
-splent product:deploy --ci    # non-interactive for CI/CD
-```
-
----
-
-## SPL derivation in a nutshell
-
-```
-spl:create            → define the SPL (features + constraints)
-product:create --spl  → scaffold a product from the SPL
-product:configure     → interactive feature selection with constraint propagation
-product:validate      → prove the configuration is satisfiable        ┐
-feature:diff --all    → prove there are no inter-feature conflicts     ┤ pre-flight
-feature:order         → inspect the derived load order                 ┘
-product:derive --dev  → install, build, and launch (development)
-product:derive --prod → build image and deploy (production)
-```
+You're ready. Head to the [Tutorials](/tutorials) to create your first product.
