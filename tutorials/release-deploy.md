@@ -32,7 +32,42 @@ You have completed [Tutorial 4 -- Testing](/tutorials/testing). You are inside t
 
 ---
 
-## Step 1 -- Write the feature contract
+## Step 1 -- Verify credentials
+
+Before releasing, you need GitHub and PyPI tokens. If you don't have them yet, run:
+
+```bash
+splent tokens
+```
+
+This prints step-by-step instructions for obtaining:
+- A **GitHub personal access token** (for creating releases and pushing tags)
+- A **PyPI API token** (for publishing packages)
+
+Once configured, verify they work:
+
+```bash
+splent check:github
+```
+
+```
+  ✅ GitHub credentials OK.
+```
+
+```bash
+splent check:pypi
+```
+
+```
+  ✅ PyPI credentials OK.
+```
+
+{: .warning }
+> Both checks must pass before `feature:release` will work. If either fails, follow the instructions from `splent tokens` to fix them.
+
+---
+
+## Step 2 -- Write the feature contract
 
 The contract is the machine-readable summary of what your feature provides and requires. It lives in `pyproject.toml` and is used by other features, the CLI, and the release pipeline.
 
@@ -70,7 +105,7 @@ The contract scanner reads your routes, models, hooks, services, and imports aut
 
 ---
 
-## Step 2 -- Commit and push to GitHub
+## Step 3 -- Commit and push to GitHub
 
 `feature:release` needs a git repository with a clean working tree. If you have not initialized one yet:
 
@@ -88,7 +123,7 @@ git push -u origin main
 
 ---
 
-## Step 3 -- Release the feature
+## Step 4 -- Release the feature
 
 Back in the CLI container:
 
@@ -123,7 +158,7 @@ This single command does several things:
 
 ---
 
-## Step 4 -- Pin the released version
+## Step 5 -- Pin the released version
 
 Right now `my_first_app` uses the editable (unversioned) copy of notes. Switch it to the pinned release.
 
@@ -143,7 +178,7 @@ Your product's `pyproject.toml` now says `splent-io/splent_feature_notes@v1.0.0`
 
 ---
 
-## Step 5 -- Sync the product
+## Step 6 -- Sync the product
 
 ```bash
 splent product:sync
@@ -158,7 +193,7 @@ my_first_app/features/splent_io/
 
 ---
 
-## Step 6 -- Validate the product
+## Step 7 -- Validate the product
 
 ```bash
 splent product:validate
@@ -179,15 +214,15 @@ This checks that all UVL constraints are satisfied and all feature contracts are
 
 ---
 
-## Step 7 -- Deploy to production
+## Step 8 -- Deploy to production
 
-### 7a -- Stop the dev server
+### 8a -- Stop the dev server
 
 ```bash
 splent product:down --dev
 ```
 
-### 7b -- Build the production image
+### 8b -- Build the production image
 
 ```bash
 splent product:build
@@ -195,7 +230,7 @@ splent product:build
 
 This runs pre-flight checks (UVL validation, contract consistency, missing features) and then builds a multi-stage Docker image optimized for production. The image installs pinned features from PyPI, compiles frontend assets with Webpack in production mode, and strips dev dependencies.
 
-### 7c -- Deploy
+### 8c -- Deploy
 
 ```bash
 splent product:deploy
@@ -227,7 +262,7 @@ splent product:down --prod
 
 ---
 
-## Step 8 -- Back to development
+## Step 9 -- Back to development
 
 Restart the dev environment:
 
