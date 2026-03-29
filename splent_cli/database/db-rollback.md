@@ -10,14 +10,14 @@ nav_order: 3
 # db:rollback
 {: .no_toc }
 
-Roll back one or more migrations for a specific feature.
+Roll back migrations for a specific feature, respecting UVL dependencies.
 
 ---
 
 ## Usage
 
 ```
-splent db:rollback <feature_name> [--steps N]
+splent db:rollback <feature_name> [--steps N] [--cascade]
 ```
 
 ### Examples
@@ -25,13 +25,13 @@ splent db:rollback <feature_name> [--steps N]
 Roll back the last migration:
 
 ```
-splent db:rollback splent_feature_auth
+splent db:rollback splent_feature_notes
 ```
 
-Roll back the last 3 migrations:
+Roll back with cascade (also rolls back dependent features):
 
 ```
-splent db:rollback splent_feature_auth --steps 3
+splent db:rollback splent_feature_auth --cascade
 ```
 
 ---
@@ -40,13 +40,34 @@ splent db:rollback splent_feature_auth --steps 3
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--steps N` | `1` | Number of migrations to roll back. |
+| `--steps N` | `1` | Number of migrations to roll back |
+| `--cascade` | off | Also rollback dependent features without asking |
 
 ---
 
-## Description
+## Dependency awareness
 
-Runs `alembic downgrade -N` for the specified feature, where `N` is the number of steps. After the rollback, updates the `splent_migrations` tracking table with the new revision.
+Before rolling back, the command checks the UVL constraints for features that **depend on** the target feature and have applied migrations:
+
+```
+$ splent db:rollback splent_feature_auth
+
+  ⚠️  These features depend on splent_feature_auth and have applied migrations:
+     • splent_feature_notes
+     • splent_feature_profile
+
+  Roll back dependents first, then this feature? [y/N]:
+```
+
+If you confirm, it rolls back the dependents in reverse UVL order first, then the target feature. This prevents FK constraint violations (e.g., dropping `user` table while `note` table still has a FK to it).
+
+---
+
+## Safety checks
+
+- **Feature not declared**: If the feature is not in the product's `pyproject.toml`, the command exits with a clear error.
+- **No migrations**: If the feature has no `migrations/` directory, the command shows a warning and exits cleanly (no crash).
+- **Lifecycle state**: After rollback, the feature state regresses to `installed` (if fully rolled back) or stays at `migrated` (if partial).
 
 ---
 
@@ -54,4 +75,12 @@ Runs `alembic downgrade -N` for the specified feature, where `N` is the number o
 
 - `SPLENT_APP` must be set.
 - The database must be reachable.
-- The feature must have at least one applied migration to roll back.
+
+---
+
+## See also
+
+- [db:migrate](/cli/database/migrate) — generate and apply migrations
+- [db:upgrade](/cli/database/upgrade) — apply pending migrations
+- [db:status](/cli/database/status) — show migration status
+- [product:restart](/cli/product/restart) — restart the app after changes

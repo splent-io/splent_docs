@@ -86,6 +86,7 @@ docker/docker-compose.prod.yml
 | `product:up` | Start product and features with Docker Compose |
 | `product:down` | Stop all services |
 | `product:run` | Execute the entrypoint inside the main container |
+| `product:restart` | Restart Flask app without recreating containers |
 | `product:logs` | Stream logs from Docker Compose services |
 | `product:shell` | Open a shell inside the main container |
 | `product:status` | Show Docker container status |

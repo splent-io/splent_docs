@@ -169,6 +169,20 @@ class AuthenticationService(BaseService):
         return user
 ```
 
+### `decorators.py`
+
+Feature-specific decorators that other features can import. The `auth` feature exports `login_required` here — any feature that needs authentication imports it from auth, not from `flask_login` directly:
+
+```python
+# splent_feature_auth/decorators.py
+from flask_login import current_user, login_required  # noqa: F401
+
+# Other features import from here:
+# from splent_io.splent_feature_auth.decorators import login_required
+```
+
+This makes the dependency explicit — `check:deps` detects it and the UVL constraint `notes => auth` is enforced.
+
 ### `signals.py`
 
 Listens to signals from features this one depends on. Created in features that need to react to events in upstream features:
