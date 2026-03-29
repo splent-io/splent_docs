@@ -15,6 +15,7 @@ Commands for managing the SPL catalog — creating, querying, and maintaining So
 |---------|-------------|
 | [spl:create](/cli/spl/create) | Create a new SPL in the catalog |
 | [spl:list](/cli/spl/list) | List all SPLs |
+| [spl:add-feature](/cli/spl/add-feature) | Add a feature with auto-detected constraints |
 | [spl:features](/cli/spl/features) | List features in an SPL |
 | [spl:deps](/cli/spl/deps) | Show feature dependencies |
 | [spl:configs](/cli/spl/configs) | Count valid configurations |
