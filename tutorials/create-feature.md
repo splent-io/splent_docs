@@ -328,54 +328,76 @@ This registers a sidebar link that appears for authenticated users. The hook nam
 
 ---
 
-## Step 9 -- Update the UVL model
+## Step 9 -- Integrate into the SPL
 
-The SPL needs to know about the new feature and its constraint (`notes => auth`).
+Your feature imports `User` from auth (the FK), so the SPL needs to know that `notes` depends on `auth`. Without this constraint, `product:validate` would not enforce the dependency and `feature:order` could load notes before auth.
 
-Deselect the product first:
+First, deselect the product (SPL commands require detached mode):
 
 ```bash
 splent product:deselect
 ```
 
-Edit `splent_catalog/sample_splent_spl/sample_splent_spl.uvl` and add `notes` as an optional feature and the constraint:
+Now run `spl:fix` to auto-detect the missing constraint from your code:
 
-```
-features
-	sample_splent_app
-		mandatory
-			auth {org 'splent-io', package 'splent_feature_auth'}
-		mandatory
-			public {org 'splent-io', package 'splent_feature_public'}
-		optional
-			redis {org 'splent-io', package 'splent_feature_redis'}
-		optional
-			mail {org 'splent-io', package 'splent_feature_mail'}
-		optional
-			confirmemail {org 'splent-io', package 'splent_feature_confirmemail'}
-		optional
-			profile {org 'splent-io', package 'splent_feature_profile'}
-		optional
-			reset {org 'splent-io', package 'splent_feature_reset'}
-		optional
-			notes {org 'splent-io', package 'splent_feature_notes'}
-constraints
-	profile => auth
-	confirmemail => mail
-	reset => mail
-	confirmemail => auth
-	reset => auth
-	notes => auth
+```bash
+splent spl:fix sample_splent_spl
 ```
 
-Alternatively, you can run `splent spl:fix sample_splent_spl` to auto-repair the UVL after manual edits.
+```
+  splent_feature_notes imports splent_feature_auth
+    → constraint "notes => auth" not in UVL
+    Add it? [Y/n]: y
+    ✅ Added: notes => auth
+
+  1 constraint(s) added.
+```
+
+`spl:fix` scanned the source code of all features declared in the SPL, found that `splent_feature_notes` imports from `splent_feature_auth`, and offered to add the constraint.
+
+Verify the result:
+
+```bash
+splent spl:features sample_splent_spl
+```
+
+```
+  - auth
+  - confirmemail
+  - mail
+  - notes          ← your new feature
+  - profile
+  - public
+  - redis
+  - reset
+  - sample_splent_spl  (root)
+```
+
+Check the dependency:
+
+```bash
+splent spl:deps notes sample_splent_spl
+```
+
+```
+  Dependencies of 'notes' (features it requires):
+  - auth
+```
+
+{: .note }
+> You can also edit the UVL file manually at `splent_catalog/sample_splent_spl/sample_splent_spl.uvl`. Add `notes` as an optional feature with `{org 'splent-io', package 'splent_feature_notes'}` and the constraint `notes => auth`. `spl:fix` does this automatically.
+
+Now re-select the product:
+
+```bash
+splent product:select my_first_app
+```
 
 ---
 
 ## Step 10 -- Add the feature to the product
 
 ```bash
-splent product:select my_first_app
 splent feature:add splent-io/splent_feature_notes
 ```
 
