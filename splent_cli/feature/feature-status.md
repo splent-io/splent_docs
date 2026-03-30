@@ -26,7 +26,7 @@ Show the lifecycle state of every feature attached to the active product.
 ## Usage
 
 ```
-splent feature:status [--json]
+splent feature:status [--json] [--integrity] [--fix] [--timeline]
 ```
 
 ---
@@ -36,6 +36,9 @@ splent feature:status [--json]
 | Option | Description |
 |--------|-------------|
 | `--json` | Output the raw `splent.manifest.json` content as JSON. |
+| `--integrity` | Verify manifest state against actual system (symlinks, pip, migrations). |
+| `--fix` | Auto-correct detected integrity issues (reinstall pip, recreate symlinks, etc.). Implies `--integrity`. |
+| `--timeline` | Show a vertical graph of feature lifecycle transitions in GitKraken style. |
 
 ---
 
@@ -150,6 +153,91 @@ Returns the full `splent.manifest.json`:
   }
 }
 ```
+
+---
+
+## Integrity check
+
+Use `--integrity` to verify that the manifest reflects the actual state of the system. Each feature is checked against three criteria: symlink resolution, pip installation, and migration status.
+
+```
+splent feature:status --integrity
+```
+
+```
+  Integrity check — sample_splent_app
+  ─────────────────────────────────────────────────────────────────────────────
+  splent_feature_auth@v1.2.7
+    [✔] symlink resolves to .splent_cache/features/splent_io/splent_feature_auth@v1.2.7
+    [✔] pip package installed (splent_feature_auth 1.2.7)
+    [✔] migrations applied (3/3 revisions)
+
+  splent_feature_mail@v1.2.7
+    [✔] symlink resolves to .splent_cache/features/splent_io/splent_feature_mail@v1.2.7
+    [✖] pip package not installed
+    [✖] migrations pending (0/2 revisions)
+
+  ─────────────────────────────────────────────────────────────────────────────
+  Result: 1 feature has integrity issues
+```
+
+---
+
+## Auto-fix
+
+Use `--fix` to automatically correct detected integrity issues. This implies `--integrity` and will attempt to reinstall pip packages, recreate broken symlinks, and report any issues that require manual intervention.
+
+```
+splent feature:status --fix
+```
+
+```
+  Integrity fix — sample_splent_app
+  ─────────────────────────────────────────────────────────────────────────────
+  splent_feature_mail@v1.2.7
+    [✖] pip package not installed
+        → reinstalling via pip install -e ... done
+    [✖] migrations pending (0/2 revisions)
+        → run `splent db:upgrade` to apply migrations
+
+  ─────────────────────────────────────────────────────────────────────────────
+  Fixed: 1 issue    Remaining: 1 issue (manual action required)
+```
+
+---
+
+## Timeline
+
+Use `--timeline` to display a vertical graph of lifecycle transitions for each feature, showing when each state change occurred.
+
+```
+splent feature:status --timeline
+```
+
+```
+  Feature timeline — sample_splent_app
+  ─────────────────────────────────────────────────────────────────────────────
+
+  splent_feature_auth@v1.2.7
+  ┬─ ○ declared       2026-03-20 09:00:12
+  ├─ ◐ installed      2026-03-20 09:00:30
+  ├─ ◑ migrated       2026-03-20 09:00:45
+  └─ ● active         2026-03-20 09:01:02
+
+  splent_feature_mail@v1.2.7
+  ┬─ ○ declared       2026-03-22 14:10:00
+  ├─ ◐ installed      2026-03-22 14:10:18
+  │
+  │  ─── NOW ───
+  │
+  └─ (migrated)       pending
+```
+
+### Reading the timeline
+
+- **State symbols**: `○` declared, `◐` installed, `◑` migrated, `●` active
+- **Tree connectors**: `┬─` first transition, `├─` intermediate, `└─` final reached state
+- **NOW line**: inserted between the last completed transition and the next pending state
 
 ---
 

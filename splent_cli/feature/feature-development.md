@@ -27,3 +27,6 @@ Day-to-day commands for working on features. These cover source control operatio
 | [`feature:drift`](/cli/feature/drift) | Show which SPLENT-owned scaffold files have drifted from the current templates |
 | [`feature:translate`](/cli/feature/translate) | Extract, init, or compile translations (i18n) for features |
 | [`feature:sync-template`](/cli/feature/sync-template) | Apply template updates to SPLENT-owned feature scaffold files |
+
+{: .note }
+> Use `feature:status --integrity` to verify that symlinks, pip packages, and migrations are in sync with the manifest. Add `--fix` to auto-correct detected issues.
