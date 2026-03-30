@@ -2,6 +2,7 @@
 layout: default
 title: SPL
 parent: SPLENT CLI
+permalink: /cli/spl
 has_children: true
 nav_order: 13
 ---

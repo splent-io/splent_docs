@@ -67,5 +67,5 @@ splent spl:fix
 ## See also
 
 - [`product:validate`](/cli/product/validate) — validate UVL model syntax
-- [`spl:deps`](/cli/uvl/deps) — show dependency tree from UVL
+- [`spl:deps`](/cli/spl/deps) — show dependency tree from UVL
 - [`check:deps`](/cli/check/deps) — validate code imports match UVL constraints

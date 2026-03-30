@@ -3,6 +3,7 @@ layout: default
 title: "check:infra"
 parent: Check
 grand_parent: SPLENT CLI
+permalink: /cli/check/infra
 nav_order: 8
 ---
 
