@@ -22,19 +22,98 @@ Signals provide event-driven pub/sub for inter-feature communication. A producer
 
 ---
 
-## Overview
+## The problem: tight coupling between features
 
-Features often need to react to events in other features. For example, when a user registers (auth), the profile feature should auto-create a `UserProfile`. Without signals, profile would need to import auth's service layer directly, creating tight coupling that breaks when auth is removed from the product.
+When a user registers, the profile feature needs to create a `UserProfile`. Without signals, the auth feature has to know about profile and call it directly:
 
-Signals solve this by introducing a publish/subscribe layer:
+### Without signals (the wrong way)
+
+```python
+# splent_feature_auth/services.py
+
+from splent_io.splent_feature_profile.models import UserProfile  # direct import!
+from splent_framework.db import db
+
+class AuthenticationService:
+    def create_user(self, email, password, name, surname):
+        user = User(email=email)
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+
+        # Auth knows about profile — tight coupling
+        profile = UserProfile(user_id=user.id, name=name, surname=surname)
+        db.session.add(profile)
+        db.session.commit()
+
+        return user
+```
+
+**Problems:**
+
+1. **Auth depends on profile.** If you remove `splent_feature_profile` from the product, auth crashes on import. In an SPL where profile is optional, this is unacceptable.
+2. **Every new listener means editing auth.** Want to create a billing account on registration? Edit auth again. Want to send a welcome email? Edit auth again. Auth becomes a dumping ground.
+3. **You can't see who reacts to what.** The coupling is hidden inside service methods. No way to inspect it.
+
+### With signals (the right way)
+
+```python
+# splent_feature_auth/signals.py  — auth defines the signal
+from splent_framework.signals.signal_utils import define_signal
+
+user_registered = define_signal("user-registered", "splent_feature_auth")
+```
+
+```python
+# splent_feature_auth/services.py  — auth emits it
+from splent_io.splent_feature_auth.signals import user_registered
+
+class AuthenticationService:
+    def create_user(self, email, password, **kwargs):
+        user = User(email=email)
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+
+        # Auth knows nothing about profile, billing, email...
+        user_registered.send(self, user=user, **kwargs)
+        return user
+```
+
+```python
+# splent_feature_profile/signals.py  — profile reacts
+from splent_framework.signals.signal_utils import connect_signal
+
+@connect_signal("user-registered", "splent_feature_profile")
+def on_user_registered(sender, user, **kwargs):
+    profile = UserProfile(user_id=user.id, name=kwargs.get("name", ""))
+    db.session.add(profile)
+    db.session.commit()
+```
+
+**What this fixes:**
+
+1. **Auth has zero knowledge of profile.** Remove profile from the product and auth keeps working. The signal fires, nobody listens, nothing happens.
+2. **Adding a new listener never touches auth.** Billing just adds its own `@connect_signal("user-registered", ...)` handler. Auth is never modified.
+3. **Full introspection.** Run `splent product:signals` and see exactly who emits what and who listens:
+
+```
+  SIGNAL           EMITTED BY           LISTENERS
+  ──────────────────────────────────────────────────────────
+  user-registered  splent_feature_auth  splent_feature_profile, splent_feature_billing
+```
+
+---
+
+## How it works
+
+SPLENT signals are built on [blinker](https://blinker.readthedocs.io/) with a shared namespace so that all feature signals are discoverable and introspectable.
 
 ```
 auth emits "user-registered"  -->  profile listens  -->  creates UserProfile
                                    billing listens  -->  creates BillingAccount
                                    (auth knows nothing about profile or billing)
 ```
-
-SPLENT signals are built on [blinker](https://blinker.readthedocs.io/) and use a shared namespace so that all feature signals are discoverable and introspectable.
 
 ---
 
