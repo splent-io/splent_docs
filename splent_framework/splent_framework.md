@@ -33,6 +33,7 @@ splent_framework/
 │   ├── session_manager.py         SessionManager
 │   ├── jinja_manager.py           JinjaManager
 │   ├── error_handler_manager.py   ErrorHandlerManager
+│   ├── locale_manager.py          LocaleManager
 │   └── task_queue_manager.py      TaskQueueManager
 ├── blueprints/
 │   └── base_blueprint.py          BaseBlueprint
@@ -76,6 +77,7 @@ create_app(config_name)
   ├── SessionManager(app)                init Flask-Session
   ├── LoggingManager(app)                configure logging
   ├── ErrorHandlerManager(app)           register HTTP error handlers
+  ├── LocaleManager(app)                 init Flask-Babel, locale selector
   ├── JinjaManager(app, context)         context processors + template hooks
   └── FeatureManager(app).register_features()
         │
@@ -87,7 +89,8 @@ create_app(config_name)
               ├── add to sys.path + import
               ├── call feature.config.inject_config(app)
               ├── call feature.init_feature(app)
-              └── register Blueprint instances
+              ├── register Blueprint instances
+              └── register translations/ directory with LocaleManager
 ```
 
 See [Application initialization](/framework/application-initialization) for the full breakdown.
@@ -125,6 +128,7 @@ In `config.py` (optional, at the feature root):
 | `SessionManager` | `managers/session_manager.py` | Flask-Session (Redis-backed or filesystem) |
 | `JinjaManager` | `managers/jinja_manager.py` | Context processors + template hook globals |
 | `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400/401/404/500 error handlers with product override |
+| `LocaleManager` | `managers/locale_manager.py` | Flask-Babel initialization, per-feature translation directory registration |
 | `TaskQueueManager` | `managers/task_queue_manager.py` | RQ (Redis Queue) singleton for background tasks |
 
 ---
@@ -150,4 +154,5 @@ In `config.py` (optional, at the feature root):
 | [Base classes](/framework/base-classes) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |
 | [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars` |
+| [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |
 | [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |
