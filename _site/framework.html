@@ -170,11 +170,11 @@
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
-              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/signals" class="nav-list-link">Signals</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
+    </button><a href="/framework" class="nav-list-link">SPLENT Framework</a><ul class="nav-list"><li class="nav-list-item"><a href="/framework/application-initialization" class="nav-list-link">Application initialization</a></li><li class="nav-list-item"><a href="/framework/configuration" class="nav-list-link">Configuration</a></li><li class="nav-list-item"><a href="/framework/feature-loading" class="nav-list-link">Feature loading</a></li><li class="nav-list-item"><a href="/framework/base-classes" class="nav-list-link">Base classes</a></li><li class="nav-list-item"><a href="/framework/database" class="nav-list-link">Database</a></li><li class="nav-list-item"><a href="/framework/template-system" class="nav-list-link">Template system</a></li><li class="nav-list-item"><a href="/framework/signals" class="nav-list-link">Signals</a></li><li class="nav-list-item"><a href="/framework/i18n" class="nav-list-link">Internationalization (i18n)</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT CLI category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/cli" class="nav-list-link">SPLENT CLI</a><ul class="nav-list"><li class="nav-list-item"><a href="/cli/feature" class="nav-list-link">Features Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Discovery category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -232,6 +232,8 @@
                 <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/translate" class="nav-list-link">feature:translate</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Contracts & Hooks category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/feature/contracts" class="nav-list-link">Feature Contracts & Hooks</a><ul class="nav-list"><li class="nav-list-item">
@@ -533,6 +535,7 @@
 │   ├── session_manager.py         SessionManager
 │   ├── jinja_manager.py           JinjaManager
 │   ├── error_handler_manager.py   ErrorHandlerManager
+│   ├── locale_manager.py          LocaleManager
 │   └── task_queue_manager.py      TaskQueueManager
 ├── blueprints/
 │   └── base_blueprint.py          BaseBlueprint
@@ -579,6 +582,7 @@
   ├── SessionManager(app)                init Flask-Session
   ├── LoggingManager(app)                configure logging
   ├── ErrorHandlerManager(app)           register HTTP error handlers
+  ├── LocaleManager(app)                 init Flask-Babel, locale selector
   ├── JinjaManager(app, context)         context processors + template hooks
   └── FeatureManager(app).register_features()
         │
@@ -590,7 +594,8 @@
               ├── add to sys.path + import
               ├── call feature.config.inject_config(app)
               ├── call feature.init_feature(app)
-              └── register Blueprint instances
+              ├── register Blueprint instances
+              └── register translations/ directory with LocaleManager
 </code></pre></div></div>
 
 <p>See <a href="/framework/application-initialization">Application initialization</a> for the full breakdown.</p><hr />
@@ -714,6 +719,11 @@
       <td>400/401/404/500 error handlers with product override</td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">LocaleManager</code></td>
+      <td><code class="language-plaintext highlighter-rouge">managers/locale_manager.py</code></td>
+      <td>Flask-Babel initialization, per-feature translation directory registration</td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">TaskQueueManager</code></td>
       <td><code class="language-plaintext highlighter-rouge">managers/task_queue_manager.py</code></td>
       <td>RQ (Redis Queue) singleton for background tasks</td>
@@ -802,6 +812,10 @@
       <td><code class="language-plaintext highlighter-rouge">JinjaManager</code>, template hooks, <code class="language-plaintext highlighter-rouge">inject_context_vars</code></td>
     </tr>
     <tr>
+      <td><a href="/framework/i18n">Internationalization (i18n)</a></td>
+      <td><code class="language-plaintext highlighter-rouge">LocaleManager</code>, per-feature translations, Flask-Babel integration</td>
+    </tr>
+    <tr>
       <td><a href="/contributing/testing-the-framework">Testing</a></td>
       <td>pytest fixtures, test client, DB isolation</td>
     </tr>
@@ -841,6 +855,10 @@
 
   <li>
     <a href="/framework/signals">Signals</a>
+  </li>
+
+  <li>
+    <a href="/framework/i18n">Internationalization (i18n)</a>
   </li>
 
 </ul>
