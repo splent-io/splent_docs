@@ -23,14 +23,19 @@ splent product:status [--dev] [--prod]
 ## Example output
 
 ```
-sample_splent_app  [dev]
+my_first_app  [dev]
 
-  SOURCE                        SERVICE                        STATUS         PORTS
-  ─────────────────────────────────────────────────────────────────────────────────────────
-  splent_feature_redis@v1.2.7   splent_feature_redis           running        6380→6379
-  splent_feature_mail@v1.2.7    splent_feature_mail_mailhog    running        1025→1025, 8025→8025
-  sample_splent_app             sample_splent_app_db           running        33329→3306
-  sample_splent_app             sample_splent_app_web          running        5269→5000
+  SOURCE                   SERVICE                        STATUS         PORTS
+  ────────────────────────────────────────────────────────────────────────────────
+  splent_feature_redis     splent_feature_redis           running        6971→6379
+  splent_feature_mailhog   splent_feature_mailhog         running        1616→1025, 8616→8025
+  my_first_app             my_first_app_db                running        33651→3306
+  my_first_app             my_first_app_web               running        5591→5000
+
+  Accessible services:
+  ────────────────────────────────────────────────────────────────────────────────
+    Mailhog              http://localhost:8616
+    App                  http://localhost:5591
 ```
 
 ---
@@ -67,6 +72,10 @@ Each container is shown with:
 - **Green** — running / healthy
 - **Yellow** — starting / restarting
 - **Red** — exited / stopped / unhealthy
+
+### Accessible services
+
+At the bottom, the command lists services that are accessible via a web browser. It detects HTTP ports (Flask on 5000, Mailhog UI on 8025, etc.) and shows their `http://localhost:PORT` URLs. Non-HTTP services (databases, Redis, SMTP) are excluded.
 
 ---
 
