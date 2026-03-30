@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -540,6 +550,12 @@
   <li><a href="#when-states-are-updated" id="markdown-toc-when-states-are-updated">When states are updated</a></li>
   <li><a href="#state-guards" id="markdown-toc-state-guards">State guards</a></li>
   <li><a href="#json-output" id="markdown-toc-json-output">JSON output</a></li>
+  <li><a href="#integrity-check" id="markdown-toc-integrity-check">Integrity check</a></li>
+  <li><a href="#auto-fix" id="markdown-toc-auto-fix">Auto-fix</a></li>
+  <li><a href="#timeline" id="markdown-toc-timeline">Timeline</a>    <ol>
+      <li><a href="#reading-the-timeline" id="markdown-toc-reading-the-timeline">Reading the timeline</a></li>
+    </ol>
+  </li>
   <li><a href="#requirements" id="markdown-toc-requirements">Requirements</a></li>
   <li><a href="#see-also" id="markdown-toc-see-also">See also</a></li>
 </ol><hr />
@@ -552,7 +568,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status [--json]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status [--json] [--integrity] [--fix] [--timeline]
 </code></pre></div></div><hr />
 <h2 id="options">
   
@@ -574,6 +590,18 @@
     <tr>
       <td><code class="language-plaintext highlighter-rouge">--json</code></td>
       <td>Output the raw <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> content as JSON.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--integrity</code></td>
+      <td>Verify manifest state against actual system (symlinks, pip, migrations).</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--fix</code></td>
+      <td>Auto-correct detected integrity issues (reinstall pip, recreate symlinks, etc.). Implies <code class="language-plaintext highlighter-rouge">--integrity</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--timeline</code></td>
+      <td>Show a vertical graph of feature lifecycle transitions in GitKraken style.</td>
     </tr>
   </tbody>
 </table></div><hr />
@@ -776,7 +804,7 @@
       <td><code class="language-plaintext highlighter-rouge">splent db:rollback &lt;feature&gt;</code></td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">feature:upgrade</code></td>
+      <td><code class="language-plaintext highlighter-rouge">feature:rename</code></td>
       <td><code class="language-plaintext highlighter-rouge">splent db:rollback &lt;feature&gt;</code></td>
     </tr>
   </tbody>
@@ -816,6 +844,105 @@
   </span><span class="p">}</span><span class="w">
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div></div><hr />
+<h2 id="integrity-check">
+  
+  
+    <a href="#integrity-check" class="anchor-heading" aria-labelledby="integrity-check"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Integrity check
+  
+  
+</h2>
+    
+
+<p>Use <code class="language-plaintext highlighter-rouge">--integrity</code> to verify that the manifest reflects the actual state of the system. Each feature is checked against three criteria: symlink resolution, pip installation, and migration status.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status --integrity
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Integrity check — sample_splent_app
+  ─────────────────────────────────────────────────────────────────────────────
+  splent_feature_auth@v1.2.7
+    [✔] symlink resolves to .splent_cache/features/splent_io/splent_feature_auth@v1.2.7
+    [✔] pip package installed (splent_feature_auth 1.2.7)
+    [✔] migrations applied (3/3 revisions)
+
+  splent_feature_mail@v1.2.7
+    [✔] symlink resolves to .splent_cache/features/splent_io/splent_feature_mail@v1.2.7
+    [✖] pip package not installed
+    [✖] migrations pending (0/2 revisions)
+
+  ─────────────────────────────────────────────────────────────────────────────
+  Result: 1 feature has integrity issues
+</code></pre></div></div><hr />
+<h2 id="auto-fix">
+  
+  
+    <a href="#auto-fix" class="anchor-heading" aria-labelledby="auto-fix"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Auto-fix
+  
+  
+</h2>
+    
+
+<p>Use <code class="language-plaintext highlighter-rouge">--fix</code> to automatically correct detected integrity issues. This implies <code class="language-plaintext highlighter-rouge">--integrity</code> and will attempt to reinstall pip packages, recreate broken symlinks, and report any issues that require manual intervention.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status --fix
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Integrity fix — sample_splent_app
+  ─────────────────────────────────────────────────────────────────────────────
+  splent_feature_mail@v1.2.7
+    [✖] pip package not installed
+        → reinstalling via pip install -e ... done
+    [✖] migrations pending (0/2 revisions)
+        → run `splent db:upgrade` to apply migrations
+
+  ─────────────────────────────────────────────────────────────────────────────
+  Fixed: 1 issue    Remaining: 1 issue (manual action required)
+</code></pre></div></div><hr />
+<h2 id="timeline">
+  
+  
+    <a href="#timeline" class="anchor-heading" aria-labelledby="timeline"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Timeline
+  
+  
+</h2>
+    
+
+<p>Use <code class="language-plaintext highlighter-rouge">--timeline</code> to display a vertical graph of lifecycle transitions for each feature, showing when each state change occurred.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:status --timeline
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Feature timeline — sample_splent_app
+  ─────────────────────────────────────────────────────────────────────────────
+
+  splent_feature_auth@v1.2.7
+  ┬─ ○ declared       2026-03-20 09:00:12
+  ├─ ◐ installed      2026-03-20 09:00:30
+  ├─ ◑ migrated       2026-03-20 09:00:45
+  └─ ● active         2026-03-20 09:01:02
+
+  splent_feature_mail@v1.2.7
+  ┬─ ○ declared       2026-03-22 14:10:00
+  ├─ ◐ installed      2026-03-22 14:10:18
+  │
+  │  ─── NOW ───
+  │
+  └─ (migrated)       pending
+</code></pre></div></div>
+<h3 id="reading-the-timeline">
+  
+  
+    <a href="#reading-the-timeline" class="anchor-heading" aria-labelledby="reading-the-timeline"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Reading the timeline
+  
+  
+</h3>
+    
+
+<ul>
+  <li><strong>State symbols</strong>: <code class="language-plaintext highlighter-rouge">○</code> declared, <code class="language-plaintext highlighter-rouge">◐</code> installed, <code class="language-plaintext highlighter-rouge">◑</code> migrated, <code class="language-plaintext highlighter-rouge">●</code> active</li>
+  <li><strong>Tree connectors</strong>: <code class="language-plaintext highlighter-rouge">┬─</code> first transition, <code class="language-plaintext highlighter-rouge">├─</code> intermediate, <code class="language-plaintext highlighter-rouge">└─</code> final reached state</li>
+  <li><strong>NOW line</strong>: inserted between the last completed transition and the next pending state</li>
+</ul><hr />
 <h2 id="requirements">
   
   

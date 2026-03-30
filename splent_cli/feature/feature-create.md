@@ -63,10 +63,14 @@ splent_feature_notes/                     ← workspace root (editable)
 │           ├── repositories.py
 │           ├── services.py
 │           ├── hooks.py                  ← Bundle registration via layout.scripts
+│           ├── config.py                 ← Feature-specific configuration
+│           ├── signals.py                ← Signal definitions and connections
 │           ├── seeders.py
 │           ├── templates/
 │           │   └── splent_feature_notes/
 │           │       └── index.html
+│           ├── translations/
+│           │   └── .gitkeep
 │           ├── assets/
 │           │   └── js/
 │           │       ├── scripts.js
@@ -146,6 +150,10 @@ register_template_hook("layout.scripts", <feature_name>_scripts)
 ```
 
 Registers the feature's compiled JS bundle via the `layout.scripts` hook. The product's `base_template.html` renders all registered scripts automatically -- features never hardcode `{% raw %}{% block scripts %}{% endraw %}` in their own templates. See [Extensibility: bundle registration](/foundations/extensibility#bundle-registration-via-layoutscripts) for details.
+
+### `config.py` — Feature-specific configuration
+
+Holds configuration constants and defaults for the feature. When the contract is inferred (via `feature:contract --write` or `feature:release`), the command checks if `config.py` is missing or stale and offers to regenerate it with `feature:inject-config`.
 
 ### Test structure
 

@@ -10,7 +10,7 @@ nav_order: 9
 # check:product
 {: .no_toc }
 
-Validate the active product's feature integration: environment variables, symlinks, configuration, blueprint registration, and contracts.
+Validate the active product's feature integration: environment variables, symlinks, configuration, and blueprint registration.
 {: .fs-4 .fw-300 }
 
 ---
@@ -35,44 +35,79 @@ splent check:product
 
 | Check | Description |
 |-------|-------------|
-| **Env vars from contracts** | Validates that every environment variable declared in feature contracts exists in the product's `docker/.env` file. |
-| **Symlink resolution** | Verifies that all feature symlinks in `{product}/features/` resolve to valid targets (workspace root for editable, `.splent_cache/` for pinned). |
-| **Config overwrites** | Detects when multiple features declare overlapping configuration keys, which could cause silent overwrites at runtime. |
-| **Blueprint registration** | Checks that every declared feature has its blueprints registered in the Flask application factory. |
-| **Stale contracts** | Detects contracts that are out of date with the feature's current `contract.toml`. Offers an interactive prompt to refresh them. |
+| **Env vars** | Validates that every env var declared in feature contracts is available -- either in `docker/.env` or injected at runtime by a feature's `inject_config`. Variables satisfied by refinement features (e.g. mailhog overriding mail's SMTP vars) are not flagged. |
+| **Symlinks** | Verifies that all feature symlinks in `{product}/features/` resolve to valid targets. |
+| **Config overwrites** | Shows when a feature's config key is overwritten by another feature (e.g. mailhog overriding mail's `MAIL_SERVER`). |
+| **Blueprints** | Lists all feature blueprints registered in the Flask app. |
 
 ---
 
 ## Example output
 
 ```
-  check:product — sample_splent_app
-  ─────────────────────────────────────────────────────────────────────────────
+  check:product -- my_first_app
 
-  Env vars
-    [PASS] splent_feature_auth: FLASK_SECRET_KEY found in docker/.env
-    [PASS] splent_feature_auth: AUTH_TOKEN_EXPIRY found in docker/.env
-    [FAIL] splent_feature_mail: MAIL_SERVER not found in docker/.env
-    [FAIL] splent_feature_mail: MAIL_PORT not found in docker/.env
+  Env Vars
+
+  Variable                        Feature(s)                 Source          Status
+  ------------------------------  -------------------------  --------------  ----------
+  CONFIRM_EMAIL_SALT              confirmemail               inject_config   ✔
+  CONFIRM_EMAIL_TOKEN_MAX_AGE     confirmemail               inject_config   ✔
+  MAIL_DEFAULT_SENDER             mail, mailhog              docker/.env     ✔
+  MAIL_PASSWORD                   mail                       inject_config   ✔
+  MAIL_PORT                       mail                       inject_config   ✔
+  MAIL_SERVER                     mail                       inject_config   ✔
+  REDIS_URL                       redis, session_redis       docker/.env     ✔
 
   Symlinks
-    [PASS] splent_feature_auth@v1.2.7 → .splent_cache/features/splent_io/splent_feature_auth@v1.2.7
-    [PASS] splent_feature_profile → /workspace/splent_feature_profile
-    [FAIL] splent_feature_redis@v1.2.7 → (broken symlink)
 
-  Config overwrites
-    [WARN] Key "SESSION_TYPE" declared by both splent_feature_auth and splent_feature_redis
+  Feature                    Status
+  -------------------------  ----------
+  admin                      ✔
+  auth@v1.5.3                ✔
+  mail                       ✔
+  ...
 
-  Blueprint registration
-    [PASS] All 7 features have registered blueprints
+  Config Overwrites
 
-  Contracts
-    [STALE] splent_feature_auth: contract.toml modified since last sync
-            Refresh now? [y/N]:
+  Key                        Set by                     Overwritten by
+  -------------------------  -------------------------  -------------------------
+  MAIL_PORT                  mail                       mailhog
+  MAIL_SERVER                mail                       mailhog
+  MAIL_USE_TLS               mail                       mailhog
 
-  ─────────────────────────────────────────────────────────────────────────────
-  Result: 3 failures, 1 warning, 1 stale contract
+  Blueprints
+
+  Blueprint             Feature
+  --------------------  -------------------------
+  admin_bp              admin
+  auth_bp               auth
+  mail_bp               mail
+  ...
+
+  4 passed, 3 warnings
 ```
+
+### Env var sources
+
+| Source | Meaning |
+|--------|---------|
+| `docker/.env` | Variable is set in the product's `docker/.env` file. |
+| `inject_config` | Variable is injected into `app.config` by a feature's `config.py` at runtime. |
+| `--` | Variable is not found anywhere -- action required. |
+
+When multiple features require the same variable (e.g. `REDIS_URL` used by both `redis` and `session_redis`), they are grouped into a single row.
+
+Variables overwritten by refinement features (visible in the Config Overwrites table) are considered satisfied and not flagged as missing.
+
+---
+
+## Missing env vars
+
+If a variable is missing, you have two options:
+
+1. **Add it to `docker/.env`** via `splent product:env --merge --dev`
+2. **Add a `config.py`** to the feature with `inject_config(app)` -- use `splent feature:inject-config <feature>` to auto-generate it from `os.getenv()` calls in the source code.
 
 ---
 
@@ -83,6 +118,7 @@ splent check:product
 
 ## See also
 
-- [feature:status --integrity](/cli/feature/status) -- verify manifest state against the system
-- [product:validate](/cli/product/validate) -- validate product configuration against the SPL model
-- [check:features](/cli/check/features) -- check feature-level health
+- [`feature:inject-config`](/cli/feature/inject-config) -- generate `config.py` from env vars in source code
+- [`feature:status`](/cli/feature/status) -- verify manifest state
+- [`check:features`](/cli/check/features) -- check feature-level health
+- [`product:env`](/cli/product/env) -- merge environment files

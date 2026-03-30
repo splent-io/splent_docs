@@ -63,9 +63,26 @@ If you confirm, it rolls back the dependents in reverse UVL order first, then th
 
 ---
 
+## Orphan cleanup
+
+If the feature is no longer declared in `pyproject.toml` but still has an entry in `splent_migrations` (shown as `⚠ orphan` in `db:status`), the command detects this and offers to remove the stale database entry:
+
+```
+$ splent db:rollback splent_feature_notes
+
+  ⚠️  Feature 'splent_feature_notes' is not declared but has a DB entry (orphan).
+  Remove the orphan entry from splent_migrations? [y/N]: y
+  ✅ Removed 'splent_feature_notes' from splent_migrations.
+```
+
+This only removes the tracking entry -- it does **not** drop tables. To remove the actual tables, use `splent db:console` and run `DROP TABLE` manually.
+
+---
+
 ## Safety checks
 
-- **Feature not declared**: If the feature is not in the product's `pyproject.toml`, the command exits with a clear error.
+- **Feature not declared (no DB entry)**: If the feature is not in `pyproject.toml` and has no DB entry, the command exits with a clear error.
+- **Feature not declared (orphan)**: If the feature has a DB entry but is not declared, the command offers to clean up the orphan entry.
 - **No migrations**: If the feature has no `migrations/` directory, the command shows a warning and exits cleanly (no crash).
 - **Lifecycle state**: After rollback, the feature state regresses to `installed` (if fully rolled back) or stays at `migrated` (if partial).
 

@@ -25,4 +25,4 @@ These commands manage the running state of a product. Use them to start and stop
 | [`product:console`](/cli/product/console) | Interactive Python shell with app, db, and models loaded |
 | [`product:logs`](/cli/product/logs) | Stream logs from Docker Compose services |
 | [`product:port`](/cli/product/port) | Show the product URL and port |
-| [`product:status`](/cli/product/status) | Show Docker container status |
+| [`product:docker`](/cli/product/docker) | Show Docker container status |

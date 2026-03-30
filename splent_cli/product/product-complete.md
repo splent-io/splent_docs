@@ -17,7 +17,7 @@ Automatically add missing required features to `pyproject.toml` based on UVL con
 ## Usage
 
 ```
-splent product:complete [--workspace PATH] [--pyproject PATH] [--default-org ORG] [--yes] [--dry-run]
+splent product:complete [--pyproject PATH] [--default-org ORG] [--yes] [--dry-run]
 ```
 
 ### Examples
@@ -40,7 +40,6 @@ splent product:complete --yes
 
 | Option | Description |
 |--------|-------------|
-| `--workspace` | Override the workspace path. |
 | `--pyproject` | Override the `pyproject.toml` path. |
 | `--default-org` | If set, omit the `org/` prefix for that org when writing dependency specs. |
 | `--yes` | Apply changes without prompting for confirmation. |

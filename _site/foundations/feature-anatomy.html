@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -533,6 +543,8 @@
   <li><a href="#where-features-live" id="markdown-toc-where-features-live">Where features live</a></li>
   <li><a href="#key-files-explained" id="markdown-toc-key-files-explained">Key files explained</a>    <ol>
       <li><a href="#__init__py" id="markdown-toc-__init__py"><code class="language-plaintext highlighter-rouge">__init__.py</code></a></li>
+      <li><a href="#configpy" id="markdown-toc-configpy"><code class="language-plaintext highlighter-rouge">config.py</code></a></li>
+      <li><a href="#commandspy" id="markdown-toc-commandspy"><code class="language-plaintext highlighter-rouge">commands.py</code></a></li>
       <li><a href="#modelspy" id="markdown-toc-modelspy"><code class="language-plaintext highlighter-rouge">models.py</code></a></li>
       <li><a href="#servicespy" id="markdown-toc-servicespy"><code class="language-plaintext highlighter-rouge">services.py</code></a></li>
       <li><a href="#decoratorspy" id="markdown-toc-decoratorspy"><code class="language-plaintext highlighter-rouge">decorators.py</code></a></li>
@@ -592,6 +604,8 @@
 │   └── splent_io/              # Namespace package (shared across all features)
 │       └── splent_feature_auth/
 │           ├── __init__.py     # Blueprint + init_feature() + inject_context_vars()
+│           ├── config.py       # inject_config(app) — env vars → app.config
+│           ├── commands.py     # CLI commands contributed to `splent feature:&lt;name&gt;`
 │           ├── models.py       # SQLAlchemy models
 │           ├── repositories.py # Data access layer (BaseRepository)
 │           ├── services.py     # Business logic (BaseService) + signals
@@ -601,6 +615,10 @@
 │           ├── hooks.py        # Template hook registrations
 │           ├── seeders.py      # Database seeder (BaseSeeder)
 │           ├── signals.py      # Signal handlers (listens to other features)
+│           │
+│           ├── translations/   # i18n (Flask-Babel .po/.mo files per locale)
+│           │   └── es/
+│           │       └── LC_MESSAGES/
 │           │
 │           ├── templates/      # Jinja2 templates
 │           │   ├── auth/       # Feature templates (namespaced by blueprint)
@@ -709,6 +727,56 @@
 </code></pre></div></div>
 
 <p><code class="language-plaintext highlighter-rouge">BaseBlueprint</code> extends Flask’s <code class="language-plaintext highlighter-rouge">Blueprint</code> with automatic asset route registration and feature path resolution.</p>
+<h3 id="configpy">
+  
+  
+    <a href="#configpy" class="anchor-heading" aria-labelledby="configpy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">config.py</code>
+  
+  
+</h3>
+    
+
+<p>Injects environment variables into <code class="language-plaintext highlighter-rouge">app.config</code> during feature loading. This is how the framework tracks which env vars a feature uses, and how refinement features (like mailhog overriding mail’s SMTP settings) work:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+
+<span class="k">def</span> <span class="nf">inject_config</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">update</span><span class="p">({</span>
+        <span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">smtp.example.com</span><span class="sh">"</span><span class="p">),</span>
+        <span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">:</span> <span class="nf">int</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">587</span><span class="sh">"</span><span class="p">)),</span>
+        <span class="sh">"</span><span class="s">MAIL_USE_TLS</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USE_TLS</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">True</span><span class="sh">"</span><span class="p">).</span><span class="nf">lower</span><span class="p">()</span> <span class="o">==</span> <span class="sh">"</span><span class="s">true</span><span class="sh">"</span><span class="p">,</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+
+<blockquote class="important">
+  <p>Without <code class="language-plaintext highlighter-rouge">config.py</code>, env vars used directly via <code class="language-plaintext highlighter-rouge">os.getenv()</code> in services are invisible to the framework. Use <a href="/cli/feature/inject-config"><code class="language-plaintext highlighter-rouge">feature:inject-config</code></a> to auto-generate this file from your source code.</p>
+</blockquote>
+<h3 id="commandspy">
+  
+  
+    <a href="#commandspy" class="anchor-heading" aria-labelledby="commandspy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">commands.py</code>
+  
+  
+</h3>
+    
+
+<p>Optional. Defines CLI commands contributed by the feature. Commands are auto-discovered by the framework and exposed as <code class="language-plaintext highlighter-rouge">splent feature:&lt;name&gt; &lt;command&gt;</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">click</span>
+<span class="kn">from</span> <span class="n">flask</span> <span class="kn">import</span> <span class="n">current_app</span>
+
+<span class="nd">@click.command</span><span class="p">(</span><span class="sh">"</span><span class="s">test</span><span class="sh">"</span><span class="p">)</span>
+<span class="nd">@click.option</span><span class="p">(</span><span class="sh">"</span><span class="s">--to</span><span class="sh">"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="sh">"</span><span class="s">EMAIL</span><span class="sh">"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">mail_test</span><span class="p">(</span><span class="n">to</span><span class="p">):</span>
+    <span class="sh">"""</span><span class="s">Send a test email to verify SMTP configuration.</span><span class="sh">"""</span>
+    <span class="n">svc</span> <span class="o">=</span> <span class="n">current_app</span><span class="p">.</span><span class="n">extensions</span><span class="p">[</span><span class="sh">"</span><span class="s">splent_mail_service</span><span class="sh">"</span><span class="p">]</span>
+    <span class="n">svc</span><span class="p">.</span><span class="nf">send_email</span><span class="p">(</span><span class="n">subject</span><span class="o">=</span><span class="sh">"</span><span class="s">Test</span><span class="sh">"</span><span class="p">,</span> <span class="n">recipients</span><span class="o">=</span><span class="p">[</span><span class="n">to</span><span class="p">],</span> <span class="n">body</span><span class="o">=</span><span class="sh">"</span><span class="s">Test email.</span><span class="sh">"</span><span class="p">)</span>
+    <span class="n">click</span><span class="p">.</span><span class="nf">secho</span><span class="p">(</span><span class="sa">f</span><span class="sh">"</span><span class="s">  Sent to </span><span class="si">{</span><span class="n">to</span><span class="si">}</span><span class="s">.</span><span class="sh">"</span><span class="p">,</span> <span class="n">fg</span><span class="o">=</span><span class="sh">"</span><span class="s">green</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="n">cli_commands</span> <span class="o">=</span> <span class="p">[</span><span class="n">mail_test</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">cli_commands</code> list is what the framework looks for. Use <a href="/cli/product/commands"><code class="language-plaintext highlighter-rouge">product:commands</code></a> to see all registered feature commands.</p>
 <h3 id="modelspy">
   
   
@@ -886,18 +954,23 @@
 <span class="py">description</span> <span class="p">=</span> <span class="s">"Authentication feature"</span>
 
 <span class="nn">[tool.splent.contract.provides]</span>
-<span class="py">routes</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"/login"</span><span class="p">,</span> <span class="s">"/logout"</span><span class="p">,</span> <span class="s">"/signup/"</span><span class="p">]</span>
-<span class="py">blueprints</span> <span class="p">=</span> <span class="p">[</span><span class="s">"auth_bp"</span><span class="p">]</span>
-<span class="py">models</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"User"</span><span class="p">]</span>
-<span class="py">hooks</span>      <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">]</span>
-<span class="py">services</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"AuthenticationService"</span><span class="p">]</span>
+<span class="py">routes</span>       <span class="p">=</span> <span class="p">[</span><span class="s">"/login"</span><span class="p">,</span> <span class="s">"/logout"</span><span class="p">,</span> <span class="s">"/signup/"</span><span class="p">]</span>
+<span class="py">blueprints</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"auth_bp"</span><span class="p">]</span>
+<span class="py">models</span>       <span class="p">=</span> <span class="p">[</span><span class="s">"User"</span><span class="p">]</span>
+<span class="py">commands</span>     <span class="p">=</span> <span class="p">[]</span>
+<span class="py">hooks</span>        <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">]</span>
+<span class="py">services</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"AuthenticationService"</span><span class="p">]</span>
+<span class="py">signals</span>      <span class="p">=</span> <span class="p">[</span><span class="s">"user-registered"</span><span class="p">]</span>
+<span class="py">translations</span> <span class="p">=</span> <span class="p">[</span><span class="s">"es"</span><span class="p">]</span>
+<span class="py">docker</span>       <span class="p">=</span> <span class="p">[]</span>
 
 <span class="nn">[tool.splent.contract.requires]</span>
 <span class="py">features</span>   <span class="p">=</span> <span class="p">[]</span>
-<span class="py">env_vars</span>   <span class="p">=</span> <span class="p">[]</span>
+<span class="py">env_vars</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"SECRET_KEY"</span><span class="p">]</span>
+<span class="py">signals</span>    <span class="p">=</span> <span class="p">[]</span>
 </code></pre></div></div>
 
-<p>The contract is <strong>auto-generated</strong> by <a href="/cli/feature/contract"><code class="language-plaintext highlighter-rouge">feature:contract --write</code></a> and updated automatically during <a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a>.</p>
+<p>The contract is <strong>auto-generated</strong> by <a href="/cli/feature/contract"><code class="language-plaintext highlighter-rouge">feature:contract --write</code></a> and updated automatically during <a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a>. If <code class="language-plaintext highlighter-rouge">config.py</code> is missing or stale, <code class="language-plaintext highlighter-rouge">feature:contract --write</code> prompts to run <a href="/cli/feature/inject-config"><code class="language-plaintext highlighter-rouge">feature:inject-config</code></a>.</p>
 
 <p>See <a href="/foundations/sources-of-truth/pyproject#in-a-feature">pyproject.toml reference</a> for the full format.</p><hr />
 <h2 id="extension-points">
@@ -1072,7 +1145,10 @@
   <li><a href="/foundations/sources-of-truth/pyproject">pyproject.toml</a> — contract format, feature declarations</li>
   <li><a href="/cli/feature/create">feature:create</a> — scaffold a new feature</li>
   <li><a href="/cli/feature/contract">feature:contract</a> — infer contract from source</li>
+  <li><a href="/cli/feature/inject-config">feature:inject-config</a> — auto-generate config.py from env vars</li>
+  <li><a href="/cli/product/commands">product:commands</a> — list all feature-contributed CLI commands</li>
   <li><a href="/cli/check/deps">check:deps</a> — validate dependency constraints</li>
+  <li><a href="/cli/check/product">check:product</a> — validate env vars, symlinks, config</li>
   <li><a href="/cli/export/puml">export:puml –classes</a> — generate UML class diagram</li>
 </ul>
           

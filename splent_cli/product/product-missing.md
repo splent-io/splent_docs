@@ -17,8 +17,17 @@ Show features required by the UVL model that are not present in `pyproject.toml`
 ## Usage
 
 ```
-splent product:missing [--workspace PATH] [--pyproject PATH]
+splent product:missing [--pyproject PATH] [--fail]
 ```
+
+---
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--pyproject` | Override the `pyproject.toml` path. |
+| `--fail` | Exit with code 2 if missing dependencies are found. |
 
 ---
 

@@ -104,7 +104,7 @@ splent feature:versions splent_feature_auth --status
 
 ### Check GitHub/PyPI sync (`--diff`)
 
-Muestra una tabla unificada con todas las versiones de ambas fuentes, con flechas y colores indicando el estado de cada una:
+Shows a unified table with all versions from both sources, with arrows and colors indicating the status of each one:
 
 ```
 splent feature:versions splent_feature_auth --diff
@@ -125,14 +125,14 @@ splent feature:versions splent_feature_auth --diff
   ↔  in sync   →  only on GitHub   ←  only on PyPI
 ```
 
-| Símbolo | Significado |
-|---------|-------------|
-| `↔` verde | Versión presente en ambas fuentes — en sync |
-| `→` amarillo | Tagueada en GitHub pero no publicada en PyPI |
-| `←` amarillo | Publicada en PyPI pero sin tag en GitHub |
+| Symbol | Meaning |
+|--------|---------|
+| `↔` green | Version present in both sources — in sync |
+| `→` yellow | Tagged on GitHub but not published on PyPI |
+| `←` yellow | Published on PyPI but no tag on GitHub |
 
 {: .note }
-`--diff` evita falsos positivos por caché del CDN de PyPI: si una versión aparece solo en GitHub, se verifica directamente contra el endpoint de versión específica de PyPI antes de marcarla como ausente.
+`--diff` avoids false positives caused by PyPI CDN caching: if a version appears only on GitHub, it is verified directly against the PyPI per-version endpoint before marking it as absent.
 
 ### Check all product features (`--all`)
 

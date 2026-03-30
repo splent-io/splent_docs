@@ -46,6 +46,8 @@ splent_feature_auth/
 │   └── splent_io/              # Namespace package (shared across all features)
 │       └── splent_feature_auth/
 │           ├── __init__.py     # Blueprint + init_feature() + inject_context_vars()
+│           ├── config.py       # inject_config(app) — env vars → app.config
+│           ├── commands.py     # CLI commands contributed to `splent feature:<name>`
 │           ├── models.py       # SQLAlchemy models
 │           ├── repositories.py # Data access layer (BaseRepository)
 │           ├── services.py     # Business logic (BaseService) + signals
@@ -55,6 +57,10 @@ splent_feature_auth/
 │           ├── hooks.py        # Template hook registrations
 │           ├── seeders.py      # Database seeder (BaseSeeder)
 │           ├── signals.py      # Signal handlers (listens to other features)
+│           │
+│           ├── translations/   # i18n (Flask-Babel .po/.mo files per locale)
+│           │   └── es/
+│           │       └── LC_MESSAGES/
 │           │
 │           ├── templates/      # Jinja2 templates
 │           │   ├── auth/       # Feature templates (namespaced by blueprint)
@@ -133,6 +139,45 @@ def inject_context_vars(app):
 ```
 
 `BaseBlueprint` extends Flask's `Blueprint` with automatic asset route registration and feature path resolution.
+
+### `config.py`
+
+Injects environment variables into `app.config` during feature loading. This is how the framework tracks which env vars a feature uses, and how refinement features (like mailhog overriding mail's SMTP settings) work:
+
+```python
+import os
+
+def inject_config(app):
+    app.config.update({
+        "MAIL_SERVER": os.getenv("MAIL_SERVER", "smtp.example.com"),
+        "MAIL_PORT": int(os.getenv("MAIL_PORT", "587")),
+        "MAIL_USE_TLS": os.getenv("MAIL_USE_TLS", "True").lower() == "true",
+    })
+```
+
+{: .important }
+> Without `config.py`, env vars used directly via `os.getenv()` in services are invisible to the framework. Use [`feature:inject-config`](/cli/feature/inject-config) to auto-generate this file from your source code.
+
+### `commands.py`
+
+Optional. Defines CLI commands contributed by the feature. Commands are auto-discovered by the framework and exposed as `splent feature:<name> <command>`:
+
+```python
+import click
+from flask import current_app
+
+@click.command("test")
+@click.option("--to", required=True, metavar="EMAIL")
+def mail_test(to):
+    """Send a test email to verify SMTP configuration."""
+    svc = current_app.extensions["splent_mail_service"]
+    svc.send_email(subject="Test", recipients=[to], body="Test email.")
+    click.secho(f"  Sent to {to}.", fg="green")
+
+cli_commands = [mail_test]
+```
+
+The `cli_commands` list is what the framework looks for. Use [`product:commands`](/cli/product/commands) to see all registered feature commands.
 
 ### `models.py`
 
@@ -265,18 +310,23 @@ Every feature's `pyproject.toml` contains a `[tool.splent.contract]` section —
 description = "Authentication feature"
 
 [tool.splent.contract.provides]
-routes     = ["/login", "/logout", "/signup/"]
-blueprints = ["auth_bp"]
-models     = ["User"]
-hooks      = ["layout.anonymous_sidebar"]
-services   = ["AuthenticationService"]
+routes       = ["/login", "/logout", "/signup/"]
+blueprints   = ["auth_bp"]
+models       = ["User"]
+commands     = []
+hooks        = ["layout.anonymous_sidebar"]
+services     = ["AuthenticationService"]
+signals      = ["user-registered"]
+translations = ["es"]
+docker       = []
 
 [tool.splent.contract.requires]
 features   = []
-env_vars   = []
+env_vars   = ["SECRET_KEY"]
+signals    = []
 ```
 
-The contract is **auto-generated** by [`feature:contract --write`](/cli/feature/contract) and updated automatically during [`feature:release`](/cli/feature/release).
+The contract is **auto-generated** by [`feature:contract --write`](/cli/feature/contract) and updated automatically during [`feature:release`](/cli/feature/release). If `config.py` is missing or stale, `feature:contract --write` prompts to run [`feature:inject-config`](/cli/feature/inject-config).
 
 See [pyproject.toml reference](/foundations/sources-of-truth/pyproject#in-a-feature) for the full format.
 
@@ -361,5 +411,8 @@ This scaffolds the full directory structure from templates. See [`feature:create
 - [pyproject.toml](/foundations/sources-of-truth/pyproject) — contract format, feature declarations
 - [feature:create](/cli/feature/create) — scaffold a new feature
 - [feature:contract](/cli/feature/contract) — infer contract from source
+- [feature:inject-config](/cli/feature/inject-config) — auto-generate config.py from env vars
+- [product:commands](/cli/product/commands) — list all feature-contributed CLI commands
 - [check:deps](/cli/check/deps) — validate dependency constraints
+- [check:product](/cli/check/product) — validate env vars, symlinks, config
 - [export:puml --classes](/cli/export/puml) — generate UML class diagram

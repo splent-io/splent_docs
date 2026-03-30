@@ -65,9 +65,12 @@ This command runs the feature's asset bundler inside the active product's contai
 
 For each feature it:
 
-1. Locates the feature's build config file (`assets/js/webpack.config.js`) — first via the product symlink, then in `.splent_cache`.
+1. Locates the feature's build config file (`assets/js/webpack.config.js`) at the workspace root. Pinned (versioned) features are silently skipped since their assets are pre-built.
 2. Finds the running product container (the one with `/workspace` mounted).
 3. Executes the bundler inside that container via `docker exec`.
+
+{: .note }
+Pinned features (those with a version suffix like `@v1.2.7`) are skipped with a message, since their compiled assets are already included in the release. Only editable features at the workspace root are compiled.
 
 The production/development mode is inferred from `FLASK_ENV` unless overridden with `--dev` / `--prod`.
 

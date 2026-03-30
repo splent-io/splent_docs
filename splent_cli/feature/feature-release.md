@@ -90,9 +90,10 @@ Performs a full release pipeline:
 4. Commits and pushes the changes.
 5. Creates and pushes a Git tag.
 6. Creates a GitHub Release.
-7. Builds and uploads the package to PyPI.
-8. Creates a versioned snapshot in `.splent_cache`.
-9. Optionally attaches the released version to the active product (`--attach`).
+7. Compiles frontend assets (delegates to `feature:compile`).
+8. Builds and uploads the package to PyPI.
+9. Creates a versioned snapshot in `.splent_cache`.
+10. Optionally attaches the released version to the active product (`--attach`).
 
 ---
 
@@ -105,17 +106,24 @@ Before any versioning step, `feature:release` delegates to [`feature:contract --
 description = "Authentication feature"   # ← preserved if already set
 
 [tool.splent.contract.provides]
-routes     = ["/auth/login", "/auth/logout", "/auth/register"]
-blueprints = ["auth_bp"]
-models     = ["User"]
-commands   = []
-hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
-services   = ["AuthService"]
-docker     = []
+routes       = ["/auth/login", "/auth/logout", "/auth/register"]
+blueprints   = ["auth_bp"]
+models       = ["User"]
+commands     = []
+hooks        = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
+services     = ["AuthService"]
+docker       = []
+signals      = ["user_registered", "user_logged_in"]
+translations = ["en", "es"]
 
 [tool.splent.contract.requires]
 features  = []
 env_vars  = ["SECRET_KEY", "MAIL_SERVER"]
+signals   = ["profile_updated"]
+
+[tool.splent.contract.extensible]
+hooks    = true
+signals  = true
 ```
 
 **What is scanned:**
@@ -125,12 +133,15 @@ env_vars  = ["SECRET_KEY", "MAIL_SERVER"]
 | `provides.routes` | `routes.py` | `@<bp>.route(...)` decorator paths |
 | `provides.blueprints` | `__init__.py` | `BaseBlueprint` / `Blueprint` variable names |
 | `provides.models` | `models.py` | `class <Name>(db.Model)` definitions |
-| `provides.commands` | — | Always `[]` (reserved for future CLI commands) |
+| `provides.commands` | `commands.py` | `@click.command("name")` decorators in `commands.py` |
 | `provides.hooks` | `hooks.py` | `register_template_hook("slot", func)` slot names |
 | `provides.services` | `services.py` | `class <Name>(BaseService)` definitions |
 | `provides.docker` | feature root | `docker-compose*.yml` / `docker-compose*.yaml` files |
+| `provides.signals` | `signals.py` | `define_signal()` calls in `signals.py` |
+| `provides.translations` | `translations/` | Locale directories in `translations/` |
 | `requires.features` | all `.py` files | Imports of other `splent_feature_*` packages |
 | `requires.env_vars` | all `.py` files | `os.getenv(...)` and `os.environ[...]` calls |
+| `requires.signals` | `signals.py` | `connect_signal()` calls in `signals.py` |
 
 The developer's `description` field is preserved across releases. Everything else is regenerated from source.
 
@@ -172,7 +183,7 @@ If `--attach` is used, the feature version is also linked to the active product 
 
 ## Notes
 
-- The feature must be in editable (non-versioned) state in the cache. Use `feature:edit` first to convert a versioned snapshot.
+- The feature must be in editable (non-versioned) state at workspace root. Use `feature:edit` first to convert a versioned snapshot.
 - The semver wizard fetches the latest GitHub tag to compute the next version. If no tags exist yet, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`.
 - The wizard always ends with a `Proceed?` confirmation before doing anything irreversible. Cancelling at that point is safe.
 - Passing an explicit `<version>` skips the wizard entirely — useful in CI or when you know exactly what to release.

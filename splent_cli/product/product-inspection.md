@@ -26,5 +26,6 @@ These commands help you understand the current state of a product. Use them to r
 | [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
 | [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |
 | [`product:signals`](/cli/product/signals) | Show all feature signals and their listeners |
-| [`product:clean`](/cli/product/clean) | Remove generated files and build artifacts |
+| [`product:clean`](/cli/product/clean) | Full reset: stop containers, wipe volumes, reset DB, clear files |
+| [`product:commands`](/cli/product/commands) | List all CLI commands contributed by features |
 | [`check:product`](/cli/check/product) | Validate env vars, symlinks, config overwrites, blueprint registration, and contracts |

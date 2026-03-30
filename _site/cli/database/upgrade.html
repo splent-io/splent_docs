@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -528,7 +538,7 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:upgrade &lt;feature_name&gt;
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:upgrade [&lt;feature_name&gt;]
 </code></pre></div></div>
 <h3 id="examples">
   

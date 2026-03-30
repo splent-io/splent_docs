@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -680,7 +690,7 @@
 </h3>
     
 
-<p>Muestra una tabla unificada con todas las versiones de ambas fuentes, con flechas y colores indicando el estado de cada una:</p>
+<p>Shows a unified table with all versions from both sources, with arrows and colors indicating the status of each one:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:versions splent_feature_auth --diff
 </code></pre></div></div>
@@ -702,27 +712,27 @@
 <div class="table-wrapper"><table>
   <thead>
     <tr>
-      <th>Símbolo</th>
-      <th>Significado</th>
+      <th>Symbol</th>
+      <th>Meaning</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">↔</code> verde</td>
-      <td>Versión presente en ambas fuentes — en sync</td>
+      <td><code class="language-plaintext highlighter-rouge">↔</code> green</td>
+      <td>Version present in both sources — in sync</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">→</code> amarillo</td>
-      <td>Tagueada en GitHub pero no publicada en PyPI</td>
+      <td><code class="language-plaintext highlighter-rouge">→</code> yellow</td>
+      <td>Tagged on GitHub but not published on PyPI</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">←</code> amarillo</td>
-      <td>Publicada en PyPI pero sin tag en GitHub</td>
+      <td><code class="language-plaintext highlighter-rouge">←</code> yellow</td>
+      <td>Published on PyPI but no tag on GitHub</td>
     </tr>
   </tbody>
 </table></div>
 
-<p class="note"><code class="language-plaintext highlighter-rouge">--diff</code> evita falsos positivos por caché del CDN de PyPI: si una versión aparece solo en GitHub, se verifica directamente contra el endpoint de versión específica de PyPI antes de marcarla como ausente.</p>
+<p class="note"><code class="language-plaintext highlighter-rouge">--diff</code> avoids false positives caused by PyPI CDN caching: if a version appears only on GitHub, it is verified directly against the PyPI per-version endpoint before marking it as absent.</p>
 <h3 id="check-all-product-features---all">
   
   

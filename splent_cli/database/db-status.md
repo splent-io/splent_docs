@@ -24,22 +24,40 @@ splent db:status
 
 ## Description
 
-Queries the `splent_migrations` table and prints a summary of the last applied migration for each feature.
+Compares the `splent_migrations` table (applied revisions) against the migration files on disk (latest revisions) for all declared features and any features still tracked in the database.
 
 ### Example output
 
 ```
 📊 Migration Status
 
-  Feature                      Last Migration
-  ---------------------------  ----------------------------------------
-  splent_feature_auth          6f4ca1711119
-  splent_feature_confirmemail  a3d92b881234
-  splent_feature_profile       (none)
-  splent_feature_reset         b7e01c994512
+  Feature                       Applied         Latest          Status
+  ----------------------------  --------------  --------------  ------------
+  splent_feature_admin          —               —               — none
+  splent_feature_auth           990210b54b52    990210b54b52    ✔ synced
+  splent_feature_confirmemail   126da35a357f    126da35a357f    ✔ synced
+  splent_feature_notes          2dbb28857263    —               ⚠ orphan
+
+  1 orphan(s) in DB no longer declared: splent_feature_notes
+  Run 'splent db:rollback <feature>' to clean up, or ignore if tables should be kept.
 ```
 
-A `(none)` value means the feature is tracked but no migration has been applied yet.
+### Status values
+
+| Status | Meaning |
+|--------|---------|
+| `✔ synced` | Applied revision matches the latest migration file. |
+| `⚠ pending` | Migration files exist that haven't been applied yet. Run `db:upgrade`. |
+| `⚠ not applied` | Feature has migration files but none have been applied. Run `db:upgrade`. |
+| `⚠ no files` | Feature is declared and has a DB entry but no migration files on disk. |
+| `⚠ orphan` | Feature has a DB entry but is no longer declared in `pyproject.toml`. |
+| `— none` | Feature has no migrations (neither applied nor on disk). |
+
+### Orphan detection
+
+When a feature is removed from the product but its `splent_migrations` entry remains in the database, it is shown as `⚠ orphan`. Orphans are **not** counted in the "out of sync" total because `db:upgrade` cannot fix them.
+
+To clean up an orphan entry, run `splent db:rollback <feature>` -- it will detect the orphan and offer to remove the database entry.
 
 ---
 

@@ -122,7 +122,8 @@ The feature's database schema is applied. All its models have corresponding tabl
 Reached by:
 - `splent db:upgrade` — applies pending migrations and advances manifest to "migrated"
 - `splent db:migrate` — generates + applies migrations and advances manifest
-- The `03_initialize_migrations.sh` startup script (calls `splent db:upgrade`)
+- The `03_initialize_migrations.sh` startup script (calls `splent db:migrate` to generate migrations)
+- The `04_handle_migrations.sh` startup script (calls `splent db:upgrade` to apply migrations)
 
 Reversed by:
 - `splent db:rollback` — rolls back migrations, returns to *installed*

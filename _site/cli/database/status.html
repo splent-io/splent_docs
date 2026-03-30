@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -539,7 +549,7 @@
 </h2>
     
 
-<p>Queries the <code class="language-plaintext highlighter-rouge">splent_migrations</code> table and prints a summary of the last applied migration for each feature.</p>
+<p>Compares the <code class="language-plaintext highlighter-rouge">splent_migrations</code> table (applied revisions) against the migration files on disk (latest revisions) for all declared features and any features still tracked in the database.</p>
 <h3 id="example-output">
   
   
@@ -551,15 +561,71 @@
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>📊 Migration Status
 
-  Feature                      Last Migration
-  ---------------------------  ----------------------------------------
-  splent_feature_auth          6f4ca1711119
-  splent_feature_confirmemail  a3d92b881234
-  splent_feature_profile       (none)
-  splent_feature_reset         b7e01c994512
-</code></pre></div></div>
+  Feature                       Applied         Latest          Status
+  ----------------------------  --------------  --------------  ------------
+  splent_feature_admin          —               —               — none
+  splent_feature_auth           990210b54b52    990210b54b52    ✔ synced
+  splent_feature_confirmemail   126da35a357f    126da35a357f    ✔ synced
+  splent_feature_notes          2dbb28857263    —               ⚠ orphan
 
-<p>A <code class="language-plaintext highlighter-rouge">(none)</code> value means the feature is tracked but no migration has been applied yet.</p><hr />
+  1 orphan(s) in DB no longer declared: splent_feature_notes
+  Run 'splent db:rollback &lt;feature&gt;' to clean up, or ignore if tables should be kept.
+</code></pre></div></div>
+<h3 id="status-values">
+  
+  
+    <a href="#status-values" class="anchor-heading" aria-labelledby="status-values"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Status values
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">✔ synced</code></td>
+      <td>Applied revision matches the latest migration file.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">⚠ pending</code></td>
+      <td>Migration files exist that haven’t been applied yet. Run <code class="language-plaintext highlighter-rouge">db:upgrade</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">⚠ not applied</code></td>
+      <td>Feature has migration files but none have been applied. Run <code class="language-plaintext highlighter-rouge">db:upgrade</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">⚠ no files</code></td>
+      <td>Feature is declared and has a DB entry but no migration files on disk.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">⚠ orphan</code></td>
+      <td>Feature has a DB entry but is no longer declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">— none</code></td>
+      <td>Feature has no migrations (neither applied nor on disk).</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="orphan-detection">
+  
+  
+    <a href="#orphan-detection" class="anchor-heading" aria-labelledby="orphan-detection"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Orphan detection
+  
+  
+</h3>
+    
+
+<p>When a feature is removed from the product but its <code class="language-plaintext highlighter-rouge">splent_migrations</code> entry remains in the database, it is shown as <code class="language-plaintext highlighter-rouge">⚠ orphan</code>. Orphans are <strong>not</strong> counted in the “out of sync” total because <code class="language-plaintext highlighter-rouge">db:upgrade</code> cannot fix them.</p>
+
+<p>To clean up an orphan entry, run <code class="language-plaintext highlighter-rouge">splent db:rollback &lt;feature&gt;</code> – it will detect the orphan and offer to remove the database entry.</p><hr />
 <h2 id="requirements">
   
   

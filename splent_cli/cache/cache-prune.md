@@ -29,10 +29,9 @@ splent cache:prune
 Output:
 
 ```
-Orphaned entries to remove (3):
+Orphaned entries to remove (2):
   - splent_io/splent_feature_auth@v1.0.0
   - splent_io/splent_feature_redis@v1.0.0
-  - splent_io/splent_feature_profile  (editable)
 
 Remove all of the above? [y/N]:
 ```
@@ -54,4 +53,4 @@ Performs a targeted cleanup: it identifies orphaned cache entries (same logic as
 Use `cache:prune` when you want to reclaim disk space from old versions or abandoned features without touching anything still in use.
 
 {: .warning }
-Deleted cache entries cannot be recovered locally. Run `feature:clone` or `feature:attach` to restore them from GitHub.
+Deleted cache entries cannot be recovered locally. Run `feature:clone` to restore them from GitHub.

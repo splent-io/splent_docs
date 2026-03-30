@@ -72,6 +72,9 @@ The command:
 
 No version bump. No git tag. No publish.
 
+{: .note }
+After writing the contract, the command checks if `config.py` is missing or stale and offers to run `feature:inject-config` to regenerate it.
+
 ### Feature resolution
 
 The command accepts features in multiple formats:
@@ -100,17 +103,24 @@ The command accepts features in multiple formats:
   Inferred contract:
 
   [tool.splent.contract.provides]
-  routes     = ["/login", "/logout", "/signup/"]
-  blueprints = ["auth_bp"]
-  models     = ["User"]
-  commands   = []
-  hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
-  services   = ["AuthenticationService"]
-  docker     = []
+  routes       = ["/login", "/logout", "/signup/"]
+  blueprints   = ["auth_bp"]
+  models       = ["User"]
+  commands     = []
+  hooks        = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
+  services     = ["AuthenticationService"]
+  docker       = []
+  signals      = ["user_registered", "user_logged_in"]
+  translations = ["en", "es"]
 
   [tool.splent.contract.requires]
-  features   = ["confirmemail", "profile"]
+  features   = []
   env_vars   = []
+  signals    = ["profile_updated"]
+
+  [tool.splent.contract.extensible]
+  hooks    = true
+  signals  = true
 
   ✅ Contract is already up to date.
 ```
@@ -134,11 +144,15 @@ When changes are detected:
 | `provides.routes` | `@<bp>.route(...)` decorators in `routes.py` |
 | `provides.blueprints` | Blueprint variable names in `__init__.py` |
 | `provides.models` | `class <Name>(db.Model)` in `models.py` |
+| `provides.commands` | `@click.command("name")` decorators in `commands.py` |
 | `provides.hooks` | `register_template_hook("slot", func)` calls in `hooks.py` |
 | `provides.services` | `class <Name>(BaseService)` definitions in `services.py` |
 | `provides.docker` | `docker-compose*.yml` files at the feature root |
-| `requires.features` | Imports of other `splent_feature_*` packages |
+| `provides.signals` | `define_signal()` calls in `signals.py` |
+| `provides.translations` | Locale directories in `translations/` |
+| `requires.features` | `import` / `from` statements referencing other `splent_feature_*` packages (comments and docstrings are ignored) |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
+| `requires.signals` | `connect_signal()` calls in `signals.py` |
 
 ---
 

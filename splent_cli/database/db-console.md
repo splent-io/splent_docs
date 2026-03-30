@@ -24,7 +24,7 @@ splent db:console
 
 ## Description
 
-Reads the database credentials (`DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_NAME`) from the environment and opens a `mysql` interactive session directly. Useful for quick database inspection without needing to remember connection parameters.
+Reads the database credentials (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_DATABASE`) from the environment and opens a `mysql` interactive session directly. Useful for quick database inspection without needing to remember connection parameters.
 
 ---
 

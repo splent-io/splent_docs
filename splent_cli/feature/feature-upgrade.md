@@ -83,14 +83,16 @@ After upgrading, run `splent product:sync` to reinstall pip dependencies with th
 
 ## Notes
 
-- Set `GITHUB_TOKEN` to raise the API rate limit from 60 to 5 000 requests per hour.
-- To check what versions are available without upgrading, use `feature:versions --all`.
+- Set `GITHUB_TOKEN` to raise the API rate limit from 60 to 5,000 requests per hour.
+- To check what versions are available without upgrading, use `feature:outdated`.
+- To upgrade all outdated features at once, use `feature:outdated --upgrade`.
 - To pin a specific version (not the latest), use `feature:attach` instead.
 
 ---
 
 ## Pairs well with
 
-- `feature:versions --all` — preview latest versions and status before upgrading.
+- `feature:outdated` — check for newer versions across all pinned features.
+- `feature:outdated --upgrade` — upgrade all outdated features at once.
 - `product:sync` — reinstalls pip dependencies after an upgrade.
 - `feature:pull` — keeps editable features up to date via `git pull`.

@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -747,17 +757,23 @@ Features present in both base and env-specific lists are deduplicated automatica
 <span class="py">description</span> <span class="p">=</span> <span class="s">"Authentication feature: registration, login, logout, and session management"</span>
 
 <span class="nn">[tool.splent.contract.provides]</span>
-<span class="py">routes</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"/login"</span><span class="p">,</span> <span class="s">"/logout"</span><span class="p">,</span> <span class="s">"/signup/"</span><span class="p">]</span>
-<span class="py">blueprints</span> <span class="p">=</span> <span class="p">[</span><span class="s">"auth_bp"</span><span class="p">]</span>
-<span class="py">models</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"User"</span><span class="p">]</span>
-<span class="py">commands</span>   <span class="p">=</span> <span class="p">[]</span>
-<span class="py">hooks</span>      <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">,</span> <span class="s">"layout.authenticated_sidebar"</span><span class="p">]</span>
-<span class="py">services</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"AuthenticationService"</span><span class="p">]</span>
-<span class="py">docker</span>     <span class="p">=</span> <span class="p">[]</span>
+<span class="py">routes</span>       <span class="p">=</span> <span class="p">[</span><span class="s">"/login"</span><span class="p">,</span> <span class="s">"/logout"</span><span class="p">,</span> <span class="s">"/signup/"</span><span class="p">]</span>
+<span class="py">blueprints</span>   <span class="p">=</span> <span class="p">[</span><span class="s">"auth_bp"</span><span class="p">]</span>
+<span class="py">models</span>       <span class="p">=</span> <span class="p">[</span><span class="s">"User"</span><span class="p">]</span>
+<span class="py">commands</span>     <span class="p">=</span> <span class="p">[]</span>
+<span class="py">hooks</span>        <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">,</span> <span class="s">"layout.authenticated_sidebar"</span><span class="p">,</span> <span class="s">"layout.user_menu"</span><span class="p">]</span>
+<span class="py">services</span>     <span class="p">=</span> <span class="p">[</span><span class="s">"AuthenticationService"</span><span class="p">]</span>
+<span class="py">signals</span>      <span class="p">=</span> <span class="p">[</span><span class="s">"user-registered"</span><span class="p">]</span>
+<span class="py">translations</span> <span class="p">=</span> <span class="p">[</span><span class="s">"es"</span><span class="p">]</span>
+<span class="py">docker</span>       <span class="p">=</span> <span class="p">[]</span>
 
 <span class="nn">[tool.splent.contract.requires]</span>
-<span class="py">features</span>  <span class="p">=</span> <span class="p">[</span><span class="s">"confirmemail"</span><span class="p">,</span> <span class="s">"profile"</span><span class="p">]</span>
+<span class="py">features</span>  <span class="p">=</span> <span class="p">[]</span>
 <span class="py">env_vars</span>  <span class="p">=</span> <span class="p">[]</span>
+<span class="py">signals</span>   <span class="p">=</span> <span class="p">[]</span>
+
+<span class="nn">[tool.splent.contract.extensible]</span>
+<span class="py">hooks</span> <span class="p">=</span> <span class="p">[</span><span class="s">"layout.anonymous_sidebar"</span><span class="p">,</span> <span class="s">"layout.authenticated_sidebar"</span><span class="p">,</span> <span class="s">"layout.user_menu"</span><span class="p">]</span>
 </code></pre></div></div>
 <h3 id="the-feature-contract">
   
@@ -799,6 +815,18 @@ Features present in both base and env-specific lists are deduplicated automatica
       <td><code class="language-plaintext highlighter-rouge">class &lt;Name&gt;(BaseService)</code> definitions in <code class="language-plaintext highlighter-rouge">services.py</code></td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.signals</code></td>
+      <td><code class="language-plaintext highlighter-rouge">signal("name")</code> definitions in services or <code class="language-plaintext highlighter-rouge">signals.py</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.translations</code></td>
+      <td>Language directories under <code class="language-plaintext highlighter-rouge">translations/</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.commands</code></td>
+      <td><code class="language-plaintext highlighter-rouge">@click.command()</code> definitions in <code class="language-plaintext highlighter-rouge">commands.py</code></td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">provides.docker</code></td>
       <td><code class="language-plaintext highlighter-rouge">docker-compose*.yml</code> / <code class="language-plaintext highlighter-rouge">docker-compose*.yaml</code> files at feature root</td>
     </tr>
@@ -809,6 +837,10 @@ Features present in both base and env-specific lists are deduplicated automatica
     <tr>
       <td><code class="language-plaintext highlighter-rouge">requires.env_vars</code></td>
       <td><code class="language-plaintext highlighter-rouge">os.getenv(...)</code> and <code class="language-plaintext highlighter-rouge">os.environ[...]</code> calls</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">requires.signals</code></td>
+      <td><code class="language-plaintext highlighter-rouge">@&lt;signal&gt;.connect</code> subscriptions in <code class="language-plaintext highlighter-rouge">signals.py</code></td>
     </tr>
   </tbody>
 </table></div>

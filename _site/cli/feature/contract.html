@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -602,6 +612,8 @@
 </ol>
 
 <p>No version bump. No git tag. No publish.</p>
+
+<p class="note">After writing the contract, the command checks if <code class="language-plaintext highlighter-rouge">config.py</code> is missing or stale and offers to run <code class="language-plaintext highlighter-rouge">feature:inject-config</code> to regenerate it.</p>
 <h3 id="feature-resolution">
   
   
@@ -666,17 +678,24 @@
   Inferred contract:
 
   [tool.splent.contract.provides]
-  routes     = ["/login", "/logout", "/signup/"]
-  blueprints = ["auth_bp"]
-  models     = ["User"]
-  commands   = []
-  hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
-  services   = ["AuthenticationService"]
-  docker     = []
+  routes       = ["/login", "/logout", "/signup/"]
+  blueprints   = ["auth_bp"]
+  models       = ["User"]
+  commands     = []
+  hooks        = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
+  services     = ["AuthenticationService"]
+  docker       = []
+  signals      = ["user_registered", "user_logged_in"]
+  translations = ["en", "es"]
 
   [tool.splent.contract.requires]
-  features   = ["confirmemail", "profile"]
+  features   = []
   env_vars   = []
+  signals    = ["profile_updated"]
+
+  [tool.splent.contract.extensible]
+  hooks    = true
+  signals  = true
 
   ✅ Contract is already up to date.
 </code></pre></div></div>
@@ -719,6 +738,10 @@
       <td><code class="language-plaintext highlighter-rouge">class &lt;Name&gt;(db.Model)</code> in <code class="language-plaintext highlighter-rouge">models.py</code></td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.commands</code></td>
+      <td><code class="language-plaintext highlighter-rouge">@click.command("name")</code> decorators in <code class="language-plaintext highlighter-rouge">commands.py</code></td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">provides.hooks</code></td>
       <td><code class="language-plaintext highlighter-rouge">register_template_hook("slot", func)</code> calls in <code class="language-plaintext highlighter-rouge">hooks.py</code></td>
     </tr>
@@ -731,12 +754,24 @@
       <td><code class="language-plaintext highlighter-rouge">docker-compose*.yml</code> files at the feature root</td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.signals</code></td>
+      <td><code class="language-plaintext highlighter-rouge">define_signal()</code> calls in <code class="language-plaintext highlighter-rouge">signals.py</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">provides.translations</code></td>
+      <td>Locale directories in <code class="language-plaintext highlighter-rouge">translations/</code></td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">requires.features</code></td>
-      <td>Imports of other <code class="language-plaintext highlighter-rouge">splent_feature_*</code> packages</td>
+      <td><code class="language-plaintext highlighter-rouge">import</code> / <code class="language-plaintext highlighter-rouge">from</code> statements referencing other <code class="language-plaintext highlighter-rouge">splent_feature_*</code> packages (comments and docstrings are ignored)</td>
     </tr>
     <tr>
       <td><code class="language-plaintext highlighter-rouge">requires.env_vars</code></td>
       <td><code class="language-plaintext highlighter-rouge">os.getenv(...)</code> and <code class="language-plaintext highlighter-rouge">os.environ[...]</code> calls</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">requires.signals</code></td>
+      <td><code class="language-plaintext highlighter-rouge">connect_signal()</code> calls in <code class="language-plaintext highlighter-rouge">signals.py</code></td>
     </tr>
   </tbody>
 </table></div><hr />

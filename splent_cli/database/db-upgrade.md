@@ -17,7 +17,7 @@ Apply pending migrations for all features or a single one, without generating ne
 ## Usage
 
 ```
-splent db:upgrade <feature_name>
+splent db:upgrade [<feature_name>]
 ```
 
 ### Examples

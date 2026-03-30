@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -599,6 +609,25 @@
 </code></pre></div></div>
 
 <p>If you confirm, it rolls back the dependents in reverse UVL order first, then the target feature. This prevents FK constraint violations (e.g., dropping <code class="language-plaintext highlighter-rouge">user</code> table while <code class="language-plaintext highlighter-rouge">note</code> table still has a FK to it).</p><hr />
+<h2 id="orphan-cleanup">
+  
+  
+    <a href="#orphan-cleanup" class="anchor-heading" aria-labelledby="orphan-cleanup"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Orphan cleanup
+  
+  
+</h2>
+    
+
+<p>If the feature is no longer declared in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> but still has an entry in <code class="language-plaintext highlighter-rouge">splent_migrations</code> (shown as <code class="language-plaintext highlighter-rouge">⚠ orphan</code> in <code class="language-plaintext highlighter-rouge">db:status</code>), the command detects this and offers to remove the stale database entry:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ splent db:rollback splent_feature_notes
+
+  ⚠️  Feature 'splent_feature_notes' is not declared but has a DB entry (orphan).
+  Remove the orphan entry from splent_migrations? [y/N]: y
+  ✅ Removed 'splent_feature_notes' from splent_migrations.
+</code></pre></div></div>
+
+<p>This only removes the tracking entry – it does <strong>not</strong> drop tables. To remove the actual tables, use <code class="language-plaintext highlighter-rouge">splent db:console</code> and run <code class="language-plaintext highlighter-rouge">DROP TABLE</code> manually.</p><hr />
 <h2 id="safety-checks">
   
   
@@ -609,7 +638,8 @@
     
 
 <ul>
-  <li><strong>Feature not declared</strong>: If the feature is not in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>, the command exits with a clear error.</li>
+  <li><strong>Feature not declared (no DB entry)</strong>: If the feature is not in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> and has no DB entry, the command exits with a clear error.</li>
+  <li><strong>Feature not declared (orphan)</strong>: If the feature has a DB entry but is not declared, the command offers to clean up the orphan entry.</li>
   <li><strong>No migrations</strong>: If the feature has no <code class="language-plaintext highlighter-rouge">migrations/</code> directory, the command shows a warning and exits cleanly (no crash).</li>
   <li><strong>Lifecycle state</strong>: After rollback, the feature state regresses to <code class="language-plaintext highlighter-rouge">installed</code> (if fully rolled back) or stays at <code class="language-plaintext highlighter-rouge">migrated</code> (if partial).</li>
 </ul><hr />

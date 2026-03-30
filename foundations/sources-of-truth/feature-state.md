@@ -162,7 +162,7 @@ splent feature:status
   splent_io/splent_feature_auth@v1.2.7       pinned    ●─●─●─●        active
   splent_io/splent_feature_public@v1.2.7     pinned    ●─●─●─●        active
   splent_io/splent_feature_redis@v1.2.7      pinned    ●─●─○─○        installed
-  splent_io/splent_feature_mail@v1.2.7       pinned    ○─○─○─○        declared
+  splent_io/splent_feature_mail@v1.2.7       pinned    ●─○─○─○        declared
 ```
 
 Progress dots represent: `declared ─ installed ─ migrated ─ active`

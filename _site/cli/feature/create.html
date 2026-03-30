@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -537,6 +547,7 @@
       <li><a href="#__init__py--blueprint-and-framework-hooks" id="markdown-toc-__init__py--blueprint-and-framework-hooks"><code class="language-plaintext highlighter-rouge">__init__.py</code> — Blueprint and framework hooks</a></li>
       <li><a href="#pyprojecttoml--package-definition-and-contract" id="markdown-toc-pyprojecttoml--package-definition-and-contract"><code class="language-plaintext highlighter-rouge">pyproject.toml</code> — Package definition and contract</a></li>
       <li><a href="#hookspy--bundle-registration" id="markdown-toc-hookspy--bundle-registration"><code class="language-plaintext highlighter-rouge">hooks.py</code> — Bundle registration</a></li>
+      <li><a href="#configpy--feature-specific-configuration" id="markdown-toc-configpy--feature-specific-configuration"><code class="language-plaintext highlighter-rouge">config.py</code> — Feature-specific configuration</a></li>
       <li><a href="#test-structure" id="markdown-toc-test-structure">Test structure</a></li>
     </ol>
   </li>
@@ -599,10 +610,14 @@
 │           ├── repositories.py
 │           ├── services.py
 │           ├── hooks.py                  ← Bundle registration via layout.scripts
+│           ├── config.py                 ← Feature-specific configuration
+│           ├── signals.py                ← Signal definitions and connections
 │           ├── seeders.py
 │           ├── templates/
 │           │   └── splent_feature_notes/
 │           │       └── index.html
+│           ├── translations/
+│           │   └── .gitkeep
 │           ├── assets/
 │           │   └── js/
 │           │       ├── scripts.js
@@ -701,6 +716,16 @@
 </code></pre></div></div>
 
 <p>Registers the feature’s compiled JS bundle via the <code class="language-plaintext highlighter-rouge">layout.scripts</code> hook. The product’s <code class="language-plaintext highlighter-rouge">base_template.html</code> renders all registered scripts automatically – features never hardcode <code class="language-plaintext highlighter-rouge">{% block scripts %}</code> in their own templates. See <a href="/foundations/extensibility#bundle-registration-via-layoutscripts">Extensibility: bundle registration</a> for details.</p>
+<h3 id="configpy--feature-specific-configuration">
+  
+  
+    <a href="#configpy--feature-specific-configuration" class="anchor-heading" aria-labelledby="configpy--feature-specific-configuration"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">config.py</code> — Feature-specific configuration
+  
+  
+</h3>
+    
+
+<p>Holds configuration constants and defaults for the feature. When the contract is inferred (via <code class="language-plaintext highlighter-rouge">feature:contract --write</code> or <code class="language-plaintext highlighter-rouge">feature:release</code>), the command checks if <code class="language-plaintext highlighter-rouge">config.py</code> is missing or stale and offers to regenerate it with <code class="language-plaintext highlighter-rouge">feature:inject-config</code>.</p>
 <h3 id="test-structure">
   
   

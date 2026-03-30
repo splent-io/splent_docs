@@ -119,7 +119,7 @@ Commands that modify feature structure are blocked if the feature is in `migrate
 | `feature:remove` | `splent db:rollback <feature>` |
 | `feature:detach` | `splent db:rollback <feature>` |
 | `feature:edit` | `splent db:rollback <feature>` |
-| `feature:upgrade` | `splent db:rollback <feature>` |
+| `feature:rename` | `splent db:rollback <feature>` |
 
 Use `--force` to bypass these guards when you know what you're doing.
 

@@ -87,7 +87,7 @@ For the full state machine see [Feature lifecycle](/foundations/feature-lifecycl
 .splent_cache/features/
 └── splent_io/
     ├── splent_feature_auth/           ← editable clone
-    ├── splent_feature_auth@v1.2.7/    ← versioned snapshot
+    ├── splent_feature_auth@v1.2.6/    ← versioned snapshot
     ├── splent_feature_auth@v1.2.7/    ← versioned snapshot
     └── splent_feature_redis@v1.2.7/   ← versioned snapshot
 ```

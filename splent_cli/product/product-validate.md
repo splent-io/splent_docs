@@ -17,7 +17,7 @@ Validate the current feature selection in `pyproject.toml` against the UVL model
 ## Usage
 
 ```
-splent product:validate [--workspace PATH] [--pyproject PATH] [--print-config] [--features <f1> <f2> ...]
+splent product:validate [--pyproject PATH] [--print-config] [--features "feat1,feat2,..."]
 ```
 
 ---
@@ -26,10 +26,9 @@ splent product:validate [--workspace PATH] [--pyproject PATH] [--print-config] [
 
 | Option | Description |
 |--------|-------------|
-| `--workspace` | Override the workspace path. |
 | `--pyproject` | Override the `pyproject.toml` path. |
 | `--print-config` | Print the resolved feature configuration before validation. |
-| `--features` | Validate an explicit list of features instead of reading from `pyproject.toml`. |
+| `--features` | Validate a comma-separated list of features instead of reading from `pyproject.toml`. |
 
 ---
 

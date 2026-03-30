@@ -44,7 +44,7 @@ splent doctor --fast    # skip network and database checks
 
 ## Phases
 
-Doctor runs 12 phases in order. Each is a standalone command.
+Doctor runs 14 phases in order. Each is a standalone command.
 
 | # | Command | What it checks |
 |---|---------|---------------|
@@ -52,14 +52,16 @@ Doctor runs 12 phases in order. Each is a standalone command.
 | 2 | [`check:env`](/cli/check/env) | Python, `WORKING_DIR`, `.env`, `SPLENT_APP`, `SPLENT_ENV`, CLI/framework compatibility, credentials |
 | 3 | [`check:pyproject`](/cli/check/pyproject) | Parsing, project metadata, dependencies, feature declarations, UVL file |
 | 4 | [`check:features`](/cli/check/features) | Per-feature: cache structure, symlink (relative), pip install, git state |
-| 5 | [`feature:status`](/cli/feature/status) | Lifecycle state of each feature (declared → installed → migrated → active) |
-| 6 | [`check:docker`](/cli/check/docker) | Docker binary, Compose, daemon, running containers |
-| 7 | [`product:validate`](/cli/product/validate) | UVL variability model satisfiability |
-| 8 | [`check:infra`](/cli/check/infra) | Docker infrastructure: ports, services, containers, networks |
-| 9 | [`product:status`](/cli/product/status) | Docker containers for the product and all its features |
-| 10 | [`db:status`](/cli/database/status) | Migration revisions per feature |
-| 11 | [`check:github`](/cli/check/github) | GitHub credentials, API authentication, rate limits |
-| 12 | [`check:pypi`](/cli/check/pypi) | PyPI credentials, token format, upload endpoint |
+| 5 | [`check:deps`](/cli/check/deps) | Dependency resolution |
+| 6 | [`check:product`](/cli/check/product) | Env vars, config overwrites, blueprint registration |
+| 7 | [`feature:status`](/cli/feature/status) | Lifecycle state of each feature (declared → installed → migrated → active) |
+| 8 | [`feature:outdated`](/cli/feature/outdated) | Check pinned features for newer versions on GitHub |
+| 9 | [`check:docker`](/cli/check/docker) | Docker binary, Compose, daemon, running containers |
+| 10 | [`check:infra`](/cli/check/infra) | Docker infrastructure: ports, services, containers, networks |
+| 11 | [`product:docker`](/cli/product/docker) | Docker containers for the product and all its features |
+| 12 | [`db:status`](/cli/database/status) | Migration revisions per feature (including orphan detection) |
+| 13 | [`check:github`](/cli/check/github) | GitHub credentials, API authentication, rate limits |
+| 14 | [`check:pypi`](/cli/check/pypi) | PyPI credentials, token format, upload endpoint |
 
 ### Running phases independently
 
@@ -70,7 +72,7 @@ splent check:env          # Just environment checks
 splent check:features     # Just feature validation
 splent feature:status     # Just lifecycle states
 splent db:status          # Just migration status
-splent product:status     # Just Docker container status
+splent product:docker     # Just Docker container status
 ```
 
 ---
@@ -99,7 +101,7 @@ SPLENT workspace snapshot
 ━━ feature:status
   splent_io/splent_feature_auth@v1.2.7  pinned  ●─●─●─●  active
 
-━━ product:status
+━━ product:docker
   SOURCE                        SERVICE                   STATUS     PORTS
   splent_feature_redis@v1.2.7   splent_feature_redis      running    6380→6379
   sample_splent_app             sample_splent_app_web     running    5269→5000
@@ -139,5 +141,5 @@ Then fix issues in this order:
 - [check:env](/cli/check/env) — Environment validation
 - [check:features](/cli/check/features) — Feature cache and symlink validation
 - [feature:status](/cli/feature/status) — Feature lifecycle states
-- [product:status](/cli/product/status) — Docker container status
+- [product:docker](/cli/product/docker) — Docker container status
 - [db:status](/cli/database/status) — Migration status

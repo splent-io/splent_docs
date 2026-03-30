@@ -245,6 +245,8 @@
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-add" class="nav-list-link">feature:hook:add</a>
               </li><li class="nav-list-item">
+                <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
+              </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -252,6 +254,10 @@
                 <a href="/cli/feature/release" class="nav-list-link">feature:release</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/upgrade" class="nav-list-link">feature:upgrade</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pin" class="nav-list-link">feature:pin</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/outdated" class="nav-list-link">feature:outdated</a>
               </li></ul></li><li class="nav-list-item"><a href="/cli/product" class="nav-list-link">Products Overview</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Setup category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/setup" class="nav-list-link">Product Setup</a><ul class="nav-list"><li class="nav-list-item">
@@ -287,7 +293,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/product/port" class="nav-list-link">product:port</a>
               </li><li class="nav-list-item">
-                <a href="/cli/product/status" class="nav-list-link">product:status</a>
+                <a href="/cli/product/docker" class="nav-list-link">product:docker</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Inspection category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/inspection" class="nav-list-link">Product Inspection</a><ul class="nav-list"><li class="nav-list-item">
@@ -310,6 +316,8 @@
                 <a href="/cli/product/sync-template" class="nav-list-link">product:sync-template</a>
               </li><li class="nav-list-item">
                 <a href="/cli/product/clean" class="nav-list-link">product:clean</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/product/commands" class="nav-list-link">product:commands</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Product Release & Deploy category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/product/releasing" class="nav-list-link">Product Release & Deploy</a><ul class="nav-list"><li class="nav-list-item">
@@ -394,6 +402,8 @@
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
                 <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/release" class="nav-list-link">Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -596,7 +606,7 @@ splent doctor <span class="nt">--fast</span>    <span class="c"># skip network a
 </h2>
     
 
-<p>Doctor runs 12 phases in order. Each is a standalone command.</p>
+<p>Doctor runs 14 phases in order. Each is a standalone command.</p>
 
 <div class="table-wrapper"><table>
   <thead>
@@ -629,41 +639,51 @@ splent doctor <span class="nt">--fast</span>    <span class="c"># skip network a
     </tr>
     <tr>
       <td>5</td>
+      <td><a href="/cli/check/deps"><code class="language-plaintext highlighter-rouge">check:deps</code></a></td>
+      <td>Dependency resolution</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><a href="/cli/check/product"><code class="language-plaintext highlighter-rouge">check:product</code></a></td>
+      <td>Env vars, config overwrites, blueprint registration</td>
+    </tr>
+    <tr>
+      <td>7</td>
       <td><a href="/cli/feature/status"><code class="language-plaintext highlighter-rouge">feature:status</code></a></td>
       <td>Lifecycle state of each feature (declared → installed → migrated → active)</td>
     </tr>
     <tr>
-      <td>6</td>
+      <td>8</td>
+      <td><a href="/cli/feature/outdated"><code class="language-plaintext highlighter-rouge">feature:outdated</code></a></td>
+      <td>Check pinned features for newer versions on GitHub</td>
+    </tr>
+    <tr>
+      <td>9</td>
       <td><a href="/cli/check/docker"><code class="language-plaintext highlighter-rouge">check:docker</code></a></td>
       <td>Docker binary, Compose, daemon, running containers</td>
     </tr>
     <tr>
-      <td>7</td>
-      <td><a href="/cli/product/validate"><code class="language-plaintext highlighter-rouge">product:validate</code></a></td>
-      <td>UVL variability model satisfiability</td>
-    </tr>
-    <tr>
-      <td>8</td>
+      <td>10</td>
       <td><a href="/cli/check/infra"><code class="language-plaintext highlighter-rouge">check:infra</code></a></td>
       <td>Docker infrastructure: ports, services, containers, networks</td>
     </tr>
     <tr>
-      <td>9</td>
-      <td><a href="/cli/product/status"><code class="language-plaintext highlighter-rouge">product:status</code></a></td>
+      <td>11</td>
+      <td><a href="/cli/product/docker"><code class="language-plaintext highlighter-rouge">product:docker</code></a></td>
       <td>Docker containers for the product and all its features</td>
     </tr>
     <tr>
-      <td>10</td>
+      <td>12</td>
       <td><a href="/cli/database/status"><code class="language-plaintext highlighter-rouge">db:status</code></a></td>
-      <td>Migration revisions per feature</td>
+      <td>Migration revisions per feature (including orphan detection)</td>
     </tr>
     <tr>
-      <td>11</td>
+      <td>13</td>
       <td><a href="/cli/check/github"><code class="language-plaintext highlighter-rouge">check:github</code></a></td>
       <td>GitHub credentials, API authentication, rate limits</td>
     </tr>
     <tr>
-      <td>12</td>
+      <td>14</td>
       <td><a href="/cli/check/pypi"><code class="language-plaintext highlighter-rouge">check:pypi</code></a></td>
       <td>PyPI credentials, token format, upload endpoint</td>
     </tr>
@@ -684,7 +704,7 @@ splent doctor <span class="nt">--fast</span>    <span class="c"># skip network a
 splent check:features     <span class="c"># Just feature validation</span>
 splent feature:status     <span class="c"># Just lifecycle states</span>
 splent db:status          <span class="c"># Just migration status</span>
-splent product:status     <span class="c"># Just Docker container status</span>
+splent product:docker     <span class="c"># Just Docker container status</span>
 </code></pre></div></div><hr />
 <h2 id="example-output">
   
@@ -716,7 +736,7 @@ SPLENT workspace snapshot
 ━━ feature:status
   splent_io/splent_feature_auth@v1.2.7  pinned  ●─●─●─●  active
 
-━━ product:status
+━━ product:docker
   SOURCE                        SERVICE                   STATUS     PORTS
   splent_feature_redis@v1.2.7   splent_feature_redis      running    6380→6379
   sample_splent_app             sample_splent_app_web     running    5269→5000
@@ -766,7 +786,7 @@ SPLENT workspace snapshot
   <li><a href="/cli/check/env">check:env</a> — Environment validation</li>
   <li><a href="/cli/check/features">check:features</a> — Feature cache and symlink validation</li>
   <li><a href="/cli/feature/status">feature:status</a> — Feature lifecycle states</li>
-  <li><a href="/cli/product/status">product:status</a> — Docker container status</li>
+  <li><a href="/cli/product/docker">product:docker</a> — Docker container status</li>
   <li><a href="/cli/database/status">db:status</a> — Migration status</li>
 </ul>
           
