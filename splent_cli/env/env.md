@@ -4,7 +4,7 @@ title: Environment
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/env
-nav_order: 7
+nav_order: 17
 ---
 
 # Environment

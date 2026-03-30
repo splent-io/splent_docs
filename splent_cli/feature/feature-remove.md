@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:remove
-parent: Working with features
+parent: Feature Lifecycle
 grand_parent: SPLENT CLI
 permalink: /cli/feature/remove
-nav_order: 11
+nav_order: 5
 ---
 
 # feature:remove

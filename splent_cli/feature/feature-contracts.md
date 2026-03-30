@@ -1,0 +1,23 @@
+---
+layout: default
+title: Feature Contracts & Hooks
+parent: SPLENT CLI
+has_children: true
+permalink: /cli/feature/contracts
+nav_order: 5
+---
+
+# Feature Contracts & Hooks
+
+These commands manage extensibility contracts and template hooks. Contracts define what a feature provides and requires, enabling the CLI to validate compatibility across features. Template hooks let features inject content into shared layout regions without modifying the product's base templates.
+
+---
+
+## Command reference
+
+| Command | Description |
+|---------|-------------|
+| [`feature:contract`](/cli/feature/contract) | Infer and optionally update the feature contract from source code |
+| [`feature:hooks`](/cli/feature/hooks) | List all template hook registrations in a feature's `hooks.py` |
+| [`feature:hook:add`](/cli/feature/hook-add) | Add a new hook registration to a feature |
+| [`feature:hook:remove`](/cli/feature/hook-remove) | Remove a hook registration from a feature |

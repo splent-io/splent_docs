@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:edit
-parent: Working with features
+parent: Feature Lifecycle
 grand_parent: SPLENT CLI
 permalink: /cli/feature/edit
-nav_order: 7
+nav_order: 8
 ---
 
 # feature:edit

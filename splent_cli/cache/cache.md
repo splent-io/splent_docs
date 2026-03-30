@@ -4,7 +4,7 @@ title: Cache
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/cache
-nav_order: 9
+nav_order: 14
 ---
 
 # Cache

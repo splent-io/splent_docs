@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:status
-parent: Working with features
+parent: Feature Discovery
 grand_parent: SPLENT CLI
 permalink: /cli/feature/status
-nav_order: 21
+nav_order: 2
 ---
 
 # feature:status

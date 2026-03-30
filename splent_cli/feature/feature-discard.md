@@ -1,7 +1,7 @@
 ---
 layout: default
 title: feature:discard
-parent:  Working with features
+parent: Feature Lifecycle
 grand_parent: SPLENT CLI
 permalink: /cli/feature/discard
 nav_order: 10

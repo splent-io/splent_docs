@@ -1,7 +1,7 @@
 ---
 layout: default
 title: product:select
-parent: Working with products
+parent: Product Setup
 grand_parent: SPLENT CLI
 permalink: /cli/product/select
 nav_order: 2

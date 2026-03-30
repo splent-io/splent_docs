@@ -1,10 +1,10 @@
 ---
 layout: default
 title: product:missing
-parent: Working with products
+parent: Product Inspection
 grand_parent: SPLENT CLI
 permalink: /cli/product/missing
-nav_order: 24
+nav_order: 4
 ---
 
 # product:missing

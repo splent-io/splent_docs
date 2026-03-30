@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:add
-parent: Working with features
+parent: Feature Lifecycle
 grand_parent: SPLENT CLI
 permalink: /cli/feature/add
-nav_order: 2
+nav_order: 4
 ---
 
 # feature:add

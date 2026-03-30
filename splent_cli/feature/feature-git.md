@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:git
-parent: Working with features
+parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/git
-nav_order: 19
+nav_order: 2
 ---
 
 # feature:git

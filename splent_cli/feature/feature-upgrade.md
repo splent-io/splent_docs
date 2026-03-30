@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:upgrade
-parent: Working with features
+parent: Feature Release
 grand_parent: SPLENT CLI
 permalink: /cli/feature/upgrade
-nav_order: 17
+nav_order: 2
 ---
 
 # feature:upgrade

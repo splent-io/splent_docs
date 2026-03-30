@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:env
-parent:  Working with features
+parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/env
-nav_order: 15
+nav_order: 6
 ---
 
 # feature:env

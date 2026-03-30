@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:release
-parent: Working with features
+parent: Feature Release
 grand_parent: SPLENT CLI
 permalink: /cli/feature/release
-nav_order: 8
+nav_order: 1
 ---
 
 # feature:release

@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:detach
-parent: Working with features
+parent: Feature Lifecycle
 grand_parent: SPLENT CLI
 permalink: /cli/feature/detach
-nav_order: 6
+nav_order: 7
 ---
 
 # feature:detach

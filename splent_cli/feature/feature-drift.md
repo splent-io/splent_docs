@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:drift
-parent: Working with features
+parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/drift
-nav_order: 21
+nav_order: 7
 ---
 
 # feature:drift

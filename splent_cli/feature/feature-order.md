@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:order
-parent: Working with features
+parent: Feature Discovery
 grand_parent: SPLENT CLI
 permalink: /cli/feature/order
-nav_order: 22
+nav_order: 3
 ---
 
 # feature:order
@@ -26,7 +26,7 @@ Show the topological load order of features in the active product, resolved agai
 ## Usage
 
 ```
-splent feature:order [--json] [--no-namespace] [--no-version] [--short]
+splent feature:order [--json] [--no-namespace] [--no-version] [--short] [--reverse <feature>]
 ```
 
 ---
@@ -39,6 +39,7 @@ splent feature:order [--json] [--no-namespace] [--no-version] [--short]
 | `--no-namespace` | Hide the `org/` prefix from feature names. |
 | `--no-version` | Hide the `@vX.Y.Z` suffix from feature names. |
 | `--short` | Shorthand for `--no-namespace --no-version`. |
+| `--reverse <feature>` | Show what would break if this feature were removed (reverse dependency closure). |
 
 ---
 
@@ -110,6 +111,42 @@ pyproject.toml order:   redis, public, mail, confirmemail, auth, profile, reset
 resolved order:         redis, public, mail, confirmemail, auth, profile, reset
                                               ↑ before profile  ↑ before reset
 ```
+
+---
+
+## Reverse dependencies
+
+Use `--reverse` to find out what would break if you removed a feature:
+
+```
+splent feature:order --reverse auth
+```
+
+```
+  Reverse dependencies — sample_splent_app
+  UVL: sample_splent_app.uvl
+
+  ⚠ Removing splent_feature_auth would break 2 feature(s):
+
+    • splent_feature_profile  (direct)
+    • splent_feature_notes  (direct)
+```
+
+If no features depend on it:
+
+```
+splent feature:order --reverse redis
+```
+
+```
+  Reverse dependencies — sample_splent_app
+  UVL: sample_splent_app.uvl
+
+  ✓ No features depend on splent_feature_redis.
+  It can be safely removed.
+```
+
+Accepts both short (`auth`) and full names (`splent_feature_auth`). The closure is transitive: if A depends on B and B depends on C, `--reverse C` shows both A and B, distinguishing direct from transitive dependencies.
 
 ---
 

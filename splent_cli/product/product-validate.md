@@ -1,10 +1,10 @@
 ---
 layout: default
 title: product:validate
-parent: Working with products
+parent: Product Inspection
 grand_parent: SPLENT CLI
 permalink: /cli/product/validate
-nav_order: 23
+nav_order: 3
 ---
 
 # product:validate

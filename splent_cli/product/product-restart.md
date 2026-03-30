@@ -1,10 +1,10 @@
 ---
 layout: default
 title: "product:restart"
-parent: Working with products
+parent: Product Runtime
 grand_parent: SPLENT CLI
 permalink: /cli/product/restart
-nav_order: 26
+nav_order: 4
 ---
 
 # product:restart

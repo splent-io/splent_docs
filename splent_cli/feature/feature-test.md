@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:test
-parent: Working with features
+parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/test
-nav_order: 18
+nav_order: 5
 ---
 
 # feature:test

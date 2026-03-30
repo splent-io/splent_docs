@@ -1,32 +1,30 @@
 ---
 layout: default
 title: "product:test"
-parent: Working with products
+parent: Product Inspection
 grand_parent: SPLENT CLI
 permalink: /cli/product/test
-nav_order: 22
+nav_order: 7
 ---
 
 # product:test
 {: .no_toc }
 
-Run all feature tests for a product. Requires **detached mode** (no product selected).
+Run all feature tests for one or more products. Works in both attached and detached mode.
 
 ---
 
 ## Usage
 
 ```
-splent product:test <product_name> [--unit] [--integration] [--functional] [-v]
+splent product:test [--product <name>]... [--unit] [--integration] [--functional] [-v]
 ```
-
-{: .important }
-> This command requires detached mode. If a product is selected, use `splent feature:test` instead or run `splent product:deselect` first.
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
+| `--product <name>` | Product(s) to test. Can be repeated. Defaults to the active product. |
 | `--unit` | Run unit tests only |
 | `--integration` | Run integration tests only |
 | `--functional` | Run functional tests only |
@@ -40,14 +38,49 @@ If no level flag is given, the default is unit + integration + functional (same 
 
 `product:test` is a convenience wrapper that runs `feature:test` for all features declared in a product's `pyproject.toml`. It sets `SPLENT_APP` to the target product for the test subprocess, so it works without having to select the product first.
 
-This is designed for **batch testing** — testing multiple products in a loop without switching the active product:
+### Active product (attached mode)
+
+When a product is selected, `product:test` tests it by default:
 
 ```bash
-splent product:deselect
+splent product:test --unit
+```
 
-splent product:test sample_splent_app --unit
-splent product:test enterprise_app --unit
-splent product:test research_portal --unit
+### Explicit product (any mode)
+
+Use `--product` to specify the target, regardless of whether a product is selected:
+
+```bash
+splent product:test --product sample_splent_app --unit
+```
+
+### Multiple products (batch testing)
+
+Pass `--product` multiple times to test several products in a single run:
+
+```bash
+splent product:test --product app_a --product app_b --product app_c --unit
+```
+
+The command reports per-product results and a final summary:
+
+```
+🧪 product:test — 3 product(s)
+
+  ▶  app_a  (5 features)
+  ...
+  ▶  app_b  (3 features)
+  ...
+  ▶  app_c  (7 features)
+  ...
+
+✅ All 3 product(s) passed.
+```
+
+If any product fails, the command exits with a non-zero code and lists the failures:
+
+```
+❌ 1/3 product(s) failed: app_b
 ```
 
 ---
@@ -55,9 +88,11 @@ splent product:test research_portal --unit
 ## Example
 
 ```
-$ splent product:test sample_splent_app --unit
+$ splent product:test --product sample_splent_app --unit
 
-🧪 product:test — sample_splent_app (7 features)
+🧪 product:test — 1 product(s)
+
+  ▶  sample_splent_app  (7 features)
 
 🧪 Running tests for 5 feature(s) [unit]...
 
@@ -69,27 +104,21 @@ $ splent product:test sample_splent_app --unit
      unit
   4 passed in 0.16s
 
-  ▶  splent_feature_mail
-  ▶  splent_feature_confirmemail
-  ▶  splent_feature_reset
-
-✅ 2 passed.
-
-✅ product:test passed for sample_splent_app.
+✅ All 1 product(s) passed.
 ```
 
 ---
 
 ## When to use product:test vs feature:test
 
-| Command | Mode | Scope | Use case |
-|---------|------|-------|----------|
-| `feature:test` | Product selected | Single or all features of the active product | Day-to-day development |
-| `product:test` | Detached | All features of a named product | Batch testing, CI/CD, cross-product validation |
+| Command | Scope | Use case |
+|---------|-------|----------|
+| `feature:test` | Single or all features of the active product | Day-to-day development |
+| `product:test` | All features of one or more products | Batch testing, CI/CD, cross-product validation |
 
 ---
 
 ## See also
 
-- [feature:test](/cli/feature/test) — test features of the active product
-- [product:derive](/cli/product/derive) — full derivation pipeline with pre-flight checks
+- [feature:test](/cli/feature/test) -- test features of the active product
+- [product:derive](/cli/product/derive) -- full derivation pipeline with pre-flight checks

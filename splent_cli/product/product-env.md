@@ -1,10 +1,10 @@
 ---
 layout: default
 title: product:env
-parent: Working with products
+parent: Product Setup
 grand_parent: SPLENT CLI
 permalink: /cli/product/env
-nav_order: 5
+nav_order: 6
 ---
 
 # product:env

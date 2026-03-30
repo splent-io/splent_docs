@@ -3,7 +3,7 @@ layout: default
 title: tokens
 parent: SPLENT CLI
 permalink: /cli/tokens
-nav_order: 99
+nav_order: 24
 ---
 
 # tokens

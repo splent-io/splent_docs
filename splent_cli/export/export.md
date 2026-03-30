@@ -4,7 +4,7 @@ title: Export
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/export
-nav_order: 11
+nav_order: 20
 ---
 
 # Export

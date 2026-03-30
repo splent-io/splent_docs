@@ -189,3 +189,20 @@ Configuration is applied in the following order:
 4. Service initialization (`service.init_app()`)
 
 This layered approach keeps SPLENT modular while allowing products, features, and services to configure the components they require.
+
+# Inspecting the resolved configuration
+
+Use [`product:config`](/cli/product/config) to see the final resolved configuration with full origin tracing:
+
+```
+splent product:config
+```
+
+Each key shows its current value and which layer set it (product, feature, or flask default). If a feature overwrites a product-level key, a warning is displayed:
+
+```
+  ⚠  Overwritten keys:
+     SESSION_TYPE: 'filesystem' (product) → 'redis' (feature (splent_feature_redis))
+```
+
+Filter by feature (`--feature redis`) or key name (`--key session`) to narrow the output.

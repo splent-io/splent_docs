@@ -4,7 +4,7 @@ title: Release
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/release
-nav_order: 6
+nav_order: 16
 ---
 
 # Release

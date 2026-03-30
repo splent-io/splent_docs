@@ -1,7 +1,7 @@
 ---
 layout: default
 title: feature:create
-parent: Working with features
+parent: Feature Lifecycle
 grand_parent: SPLENT CLI
 permalink: /cli/feature/create
 nav_order: 1

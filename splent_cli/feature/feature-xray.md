@@ -1,10 +1,10 @@
 ---
 layout: default
 title: "feature:xray"
-parent: Working with features
+parent: Feature Discovery
 grand_parent: SPLENT CLI
 permalink: /cli/feature/xray
-nav_order: 30
+nav_order: 6
 ---
 
 # feature:xray

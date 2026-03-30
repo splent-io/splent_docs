@@ -1,10 +1,10 @@
 ---
 layout: default
 title: product:sync
-parent: Working with products
+parent: Product Setup
 grand_parent: SPLENT CLI
 permalink: /cli/product/sync
-nav_order: 4
+nav_order: 5
 ---
 
 # product:sync

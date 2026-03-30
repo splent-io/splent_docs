@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:compile
-parent: Working with features
+parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/compile
-nav_order: 20
+nav_order: 4
 ---
 
 # feature:compile

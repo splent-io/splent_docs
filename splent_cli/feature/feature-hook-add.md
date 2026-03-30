@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:hook:add
-parent: Working with features
+parent: Feature Contracts & Hooks
 grand_parent: SPLENT CLI
 permalink: /cli/feature/hook-add
-nav_order: 24
+nav_order: 3
 ---
 
 # feature:hook:add

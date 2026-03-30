@@ -3,7 +3,7 @@ layout: default
 title: Doctor
 parent: SPLENT CLI
 permalink: /cli/doctor
-nav_order: 3
+nav_order: 22
 ---
 
 # doctor

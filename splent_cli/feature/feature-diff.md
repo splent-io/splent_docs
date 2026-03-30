@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:diff
-parent: Working with features
+parent: Feature Discovery
 grand_parent: SPLENT CLI
 permalink: /cli/feature/diff
-nav_order: 26
+nav_order: 7
 ---
 
 # feature:diff

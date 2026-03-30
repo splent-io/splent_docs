@@ -1,7 +1,7 @@
 ---
 layout: default
 title: product:list
-parent: Working with products
+parent: Product Setup
 grand_parent: SPLENT CLI
 permalink: /cli/product/list
 nav_order: 1

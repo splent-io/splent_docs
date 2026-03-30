@@ -4,7 +4,7 @@ title: Utilities
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/misc
-nav_order: 10
+nav_order: 21
 ---
 
 # Utilities

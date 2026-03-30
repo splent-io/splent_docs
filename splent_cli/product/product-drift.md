@@ -1,10 +1,10 @@
 ---
 layout: default
 title: product:drift
-parent: Working with products
+parent: Product Inspection
 grand_parent: SPLENT CLI
 permalink: /cli/product/drift
-nav_order: 20
+nav_order: 8
 ---
 
 # product:drift

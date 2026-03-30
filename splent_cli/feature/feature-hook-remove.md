@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:hook:remove
-parent: Working with features
+parent: Feature Contracts & Hooks
 grand_parent: SPLENT CLI
 permalink: /cli/feature/hook-remove
-nav_order: 25
+nav_order: 4
 ---
 
 # feature:hook:remove

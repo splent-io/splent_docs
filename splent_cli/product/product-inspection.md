@@ -1,0 +1,28 @@
+---
+layout: default
+title: Product Inspection
+parent: SPLENT CLI
+has_children: true
+permalink: /cli/product/inspection
+nav_order: 10
+---
+
+# Product Inspection
+
+These commands help you understand the current state of a product. Use them to review resolved configuration, list registered routes, validate the product against its SPL model, run tests, and detect drift between scaffold files and the latest templates.
+
+---
+
+## Command reference
+
+| Command | Description |
+|---------|-------------|
+| [`product:config`](/cli/product/config) | Show the resolved configuration with origin tracing |
+| [`product:routes`](/cli/product/routes) | Show all HTTP routes with feature attribution |
+| [`product:validate`](/cli/product/validate) | Validate product configuration against the SPL |
+| [`product:missing`](/cli/product/missing) | List features required by UVL but not declared |
+| [`product:complete`](/cli/product/complete) | Add missing required features to pyproject |
+| [`product:test`](/cli/product/test) | Run all feature tests for one or more products |
+| [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
+| [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |
+| [`product:clean`](/cli/product/clean) | Remove generated files and build artifacts |

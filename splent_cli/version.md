@@ -3,7 +3,7 @@ layout: default
 title: Version
 parent: SPLENT CLI
 permalink: /cli/version
-nav_order: 11
+nav_order: 23
 ---
 
 # version

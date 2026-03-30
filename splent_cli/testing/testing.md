@@ -4,7 +4,7 @@ title: Testing
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/testing
-nav_order: 9
+nav_order: 19
 ---
 
 # Testing

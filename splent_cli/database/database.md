@@ -4,7 +4,7 @@ title: Database
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/database
-nav_order: 4
+nav_order: 12
 ---
 
 # Database

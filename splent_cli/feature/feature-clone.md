@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:clone
-parent: Working with features
+parent: Feature Lifecycle
 grand_parent: SPLENT CLI
 permalink: /cli/feature/clone
-nav_order: 3
+nav_order: 2
 ---
 
 # feature:clone
@@ -51,11 +51,11 @@ The feature is not automatically added to any product.
 
 ## Authentication modes
 
-Repository URL is built according to environment variables:
+The CLI tries SSH first. If SSH is not available (no key loaded or agent not running), it falls back to HTTPS:
 
-- `SPLENT_USE_SSH=true` → SSH cloning  
-- `GITHUB_TOKEN` set → HTTPS with token  
-- Otherwise → HTTPS read-only  
+- **SSH available** → `git@github.com:...` (preferred)
+- **SSH unavailable + `GITHUB_TOKEN` set** → HTTPS with token
+- **SSH unavailable + no token** → HTTPS read-only
 
 ---
 

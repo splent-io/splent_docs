@@ -4,7 +4,7 @@ title: Check
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/check
-nav_order: 5
+nav_order: 15
 ---
 
 # Check

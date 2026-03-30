@@ -1,10 +1,10 @@
 ---
 layout: default
 title: product:complete
-parent: Working with products
+parent: Product Inspection
 grand_parent: SPLENT CLI
 permalink: /cli/product/complete
-nav_order: 25
+nav_order: 5
 ---
 
 # product:complete

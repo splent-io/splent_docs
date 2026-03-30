@@ -4,7 +4,7 @@ title: Clear
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/clear
-nav_order: 8
+nav_order: 18
 ---
 
 # Clear

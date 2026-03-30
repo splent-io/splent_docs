@@ -1,10 +1,10 @@
 ---
 layout: default
 title: product:run
-parent: Working with products
+parent: Product Runtime
 grand_parent: SPLENT CLI
 permalink: /cli/product/run
-nav_order: 8
+nav_order: 3
 ---
 
 # product:run

@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:search
-parent: Working with features
+parent: Feature Discovery
 grand_parent: SPLENT CLI
 permalink: /cli/feature/search
-nav_order: 16
+nav_order: 4
 ---
 
 # feature:search

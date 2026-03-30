@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:sync-template
-parent: Working with features
+parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/sync-template
-nav_order: 22
+nav_order: 8
 ---
 
 # feature:sync-template

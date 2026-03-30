@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "product:deselect"
-parent: Working with products
+parent: Product Setup
 grand_parent: SPLENT CLI
 permalink: /cli/product/deselect
 nav_order: 3

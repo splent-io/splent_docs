@@ -1,10 +1,10 @@
 ---
 layout: default
 title: feature:pull
-parent: Working with features
+parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/pull
-nav_order: 13
+nav_order: 1
 ---
 
 # feature:pull
