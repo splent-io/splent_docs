@@ -25,4 +25,5 @@ These commands help you understand the current state of a product. Use them to r
 | [`product:test`](/cli/product/test) | Run all feature tests for one or more products |
 | [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
 | [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |
+| [`product:signals`](/cli/product/signals) | Show all feature signals and their listeners |
 | [`product:clean`](/cli/product/clean) | Remove generated files and build artifacts |

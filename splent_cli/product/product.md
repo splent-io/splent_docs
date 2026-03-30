@@ -78,5 +78,5 @@ docker/docker-compose.prod.yml
 |---------|-------------|
 | [Product Setup](/cli/product/setup) | Create, select, configure, and derive products |
 | [Product Runtime](/cli/product/runtime) | Start, stop, monitor, and interact with a live product |
-| [Product Inspection](/cli/product/inspection) | Understand config, routes, validation, and health |
+| [Product Inspection](/cli/product/inspection) | Understand config, routes, signals, validation, and health |
 | [Product Release & Deploy](/cli/product/releasing) | Build, deploy, and release products |
