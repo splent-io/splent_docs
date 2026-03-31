@@ -172,7 +172,7 @@
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
-              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-testing" class="nav-list-link">Feature testing</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -232,6 +232,8 @@
                 <a href="/cli/feature/env" class="nav-list-link">feature:env</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pip-install" class="nav-list-link">feature:pip-install</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
@@ -350,7 +352,7 @@
                 <a href="/cli/database/restore" class="nav-list-link">db:restore</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/splent_cli/spl/spl/" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
+          </button><a href="/cli/spl" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/spl/create" class="nav-list-link">spl:create</a>
               </li><li class="nav-list-item">
                 <a href="/cli/spl/fetch" class="nav-list-link">spl:fetch</a>
@@ -403,7 +405,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
-                <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+                <a href="/cli/check/infra" class="nav-list-link">check:infra</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
@@ -529,7 +531,11 @@
 </h1>
     
 
-<p class="fs-4 fw-300"><code class="language-plaintext highlighter-rouge">splent_framework</code> ships a set of pytest fixtures and helpers that handle app creation, database lifecycle, and test client setup for feature tests. Use them instead of writing your own to stay consistent with the framework conventions.</p><hr />
+<p class="fs-4 fw-300"><code class="language-plaintext highlighter-rouge">splent_framework</code> ships a set of pytest fixtures and helpers that handle app creation, database lifecycle, and test client setup for feature tests. Use them instead of writing your own to stay consistent with the framework conventions.</p>
+
+<blockquote class="note">
+  <p>For a complete guide on how to set up and write tests in a feature — including fixtures, test users, scope selection, and examples at every level — see <a href="/foundations/feature-testing">Feature testing</a>.</p>
+</blockquote><hr />
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -549,11 +555,9 @@
   </li>
   <li><a href="#test-helpers" id="markdown-toc-test-helpers">Test helpers</a>    <ol>
       <li><a href="#auth-helpers" id="markdown-toc-auth-helpers">Auth helpers</a></li>
-      <li><a href="#db-helpers" id="markdown-toc-db-helpers">DB helpers</a></li>
     </ol>
   </li>
   <li><a href="#writing-tests-for-a-feature" id="markdown-toc-writing-tests-for-a-feature">Writing tests for a feature</a>    <ol>
-      <li><a href="#typical-unit-test" id="markdown-toc-typical-unit-test">Typical unit test</a></li>
       <li><a href="#running-feature-tests" id="markdown-toc-running-feature-tests">Running feature tests</a></li>
     </ol>
   </li>
@@ -571,13 +575,23 @@
 
 <p><strong>File:</strong> <code class="language-plaintext highlighter-rouge">splent_framework.fixtures.fixtures</code></p>
 
-<p>Import and use the fixtures in your feature’s <code class="language-plaintext highlighter-rouge">conftest.py</code>:</p>
+<p>Import all fixtures in your feature’s <code class="language-plaintext highlighter-rouge">conftest.py</code>:</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># tests/conftest.py
-</span><span class="kn">from</span> <span class="n">splent_framework.fixtures.fixtures</span> <span class="kn">import</span> <span class="n">test_client</span>
-</code></pre></div></div>
+</span><span class="kn">from</span> <span class="n">splent_framework.fixtures.fixtures</span> <span class="kn">import</span> <span class="o">*</span>  <span class="c1"># noqa: F401,F403
+</span></code></pre></div></div>
 
-<p>Or use them directly in test files — pytest discovers them from the package.</p><hr />
+<p>All fixtures share a <code class="language-plaintext highlighter-rouge">_reset_db()</code> helper that disables MariaDB FK checks during drop, so cross-feature FK references don’t block table cleanup:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">_reset_db</span><span class="p">():</span>
+    <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">remove</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">db</span><span class="p">.</span><span class="n">engine</span><span class="p">.</span><span class="nf">connect</span><span class="p">()</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="n">conn</span><span class="p">.</span><span class="nf">execute</span><span class="p">(</span><span class="nf">text</span><span class="p">(</span><span class="sh">"</span><span class="s">SET FOREIGN_KEY_CHECKS=0</span><span class="sh">"</span><span class="p">))</span>
+        <span class="n">db</span><span class="p">.</span><span class="n">metadata</span><span class="p">.</span><span class="nf">drop_all</span><span class="p">(</span><span class="n">bind</span><span class="o">=</span><span class="n">conn</span><span class="p">)</span>
+        <span class="n">conn</span><span class="p">.</span><span class="nf">execute</span><span class="p">(</span><span class="nf">text</span><span class="p">(</span><span class="sh">"</span><span class="s">SET FOREIGN_KEY_CHECKS=1</span><span class="sh">"</span><span class="p">))</span>
+        <span class="n">db</span><span class="p">.</span><span class="n">metadata</span><span class="p">.</span><span class="nf">create_all</span><span class="p">(</span><span class="n">bind</span><span class="o">=</span><span class="n">conn</span><span class="p">)</span>
+        <span class="n">conn</span><span class="p">.</span><span class="nf">commit</span><span class="p">()</span>
+</code></pre></div></div><hr />
 <h3 id="test_app-session-scope">
   
   
@@ -591,11 +605,10 @@
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@pytest.fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="sh">"</span><span class="s">session</span><span class="sh">"</span><span class="p">)</span>
 <span class="k">def</span> <span class="nf">test_app</span><span class="p">():</span>
-    <span class="n">app</span> <span class="o">=</span> <span class="nf">create_app</span><span class="p">(</span><span class="sh">"</span><span class="s">testing</span><span class="sh">"</span><span class="p">)</span>
+    <span class="n">app</span> <span class="o">=</span> <span class="nf">get_create_app_in_testing_mode</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">app</span><span class="p">.</span><span class="nf">app_context</span><span class="p">():</span>
-        <span class="n">db</span><span class="p">.</span><span class="nf">drop_all</span><span class="p">()</span>
-        <span class="n">db</span><span class="p">.</span><span class="nf">create_all</span><span class="p">()</span>
-        <span class="k">yield</span> <span class="n">app</span>
+        <span class="nf">_reset_db</span><span class="p">()</span>
+    <span class="k">yield</span> <span class="n">app</span>
 </code></pre></div></div>
 
 <p><strong>Use when:</strong> you need direct access to the Flask app object (e.g., to read <code class="language-plaintext highlighter-rouge">app.config</code> or push a context manually).</p>
@@ -610,17 +623,14 @@
 </h3>
     
 
-<p>Provides a Flask test client with full database isolation per test. Before each test, all tables are truncated and recreated.</p>
+<p>Provides a Flask test client with full database isolation per test. All tables are dropped and recreated before the test runs.</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@pytest.fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="sh">"</span><span class="s">function</span><span class="sh">"</span><span class="p">)</span>
 <span class="k">def</span> <span class="nf">test_client</span><span class="p">(</span><span class="n">test_app</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">test_app</span><span class="p">.</span><span class="nf">app_context</span><span class="p">():</span>
+        <span class="nf">_reset_db</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">test_app</span><span class="p">.</span><span class="nf">test_client</span><span class="p">()</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
-        <span class="k">with</span> <span class="n">test_app</span><span class="p">.</span><span class="nf">app_context</span><span class="p">():</span>
-            <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">remove</span><span class="p">()</span>
-            <span class="n">db</span><span class="p">.</span><span class="nf">drop_all</span><span class="p">()</span>
-            <span class="n">db</span><span class="p">.</span><span class="nf">create_all</span><span class="p">()</span>
-            <span class="k">yield</span> <span class="n">client</span>
-            <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">remove</span><span class="p">()</span>
+        <span class="k">yield</span> <span class="n">client</span>
 </code></pre></div></div>
 
 <p><strong>Use when:</strong> you want a clean database for every single test function.</p>
@@ -628,7 +638,7 @@
 <p><strong>Example:</strong></p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">test_login</span><span class="p">(</span><span class="n">test_client</span><span class="p">):</span>
-    <span class="n">response</span> <span class="o">=</span> <span class="n">test_client</span><span class="p">.</span><span class="nf">post</span><span class="p">(</span><span class="sh">"</span><span class="s">/auth/login</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">{</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">test_client</span><span class="p">.</span><span class="nf">post</span><span class="p">(</span><span class="sh">"</span><span class="s">/login</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">{</span>
         <span class="sh">"</span><span class="s">email</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">user@example.com</span><span class="sh">"</span><span class="p">,</span>
         <span class="sh">"</span><span class="s">password</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">secret</span><span class="sh">"</span><span class="p">,</span>
     <span class="p">})</span>
@@ -643,11 +653,14 @@
 </h3>
     
 
-<p>Same as <code class="language-plaintext highlighter-rouge">test_client</code> but scoped to the module. The database is reset once at the start of each test module, not between individual tests.</p>
+<p>Same as <code class="language-plaintext highlighter-rouge">test_client</code> but scoped to the module. The database is reset once at the start of the module, not between individual tests.</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@pytest.fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="sh">"</span><span class="s">module</span><span class="sh">"</span><span class="p">)</span>
 <span class="k">def</span> <span class="nf">test_client_module</span><span class="p">(</span><span class="n">test_app</span><span class="p">):</span>
-    <span class="bp">...</span>
+    <span class="k">with</span> <span class="n">test_app</span><span class="p">.</span><span class="nf">app_context</span><span class="p">():</span>
+        <span class="nf">_reset_db</span><span class="p">()</span>
+        <span class="k">with</span> <span class="n">test_app</span><span class="p">.</span><span class="nf">test_client</span><span class="p">()</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">client</span>
 </code></pre></div></div>
 
 <p><strong>Use when:</strong> tests in the same module share state (e.g., a sequence of operations that build on each other) and resetting the database between each test would be too expensive or would break the intended flow.</p><hr />
@@ -665,11 +678,8 @@
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@pytest.fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="sh">"</span><span class="s">function</span><span class="sh">"</span><span class="p">)</span>
 <span class="k">def</span> <span class="nf">clean_database</span><span class="p">(</span><span class="n">test_app</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">test_app</span><span class="p">.</span><span class="nf">app_context</span><span class="p">():</span>
-        <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">remove</span><span class="p">()</span>
-        <span class="n">db</span><span class="p">.</span><span class="nf">drop_all</span><span class="p">()</span>
-        <span class="n">db</span><span class="p">.</span><span class="nf">create_all</span><span class="p">()</span>
+        <span class="nf">_reset_db</span><span class="p">()</span>
         <span class="k">yield</span>
-        <span class="n">db</span><span class="p">.</span><span class="n">session</span><span class="p">.</span><span class="nf">remove</span><span class="p">()</span>
 </code></pre></div></div>
 
 <p><strong>Use when:</strong> you have module-scoped state for most tests but one specific test must start with an empty database.</p><hr />
@@ -701,25 +711,6 @@
     <span class="n">response</span> <span class="o">=</span> <span class="n">test_client</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="sh">"</span><span class="s">/profile</span><span class="sh">"</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">response</span><span class="p">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">200</span>
     <span class="nf">logout</span><span class="p">(</span><span class="n">test_client</span><span class="p">)</span>
-</code></pre></div></div>
-<h3 id="db-helpers">
-  
-  
-    <a href="#db-helpers" class="anchor-heading" aria-labelledby="db-helpers"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> DB helpers
-  
-  
-</h3>
-    
-
-<p><strong>File:</strong> <code class="language-plaintext highlighter-rouge">splent_framework.helpers.test_helpers_db</code></p>
-
-<p>Utilities for seeding test data:</p>
-
-<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.helpers.test_helpers_db</span> <span class="kn">import</span> <span class="n">seed_user</span>
-
-<span class="k">def</span> <span class="nf">test_user_exists</span><span class="p">(</span><span class="n">test_client</span><span class="p">):</span>
-    <span class="n">user</span> <span class="o">=</span> <span class="nf">seed_user</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="sh">"</span><span class="s">test@example.com</span><span class="sh">"</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="sh">"</span><span class="s">pass</span><span class="sh">"</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">user</span><span class="p">.</span><span class="nb">id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span>
 </code></pre></div></div><hr />
 <h2 id="writing-tests-for-a-feature">
   
@@ -730,43 +721,23 @@
 </h2>
     
 
-<p>Each feature scaffold generated by <code class="language-plaintext highlighter-rouge">feature:create</code> includes three test files:</p>
+<p>Each feature scaffold generated by <code class="language-plaintext highlighter-rouge">feature:create</code> includes a layered test structure:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tests/
-├── test_unit.py       &lt;- unit tests (services, repositories)
-├── test_selenium.py   &lt;- browser tests via Selenium WebDriver
-└── locustfile.py      &lt;- load tests via Locust
+├── conftest.py           # Shared fixtures (imports from splent_framework.fixtures)
+├── unit/                 # Mocked dependencies, no DB, no HTTP — fast
+│   └── test_services.py
+├── integration/          # Real test DB, repositories, services
+│   └── test_repositories.py
+├── functional/           # Flask test_client, full HTTP request/response cycles
+│   └── test_routes.py
+├── e2e/                  # Selenium browser automation (real server required)
+│   └── test_browser.py
+└── load/                 # Locust performance tests
+    └── locustfile.py
 </code></pre></div></div>
-<h3 id="typical-unit-test">
-  
-  
-    <a href="#typical-unit-test" class="anchor-heading" aria-labelledby="typical-unit-test"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Typical unit test
-  
-  
-</h3>
-    
 
-<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># tests/test_unit.py
-</span><span class="kn">import</span> <span class="n">pytest</span>
-<span class="kn">from</span> <span class="n">splent_framework.fixtures.fixtures</span> <span class="kn">import</span> <span class="n">test_client</span>
-
-<span class="k">class</span> <span class="nc">TestAuth</span><span class="p">:</span>
-
-    <span class="k">def</span> <span class="nf">test_register_success</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">test_client</span><span class="p">):</span>
-        <span class="n">response</span> <span class="o">=</span> <span class="n">test_client</span><span class="p">.</span><span class="nf">post</span><span class="p">(</span><span class="sh">"</span><span class="s">/auth/register</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="p">{</span>
-            <span class="sh">"</span><span class="s">email</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">new@example.com</span><span class="sh">"</span><span class="p">,</span>
-            <span class="sh">"</span><span class="s">name</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">Test User</span><span class="sh">"</span><span class="p">,</span>
-            <span class="sh">"</span><span class="s">password</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">secure123</span><span class="sh">"</span><span class="p">,</span>
-            <span class="sh">"</span><span class="s">confirm_password</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">secure123</span><span class="sh">"</span><span class="p">,</span>
-        <span class="p">})</span>
-        <span class="k">assert</span> <span class="n">response</span><span class="p">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">302</span>
-
-    <span class="k">def</span> <span class="nf">test_register_duplicate_email</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">test_client</span><span class="p">):</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="sh">"</span><span class="s">email</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">a@b.com</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">password</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">pass</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">confirm_password</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">pass</span><span class="sh">"</span><span class="p">}</span>
-        <span class="n">test_client</span><span class="p">.</span><span class="nf">post</span><span class="p">(</span><span class="sh">"</span><span class="s">/auth/register</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
-        <span class="n">response</span> <span class="o">=</span> <span class="n">test_client</span><span class="p">.</span><span class="nf">post</span><span class="p">(</span><span class="sh">"</span><span class="s">/auth/register</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
-        <span class="k">assert</span> <span class="n">response</span><span class="p">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">200</span>  <span class="c1"># re-renders form with error
-</span></code></pre></div></div>
+<p>The <code class="language-plaintext highlighter-rouge">conftest.py</code> imports framework fixtures and defines feature-specific fixtures (test users, seed data, etc.). See <a href="/foundations/feature-testing">Feature testing</a> for a complete guide on fixture setup, scope selection, and examples at every level.</p>
 <h3 id="running-feature-tests">
   
   
@@ -778,14 +749,10 @@
 
 <p>From inside the SPLENT CLI container:</p>
 
-<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># run all tests for one feature</span>
-splent feature:test splent_feature_auth
-
-<span class="c"># run all feature tests</span>
-splent feature:test
-
-<span class="c"># or use pytest directly</span>
-pytest .splent_cache/features/splent_io/splent_feature_auth/tests/
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:test auth                     <span class="c"># Single feature, default levels</span>
+splent feature:test auth <span class="nt">--unit</span>              <span class="c"># Unit tests only</span>
+splent feature:test auth <span class="nt">--integration</span> <span class="nt">-v</span>    <span class="c"># Integration, verbose</span>
+splent feature:test                          <span class="c"># All features</span>
 </code></pre></div></div><hr />
 <h2 id="app_loader">
   

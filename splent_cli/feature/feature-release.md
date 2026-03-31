@@ -49,21 +49,33 @@ splent feature:release splent_feature_auth
 
 ```
   Fetching current version from GitHub...
-  Current version: v1.2.7
+  Current version: v1.2.6
 
   Bump type:
-    [1] patch  →  v1.1.2   bug fixes, no new features
-    [2] minor  →  v1.2.7   new features, backward compatible
-    [3] major  →  v2.0.0   breaking changes
+    [1] patch  v1.2.7   bug fixes, no new features
+    [2] minor  v1.3.0   new features, backward compatible
+    [3] major  v2.0.0   breaking changes
+    [4] cancel
 
-  Choice: 2
+  Choice: 1
 
   Will release as v1.2.7
   Proceed? [y/N]: y
 
-🚀 Releasing splent_io/splent_feature_auth@v1.2.7
-...
-🎉 Release completed!
+  Releasing splent_io/splent_feature_auth v1.2.7
+
+  contract updating from source code...
+  contract written to pyproject.toml
+  version  1.2.7 written to pyproject.toml
+  commit   changes committed and pushed
+  tag      v1.2.7 created
+  tag      v1.2.7 pushed to origin
+  github   release created: https://github.com/...
+  pypi     building package...
+  pypi     upload complete
+  snapshot splent_feature_auth@v1.2.7 (read-only)
+
+  splent_io/splent_feature_auth v1.2.7 released.
 ```
 
 ### With an explicit version
@@ -84,16 +96,18 @@ splent feature:release splent_feature_auth --attach
 
 Performs a full release pipeline:
 
-1. **Infers the feature contract** from source code (see below).
-2. Writes the inferred contract to `[tool.splent.contract]` in the feature's `pyproject.toml`.
-3. Updates `[project].version` to `<version>`.
-4. Commits and pushes the changes.
-5. Creates and pushes a Git tag.
-6. Creates a GitHub Release.
-7. Compiles frontend assets (delegates to `feature:compile`).
-8. Builds and uploads the package to PyPI.
-9. Creates a versioned snapshot in `.splent_cache`.
-10. Optionally attaches the released version to the active product (`--attach`).
+1. Validates environment credentials.
+2. **Infers the feature contract** from source code (see below).
+3. Writes the inferred contract to `[tool.splent.contract]` in the feature's `pyproject.toml`.
+4. Updates `[project].version` to `<version>`.
+5. Stages, commits, and pushes all pending changes to `main`.
+6. Creates and pushes a Git tag.
+7. Creates a GitHub Release.
+8. Cleans build artifacts (`__pycache__`, `dist/`, `build/`, `*.egg-info`).
+9. Compiles frontend assets (delegates to `feature:compile`).
+10. Builds and uploads the package to PyPI.
+11. Creates a versioned snapshot in `.splent_cache` (read-only).
+12. Optionally attaches the released version to the active product (`--attach`).
 
 ---
 
@@ -185,8 +199,9 @@ If `--attach` is used, the feature version is also linked to the active product 
 
 - The feature must be in editable (non-versioned) state at workspace root. Use `feature:edit` first to convert a versioned snapshot.
 - The semver wizard fetches the latest GitHub tag to compute the next version. If no tags exist yet, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`.
-- The wizard always ends with a `Proceed?` confirmation before doing anything irreversible. Cancelling at that point is safe.
+- The wizard offers patch, minor, major, and cancel. Choosing cancel aborts immediately. The wizard also ends with a `Proceed?` confirmation before doing anything irreversible.
 - Passing an explicit `<version>` skips the wizard entirely — useful in CI or when you know exactly what to release.
+- Build artifacts (`__pycache__`, `dist/`, `build/`) are cleaned automatically before the PyPI build to prevent stale files or permission issues from causing build failures.
 
 ---
 

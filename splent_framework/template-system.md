@@ -202,6 +202,55 @@ def render_auth_scripts():
     return '<script src="/static/auth/auth.bundle.js"></script>'
 ```
 
+### Feature-defined hook slots
+
+Features are not limited to the product layout hooks listed above. Any feature can define its own hook slots in its templates, and other features can register callbacks for them. This is how optional features extend each other without coupling.
+
+**Example: auth exposes `auth.login.form_footer`**
+
+The auth feature's login template renders a hook slot:
+
+{% raw %}
+```html
+<!-- splent_feature_auth/templates/auth/login_form.html -->
+<form method="post">
+  ...
+  <button type="submit">Login</button>
+
+  {% for hook in get_template_hooks("auth.login.form_footer") %}
+    {{ hook() | safe }}
+  {% endfor %}
+</form>
+```
+{% endraw %}
+
+**Example: reset hooks into auth's slot**
+
+The reset feature registers a "Forgot your password?" link into that slot:
+
+```python
+# splent_feature_reset/hooks.py
+from splent_framework.hooks.template_hooks import register_template_hook
+from flask import render_template
+
+def inject_reset_link():
+    return render_template("hooks/reset_link.html")
+
+register_template_hook("auth.login.form_footer", inject_reset_link)
+register_template_hook("auth.signup.form_footer", inject_reset_link)
+```
+
+If `splent_feature_reset` is not installed, the hook slot renders nothing — auth works normally without the link. If reset is installed, the link appears automatically.
+
+This pattern works because:
+- Auth does not import or reference reset in any way.
+- Reset depends on auth (declared in the UVL), so it loads after auth and its hooks register into auth's slots.
+- Removing reset from the product removes the link with no code changes.
+
+**Naming convention:** feature-defined hook slots use the pattern `<feature_name>.<template>.<slot>` (e.g., `auth.login.form_footer`). This avoids collisions with the `layout.*` namespace used by the product.
+
+---
+
 ### How refinement features replace hooks
 
 A refinement feature that depends on a base feature can replace its hook output. For example, a `premium_auth` feature that refines `auth`:

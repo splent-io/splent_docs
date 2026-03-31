@@ -172,7 +172,7 @@
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
-              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-testing" class="nav-list-link">Feature testing</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -232,6 +232,8 @@
                 <a href="/cli/feature/env" class="nav-list-link">feature:env</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pip-install" class="nav-list-link">feature:pip-install</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
@@ -350,7 +352,7 @@
                 <a href="/cli/database/restore" class="nav-list-link">db:restore</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/splent_cli/spl/spl/" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
+          </button><a href="/cli/spl" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/spl/create" class="nav-list-link">spl:create</a>
               </li><li class="nav-list-item">
                 <a href="/cli/spl/fetch" class="nav-list-link">spl:fetch</a>
@@ -403,7 +405,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
-                <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+                <a href="/cli/check/infra" class="nav-list-link">check:infra</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
@@ -531,6 +533,25 @@
     
 
 <p>Release a product: bump version, create Git tag, publish GitHub Release, publish to PyPI, and push a Docker image to Docker Hub.</p><hr />
+<h2 class="no_toc text-delta" id="table-of-contents">
+  
+  
+    <a href="#table-of-contents" class="anchor-heading" aria-labelledby="table-of-contents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Table of contents
+  
+  
+</h2>
+    
+
+<ol id="markdown-toc">
+  <li><a href="#usage" id="markdown-toc-usage">Usage</a></li>
+  <li><a href="#examples" id="markdown-toc-examples">Examples</a></li>
+  <li><a href="#pipeline" id="markdown-toc-pipeline">Pipeline</a>    <ol>
+      <li><a href="#feature-pinning-guard" id="markdown-toc-feature-pinning-guard">Feature pinning guard</a></li>
+    </ol>
+  </li>
+  <li><a href="#requirements" id="markdown-toc-requirements">Requirements</a></li>
+  <li><a href="#see-also" id="markdown-toc-see-also">See also</a></li>
+</ol><hr />
 <h2 id="usage">
   
   
@@ -540,50 +561,125 @@
 </h2>
     
 
-<p>Release the active product:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:release &lt;version&gt;
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:release [&lt;version&gt;] [--product &lt;name&gt;]
 </code></pre></div></div>
 
-<p>Release a specific product (override <code class="language-plaintext highlighter-rouge">SPLENT_APP</code>):</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:release &lt;version&gt; --product &lt;product_name&gt;
-</code></pre></div></div>
-<h3 id="example">
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Argument / Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;version&gt;</code></td>
+      <td>Optional. Version to release (e.g. <code class="language-plaintext highlighter-rouge">v1.2.1</code>). If omitted, the semver wizard runs.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--product</code></td>
+      <td>Override <code class="language-plaintext highlighter-rouge">SPLENT_APP</code>.</td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="examples">
   
   
-    <a href="#example" class="anchor-heading" aria-labelledby="example"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example
-  
-  
-</h3>
-    
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:release v1.2.1
-</code></pre></div></div><hr />
-<h2 id="description">
-  
-  
-    <a href="#description" class="anchor-heading" aria-labelledby="description"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Description
+    <a href="#examples" class="anchor-heading" aria-labelledby="examples"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Examples
   
   
 </h2>
     
 
-<p>This command performs a full product release pipeline:</p>
+<p>Interactive (recommended):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:release
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Fetching current version from GitHub...
+  Current version: v1.0.3
+
+  Bump type:
+    [1] patch  v1.0.4   bug fixes, no new features
+    [2] minor  v1.1.0   new features, backward compatible
+    [3] major  v2.0.0   breaking changes
+    [4] cancel
+
+  Choice: 1
+
+  Will release as v1.0.4
+  Proceed? [y/N]: y
+
+  Releasing my_first_app v1.0.4
+
+  version  1.0.4 written to pyproject.toml
+  commit   changes committed and pushed
+  tag      v1.0.4 created
+  tag      v1.0.4 pushed to origin
+  github   release created: https://github.com/...
+  pypi     building package...
+  pypi     upload complete
+  docker   logging into Docker Hub...
+  docker   building image...
+  docker   pushing images...
+  docker   push complete
+
+  my_first_app v1.0.4 released.
+</code></pre></div></div>
+
+<p>Explicit version:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:release v1.0.4
+</code></pre></div></div>
+
+<p>Override product:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:release v1.0.4 <span class="nt">--product</span> other_app
+</code></pre></div></div><hr />
+<h2 id="pipeline">
+  
+  
+    <a href="#pipeline" class="anchor-heading" aria-labelledby="pipeline"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Pipeline
+  
+  
+</h2>
+    
 
 <ol>
-  <li>Updates the product version in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
-  <li>Commits and pushes local changes (if needed).</li>
-  <li>Creates and pushes a Git tag.</li>
-  <li>Creates a GitHub Release (if <code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code> is set).</li>
-  <li>Builds and uploads the product package to PyPI.</li>
+  <li>Validates environment credentials (PyPI + Docker Hub).</li>
+  <li><strong>Guards: all features must be pinned</strong> (no editable features allowed).</li>
+  <li>Bumps the version in <code class="language-plaintext highlighter-rouge">&lt;product&gt;/pyproject.toml</code>.</li>
+  <li>Stages, commits, and pushes all pending changes to <code class="language-plaintext highlighter-rouge">main</code>.</li>
+  <li>Creates and pushes a Git tag (<code class="language-plaintext highlighter-rouge">v&lt;version&gt;</code>).</li>
+  <li>Creates a GitHub Release.</li>
+  <li>Cleans build artifacts (<code class="language-plaintext highlighter-rouge">__pycache__</code>, <code class="language-plaintext highlighter-rouge">dist/</code>, <code class="language-plaintext highlighter-rouge">build/</code>, <code class="language-plaintext highlighter-rouge">*.egg-info</code>).</li>
+  <li>Builds and uploads the package to PyPI.</li>
   <li>Builds and pushes Docker images to Docker Hub:
     <ul>
       <li><code class="language-plaintext highlighter-rouge">&lt;user&gt;/&lt;product&gt;:&lt;version&gt;</code></li>
       <li><code class="language-plaintext highlighter-rouge">&lt;user&gt;/&lt;product&gt;:latest</code></li>
     </ul>
   </li>
-</ol><hr />
+</ol>
+<h3 id="feature-pinning-guard">
+  
+  
+    <a href="#feature-pinning-guard" class="anchor-heading" aria-labelledby="feature-pinning-guard"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature pinning guard
+  
+  
+</h3>
+    
+
+<p>A product release must be reproducible. If any feature is editable (no version pinned), the command refuses to proceed and lists the offending features:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Cannot release: the following features are editable (no version pinned):
+
+    - splent-io/splent_feature_notes
+
+  A product release must be reproducible. Pin all features first:
+    splent feature:release &lt;feature&gt;
+    splent feature:attach &lt;feature&gt; &lt;version&gt;
+</code></pre></div></div><hr />
 <h2 id="requirements">
   
   
@@ -593,22 +689,64 @@
 </h2>
     
 
-<p>Required environment variables:</p>
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Required</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TWINE_USERNAME</code> / <code class="language-plaintext highlighter-rouge">PYPI_USERNAME</code></td>
+      <td>Yes</td>
+      <td>PyPI authentication</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TWINE_PASSWORD</code> / <code class="language-plaintext highlighter-rouge">PYPI_PASSWORD</code></td>
+      <td>Yes</td>
+      <td>PyPI API token</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DOCKERHUB_USERNAME</code></td>
+      <td>Yes</td>
+      <td>Docker Hub authentication</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DOCKERHUB_PASSWORD</code></td>
+      <td>Yes</td>
+      <td>Docker Hub password</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code></td>
+      <td>Optional</td>
+      <td>GitHub Release creation + semver wizard tag fetch</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Verify credentials before releasing:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent check:github
+splent check:pypi
+</code></pre></div></div><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
 
 <ul>
-  <li><code class="language-plaintext highlighter-rouge">TWINE_USERNAME</code> or <code class="language-plaintext highlighter-rouge">PYPI_USERNAME</code></li>
-  <li><code class="language-plaintext highlighter-rouge">TWINE_PASSWORD</code> or <code class="language-plaintext highlighter-rouge">PYPI_PASSWORD</code></li>
-  <li><code class="language-plaintext highlighter-rouge">DOCKERHUB_USERNAME</code></li>
-  <li><code class="language-plaintext highlighter-rouge">DOCKERHUB_PASSWORD</code></li>
+  <li><a href="/cli/feature/release"><code class="language-plaintext highlighter-rouge">feature:release</code></a> — release an individual feature</li>
+  <li><a href="/cli/feature/attach"><code class="language-plaintext highlighter-rouge">feature:attach</code></a> — pin a released feature version to a product</li>
+  <li><a href="/cli/feature/pin"><code class="language-plaintext highlighter-rouge">feature:pin</code></a> — pin all editable features at once</li>
+  <li><a href="/cli/release/cli"><code class="language-plaintext highlighter-rouge">release:cli</code></a> — release the CLI package</li>
+  <li><a href="/cli/release/framework"><code class="language-plaintext highlighter-rouge">release:framework</code></a> — release the framework package</li>
 </ul>
-
-<p>Optional:</p>
-
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">GITHUB_TOKEN</code> (required for automatic GitHub Release)</li>
-</ul>
-
-<p>A Git remote (<code class="language-plaintext highlighter-rouge">origin</code>) must be configured for the product repository.</p><hr />
           
 
           

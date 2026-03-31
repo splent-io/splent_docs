@@ -26,7 +26,7 @@ Inspect a feature's extension points, template hook registrations, and refinemen
 ## Usage
 
 ```
-splent feature:xray [FEATURE] [--services] [--templates] [--models] [--routes] [--hooks]
+splent feature:xray [FEATURE] [--services] [--templates] [--models] [--routes] [--hooks] [--commands] [--signals] [--validate]
 ```
 
 When called without a `FEATURE` argument, inspects all features in the active product. When called with a feature name, inspects only that feature.
@@ -44,6 +44,9 @@ When called without any filter flags, all sections are shown. Use flags to narro
 | `--models` | Show model classes and any extensions |
 | `--routes` | Show registered routes |
 | `--hooks` | Show template hook registrations and slot assignments |
+| `--commands` | Show CLI commands contributed by the feature |
+| `--signals` | Show signals emitted by the feature |
+| `--validate` | Run validation checks to detect collisions and conflicts |
 
 ---
 
@@ -53,7 +56,10 @@ When called without any filter flags, all sections are shown. Use flags to narro
 splent feature:xray                           # All features, all sections
 splent feature:xray splent_feature_auth       # Single feature, all sections
 splent feature:xray --hooks                   # All features, hooks only
+splent feature:xray --commands                # All features, commands only
+splent feature:xray --signals                 # All features, signals only
 splent feature:xray splent_feature_auth --services --models
+splent feature:xray --validate                # Run all validation checks
 ```
 
 ---
@@ -117,9 +123,52 @@ This is the runtime view of the `RefinementRegistry` — it shows exactly what i
 
 ---
 
+## Validation
+
+The `--validate` flag runs a series of checks across all features in the product to detect collisions, conflicts, and misconfigured extension points. It exits with code `1` if any issue is found.
+
+```bash
+splent feature:xray --validate
+```
+
+### Checks performed
+
+| # | Check | Severity | Description |
+|---|-------|----------|-------------|
+| 1 | **Services** | error | Detects service name collisions. Legitimate refinement overrides are recognized and reported as OK. |
+| 2 | **Models** | error | Detects model name collisions across features. |
+| 3 | **Routes** | error | Detects route path collisions across features. |
+| 4 | **Blueprints** | error | Detects blueprint name collisions across features. |
+| 5 | **Commands** | error | Detects CLI command name collisions across features. |
+| 6 | **Signals** | error | Detects signal name collisions (two features emitting the same signal). |
+| 7 | **Hooks** | info | Reports shared hook slots (multiple features contributing to the same slot). This is informational — hooks are additive by design. |
+| 8 | **Layout hooks** | info | Reports unused hook slots declared in the product layout. |
+| 9 | **Refinement targets** | error | Validates that every refinement override targets a point declared as extensible by the base feature. |
+
+### Example output
+
+```
+  ── Validation ──
+
+  ✅ Services: no collisions (4 unique)
+  ✅ Models: no collisions (3 unique)
+  ✅ Routes: no collisions (8 unique)
+  ✅ Blueprints: no collisions (5 unique)
+  ✅ Commands: no collisions (2 unique)
+  ✅ Signals: no collisions (3 unique)
+  ℹ️  Hook 'layout.scripts' — 2 contributors: splent_feature_auth, splent_feature_public
+  ✅ Hooks: 1 shared slot(s) — additive, OK
+  ✅ Layout: 5/6 hooks active
+  ✅ premium_auth overrides auth/AuthenticationService — allowed
+
+  ✅ All 9 checks passed.
+```
+
+---
+
 ## Description
 
-`feature:xray` reads the feature contract (`[tool.splent.contract]` in `pyproject.toml`), the source code (models, services, routes, hooks), and the runtime `RefinementRegistry` to produce a complete picture of a feature's integration surface.
+`feature:xray` reads the feature contract (`[tool.splent.contract]` in `pyproject.toml`) — including services, models, routes, hooks, commands, and signals — and the runtime `RefinementRegistry` to produce a complete picture of a feature's integration surface.
 
 It is useful for:
 
@@ -127,6 +176,7 @@ It is useful for:
 - Verifying that a refinement feature is correctly overriding its target
 - Auditing the extension surface before releasing a feature
 - Debugging template or service resolution issues
+- Detecting collisions across features (services, models, routes, blueprints, commands, signals) via `--validate`
 
 ---
 

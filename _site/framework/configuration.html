@@ -172,7 +172,7 @@
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
-              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-testing" class="nav-list-link">Feature testing</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -232,6 +232,8 @@
                 <a href="/cli/feature/env" class="nav-list-link">feature:env</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pip-install" class="nav-list-link">feature:pip-install</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
@@ -350,7 +352,7 @@
                 <a href="/cli/database/restore" class="nav-list-link">db:restore</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/splent_cli/spl/spl/" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
+          </button><a href="/cli/spl" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/spl/create" class="nav-list-link">spl:create</a>
               </li><li class="nav-list-item">
                 <a href="/cli/spl/fetch" class="nav-list-link">spl:fetch</a>
@@ -403,7 +405,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
-                <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+                <a href="/cli/check/infra" class="nav-list-link">check:infra</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
@@ -529,15 +531,7 @@
 </h1>
     
 
-<p class="fs-4 fw-300">SPLENT provides a layered configuration system designed for modular applications. Configuration can be defined and extended at three different levels:</p>
-
-<ol class="fs-4 fw-300">
-  <li>Product configuration</li>
-  <li>Feature configuration</li>
-  <li>Service initialization</li>
-</ol>
-
-<p class="fs-4 fw-300">Each level has a different responsibility.</p><hr />
+<p class="fs-4 fw-300">SPLENT uses a layered configuration system. Each layer can add or override keys, and the framework tracks the origin of every value so you can inspect exactly where a setting came from.</p><hr />
 <h2 class="no_toc text-delta" id="table-of-contents">
   
   
@@ -548,244 +542,522 @@
     
 
 <ol id="markdown-toc">
+  <li><a href="#configuration-hierarchy" id="markdown-toc-configuration-hierarchy">Configuration hierarchy</a></li>
+  <li><a href="#framework-defaults" id="markdown-toc-framework-defaults">Framework defaults</a></li>
   <li><a href="#product-configuration" id="markdown-toc-product-configuration">Product configuration</a>    <ol>
-      <li><a href="#example-structure" id="markdown-toc-example-structure">Example structure</a></li>
-      <li><a href="#example" id="markdown-toc-example">Example</a></li>
+      <li><a href="#how-its-loaded" id="markdown-toc-how-its-loaded">How it’s loaded</a></li>
+      <li><a href="#what-to-customize" id="markdown-toc-what-to-customize">What to customize</a></li>
+      <li><a href="#what-not-to-do" id="markdown-toc-what-not-to-do">What NOT to do</a></li>
     </ol>
   </li>
   <li><a href="#feature-configuration" id="markdown-toc-feature-configuration">Feature configuration</a>    <ol>
-      <li><a href="#example-structure-1" id="markdown-toc-example-structure-1">Example structure</a></li>
-      <li><a href="#example-implementation" id="markdown-toc-example-implementation">Example implementation</a></li>
+      <li><a href="#real-examples" id="markdown-toc-real-examples">Real examples</a></li>
+      <li><a href="#key-rules-for-feature-config" id="markdown-toc-key-rules-for-feature-config">Key rules for feature config</a></li>
+      <li><a href="#auto-generating-configpy" id="markdown-toc-auto-generating-configpy">Auto-generating config.py</a></li>
     </ol>
   </li>
-  <li><a href="#service-initialization" id="markdown-toc-service-initialization">Service initialization</a></li>
-  <li><a href="#configuration-hierarchy" id="markdown-toc-configuration-hierarchy">Configuration hierarchy</a></li>
-  <li><a href="#inspecting-the-resolved-configuration" id="markdown-toc-inspecting-the-resolved-configuration">Inspecting the resolved configuration</a></li>
+  <li><a href="#inspecting-the-resolved-configuration" id="markdown-toc-inspecting-the-resolved-configuration">Inspecting the resolved configuration</a>    <ol>
+      <li><a href="#productconfig" id="markdown-toc-productconfig">product:config</a></li>
+      <li><a href="#checkenv" id="markdown-toc-checkenv">check:env</a></li>
+      <li><a href="#productvalidate" id="markdown-toc-productvalidate">product:validate</a></li>
+    </ol>
+  </li>
+  <li><a href="#environment-variables" id="markdown-toc-environment-variables">Environment variables</a></li>
+  <li><a href="#see-also" id="markdown-toc-see-also">See also</a></li>
 </ol><hr />
-<h1 id="product-configuration">
-  
-  
-    <a href="#product-configuration" class="anchor-heading" aria-labelledby="product-configuration"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Product configuration
-  
-  
-</h1>
-    
-
-<p>Every SPLENT product can define its own configuration in:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;product&gt;/config.py
-</code></pre></div></div>
-
-<p>At application startup, the framework loads this configuration through the <code class="language-plaintext highlighter-rouge">ConfigManager</code>.</p>
-
-<p>The active product is determined by the environment variable:</p>
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SPLENT_APP
-</code></pre></div></div>
-
-<p>The loading process works as follows:</p>
-
-<ol>
-  <li>SPLENT reads <code class="language-plaintext highlighter-rouge">SPLENT_APP</code>.</li>
-  <li>The module <code class="language-plaintext highlighter-rouge">&lt;product&gt;.config</code> is imported.</li>
-  <li>The configuration class is selected based on <code class="language-plaintext highlighter-rouge">FLASK_ENV</code>.</li>
-  <li>All configuration values are injected into <code class="language-plaintext highlighter-rouge">app.config</code>.</li>
-</ol>
-
-<p>Typical configuration classes are:</p>
-
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">DevelopmentConfig</code></li>
-  <li><code class="language-plaintext highlighter-rouge">ProductionConfig</code></li>
-  <li><code class="language-plaintext highlighter-rouge">TestingConfig</code></li>
-</ul>
-<h2 id="example-structure">
-  
-  
-    <a href="#example-structure" class="anchor-heading" aria-labelledby="example-structure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example structure
-  
-  
-</h2>
-    
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sample_splent_app/
-    config.py
-</code></pre></div></div>
-<h2 id="example">
-  
-  
-    <a href="#example" class="anchor-heading" aria-labelledby="example"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example
-  
-  
-</h2>
-    
-
-<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">DevelopmentConfig</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
-    <span class="n">DEBUG</span> <span class="o">=</span> <span class="bp">True</span>
-    <span class="n">TEMPLATES_AUTO_RELOAD</span> <span class="o">=</span> <span class="bp">True</span>
-
-    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
-        <span class="nf">super</span><span class="p">().</span><span class="nf">__init__</span><span class="p">()</span>
-        <span class="n">self</span><span class="p">.</span><span class="n">SQLALCHEMY_DATABASE_URI</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="sh">"</span><span class="s">mysql+pymysql://</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_USER</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">default_user</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="s">:</span><span class="sh">"</span>
-            <span class="sa">f</span><span class="sh">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_PASSWORD</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">default_password</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="s">@</span><span class="sh">"</span>
-            <span class="sa">f</span><span class="sh">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_HOSTNAME</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">localhost</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="s">:3306/</span><span class="sh">"</span>
-            <span class="sa">f</span><span class="sh">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_DATABASE</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">default_test_db</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="sh">"</span>
-        <span class="p">)</span>
-</code></pre></div></div>
-
-<p>During startup, the <code class="language-plaintext highlighter-rouge">ConfigManager</code> loads the appropriate configuration class based on the <code class="language-plaintext highlighter-rouge">FLASK_ENV</code> environment variable and injects the values into <code class="language-plaintext highlighter-rouge">app.config</code>.</p>
-
-<p class="note">If a product does not provide a <code class="language-plaintext highlighter-rouge">config.py</code>, SPLENT falls back to the default configuration defined in the framework.</p>
-<h1 id="feature-configuration">
-  
-  
-    <a href="#feature-configuration" class="anchor-heading" aria-labelledby="feature-configuration"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature configuration
-  
-  
-</h1>
-    
-
-<p>In addition to the product configuration, features can optionally inject additional configuration into the application.</p>
-
-<p>This is done by defining a <code class="language-plaintext highlighter-rouge">config.py</code> file inside the feature module.</p>
-<h2 id="example-structure-1">
-  
-  
-    <a href="#example-structure-1" class="anchor-heading" aria-labelledby="example-structure-1"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example structure
-  
-  
-</h2>
-    
-
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>features/
-    splent_feature_redis/
-        config.py
-</code></pre></div></div>
-<h2 id="example-implementation">
-  
-  
-    <a href="#example-implementation" class="anchor-heading" aria-labelledby="example-implementation"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Example implementation
-  
-  
-</h2>
-    
-
-<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
-<span class="kn">import</span> <span class="n">redis</span>
-
-<span class="k">def</span> <span class="nf">inject_config</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
-    <span class="n">redis_url</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">REDIS_URL</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">redis://redis:6379</span><span class="sh">"</span><span class="p">)</span>
-
-    <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">update</span><span class="p">({</span>
-        <span class="sh">"</span><span class="s">SESSION_TYPE</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">redis</span><span class="sh">"</span><span class="p">,</span>
-        <span class="sh">"</span><span class="s">SESSION_PERMANENT</span><span class="sh">"</span><span class="p">:</span> <span class="bp">False</span><span class="p">,</span>
-        <span class="sh">"</span><span class="s">REDIS_URL</span><span class="sh">"</span><span class="p">:</span> <span class="n">redis_url</span><span class="p">,</span>
-        <span class="sh">"</span><span class="s">SESSION_REDIS</span><span class="sh">"</span><span class="p">:</span> <span class="n">redis</span><span class="p">.</span><span class="nf">from_url</span><span class="p">(</span><span class="n">redis_url</span><span class="p">)</span>
-    <span class="p">})</span>
-</code></pre></div></div>
-
-<p>The function <code class="language-plaintext highlighter-rouge">inject_config(app)</code> receives the Flask application instance and can modify <code class="language-plaintext highlighter-rouge">app.config</code>.</p>
-<h1 id="service-initialization">
-  
-  
-    <a href="#service-initialization" class="anchor-heading" aria-labelledby="service-initialization"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Service initialization
-  
-  
-</h1>
-    
-
-<p>Services may also initialize their own dependencies using the application configuration.</p>
-
-<p>This is typically done through an <code class="language-plaintext highlighter-rouge">init_app()</code> method.</p>
-
-<p>Unlike <code class="language-plaintext highlighter-rouge">config.py</code>, which only defines configuration values, services use <code class="language-plaintext highlighter-rouge">init_app()</code> to consume configuration and initialize runtime components such as clients, connections, or extensions.</p>
-
-<p>Example of <code class="language-plaintext highlighter-rouge">services.py</code> in <code class="language-plaintext highlighter-rouge">splent_feature_mail</code>:</p>
-
-<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">MailService</span><span class="p">(</span><span class="n">BaseService</span><span class="p">):</span>
-
-    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
-        <span class="nf">super</span><span class="p">().</span><span class="nf">__init__</span><span class="p">(</span><span class="nc">MailRepository</span><span class="p">())</span>
-        <span class="n">self</span><span class="p">.</span><span class="n">mail</span> <span class="o">=</span> <span class="bp">None</span>
-        <span class="n">self</span><span class="p">.</span><span class="n">sender</span> <span class="o">=</span> <span class="bp">None</span>
-
-    <span class="k">def</span> <span class="nf">init_app</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">app</span><span class="p">):</span>
-
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span>
-            <span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">smtp.example.com</span><span class="sh">"</span>
-        <span class="p">)</span>
-
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="nf">int</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">587</span><span class="sh">"</span><span class="p">))</span>
-
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_USE_TLS</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USE_TLS</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">True</span><span class="sh">"</span><span class="p">)</span> <span class="o">==</span> <span class="sh">"</span><span class="s">True</span><span class="sh">"</span>
-        <span class="p">)</span>
-
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_USE_SSL</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USE_SSL</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">False</span><span class="sh">"</span><span class="p">)</span> <span class="o">==</span> <span class="sh">"</span><span class="s">True</span><span class="sh">"</span>
-        <span class="p">)</span>
-
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span>
-            <span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">your-email@your-domain.com</span><span class="sh">"</span>
-        <span class="p">)</span>
-
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">your_password</span><span class="sh">"</span><span class="p">)</span>
-
-        <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_DEFAULT_SENDER</span><span class="sh">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">)</span>
-
-        <span class="n">self</span><span class="p">.</span><span class="n">mail</span> <span class="o">=</span> <span class="nc">Mail</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-        <span class="n">self</span><span class="p">.</span><span class="n">sender</span> <span class="o">=</span> <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">[</span><span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">]</span>
-</code></pre></div></div>
-
-<p>In this case the service:</p>
-
-<ul>
-  <li>Reads environment variables</li>
-  <li>Updates the Flask configuration</li>
-  <li>Initializes the mail client (<code class="language-plaintext highlighter-rouge">flask_mail.Mail</code>)</li>
-  <li>Stores references needed during execution</li>
-</ul>
-<h1 id="configuration-hierarchy">
+<h2 id="configuration-hierarchy">
   
   
     <a href="#configuration-hierarchy" class="anchor-heading" aria-labelledby="configuration-hierarchy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Configuration hierarchy
   
   
-</h1>
+</h2>
     
 
-<p>Configuration is applied in the following order:</p>
+<p>Configuration is applied in this order. Later layers override earlier ones:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Order</th>
+      <th>Layer</th>
+      <th>Source</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><strong>Framework defaults</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">splent_framework.configuration.default_config</code></td>
+      <td><code class="language-plaintext highlighter-rouge">SECRET_KEY</code>, <code class="language-plaintext highlighter-rouge">SQLALCHEMY_TRACK_MODIFICATIONS</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>Product config</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;product&gt;/src/&lt;product&gt;/config.py</code></td>
+      <td>Database name, custom flags</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Feature config</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;feature&gt;/config.py</code> → <code class="language-plaintext highlighter-rouge">inject_config(app)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">REDIS_URL</code>, <code class="language-plaintext highlighter-rouge">MAIL_SERVER</code>, <code class="language-plaintext highlighter-rouge">SESSION_TYPE</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Every key set at any layer is recorded in <code class="language-plaintext highlighter-rouge">app.extensions["splent_config_trace"]</code> with its value and source. Use <a href="#inspecting-the-resolved-configuration"><code class="language-plaintext highlighter-rouge">product:config</code></a> to view the trace.</p><hr />
+<h2 id="framework-defaults">
+  
+  
+    <a href="#framework-defaults" class="anchor-heading" aria-labelledby="framework-defaults"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Framework defaults
+  
+  
+</h2>
+    
+
+<p><strong>File:</strong> <code class="language-plaintext highlighter-rouge">splent_framework/src/splent_framework/configuration/default_config.py</code></p>
+
+<p>The base class <code class="language-plaintext highlighter-rouge">Config</code> provides sensible defaults. Environment-specific classes inherit from it:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Config</span><span class="p">:</span>
+    <span class="n">SECRET_KEY</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">SECRET_KEY</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">dev_test_key_...</span><span class="sh">"</span><span class="p">)</span>
+    <span class="n">SQLALCHEMY_TRACK_MODIFICATIONS</span> <span class="o">=</span> <span class="bp">False</span>
+    <span class="n">TEMPLATES_AUTO_RELOAD</span> <span class="o">=</span> <span class="bp">True</span>
+    <span class="n">UPLOAD_FOLDER</span> <span class="o">=</span> <span class="sh">"</span><span class="s">uploads</span><span class="sh">"</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">TIMEZONE</span> <span class="o">=</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">TIMEZONE</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">Europe/Madrid</span><span class="sh">"</span><span class="p">)</span>
+
+
+<span class="k">class</span> <span class="nc">DevelopmentConfig</span><span class="p">(</span><span class="n">Config</span><span class="p">):</span>
+    <span class="n">DEBUG</span> <span class="o">=</span> <span class="bp">True</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="nf">super</span><span class="p">().</span><span class="nf">__init__</span><span class="p">()</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">SQLALCHEMY_DATABASE_URI</span> <span class="o">=</span> <span class="nf">_build_db_uri</span><span class="p">(</span><span class="sh">"</span><span class="s">MARIADB_DATABASE</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">default_db</span><span class="sh">"</span><span class="p">)</span>
+
+
+<span class="k">class</span> <span class="nc">TestingConfig</span><span class="p">(</span><span class="n">Config</span><span class="p">):</span>
+    <span class="n">TESTING</span> <span class="o">=</span> <span class="bp">True</span>
+    <span class="n">WTF_CSRF_ENABLED</span> <span class="o">=</span> <span class="bp">False</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="nf">super</span><span class="p">().</span><span class="nf">__init__</span><span class="p">()</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">SQLALCHEMY_DATABASE_URI</span> <span class="o">=</span> <span class="nf">_build_db_uri</span><span class="p">(</span><span class="sh">"</span><span class="s">MARIADB_TEST_DATABASE</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">default_test_db</span><span class="sh">"</span><span class="p">)</span>
+
+
+<span class="k">class</span> <span class="nc">ProductionConfig</span><span class="p">(</span><span class="n">Config</span><span class="p">):</span>
+    <span class="n">DEBUG</span> <span class="o">=</span> <span class="bp">False</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="nf">super</span><span class="p">().</span><span class="nf">__init__</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">SECRET_KEY</span><span class="sh">"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="nc">RuntimeError</span><span class="p">(</span><span class="sh">"</span><span class="s">SECRET_KEY environment variable must be set in production.</span><span class="sh">"</span><span class="p">)</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">SQLALCHEMY_DATABASE_URI</span> <span class="o">=</span> <span class="nf">_build_db_uri</span><span class="p">(</span><span class="sh">"</span><span class="s">MARIADB_DATABASE</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">default_db</span><span class="sh">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Key points:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">SECRET_KEY</code> defaults to a dev value in dev/test, but <code class="language-plaintext highlighter-rouge">ProductionConfig</code> <strong>raises an error</strong> if it’s not set via env var.</li>
+  <li><code class="language-plaintext highlighter-rouge">SESSION_TYPE</code> is intentionally <strong>not set</strong> here — it must come from a session feature (<code class="language-plaintext highlighter-rouge">splent_feature_session_redis</code> or <code class="language-plaintext highlighter-rouge">splent_feature_session_filesystem</code>).</li>
+  <li>Database URIs are built at instantiation time from env vars (<code class="language-plaintext highlighter-rouge">MARIADB_USER</code>, <code class="language-plaintext highlighter-rouge">MARIADB_PASSWORD</code>, <code class="language-plaintext highlighter-rouge">MARIADB_HOSTNAME</code>, <code class="language-plaintext highlighter-rouge">MARIADB_DATABASE</code>).</li>
+</ul><hr />
+<h2 id="product-configuration">
+  
+  
+    <a href="#product-configuration" class="anchor-heading" aria-labelledby="product-configuration"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Product configuration
+  
+  
+</h2>
+    
+
+<p><strong>File:</strong> <code class="language-plaintext highlighter-rouge">&lt;product&gt;/src/&lt;product&gt;/config.py</code></p>
+
+<p>A product config extends the framework’s environment-specific classes. The scaffold generates a minimal file — only override what your product actually needs:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">splent_framework.configuration.default_config</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DevelopmentConfig</span> <span class="k">as</span> <span class="n">BaseDev</span><span class="p">,</span>
+    <span class="n">TestingConfig</span> <span class="k">as</span> <span class="n">BaseTest</span><span class="p">,</span>
+    <span class="n">ProductionConfig</span> <span class="k">as</span> <span class="n">BaseProd</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">class</span> <span class="nc">DevelopmentConfig</span><span class="p">(</span><span class="n">BaseDev</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+
+<span class="k">class</span> <span class="nc">TestingConfig</span><span class="p">(</span><span class="n">BaseTest</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+
+<span class="k">class</span> <span class="nc">ProductionConfig</span><span class="p">(</span><span class="n">BaseProd</span><span class="p">):</span>
+    <span class="k">pass</span>
+</code></pre></div></div>
+<h3 id="how-its-loaded">
+  
+  
+    <a href="#how-its-loaded" class="anchor-heading" aria-labelledby="how-its-loaded"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> How it’s loaded
+  
+  
+</h3>
+    
 
 <ol>
-  <li>Framework default configuration</li>
-  <li>Product configuration (<code class="language-plaintext highlighter-rouge">&lt;product&gt;/config.py</code>)</li>
-  <li>Feature configuration (<code class="language-plaintext highlighter-rouge">&lt;feature&gt;/config.py</code>)</li>
-  <li>Service initialization (<code class="language-plaintext highlighter-rouge">service.init_app()</code>)</li>
+  <li><code class="language-plaintext highlighter-rouge">ConfigManager</code> reads <code class="language-plaintext highlighter-rouge">SPLENT_APP</code> (e.g., <code class="language-plaintext highlighter-rouge">my_first_app</code>).</li>
+  <li>It imports <code class="language-plaintext highlighter-rouge">my_first_app.config</code>.</li>
+  <li>It selects the class matching the environment: <code class="language-plaintext highlighter-rouge">DevelopmentConfig</code>, <code class="language-plaintext highlighter-rouge">TestingConfig</code>, or <code class="language-plaintext highlighter-rouge">ProductionConfig</code>.</li>
+  <li>All uppercase attributes are injected into <code class="language-plaintext highlighter-rouge">app.config</code>.</li>
 </ol>
 
-<p>This layered approach keeps SPLENT modular while allowing products, features, and services to configure the components they require.</p>
-<h1 id="inspecting-the-resolved-configuration">
+<p>If a product does not provide a <code class="language-plaintext highlighter-rouge">config.py</code>, the framework falls back to its own defaults.</p>
+<h3 id="what-to-customize">
+  
+  
+    <a href="#what-to-customize" class="anchor-heading" aria-labelledby="what-to-customize"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> What to customize
+  
+  
+</h3>
+    
+
+<p>Override only what differs from the framework defaults:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+
+<span class="kn">from</span> <span class="n">splent_framework.configuration.default_config</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DevelopmentConfig</span> <span class="k">as</span> <span class="n">BaseDev</span><span class="p">,</span>
+    <span class="n">TestingConfig</span> <span class="k">as</span> <span class="n">BaseTest</span><span class="p">,</span>
+    <span class="n">ProductionConfig</span> <span class="k">as</span> <span class="n">BaseProd</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">class</span> <span class="nc">DevelopmentConfig</span><span class="p">(</span><span class="n">BaseDev</span><span class="p">):</span>
+    <span class="c1"># Enable Flask's template loading explanation for debugging
+</span>    <span class="n">EXPLAIN_TEMPLATE_LOADING</span> <span class="o">=</span> <span class="bp">True</span>
+
+
+<span class="k">class</span> <span class="nc">TestingConfig</span><span class="p">(</span><span class="n">BaseTest</span><span class="p">):</span>
+    <span class="c1"># Use a specific test database for this product
+</span>    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="n">self</span><span class="p">):</span>
+        <span class="nf">super</span><span class="p">().</span><span class="nf">__init__</span><span class="p">()</span>
+        <span class="n">self</span><span class="p">.</span><span class="n">SQLALCHEMY_DATABASE_URI</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="sh">"</span><span class="s">mysql+pymysql://</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_USER</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">default_user</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="s">:</span><span class="sh">"</span>
+            <span class="sa">f</span><span class="sh">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_PASSWORD</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">default_password</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="s">@</span><span class="sh">"</span>
+            <span class="sa">f</span><span class="sh">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_HOSTNAME</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">localhost</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="s">:3306/</span><span class="sh">"</span>
+            <span class="sa">f</span><span class="sh">"</span><span class="si">{</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">'</span><span class="s">MARIADB_TEST_DATABASE</span><span class="sh">'</span><span class="p">,</span> <span class="sh">'</span><span class="s">my_product_test_db</span><span class="sh">'</span><span class="p">)</span><span class="si">}</span><span class="sh">"</span>
+        <span class="p">)</span>
+
+
+<span class="k">class</span> <span class="nc">ProductionConfig</span><span class="p">(</span><span class="n">BaseProd</span><span class="p">):</span>
+    <span class="n">SESSION_COOKIE_SECURE</span> <span class="o">=</span> <span class="bp">True</span>
+    <span class="n">SESSION_COOKIE_HTTPONLY</span> <span class="o">=</span> <span class="bp">True</span>
+    <span class="n">SESSION_COOKIE_SAMESITE</span> <span class="o">=</span> <span class="sh">"</span><span class="s">Lax</span><span class="sh">"</span>
+</code></pre></div></div>
+
+<blockquote class="warning">
+  <p>Do not import <code class="language-plaintext highlighter-rouge">_build_db_uri</code> from the framework — it is an internal helper (underscore prefix). If you need a custom database URI, build it directly as shown above, or just inherit the default from the framework.</p>
+</blockquote>
+<h3 id="what-not-to-do">
+  
+  
+    <a href="#what-not-to-do" class="anchor-heading" aria-labelledby="what-not-to-do"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> What NOT to do
+  
+  
+</h3>
+    
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># BAD: repeating what the framework already provides
+</span><span class="k">class</span> <span class="nc">DevelopmentConfig</span><span class="p">(</span><span class="n">BaseDev</span><span class="p">):</span>
+    <span class="n">DEBUG</span> <span class="o">=</span> <span class="bp">True</span>                    <span class="c1"># already True in BaseDev
+</span>    <span class="n">TEMPLATES_AUTO_RELOAD</span> <span class="o">=</span> <span class="bp">True</span>    <span class="c1"># already True in Config
+</span>
+<span class="c1"># BAD: importing private helpers
+</span><span class="kn">from</span> <span class="n">splent_framework.configuration.default_config</span> <span class="kn">import</span> <span class="n">_build_db_uri</span>
+
+<span class="c1"># BAD: hardcoding session type (this belongs to a session feature)
+</span><span class="k">class</span> <span class="nc">TestingConfig</span><span class="p">(</span><span class="n">BaseTest</span><span class="p">):</span>
+    <span class="n">SESSION_TYPE</span> <span class="o">=</span> <span class="sh">"</span><span class="s">filesystem</span><span class="sh">"</span>     <span class="c1"># should come from splent_feature_session_filesystem
+</span></code></pre></div></div><hr />
+<h2 id="feature-configuration">
+  
+  
+    <a href="#feature-configuration" class="anchor-heading" aria-labelledby="feature-configuration"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature configuration
+  
+  
+</h2>
+    
+
+<p><strong>File:</strong> <code class="language-plaintext highlighter-rouge">&lt;feature&gt;/src/&lt;namespace&gt;/&lt;feature&gt;/config.py</code></p>
+
+<p>Features inject configuration via an <code class="language-plaintext highlighter-rouge">inject_config(app)</code> function. This runs <strong>after</strong> the product config, so features can add keys or override product-level values.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+
+<span class="k">def</span> <span class="nf">inject_config</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">update</span><span class="p">({</span>
+        <span class="sh">"</span><span class="s">KEY</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">KEY</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">default</span><span class="sh">"</span><span class="p">),</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+<h3 id="real-examples">
+  
+  
+    <a href="#real-examples" class="anchor-heading" aria-labelledby="real-examples"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Real examples
+  
+  
+</h3>
+    
+
+<p><strong>splent_feature_redis</strong> — provides <code class="language-plaintext highlighter-rouge">REDIS_URL</code> for other features:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+
+<span class="k">def</span> <span class="nf">inject_config</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">update</span><span class="p">({</span>
+        <span class="sh">"</span><span class="s">REDIS_URL</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">REDIS_URL</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">redis://redis:6379</span><span class="sh">"</span><span class="p">),</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+
+<p><strong>splent_feature_session_redis</strong> — reads <code class="language-plaintext highlighter-rouge">REDIS_URL</code> (set by redis feature) and configures Flask-Session:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+<span class="kn">import</span> <span class="n">redis</span>
+
+<span class="k">def</span> <span class="nf">inject_config</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="n">redis_url</span> <span class="o">=</span> <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="sh">"</span><span class="s">REDIS_URL</span><span class="sh">"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">REDIS_URL</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">redis://redis:6379</span><span class="sh">"</span><span class="p">)</span>
+    <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">update</span><span class="p">({</span>
+        <span class="sh">"</span><span class="s">SESSION_TYPE</span><span class="sh">"</span><span class="p">:</span> <span class="sh">"</span><span class="s">redis</span><span class="sh">"</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">SESSION_PERMANENT</span><span class="sh">"</span><span class="p">:</span> <span class="bp">False</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">SESSION_REDIS</span><span class="sh">"</span><span class="p">:</span> <span class="n">redis</span><span class="p">.</span><span class="nf">from_url</span><span class="p">(</span><span class="n">redis_url</span><span class="p">),</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+
+<p><strong>splent_feature_mail</strong> — injects SMTP settings from env vars:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+
+<span class="k">def</span> <span class="nf">inject_config</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">update</span><span class="p">({</span>
+        <span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">smtp.example.com</span><span class="sh">"</span><span class="p">),</span>
+        <span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">:</span> <span class="nf">int</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">587</span><span class="sh">"</span><span class="p">)),</span>
+        <span class="sh">"</span><span class="s">MAIL_USE_TLS</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USE_TLS</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">True</span><span class="sh">"</span><span class="p">).</span><span class="nf">lower</span><span class="p">()</span> <span class="o">==</span> <span class="sh">"</span><span class="s">true</span><span class="sh">"</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">MAIL_USE_SSL</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USE_SSL</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">False</span><span class="sh">"</span><span class="p">).</span><span class="nf">lower</span><span class="p">()</span> <span class="o">==</span> <span class="sh">"</span><span class="s">true</span><span class="sh">"</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">,</span> <span class="sh">""</span><span class="p">),</span>
+        <span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">,</span> <span class="sh">""</span><span class="p">),</span>
+        <span class="sh">"</span><span class="s">MAIL_DEFAULT_SENDER</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_DEFAULT_SENDER</span><span class="sh">"</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">noreply@example.com</span><span class="sh">"</span><span class="p">)),</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+
+<p><strong>splent_feature_mailhog</strong> — overrides mail’s SMTP settings for local development. Loads <strong>after</strong> mail because the UVL declares <code class="language-plaintext highlighter-rouge">mailhog =&gt; mail</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">os</span>
+
+<span class="k">def</span> <span class="nf">inject_config</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+    <span class="n">app</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="nf">update</span><span class="p">({</span>
+        <span class="sh">"</span><span class="s">MAIL_SERVER</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAILHOG_HOST</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">splent_feature_mailhog</span><span class="sh">"</span><span class="p">),</span>
+        <span class="sh">"</span><span class="s">MAIL_PORT</span><span class="sh">"</span><span class="p">:</span> <span class="nf">int</span><span class="p">(</span><span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAILHOG_SMTP_PORT</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">1025</span><span class="sh">"</span><span class="p">)),</span>
+        <span class="sh">"</span><span class="s">MAIL_USE_TLS</span><span class="sh">"</span><span class="p">:</span> <span class="bp">False</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">MAIL_USE_SSL</span><span class="sh">"</span><span class="p">:</span> <span class="bp">False</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">MAIL_USERNAME</span><span class="sh">"</span><span class="p">:</span> <span class="sh">""</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">MAIL_PASSWORD</span><span class="sh">"</span><span class="p">:</span> <span class="sh">""</span><span class="p">,</span>
+        <span class="sh">"</span><span class="s">MAIL_DEFAULT_SENDER</span><span class="sh">"</span><span class="p">:</span> <span class="n">os</span><span class="p">.</span><span class="nf">getenv</span><span class="p">(</span><span class="sh">"</span><span class="s">MAIL_DEFAULT_SENDER</span><span class="sh">"</span><span class="p">,</span> <span class="sh">"</span><span class="s">dev@splent.local</span><span class="sh">"</span><span class="p">),</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+<h3 id="key-rules-for-feature-config">
+  
+  
+    <a href="#key-rules-for-feature-config" class="anchor-heading" aria-labelledby="key-rules-for-feature-config"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Key rules for feature config
+  
+  
+</h3>
+    
+
+<ol>
+  <li><strong>Always read from env vars.</strong> Use <code class="language-plaintext highlighter-rouge">os.getenv()</code> with sensible defaults. Never hardcode secrets or host-specific values.</li>
+  <li><strong>Use <code class="language-plaintext highlighter-rouge">app.config.get()</code> to read values set by other features.</strong> This is how <code class="language-plaintext highlighter-rouge">session_redis</code> reads <code class="language-plaintext highlighter-rouge">REDIS_URL</code> from <code class="language-plaintext highlighter-rouge">redis</code>.</li>
+  <li><strong>Feature load order determines override order.</strong> UVL constraints control which feature loads first. If <code class="language-plaintext highlighter-rouge">mailhog =&gt; mail</code>, then mailhog’s <code class="language-plaintext highlighter-rouge">inject_config</code> runs after mail’s and overwrites the same keys.</li>
+  <li><strong>Do not set <code class="language-plaintext highlighter-rouge">SESSION_TYPE</code> from a product config.</strong> Session configuration is the responsibility of a session feature.</li>
+</ol>
+<h3 id="auto-generating-configpy">
+  
+  
+    <a href="#auto-generating-configpy" class="anchor-heading" aria-labelledby="auto-generating-configpy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Auto-generating config.py
+  
+  
+</h3>
+    
+
+<p>If a feature uses <code class="language-plaintext highlighter-rouge">os.getenv()</code> directly in services or routes but lacks a <code class="language-plaintext highlighter-rouge">config.py</code>, the framework cannot trace those values. Use <a href="/cli/feature/inject-config"><code class="language-plaintext highlighter-rouge">feature:inject-config</code></a> to auto-generate <code class="language-plaintext highlighter-rouge">config.py</code> from your source code:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent feature:inject-config splent_feature_notes
+</code></pre></div></div>
+
+<p>This scans all <code class="language-plaintext highlighter-rouge">os.getenv()</code> calls in the feature’s source and generates a <code class="language-plaintext highlighter-rouge">config.py</code> with the appropriate <code class="language-plaintext highlighter-rouge">inject_config(app)</code> function.</p><hr />
+<h2 id="inspecting-the-resolved-configuration">
   
   
     <a href="#inspecting-the-resolved-configuration" class="anchor-heading" aria-labelledby="inspecting-the-resolved-configuration"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Inspecting the resolved configuration
   
   
-</h1>
+</h2>
+    
+<h3 id="productconfig">
+  
+  
+    <a href="#productconfig" class="anchor-heading" aria-labelledby="productconfig"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> product:config
+  
+  
+</h3>
     
 
-<p>Use <a href="/cli/product/config"><code class="language-plaintext highlighter-rouge">product:config</code></a> to see the final resolved configuration with full origin tracing:</p>
+<p>Shows the final resolved configuration with full origin tracing:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:config
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:config
 </code></pre></div></div>
 
-<p>Each key shows its current value and which layer set it (product, feature, or flask default). If a feature overwrites a product-level key, a warning is displayed:</p>
+<p>Each key shows its current value and which layer set it:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  ⚠  Overwritten keys:
-     SESSION_TYPE: 'filesystem' (product) → 'redis' (feature (splent_feature_redis))
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  SECRET_KEY          = "dev_test_key_..."          (product)
+  SQLALCHEMY_DATABASE_URI = "mysql+pymysql://..."   (product)
+  REDIS_URL           = "redis://redis:6379"        (feature: splent_feature_redis)
+  SESSION_TYPE        = "redis"                     (feature: splent_feature_session_redis)
+  MAIL_SERVER         = "splent_feature_mailhog"    (feature: splent_feature_mailhog)
 </code></pre></div></div>
 
-<p>Filter by feature (<code class="language-plaintext highlighter-rouge">--feature redis</code>) or key name (<code class="language-plaintext highlighter-rouge">--key session</code>) to narrow the output.</p>
+<p>If a feature overwrites a product-level key, a warning is displayed:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Overwritten keys:
+    MAIL_SERVER: 'smtp.example.com' (feature: splent_feature_mail) -&gt; 'splent_feature_mailhog' (feature: splent_feature_mailhog)
+</code></pre></div></div>
+
+<p>Filter by feature or key name:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:config <span class="nt">--feature</span> redis       <span class="c"># Only keys set by redis-related features</span>
+splent product:config <span class="nt">--key</span> session         <span class="c"># Only keys containing "session"</span>
+</code></pre></div></div>
+<h3 id="checkenv">
+  
+  
+    <a href="#checkenv" class="anchor-heading" aria-labelledby="checkenv"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> check:env
+  
+  
+</h3>
+    
+
+<p>Validates that all required environment variables are set:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent check:env
+</code></pre></div></div>
+<h3 id="productvalidate">
+  
+  
+    <a href="#productvalidate" class="anchor-heading" aria-labelledby="productvalidate"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> product:validate
+  
+  
+</h3>
+    
+
+<p>Runs a comprehensive validation including configuration consistency:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:validate
+</code></pre></div></div><hr />
+<h2 id="environment-variables">
+  
+  
+    <a href="#environment-variables" class="anchor-heading" aria-labelledby="environment-variables"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Environment variables
+  
+  
+</h2>
+    
+
+<p>The framework and features read configuration from environment variables defined in the <code class="language-plaintext highlighter-rouge">.env</code> file. Key variables:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Default</th>
+      <th>Used by</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SPLENT_APP</code></td>
+      <td>—</td>
+      <td>ConfigManager (selects product)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SPLENT_ENV</code></td>
+      <td><code class="language-plaintext highlighter-rouge">dev</code></td>
+      <td>Determines which config class to load</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SECRET_KEY</code></td>
+      <td>dev fallback</td>
+      <td><code class="language-plaintext highlighter-rouge">Config</code> base class</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MARIADB_USER</code></td>
+      <td><code class="language-plaintext highlighter-rouge">default_user</code></td>
+      <td>Database URI builder</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MARIADB_PASSWORD</code></td>
+      <td><code class="language-plaintext highlighter-rouge">default_password</code></td>
+      <td>Database URI builder</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MARIADB_HOSTNAME</code></td>
+      <td><code class="language-plaintext highlighter-rouge">localhost</code></td>
+      <td>Database URI builder</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MARIADB_DATABASE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">default_db</code></td>
+      <td>Dev/prod database name</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MARIADB_TEST_DATABASE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">default_test_db</code></td>
+      <td>Test database name</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TIMEZONE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Europe/Madrid</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Config</code> base class</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">REDIS_URL</code></td>
+      <td><code class="language-plaintext highlighter-rouge">redis://redis:6379</code></td>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_redis</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MAIL_SERVER</code></td>
+      <td><code class="language-plaintext highlighter-rouge">smtp.example.com</code></td>
+      <td><code class="language-plaintext highlighter-rouge">splent_feature_mail</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<blockquote class="important">
+  <p>The <code class="language-plaintext highlighter-rouge">.env</code> file is git-ignored and generated from <code class="language-plaintext highlighter-rouge">.env.example</code>. Never commit credentials. See <a href="/foundations/environment">Environment</a> for the full variable reference.</p>
+</blockquote><hr />
+<h2 id="see-also">
+  
+  
+    <a href="#see-also" class="anchor-heading" aria-labelledby="see-also"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> See also
+  
+  
+</h2>
+    
+
+<ul>
+  <li><a href="/foundations/feature-anatomy#configpy">Feature anatomy: config.py</a> — how features define <code class="language-plaintext highlighter-rouge">inject_config</code></li>
+  <li><a href="/cli/feature/inject-config"><code class="language-plaintext highlighter-rouge">feature:inject-config</code></a> — auto-generate config.py from source code</li>
+  <li><a href="/cli/product/config"><code class="language-plaintext highlighter-rouge">product:config</code></a> — inspect resolved configuration</li>
+  <li><a href="/cli/check/env"><code class="language-plaintext highlighter-rouge">check:env</code></a> — validate environment variables</li>
+  <li><a href="/framework/application-initialization">Application initialization</a> — the full startup sequence</li>
+</ul>
           
 
           

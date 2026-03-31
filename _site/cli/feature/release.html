@@ -172,7 +172,7 @@
                 <a href="/foundations/sources-of-truth/feature-state" class="nav-list-link">Feature state</a>
               </li><li class="nav-list-item">
                 <a href="/foundations/sources-of-truth/env-files" class="nav-list-link">Environment files</a>
-              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
+              </li></ul></li><li class="nav-list-item"><a href="/foundations/extensibility" class="nav-list-link">Extensibility</a></li><li class="nav-list-item"><a href="/foundations/feature-testing" class="nav-list-link">Feature testing</a></li><li class="nav-list-item"><a href="/foundations/feature-admin" class="nav-list-link">Admin feature</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Tutorials category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
     </button><a href="/tutorials" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/tutorials/first-product" class="nav-list-link">1. Your first product</a></li><li class="nav-list-item"><a href="/tutorials/exploring" class="nav-list-link">2. Exploring your product</a></li><li class="nav-list-item"><a href="/tutorials/create-feature" class="nav-list-link">3. Create a feature</a></li><li class="nav-list-item"><a href="/tutorials/testing" class="nav-list-link">4. Testing</a></li><li class="nav-list-item"><a href="/tutorials/release-deploy" class="nav-list-link">5. Release and deploy</a></li><li class="nav-list-item"><a href="/tutorials/refinement" class="nav-list-link">6. Extend with refinement</a></li><li class="nav-list-item"><a href="/tutorials/frontend-refinement" class="nav-list-link">7. Frontend refinement</a></li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPLENT Framework category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
@@ -232,6 +232,8 @@
                 <a href="/cli/feature/env" class="nav-list-link">feature:env</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/drift" class="nav-list-link">feature:drift</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/pip-install" class="nav-list-link">feature:pip-install</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/sync-template" class="nav-list-link">feature:sync-template</a>
               </li><li class="nav-list-item">
@@ -350,7 +352,7 @@
                 <a href="/cli/database/restore" class="nav-list-link">db:restore</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in SPL category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-          </button><a href="/splent_cli/spl/spl/" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
+          </button><a href="/cli/spl" class="nav-list-link">SPL</a><ul class="nav-list"><li class="nav-list-item">
                 <a href="/cli/spl/create" class="nav-list-link">spl:create</a>
               </li><li class="nav-list-item">
                 <a href="/cli/spl/fetch" class="nav-list-link">spl:fetch</a>
@@ -403,7 +405,7 @@
               </li><li class="nav-list-item">
                 <a href="/cli/check/deps" class="nav-list-link">check:deps</a>
               </li><li class="nav-list-item">
-                <a href="/splent_cli/check/check-infra/" class="nav-list-link">check:infra</a>
+                <a href="/cli/check/infra" class="nav-list-link">check:infra</a>
               </li><li class="nav-list-item">
                 <a href="/cli/check/product" class="nav-list-link">check:product</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Release category" aria-pressed="false">
@@ -612,21 +614,33 @@
 </code></pre></div></div>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Fetching current version from GitHub...
-  Current version: v1.2.7
+  Current version: v1.2.6
 
   Bump type:
-    [1] patch  →  v1.1.2   bug fixes, no new features
-    [2] minor  →  v1.2.7   new features, backward compatible
-    [3] major  →  v2.0.0   breaking changes
+    [1] patch  v1.2.7   bug fixes, no new features
+    [2] minor  v1.3.0   new features, backward compatible
+    [3] major  v2.0.0   breaking changes
+    [4] cancel
 
-  Choice: 2
+  Choice: 1
 
   Will release as v1.2.7
   Proceed? [y/N]: y
 
-🚀 Releasing splent_io/splent_feature_auth@v1.2.7
-...
-🎉 Release completed!
+  Releasing splent_io/splent_feature_auth v1.2.7
+
+  contract updating from source code...
+  contract written to pyproject.toml
+  version  1.2.7 written to pyproject.toml
+  commit   changes committed and pushed
+  tag      v1.2.7 created
+  tag      v1.2.7 pushed to origin
+  github   release created: https://github.com/...
+  pypi     building package...
+  pypi     upload complete
+  snapshot splent_feature_auth@v1.2.7 (read-only)
+
+  splent_io/splent_feature_auth v1.2.7 released.
 </code></pre></div></div>
 <h3 id="with-an-explicit-version">
   
@@ -662,15 +676,17 @@
 <p>Performs a full release pipeline:</p>
 
 <ol>
+  <li>Validates environment credentials.</li>
   <li><strong>Infers the feature contract</strong> from source code (see below).</li>
   <li>Writes the inferred contract to <code class="language-plaintext highlighter-rouge">[tool.splent.contract]</code> in the feature’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>Updates <code class="language-plaintext highlighter-rouge">[project].version</code> to <code class="language-plaintext highlighter-rouge">&lt;version&gt;</code>.</li>
-  <li>Commits and pushes the changes.</li>
+  <li>Stages, commits, and pushes all pending changes to <code class="language-plaintext highlighter-rouge">main</code>.</li>
   <li>Creates and pushes a Git tag.</li>
   <li>Creates a GitHub Release.</li>
+  <li>Cleans build artifacts (<code class="language-plaintext highlighter-rouge">__pycache__</code>, <code class="language-plaintext highlighter-rouge">dist/</code>, <code class="language-plaintext highlighter-rouge">build/</code>, <code class="language-plaintext highlighter-rouge">*.egg-info</code>).</li>
   <li>Compiles frontend assets (delegates to <code class="language-plaintext highlighter-rouge">feature:compile</code>).</li>
   <li>Builds and uploads the package to PyPI.</li>
-  <li>Creates a versioned snapshot in <code class="language-plaintext highlighter-rouge">.splent_cache</code>.</li>
+  <li>Creates a versioned snapshot in <code class="language-plaintext highlighter-rouge">.splent_cache</code> (read-only).</li>
   <li>Optionally attaches the released version to the active product (<code class="language-plaintext highlighter-rouge">--attach</code>).</li>
 </ol><hr />
 <h2 id="automatic-contract-inference">
@@ -857,8 +873,9 @@
 <ul>
   <li>The feature must be in editable (non-versioned) state at workspace root. Use <code class="language-plaintext highlighter-rouge">feature:edit</code> first to convert a versioned snapshot.</li>
   <li>The semver wizard fetches the latest GitHub tag to compute the next version. If no tags exist yet, it starts from <code class="language-plaintext highlighter-rouge">v0.0.0</code> and suggests <code class="language-plaintext highlighter-rouge">v0.0.1</code> / <code class="language-plaintext highlighter-rouge">v0.1.0</code> / <code class="language-plaintext highlighter-rouge">v1.0.0</code>.</li>
-  <li>The wizard always ends with a <code class="language-plaintext highlighter-rouge">Proceed?</code> confirmation before doing anything irreversible. Cancelling at that point is safe.</li>
+  <li>The wizard offers patch, minor, major, and cancel. Choosing cancel aborts immediately. The wizard also ends with a <code class="language-plaintext highlighter-rouge">Proceed?</code> confirmation before doing anything irreversible.</li>
   <li>Passing an explicit <code class="language-plaintext highlighter-rouge">&lt;version&gt;</code> skips the wizard entirely — useful in CI or when you know exactly what to release.</li>
+  <li>Build artifacts (<code class="language-plaintext highlighter-rouge">__pycache__</code>, <code class="language-plaintext highlighter-rouge">dist/</code>, <code class="language-plaintext highlighter-rouge">build/</code>) are cleaned automatically before the PyPI build to prevent stale files or permission issues from causing build failures.</li>
 </ul><hr />
 <h2 id="see-also">
   

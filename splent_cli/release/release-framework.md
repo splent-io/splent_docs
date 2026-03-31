@@ -17,27 +17,37 @@ Release a new version of `splent_framework` to GitHub and PyPI.
 ## Usage
 
 ```
-splent release:framework <version>
+splent release:framework [<version>]
 ```
+
+When `<version>` is omitted, the interactive semver wizard runs: it fetches the latest tag from GitHub and offers patch, minor, or major bump options.
 
 ### Examples
 
+Interactive (recommended):
+
+```bash
+splent release:framework
 ```
-splent release:framework v1.2.1
+
+Explicit version (CI / automation):
+
+```bash
+splent release:framework v1.4.1
 ```
 
 ---
 
-## Description
+## Pipeline
 
-Full release pipeline for the `splent_framework` package:
-
-1. Bumps the version in `splent_framework/pyproject.toml`.
-2. Commits and pushes changes to `main` (with confirmation prompt if there are local changes).
-3. Creates and pushes a Git tag (`v<version>`).
-4. Creates a GitHub Release with a formatted description.
-5. Builds the package (`python -m build`).
-6. Uploads to PyPI via `twine`.
+1. Validates environment credentials.
+2. Bumps the version in `splent_framework/pyproject.toml`.
+3. Stages, commits, and pushes all pending changes to `main`.
+4. Creates and pushes a Git tag (`v<version>`).
+5. Creates a GitHub Release.
+6. Cleans build artifacts (`__pycache__`, `dist/`, `build/`, `*.egg-info`).
+7. Builds the package (`python -m build`).
+8. Uploads to PyPI via `twine`.
 
 ---
 
@@ -45,13 +55,21 @@ Full release pipeline for the `splent_framework` package:
 
 | Variable | Description |
 |----------|-------------|
-| `GITHUB_TOKEN` | Optional. Required for automatic GitHub Release creation. |
-| `TWINE_USERNAME` | PyPI username (usually `__token__`). |
-| `TWINE_PASSWORD` | PyPI API token. |
+| `GITHUB_TOKEN` | Optional. Required for GitHub Release creation and for the semver wizard to fetch tags without rate limits. |
+| `TWINE_USERNAME` / `PYPI_USERNAME` | PyPI authentication (usually `__token__`). |
+| `TWINE_PASSWORD` / `PYPI_PASSWORD` | PyPI API token. |
 
 Verify credentials before releasing:
 
-```
+```bash
 splent check:github
 splent check:pypi
 ```
+
+---
+
+## See also
+
+- [`release:cli`](/cli/release/cli) — same pipeline for `splent_cli`
+- [`feature:release`](/cli/feature/release) — feature release pipeline
+- [`product:release`](/cli/product/release) — product release pipeline

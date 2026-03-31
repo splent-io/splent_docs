@@ -128,33 +128,47 @@ git push -u origin main
 Back in the CLI container:
 
 ```bash
-splent feature:release splent-io/splent_feature_notes v1.0.0
+splent feature:release splent-io/splent_feature_notes
 ```
 
-This single command does several things:
-
-1. Validates the source tree is clean (no uncommitted changes).
-2. Updates the version in `pyproject.toml` to `1.0.0`.
-3. Re-runs contract inference and writes the result.
-4. Creates a git commit and tag `v1.0.0`.
-5. Pushes the tag to GitHub.
-6. Publishes the package to PyPI.
-7. Takes a snapshot into `.splent_cache/`.
+The semver wizard fetches the latest tag from GitHub and offers bump options:
 
 ```
-  feature:release -- splent-io/splent_feature_notes v1.0.0
-  ────────────────────────────────────────────────────────────
+  Fetching current version from GitHub...
+  No tags found — this will be the first release.
 
-  Validating working tree... clean.
-  Bumping version to 1.0.0...
-  Updating contract...
-  Committing and tagging v1.0.0...
-  Pushing to GitHub...
-  Publishing to PyPI...
-  Snapshotting to .splent_cache...
+  Bump type:
+    [1] patch  v0.0.1   bug fixes, no new features
+    [2] minor  v0.1.0   new features, backward compatible
+    [3] major  v1.0.0   breaking changes
+    [4] cancel
 
-  Released splent_feature_notes v1.0.0
+  Choice: 3
+
+  Will release as v1.0.0
+  Proceed? [y/N]: y
 ```
+
+After confirmation, the full pipeline runs:
+
+```
+  Releasing splent_io/splent_feature_notes v1.0.0
+
+  contract updating from source code...
+  contract written to pyproject.toml
+  version  1.0.0 written to pyproject.toml
+  commit   changes committed and pushed
+  tag      v1.0.0 created
+  tag      v1.0.0 pushed to origin
+  github   release created: https://github.com/...
+  pypi     building package...
+  pypi     upload complete
+  snapshot splent_feature_notes@v1.0.0 (read-only)
+
+  splent_io/splent_feature_notes v1.0.0 released.
+```
+
+You can also pass the version explicitly to skip the wizard: `splent feature:release splent-io/splent_feature_notes v1.0.0`
 
 ---
 
