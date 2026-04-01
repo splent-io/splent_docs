@@ -4355,7 +4355,7 @@
   },"622": {
     "doc": "7. Frontend refinement",
     "title": "Step 2 – Replace a sidebar hook",
-    "content": "The base splent_feature_notes registers a hook for the authenticated sidebar that shows a simple “Notes” link. You want to replace it with a tag cloud. Edit splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py: . from flask import current_app from flask_login import current_user from markupsafe import Markup from splent_framework.hooks.template_hooks import ( register_template_hook, replace_template_hook, ) from splent_framework.services.service_locator import get_service_class def notes_sidebar_with_tags(): \"\"\"Sidebar widget showing a tag cloud instead of a plain Notes link.\"\"\" try: svc_cls = get_service_class(current_app, \"NoteService\") svc = svc_cls(current_user) tags = svc.get_all_tags(current_user.id) except Exception: tags = [] links = ['&lt;li&gt;&lt;a href=\"/notes/\"&gt;All Notes&lt;/a&gt;&lt;/li&gt;'] for tag in tags: links.append( f'&lt;li&gt;&lt;a href=\"/notes/tag/{tag}\"&gt;' f'&lt;span class=\"badge badge-secondary\"&gt;{tag}&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;' ) return Markup(f'&lt;ul class=\"nav flex-column\"&gt;{\"\".join(links)}&lt;/ul&gt;') def register_hooks(app): \"\"\"Called by init_feature() during app startup.\"\"\" # replace_template_hook removes all existing callbacks for this slot # and installs ours as the only one. replace_template_hook(\"layout.authenticated_sidebar\", notes_sidebar_with_tags) . Now wire it into __init__.py. Update the init_feature function: . from splent_framework.blueprints.base_blueprint import BaseBlueprint from splent_framework.refinement.model_extender import apply_model_mixin from splent_framework.services.service_locator import get_service_class, register_service from .models import NoteTagsMixin from .services import NoteServiceWithTags from .hooks import register_hooks notes_tags_bp = BaseBlueprint( \"notes_tags\", __name__, url_prefix=\"/notes\", ) def init_feature(app): # 1. Extend the Note model apply_model_mixin(\"Note\", NoteTagsMixin) # 2. Override the service BaseNoteService = get_service_class(app, \"NoteService\") NoteServiceWithTags.__bases__ = (BaseNoteService,) register_service(app, \"NoteService\", NoteServiceWithTags) # 3. Replace frontend hooks register_hooks(app) . The difference between register_template_hook and replace_template_hook: . | Function | Behavior | . | register_template_hook(name, func) | Additive – appends your callback to the slot. All existing callbacks still run. | . | replace_template_hook(name, func) | Destructive – removes all existing callbacks and installs yours as the only one. | . Use replace when you want to fully swap out a base feature’s hook content. Use register when you want to add alongside it. ",
+    "content": "The base splent_feature_notes registers a hook for the authenticated sidebar that shows a simple “Notes” link. You want to replace it with a tag cloud. Edit splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py: . from flask import current_app from flask_login import current_user from markupsafe import Markup from splent_framework.hooks.template_hooks import ( register_template_hook, replace_template_hook, ) from splent_framework.services.service_locator import get_service_class def notes_sidebar_with_tags(): \"\"\"Sidebar widget showing a tag cloud instead of a plain Notes link.\"\"\" try: svc_cls = get_service_class(current_app, \"NotesService\") svc = svc_cls(current_user) tags = svc.get_all_tags(current_user.id) except Exception: tags = [] links = ['&lt;li&gt;&lt;a href=\"/notes/\"&gt;All Notes&lt;/a&gt;&lt;/li&gt;'] for tag in tags: links.append( f'&lt;li&gt;&lt;a href=\"/notes/tag/{tag}\"&gt;' f'&lt;span class=\"badge badge-secondary\"&gt;{tag}&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;' ) return Markup(f'&lt;ul class=\"nav flex-column\"&gt;{\"\".join(links)}&lt;/ul&gt;') def register_hooks(app): \"\"\"Called by init_feature() during app startup.\"\"\" # replace_template_hook removes all existing callbacks for this slot # and installs ours as the only one. replace_template_hook(\"layout.authenticated_sidebar\", notes_sidebar_with_tags) . Now wire it into __init__.py. Update the init_feature function: . from splent_framework.blueprints.base_blueprint import BaseBlueprint from splent_framework.refinement.model_extender import apply_model_mixin from splent_framework.services.service_locator import get_service_class, register_service from .models import NoteTagsMixin from .services import NotesServiceWithTags from .hooks import register_hooks notes_tags_bp = BaseBlueprint( \"notes_tags\", __name__, url_prefix=\"/notes\", ) def init_feature(app): # 1. Extend the Notes model apply_model_mixin(\"Notes\", NoteTagsMixin) # 2. Override the service BaseNotesService = get_service_class(app, \"NotesService\") NotesServiceWithTags.__bases__ = (BaseNotesService,) register_service(app, \"NotesService\", NotesServiceWithTags) # 3. Replace frontend hooks register_hooks(app) . The difference between register_template_hook and replace_template_hook: . | Function | Behavior | . | register_template_hook(name, func) | Additive – appends your callback to the slot. All existing callbacks still run. | . | replace_template_hook(name, func) | Destructive – removes all existing callbacks and installs yours as the only one. | . Use replace when you want to fully swap out a base feature’s hook content. Use register when you want to add alongside it. ",
     "url": "/tutorials/frontend-refinement#step-2--replace-a-sidebar-hook",
     
     "relUrl": "/tutorials/frontend-refinement#step-2--replace-a-sidebar-hook"
@@ -4369,14 +4369,14 @@
   },"624": {
     "doc": "7. Frontend refinement",
     "title": "Step 4 – Inspect with xray",
-    "content": "splent feature:xray . The xray output now shows both backend and frontend refinements: . feature:xray -- my_first_app ──────────────────────────── splent_feature_notes_tags refines: splent_feature_notes Model extensions: Note &lt;- NoteTagsMixin (tags, get_tags_list, has_tag) Service overrides: NoteService -&gt; NoteServiceWithTags Template overrides: notes/index.html (notes_tags wins over notes) Hook replacements: layout.authenticated_sidebar: notes_sidebar_with_tags (replaces notes) Hook registrations: layout.scripts: tag_autocomplete_script (additive) . ",
+    "content": "splent feature:xray . The xray output now shows both backend and frontend refinements: . feature:xray -- my_first_app ──────────────────────────── splent_feature_notes_tags refines: splent_feature_notes Model extensions: Notes &lt;- NoteTagsMixin (tags, get_tags_list, has_tag) Service overrides: NotesService -&gt; NotesServiceWithTags Template overrides: notes/index.html (notes_tags wins over notes) Hook replacements: layout.authenticated_sidebar: notes_sidebar_with_tags (replaces notes) Hook registrations: layout.scripts: tag_autocomplete_script (additive) . ",
     "url": "/tutorials/frontend-refinement#step-4--inspect-with-xray",
     
     "relUrl": "/tutorials/frontend-refinement#step-4--inspect-with-xray"
   },"625": {
     "doc": "7. Frontend refinement",
     "title": "Step 5 – Validate",
-    "content": "splent feature:xray --validate . Refinement validation: PASS - Note model found in base contract: YES - NoteService found in base contract: YES - Template notes/index.html exists in base: YES - Hook layout.authenticated_sidebar registered by base: YES - Hook layout.scripts slot exists: YES . All refinement targets are valid – the refiner is not pointing at things that do not exist. ",
+    "content": "splent feature:xray --validate . Refinement validation: PASS - Notes model found in base contract: YES - NotesService found in base contract: YES - Template notes/index.html exists in base: YES - Hook layout.authenticated_sidebar registered by base: YES - Hook layout.scripts slot exists: YES . All refinement targets are valid – the refiner is not pointing at things that do not exist. ",
     "url": "/tutorials/frontend-refinement#step-5--validate",
     
     "relUrl": "/tutorials/frontend-refinement#step-5--validate"
@@ -5188,14 +5188,14 @@
   },"741": {
     "doc": "product:derive",
     "title": "Description",
-    "content": "product:derive is the super-command for product derivation in the SPLENT Software Product Line methodology. Before running the derivation pipeline, the command executes pre-flight checks. If any check fails, the pipeline is aborted — a product that is not configuration-valid is never derived. For both --dev and --prod, the pre-flight phase includes a port conflict check. If a port is already in use by another product (dev or prod), the command reports which environment is blocking and suggests a fix (e.g., Run 'splent product:down --prod' to stop...). Pre-flight checks . | Check | Command | What it validates | . | 1 | product:validate | The product’s feature selection is satisfiable under the UVL variability model (resolved from splent_catalog/ via the product’s spl setting, with legacy fallback). | . | 2 | feature:diff --all | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | . product:derive will not proceed if product:validate fails or if feature:diff --all reports any 🚨 ERROR. Warnings and info findings do not block derivation. Derivation pipeline . | Step | Command | Description | . | 1 | product:sync | Download and cache all versioned features declared in pyproject.toml. | . | 2 | product:env --generate --all --dev | Generate .env files for the product and all its features. | . | 3 | product:env --merge --dev | Merge feature environment variables into the product .env. | . | 4 | product:up --dev | Start all Docker Compose stacks (features + product). | . | 5 | product:run --dev | Run the product entrypoint inside its main container. | . | 6 | product:port | Display the running service ports and URLs. | . If any pipeline step fails, the pipeline stops at that point. ",
+    "content": "product:derive is the super-command for product derivation in the SPLENT Software Product Line methodology. Before running the derivation pipeline, the command executes pre-flight checks. If any check fails, the pipeline is aborted — a product that is not configuration-valid is never derived. For both --dev and --prod, the pre-flight phase includes a port conflict check. If a port is already in use by another product (dev or prod), the command reports which environment is blocking and suggests a fix (e.g., Run 'splent product:down --prod' to stop...). Pre-flight checks . | Check | Command | What it validates | . | 1 | product:validate | The product’s feature selection is satisfiable under the UVL variability model (resolved from splent_catalog/ via the product’s spl setting, with legacy fallback). | . | 2 | feature:diff --all | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | . product:derive will not proceed if product:validate fails or if feature:diff --all reports any errors. Warnings and info findings do not block derivation. Derivation pipeline . | Step | Command | Description | . | 1 | product:sync | Download and cache all versioned features declared in pyproject.toml. | . | 2 | product:env --generate --all --dev | Generate .env files for the product and all its features. | . | 3 | product:env --merge --dev | Merge feature environment variables into the product .env. | . | 4 | product:up --dev | Start all Docker Compose stacks (features + product). | . | 5 | product:run --dev | Run the product entrypoint inside its main container. | . | 6 | product:port | Display the running service ports and URLs. | . If any pipeline step fails, the pipeline stops at that point. ",
     "url": "/cli/product/derive#description",
     
     "relUrl": "/cli/product/derive#description"
   },"742": {
     "doc": "product:derive",
     "title": "Example output",
-    "content": "🧬 SPL Product Derivation — dev ━━ Pre-flight checks [1/2] product:validate ✅ UVL configuration is satisfiable. [2/2] feature:diff --all ✅ No conflicts detected. ────────────────────────────────────────────────────────────────────────── ━━ [1/6] product:sync ... ✅ Product derived successfully. If a pre-flight check fails: . [1/2] product:validate 🚨 Configuration is NOT satisfiable under the UVL constraints. → Run: splent product:validate ❌ Pre-flight checks failed. Fix the issues above before deriving the product. ",
+    "content": "Deriving my_first_app (dev) validate UVL configuration is satisfiable contract no conflicts detected ports no conflicts detected sync resolving feature symlinks..... env generating .env files env merging .env files up starting containers run launching application ... Product: my_first_app Env: dev Port: 5591 -&gt; 5000 URL: http://localhost:5591 my_first_app (dev) derived successfully. If a pre-flight check fails: . validate Configuration is NOT satisfiable under the UVL constraints. run 'splent product:validate' to inspect Pre-flight checks failed. Fix the issues above before deriving. ",
     "url": "/cli/product/derive#example-output",
     
     "relUrl": "/cli/product/derive#example-output"
@@ -5237,14 +5237,14 @@
   },"748": {
     "doc": "product:deselect",
     "title": "How it works",
-    "content": ". | Removes SPLENT_APP=... from the workspace .env file. | Unsets the SPLENT_APP environment variable in the current shell session. | The prompt updates automatically (via PROMPT_COMMAND). | . No manual unset or source .env needed — it works the same way as product:select, just in reverse. ",
+    "content": ". | Removes SPLENT_APP=... from the workspace .env file. | The prompt updates automatically (via PROMPT_COMMAND). | . If already in detached mode, the command does nothing (idempotent). After deselecting, run unset SPLENT_APP in your shell to clear the variable from the current session. ",
     "url": "/cli/product/deselect#how-it-works",
     
     "relUrl": "/cli/product/deselect#how-it-works"
   },"749": {
     "doc": "product:deselect",
     "title": "When to use it",
-    "content": "Some commands require detached mode (no product selected): . | Command | Why detached | . | product:create | Creating a new product | . | product:test &lt;name&gt; | Batch testing across products | . | spl:create | Creating a new SPL | . | spl:list | Listing SPLs | . | spl:features, spl:deps, spl:configs, etc. | Querying SPL definitions | . ",
+    "content": "Some commands require detached mode (no product selected): . | Command | Why detached | . | product:create | Creating a new product | . | product:test --product &lt;name&gt; | Batch testing across products | . | spl:create | Creating a new SPL | . | spl:list | Listing SPLs | . | spl:features, spl:deps, spl:configs, etc. | Querying SPL definitions | . ",
     "url": "/cli/product/deselect#when-to-use-it",
     
     "relUrl": "/cli/product/deselect#when-to-use-it"
@@ -5622,28 +5622,28 @@
   },"803": {
     "doc": "product:restart",
     "title": "Usage",
-    "content": "splent product:restart [--dev|--prod] . ",
+    "content": "splent product:restart [--dev|--prod] [--full] . ",
     "url": "/cli/product/restart#usage",
     
     "relUrl": "/cli/product/restart#usage"
   },"804": {
     "doc": "product:restart",
     "title": "Options",
-    "content": "| Option | Description | . | --dev | Restart development server (default) | . | --prod | Restart production server | . ",
+    "content": "| Option | Description | . | --dev | Restart development server (default) | . | --prod | Restart production server | . | --full | Re-run the full entrypoint (reinstall deps, migrations, etc.) | . ",
     "url": "/cli/product/restart#options",
     
     "relUrl": "/cli/product/restart#options"
   },"805": {
     "doc": "product:restart",
     "title": "How it works",
-    "content": ". | Finds the product’s web container | Kills running Flask/watchmedo/gunicorn processes | Re-runs the entrypoint (entrypoint.dev.sh or entrypoint.prod.sh) | . The container itself is not restarted — only the app process inside it. This is faster than product:down + product:up + product:run. ",
+    "content": "Default (no flags) . | Finds the product’s web container | Kills running Flask/watchmedo/gunicorn processes | Loads the current .env file into the process environment | Re-runs the start script (05_0_start_app_dev.sh or 05_1_start_app_prod.sh) | . This is fast — only Flask restarts, no reinstallation, no migrations. Updated .env variables are picked up automatically. With --full . | Finds the product’s web container | Kills running Flask/watchmedo/gunicorn processes | Loads the current .env file into the process environment | Re-runs the full entrypoint (entrypoint.dev.sh or entrypoint.prod.sh) | . This reinstalls dependencies, applies pending migrations, and restarts Flask. Use when you need a full re-setup without tearing down containers. ",
     "url": "/cli/product/restart#how-it-works",
     
     "relUrl": "/cli/product/restart#how-it-works"
   },"806": {
     "doc": "product:restart",
     "title": "When to use it",
-    "content": ". | After editing feature code (if watchmedo didn’t pick up the change) | After changing configuration or environment variables | After feature:edit to reload a feature from a new location | . Do not use after db:rollback — the entrypoint re-runs db:upgrade which would re-apply the migrations you just rolled back. ",
+    "content": ". | After editing feature code (if watchmedo didn’t pick up the change) | After changing .env variables (product:env --merge) | After feature:add / feature:attach if the hot reload didn’t work as expected | . feature:add, feature:attach, feature:edit, feature:remove, and feature:detach already trigger a hot reload automatically. You only need product:restart if something didn’t pick up correctly. Do not use --full after db:rollback — the entrypoint re-runs db:upgrade which would re-apply the migrations you just rolled back. ",
     "url": "/cli/product/restart#when-to-use-it",
     
     "relUrl": "/cli/product/restart#when-to-use-it"
@@ -6266,14 +6266,14 @@
   },"895": {
     "doc": "6. Extend with refinement",
     "title": "Prerequisites",
-    "content": "You have completed Tutorial 5 – Release and deploy. You are inside the CLI container with my_first_app selected and splent_feature_notes pinned at v1.0.0. (my_first_app) /workspace$ . ",
+    "content": "You have completed Tutorial 5 – Release and deploy. You are inside the CLI container with my_first_app selected and splent_feature_notes in the product. (my_first_app) /workspace$ . If you removed splent_feature_notes during Tutorial 5 (to skip the release or to deploy without it), add it back before continuing: . splent feature:add splent-io/splent_feature_notes . ",
     "url": "/tutorials/refinement#prerequisites",
     
     "relUrl": "/tutorials/refinement#prerequisites"
   },"896": {
     "doc": "6. Extend with refinement",
     "title": "The problem",
-    "content": "You want to add tags to notes: a tags column on the Note model, a service method to filter by tag, and a route to display tagged notes. But you do not want to fork splent_feature_notes – other products use it as-is and your changes are specific to my_first_app. SPLENT’s refinement system solves this. A refinement feature declares what it overrides and extends in a base feature. The framework applies these changes at startup – the base feature’s source code is never modified. ",
+    "content": "You want to add tags to notes: a tags column on the Notes model, a service method to filter by tag, and a route to display tagged notes. But you do not want to fork splent_feature_notes – other products use it as-is and your changes are specific to my_first_app. SPLENT’s refinement system solves this. A refinement feature declares what it overrides and extends in a base feature. The framework applies these changes at startup – the base feature’s source code is never modified. ",
     "url": "/tutorials/refinement#the-problem",
     
     "relUrl": "/tutorials/refinement#the-problem"
@@ -6287,28 +6287,28 @@
   },"898": {
     "doc": "6. Extend with refinement",
     "title": "Step 2 – Declare the refinement in pyproject.toml",
-    "content": "Open splent_feature_notes_tags/pyproject.toml and add the refinement section. This tells the framework what you intend to override and extend: . [tool.splent.refinement] refines = \"splent_feature_notes\" [tool.splent.refinement.extends] models = [{ target = \"Note\", mixin = \"NoteTagsMixin\" }] [tool.splent.refinement.overrides] services = [{ target = \"NoteService\", replacement = \"NoteServiceWithTags\" }] . Three things happen at startup when the framework reads this: . | Model extension: The NoteTagsMixin class is applied to the existing Note model, adding new columns without altering the base feature’s models.py. | Service override: NoteServiceWithTags replaces NoteService in the service locator, so every route that looks up NoteService gets your enhanced version. | Validation: The framework checks that Note and NoteService actually exist in the base feature’s contract. | . ",
+    "content": "Open splent_feature_notes_tags/pyproject.toml and add the refinement section. This tells the framework what you intend to override and extend: . [tool.splent.refinement] refines = \"splent_feature_notes\" [tool.splent.refinement.extends] models = [{ target = \"Notes\", mixin = \"NoteTagsMixin\" }] [tool.splent.refinement.overrides] services = [{ target = \"NotesService\", replacement = \"NotesServiceWithTags\" }] . Three things happen at startup when the framework reads this: . | Model extension: The NoteTagsMixin class is applied to the existing Notes model, adding new columns without altering the base feature’s models.py. | Service override: NotesServiceWithTags replaces NotesService in the service locator, so every route that looks up NotesService gets your enhanced version. | Validation: The framework checks that Notes and NotesService actually exist in the base feature’s contract. | . ",
     "url": "/tutorials/refinement#step-2--declare-the-refinement-in-pyprojecttoml",
     
     "relUrl": "/tutorials/refinement#step-2--declare-the-refinement-in-pyprojecttoml"
   },"899": {
     "doc": "6. Extend with refinement",
     "title": "Step 3 – Write the model mixin",
-    "content": "Create splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/models.py: . from splent_framework.db import db class NoteTagsMixin: \"\"\"Mixin applied to the Note model at startup. Adds a comma-separated tags column. The base Note model is not modified -- this mixin is injected by the refinement system via apply_model_mixin(). \"\"\" tags = db.Column(db.String(500), nullable=True, default=\"\") def get_tags_list(self): \"\"\"Return tags as a Python list.\"\"\" if not self.tags: return [] return [t.strip() for t in self.tags.split(\",\") if t.strip()] def has_tag(self, tag): return tag.lower() in [t.lower() for t in self.get_tags_list()] . The tags column and the two methods will be injected into the Note class. Existing code that queries Note continues to work – tags is nullable and defaults to empty. ",
+    "content": "Create splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/models.py: . from splent_framework.db import db class NoteTagsMixin: \"\"\"Mixin applied to the Notes model at startup. Adds a comma-separated tags column. The base Notes model is not modified -- this mixin is injected by the refinement system via apply_model_mixin(). \"\"\" tags = db.Column(db.String(500), nullable=True, default=\"\") def get_tags_list(self): \"\"\"Return tags as a Python list.\"\"\" if not self.tags: return [] return [t.strip() for t in self.tags.split(\",\") if t.strip()] def has_tag(self, tag): return tag.lower() in [t.lower() for t in self.get_tags_list()] . The tags column and the two methods will be injected into the Notes class. Existing code that queries Notes continues to work – tags is nullable and defaults to empty. ",
     "url": "/tutorials/refinement#step-3--write-the-model-mixin",
     
     "relUrl": "/tutorials/refinement#step-3--write-the-model-mixin"
   },"900": {
     "doc": "6. Extend with refinement",
     "title": "Step 4 – Write the service override",
-    "content": "Create splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/services.py: . from sqlalchemy import select from splent_framework.db import db from splent_framework.services.service_locator import get_service_class class NoteServiceWithTags: \"\"\"Extends NoteService with tag-based queries. Inherits from the base NoteService at runtime (resolved from the service locator) so it picks up all existing methods. \"\"\" def __init__(self, repository): super().__init__(repository) def get_by_tag(self, user_id, tag): \"\"\"Return all notes for a user that contain the given tag.\"\"\" Note = self.repository.model stmt = ( select(Note) .where(Note.user_id == user_id) .where(Note.tags.ilike(f\"%{tag}%\")) ) return list(db.session.scalars(stmt).all()) def get_all_tags(self, user_id): \"\"\"Return a sorted list of unique tags across all notes for a user.\"\"\" Note = self.repository.model stmt = select(Note.tags).where(Note.user_id == user_id).where(Note.tags != \"\") rows = db.session.scalars(stmt).all() tags = set() for row in rows: for tag in row.split(\",\"): tag = tag.strip() if tag: tags.add(tag) return sorted(tags) def create(self, **kwargs): \"\"\"Normalize tags before creating.\"\"\" if \"tags\" in kwargs and kwargs[\"tags\"]: kwargs[\"tags\"] = \", \".join( t.strip() for t in kwargs[\"tags\"].split(\",\") if t.strip() ) return super().create(**kwargs) . Now register both the mixin and the service in __init__.py. Edit splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/__init__.py: . from splent_framework.blueprints.base_blueprint import BaseBlueprint from splent_framework.refinement.model_extender import apply_model_mixin from splent_framework.services.service_locator import get_service_class, register_service from .models import NoteTagsMixin from .services import NoteServiceWithTags notes_tags_bp = BaseBlueprint( \"notes_tags\", __name__, url_prefix=\"/notes\", ) def init_feature(app): # 1. Extend the Note model with the tags mixin apply_model_mixin(\"Note\", NoteTagsMixin) # 2. Make NoteServiceWithTags inherit from the base NoteService at runtime BaseNoteService = get_service_class(app, \"NoteService\") NoteServiceWithTags.__bases__ = (BaseNoteService,) # 3. Override the service in the locator -- all consumers now get our version register_service(app, \"NoteService\", NoteServiceWithTags) . The key technique here: NoteServiceWithTags.__bases__ is set at runtime to inherit from whatever NoteService is currently registered. This means you do not need to import the base feature directly – the service locator resolves it. ",
+    "content": "Create splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/services.py: . from sqlalchemy import select from splent_framework.db import db from splent_framework.services.service_locator import get_service_class class NotesServiceWithTags: \"\"\"Extends NotesService with tag-based queries. Inherits from the base NotesService at runtime (resolved from the service locator) so it picks up all existing methods. \"\"\" def __init__(self, repository): super().__init__(repository) def get_by_tag(self, user_id, tag): \"\"\"Return all notes for a user that contain the given tag.\"\"\" Notes = self.repository.model stmt = ( select(Notes) .where(Notes.user_id == user_id) .where(Notes.tags.ilike(f\"%{tag}%\")) ) return list(db.session.scalars(stmt).all()) def get_all_tags(self, user_id): \"\"\"Return a sorted list of unique tags across all notes for a user.\"\"\" Notes = self.repository.model stmt = select(Notes.tags).where(Notes.user_id == user_id).where(Notes.tags != \"\") rows = db.session.scalars(stmt).all() tags = set() for row in rows: for tag in row.split(\",\"): tag = tag.strip() if tag: tags.add(tag) return sorted(tags) def create(self, **kwargs): \"\"\"Normalize tags before creating.\"\"\" if \"tags\" in kwargs and kwargs[\"tags\"]: kwargs[\"tags\"] = \", \".join( t.strip() for t in kwargs[\"tags\"].split(\",\") if t.strip() ) return super().create(**kwargs) . Now register both the mixin and the service in __init__.py. Edit splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/__init__.py: . from splent_framework.blueprints.base_blueprint import BaseBlueprint from splent_framework.refinement.model_extender import apply_model_mixin from splent_framework.services.service_locator import get_service_class, register_service from .models import NoteTagsMixin from .services import NotesServiceWithTags notes_tags_bp = BaseBlueprint( \"notes_tags\", __name__, url_prefix=\"/notes\", ) def init_feature(app): # 1. Extend the Notes model with the tags mixin apply_model_mixin(\"Notes\", NoteTagsMixin) # 2. Make NotesServiceWithTags inherit from the base NotesService at runtime BaseNotesService = get_service_class(app, \"NotesService\") NotesServiceWithTags.__bases__ = (BaseNotesService,) # 3. Override the service in the locator -- all consumers now get our version register_service(app, \"NotesService\", NotesServiceWithTags) . The key technique here: NotesServiceWithTags.__bases__ is set at runtime to inherit from whatever NotesService is currently registered. This means you do not need to import the base feature directly – the service locator resolves it. ",
     "url": "/tutorials/refinement#step-4--write-the-service-override",
     
     "relUrl": "/tutorials/refinement#step-4--write-the-service-override"
   },"901": {
     "doc": "6. Extend with refinement",
     "title": "Step 5 – Add the tag filter route",
-    "content": "Edit splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/routes.py: . from flask import render_template from flask_login import current_user, login_required from splent_framework.services.service_locator import get_service_class from . import notes_tags_bp @notes_tags_bp.route(\"/tag/&lt;string:tag&gt;\") @login_required def by_tag(tag): \"\"\"Show all notes with a given tag.\"\"\" svc_cls = get_service_class(notes_tags_bp, \"NoteService\") svc = svc_cls(current_user) notes = svc.get_by_tag(current_user.id, tag) all_tags = svc.get_all_tags(current_user.id) return render_template( \"notes/by_tag.html\", notes=notes, current_tag=tag, all_tags=all_tags, ) . Create the template at splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/notes/by_tag.html: . {% extends \"layout.html\" %} {% block content %} &lt;h1&gt;Notes tagged \"{{ current_tag }}\"&lt;/h1&gt; &lt;div class=\"tag-cloud\"&gt; {% for tag in all_tags %} &lt;a href=\"{{ url_for('notes_tags.by_tag', tag=tag) }}\" class=\"badge {% if tag == current_tag %}badge-primary{% else %}badge-secondary{% endif %}\"&gt; {{ tag }} &lt;/a&gt; {% endfor %} &lt;/div&gt; &lt;div class=\"notes-list\"&gt; {% for note in notes %} &lt;div class=\"note-card\"&gt; &lt;h3&gt;{{ note.title }}&lt;/h3&gt; &lt;p&gt;{{ note.body | truncate(200) }}&lt;/p&gt; {% for t in note.get_tags_list() %} &lt;span class=\"badge badge-light\"&gt;{{ t }}&lt;/span&gt; {% endfor %} &lt;/div&gt; {% empty %} &lt;p&gt;No notes with this tag.&lt;/p&gt; {% endfor %} &lt;/div&gt; {% endblock %} . ",
+    "content": "Edit splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/routes.py: . from flask import render_template from flask_login import current_user, login_required from splent_framework.services.service_locator import get_service_class from . import notes_tags_bp @notes_tags_bp.route(\"/tag/&lt;string:tag&gt;\") @login_required def by_tag(tag): \"\"\"Show all notes with a given tag.\"\"\" svc_cls = get_service_class(notes_tags_bp, \"NotesService\") svc = svc_cls(current_user) notes = svc.get_by_tag(current_user.id, tag) all_tags = svc.get_all_tags(current_user.id) return render_template( \"notes/by_tag.html\", notes=notes, current_tag=tag, all_tags=all_tags, ) . Create the template at splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/notes/by_tag.html: . {% extends \"layout.html\" %} {% block content %} &lt;h1&gt;Notes tagged \"{{ current_tag }}\"&lt;/h1&gt; &lt;div class=\"tag-cloud\"&gt; {% for tag in all_tags %} &lt;a href=\"{{ url_for('notes_tags.by_tag', tag=tag) }}\" class=\"badge {% if tag == current_tag %}badge-primary{% else %}badge-secondary{% endif %}\"&gt; {{ tag }} &lt;/a&gt; {% endfor %} &lt;/div&gt; &lt;div class=\"notes-list\"&gt; {% for note in notes %} &lt;div class=\"note-card\"&gt; &lt;h3&gt;{{ note.title }}&lt;/h3&gt; &lt;p&gt;{{ note.body | truncate(200) }}&lt;/p&gt; {% for t in note.get_tags_list() %} &lt;span class=\"badge badge-light\"&gt;{{ t }}&lt;/span&gt; {% endfor %} &lt;/div&gt; {% empty %} &lt;p&gt;No notes with this tag.&lt;/p&gt; {% endfor %} &lt;/div&gt; {% endblock %} . ",
     "url": "/tutorials/refinement#step-5--add-the-tag-filter-route",
     
     "relUrl": "/tutorials/refinement#step-5--add-the-tag-filter-route"
@@ -6329,7 +6329,7 @@
   },"904": {
     "doc": "6. Extend with refinement",
     "title": "Step 8 – Verify the refinement",
-    "content": "splent feature:xray --validate . This shows the refinement registry – which features refine which, what models are extended, and what services are overridden: . feature:xray -- my_first_app (validate mode) ────────────────────────────────────────────── Refinements: splent_feature_notes_tags refines: splent_feature_notes extends: model Note &lt;- NoteTagsMixin (tags, get_tags_list, has_tag) overrides: service NoteService -&gt; NoteServiceWithTags Validation: PASS . ",
+    "content": "splent feature:xray --validate . This shows the refinement registry – which features refine which, what models are extended, and what services are overridden: . feature:xray -- my_first_app (validate mode) ────────────────────────────────────────────── Refinements: splent_feature_notes_tags refines: splent_feature_notes extends: model Notes &lt;- NoteTagsMixin (tags, get_tags_list, has_tag) overrides: service NotesService -&gt; NotesServiceWithTags Validation: PASS . ",
     "url": "/tutorials/refinement#step-8--verify-the-refinement",
     
     "relUrl": "/tutorials/refinement#step-8--verify-the-refinement"
@@ -6343,7 +6343,7 @@
   },"906": {
     "doc": "6. Extend with refinement",
     "title": "Step 10 – Test the uninstall cycle",
-    "content": "Refinements are fully reversible. Roll back the migration, then remove the feature: . splent db:rollback splent_feature_notes_tags . This drops the tags column from the note table. splent feature:remove splent_feature_notes_tags . This unlinks the feature from the product’s pyproject.toml and removes the symlink. Verify the cleanup is complete: . splent product:validate . The product is valid again without notes_tags. The Note model has no tags column, and NoteService is back to its original implementation. ",
+    "content": "Refinements are fully reversible. Roll back the migration, then remove the feature: . splent db:rollback splent_feature_notes_tags . This drops the tags column from the note table. splent feature:remove splent_feature_notes_tags . This unlinks the feature from the product’s pyproject.toml and removes the symlink. Verify the cleanup is complete: . splent product:validate . The product is valid again without notes_tags. The Notes model has no tags column, and NotesService is back to its original implementation. ",
     "url": "/tutorials/refinement#step-10--test-the-uninstall-cycle",
     
     "relUrl": "/tutorials/refinement#step-10--test-the-uninstall-cycle"
@@ -6413,7 +6413,7 @@
   },"916": {
     "doc": "5. Release and deploy",
     "title": "Table of contents",
-    "content": ". | Prerequisites | Step 1 – Verify credentials | Step 2 – Write the feature contract | Step 3 – Commit and push to GitHub | Step 4 – Release the feature | Step 5 – Pin the released version | Step 6 – Sync the product | Step 7 – Validate the product | Step 8 – Deploy to production . | 8a – Stop the dev server | 8b – Build the production image | 8c – Deploy | 7d – Shut down production | . | Step 9 – Back to development | CI/CD note | What you learned | Next | . ",
+    "content": ". | Prerequisites | Step 1 – Verify credentials | Step 2 – Write the feature contract | Step 3 – Commit and push to GitHub | Step 4 – Release the feature | Step 5 – Pin a version manually (optional) | Step 6 – Sync the product | Step 7 – Validate the product | Step 8 – Build the production image | Step 9 – Deploy | Step 10 – Shut down production | Step 11 – Back to development | What you learned | Next | . ",
     "url": "/tutorials/release-deploy#table-of-contents",
     
     "relUrl": "/tutorials/release-deploy#table-of-contents"
@@ -6426,1132 +6426,1153 @@
     "relUrl": "/tutorials/release-deploy#prerequisites"
   },"918": {
     "doc": "5. Release and deploy",
+    "title": "Part 1 — Release a feature",
+    "content": "This part publishes real packages. It requires a GitHub account with a repository for the feature and a PyPI account with an API token. The package published to PyPI is permanent — it cannot be fully deleted. If you are just exploring SPLENT and do not want to publish anything, skip to Part 2 — Deploy to production. ",
+    "url": "/tutorials/release-deploy#part-1--release-a-feature",
+    
+    "relUrl": "/tutorials/release-deploy#part-1--release-a-feature"
+  },"919": {
+    "doc": "5. Release and deploy",
     "title": "Step 1 – Verify credentials",
-    "content": "Before releasing, you need GitHub and PyPI tokens. If you don’t have them yet, run: . splent tokens . This prints step-by-step instructions for obtaining: . | A GitHub personal access token (for creating releases and pushing tags) | A PyPI API token (for publishing packages) | . Once configured, verify they work: . splent check:github . ✅ GitHub credentials OK. splent check:pypi . ✅ PyPI credentials OK. Both checks must pass before feature:release will work. If either fails, follow the instructions from splent tokens to fix them. ",
+    "content": "Before releasing, you need GitHub and PyPI tokens. If you don’t have them yet, run: . splent tokens . This prints step-by-step instructions for obtaining: . | A GitHub personal access token (for creating releases and pushing tags) | A PyPI API token (for publishing packages) | . After adding the tokens to your .env file, reload them in your shell: . source .env . Without source .env, the CLI cannot read the tokens you just configured. This is required every time you add or change variables in .env. Once configured, verify they work: . splent check:github . ✅ GitHub credentials OK. splent check:pypi . ✅ PyPI credentials OK. Both checks must pass before feature:release will work. If either fails, follow the instructions from splent tokens to fix them. ",
     "url": "/tutorials/release-deploy#step-1--verify-credentials",
     
     "relUrl": "/tutorials/release-deploy#step-1--verify-credentials"
-  },"919": {
+  },"920": {
     "doc": "5. Release and deploy",
     "title": "Step 2 – Write the feature contract",
-    "content": "The contract is the machine-readable summary of what your feature provides and requires. It lives in pyproject.toml and is used by other features, the CLI, and the release pipeline. splent feature:contract splent_feature_notes --write . You will see output like: . feature:contract -- splent_feature_notes ──────────────────────────────────────────────────── Scanning source code... Inferred contract: [tool.splent.contract.provides] routes = [\"/notes/\", \"/notes/create\", \"/notes/&lt;int:id&gt;/edit\", \"/notes/&lt;int:id&gt;/delete\"] blueprints = [\"notes_bp\"] models = [\"Note\"] commands = [] hooks = [\"layout.authenticated_sidebar\"] services = [\"NoteService\"] docker = [] [tool.splent.contract.requires] features = [\"auth\"] env_vars = [] Written to pyproject.toml. The contract scanner reads your routes, models, hooks, services, and imports automatically. No manual bookkeeping required. ",
+    "content": "The contract is the machine-readable summary of what your feature provides and requires. It lives in pyproject.toml and is used by other features, the CLI, and the release pipeline. splent feature:contract splent_feature_notes --write . You will see output like: . feature:contract -- splent_feature_notes ──────────────────────────────────────────────────── Scanning source code... Inferred contract: [tool.splent.contract.provides] routes = [\"/notes/\", \"/notes/create\", \"/notes/&lt;int:id&gt;/edit\", \"/notes/&lt;int:id&gt;/delete\"] blueprints = [\"notes_bp\"] models = [\"Notes\"] commands = [] hooks = [\"layout.authenticated_sidebar\"] services = [\"NotesService\"] docker = [] [tool.splent.contract.requires] features = [\"auth\"] env_vars = [] Written to pyproject.toml. The contract scanner reads your routes, models, hooks, services, and imports automatically. No manual bookkeeping required. This step is optional — feature:release automatically updates the contract before publishing. Running it manually lets you review the contract before the release. ",
     "url": "/tutorials/release-deploy#step-2--write-the-feature-contract",
     
     "relUrl": "/tutorials/release-deploy#step-2--write-the-feature-contract"
-  },"920": {
+  },"921": {
     "doc": "5. Release and deploy",
     "title": "Step 3 – Commit and push to GitHub",
     "content": "feature:release needs a git repository with a clean working tree. If you have not initialized one yet: . cd /workspace/splent_feature_notes git init git add . git commit -m \"Initial release of splent_feature_notes\" git remote add origin git@github.com:splent-io/splent_feature_notes.git git push -u origin main . Replace the remote URL with your own GitHub repository. The feature needs to be hosted on GitHub for the release pipeline to tag and publish it. ",
     "url": "/tutorials/release-deploy#step-3--commit-and-push-to-github",
     
     "relUrl": "/tutorials/release-deploy#step-3--commit-and-push-to-github"
-  },"921": {
+  },"922": {
     "doc": "5. Release and deploy",
     "title": "Step 4 – Release the feature",
-    "content": "Back in the CLI container: . splent feature:release splent-io/splent_feature_notes . The semver wizard fetches the latest tag from GitHub and offers bump options: . Fetching current version from GitHub... No tags found — this will be the first release. Bump type: [1] patch v0.0.1 bug fixes, no new features [2] minor v0.1.0 new features, backward compatible [3] major v1.0.0 breaking changes [4] cancel Choice: 3 Will release as v1.0.0 Proceed? [y/N]: y . After confirmation, the full pipeline runs: . Releasing splent_io/splent_feature_notes v1.0.0 contract updating from source code... contract written to pyproject.toml version 1.0.0 written to pyproject.toml commit changes committed and pushed tag v1.0.0 created tag v1.0.0 pushed to origin github release created: https://github.com/... pypi building package... pypi upload complete snapshot splent_feature_notes@v1.0.0 (read-only) splent_io/splent_feature_notes v1.0.0 released. You can also pass the version explicitly to skip the wizard: splent feature:release splent-io/splent_feature_notes v1.0.0 . ",
+    "content": "Back in the CLI container: . splent feature:release splent-io/splent_feature_notes . The semver wizard fetches the latest tag from GitHub and offers bump options: . Fetching current version from GitHub... No tags found — this will be the first release. Bump type: [1] patch v0.0.1 bug fixes, no new features [2] minor v0.1.0 new features, backward compatible [3] major v1.0.0 breaking changes [4] cancel Choice: 3 Will release as v1.0.0 Proceed? [y/N]: y . After confirmation, the full pipeline runs: . Releasing splent_io/splent_feature_notes v1.0.0 contract updating from source code... contract written to pyproject.toml version 1.0.0 written to pyproject.toml commit changes committed and pushed tag v1.0.0 created tag v1.0.0 pushed to origin github release created: https://github.com/... pypi building package... pypi upload complete snapshot splent_feature_notes@v1.0.0 (read-only) splent_io/splent_feature_notes v1.0.0 released. Attach splent_feature_notes@v1.0.0 to my_first_app? [Y/n]: y attach linking to product... reinstalling in web container... done. At the end, the release asks whether to attach the new version to the active product. Press Y — this pins the release in pyproject.toml (replacing the editable reference) and reinstalls it in the web container automatically. You can also pass the version explicitly to skip the wizard: splent feature:release splent-io/splent_feature_notes v1.0.0 . ",
     "url": "/tutorials/release-deploy#step-4--release-the-feature",
     
     "relUrl": "/tutorials/release-deploy#step-4--release-the-feature"
-  },"922": {
-    "doc": "5. Release and deploy",
-    "title": "Step 5 – Pin the released version",
-    "content": "Right now my_first_app uses the editable (unversioned) copy of notes. Switch it to the pinned release. First, detach the editable reference: . splent feature:detach splent_feature_notes . Then attach the versioned release: . splent feature:attach splent-io/splent_feature_notes v1.0.0 . Your product’s pyproject.toml now says splent-io/splent_feature_notes@v1.0.0 instead of splent-io/splent_feature_notes. The feature is pinned – it will not change unless you explicitly upgrade. ",
-    "url": "/tutorials/release-deploy#step-5--pin-the-released-version",
-    
-    "relUrl": "/tutorials/release-deploy#step-5--pin-the-released-version"
   },"923": {
+    "doc": "5. Release and deploy",
+    "title": "Step 5 – Pin a version manually (optional)",
+    "content": "If you pressed Y at the attach prompt in the previous step, the feature is already pinned. This step is only needed if you skipped the prompt or want to attach a different version later. To manually pin a released version: . splent feature:attach splent-io/splent_feature_notes v1.0.0 . Your product’s pyproject.toml now says splent-io/splent_feature_notes@v1.0.0 instead of splent-io/splent_feature_notes. The feature is pinned – it will not change unless you explicitly upgrade. ",
+    "url": "/tutorials/release-deploy#step-5--pin-a-version-manually-optional",
+    
+    "relUrl": "/tutorials/release-deploy#step-5--pin-a-version-manually-optional"
+  },"924": {
     "doc": "5. Release and deploy",
     "title": "Step 6 – Sync the product",
     "content": "splent product:sync . This re-creates all symlinks. The notes symlink now points into .splent_cache/ (read-only) instead of the workspace root (editable): . my_first_app/features/splent_io/ splent_feature_notes@v1.0.0 -&gt; ../../../.splent_cache/features/splent_io/splent_feature_notes@v1.0.0 . ",
     "url": "/tutorials/release-deploy#step-6--sync-the-product",
     
     "relUrl": "/tutorials/release-deploy#step-6--sync-the-product"
-  },"924": {
+  },"925": {
     "doc": "5. Release and deploy",
     "title": "Step 7 – Validate the product",
     "content": "splent product:validate . This checks that all UVL constraints are satisfied and all feature contracts are compatible. You should see: . product:validate -- my_first_app ──────────────────────────────── UVL constraints: PASS Feature contracts: PASS Missing features: 0 Product is valid. ",
     "url": "/tutorials/release-deploy#step-7--validate-the-product",
     
     "relUrl": "/tutorials/release-deploy#step-7--validate-the-product"
-  },"925": {
-    "doc": "5. Release and deploy",
-    "title": "Step 8 – Deploy to production",
-    "content": "8a – Stop the dev server . splent product:down --dev . 8b – Build the production image . splent product:build . This runs pre-flight checks (UVL validation, contract consistency, missing features) and then builds a multi-stage Docker image optimized for production. The image installs pinned features from PyPI, compiles frontend assets with Webpack in production mode, and strips dev dependencies. 8c – Deploy . splent product:deploy . The command prompts for production credentials (database host, Redis URL, secret key) if .env.deploy is not yet configured. Once confirmed, it starts the production containers. product:deploy -- my_first_app ────────────────────────────── Loading .env.deploy... Starting production containers... Applying migrations... Running seeds... Production is live at http://localhost:5269 . Open your browser at http://localhost:5269 and verify that the notes feature works – create a note, edit it, delete it. 7d – Shut down production . When you are done verifying: . splent product:down --prod . ",
-    "url": "/tutorials/release-deploy#step-8--deploy-to-production",
-    
-    "relUrl": "/tutorials/release-deploy#step-8--deploy-to-production"
   },"926": {
     "doc": "5. Release and deploy",
-    "title": "Step 9 – Back to development",
-    "content": "Restart the dev environment: . splent product:up --dev splent product:run --dev . Your dev server is back at http://localhost:5269 with hot-reload, debug toolbar, and the test database. ",
-    "url": "/tutorials/release-deploy#step-9--back-to-development",
+    "title": "Part 2 — Deploy to production",
+    "content": "This part does not require GitHub or PyPI accounts. You can run it even if you skipped Part 1. If you skipped Part 1, splent_feature_notes is not published on PyPI. The production build installs features from PyPI, so it will fail on splent_feature_notes. Remove it from your product before building: splent feature:remove splent_feature_notes. The product will deploy with the remaining features (auth, profile, redis, session_redis, public). ",
+    "url": "/tutorials/release-deploy#part-2--deploy-to-production",
     
-    "relUrl": "/tutorials/release-deploy#step-9--back-to-development"
+    "relUrl": "/tutorials/release-deploy#part-2--deploy-to-production"
   },"927": {
     "doc": "5. Release and deploy",
-    "title": "CI/CD note",
-    "content": "All splent commands accept a --ci flag that suppresses interactive prompts and reads configuration from environment variables. A typical CI pipeline looks like: . splent product:validate --ci splent feature:test --ci splent product:build --ci splent product:deploy --ci . ",
-    "url": "/tutorials/release-deploy#cicd-note",
+    "title": "Step 8 – Build the production image",
+    "content": "splent product:build . This runs pre-flight checks (UVL validation, contract consistency, missing features) and then builds a multi-stage Docker image optimized for production. The image installs pinned features from PyPI, compiles frontend assets with Webpack in production mode, and strips dev dependencies. At the end, two files are generated in my_first_app/docker/: . | .env.deploy — production environment variables (database credentials, secret key, Redis URL, etc.). Review and edit this file before deploying. | docker-compose.deploy.yml — production Compose file that merges the product and all feature services into a single stack. | . ",
+    "url": "/tutorials/release-deploy#step-8--build-the-production-image",
     
-    "relUrl": "/tutorials/release-deploy#cicd-note"
+    "relUrl": "/tutorials/release-deploy#step-8--build-the-production-image"
   },"928": {
+    "doc": "5. Release and deploy",
+    "title": "Step 9 – Deploy",
+    "content": "splent product:deploy . The command prompts for production credentials (database host, Redis URL, secret key) if .env.deploy is not yet configured. Once confirmed, it starts the production containers and runs a health check to verify the app is responding. Open the URL shown in the terminal and verify the product works — log in, navigate through the features, and confirm everything is functional. ",
+    "url": "/tutorials/release-deploy#step-9--deploy",
+    
+    "relUrl": "/tutorials/release-deploy#step-9--deploy"
+  },"929": {
+    "doc": "5. Release and deploy",
+    "title": "Step 10 – Shut down production",
+    "content": "When you are done verifying: . splent product:down --prod . ",
+    "url": "/tutorials/release-deploy#step-10--shut-down-production",
+    
+    "relUrl": "/tutorials/release-deploy#step-10--shut-down-production"
+  },"930": {
+    "doc": "5. Release and deploy",
+    "title": "Step 11 – Back to development",
+    "content": "Restart the dev environment: . splent product:up --dev splent product:run --dev . ",
+    "url": "/tutorials/release-deploy#step-11--back-to-development",
+    
+    "relUrl": "/tutorials/release-deploy#step-11--back-to-development"
+  },"931": {
     "doc": "5. Release and deploy",
     "title": "What you learned",
     "content": "| Concept | What it means | . | Feature contract | Machine-readable summary of routes, models, hooks, services, and dependencies – inferred from source code | . | Release pipeline | One command bumps, tags, publishes to PyPI, and snapshots to cache | . | Pinned vs editable | Editable lives at workspace root (read-write); pinned lives in .splent_cache/ (read-only) | . | Production deployment | Multi-stage Docker build, .env.deploy, and product:deploy | . | Dev/prod isolation | --dev and --prod flags keep environments fully separate | . ",
     "url": "/tutorials/release-deploy#what-you-learned",
     
     "relUrl": "/tutorials/release-deploy#what-you-learned"
-  },"929": {
+  },"932": {
     "doc": "5. Release and deploy",
     "title": "Next",
     "content": "Tutorial 6 – Extend with refinement: override a service, extend a model, and add new routes without forking the base feature. ",
     "url": "/tutorials/release-deploy#next",
     
     "relUrl": "/tutorials/release-deploy#next"
-  },"930": {
+  },"933": {
     "doc": "5. Release and deploy",
     "title": "5. Release and deploy",
     "content": " ",
     "url": "/tutorials/release-deploy",
     
     "relUrl": "/tutorials/release-deploy"
-  },"931": {
+  },"934": {
     "doc": "release:framework",
     "title": "release:framework",
     "content": "Release a new version of splent_framework to GitHub and PyPI. ",
     "url": "/cli/release/framework",
     
     "relUrl": "/cli/release/framework"
-  },"932": {
+  },"935": {
     "doc": "release:framework",
     "title": "Usage",
     "content": "splent release:framework [&lt;version&gt;] . When &lt;version&gt; is omitted, the interactive semver wizard runs: it fetches the latest tag from GitHub and offers patch, minor, or major bump options. Examples . Interactive (recommended): . splent release:framework . Explicit version (CI / automation): . splent release:framework v1.4.1 . ",
     "url": "/cli/release/framework#usage",
     
     "relUrl": "/cli/release/framework#usage"
-  },"933": {
+  },"936": {
     "doc": "release:framework",
     "title": "Pipeline",
     "content": ". | Validates environment credentials. | Bumps the version in splent_framework/pyproject.toml. | Stages, commits, and pushes all pending changes to main. | Creates and pushes a Git tag (v&lt;version&gt;). | Creates a GitHub Release. | Cleans build artifacts (__pycache__, dist/, build/, *.egg-info). | Builds the package (python -m build). | Uploads to PyPI via twine. | . ",
     "url": "/cli/release/framework#pipeline",
     
     "relUrl": "/cli/release/framework#pipeline"
-  },"934": {
+  },"937": {
     "doc": "release:framework",
     "title": "Requirements",
     "content": "| Variable | Description | . | GITHUB_TOKEN | Optional. Required for GitHub Release creation and for the semver wizard to fetch tags without rate limits. | . | TWINE_USERNAME / PYPI_USERNAME | PyPI authentication (usually __token__). | . | TWINE_PASSWORD / PYPI_PASSWORD | PyPI API token. | . Verify credentials before releasing: . splent check:github splent check:pypi . ",
     "url": "/cli/release/framework#requirements",
     
     "relUrl": "/cli/release/framework#requirements"
-  },"935": {
+  },"938": {
     "doc": "release:framework",
     "title": "See also",
     "content": ". | release:cli — same pipeline for splent_cli | feature:release — feature release pipeline | product:release — product release pipeline | . ",
     "url": "/cli/release/framework#see-also",
     
     "relUrl": "/cli/release/framework#see-also"
-  },"936": {
+  },"939": {
     "doc": "Release",
     "title": "Release",
     "content": "Commands for releasing SPLENT core packages (splent_cli and splent_framework) to GitHub and PyPI. All release commands (release:cli, release:framework, feature:release, product:release) share the same pipeline from services/release.py: validate credentials, bump version, commit and push, tag, GitHub Release, clean build artifacts, build, and upload to PyPI. Each command adds its own specifics (contract inference for features, Docker for products). When invoked without an explicit version, all commands run an interactive semver wizard that fetches the current version from GitHub and offers patch, minor, major, or cancel options. ",
     "url": "/cli/release",
     
     "relUrl": "/cli/release"
-  },"937": {
+  },"940": {
     "doc": "E2E (Selenium)",
     "title": "E2E tests (Selenium)",
     "content": "End-to-end browser automation tests using Selenium. ",
     "url": "/cli/testing/selenium#e2e-tests-selenium",
     
     "relUrl": "/cli/testing/selenium#e2e-tests-selenium"
-  },"938": {
+  },"941": {
     "doc": "E2E (Selenium)",
     "title": "Usage",
     "content": "splent feature:test --e2e splent feature:test auth --e2e . E2E tests live in tests/e2e/ inside each feature and are not included in the default test run. Use the --e2e flag explicitly. ",
     "url": "/cli/testing/selenium#usage",
     
     "relUrl": "/cli/testing/selenium#usage"
-  },"939": {
+  },"942": {
     "doc": "E2E (Selenium)",
     "title": "Description",
     "content": "E2E tests drive a real browser via Selenium against the running application. They verify critical user flows that cannot be covered by functional tests (e.g. JavaScript interactions, multi-page workflows). Each test file uses a browser fixture that initializes and tears down the Selenium driver: . import pytest from splent_framework.selenium.common import initialize_driver, close_driver @pytest.fixture() def browser(): driver = initialize_driver() yield driver close_driver(driver) def test_login_flow(browser): browser.get(\"http://localhost:5269/login\") # ... interact with the page . ",
     "url": "/cli/testing/selenium#description",
     
     "relUrl": "/cli/testing/selenium#description"
-  },"940": {
+  },"943": {
     "doc": "E2E (Selenium)",
     "title": "Requirements",
     "content": ". | The application must be running (splent product:run). | Selenium WebDriver must be available in the container. | SPLENT_SELENIUM_HOST should be configured if running outside Docker. | . ",
     "url": "/cli/testing/selenium#requirements",
     
     "relUrl": "/cli/testing/selenium#requirements"
-  },"941": {
+  },"944": {
     "doc": "E2E (Selenium)",
     "title": "E2E (Selenium)",
     "content": " ",
     "url": "/cli/testing/selenium",
     
     "relUrl": "/cli/testing/selenium"
-  },"942": {
+  },"945": {
     "doc": "Signals",
     "title": "Signals",
     "content": "Signals provide event-driven pub/sub for inter-feature communication. A producer feature emits a signal when something happens; consumer features react without importing the producer’s internals. ",
     "url": "/framework/signals",
     
     "relUrl": "/framework/signals"
-  },"943": {
+  },"946": {
     "doc": "Signals",
     "title": "Table of contents",
     "content": ". | The problem: tight coupling between features . | Without signals (the wrong way) | With signals (the right way) | . | How it works | Defining a signal (producer) | Connecting to a signal (consumer) | The signals.py convention | Contract integration . | Provider declares provides.signals | Consumer declares requires.signals | . | Introspecting signals | Signals vs template hooks | Signal registry internals | See also | . ",
     "url": "/framework/signals#table-of-contents",
     
     "relUrl": "/framework/signals#table-of-contents"
-  },"944": {
+  },"947": {
     "doc": "Signals",
     "title": "The problem: tight coupling between features",
     "content": "When a user registers, the profile feature needs to create a UserProfile. Without signals, the auth feature has to know about profile and call it directly: . Without signals (the wrong way) . # splent_feature_auth/services.py from splent_io.splent_feature_profile.models import UserProfile # direct import! from splent_framework.db import db class AuthenticationService: def create_user(self, email, password, name, surname): user = User(email=email) user.set_password(password) db.session.add(user) db.session.commit() # Auth knows about profile — tight coupling profile = UserProfile(user_id=user.id, name=name, surname=surname) db.session.add(profile) db.session.commit() return user . Problems: . | Auth depends on profile. If you remove splent_feature_profile from the product, auth crashes on import. In an SPL where profile is optional, this is unacceptable. | Every new listener means editing auth. Want to create a billing account on registration? Edit auth again. Want to send a welcome email? Edit auth again. Auth becomes a dumping ground. | You can’t see who reacts to what. The coupling is hidden inside service methods. No way to inspect it. | . With signals (the right way) . # splent_feature_auth/signals.py — auth defines the signal from splent_framework.signals.signal_utils import define_signal user_registered = define_signal(\"user-registered\", \"splent_feature_auth\") . # splent_feature_auth/services.py — auth emits it from splent_io.splent_feature_auth.signals import user_registered class AuthenticationService: def create_user(self, email, password, **kwargs): user = User(email=email) user.set_password(password) db.session.add(user) db.session.commit() # Auth knows nothing about profile, billing, email... user_registered.send(self, user=user, **kwargs) return user . # splent_feature_profile/signals.py — profile reacts from splent_framework.signals.signal_utils import connect_signal @connect_signal(\"user-registered\", \"splent_feature_profile\") def on_user_registered(sender, user, **kwargs): profile = UserProfile(user_id=user.id, name=kwargs.get(\"name\", \"\")) db.session.add(profile) db.session.commit() . What this fixes: . | Auth has zero knowledge of profile. Remove profile from the product and auth keeps working. The signal fires, nobody listens, nothing happens. | Adding a new listener never touches auth. Billing just adds its own @connect_signal(\"user-registered\", ...) handler. Auth is never modified. | Full introspection. Run splent product:signals and see exactly who emits what and who listens: | . SIGNAL EMITTED BY LISTENERS ────────────────────────────────────────────────────────── user-registered splent_feature_auth splent_feature_profile, splent_feature_billing . ",
     "url": "/framework/signals#the-problem-tight-coupling-between-features",
     
     "relUrl": "/framework/signals#the-problem-tight-coupling-between-features"
-  },"945": {
+  },"948": {
     "doc": "Signals",
     "title": "How it works",
     "content": "SPLENT signals are built on blinker with a shared namespace so that all feature signals are discoverable and introspectable. auth emits \"user-registered\" --&gt; profile listens --&gt; creates UserProfile billing listens --&gt; creates BillingAccount (auth knows nothing about profile or billing) . ",
     "url": "/framework/signals#how-it-works",
     
     "relUrl": "/framework/signals#how-it-works"
-  },"946": {
+  },"949": {
     "doc": "Signals",
     "title": "Defining a signal (producer)",
     "content": "A producer feature defines a signal using define_signal() from splent_framework.signals.signal_utils. This creates a blinker signal and registers it in the framework’s signal registry. File: splent_feature_auth/signals.py . from splent_framework.signals.signal_utils import define_signal user_registered = define_signal(\"user-registered\", \"splent_feature_auth\") . define_signal(name, provider) returns a blinker NamedSignal. The producer emits the signal by calling .send() with keyword arguments: . from splent_io.splent_feature_auth.signals import user_registered class AuthenticationService: def register(self, email, password, name, surname): user = User(email=email) # ... save user ... user_registered.send(self, user=user, name=name, surname=surname) . ",
     "url": "/framework/signals#defining-a-signal-producer",
     
     "relUrl": "/framework/signals#defining-a-signal-producer"
-  },"947": {
+  },"950": {
     "doc": "Signals",
     "title": "Connecting to a signal (consumer)",
     "content": "A consumer feature listens to a signal using the @connect_signal() decorator. If the producer feature is not installed in the product, the handler is silently skipped – no crash. File: splent_feature_profile/signals.py . from splent_framework.signals.signal_utils import connect_signal from splent_io.splent_feature_profile.models import UserProfile from splent_framework.db import db @connect_signal(\"user-registered\", \"splent_feature_profile\") def on_user_registered(sender, user, **kwargs): \"\"\"Create a UserProfile when a new user registers.\"\"\" name = kwargs.get(\"name\", \"\") surname = kwargs.get(\"surname\", \"\") if name and surname: profile = UserProfile(user_id=user.id, name=name, surname=surname) db.session.add(profile) db.session.commit() . connect_signal(signal_name, listener_feature) takes the signal name and the listener’s feature package name. The listener feature is recorded in the signal registry for introspection. ",
     "url": "/framework/signals#connecting-to-a-signal-consumer",
     
     "relUrl": "/framework/signals#connecting-to-a-signal-consumer"
-  },"948": {
+  },"951": {
     "doc": "Signals",
     "title": "The signals.py convention",
     "content": "Every feature has a signals.py module at the root of its package. The framework auto-imports this module during feature loading, so signal definitions and connections are registered at startup without any manual wiring. splent_feature_auth/ src/splent_io/splent_feature_auth/ __init__.py signals.py &lt;-- defines \"user-registered\" services.py ... splent_feature_profile/ src/splent_io/splent_feature_profile/ __init__.py signals.py &lt;-- connects to \"user-registered\" models.py ... When scaffolding a new feature with feature:create, the CLI generates a signals.py from a template with commented examples for both define_signal and connect_signal. ",
     "url": "/framework/signals#the-signalspy-convention",
     
     "relUrl": "/framework/signals#the-signalspy-convention"
-  },"949": {
+  },"952": {
     "doc": "Signals",
     "title": "Contract integration",
     "content": "Signals are declared in a feature’s pyproject.toml contract so that the CLI can validate signal dependencies statically, before the application boots. Provider declares provides.signals . [tool.splent.contract.provides] signals = [\"user-registered\"] . Consumer declares requires.signals . [tool.splent.contract.requires] signals = [\"user-registered\"] . The feature:contract command reads these declarations and reports mismatches. If a product includes a feature that requires a signal but no installed feature provides it, the contract check flags the missing dependency. ",
     "url": "/framework/signals#contract-integration",
     
     "relUrl": "/framework/signals#contract-integration"
-  },"950": {
+  },"953": {
     "doc": "Signals",
     "title": "Introspecting signals",
     "content": "Use product:signals to see all signals, their providers, and their listeners in the active product: . splent product:signals . sample_splent_app -- 1 signal(s) SIGNAL EMITTED BY LISTENERS ────────────────────────────────────────────────────────────── user-registered splent_feature_auth splent_feature_profile . See product:signals for full usage. ",
     "url": "/framework/signals#introspecting-signals",
     
     "relUrl": "/framework/signals#introspecting-signals"
-  },"951": {
+  },"954": {
     "doc": "Signals",
     "title": "Signals vs template hooks",
     "content": "Both signals and template hooks enable inter-feature communication, but they serve different purposes: . |   | Signals | Template hooks | . | Purpose | Business logic events | UI extension points | . | Direction | Producer emits, consumers react | Layout defines slots, features fill them | . | Runs during | Request processing / service calls | Template rendering | . | Example | Auth emits “user-registered”, profile creates a record | Auth registers a nav item in “layout.navbar.authenticated” | . | API | define_signal / connect_signal | register_template_hook / get_template_hooks | . Use signals when one feature needs to trigger side effects in other features. Use template hooks when a feature needs to contribute HTML to a shared layout. ",
     "url": "/framework/signals#signals-vs-template-hooks",
     
     "relUrl": "/framework/signals#signals-vs-template-hooks"
-  },"952": {
+  },"955": {
     "doc": "Signals",
     "title": "Signal registry internals",
     "content": "File: splent_framework/signals/registry.py . The registry is a module-level dict that tracks every defined signal, its provider, and its listeners: . | Function | Description | . | register_signal(name, signal, provider) | Record a new signal definition | . | register_listener(signal_name, listener) | Record that a feature listens to a signal | . | get_signal(name) | Look up a registered signal by name (returns None if not found) | . | get_registry() | Return the full registry dict for introspection | . | clear_registry() | Reset all registrations (used in test teardown) | . The registry is populated at import time during feature loading. Signal definitions must run before signal connections, which is guaranteed by the topological feature load order (producers load before consumers when UVL constraints are set correctly). ",
     "url": "/framework/signals#signal-registry-internals",
     
     "relUrl": "/framework/signals#signal-registry-internals"
-  },"953": {
+  },"956": {
     "doc": "Signals",
     "title": "See also",
     "content": ". | Template system – template hooks for UI extension | Feature loading – how signals.py is auto-imported | product:signals – list all signals in a product | feature:contract – validate signal contracts | . ",
     "url": "/framework/signals#see-also",
     
     "relUrl": "/framework/signals#see-also"
-  },"954": {
+  },"957": {
     "doc": "Sources of truth",
     "title": "Sources of truth",
     "content": "SPLENT does not scatter configuration across dozens of files. Four artefacts define the full state of a product — what it is made of, how those pieces relate, where each piece stands in the lifecycle, and how they connect at runtime. | Source | File | What it governs | . | pyproject.toml | &lt;product&gt;/pyproject.toml | Identity, versions, feature list, contracts, UVL pointer | . | UVL feature model | splent_catalog/&lt;spl&gt;/&lt;spl&gt;.uvl | Variability structure, mandatory/optional features, cross-tree constraints (shared across products) | . | Feature state | &lt;product&gt;/splent.manifest.json | Lifecycle state of every feature (declared → installed → migrated → active) | . | Environment files | docker/.env* | Runtime configuration: hostnames, ports, credentials, service URLs | . The first three define what a product is. Environment files define how it runs. Every CLI command and framework subsystem reads from one or more of these files. Understanding them is essential to understanding how SPLENT works. ",
     "url": "/foundations/sources-of-truth",
     
     "relUrl": "/foundations/sources-of-truth"
-  },"955": {
+  },"958": {
     "doc": "spl:add-feature",
     "title": "spl:add-feature",
     "content": "Add a feature to an SPL with auto-detected dependency constraints. ",
     "url": "/cli/spl/add-feature",
     
     "relUrl": "/cli/spl/add-feature"
-  },"956": {
+  },"959": {
     "doc": "spl:add-feature",
     "title": "Usage",
     "content": "splent spl:add-feature &lt;spl_name&gt; &lt;feature_package&gt; [--org ORG] . Requires detached mode (no product selected). ",
     "url": "/cli/spl/add-feature#usage",
     
     "relUrl": "/cli/spl/add-feature#usage"
-  },"957": {
+  },"960": {
     "doc": "spl:add-feature",
     "title": "Options",
     "content": "| Option | Default | Description | . | --org | splent-io | Feature organization | . ",
     "url": "/cli/spl/add-feature#options",
     
     "relUrl": "/cli/spl/add-feature#options"
-  },"958": {
+  },"961": {
     "doc": "spl:add-feature",
     "title": "How it works",
     "content": ". | Scans the feature’s source code for dependencies: . | Foreign keys: db.ForeignKey(\"user.id\") → looks up which feature owns the user table | Python imports: from splent_io.splent_feature_auth import ... | Template references: url_for('auth.login') in .html files | . | Shows detected constraints and asks for confirmation. | Writes to the UVL file: . | Adds the feature declaration with {org, package} attributes | Adds detected constraints (e.g., notes =&gt; auth) | . | . ",
     "url": "/cli/spl/add-feature#how-it-works",
     
     "relUrl": "/cli/spl/add-feature#how-it-works"
-  },"959": {
+  },"962": {
     "doc": "spl:add-feature",
     "title": "Example",
     "content": "$ splent spl:add-feature sample_splent_spl splent_feature_notes Adding notes to sample_splent_spl Scanning for dependencies... Detected dependencies: notes =&gt; auth Add 'notes' to sample_splent_spl? [Y/n]: y ✅ Feature 'notes' added to sample_splent_spl. Constraints: notes =&gt; auth . ",
     "url": "/cli/spl/add-feature#example",
     
     "relUrl": "/cli/spl/add-feature#example"
-  },"960": {
+  },"963": {
     "doc": "spl:add-feature",
     "title": "See also",
     "content": ". | spl:fix — add missing constraints between features already in the SPL | spl:features — list all features in the SPL | spl:deps — show feature dependencies | . ",
     "url": "/cli/spl/add-feature#see-also",
     
     "relUrl": "/cli/spl/add-feature#see-also"
-  },"961": {
+  },"964": {
     "doc": "spl:configs",
     "title": "spl:configs",
     "content": "Print the number of valid configurations represented by the UVL model. ",
     "url": "/cli/spl/configs",
     
     "relUrl": "/cli/spl/configs"
-  },"962": {
+  },"965": {
     "doc": "spl:configs",
     "title": "Usage",
     "content": "splent spl:configs [--workspace PATH] [--pyproject PATH] [--with-sat] . ",
     "url": "/cli/spl/configs#usage",
     
     "relUrl": "/cli/spl/configs#usage"
-  },"963": {
+  },"966": {
     "doc": "spl:configs",
     "title": "Options",
     "content": "| Option | Description | . | --workspace | Override the workspace path. | . | --pyproject | Override the pyproject.toml path. | . | --with-sat | Force the PySAT backend (slower but more compatible). | . ",
     "url": "/cli/spl/configs#options",
     
     "relUrl": "/cli/spl/configs#options"
-  },"964": {
+  },"967": {
     "doc": "spl:configs",
     "title": "Description",
     "content": "Uses a SAT solver to count the number of valid feature combinations allowed by the model. Useful for understanding the variability space of the product line. Requires flamapy with PySAT support (splent_cli[uvl]). Install with pip install splent_cli[uvl]. ",
     "url": "/cli/spl/configs#description",
     
     "relUrl": "/cli/spl/configs#description"
-  },"965": {
+  },"968": {
     "doc": "spl:create",
     "title": "spl:create",
     "content": "Create a new SPL in the catalog. ",
     "url": "/cli/spl/create",
     
     "relUrl": "/cli/spl/create"
-  },"966": {
+  },"969": {
     "doc": "spl:create",
     "title": "Usage",
     "content": "splent spl:create &lt;name&gt; . ",
     "url": "/cli/spl/create#usage",
     
     "relUrl": "/cli/spl/create#usage"
-  },"967": {
+  },"970": {
     "doc": "spl:create",
     "title": "Description",
     "content": "Creates a new Software Product Line entry in the SPL catalog. This scaffolds a metadata.toml file with the SPL name and a template UVL model file that you can edit to define features and constraints. Requires detached mode — the command operates on the catalog directly, not on a specific product. ",
     "url": "/cli/spl/create#description",
     
     "relUrl": "/cli/spl/create#description"
-  },"968": {
+  },"971": {
     "doc": "spl:create",
     "title": "What it creates",
     "content": ". | metadata.toml — SPL metadata (name, description, author, etc.) | A template .uvl file — starter feature model with a root feature and placeholder structure. | . ",
     "url": "/cli/spl/create#what-it-creates",
     
     "relUrl": "/cli/spl/create#what-it-creates"
-  },"969": {
+  },"972": {
     "doc": "spl:deps",
     "title": "spl:deps",
     "content": "Show dependencies implied by UVL constraints for a given feature. ",
     "url": "/cli/spl/deps",
     
     "relUrl": "/cli/spl/deps"
-  },"970": {
+  },"973": {
     "doc": "spl:deps",
     "title": "Usage",
     "content": "splent spl:deps &lt;feature&gt; [--reverse] . Examples . Show what splent_feature_profile requires: . splent spl:deps splent_feature_profile . Show what features require splent_feature_auth: . splent spl:deps splent_feature_auth --reverse . ",
     "url": "/cli/spl/deps#usage",
     
     "relUrl": "/cli/spl/deps#usage"
-  },"971": {
+  },"974": {
     "doc": "spl:deps",
     "title": "Options",
     "content": "| Option | Description | . | --reverse | Show reverse dependencies — which features depend on the given one. | . ",
     "url": "/cli/spl/deps#options",
     
     "relUrl": "/cli/spl/deps#options"
-  },"972": {
+  },"975": {
     "doc": "spl:deps",
     "title": "Description",
     "content": "Analyzes A =&gt; B implication constraints in the UVL model and traces the dependency closure for the specified feature. ",
     "url": "/cli/spl/deps#description",
     
     "relUrl": "/cli/spl/deps#description"
-  },"973": {
+  },"976": {
     "doc": "spl:features",
     "title": "spl:features",
     "content": "List all features defined in the downloaded UVL model. ",
     "url": "/cli/spl/features",
     
     "relUrl": "/cli/spl/features"
-  },"974": {
+  },"977": {
     "doc": "spl:features",
     "title": "Usage",
     "content": "splent spl:features [--workspace PATH] [--pyproject PATH] . ",
     "url": "/cli/spl/features#usage",
     
     "relUrl": "/cli/spl/features#usage"
-  },"975": {
+  },"978": {
     "doc": "spl:features",
     "title": "Options",
     "content": "| Option | Default | Description | . | --workspace | /workspace | Override the workspace path. | . | --pyproject | auto | Override the pyproject.toml path. | . ",
     "url": "/cli/spl/features#options",
     
     "relUrl": "/cli/spl/features#options"
-  },"976": {
+  },"979": {
     "doc": "spl:features",
     "title": "Description",
     "content": "Parses the local UVL file and prints all feature names defined in the model tree. Use this to explore what features are available before adding them to the product. ",
     "url": "/cli/spl/features#description",
     
     "relUrl": "/cli/spl/features#description"
-  },"977": {
+  },"980": {
     "doc": "spl:fetch",
     "title": "spl:fetch",
     "content": "Download the UVL model defined in the product’s pyproject.toml. ",
     "url": "/cli/spl/fetch",
     
     "relUrl": "/cli/spl/fetch"
-  },"978": {
+  },"981": {
     "doc": "spl:fetch",
     "title": "Usage",
     "content": "splent spl:fetch [--force] . ",
     "url": "/cli/spl/fetch#usage",
     
     "relUrl": "/cli/spl/fetch#usage"
-  },"979": {
+  },"982": {
     "doc": "spl:fetch",
     "title": "Options",
     "content": "| Option | Description | . | --force | Re-download even if the model is already cached locally. | . ",
     "url": "/cli/spl/fetch#options",
     
     "relUrl": "/cli/spl/fetch#options"
-  },"980": {
+  },"983": {
     "doc": "spl:fetch",
     "title": "Description",
     "content": "Fetches the UVL file from UVLHub (or the configured mirror) based on the SPL’s metadata.toml and saves it to splent_catalog/{spl}/ for use by other spl:* commands. If the UVL file already exists locally, the command will ask for confirmation before overwriting. Use --force to skip the prompt and always re-download. ",
     "url": "/cli/spl/fetch#description",
     
     "relUrl": "/cli/spl/fetch#description"
-  },"981": {
+  },"984": {
     "doc": "spl:fix",
     "title": "spl:fix",
     "content": "Interactive wizard to add missing UVL constraints based on code analysis. ",
     "url": "/cli/spl/fix",
     
     "relUrl": "/cli/spl/fix"
-  },"982": {
+  },"985": {
     "doc": "spl:fix",
     "title": "Usage",
     "content": "splent spl:fix . ",
     "url": "/cli/spl/fix#usage",
     
     "relUrl": "/cli/spl/fix#usage"
-  },"983": {
+  },"986": {
     "doc": "spl:fix",
     "title": "Description",
     "content": "Cross-checks feature imports against existing UVL constraints and offers to add the missing ones interactively. For each feature in the product, it: . | Scans source code for imports of other splent_feature_* packages. | Compares detected dependencies against constraints already declared in the .uvl file. | For each missing constraint (e.g. profile =&gt; auth), prompts the developer to add it. | . This ensures the UVL model stays in sync with the actual code dependencies without manual editing. ",
     "url": "/cli/spl/fix#description",
     
     "relUrl": "/cli/spl/fix#description"
-  },"984": {
+  },"987": {
     "doc": "spl:fix",
     "title": "Example",
     "content": "splent spl:fix Scanning feature imports... splent_feature_profile imports splent_feature_auth → constraint \"profile =&gt; auth\" not in UVL Add it? [Y/n]: y ✅ Added: profile =&gt; auth splent_feature_confirmemail imports splent_feature_auth → constraint \"confirmemail =&gt; auth\" already exists ✔ OK 1 constraint(s) added. ",
     "url": "/cli/spl/fix#example",
     
     "relUrl": "/cli/spl/fix#example"
-  },"985": {
+  },"988": {
     "doc": "spl:fix",
     "title": "Requirements",
     "content": ". | A product must be selected (SPLENT_APP set). | A UVL file must exist for the product. | . ",
     "url": "/cli/spl/fix#requirements",
     
     "relUrl": "/cli/spl/fix#requirements"
-  },"986": {
+  },"989": {
     "doc": "spl:fix",
     "title": "See also",
     "content": ". | product:validate — validate UVL model syntax | spl:deps — show dependency tree from UVL | check:deps — validate code imports match UVL constraints | . ",
     "url": "/cli/spl/fix#see-also",
     
     "relUrl": "/cli/spl/fix#see-also"
-  },"987": {
+  },"990": {
     "doc": "spl:info",
     "title": "spl:info",
     "content": "Show UVL configuration and the resolved local path for the active product. ",
     "url": "/cli/spl/info",
     
     "relUrl": "/cli/spl/info"
-  },"988": {
+  },"991": {
     "doc": "spl:info",
     "title": "Usage",
     "content": "splent spl:info . ",
     "url": "/cli/spl/info#usage",
     
     "relUrl": "/cli/spl/info#usage"
-  },"989": {
+  },"992": {
     "doc": "spl:info",
     "title": "Description",
     "content": "Reads the SPL metadata from splent_catalog/{spl}/metadata.toml and displays the DOI, mirror, filename, and resolved UVL path. Useful for verifying the SPL setup before running other spl:* commands. ",
     "url": "/cli/spl/info#description",
     
     "relUrl": "/cli/spl/info#description"
-  },"990": {
+  },"993": {
     "doc": "spl:list",
     "title": "spl:list",
     "content": "List all SPLs in the catalog. ",
     "url": "/cli/spl/list",
     
     "relUrl": "/cli/spl/list"
-  },"991": {
+  },"994": {
     "doc": "spl:list",
     "title": "Usage",
     "content": "splent spl:list . ",
     "url": "/cli/spl/list#usage",
     
     "relUrl": "/cli/spl/list#usage"
-  },"992": {
+  },"995": {
     "doc": "spl:list",
     "title": "Description",
     "content": "Lists all Software Product Lines registered in the SPL catalog, displaying their metadata (name, description, feature count, etc.). Requires detached mode — the command operates on the catalog directly, not on a specific product. ",
     "url": "/cli/spl/list#description",
     
     "relUrl": "/cli/spl/list#description"
-  },"993": {
+  },"996": {
     "doc": "SPL",
     "title": "SPL commands",
     "content": "Commands for managing the SPL catalog — creating, querying, and maintaining Software Product Line definitions. | Command | Description | . | spl:create | Create a new SPL in the catalog | . | spl:list | List all SPLs | . | spl:add-feature | Add a feature with auto-detected constraints | . | spl:features | List features in an SPL | . | spl:deps | Show feature dependencies | . | spl:configs | Count valid configurations | . | spl:info | Show SPL metadata | . | spl:fetch | Download UVL from UVLHub | . | spl:fix | Add missing constraints interactively | . ",
     "url": "/cli/spl#spl-commands",
     
     "relUrl": "/cli/spl#spl-commands"
-  },"994": {
+  },"997": {
     "doc": "SPL",
     "title": "SPL",
     "content": " ",
     "url": "/cli/spl",
     
     "relUrl": "/cli/spl"
-  },"995": {
+  },"998": {
     "doc": "SPLENT Cache",
     "title": "SPLENT Cache",
     "content": "The local feature cache stores pinned (versioned) features as read-only snapshots. Editable features live at the workspace root, not in the cache. ",
     "url": "/cache",
     
     "relUrl": "/cache"
-  },"996": {
+  },"999": {
     "doc": "SPLENT Cache",
     "title": "What is the cache",
     "content": "The cache is a directory at .splent_cache/features/ inside the workspace. It holds only versioned snapshots — shallow clones of specific git tags. The cache is read-only (filesystem-enforced) and developers should never edit files there directly.splent_cache/features/ └── splent_io/ ├── splent_feature_auth@v1.0.0/ ← versioned snapshot (read-only) ├── splent_feature_auth@v1.2.7/ ← versioned snapshot (read-only) └── splent_feature_redis@v1.2.7/ ← versioned snapshot (read-only) . Editable features live at the workspace root, alongside splent_framework/ and splent_cli/: . splent_workspace/ ├── splent_feature_auth/ ← editable (read-write, workspace root) ├── splent_feature_profile/ ← editable (read-write, workspace root) ├── splent_framework/ ├── splent_cli/ ├── sample_splent_app/ └── .splent_cache/ ← pinned only, read-only . Namespaces map to GitHub organisations, with - replaced by _ on the filesystem. ",
     "url": "/cache#what-is-the-cache",
     
     "relUrl": "/cache#what-is-the-cache"
-  },"997": {
+  },"1000": {
     "doc": "SPLENT Cache",
     "title": "Two kinds of features",
     "content": "Editable features have no version suffix in pyproject.toml (e.g. splent-io/splent_feature_auth). They live at the workspace root as full git clones on the main branch — you edit code, commit, and push directly. Changes are reflected immediately without re-installing. Pinned features have a version (e.g. splent-io/splent_feature_auth@v1.2.7). They are read-only shallow clones (--depth 1) of a specific git tag, stored in .splent_cache/. All files are chmod read-only after clone. The CLI blocks operations that would modify them (e.g., db:migrate refuses to generate migrations for pinned features). To transition between modes: . | Pinned → editable: splent feature:edit &lt;name&gt; (copies to workspace root, unlocks, updates symlink, triggers Flask reload) | Editable → pinned: splent feature:release + splent feature:attach (publishes, clones snapshot, locks) | . ",
     "url": "/cache#two-kinds-of-features",
     
     "relUrl": "/cache#two-kinds-of-features"
-  },"998": {
+  },"1001": {
     "doc": "SPLENT Cache",
     "title": "Symlinks",
     "content": "Products reference features through relative symlinks in {product}/features/{org}/: . # Pinned → cache features/splent_io/splent_feature_auth@v1.2.7 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.7 # Editable → workspace root features/splent_io/splent_feature_auth → ../../../splent_feature_auth . product:sync creates and updates these symlinks automatically. If a cache entry or workspace root directory is deleted without going through the CLI, the symlink becomes broken. Cache cleanup commands handle this automatically. ",
     "url": "/cache#symlinks",
     
     "relUrl": "/cache#symlinks"
-  },"999": {
+  },"1002": {
     "doc": "SPLENT Cache",
     "title": "What problems it solves",
     "content": "Reproducibility. A product that declares splent_feature_auth@v1.2.7 will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes. Speed. Features are cloned once and reused. Running product:sync on a machine that already has the cache is near-instant. Multiple versions coexisting. You can have @v1.0.0 and @v1.2.7 of the same feature cached at the same time. Different products can reference different versions without conflict. Decoupled development. You can develop a feature in editable mode (workspace root) while another product in the same workspace uses a pinned release (cache) of the same feature. Safety. Developers cannot accidentally modify pinned features. The filesystem permissions (r--r--r--) prevent writes, and the CLI guards block mutation commands. ",
     "url": "/cache#what-problems-it-solves",
     
     "relUrl": "/cache#what-problems-it-solves"
-  },"1000": {
+  },"1003": {
     "doc": "SPLENT Cache",
     "title": "Managing the cache",
     "content": "The CLI provides a dedicated set of commands for inspecting and maintaining the cache. See the Cache CLI reference for the full list. | Command | Description | . | cache:status | Overview of all entries (pinned in cache + editable at workspace root) | . | cache:size | Disk usage per namespace and entry | . | cache:versions | All cached versions of a specific feature | . | cache:usage | Which products reference each feature | . | cache:orphans | Cache entries not referenced by any product | . | cache:outdated | Products using an older version than what is cached | . | cache:prune | Delete orphaned entries and clean broken symlinks | . | cache:clear | Full or partial cache wipe (by namespace, by feature) | . cache:prune is the safe option — it removes only what no product uses. cache:clear is the nuclear option. ",
     "url": "/cache#managing-the-cache",
     
     "relUrl": "/cache#managing-the-cache"
-  },"1001": {
+  },"1004": {
     "doc": "SPLENT CLI",
     "title": "SPLENT CLI",
     "content": " ",
     "url": "/cli",
     
     "relUrl": "/cli"
-  },"1002": {
+  },"1005": {
     "doc": "SPLENT Framework",
     "title": "SPLENT Framework",
     "content": "splent_framework is the core library that every SPLENT product runs on. It wires together Flask, SQLAlchemy, Alembic, Flask-Session, and a feature loading pipeline into a single coherent application factory. Developers building features or products almost never call framework internals directly — the CLI scaffolds the right hooks, and the factory wires everything at startup. This section documents the internals for contributors, advanced users, and anyone who wants to understand exactly what happens when create_app() runs. ",
     "url": "/framework",
     
     "relUrl": "/framework"
-  },"1003": {
+  },"1006": {
     "doc": "SPLENT Framework",
     "title": "Architecture",
     "content": "The framework is organised around a manager pattern: each subsystem is owned by a single manager class that is instantiated once during create_app() and never touched again at runtime. splent_framework/ ├── managers/ │ ├── config_manager.py ConfigManager │ ├── migration_manager.py MigrationManager (+ db alias) │ ├── feature_manager.py FeatureManager │ ├── feature_loader.py FeatureLoader + collaborators │ ├── feature_order.py FeatureLoadOrderResolver │ ├── namespace_manager.py NamespaceManager │ ├── session_manager.py SessionManager │ ├── jinja_manager.py JinjaManager │ ├── error_handler_manager.py ErrorHandlerManager │ ├── locale_manager.py LocaleManager │ └── task_queue_manager.py TaskQueueManager ├── blueprints/ │ └── base_blueprint.py BaseBlueprint ├── repositories/ │ └── BaseRepository.py BaseRepository[T] ├── services/ │ └── BaseService.py BaseService ├── seeders/ │ └── BaseSeeder.py BaseSeeder ├── resources/ │ └── generic_resource.py GenericResource ├── serialisers/ │ └── serializer.py Serializer ├── hooks/ │ └── template_hooks.py Template hook registry ├── context/ │ └── context_manager.py Jinja context builder ├── utils/ │ ├── path_utils.py PathUtils │ ├── pyproject_reader.py PyprojectReader │ └── feature_utils.py get_features_from_pyproject ├── configuration/ │ └── default_config.py Config / DevelopmentConfig / ... ├── fixtures/ │ └── fixtures.py pytest fixtures └── db.py SQLAlchemy singleton . ",
     "url": "/framework#architecture",
     
     "relUrl": "/framework#architecture"
-  },"1004": {
+  },"1007": {
     "doc": "SPLENT Framework",
     "title": "Initialization sequence",
     "content": "create_app() in every SPLENT product runs the same pipeline, in this order: . create_app(config_name) │ ├── NamespaceManager.init_app() set up Python namespace packages ├── ConfigManager.init_app() load product or default config ├── MigrationManager(app) init SQLAlchemy + Alembic ├── SessionManager(app) init Flask-Session ├── LoggingManager(app) configure logging ├── ErrorHandlerManager(app) register HTTP error handlers ├── LocaleManager(app) init Flask-Babel, locale selector ├── JinjaManager(app, context) context processors + template hooks └── FeatureManager(app).register_features() │ ├── read pyproject.toml feature list ├── resolve topological load order via UVL └── for each feature (in order): ├── locate symlink in features/ ├── validate src/ structure ├── add to sys.path + import ├── call feature.config.inject_config(app) ├── call feature.init_feature(app) ├── register Blueprint instances └── register translations/ directory with LocaleManager . See Application initialization for the full breakdown. ",
     "url": "/framework#initialization-sequence",
     
     "relUrl": "/framework#initialization-sequence"
-  },"1005": {
+  },"1008": {
     "doc": "SPLENT Framework",
     "title": "What features must provide",
     "content": "A feature loaded by FeatureManager must expose certain hooks in its __init__.py. The framework calls them in order: . | Hook | Required | Purpose | . | &lt;bp_name&gt; = BaseBlueprint(...) | Yes | Blueprint the framework registers with Flask | . | init_feature(app) | No | One-time setup (register extensions, configure services) | . | inject_context_vars(app) | No | Return a dict injected into every Jinja template as globals | . In config.py (optional, at the feature root): . | Hook | Required | Purpose | . | inject_config(app) | No | Modify app.config before any blueprint is registered | . ",
     "url": "/framework#what-features-must-provide",
     
     "relUrl": "/framework#what-features-must-provide"
-  },"1006": {
+  },"1009": {
     "doc": "SPLENT Framework",
     "title": "Manager reference",
     "content": "| Manager | File | Responsibility | . | ConfigManager | managers/config_manager.py | Load product or default config into app.config | . | MigrationManager | managers/migration_manager.py | SQLAlchemy + Flask-Migrate + splent_migrations table | . | FeatureManager | managers/feature_manager.py | High-level feature registration orchestrator | . | FeatureLoader | managers/feature_loader.py | Full pipeline for a single feature (resolve → validate → import → integrate) | . | FeatureLoadOrderResolver | managers/feature_order.py | Kahn topological sort using UVL constraints | . | NamespaceManager | managers/namespace_manager.py | Python namespace packages for .splent_cache/features/ | . | SessionManager | managers/session_manager.py | Flask-Session (Redis-backed or filesystem) | . | JinjaManager | managers/jinja_manager.py | Context processors + template hook globals | . | ErrorHandlerManager | managers/error_handler_manager.py | 400/401/404/500 error handlers with product override | . | LocaleManager | managers/locale_manager.py | Flask-Babel initialization, per-feature translation directory registration | . | TaskQueueManager | managers/task_queue_manager.py | RQ (Redis Queue) singleton for background tasks | . ",
     "url": "/framework#manager-reference",
     
     "relUrl": "/framework#manager-reference"
-  },"1007": {
+  },"1010": {
     "doc": "SPLENT Framework",
     "title": "Base classes reference",
     "content": "| Class | File | What it gives you | . | BaseBlueprint | blueprints/base_blueprint.py | Blueprint with automatic asset routing | . | BaseRepository[T] | repositories/BaseRepository.py | Generic CRUD over a SQLAlchemy model | . | BaseService | services/BaseService.py | Service layer wrapping a repository | . | BaseSeeder | seeders/BaseSeeder.py | Database seeding abstraction with error handling | . ",
     "url": "/framework#base-classes-reference",
     
     "relUrl": "/framework#base-classes-reference"
-  },"1008": {
+  },"1011": {
     "doc": "SPLENT Framework",
     "title": "Docs in this section",
     "content": "| Page | What it covers | . | Application initialization | create_app() factory, manager wiring, initialization order | . | Configuration | Config hierarchy: framework defaults → product → feature → service | . | Feature loading | FeatureManager, FeatureLoader, FeatureLoadOrderResolver, FeatureRef | . | Base classes | BaseBlueprint, BaseRepository, BaseService, BaseSeeder | . | Database | db singleton, MigrationManager, splent_migrations table | . | Template system | JinjaManager, template hooks, inject_context_vars | . | Internationalization (i18n) | LocaleManager, per-feature translations, Flask-Babel integration | . | Testing | pytest fixtures, test client, DB isolation | . ",
     "url": "/framework#docs-in-this-section",
     
     "relUrl": "/framework#docs-in-this-section"
-  },"1009": {
+  },"1012": {
     "doc": "Template system",
     "title": "Template system",
     "content": "SPLENT extends Flask’s Jinja2 engine with two mechanisms: context processors that inject variables into every template automatically, and template hooks that let features contribute HTML fragments to named slots in layouts. ",
     "url": "/framework/template-system",
     
     "relUrl": "/framework/template-system"
-  },"1010": {
+  },"1013": {
     "doc": "Template system",
     "title": "Table of contents",
     "content": ". | JinjaManager . | What it does | Context processor pipeline | . | inject_context_vars . | Naming collisions | Access in templates | . | Template hooks . | How it works | Hook registry API | Registering a hook | Replacing a hook | Calling hooks in a template | . | Product layout hooks . | How features register hook callbacks | Feature-defined hook slots | How refinement features replace hooks | . | Frontend asset loading . | Old pattern (avoid) | New pattern: layout.scripts hook | Convention | . | Summary: variables available in every template | See also | . ",
     "url": "/framework/template-system#table-of-contents",
     
     "relUrl": "/framework/template-system#table-of-contents"
-  },"1011": {
+  },"1014": {
     "doc": "Template system",
     "title": "JinjaManager",
     "content": "File: managers/jinja_manager.py . Initialized in create_splent_app() as step 7 of the pipeline, after all managers but before features. What it does . | Registers a context processor — merges the base context dict with every feature’s inject_context_vars() return value. The result is available in every Jinja template without passing anything to render_template. | Registers Jinja globals — exposes get_template_hooks(name) as a global function callable from any template. | . Context processor pipeline . On every request, Flask calls all registered context processors to build the template context. JinjaManager registers one that: . | Starts with the base context passed at construction (e.g., {\"SPLENT_APP\": \"sample_splent_app\"}) | Iterates over all registered feature context processors | Calls each feature’s inject_context_vars(app) and merges the returned dict | Returns the merged dict | . If a feature’s inject_context_vars raises an exception or returns a non-dict, a warning is logged and that feature’s contribution is skipped — it does not crash the request. ",
     "url": "/framework/template-system#jinjamanager",
     
     "relUrl": "/framework/template-system#jinjamanager"
-  },"1012": {
+  },"1015": {
     "doc": "Template system",
     "title": "inject_context_vars",
     "content": "Defined in: each feature’s __init__.py . def inject_context_vars(app): return { \"is_redis_enabled\": True, \"app_version\": \"1.1.0\", } . The dict returned here becomes available in every Jinja template in the application, not just templates from that feature. Use it for: . | Feature flags (auth_enabled, profile_enabled) | Configuration values that templates need (mail_sender, app_name) | Current user utilities | Any computed value that is expensive to re-pass on every render_template call | . Naming collisions . If two features return the same key, the last feature in the topological load order wins. Prefix your keys with the feature name to avoid collisions: . # Risky — \"enabled\" is too generic return {\"enabled\": True} # Safe return {\"notes_enabled\": True} . Access in templates . &lt;!-- No argument needed in render_template — available automatically --&gt; {% if auth_enabled %} &lt;a href=\"{{ url_for('splent_feature_auth.login') }}\"&gt;Login&lt;/a&gt; {% endif %} . ",
     "url": "/framework/template-system#inject_context_vars",
     
     "relUrl": "/framework/template-system#inject_context_vars"
-  },"1013": {
+  },"1016": {
     "doc": "Template system",
     "title": "Template hooks",
     "content": "File: hooks/template_hooks.py . Template hooks are named slots in layouts that features can contribute HTML to. They let features inject navigation items, scripts, styles, or any other HTML into any layout without modifying the layout file. How it works . Feature A registers a hook → \"nav_items\" Feature B registers a hook → \"nav_items\" Layout template calls: get_template_hooks(\"nav_items\") → returns [result_of_A, result_of_B] → template renders each one . Hook registry API . | Function | Description | . | register_template_hook(name, func) | Add func to the hook list for slot name | . | replace_template_hook(name, func) | Replace all existing callbacks for slot name with func | . | get_template_hooks(name) | Return the list of hook results for slot name | . | clear_hooks() | Reset the entire registry (used in tests) | . The registry is a module-level dict and is not thread-safe for concurrent writes. Populate hooks only during app startup (inside init_feature), never during request handling. Registering a hook . In a feature’s init_feature(app) or hooks.py: . from splent_framework.hooks.template_hooks import register_template_hook def init_feature(app): register_template_hook(\"nav_items\", render_nav_item) def render_nav_item(): return '&lt;li&gt;&lt;a href=\"/notes\"&gt;Notes&lt;/a&gt;&lt;/li&gt;' . register_template_hook(name, func) adds func to the list for slot name. Replacing a hook . Refinement features can replace an existing hook’s callbacks entirely using replace_template_hook: . from splent_framework.hooks.template_hooks import replace_template_hook def init_feature(app): replace_template_hook(\"nav_items\", custom_nav_item) def custom_nav_item(): return '&lt;li&gt;&lt;a href=\"/custom-notes\"&gt;Custom Notes&lt;/a&gt;&lt;/li&gt;' . replace_template_hook(name, func) removes all previously registered callbacks for that slot and registers func as the sole callback. This is how refinement features override behavior from base features. Calling hooks in a template . &lt;!-- base.html or any layout --&gt; &lt;ul class=\"nav\"&gt; {% for item in get_template_hooks(\"nav_items\") %} {{ item | safe }} {% endfor %} &lt;/ul&gt; . get_template_hooks(name) is injected as a Jinja global by JinjaManager. It returns the list of return values from all functions registered under name, in registration order (which follows the topological feature load order). ",
     "url": "/framework/template-system#template-hooks",
     
     "relUrl": "/framework/template-system#template-hooks"
-  },"1014": {
+  },"1017": {
     "doc": "Template system",
     "title": "Product layout hooks",
     "content": "The product’s base_template.html defines 8 standard hook slots. Features fill these slots to contribute UI fragments to the shared layout: . | Hook name | Purpose | . | layout.head.css | Extra stylesheets in &lt;head&gt; | . | layout.anonymous_sidebar | Sidebar items shown to unauthenticated users | . | layout.authenticated_sidebar | Sidebar items shown to authenticated users | . | layout.sidebar.authenticated.items | Individual menu items inside the authenticated sidebar | . | layout.navbar.anonymous | Navbar content for unauthenticated users | . | layout.navbar.authenticated | Navbar content for authenticated users | . | layout.footer | Footer content | . | layout.scripts | Extra &lt;script&gt; tags before &lt;/body&gt; | . How features register hook callbacks . A feature registers callbacks during init_feature(app) or in its hooks.py: . from splent_framework.hooks.template_hooks import register_template_hook def init_feature(app): register_template_hook(\"layout.anonymous_sidebar\", render_login_link) register_template_hook(\"layout.scripts\", render_auth_scripts) def render_login_link(): return '&lt;li&gt;&lt;a href=\"/login\"&gt;Login&lt;/a&gt;&lt;/li&gt;' def render_auth_scripts(): return '&lt;script src=\"/static/auth/auth.bundle.js\"&gt;&lt;/script&gt;' . Feature-defined hook slots . Features are not limited to the product layout hooks listed above. Any feature can define its own hook slots in its templates, and other features can register callbacks for them. This is how optional features extend each other without coupling. Example: auth exposes auth.login.form_footer . The auth feature’s login template renders a hook slot: . &lt;!-- splent_feature_auth/templates/auth/login_form.html --&gt; &lt;form method=\"post\"&gt; ... &lt;button type=\"submit\"&gt;Login&lt;/button&gt; {% for hook in get_template_hooks(\"auth.login.form_footer\") %} {{ hook() | safe }} {% endfor %} &lt;/form&gt; . Example: reset hooks into auth’s slot . The reset feature registers a “Forgot your password?” link into that slot: . # splent_feature_reset/hooks.py from splent_framework.hooks.template_hooks import register_template_hook from flask import render_template def inject_reset_link(): return render_template(\"hooks/reset_link.html\") register_template_hook(\"auth.login.form_footer\", inject_reset_link) register_template_hook(\"auth.signup.form_footer\", inject_reset_link) . If splent_feature_reset is not installed, the hook slot renders nothing — auth works normally without the link. If reset is installed, the link appears automatically. This pattern works because: . | Auth does not import or reference reset in any way. | Reset depends on auth (declared in the UVL), so it loads after auth and its hooks register into auth’s slots. | Removing reset from the product removes the link with no code changes. | . Naming convention: feature-defined hook slots use the pattern &lt;feature_name&gt;.&lt;template&gt;.&lt;slot&gt; (e.g., auth.login.form_footer). This avoids collisions with the layout.* namespace used by the product. How refinement features replace hooks . A refinement feature that depends on a base feature can replace its hook output. For example, a premium_auth feature that refines auth: . from splent_framework.hooks.template_hooks import replace_template_hook def init_feature(app): replace_template_hook(\"layout.anonymous_sidebar\", render_premium_login) def render_premium_login(): return '&lt;li&gt;&lt;a href=\"/premium-login\"&gt;Premium Login&lt;/a&gt;&lt;/li&gt;' . Because features load in topological order, the refinement feature always loads after the base feature, so replace_template_hook is guaranteed to see the existing registration. ",
     "url": "/framework/template-system#product-layout-hooks",
     
     "relUrl": "/framework/template-system#product-layout-hooks"
-  },"1015": {
+  },"1018": {
     "doc": "Template system",
     "title": "Frontend asset loading",
     "content": "Features include their compiled JS bundles via the layout.scripts template hook, not by overriding block-scripts tags in templates. Old pattern (avoid) . Previously, features loaded scripts by hardcoding asset references in their own templates: . &lt;!-- feature template — creates coupling --&gt; {% block scripts %} &lt;script src=\"{{ url_for('auth.assets', filename='dist/auth.bundle.js') }}\"&gt;&lt;/script&gt; &lt;script src=\"{{ url_for('profile.assets', filename='dist/profile.bundle.js') }}\"&gt;&lt;/script&gt; {% endblock %} . This created invisible frontend coupling: one feature’s template referenced another feature’s assets. Removing profile from the product would break auth’s template. New pattern: layout.scripts hook . Each feature registers its own bundle in hooks.py: . # splent_feature_auth/hooks.py from splent_framework.hooks.template_hooks import register_template_hook from flask import render_template def auth_scripts(): return render_template(\"hooks/scripts.html\") register_template_hook(\"layout.scripts\", auth_scripts) . The product’s base_template.html renders all registered scripts automatically: . {% for hook in get_template_hooks(\"layout.scripts\") %} {{ hook() | safe }} {% endfor %} . Convention . Features never reference another feature’s assets directly. Each feature registers only its own bundle through layout.scripts. When a feature is added or removed from the product, its scripts appear or disappear automatically — no template edits required. ",
     "url": "/framework/template-system#frontend-asset-loading",
     
     "relUrl": "/framework/template-system#frontend-asset-loading"
-  },"1016": {
+  },"1019": {
     "doc": "Template system",
     "title": "Summary: variables available in every template",
     "content": "By default, every SPLENT template has access to: . | Variable | Type | Source | . | SPLENT_APP | str | Base context in create_splent_app() | . | get_template_hooks(name) | function | JinjaManager global | . | Everything returned by each feature’s inject_context_vars(app) | varies | Feature context processors | . | Standard Flask globals | varies | request, session, g, url_for, config, … | . ",
     "url": "/framework/template-system#summary-variables-available-in-every-template",
     
     "relUrl": "/framework/template-system#summary-variables-available-in-every-template"
-  },"1017": {
+  },"1020": {
     "doc": "Template system",
     "title": "See also",
     "content": ". | Feature loading — when inject_context_vars is collected | Application initialization — where JinjaManager is called | Base classes — BaseBlueprint for template folder resolution | Extensibility — how refinement features extend and override base features | feature:hooks — list all hooks registered by a feature | feature:hook:add — add a new hook to a feature | feature:hook:remove — remove a hook from a feature | . ",
     "url": "/framework/template-system#see-also",
     
     "relUrl": "/framework/template-system#see-also"
-  },"1018": {
+  },"1021": {
     "doc": "Testing the CLI",
     "title": "Testing the CLI",
     "content": "How to write and run tests for splent_cli commands. | Overview | Running the tests | Test structure | The three testing patterns . | Pattern 1 — Pure logic (no mocking) | Pattern 2 — Filesystem commands | Pattern 3 — Subprocess commands | . | Shared fixtures . | runner | workspace | product_workspace | Helper functions | . | What to assert | Testing error paths | Adding tests for a new command | Important: avoid string substring traps | . ",
     "url": "/contributing/testing-the-cli",
     
     "relUrl": "/contributing/testing-the-cli"
-  },"1019": {
+  },"1022": {
     "doc": "Testing the CLI",
     "title": "Overview",
     "content": "Testing a CLI is different from testing a library. The challenge is that commands: . | read environment variables (SPLENT_APP, WORKING_DIR) | touch the filesystem (pyproject.toml, cache, symlinks) | call external processes (docker, git, splent) | . The solution is click.testing.CliRunner — Click’s built-in test runner — combined with pytest’s tmp_path fixture and unittest.mock.patch. The key insight: because all commands read context through the service layer (context.workspace(), context.require_app()), a single monkeypatch.setenv(\"WORKING_DIR\", ...) redirects an entire command to a temporary directory. No Docker needed. ",
     "url": "/contributing/testing-the-cli#overview",
     
     "relUrl": "/contributing/testing-the-cli#overview"
-  },"1020": {
+  },"1023": {
     "doc": "Testing the CLI",
     "title": "Running the tests",
     "content": "From inside the Docker container: . cd /workspace/splent_cli # Run all tests pytest tests/ -v # Run a specific file pytest tests/unit/commands/product/test_product_status.py -v # Run a specific test class or case pytest tests/unit/commands/env/test_env_list.py::TestFilter -v pytest tests/unit/commands/env/test_env_list.py::TestFilter::test_filter_by_prefix -v # With coverage pytest tests/ -v --cov=splent_cli --cov-report=term-missing . ",
     "url": "/contributing/testing-the-cli#running-the-tests",
     
     "relUrl": "/contributing/testing-the-cli#running-the-tests"
-  },"1021": {
+  },"1024": {
     "doc": "Testing the CLI",
     "title": "Test structure",
     "content": "splent_cli/ tests/ conftest.py # shared fixtures (runner, workspace, product_workspace) unit/ services/ test_context.py # context.workspace(), require_app(), resolve_env() test_compose.py # project_name(), resolve_file(), normalize_feature_ref() commands/ cache/ test_cache_status.py env/ test_env_list.py product/ test_product_status.py test_product_up.py feature/ test_feature_add.py . ",
     "url": "/contributing/testing-the-cli#test-structure",
     
     "relUrl": "/contributing/testing-the-cli#test-structure"
-  },"1022": {
+  },"1025": {
     "doc": "Testing the CLI",
     "title": "The three testing patterns",
     "content": "Every CLI command falls into one of three categories, each with its own testing approach. Pattern 1 — Pure logic (no mocking) . Commands that are just functions with no side effects (service helpers, string transformations). from splent_cli.services.compose import project_name, normalize_feature_ref def test_project_name_replaces_special_chars(): assert project_name(\"splent_io/auth@v1.0\", \"prod\") == \"splent_io_auth_v1_0_prod\" def test_normalize_bare_name(): assert normalize_feature_ref(\"splent_feature_auth\") == \"splent_io/splent_feature_auth\" . Pattern 2 — Filesystem commands . Commands that read or write files (pyproject.toml, .env, cache directories). Use tmp_path + monkeypatch.setenv(\"WORKING_DIR\", ...). No Docker needed. from click.testing import CliRunner from splent_cli.commands.cache.cache_status import cache_status def test_cache_shows_versioned_feature(tmp_path, monkeypatch): monkeypatch.setenv(\"WORKING_DIR\", str(tmp_path)) # Build a fake cache entry cache = tmp_path / \".splent_cache\" / \"features\" / \"splent_io\" / \"splent_feature_auth@v1.0.0\" cache.mkdir(parents=True) result = CliRunner().invoke(cache_status, []) assert result.exit_code == 0 assert \"splent_feature_auth\" in result.output assert \"v1.0.0\" in result.output . Pattern 3 — Subprocess commands . Commands that call docker, git, or other processes. Mock subprocess.run to avoid needing Docker. Return a MagicMock with the right shape. import json from unittest.mock import patch, MagicMock from click.testing import CliRunner from splent_cli.commands.product.product_status import product_status def test_shows_running_containers(product_workspace): containers = [{\"Service\": \"web\", \"State\": \"running\", \"Publishers\": []}] mock_output = json.dumps(containers[0]) with patch(\"subprocess.run\", return_value=MagicMock(returncode=0, stdout=mock_output, stderr=\"\")): result = CliRunner().invoke(product_status, [\"--dev\"]) assert result.exit_code == 0 assert \"web\" in result.output assert \"running\" in result.output . ",
     "url": "/contributing/testing-the-cli#the-three-testing-patterns",
     
     "relUrl": "/contributing/testing-the-cli#the-three-testing-patterns"
-  },"1023": {
+  },"1026": {
     "doc": "Testing the CLI",
     "title": "Shared fixtures",
     "content": "Defined in tests/conftest.py. Import them by name — pytest injects them automatically. runner . A CliRunner with stderr separated from stdout. def test_something(runner): result = runner.invoke(my_command, [\"--flag\"]) assert result.exit_code == 0 . workspace . A tmp_path directory wired as the workspace root. Sets WORKING_DIR, clears SPLENT_APP and SPLENT_ENV. def test_something(workspace): # workspace == Path(\"/tmp/pytest-.../test_something0\") # WORKING_DIR is set to str(workspace) (workspace / \".env\").write_text(\"FOO=bar\\n\") ... product_workspace . A complete workspace with a test_app product. Sets WORKING_DIR, SPLENT_APP=test_app, SPLENT_ENV=dev. Creates pyproject.toml and docker-compose files. def test_something(product_workspace): # Ready to test any product:* command with patch(\"subprocess.run\", ...): result = runner.invoke(product_up, [\"--dev\"]) assert result.exit_code == 0 . Helper functions . from tests.conftest import make_env_file, make_cache_entry # Write a .env file into a workspace make_env_file(workspace, \"SPLENT_APP=my_app\\nGITHUB_TOKEN=secret\\n\") # Create a cache directory entry make_cache_entry(workspace, \"splent_io\", \"splent_feature_auth\", \"v1.0.0\") # versioned make_cache_entry(workspace, \"splent_io\", \"splent_feature_notes\") # editable . ",
     "url": "/contributing/testing-the-cli#shared-fixtures",
     
     "relUrl": "/contributing/testing-the-cli#shared-fixtures"
-  },"1024": {
+  },"1027": {
     "doc": "Testing the CLI",
     "title": "What to assert",
     "content": "result from runner.invoke() has three useful attributes: . | Attribute | What it contains | . | result.exit_code | 0 = success, 1 = error, 0 with raise SystemExit(0) = cancelled | . | result.output | Everything printed to stdout (and stderr if mix_stderr=True) | . | result.exception | The exception if the command crashed (not SystemExit) | . Always assert exit_code first. If a test fails unexpectedly, print result.output to debug: . result = runner.invoke(my_command, [\"--flag\"]) print(result.output) # see what was printed print(result.exception) # see if it crashed assert result.exit_code == 0 . ",
     "url": "/contributing/testing-the-cli#what-to-assert",
     
     "relUrl": "/contributing/testing-the-cli#what-to-assert"
-  },"1025": {
+  },"1028": {
     "doc": "Testing the CLI",
     "title": "Testing error paths",
     "content": "Error paths are as important as the happy path. For every command, test: . # Missing required env var def test_requires_splent_app(runner, workspace): result = runner.invoke(product_up, [\"--dev\"]) assert result.exit_code == 1 assert \"SPLENT_APP\" in result.output # Mutually exclusive flags def test_rejects_both_dev_and_prod(runner, product_workspace): result = runner.invoke(product_status, [\"--dev\", \"--prod\"]) assert result.exit_code == 1 assert \"Cannot specify both\" in result.output # Missing file def test_exits_when_no_env_file(runner, workspace): result = runner.invoke(env_list, []) assert result.exit_code == 1 assert \".env\" in result.output . ",
     "url": "/contributing/testing-the-cli#testing-error-paths",
     
     "relUrl": "/contributing/testing-the-cli#testing-error-paths"
-  },"1026": {
+  },"1029": {
     "doc": "Testing the CLI",
     "title": "Adding tests for a new command",
     "content": ". | Create tests/unit/commands/&lt;group&gt;/test_&lt;command&gt;.py | Import the command function directly (not through the CLI entry point) | Use the appropriate fixture (workspace, product_workspace, or tmp_path) | Mock subprocess if the command calls external tools | Test at minimum: flag validation, happy path, one error path | . from click.testing import CliRunner from splent_cli.commands.mygroup.my_command import my_command class TestFlagValidation: def test_requires_splent_app(self, runner, workspace): result = runner.invoke(my_command, []) assert result.exit_code == 1 assert \"SPLENT_APP\" in result.output class TestHappyPath: def test_success(self, runner, product_workspace): result = runner.invoke(my_command, [\"--some-flag\"]) assert result.exit_code == 0 assert \"expected output\" in result.output . ",
     "url": "/contributing/testing-the-cli#adding-tests-for-a-new-command",
     
     "relUrl": "/contributing/testing-the-cli#adding-tests-for-a-new-command"
-  },"1027": {
+  },"1030": {
     "doc": "Testing the CLI",
     "title": "Important: avoid string substring traps",
     "content": "When asserting that a variable name does NOT appear in output, make sure your test variable names are not substrings of each other. For example, \"SET_VAR\" is a substring of \"UNSET_VAR\", so assert \"SET_VAR\" not in output would fail even when SET_VAR itself is absent. Use clearly distinct names like LOADED_KEY and MISSING_KEY. ",
     "url": "/contributing/testing-the-cli#important-avoid-string-substring-traps",
     
     "relUrl": "/contributing/testing-the-cli#important-avoid-string-substring-traps"
-  },"1028": {
+  },"1031": {
     "doc": "Testing the Framework",
     "title": "Testing the Framework",
     "content": "splent_framework ships a set of pytest fixtures and helpers that handle app creation, database lifecycle, and test client setup for feature tests. Use them instead of writing your own to stay consistent with the framework conventions. For a complete guide on how to set up and write tests in a feature — including fixtures, test users, scope selection, and examples at every level — see Feature testing. ",
     "url": "/contributing/testing-the-framework",
     
     "relUrl": "/contributing/testing-the-framework"
-  },"1029": {
+  },"1032": {
     "doc": "Testing the Framework",
     "title": "Table of contents",
     "content": ". | Fixtures . | test_app (session scope) | test_client (function scope) | test_client_module (module scope) | clean_database (function scope) | . | Test helpers . | Auth helpers | . | Writing tests for a feature . | Running feature tests | . | app_loader | See also | . ",
     "url": "/contributing/testing-the-framework#table-of-contents",
     
     "relUrl": "/contributing/testing-the-framework#table-of-contents"
-  },"1030": {
+  },"1033": {
     "doc": "Testing the Framework",
     "title": "Fixtures",
     "content": "File: splent_framework.fixtures.fixtures . Import all fixtures in your feature’s conftest.py: . # tests/conftest.py from splent_framework.fixtures.fixtures import * # noqa: F401,F403 . All fixtures share a _reset_db() helper that disables MariaDB FK checks during drop, so cross-feature FK references don’t block table cleanup: . def _reset_db(): db.session.remove() with db.engine.connect() as conn: conn.execute(text(\"SET FOREIGN_KEY_CHECKS=0\")) db.metadata.drop_all(bind=conn) conn.execute(text(\"SET FOREIGN_KEY_CHECKS=1\")) db.metadata.create_all(bind=conn) conn.commit() . test_app (session scope) . Creates the Flask application in testing mode once per test session, then drops and recreates all database tables. @pytest.fixture(scope=\"session\") def test_app(): app = get_create_app_in_testing_mode() with app.app_context(): _reset_db() yield app . Use when: you need direct access to the Flask app object (e.g., to read app.config or push a context manually). Scope: session — the app is created once and shared across all tests in the session. test_client (function scope) . Provides a Flask test client with full database isolation per test. All tables are dropped and recreated before the test runs. @pytest.fixture(scope=\"function\") def test_client(test_app): with test_app.app_context(): _reset_db() with test_app.test_client() as client: yield client . Use when: you want a clean database for every single test function. Example: . def test_login(test_client): response = test_client.post(\"/login\", data={ \"email\": \"user@example.com\", \"password\": \"secret\", }) assert response.status_code == 302 . test_client_module (module scope) . Same as test_client but scoped to the module. The database is reset once at the start of the module, not between individual tests. @pytest.fixture(scope=\"module\") def test_client_module(test_app): with test_app.app_context(): _reset_db() with test_app.test_client() as client: yield client . Use when: tests in the same module share state (e.g., a sequence of operations that build on each other) and resetting the database between each test would be too expensive or would break the intended flow. clean_database (function scope) . Manually resets the database within a test. Does not provide a client — combine with test_client_module when you need selective resets within a module-scoped client. @pytest.fixture(scope=\"function\") def clean_database(test_app): with test_app.app_context(): _reset_db() yield . Use when: you have module-scoped state for most tests but one specific test must start with an empty database. ",
     "url": "/contributing/testing-the-framework#fixtures",
     
     "relUrl": "/contributing/testing-the-framework#fixtures"
-  },"1031": {
+  },"1034": {
     "doc": "Testing the Framework",
     "title": "Test helpers",
     "content": "Auth helpers . File: splent_framework.helpers.test_helpers_auth . Utilities for authenticating test clients: . from splent_framework.helpers.test_helpers_auth import login, logout def test_protected_route(test_client): login(test_client, \"user@example.com\", \"secret\") response = test_client.get(\"/profile\") assert response.status_code == 200 logout(test_client) . ",
     "url": "/contributing/testing-the-framework#test-helpers",
     
     "relUrl": "/contributing/testing-the-framework#test-helpers"
-  },"1032": {
+  },"1035": {
     "doc": "Testing the Framework",
     "title": "Writing tests for a feature",
     "content": "Each feature scaffold generated by feature:create includes a layered test structure: . tests/ ├── conftest.py # Shared fixtures (imports from splent_framework.fixtures) ├── unit/ # Mocked dependencies, no DB, no HTTP — fast │ └── test_services.py ├── integration/ # Real test DB, repositories, services │ └── test_repositories.py ├── functional/ # Flask test_client, full HTTP request/response cycles │ └── test_routes.py ├── e2e/ # Selenium browser automation (real server required) │ └── test_browser.py └── load/ # Locust performance tests └── locustfile.py . The conftest.py imports framework fixtures and defines feature-specific fixtures (test users, seed data, etc.). See Feature testing for a complete guide on fixture setup, scope selection, and examples at every level. Running feature tests . From inside the SPLENT CLI container: . splent feature:test auth # Single feature, default levels splent feature:test auth --unit # Unit tests only splent feature:test auth --integration -v # Integration, verbose splent feature:test # All features . ",
     "url": "/contributing/testing-the-framework#writing-tests-for-a-feature",
     
     "relUrl": "/contributing/testing-the-framework#writing-tests-for-a-feature"
-  },"1033": {
+  },"1036": {
     "doc": "Testing the Framework",
     "title": "app_loader",
     "content": "File: splent_framework.utils.app_loader . Used internally by the fixtures to import the active product’s create_app: . def get_create_app_in_testing_mode(): app_name = os.getenv(\"SPLENT_APP\") module = importlib.import_module(app_name) return module.create_app(\"testing\") . This avoids any dependency on the CLI during test execution. Tests run purely in the Python environment with no Docker or CLI involvement. ",
     "url": "/contributing/testing-the-framework#app_loader",
     
     "relUrl": "/contributing/testing-the-framework#app_loader"
-  },"1034": {
+  },"1037": {
     "doc": "Testing the Framework",
     "title": "See also",
     "content": ". | feature:test — CLI command to run a feature’s test suite | Application initialization — TestingConfig details | Database — db singleton used by fixtures | . ",
     "url": "/contributing/testing-the-framework#see-also",
     
     "relUrl": "/contributing/testing-the-framework#see-also"
-  },"1035": {
+  },"1038": {
     "doc": "Testing",
     "title": "Testing",
     "content": "Commands for running tests, measuring coverage, and load testing in the SPLENT workspace. ",
     "url": "/cli/testing",
     
     "relUrl": "/cli/testing"
-  },"1036": {
+  },"1039": {
     "doc": "Testing",
     "title": "Test levels",
     "content": "Features follow a layered test structure. Each level tests at a different scope: . | Level | Directory | Dependencies | Run with | . | Unit | tests/unit/ | Mocks only — no DB, no HTTP | splent feature:test --unit | . | Integration | tests/integration/ | Real test database | splent feature:test --integration | . | Functional | tests/functional/ | Flask test client + DB | splent feature:test --functional | . | E2E | tests/e2e/ | Selenium + running server | splent feature:test --e2e | . | Load | tests/load/ | Locust + running server | splent feature:test --load | . By default (no flags), feature:test runs unit + integration + functional. E2E and load tests require explicit flags since they need external services. ",
     "url": "/cli/testing#test-levels",
     
     "relUrl": "/cli/testing#test-levels"
-  },"1037": {
+  },"1040": {
     "doc": "Testing",
     "title": "Quick reference",
     "content": "splent feature:test # All features, default levels splent feature:test auth --unit # Unit tests for auth only splent feature:test --integration -v # Integration tests, verbose splent feature:test -k test_login # Keyword filter . See feature:test for full documentation. ",
     "url": "/cli/testing#quick-reference",
     
     "relUrl": "/cli/testing#quick-reference"
-  },"1038": {
+  },"1041": {
     "doc": "4. Testing",
     "title": "Testing",
     "content": "Write unit, integration, and functional tests for splent_feature_notes using SPLENT’s layered test structure. ",
     "url": "/tutorials/testing#testing",
     
     "relUrl": "/tutorials/testing#testing"
-  },"1039": {
+  },"1042": {
     "doc": "4. Testing",
     "title": "Table of contents",
     "content": ". | Prerequisites | Test structure recap | Step 1 – Set up fixtures | Step 2 – Write unit tests | Step 3 – Write integration tests | Step 4 – Write functional tests | Step 5 – Run the tests | Step 6 – Check dependency consistency | Step 7 – Batch test the product | What you learned | Next | . ",
     "url": "/tutorials/testing#table-of-contents",
     
     "relUrl": "/tutorials/testing#table-of-contents"
-  },"1040": {
+  },"1043": {
     "doc": "4. Testing",
     "title": "Prerequisites",
     "content": "You completed Tutorial 3 and have splent_feature_notes working in my_first_app. ",
     "url": "/tutorials/testing#prerequisites",
     
     "relUrl": "/tutorials/testing#prerequisites"
-  },"1041": {
+  },"1044": {
     "doc": "4. Testing",
     "title": "Test structure recap",
     "content": "Every feature has a layered test directory: . tests/ ├── conftest.py # Shared fixtures ├── unit/ # Mocked dependencies, no DB, no HTTP │ └── test_services.py ├── integration/ # Real test DB, repositories, services │ └── test_repositories.py ├── functional/ # Flask test_client, full HTTP cycles │ └── test_routes.py └── e2e/ # Selenium (requires running server) . ",
     "url": "/tutorials/testing#test-structure-recap",
     
     "relUrl": "/tutorials/testing#test-structure-recap"
-  },"1042": {
+  },"1045": {
     "doc": "4. Testing",
     "title": "Step 1 – Set up fixtures",
-    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py: . from splent_framework.fixtures.fixtures import * # noqa: F401,F403 import pytest from splent_io.splent_feature_auth.models import User from splent_io.splent_feature_notes.models import Note from splent_framework.db import db @pytest.fixture(scope=\"function\") def auth_test_user(test_app): with test_app.app_context(): user = User(email=\"notes_user@example.com\", active=True) user.set_password(\"1234\") db.session.add(user) db.session.commit() db.session.expunge(user) return user @pytest.fixture(scope=\"function\") def logged_in_client(test_client, auth_test_user): test_client.post( \"/login\", data={\"email\": \"notes_user@example.com\", \"password\": \"1234\"}, follow_redirects=True, ) return test_client @pytest.fixture(scope=\"function\") def sample_note(test_app, auth_test_user): with test_app.app_context(): note = Note( user_id=auth_test_user.id, title=\"Test Note\", content=\"This is a test note.\", ) db.session.add(note) db.session.commit() db.session.expunge(note) return note . The from splent_framework.fixtures.fixtures import * line imports shared fixtures provided by the framework: test_app (a configured Flask app with a test database) and test_client (a Flask test client). Every feature test file inherits these through conftest.py. ",
+    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py: . from splent_framework.fixtures.fixtures import * # noqa: F401,F403 import pytest from splent_io.splent_feature_auth.models import User from splent_io.splent_feature_notes.models import Notes from splent_framework.db import db @pytest.fixture(scope=\"function\") def auth_test_user(test_client, test_app): with test_app.app_context(): user = User(email=\"notes_user@example.com\", active=True) user.set_password(\"1234\") db.session.add(user) db.session.commit() db.session.refresh(user) return user @pytest.fixture(scope=\"function\") def logged_in_client(test_client, auth_test_user): test_client.post( \"/login\", data={\"email\": \"notes_user@example.com\", \"password\": \"1234\"}, follow_redirects=True, ) return test_client @pytest.fixture(scope=\"function\") def sample_note(test_client, test_app, auth_test_user): with test_app.app_context(): note = Notes( user_id=auth_test_user.id, title=\"Test Note\", content=\"This is a test note.\", ) db.session.add(note) db.session.commit() db.session.refresh(note) return note . The from splent_framework.fixtures.fixtures import * line imports shared fixtures provided by the framework: test_app (a configured Flask app with a test database) and test_client (a Flask test client). Every feature test file inherits these through conftest.py. ",
     "url": "/tutorials/testing#step-1--set-up-fixtures",
     
     "relUrl": "/tutorials/testing#step-1--set-up-fixtures"
-  },"1043": {
+  },"1046": {
     "doc": "4. Testing",
     "title": "Step 2 – Write unit tests",
-    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_services.py: . from unittest.mock import MagicMock from splent_io.splent_feature_notes.services import NoteService def test_create_note(): repo = MagicMock() repo.create.return_value = MagicMock(id=1, title=\"My Note\", user_id=1) service = NoteService() service.repository = repo result = service.create(user_id=1, title=\"My Note\", content=\"Hello\") repo.create.assert_called_once_with(user_id=1, title=\"My Note\", content=\"Hello\") assert result.title == \"My Note\" def test_get_by_user(): mock_note_1 = MagicMock(id=1, title=\"Note A\", user_id=5) mock_note_2 = MagicMock(id=2, title=\"Note B\", user_id=5) repo = MagicMock() repo.get_by_column.return_value = [mock_note_1, mock_note_2] service = NoteService() service.repository = repo results = service.get_by_user(5) repo.get_by_column.assert_called_once_with(\"user_id\", 5) assert len(results) == 2 def test_delete_note(): repo = MagicMock() repo.delete.return_value = True service = NoteService() service.repository = repo result = service.delete(1) repo.delete.assert_called_once_with(1) assert result is True . Unit tests mock the repository entirely. No database, no Flask app, no HTTP. They run in milliseconds. ",
+    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_services.py: . from unittest.mock import MagicMock from splent_io.splent_feature_notes.services import NotesService def test_create_note(): repo = MagicMock() repo.create.return_value = MagicMock(id=1, title=\"My Note\", user_id=1) service = NotesService() service.repository = repo result = service.create(user_id=1, title=\"My Note\", content=\"Hello\") repo.create.assert_called_once_with(user_id=1, title=\"My Note\", content=\"Hello\") assert result.title == \"My Note\" def test_get_by_user(): mock_note_1 = MagicMock(id=1, title=\"Note A\", user_id=5) mock_note_2 = MagicMock(id=2, title=\"Note B\", user_id=5) repo = MagicMock() repo.get_by_column.return_value = [mock_note_1, mock_note_2] service = NotesService() service.repository = repo results = service.get_by_user(5) repo.get_by_column.assert_called_once_with(\"user_id\", 5) assert len(results) == 2 def test_delete_note(): repo = MagicMock() repo.delete.return_value = True service = NotesService() service.repository = repo result = service.delete(1) repo.delete.assert_called_once_with(1) assert result is True . Unit tests mock the repository entirely. No database, no Flask app, no HTTP. They run in milliseconds. ",
     "url": "/tutorials/testing#step-2--write-unit-tests",
     
     "relUrl": "/tutorials/testing#step-2--write-unit-tests"
-  },"1044": {
+  },"1047": {
     "doc": "4. Testing",
     "title": "Step 3 – Write integration tests",
-    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py: . from splent_io.splent_feature_notes.models import Note from splent_io.splent_feature_notes.repositories import NoteRepository def test_create_note(test_app, auth_test_user): with test_app.app_context(): repo = NoteRepository() note = repo.create( user_id=auth_test_user.id, title=\"Integration Note\", content=\"Created in test DB\", ) assert note.id is not None assert note.title == \"Integration Note\" assert note.user_id == auth_test_user.id def test_get_by_column(test_app, auth_test_user): with test_app.app_context(): repo = NoteRepository() repo.create(user_id=auth_test_user.id, title=\"Note 1\", content=\"First\") repo.create(user_id=auth_test_user.id, title=\"Note 2\", content=\"Second\") notes = repo.get_by_column(\"user_id\", auth_test_user.id) assert len(notes) == 2 assert all(n.user_id == auth_test_user.id for n in notes) def test_delete_note(test_app, auth_test_user): with test_app.app_context(): repo = NoteRepository() note = repo.create( user_id=auth_test_user.id, title=\"To Delete\", content=\"Will be removed\", ) note_id = note.id result = repo.delete(note_id) assert result is True assert repo.get_by_id(note_id) is None . Integration tests use the real test database. The test_app fixture creates all tables, and each test function runs in its own transaction that is rolled back automatically. ",
+    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py: . from splent_io.splent_feature_notes.models import Notes from splent_io.splent_feature_notes.repositories import NotesRepository def test_create_note(test_app, auth_test_user): with test_app.app_context(): repo = NotesRepository() note = repo.create( user_id=auth_test_user.id, title=\"Integration Note\", content=\"Created in test DB\", ) assert note.id is not None assert note.title == \"Integration Note\" assert note.user_id == auth_test_user.id def test_get_by_column(test_app, auth_test_user): with test_app.app_context(): repo = NotesRepository() repo.create(user_id=auth_test_user.id, title=\"Note 1\", content=\"First\") repo.create(user_id=auth_test_user.id, title=\"Note 2\", content=\"Second\") notes = repo.get_by_column(\"user_id\", auth_test_user.id) assert len(notes) == 2 assert all(n.user_id == auth_test_user.id for n in notes) def test_delete_note(test_app, auth_test_user): with test_app.app_context(): repo = NotesRepository() note = repo.create( user_id=auth_test_user.id, title=\"To Delete\", content=\"Will be removed\", ) note_id = note.id result = repo.delete(note_id) assert result is True assert repo.get_by_id(note_id) is None . Integration tests use the real test database. The test_app fixture creates all tables, and each test function runs in its own transaction that is rolled back automatically. ",
     "url": "/tutorials/testing#step-3--write-integration-tests",
     
     "relUrl": "/tutorials/testing#step-3--write-integration-tests"
-  },"1045": {
+  },"1048": {
     "doc": "4. Testing",
     "title": "Step 4 – Write functional tests",
-    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py: . from flask import url_for def test_notes_index_requires_login(test_client): response = test_client.get(\"/notes/\", follow_redirects=True) assert response.status_code == 200 assert b\"Login\" in response.data def test_notes_index_authenticated(logged_in_client): response = logged_in_client.get(\"/notes/\") assert response.status_code == 200 assert b\"My Notes\" in response.data def test_create_note(logged_in_client): response = logged_in_client.post( \"/notes/create\", data={\"title\": \"Functional Test Note\", \"content\": \"Created via test client\"}, follow_redirects=True, ) assert response.status_code == 200 assert b\"Functional Test Note\" in response.data assert b\"Note created.\" in response.data def test_create_note_missing_title(logged_in_client): response = logged_in_client.post( \"/notes/create\", data={\"title\": \"\", \"content\": \"No title provided\"}, follow_redirects=True, ) assert b\"Title is required.\" in response.data def test_delete_note(logged_in_client, sample_note): response = logged_in_client.post( f\"/notes/{sample_note.id}/delete\", follow_redirects=True, ) assert response.status_code == 200 assert b\"Note deleted.\" in response.data . Functional tests use Flask’s test client to make real HTTP requests against the full application stack. Routes, templates, services, and the database are all exercised. ",
+    "content": "Edit splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py: . from flask import url_for def test_notes_index_requires_login(test_client): response = test_client.get(\"/notes/\", follow_redirects=True) assert response.status_code == 200 assert b\"Login\" in response.data def test_notes_index_authenticated(logged_in_client): response = logged_in_client.get(\"/notes/\") assert response.status_code == 200 assert b\"My Notes\" in response.data def test_create_note(logged_in_client): response = logged_in_client.post( \"/notes/create\", data={\"title\": \"Functional Test Note\", \"content\": \"Created via test client\"}, follow_redirects=True, ) assert response.status_code == 200 assert b\"Functional Test Note\" in response.data def test_create_note_missing_title(logged_in_client): response = logged_in_client.post( \"/notes/create\", data={\"title\": \"\", \"content\": \"No title provided\"}, follow_redirects=True, ) assert response.status_code == 200 def test_delete_note(logged_in_client, sample_note): response = logged_in_client.post( f\"/notes/{sample_note.id}/delete\", follow_redirects=True, ) assert response.status_code == 200 . Functional tests use Flask’s test client to make real HTTP requests against the full application stack. Routes, templates, services, and the database are all exercised. ",
     "url": "/tutorials/testing#step-4--write-functional-tests",
     
     "relUrl": "/tutorials/testing#step-4--write-functional-tests"
-  },"1046": {
+  },"1049": {
     "doc": "4. Testing",
     "title": "Step 5 – Run the tests",
     "content": "Run each level independently: . splent feature:test notes --unit . splent feature:test notes --integration . splent feature:test notes --functional . Or run all three levels at once (the default): . splent feature:test notes . Add -v for verbose output showing each test name and result: . splent feature:test notes -v . Use -k to filter by test name: . splent feature:test notes -k test_create_note . ",
     "url": "/tutorials/testing#step-5--run-the-tests",
     
     "relUrl": "/tutorials/testing#step-5--run-the-tests"
-  },"1047": {
+  },"1050": {
     "doc": "4. Testing",
     "title": "Step 6 – Check dependency consistency",
     "content": "splent check:deps . This verifies that the Python imports in splent_feature_notes are consistent with the UVL constraints. Since notes imports User from auth, and the UVL declares notes =&gt; auth, the check passes. If you imported from a feature without declaring the dependency in the UVL, this command would flag it. ",
     "url": "/tutorials/testing#step-6--check-dependency-consistency",
     
     "relUrl": "/tutorials/testing#step-6--check-dependency-consistency"
-  },"1048": {
+  },"1051": {
     "doc": "4. Testing",
     "title": "Step 7 – Batch test the product",
-    "content": "Deselect first, then run product-level tests: . splent product:deselect splent product:test my_first_app --unit . This runs unit tests across all features in the product (auth, public, redis, profile, and notes) in a single pass. ",
+    "content": "With the product selected, run tests across all features at once: . splent product:test --unit . This runs unit tests across all features in the product (auth, public, redis, session_redis, profile, and notes) in a single pass. ",
     "url": "/tutorials/testing#step-7--batch-test-the-product",
     
     "relUrl": "/tutorials/testing#step-7--batch-test-the-product"
-  },"1049": {
+  },"1052": {
     "doc": "4. Testing",
     "title": "What you learned",
     "content": "| Concept | Summary | . | Unit tests | Mock the repository, test service logic in isolation, no DB needed | . | Integration tests | Use the real test database, verify repository queries work | . | Functional tests | Use Flask’s test client, verify routes return correct responses | . | Fixtures | test_app and test_client from the framework, custom fixtures in conftest.py | . | feature:test | Run tests by feature and level (--unit, --integration, --functional) | . | check:deps | Verify Python imports match UVL dependency declarations | . | product:test | Batch-run tests across all features in a product | . ",
     "url": "/tutorials/testing#what-you-learned",
     
     "relUrl": "/tutorials/testing#what-you-learned"
-  },"1050": {
+  },"1053": {
     "doc": "4. Testing",
     "title": "Next",
     "content": "Tutorial 5: Release and deploy – publish your feature to PyPI and deploy a production build. ",
     "url": "/tutorials/testing#next",
     
     "relUrl": "/tutorials/testing#next"
-  },"1051": {
+  },"1054": {
     "doc": "4. Testing",
     "title": "4. Testing",
     "content": " ",
     "url": "/tutorials/testing",
     
     "relUrl": "/tutorials/testing"
-  },"1052": {
+  },"1055": {
     "doc": "tokens",
     "title": "tokens",
     "content": "Show step-by-step instructions for obtaining and configuring the tokens required by SPLENT commands. ",
     "url": "/cli/tokens",
     
     "relUrl": "/cli/tokens"
-  },"1053": {
+  },"1056": {
     "doc": "tokens",
     "title": "Usage",
     "content": "splent tokens . No arguments or options. ",
     "url": "/cli/tokens#usage",
     
     "relUrl": "/cli/tokens#usage"
-  },"1054": {
+  },"1057": {
     "doc": "tokens",
     "title": "Description",
     "content": "Prints instructions for obtaining and setting up the two credentials that SPLENT needs: . | Token | Used by | . | GITHUB_TOKEN | feature:release, feature:versions, feature:upgrade, feature:search, check:github | . | TWINE_USERNAME + TWINE_PASSWORD | feature:release, check:pypi | . ",
     "url": "/cli/tokens#description",
     
     "relUrl": "/cli/tokens#description"
-  },"1055": {
+  },"1058": {
     "doc": "tokens",
     "title": "GITHUB_TOKEN",
     "content": "A GitHub Personal Access Token (classic) with repo scope. How to get it: . | Go to github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) | Click Generate new token (classic) | Enable scope: repo (full control of private repos) | Copy the token — it is shown only once | . Add to your .env: . GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx . ",
     "url": "/cli/tokens#github_token",
     
     "relUrl": "/cli/tokens#github_token"
-  },"1056": {
+  },"1059": {
     "doc": "tokens",
     "title": "TWINE_USERNAME + TWINE_PASSWORD",
     "content": "A PyPI API token used to publish packages. How to get it: . | Go to pypi.org → Account settings → API tokens | Click Add API token | Choose scope: Entire account or limit to a specific project | Copy the token — it is shown only once | . Add to your .env: . TWINE_USERNAME=__token__ TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx . TWINE_USERNAME is always the literal string __token__, not your PyPI username. ",
     "url": "/cli/tokens#twine_username--twine_password",
     
     "relUrl": "/cli/tokens#twine_username--twine_password"
-  },"1057": {
+  },"1060": {
     "doc": "tokens",
     "title": "Verify",
     "content": "Once the tokens are set, confirm they work: . splent check:github splent check:pypi . ",
     "url": "/cli/tokens#verify",
     
     "relUrl": "/cli/tokens#verify"
-  },"1058": {
+  },"1061": {
     "doc": "tokens",
     "title": "See also",
     "content": ". | check:github — verify GitHub token and connectivity | check:pypi — verify PyPI credentials | feature:release — requires both tokens | . ",
     "url": "/cli/tokens#see-also",
     
     "relUrl": "/cli/tokens#see-also"
-  },"1059": {
+  },"1062": {
     "doc": "Tutorials",
     "title": "Tutorials",
     "content": "A hands-on guide to SPLENT, from your first product to advanced feature refinement. Each tutorial builds on the previous one — by the end, you’ll have created a feature from scratch, tested it, deployed it to production, and extended it with refinement. | # | Tutorial | Time | What you’ll learn | . | 1 | Your first product | 15 min | Create a product from an SPL, configure features interactively, derive and launch | . | 2 | Exploring your product | 10 min | Understand the composition: xray, feature order, doctor, SPL queries | . | 3 | Create a feature: notes | 30 min | Build a feature from scratch: model, service, route, hooks, UVL integration | . | 4 | Testing | 20 min | Write unit, integration, and functional tests for your feature | . | 5 | Release and deploy | 20 min | Publish to PyPI, pin a version, deploy to production | . | 6 | Extend with refinement: tags | 30 min | Override a service, extend a model, add routes — the refinement system | . | 7 | Frontend refinement | 20 min | Override templates, replace hooks, custom JS — frontend extensibility | . Prerequisites: Complete Getting started before beginning. You should have the workspace set up and Docker running. The running example through all tutorials is splent_feature_notes — a simple note-taking feature that depends on auth. You’ll create it, test it, release it, deploy it, and extend it with tags. ",
     "url": "/tutorials",
     
     "relUrl": "/tutorials"
-  },"1060": {
+  },"1063": {
     "doc": "UVL feature model",
     "title": "UVL feature model",
     "content": "The UVL (Universal Variability Language) file is the formal model of an SPL’s variability. It defines which features exist, whether they are mandatory or optional, and what constraints govern their combination. The UVL lives in the shared splent_catalog/ repository at workspace root — not inside individual products. ",
     "url": "/foundations/sources-of-truth/uvl",
     
     "relUrl": "/foundations/sources-of-truth/uvl"
-  },"1061": {
+  },"1064": {
     "doc": "UVL feature model",
     "title": "Table of contents",
     "content": ". | What it governs | Location | Format . | Features block | Constraints block | . | Who reads the UVL | Lifecycle of the UVL . | Fetching from UVLHub | Creating from scratch | Fixing constraints | Validating | . | UVL vs pyproject.toml | See also | . ",
     "url": "/foundations/sources-of-truth/uvl#table-of-contents",
     
     "relUrl": "/foundations/sources-of-truth/uvl#table-of-contents"
-  },"1062": {
+  },"1065": {
     "doc": "UVL feature model",
     "title": "What it governs",
     "content": "pyproject.toml declares which features a product uses and at which version. The UVL declares which combinations are valid — structure, optionality, and cross-tree constraints. Together they answer two different questions: . | Question | Answered by | . | What features does this product include? | pyproject.toml | . | Is this combination of features valid? | UVL | . The UVL does not contain version numbers. Versions are managed exclusively in pyproject.toml via feature:attach. ",
     "url": "/foundations/sources-of-truth/uvl#what-it-governs",
     
     "relUrl": "/foundations/sources-of-truth/uvl#what-it-governs"
-  },"1063": {
+  },"1066": {
     "doc": "UVL feature model",
     "title": "Location",
     "content": "The UVL lives in the SPL catalog — a shared splent_catalog/ git repository at workspace root. Each SPL has its own directory containing a metadata.toml and the .uvl file: . &lt;workspace&gt;/ ├── splent_catalog/ &lt;- shared catalog repo │ └── &lt;spl_name&gt;/ │ ├── metadata.toml &lt;- DOI, mirror, description │ └── &lt;spl_name&gt;.uvl &lt;- the feature model ├── &lt;product_a&gt;/ │ └── pyproject.toml &lt;- spl = \"&lt;spl_name&gt;\" └── &lt;product_b&gt;/ └── pyproject.toml &lt;- spl = \"&lt;spl_name&gt;\" (same SPL) . Products reference an SPL by name in pyproject.toml: . [tool.splent] spl = \"sample_splent_app\" . The catalog’s metadata.toml holds the UVLHub metadata: . mirror = \"uvlhub.io\" doi = \"10.5281/zenodo.19219696\" . Multiple products can derive from the same SPL. Constraints are properties of the feature model (the SPL), not of individual products. Legacy support: Products that still use [tool.splent.uvl] in their pyproject.toml (with the UVL file in product/uvl/) continue to work. All UVL commands resolve from the catalog first, then fall back to the legacy per-product location. ",
     "url": "/foundations/sources-of-truth/uvl#location",
     
     "relUrl": "/foundations/sources-of-truth/uvl#location"
-  },"1064": {
+  },"1067": {
     "doc": "UVL feature model",
     "title": "Format",
     "content": "UVL is a domain-specific language for variability modelling. A typical SPLENT product model looks like this: . features sample_splent_app mandatory auth {org 'splent-io', package 'splent_feature_auth'} mandatory public {org 'splent-io', package 'splent_feature_public'} optional redis {org 'splent-io', package 'splent_feature_redis'} optional mail {org 'splent-io', package 'splent_feature_mail'} optional confirmemail {org 'splent-io', package 'splent_feature_confirmemail'} optional profile {org 'splent-io', package 'splent_feature_profile'} optional reset {org 'splent-io', package 'splent_feature_reset'} constraints profile =&gt; auth confirmemail =&gt; mail reset =&gt; mail . Features block . Each feature is declared as mandatory or optional under the product root. The {org, package} attributes link the UVL name to its SPLENT package identity. Constraints block . Cross-tree constraints express dependencies between features: . | profile =&gt; auth — selecting profile requires auth | confirmemail =&gt; mail — selecting confirmemail requires mail | . These constraints are enforced by product:validate before derivation. ",
     "url": "/foundations/sources-of-truth/uvl#format",
     
     "relUrl": "/foundations/sources-of-truth/uvl#format"
-  },"1065": {
+  },"1068": {
     "doc": "UVL feature model",
     "title": "Who reads the UVL",
     "content": "| Consumer | What it reads | Why | . | product:validate | Full model + constraints | Validates that the product’s feature selection satisfies all constraints (uses Flamapy) | . | feature:order | Feature tree + constraints | Resolves the topological load order (dependencies load first) | . | db:seed | Feature tree + constraints | Runs seeders in topological order | . | splent_framework (FeatureLoadOrderResolver) | Feature tree + constraints | Determines runtime feature registration order | . | feature:diff --all | Indirectly (via load order) | Checks inter-feature contract conflicts in dependency order | . ",
     "url": "/foundations/sources-of-truth/uvl#who-reads-the-uvl",
     
     "relUrl": "/foundations/sources-of-truth/uvl#who-reads-the-uvl"
-  },"1066": {
+  },"1069": {
     "doc": "UVL feature model",
     "title": "Lifecycle of the UVL",
     "content": "Fetching from UVLHub . If the SPL’s UVL is already published on UVLHub, fetch it: . splent spl:fetch . This downloads the canonical model into splent_catalog/&lt;spl_name&gt;/ using the DOI declared in the catalog’s metadata.toml. Creating from scratch . For new SPLs, use spl:create &lt;name&gt; (available in detached mode) to scaffold the catalog entry at splent_catalog/&lt;name&gt;/. Edit the .uvl file manually, then publish to UVLHub and add the DOI to metadata.toml. Fixing constraints . spl:fix writes changes to the catalog, not to the product. Constraints are properties of the SPL’s feature model — they are shared across all products that derive from it. Validating . Run product:validate every time you add or remove a feature: . splent product:validate . OK: configuration is satisfiable. If the check fails, the product cannot be derived. ",
     "url": "/foundations/sources-of-truth/uvl#lifecycle-of-the-uvl",
     
     "relUrl": "/foundations/sources-of-truth/uvl#lifecycle-of-the-uvl"
-  },"1067": {
+  },"1070": {
     "doc": "UVL feature model",
     "title": "UVL vs pyproject.toml",
     "content": "A common question: why two files? . | pyproject.toml is the operational truth — it tells the system exactly what to install and run. | The UVL is the formal truth — it proves that the chosen configuration is valid according to the product line model. | . Both are required. A product with a valid pyproject.toml but an invalid UVL configuration will be rejected at derivation time. A product with a valid UVL but missing feature entries in pyproject.toml will fail at sync time. ",
     "url": "/foundations/sources-of-truth/uvl#uvl-vs-pyprojecttoml",
     
     "relUrl": "/foundations/sources-of-truth/uvl#uvl-vs-pyprojecttoml"
-  },"1068": {
+  },"1071": {
     "doc": "UVL feature model",
     "title": "See also",
     "content": ". | spl:fetch — download the canonical UVL from UVLHub | product:validate — validate the current feature selection | product:complete — synchronise the local UVL with the published version | feature:order — display the resolved load order | UVLHub — public registry for UVL models | . ",
     "url": "/foundations/sources-of-truth/uvl#see-also",
     
     "relUrl": "/foundations/sources-of-truth/uvl#see-also"
-  },"1069": {
+  },"1072": {
     "doc": "Version",
     "title": "version",
     "content": "Show a complete version snapshot of the SPLENT workspace. ",
     "url": "/cli/version#version",
     
     "relUrl": "/cli/version#version"
-  },"1070": {
+  },"1073": {
     "doc": "Version",
     "title": "Usage",
     "content": "splent version [--json] . ",
     "url": "/cli/version#usage",
     
     "relUrl": "/cli/version#usage"
-  },"1071": {
+  },"1074": {
     "doc": "Version",
     "title": "Options",
     "content": "| Option | Description | . | --json | Output in JSON format (useful for CI and scripting). | . ",
     "url": "/cli/version#options",
     
     "relUrl": "/cli/version#options"
-  },"1072": {
+  },"1075": {
     "doc": "Version",
     "title": "Description",
     "content": "Displays the full version state of the workspace in a single view: . | splent_cli and splent_framework versions, read directly from their pyproject.toml files in the workspace (always up to date, regardless of when the editable install was last run) | Python version | Active product and its version | Every feature declared in [tool.splent].features, with its pinned version and whether it is present in the local cache | A short fingerprint — an 8-character hash of the entire version state | . Two workspaces with the same fingerprint are identical in terms of versions. Use it when reporting bugs or comparing environments. Example output . SPLENT workspace snapshot ──────────────────────────────────────────────────────── CLI 1.1.1 Framework 1.1.1 ✔ compatible Python 3.13.2 Product sample_splent_app 0.0.1 Features declared in pyproject: ├── splent_feature_auth @v1.2.7 ✔ in cache ├── splent_feature_redis @v1.2.7 ✔ in cache ├── splent_feature_mail @v1.2.7 ✔ in cache ├── splent_feature_public @v1.2.7 ✔ in cache ├── splent_feature_profile @v1.2.7 ✔ in cache ├── splent_feature_confirmemail @v1.2.7 ✔ in cache └── splent_feature_reset @v1.2.7 ✖ missing from cache ──────────────────────────────────────────────────────── Fingerprint a3f9c21e . JSON output . splent version --json . { \"cli\": \"1.1.1\", \"framework\": \"1.1.1\", \"python\": \"3.13.2\", \"compatible\": true, \"product\": { \"name\": \"sample_splent_app\", \"version\": \"0.0.1\" }, \"features\": [ { \"name\": \"splent_feature_auth\", \"version\": \"v1.2.7\", \"in_cache\": true }, { \"name\": \"splent_feature_redis\", \"version\": \"v1.2.7\", \"in_cache\": true } ], \"fingerprint\": \"a3f9c21e\" } . ",
     "url": "/cli/version#description",
     
     "relUrl": "/cli/version#description"
-  },"1073": {
+  },"1076": {
     "doc": "Version",
     "title": "Version source",
     "content": "CLI and Framework versions are read directly from their pyproject.toml files in the workspace, not from installed package metadata. This ensures the version shown is always current, even if the editable install has not been refreshed since the last version bump. If neither source is available (e.g. installed from PyPI with no local source), importlib.metadata is used as a fallback. ",
     "url": "/cli/version#version-source",
     
     "relUrl": "/cli/version#version-source"
-  },"1074": {
+  },"1077": {
     "doc": "Version",
     "title": "Version",
     "content": " ",
     "url": "/cli/version",
     
     "relUrl": "/cli/version"
-  },"1075": {
+  },"1078": {
     "doc": "Windows development environment",
     "title": "Windows development environment",
     "content": "This guide explains how to prepare a Windows machine to run SPLENT. The development environment relies on WSL, Docker Desktop, and GitHub SSH access. ",
     "url": "/windows-environment/",
     
     "relUrl": "/windows-environment/"
-  },"1076": {
+  },"1079": {
     "doc": "Windows development environment",
     "title": "Table of contents",
     "content": ". | Install WSL | Install Docker Desktop | Configure Git | . ",
     "url": "/windows-environment/#table-of-contents",
     
     "relUrl": "/windows-environment/#table-of-contents"
-  },"1077": {
+  },"1080": {
     "doc": "Windows development environment",
     "title": "Install WSL",
     "content": "First install Windows Subsystem for Linux (WSL) and a Linux distribution such as Ubuntu. Open PowerShell and run: . wsl --install . After installation, reboot your computer if required. Once installed, you can open your Linux environment in several ways: . | Search Ubuntu in the Start Menu | Run from PowerShell: | . wsl . This opens the Linux shell where all SPLENT commands must be executed. All SPLENT commands must run inside WSL, not in PowerShell. ",
     "url": "/windows-environment/#install-wsl",
     
     "relUrl": "/windows-environment/#install-wsl"
-  },"1078": {
+  },"1081": {
     "doc": "Windows development environment",
     "title": "Install Docker Desktop",
     "content": "Download and install Docker Desktop for Windows. https://www.docker.com/products/docker-desktop/ . After installation, enable integration with WSL. Open Docker Desktop and go to: . Settings → Resources → WSL Integration . Enable integration with your Linux distribution (for example Ubuntu). Verify Docker works inside WSL: . docker --version docker ps . ",
     "url": "/windows-environment/#install-docker-desktop",
     
     "relUrl": "/windows-environment/#install-docker-desktop"
-  },"1079": {
+  },"1082": {
     "doc": "Windows development environment",
     "title": "Configure Git",
     "content": "Before running SPLENT, ensure that your Git configuration file exists inside WSL. In some Windows/WSL setups, Docker may mount .gitconfig as a directory instead of a file, which causes Git to fail inside containers. To avoid this issue, create the file manually and configure your identity. Run inside WSL: . rm -rf ~/.gitconfig touch ~/.gitconfig git config --global user.name \"Your Name\" git config --global user.email \"your_email@example.com\" . Verify that .gitconfig is a file: . ls -l ~/.gitconfig . It should appear as a regular file, not a directory. Once this is done, you can continue with the SPLENT installation guide . ",

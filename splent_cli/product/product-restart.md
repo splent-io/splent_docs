@@ -17,7 +17,7 @@ Restart the active product's Flask app without recreating containers.
 ## Usage
 
 ```
-splent product:restart [--dev|--prod]
+splent product:restart [--dev|--prod] [--full]
 ```
 
 ## Options
@@ -26,27 +26,43 @@ splent product:restart [--dev|--prod]
 |--------|-------------|
 | `--dev` | Restart development server (default) |
 | `--prod` | Restart production server |
+| `--full` | Re-run the full entrypoint (reinstall deps, migrations, etc.) |
 
 ---
 
 ## How it works
 
+### Default (no flags)
+
 1. Finds the product's web container
 2. Kills running Flask/watchmedo/gunicorn processes
-3. Re-runs the entrypoint (`entrypoint.dev.sh` or `entrypoint.prod.sh`)
+3. Loads the current `.env` file into the process environment
+4. Re-runs the start script (`05_0_start_app_dev.sh` or `05_1_start_app_prod.sh`)
 
-The container itself is not restarted — only the app process inside it. This is faster than `product:down` + `product:up` + `product:run`.
+This is fast — only Flask restarts, no reinstallation, no migrations. Updated `.env` variables are picked up automatically.
+
+### With `--full`
+
+1. Finds the product's web container
+2. Kills running Flask/watchmedo/gunicorn processes
+3. Loads the current `.env` file into the process environment
+4. Re-runs the full entrypoint (`entrypoint.dev.sh` or `entrypoint.prod.sh`)
+
+This reinstalls dependencies, applies pending migrations, and restarts Flask. Use when you need a full re-setup without tearing down containers.
 
 ---
 
 ## When to use it
 
 - After editing feature code (if watchmedo didn't pick up the change)
-- After changing configuration or environment variables
-- After `feature:edit` to reload a feature from a new location
+- After changing `.env` variables (`product:env --merge`)
+- After `feature:add` / `feature:attach` if the hot reload didn't work as expected
+
+{: .note }
+> `feature:add`, `feature:attach`, `feature:edit`, `feature:remove`, and `feature:detach` already trigger a hot reload automatically. You only need `product:restart` if something didn't pick up correctly.
 
 {: .warning }
-> Do **not** use after `db:rollback` — the entrypoint re-runs `db:upgrade` which would re-apply the migrations you just rolled back.
+> Do **not** use `--full` after `db:rollback` — the entrypoint re-runs `db:upgrade` which would re-apply the migrations you just rolled back.
 
 ---
 

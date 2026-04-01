@@ -24,17 +24,23 @@ Create `splent_feature_notes_tags` -- a refinement feature that adds tags to not
 
 ## Prerequisites
 
-You have completed [Tutorial 5 -- Release and deploy](/tutorials/release-deploy). You are inside the CLI container with `my_first_app` selected and `splent_feature_notes` pinned at `v1.0.0`.
+You have completed [Tutorial 5 -- Release and deploy](/tutorials/release-deploy). You are inside the CLI container with `my_first_app` selected and `splent_feature_notes` in the product.
 
 ```
 (my_first_app) /workspace$
 ```
 
+{: .important }
+> If you removed `splent_feature_notes` during Tutorial 5 (to skip the release or to deploy without it), add it back before continuing:
+> ```bash
+> splent feature:add splent-io/splent_feature_notes
+> ```
+
 ---
 
 ## The problem
 
-You want to add tags to notes: a `tags` column on the `Note` model, a service method to filter by tag, and a route to display tagged notes. But you do not want to fork `splent_feature_notes` -- other products use it as-is and your changes are specific to `my_first_app`.
+You want to add tags to notes: a `tags` column on the `Notes` model, a service method to filter by tag, and a route to display tagged notes. But you do not want to fork `splent_feature_notes` -- other products use it as-is and your changes are specific to `my_first_app`.
 
 SPLENT's refinement system solves this. A refinement feature declares what it overrides and extends in a base feature. The framework applies these changes at startup -- the base feature's source code is never modified.
 
@@ -62,17 +68,17 @@ Open `splent_feature_notes_tags/pyproject.toml` and add the refinement section. 
 refines = "splent_feature_notes"
 
 [tool.splent.refinement.extends]
-models = [{ target = "Note", mixin = "NoteTagsMixin" }]
+models = [{ target = "Notes", mixin = "NoteTagsMixin" }]
 
 [tool.splent.refinement.overrides]
-services = [{ target = "NoteService", replacement = "NoteServiceWithTags" }]
+services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 ```
 
 Three things happen at startup when the framework reads this:
 
-1. **Model extension**: The `NoteTagsMixin` class is applied to the existing `Note` model, adding new columns without altering the base feature's `models.py`.
-2. **Service override**: `NoteServiceWithTags` replaces `NoteService` in the service locator, so every route that looks up `NoteService` gets your enhanced version.
-3. **Validation**: The framework checks that `Note` and `NoteService` actually exist in the base feature's contract.
+1. **Model extension**: The `NoteTagsMixin` class is applied to the existing `Notes` model, adding new columns without altering the base feature's `models.py`.
+2. **Service override**: `NotesServiceWithTags` replaces `NotesService` in the service locator, so every route that looks up `NotesService` gets your enhanced version.
+3. **Validation**: The framework checks that `Notes` and `NotesService` actually exist in the base feature's contract.
 
 ---
 
@@ -85,9 +91,9 @@ from splent_framework.db import db
 
 
 class NoteTagsMixin:
-    """Mixin applied to the Note model at startup.
+    """Mixin applied to the Notes model at startup.
 
-    Adds a comma-separated tags column. The base Note model is not modified --
+    Adds a comma-separated tags column. The base Notes model is not modified --
     this mixin is injected by the refinement system via apply_model_mixin().
     """
 
@@ -103,7 +109,7 @@ class NoteTagsMixin:
         return tag.lower() in [t.lower() for t in self.get_tags_list()]
 ```
 
-The `tags` column and the two methods will be injected into the `Note` class. Existing code that queries `Note` continues to work -- tags is nullable and defaults to empty.
+The `tags` column and the two methods will be injected into the `Notes` class. Existing code that queries `Notes` continues to work -- tags is nullable and defaults to empty.
 
 ---
 
@@ -118,10 +124,10 @@ from splent_framework.db import db
 from splent_framework.services.service_locator import get_service_class
 
 
-class NoteServiceWithTags:
-    """Extends NoteService with tag-based queries.
+class NotesServiceWithTags:
+    """Extends NotesService with tag-based queries.
 
-    Inherits from the base NoteService at runtime (resolved from the service
+    Inherits from the base NotesService at runtime (resolved from the service
     locator) so it picks up all existing methods.
     """
 
@@ -130,18 +136,18 @@ class NoteServiceWithTags:
 
     def get_by_tag(self, user_id, tag):
         """Return all notes for a user that contain the given tag."""
-        Note = self.repository.model
+        Notes = self.repository.model
         stmt = (
-            select(Note)
-            .where(Note.user_id == user_id)
-            .where(Note.tags.ilike(f"%{tag}%"))
+            select(Notes)
+            .where(Notes.user_id == user_id)
+            .where(Notes.tags.ilike(f"%{tag}%"))
         )
         return list(db.session.scalars(stmt).all())
 
     def get_all_tags(self, user_id):
         """Return a sorted list of unique tags across all notes for a user."""
-        Note = self.repository.model
-        stmt = select(Note.tags).where(Note.user_id == user_id).where(Note.tags != "")
+        Notes = self.repository.model
+        stmt = select(Notes.tags).where(Notes.user_id == user_id).where(Notes.tags != "")
         rows = db.session.scalars(stmt).all()
         tags = set()
         for row in rows:
@@ -168,7 +174,7 @@ from splent_framework.refinement.model_extender import apply_model_mixin
 from splent_framework.services.service_locator import get_service_class, register_service
 
 from .models import NoteTagsMixin
-from .services import NoteServiceWithTags
+from .services import NotesServiceWithTags
 
 notes_tags_bp = BaseBlueprint(
     "notes_tags",
@@ -178,18 +184,18 @@ notes_tags_bp = BaseBlueprint(
 
 
 def init_feature(app):
-    # 1. Extend the Note model with the tags mixin
-    apply_model_mixin("Note", NoteTagsMixin)
+    # 1. Extend the Notes model with the tags mixin
+    apply_model_mixin("Notes", NoteTagsMixin)
 
-    # 2. Make NoteServiceWithTags inherit from the base NoteService at runtime
-    BaseNoteService = get_service_class(app, "NoteService")
-    NoteServiceWithTags.__bases__ = (BaseNoteService,)
+    # 2. Make NotesServiceWithTags inherit from the base NotesService at runtime
+    BaseNotesService = get_service_class(app, "NotesService")
+    NotesServiceWithTags.__bases__ = (BaseNotesService,)
 
     # 3. Override the service in the locator -- all consumers now get our version
-    register_service(app, "NoteService", NoteServiceWithTags)
+    register_service(app, "NotesService", NotesServiceWithTags)
 ```
 
-The key technique here: `NoteServiceWithTags.__bases__` is set at runtime to inherit from whatever `NoteService` is currently registered. This means you do not need to import the base feature directly -- the service locator resolves it.
+The key technique here: `NotesServiceWithTags.__bases__` is set at runtime to inherit from whatever `NotesService` is currently registered. This means you do not need to import the base feature directly -- the service locator resolves it.
 
 ---
 
@@ -210,7 +216,7 @@ from . import notes_tags_bp
 @login_required
 def by_tag(tag):
     """Show all notes with a given tag."""
-    svc_cls = get_service_class(notes_tags_bp, "NoteService")
+    svc_cls = get_service_class(notes_tags_bp, "NotesService")
     svc = svc_cls(current_user)
     notes = svc.get_by_tag(current_user.id, tag)
     all_tags = svc.get_all_tags(current_user.id)
@@ -332,9 +338,9 @@ This shows the refinement registry -- which features refine which, what models a
     splent_feature_notes_tags
       refines: splent_feature_notes
       extends:
-        model Note <- NoteTagsMixin (tags, get_tags_list, has_tag)
+        model Notes <- NoteTagsMixin (tags, get_tags_list, has_tag)
       overrides:
-        service NoteService -> NoteServiceWithTags
+        service NotesService -> NotesServiceWithTags
 
   Validation: PASS
 ```
@@ -373,7 +379,7 @@ Verify the cleanup is complete:
 splent product:validate
 ```
 
-The product is valid again without notes_tags. The `Note` model has no `tags` column, and `NoteService` is back to its original implementation.
+The product is valid again without notes_tags. The `Notes` model has no `tags` column, and `NotesService` is back to its original implementation.
 
 ---
 

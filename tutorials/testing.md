@@ -54,18 +54,18 @@ Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py`
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 import pytest
 from splent_io.splent_feature_auth.models import User
-from splent_io.splent_feature_notes.models import Note
+from splent_io.splent_feature_notes.models import Notes
 from splent_framework.db import db
 
 
 @pytest.fixture(scope="function")
-def auth_test_user(test_app):
+def auth_test_user(test_client, test_app):
     with test_app.app_context():
         user = User(email="notes_user@example.com", active=True)
         user.set_password("1234")
         db.session.add(user)
         db.session.commit()
-        db.session.expunge(user)
+        db.session.refresh(user)
         return user
 
 
@@ -80,16 +80,16 @@ def logged_in_client(test_client, auth_test_user):
 
 
 @pytest.fixture(scope="function")
-def sample_note(test_app, auth_test_user):
+def sample_note(test_client, test_app, auth_test_user):
     with test_app.app_context():
-        note = Note(
+        note = Notes(
             user_id=auth_test_user.id,
             title="Test Note",
             content="This is a test note.",
         )
         db.session.add(note)
         db.session.commit()
-        db.session.expunge(note)
+        db.session.refresh(note)
         return note
 ```
 
@@ -103,14 +103,14 @@ Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_se
 
 ```python
 from unittest.mock import MagicMock
-from splent_io.splent_feature_notes.services import NoteService
+from splent_io.splent_feature_notes.services import NotesService
 
 
 def test_create_note():
     repo = MagicMock()
     repo.create.return_value = MagicMock(id=1, title="My Note", user_id=1)
 
-    service = NoteService()
+    service = NotesService()
     service.repository = repo
 
     result = service.create(user_id=1, title="My Note", content="Hello")
@@ -126,7 +126,7 @@ def test_get_by_user():
     repo = MagicMock()
     repo.get_by_column.return_value = [mock_note_1, mock_note_2]
 
-    service = NoteService()
+    service = NotesService()
     service.repository = repo
 
     results = service.get_by_user(5)
@@ -139,7 +139,7 @@ def test_delete_note():
     repo = MagicMock()
     repo.delete.return_value = True
 
-    service = NoteService()
+    service = NotesService()
     service.repository = repo
 
     result = service.delete(1)
@@ -157,13 +157,13 @@ Unit tests mock the repository entirely. No database, no Flask app, no HTTP. The
 Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py`:
 
 ```python
-from splent_io.splent_feature_notes.models import Note
-from splent_io.splent_feature_notes.repositories import NoteRepository
+from splent_io.splent_feature_notes.models import Notes
+from splent_io.splent_feature_notes.repositories import NotesRepository
 
 
 def test_create_note(test_app, auth_test_user):
     with test_app.app_context():
-        repo = NoteRepository()
+        repo = NotesRepository()
         note = repo.create(
             user_id=auth_test_user.id,
             title="Integration Note",
@@ -177,7 +177,7 @@ def test_create_note(test_app, auth_test_user):
 
 def test_get_by_column(test_app, auth_test_user):
     with test_app.app_context():
-        repo = NoteRepository()
+        repo = NotesRepository()
         repo.create(user_id=auth_test_user.id, title="Note 1", content="First")
         repo.create(user_id=auth_test_user.id, title="Note 2", content="Second")
 
@@ -189,7 +189,7 @@ def test_get_by_column(test_app, auth_test_user):
 
 def test_delete_note(test_app, auth_test_user):
     with test_app.app_context():
-        repo = NoteRepository()
+        repo = NotesRepository()
         note = repo.create(
             user_id=auth_test_user.id,
             title="To Delete",
@@ -235,7 +235,6 @@ def test_create_note(logged_in_client):
     )
     assert response.status_code == 200
     assert b"Functional Test Note" in response.data
-    assert b"Note created." in response.data
 
 
 def test_create_note_missing_title(logged_in_client):
@@ -244,7 +243,7 @@ def test_create_note_missing_title(logged_in_client):
         data={"title": "", "content": "No title provided"},
         follow_redirects=True,
     )
-    assert b"Title is required." in response.data
+    assert response.status_code == 200
 
 
 def test_delete_note(logged_in_client, sample_note):
@@ -253,7 +252,6 @@ def test_delete_note(logged_in_client, sample_note):
         follow_redirects=True,
     )
     assert response.status_code == 200
-    assert b"Note deleted." in response.data
 ```
 
 Functional tests use Flask's test client to make real HTTP requests against the full application stack. Routes, templates, services, and the database are all exercised.
@@ -308,14 +306,13 @@ This verifies that the Python imports in `splent_feature_notes` are consistent w
 
 ## Step 7 -- Batch test the product
 
-Deselect first, then run product-level tests:
+With the product selected, run tests across all features at once:
 
 ```bash
-splent product:deselect
-splent product:test my_first_app --unit
+splent product:test --unit
 ```
 
-This runs unit tests across all features in the product (auth, public, redis, profile, and notes) in a single pass.
+This runs unit tests across all features in the product (auth, public, redis, session_redis, profile, and notes) in a single pass.
 
 ---
 

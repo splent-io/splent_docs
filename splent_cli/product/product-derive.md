@@ -48,7 +48,7 @@ For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict c
 | 2 | `feature:diff --all` | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). |
 
 {: .warning }
-`product:derive` will **not** proceed if `product:validate` fails or if `feature:diff --all` reports any `🚨 ERROR`. Warnings and info findings do not block derivation.
+`product:derive` will **not** proceed if `product:validate` fails or if `feature:diff --all` reports any errors. Warnings and info findings do not block derivation.
 
 ### Derivation pipeline
 
@@ -68,31 +68,36 @@ If any pipeline step fails, the pipeline stops at that point.
 ## Example output
 
 ```
-🧬 SPL Product Derivation — dev
+  Deriving my_first_app (dev)
 
-━━ Pre-flight checks
+  validate UVL configuration is satisfiable
+  contract no conflicts detected
+  ports    no conflicts detected
 
-  [1/2] product:validate
-        ✅ UVL configuration is satisfiable.
+  sync     resolving feature symlinks...
+  ...
+  env      generating .env files
+  env      merging .env files
+  up       starting containers
+  run      launching application
+  ...
 
-  [2/2] feature:diff --all
-        ✅ No conflicts detected.
+  Product:  my_first_app
+  Env:      dev
+  Port:     5591 -> 5000
 
-  ──────────────────────────────────────────────────────────────────────────
+  URL: http://localhost:5591
 
-━━ [1/6] product:sync
-...
-✅ Product derived successfully.
+  my_first_app (dev) derived successfully.
 ```
 
 If a pre-flight check fails:
 
 ```
-  [1/2] product:validate
-        🚨 Configuration is NOT satisfiable under the UVL constraints.
-        → Run: splent product:validate
+  validate Configuration is NOT satisfiable under the UVL constraints.
+           run 'splent product:validate' to inspect
 
-❌ Pre-flight checks failed. Fix the issues above before deriving the product.
+  Pre-flight checks failed. Fix the issues above before deriving.
 ```
 
 ---

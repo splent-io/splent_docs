@@ -118,7 +118,7 @@ from splent_framework.services.service_locator import get_service_class
 def notes_sidebar_with_tags():
     """Sidebar widget showing a tag cloud instead of a plain Notes link."""
     try:
-        svc_cls = get_service_class(current_app, "NoteService")
+        svc_cls = get_service_class(current_app, "NotesService")
         svc = svc_cls(current_user)
         tags = svc.get_all_tags(current_user.id)
     except Exception:
@@ -149,7 +149,7 @@ from splent_framework.refinement.model_extender import apply_model_mixin
 from splent_framework.services.service_locator import get_service_class, register_service
 
 from .models import NoteTagsMixin
-from .services import NoteServiceWithTags
+from .services import NotesServiceWithTags
 from .hooks import register_hooks
 
 notes_tags_bp = BaseBlueprint(
@@ -160,13 +160,13 @@ notes_tags_bp = BaseBlueprint(
 
 
 def init_feature(app):
-    # 1. Extend the Note model
-    apply_model_mixin("Note", NoteTagsMixin)
+    # 1. Extend the Notes model
+    apply_model_mixin("Notes", NoteTagsMixin)
 
     # 2. Override the service
-    BaseNoteService = get_service_class(app, "NoteService")
-    NoteServiceWithTags.__bases__ = (BaseNoteService,)
-    register_service(app, "NoteService", NoteServiceWithTags)
+    BaseNotesService = get_service_class(app, "NotesService")
+    NotesServiceWithTags.__bases__ = (BaseNotesService,)
+    register_service(app, "NotesService", NotesServiceWithTags)
 
     # 3. Replace frontend hooks
     register_hooks(app)
@@ -269,10 +269,10 @@ The xray output now shows both backend and frontend refinements:
     refines: splent_feature_notes
 
     Model extensions:
-      Note <- NoteTagsMixin (tags, get_tags_list, has_tag)
+      Notes <- NoteTagsMixin (tags, get_tags_list, has_tag)
 
     Service overrides:
-      NoteService -> NoteServiceWithTags
+      NotesService -> NotesServiceWithTags
 
     Template overrides:
       notes/index.html (notes_tags wins over notes)
@@ -294,8 +294,8 @@ splent feature:xray --validate
 
 ```
   Refinement validation: PASS
-    - Note model found in base contract: YES
-    - NoteService found in base contract: YES
+    - Notes model found in base contract: YES
+    - NotesService found in base contract: YES
     - Template notes/index.html exists in base: YES
     - Hook layout.authenticated_sidebar registered by base: YES
     - Hook layout.scripts slot exists: YES

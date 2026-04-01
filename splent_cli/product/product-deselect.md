@@ -27,10 +27,12 @@ The prompt changes from `(sample_splent_app) /workspace$` to `(detached) /worksp
 ## How it works
 
 1. Removes `SPLENT_APP=...` from the workspace `.env` file.
-2. Unsets the `SPLENT_APP` environment variable in the current shell session.
-3. The prompt updates automatically (via `PROMPT_COMMAND`).
+2. The prompt updates automatically (via `PROMPT_COMMAND`).
 
-No manual `unset` or `source .env` needed — it works the same way as `product:select`, just in reverse.
+If already in detached mode, the command does nothing (idempotent).
+
+{: .note }
+> After deselecting, run `unset SPLENT_APP` in your shell to clear the variable from the current session.
 
 ---
 
@@ -41,7 +43,7 @@ Some commands require **detached mode** (no product selected):
 | Command | Why detached |
 |---------|-------------|
 | `product:create` | Creating a new product |
-| `product:test <name>` | Batch testing across products |
+| `product:test --product <name>` | Batch testing across products |
 | `spl:create` | Creating a new SPL |
 | `spl:list` | Listing SPLs |
 | `spl:features`, `spl:deps`, `spl:configs`, etc. | Querying SPL definitions |

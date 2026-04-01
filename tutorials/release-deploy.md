@@ -32,6 +32,14 @@ You have completed [Tutorial 4 -- Testing](/tutorials/testing). You are inside t
 
 ---
 
+# Part 1 — Release a feature
+{: .no_toc }
+
+{: .warning }
+> **This part publishes real packages.** It requires a GitHub account with a repository for the feature and a PyPI account with an API token. The package published to PyPI is **permanent** — it cannot be fully deleted. If you are just exploring SPLENT and do not want to publish anything, **skip to [Part 2 — Deploy to production](#part-2--deploy-to-production)**.
+
+---
+
 ## Step 1 -- Verify credentials
 
 Before releasing, you need GitHub and PyPI tokens. If you don't have them yet, run:
@@ -43,6 +51,15 @@ splent tokens
 This prints step-by-step instructions for obtaining:
 - A **GitHub personal access token** (for creating releases and pushing tags)
 - A **PyPI API token** (for publishing packages)
+
+After adding the tokens to your `.env` file, reload them in your shell:
+
+```bash
+source .env
+```
+
+{: .important }
+> Without `source .env`, the CLI cannot read the tokens you just configured. This is required every time you add or change variables in `.env`.
 
 Once configured, verify they work:
 
@@ -88,10 +105,10 @@ You will see output like:
   [tool.splent.contract.provides]
   routes     = ["/notes/", "/notes/create", "/notes/<int:id>/edit", "/notes/<int:id>/delete"]
   blueprints = ["notes_bp"]
-  models     = ["Note"]
+  models     = ["Notes"]
   commands   = []
   hooks      = ["layout.authenticated_sidebar"]
-  services   = ["NoteService"]
+  services   = ["NotesService"]
   docker     = []
 
   [tool.splent.contract.requires]
@@ -102,6 +119,9 @@ You will see output like:
 ```
 
 The contract scanner reads your routes, models, hooks, services, and imports automatically. No manual bookkeeping required.
+
+{: .note }
+> This step is optional — `feature:release` automatically updates the contract before publishing. Running it manually lets you review the contract before the release.
 
 ---
 
@@ -166,23 +186,25 @@ After confirmation, the full pipeline runs:
   snapshot splent_feature_notes@v1.0.0 (read-only)
 
   splent_io/splent_feature_notes v1.0.0 released.
+
+  Attach splent_feature_notes@v1.0.0 to my_first_app? [Y/n]: y
+  attach   linking to product...
+    reinstalling in web container...
+  done.
 ```
+
+At the end, the release asks whether to attach the new version to the active product. Press **Y** — this pins the release in `pyproject.toml` (replacing the editable reference) and reinstalls it in the web container automatically.
 
 You can also pass the version explicitly to skip the wizard: `splent feature:release splent-io/splent_feature_notes v1.0.0`
 
 ---
 
-## Step 5 -- Pin the released version
+## Step 5 -- Pin a version manually (optional)
 
-Right now `my_first_app` uses the editable (unversioned) copy of notes. Switch it to the pinned release.
+{: .note }
+> If you pressed **Y** at the attach prompt in the previous step, the feature is already pinned. This step is only needed if you skipped the prompt or want to attach a different version later.
 
-First, detach the editable reference:
-
-```bash
-splent feature:detach splent_feature_notes
-```
-
-Then attach the versioned release:
+To manually pin a released version:
 
 ```bash
 splent feature:attach splent-io/splent_feature_notes v1.0.0
@@ -228,15 +250,18 @@ This checks that all UVL constraints are satisfied and all feature contracts are
 
 ---
 
-## Step 8 -- Deploy to production
+# Part 2 — Deploy to production
+{: .no_toc }
 
-### 8a -- Stop the dev server
+{: .note }
+> This part does not require GitHub or PyPI accounts. You can run it even if you skipped Part 1.
 
-```bash
-splent product:down --dev
-```
+{: .warning }
+> If you skipped Part 1, `splent_feature_notes` is not published on PyPI. The production build installs features from PyPI, so it will fail on `splent_feature_notes`. Remove it from your product before building: `splent feature:remove splent_feature_notes`. The product will deploy with the remaining features (auth, profile, redis, session_redis, public).
 
-### 8b -- Build the production image
+---
+
+## Step 8 -- Build the production image
 
 ```bash
 splent product:build
@@ -244,29 +269,26 @@ splent product:build
 
 This runs pre-flight checks (UVL validation, contract consistency, missing features) and then builds a multi-stage Docker image optimized for production. The image installs pinned features from PyPI, compiles frontend assets with Webpack in production mode, and strips dev dependencies.
 
-### 8c -- Deploy
+At the end, two files are generated in `my_first_app/docker/`:
+
+- **`.env.deploy`** — production environment variables (database credentials, secret key, Redis URL, etc.). Review and edit this file before deploying.
+- **`docker-compose.deploy.yml`** — production Compose file that merges the product and all feature services into a single stack.
+
+---
+
+## Step 9 -- Deploy
 
 ```bash
 splent product:deploy
 ```
 
-The command prompts for production credentials (database host, Redis URL, secret key) if `.env.deploy` is not yet configured. Once confirmed, it starts the production containers.
+The command prompts for production credentials (database host, Redis URL, secret key) if `.env.deploy` is not yet configured. Once confirmed, it starts the production containers and runs a health check to verify the app is responding.
 
-```
-  product:deploy -- my_first_app
-  ──────────────────────────────
+Open the URL shown in the terminal and verify the product works — log in, navigate through the features, and confirm everything is functional.
 
-  Loading .env.deploy...
-  Starting production containers...
-  Applying migrations...
-  Running seeds...
+---
 
-  Production is live at http://localhost:5269
-```
-
-Open your browser at `http://localhost:5269` and verify that the notes feature works -- create a note, edit it, delete it.
-
-### 7d -- Shut down production
+## Step 10 -- Shut down production
 
 When you are done verifying:
 
@@ -276,28 +298,13 @@ splent product:down --prod
 
 ---
 
-## Step 9 -- Back to development
+## Step 11 -- Back to development
 
 Restart the dev environment:
 
 ```bash
 splent product:up --dev
 splent product:run --dev
-```
-
-Your dev server is back at `http://localhost:5269` with hot-reload, debug toolbar, and the test database.
-
----
-
-## CI/CD note
-
-All `splent` commands accept a `--ci` flag that suppresses interactive prompts and reads configuration from environment variables. A typical CI pipeline looks like:
-
-```bash
-splent product:validate --ci
-splent feature:test --ci
-splent product:build --ci
-splent product:deploy --ci
 ```
 
 ---

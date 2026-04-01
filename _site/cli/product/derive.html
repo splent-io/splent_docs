@@ -616,7 +616,7 @@
   </tbody>
 </table></div>
 
-<p class="warning"><code class="language-plaintext highlighter-rouge">product:derive</code> will <strong>not</strong> proceed if <code class="language-plaintext highlighter-rouge">product:validate</code> fails or if <code class="language-plaintext highlighter-rouge">feature:diff --all</code> reports any <code class="language-plaintext highlighter-rouge">🚨 ERROR</code>. Warnings and info findings do not block derivation.</p>
+<p class="warning"><code class="language-plaintext highlighter-rouge">product:derive</code> will <strong>not</strong> proceed if <code class="language-plaintext highlighter-rouge">product:validate</code> fails or if <code class="language-plaintext highlighter-rouge">feature:diff --all</code> reports any errors. Warnings and info findings do not block derivation.</p>
 <h3 id="derivation-pipeline">
   
   
@@ -678,30 +678,35 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>🧬 SPL Product Derivation — dev
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  Deriving my_first_app (dev)
 
-━━ Pre-flight checks
+  validate UVL configuration is satisfiable
+  contract no conflicts detected
+  ports    no conflicts detected
 
-  [1/2] product:validate
-        ✅ UVL configuration is satisfiable.
+  sync     resolving feature symlinks...
+  ...
+  env      generating .env files
+  env      merging .env files
+  up       starting containers
+  run      launching application
+  ...
 
-  [2/2] feature:diff --all
-        ✅ No conflicts detected.
+  Product:  my_first_app
+  Env:      dev
+  Port:     5591 -&gt; 5000
 
-  ──────────────────────────────────────────────────────────────────────────
+  URL: http://localhost:5591
 
-━━ [1/6] product:sync
-...
-✅ Product derived successfully.
+  my_first_app (dev) derived successfully.
 </code></pre></div></div>
 
 <p>If a pre-flight check fails:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  [1/2] product:validate
-        🚨 Configuration is NOT satisfiable under the UVL constraints.
-        → Run: splent product:validate
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  validate Configuration is NOT satisfiable under the UVL constraints.
+           run 'splent product:validate' to inspect
 
-❌ Pre-flight checks failed. Fix the issues above before deriving the product.
+  Pre-flight checks failed. Fix the issues above before deriving.
 </code></pre></div></div><hr />
 <h2 id="requirements">
   
