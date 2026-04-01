@@ -250,6 +250,8 @@
                 <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/refinement" class="nav-list-link">feature:refinement</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/feature/releasing" class="nav-list-link">Feature Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -573,7 +575,7 @@
 
 <p>Runs <code class="language-plaintext highlighter-rouge">alembic upgrade head</code> for each feature that has a <code class="language-plaintext highlighter-rouge">migrations/</code> directory and pending migrations. After applying, updates the <code class="language-plaintext highlighter-rouge">splent_migrations</code> tracking table.</p>
 
-<p>Use <code class="language-plaintext highlighter-rouge">db:upgrade</code> when migration scripts already exist and you only need to apply them (e.g. after pulling new code). Use <code class="language-plaintext highlighter-rouge">db:migrate</code> when you also need to generate new scripts from model changes.</p><hr />
+<p>Use <code class="language-plaintext highlighter-rouge">db:upgrade</code> to apply existing migration scripts (e.g. after pulling new code or after <code class="language-plaintext highlighter-rouge">db:migrate</code> has generated new files). Use <code class="language-plaintext highlighter-rouge">db:migrate</code> to generate new scripts from model changes — it does not apply them automatically.</p><hr />
 <h2 id="requirements">
   
   

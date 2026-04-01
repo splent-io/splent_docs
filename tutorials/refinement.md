@@ -59,38 +59,87 @@ This creates the standard feature skeleton at `/workspace/splent_feature_notes_t
 
 ---
 
-## Step 2 -- Declare the refinement in pyproject.toml
+## Step 2 -- Configure the refinement
 
-Open `splent_feature_notes_tags/pyproject.toml` and add the refinement section. This tells the framework what you intend to override and extend:
+### Option A: Using the wizard (recommended)
+
+Re-select the product and run the refinement wizard:
+
+```bash
+splent product:select my_first_app
+splent feature:refinement splent_feature_notes_tags
+```
+
+The wizard reads the contracts of all features in the product and presents their extensible points interactively:
+
+```
+  Step 1: Which feature do you want to refine?
+
+    1. auth
+       1 service(s), 1 model(s), 2 template(s), 4 hook(s), routes
+    2. notes
+       1 service(s), 1 model(s), 3 template(s), 1 hook(s), routes
+    3. profile
+       1 service(s), 1 model(s), 1 template(s), routes
+
+  Select: 2
+```
+
+Select **notes**. Then the wizard asks what you want to extend or override:
+
+- **Models**: select `Notes` (the wizard generates a mixin class name: `NotesTagsMixin`)
+- **Services**: select `NotesService` (the wizard generates: `NotesServiceWithTags`)
+- **Templates, hooks, routes**: skip for now (press 0)
+
+At the end, the wizard previews the generated TOML and asks for confirmation. Press **Y** — it writes the `[tool.splent.refinement]` section to `pyproject.toml` and scaffolds skeleton mixin and service classes in `models.py` and `services.py`.
+
+### Option B: Manual configuration
+
+If you prefer to configure the refinement manually, open `splent_feature_notes_tags/pyproject.toml` and add:
 
 ```toml
 [tool.splent.refinement]
 refines = "splent_feature_notes"
 
 [tool.splent.refinement.extends]
-models = [{ target = "Notes", mixin = "NoteTagsMixin" }]
+models = [{ target = "Notes", mixin = "NotesTagsMixin" }]
 
 [tool.splent.refinement.overrides]
 services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 ```
 
-Three things happen at startup when the framework reads this:
+You will also need to create the mixin and service classes manually in Steps 3 and 4. After writing the code, update the contract to reflect the changes:
 
-1. **Model extension**: The `NoteTagsMixin` class is applied to the existing `Notes` model, adding new columns without altering the base feature's `models.py`.
-2. **Service override**: `NotesServiceWithTags` replaces `NotesService` in the service locator, so every route that looks up `NotesService` gets your enhanced version.
+```bash
+splent feature:contract splent_feature_notes_tags --write
+```
+
+### What happens at startup
+
+Three things happen when the framework reads the refinement config:
+
+1. **Model extension**: The mixin class is applied to the existing `Notes` model, adding new columns without altering the base feature's `models.py`.
+2. **Service override**: The replacement service replaces `NotesService` in the service locator, so every route that looks up `NotesService` gets your enhanced version.
 3. **Validation**: The framework checks that `Notes` and `NotesService` actually exist in the base feature's contract.
 
 ---
 
 ## Step 3 -- Write the model mixin
 
-Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/models.py`:
+A **mixin** is a plain Python class that adds columns and methods to an existing model **without modifying the original file**. At startup, the framework takes the mixin's attributes and injects them into the base model class. The result is as if the base model had always had those columns and methods — but the base feature's code stays untouched.
+
+This is the core idea behind refinement: you extend someone else's model from your own feature, and if your feature is removed, the base model goes back to its original state.
+
+{: .note }
+> If you used the wizard in Step 2, a skeleton mixin was already scaffolded in `models.py`. Replace its content with the code below.
+
+Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/models.py`:
 
 ```python
 from splent_framework.db import db
 
 
-class NoteTagsMixin:
+class NotesTagsMixin:
     """Mixin applied to the Notes model at startup.
 
     Adds a comma-separated tags column. The base Notes model is not modified --
@@ -115,7 +164,10 @@ The `tags` column and the two methods will be injected into the `Notes` class. E
 
 ## Step 4 -- Write the service override
 
-Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/services.py`:
+{: .note }
+> If you used the wizard in Step 2, a skeleton service was already scaffolded in `services.py`. Replace its content with the code below.
+
+Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/services.py`:
 
 ```python
 from sqlalchemy import select
@@ -166,36 +218,31 @@ class NotesServiceWithTags:
         return super().create(**kwargs)
 ```
 
-Now register both the mixin and the service in `__init__.py`. Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/__init__.py`:
+{: .note }
+> If you used the wizard in Step 2, `__init__.py` was already generated with the correct imports, `apply_model_mixin()`, and `register_service()` calls. You do not need to edit it. If you configured the refinement manually, edit `__init__.py` to match the generated code below.
+
+The wizard generates `__init__.py` with the following structure:
 
 ```python
-from splent_framework.blueprints.base_blueprint import BaseBlueprint
-from splent_framework.refinement.model_extender import apply_model_mixin
-from splent_framework.services.service_locator import get_service_class, register_service
+from splent_framework.blueprints.base_blueprint import create_blueprint
+from splent_framework.refinement import refine_model, refine_service
 
-from .models import NoteTagsMixin
+from .models import NotesTagsMixin
 from .services import NotesServiceWithTags
 
-notes_tags_bp = BaseBlueprint(
-    "notes_tags",
-    __name__,
-    url_prefix="/notes",
-)
+notes_tags_bp = create_blueprint(__name__)
 
 
 def init_feature(app):
-    # 1. Extend the Notes model with the tags mixin
-    apply_model_mixin("Notes", NoteTagsMixin)
+    refine_model("Notes", NotesTagsMixin)
+    refine_service(app, "NotesService", NotesServiceWithTags)
 
-    # 2. Make NotesServiceWithTags inherit from the base NotesService at runtime
-    BaseNotesService = get_service_class(app, "NotesService")
-    NotesServiceWithTags.__bases__ = (BaseNotesService,)
 
-    # 3. Override the service in the locator -- all consumers now get our version
-    register_service(app, "NotesService", NotesServiceWithTags)
+def inject_context_vars(app):
+    return {}
 ```
 
-The key technique here: `NotesServiceWithTags.__bases__` is set at runtime to inherit from whatever `NotesService` is currently registered. This means you do not need to import the base feature directly -- the service locator resolves it.
+Two lines — that's it. `refine_model` injects the mixin's columns and methods into the base model. `refine_service` makes the replacement class inherit from the base service at runtime and registers it under the same name. You do not import the base feature directly — the framework resolves it.
 
 ---
 
@@ -209,7 +256,7 @@ from flask_login import current_user, login_required
 
 from splent_framework.services.service_locator import get_service_class
 
-from . import notes_tags_bp
+from splent_io.splent_feature_notes_tags import notes_tags_bp
 
 
 @notes_tags_bp.route("/tag/<string:tag>")
@@ -258,6 +305,9 @@ Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_n
     <p>No notes with this tag.</p>
   {% endfor %}
 </div>
+{% endblock %}
+
+{% block scripts %}
 {% endblock %}{% endraw %}
 ```
 
@@ -265,24 +315,27 @@ Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_n
 
 ## Step 6 -- Write the migration
 
-Refinement features that add columns need their own migration. Generate it:
+Refinement features that add columns to another feature's table need a **manual migration**. Alembic cannot auto-generate this because the mixin columns are injected at runtime into a table owned by the base feature.
+
+First, generate an empty migration:
 
 ```bash
-splent product:select my_first_app
-splent feature:add splent-io/splent_feature_notes_tags
-splent db:migrate splent_feature_notes_tags -m "add tags column to note"
+splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 ```
 
-The generated migration will contain:
+Then edit the generated file in `splent_feature_notes_tags/.../migrations/versions/` and replace the `upgrade()` and `downgrade()` functions:
 
 ```python
 def upgrade():
-    op.add_column("note", sa.Column("tags", sa.String(500), nullable=True))
+    op.add_column("notes", sa.Column("tags", sa.String(500), nullable=True))
 
 
 def downgrade():
-    op.drop_column("note", "tags")
+    op.drop_column("notes", "tags")
 ```
+
+{: .important }
+> The table name is `notes` (the base feature's table), not `notes_tags`. You are adding a column to an existing table, not creating a new one.
 
 Apply it:
 
@@ -292,32 +345,22 @@ splent db:upgrade
 
 ---
 
-## Step 7 -- Update the UVL model
+## Step 7 -- Add to the SPL
 
-The SPL's UVL file needs to know that `notes_tags` requires `notes`. Open your SPL's UVL file (in `splent_catalog/`) and add the constraint:
-
-```
-features
-    ...
-    notes_tags
-        ...
-
-constraints
-    notes_tags => notes
-```
-
-Then validate:
+The SPL needs to know that `notes_tags` exists and depends on `notes`. Deselect the product and use `spl:add-feature`:
 
 ```bash
+splent product:deselect
+splent spl:add-feature sample_splent_spl splent_feature_notes_tags
+```
+
+The command scans the source code, detects that `notes_tags` refines `notes`, and adds the constraint `notes_tags => notes` to the UVL file automatically.
+
+Re-select the product and validate:
+
+```bash
+splent product:select my_first_app
 splent product:validate
-```
-
-```
-  UVL constraints:    PASS
-  Feature contracts:  PASS
-  Missing features:   0
-
-  Product is valid.
 ```
 
 ---
@@ -331,29 +374,31 @@ splent feature:xray --validate
 This shows the refinement registry -- which features refine which, what models are extended, and what services are overridden:
 
 ```
-  feature:xray -- my_first_app (validate mode)
-  ──────────────────────────────────────────────
+  splent_feature_notes (refined by splent_feature_notes_tags)
+       service: NotesService  <- overridden by splent_feature_notes_tags
+         model: Notes  <- extended by splent_feature_notes_tags
+        ...
 
-  Refinements:
-    splent_feature_notes_tags
-      refines: splent_feature_notes
-      extends:
-        model Notes <- NoteTagsMixin (tags, get_tags_list, has_tag)
-      overrides:
-        service NotesService -> NotesServiceWithTags
+  splent_feature_notes_tags (refines splent_feature_notes)
+       service: NotesService -> NotesServiceWithTags
+         model: Notes + NotesTagsMixin
 
-  Validation: PASS
+  2 refinement(s) across 1 feature(s).
+
+  -- Validation --
+
+  ...
+  splent_feature_notes_tags overrides splent_feature_notes/NotesService -- allowed
+  splent_feature_notes_tags overrides splent_feature_notes/Notes -- allowed
+
+  All 10 checks passed.
 ```
 
 ---
 
-## Step 9 -- Test in the browser
+## Step 9 -- Verify in the browser
 
-```bash
-splent product:run --dev
-```
-
-Open `http://localhost:5269/notes/create`. You should see a tags field in the note form. Create a note with tags `work, important`. Then visit `http://localhost:5269/notes/tag/work` -- you should see only notes tagged "work".
+Check the URL with `splent product:port` and open it in the browser. The product should work as before — the refinement added a `tags` column to the database and a `NotesServiceWithTags` service with tag-based queries, but the UI has not changed yet. That is the topic of [Tutorial 7: Frontend refinement](/tutorials/frontend-refinement).
 
 ---
 
@@ -383,14 +428,25 @@ The product is valid again without notes_tags. The `Notes` model has no `tags` c
 
 ---
 
+## Step 11 -- Re-add the feature
+
+The next tutorial builds on `notes_tags`, so add it back:
+
+```bash
+splent feature:add splent-io/splent_feature_notes_tags
+splent db:upgrade
+```
+
+---
+
 ## What you learned
 
 | Concept | What it means |
 |---------|---------------|
 | **Refinement** | A feature that extends another without modifying its source code |
-| **Model mixin** | `apply_model_mixin()` injects columns and methods into existing SQLAlchemy models |
-| **Service override** | `register_service()` replaces a service class in the locator -- all consumers get the new version |
-| **Runtime inheritance** | Setting `__bases__` at startup lets the override inherit from the base without a static import |
+| **Model mixin** | `refine_model()` injects columns and methods into existing SQLAlchemy models |
+| **Service override** | `refine_service()` replaces a service class — all consumers get the new version |
+| **Refinement wizard** | `feature:refinement` reads contracts, generates pyproject, scaffolds code, and configures migrations |
 | **UVL constraint** | `notes_tags => notes` ensures the dependency is formally declared and validated |
 | **Reversible uninstall** | `db:rollback` + `feature:remove` cleanly undoes everything |
 

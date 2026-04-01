@@ -40,7 +40,7 @@ splent db:upgrade splent_feature_auth
 
 Runs `alembic upgrade head` for each feature that has a `migrations/` directory and pending migrations. After applying, updates the `splent_migrations` tracking table.
 
-Use `db:upgrade` when migration scripts already exist and you only need to apply them (e.g. after pulling new code). Use `db:migrate` when you also need to generate new scripts from model changes.
+Use `db:upgrade` to apply existing migration scripts (e.g. after pulling new code or after `db:migrate` has generated new files). Use `db:migrate` to generate new scripts from model changes — it does not apply them automatically.
 
 ---
 

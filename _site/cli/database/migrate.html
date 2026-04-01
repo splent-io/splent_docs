@@ -250,6 +250,8 @@
                 <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/refinement" class="nav-list-link">feature:refinement</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/feature/releasing" class="nav-list-link">Feature Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -532,7 +534,7 @@
 </h1>
     
 
-<p>Generate and apply Alembic migrations for all features or a single one.</p><hr />
+<p>Generate Alembic migration scripts for all features or a single one.</p><hr />
 <h2 id="usage">
   
   
@@ -542,8 +544,31 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:migrate [FEATURE]
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:migrate [FEATURE] [-m MESSAGE]
 </code></pre></div></div>
+<h3 id="options">
+  
+  
+    <a href="#options" class="anchor-heading" aria-labelledby="options"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Options
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-m</code></td>
+      <td>Migration message (defaults to feature name).</td>
+    </tr>
+  </tbody>
+</table></div>
 <h3 id="examples">
   
   
@@ -558,9 +583,9 @@
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:migrate
 </code></pre></div></div>
 
-<p>Migrate a single feature:</p>
+<p>Migrate a single feature with a descriptive message:</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:migrate splent_feature_auth
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 </code></pre></div></div><hr />
 <h2 id="description">
   
@@ -576,17 +601,25 @@
 <ol>
   <li>Generates new migration scripts by comparing the current models against the database schema (<code class="language-plaintext highlighter-rouge">alembic revision --autogenerate</code>).</li>
   <li><strong>Detects empty migrations</strong> (no schema changes) and removes them automatically — preventing accumulation of stub files with only <code class="language-plaintext highlighter-rouge">pass</code>.</li>
-  <li>Applies all pending migrations (<code class="language-plaintext highlighter-rouge">alembic upgrade head</code>).</li>
-  <li>Updates the <code class="language-plaintext highlighter-rouge">splent_migrations</code> table with the current revision.</li>
 </ol>
 
 <p>Each feature uses an isolated Alembic version table named <code class="language-plaintext highlighter-rouge">alembic_&lt;feature_name&gt;</code>, so migrations never interfere with each other.</p>
 
 <p>Migration directories are resolved via the product’s <code class="language-plaintext highlighter-rouge">features/</code> symlinks first, falling back to <code class="language-plaintext highlighter-rouge">importlib</code> for pip-installed features.</p>
 
-<blockquote class="note">
-  <p>During product startup (<code class="language-plaintext highlighter-rouge">product:derive</code>), the entrypoint runs <code class="language-plaintext highlighter-rouge">db:upgrade</code> (not <code class="language-plaintext highlighter-rouge">db:migrate</code>) to apply existing migrations without generating new ones. Use <code class="language-plaintext highlighter-rouge">db:migrate</code> only during development when you have changed a model.</p>
+<blockquote class="important">
+  <p><code class="language-plaintext highlighter-rouge">db:migrate</code> only <strong>generates</strong> migration files — it does not apply them. Use <code class="language-plaintext highlighter-rouge">db:upgrade</code> to apply pending migrations after reviewing the generated files.</p>
 </blockquote><hr />
+<h2 id="refinement-features">
+  
+  
+    <a href="#refinement-features" class="anchor-heading" aria-labelledby="refinement-features"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Refinement features
+  
+  
+</h2>
+    
+
+<p>Refinement features that add columns to a base feature’s table (via mixins) are fully supported. The <code class="language-plaintext highlighter-rouge">feature:refinement</code> wizard configures the migration scope automatically so that Alembic detects <code class="language-plaintext highlighter-rouge">add_column</code> operations on the base table.</p><hr />
 <h2 id="migration-order">
   
   
@@ -648,8 +681,9 @@
     
 
 <ul>
-  <li><a href="/cli/database/upgrade">db:upgrade</a> — Apply pending migrations without generating new ones</li>
+  <li><a href="/cli/database/upgrade">db:upgrade</a> — Apply pending migrations</li>
   <li><a href="/cli/database/status">db:status</a> — Show current migration status</li>
+  <li><a href="/cli/database/rollback">db:rollback</a> — Roll back migrations</li>
   <li><a href="/cli/database/reset">db:reset</a> — Drop all tables and re-apply migrations</li>
 </ul>
           

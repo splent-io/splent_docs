@@ -79,6 +79,20 @@ This only removes the tracking entry -- it does **not** drop tables. To remove t
 
 ---
 
+## Migration file cleanup
+
+When a rollback reaches base (all migrations undone), the command asks whether to delete the migration files:
+
+```
+  splent_feature_notes_tags -> base
+  Delete 1 migration file(s)? [y/N]: y
+  deleted: 1 file(s)
+```
+
+This is useful when you want to regenerate migrations from scratch with `db:migrate`. If you decline, the files stay and can be re-applied with `db:upgrade`.
+
+---
+
 ## Safety checks
 
 - **Feature not declared (no DB entry)**: If the feature is not in `pyproject.toml` and has no DB entry, the command exits with a clear error.
@@ -97,7 +111,7 @@ This only removes the tracking entry -- it does **not** drop tables. To remove t
 
 ## See also
 
-- [db:migrate](/cli/database/migrate) — generate and apply migrations
+- [db:migrate](/cli/database/migrate) — generate migration scripts
 - [db:upgrade](/cli/database/upgrade) — apply pending migrations
 - [db:status](/cli/database/status) — show migration status
 - [product:restart](/cli/product/restart) — restart the app after changes

@@ -250,6 +250,8 @@
                 <a href="/cli/feature/inject-config" class="nav-list-link">feature:inject-config</a>
               </li><li class="nav-list-item">
                 <a href="/cli/feature/hook-remove" class="nav-list-link">feature:hook:remove</a>
+              </li><li class="nav-list-item">
+                <a href="/cli/feature/refinement" class="nav-list-link">feature:refinement</a>
               </li></ul></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in Feature Release category" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button><a href="/cli/feature/releasing" class="nav-list-link">Feature Release</a><ul class="nav-list"><li class="nav-list-item">
@@ -632,6 +634,23 @@
 </code></pre></div></div>
 
 <p>This only removes the tracking entry – it does <strong>not</strong> drop tables. To remove the actual tables, use <code class="language-plaintext highlighter-rouge">splent db:console</code> and run <code class="language-plaintext highlighter-rouge">DROP TABLE</code> manually.</p><hr />
+<h2 id="migration-file-cleanup">
+  
+  
+    <a href="#migration-file-cleanup" class="anchor-heading" aria-labelledby="migration-file-cleanup"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Migration file cleanup
+  
+  
+</h2>
+    
+
+<p>When a rollback reaches base (all migrations undone), the command asks whether to delete the migration files:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  splent_feature_notes_tags -&gt; base
+  Delete 1 migration file(s)? [y/N]: y
+  deleted: 1 file(s)
+</code></pre></div></div>
+
+<p>This is useful when you want to regenerate migrations from scratch with <code class="language-plaintext highlighter-rouge">db:migrate</code>. If you decline, the files stay and can be re-applied with <code class="language-plaintext highlighter-rouge">db:upgrade</code>.</p><hr />
 <h2 id="safety-checks">
   
   
@@ -670,7 +689,7 @@
     
 
 <ul>
-  <li><a href="/cli/database/migrate">db:migrate</a> — generate and apply migrations</li>
+  <li><a href="/cli/database/migrate">db:migrate</a> — generate migration scripts</li>
   <li><a href="/cli/database/upgrade">db:upgrade</a> — apply pending migrations</li>
   <li><a href="/cli/database/status">db:status</a> — show migration status</li>
   <li><a href="/cli/product/restart">product:restart</a> — restart the app after changes</li>

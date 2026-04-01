@@ -145,10 +145,9 @@ Now wire it into `__init__.py`. Update the `init_feature` function:
 
 ```python
 from splent_framework.blueprints.base_blueprint import BaseBlueprint
-from splent_framework.refinement.model_extender import apply_model_mixin
-from splent_framework.services.service_locator import get_service_class, register_service
+from splent_framework.refinement import refine_model, refine_service
 
-from .models import NoteTagsMixin
+from .models import NotesTagsMixin
 from .services import NotesServiceWithTags
 from .hooks import register_hooks
 
@@ -160,15 +159,8 @@ notes_tags_bp = BaseBlueprint(
 
 
 def init_feature(app):
-    # 1. Extend the Notes model
-    apply_model_mixin("Notes", NoteTagsMixin)
-
-    # 2. Override the service
-    BaseNotesService = get_service_class(app, "NotesService")
-    NotesServiceWithTags.__bases__ = (BaseNotesService,)
-    register_service(app, "NotesService", NotesServiceWithTags)
-
-    # 3. Replace frontend hooks
+    refine_model("Notes", NotesTagsMixin)
+    refine_service(app, "NotesService", NotesServiceWithTags)
     register_hooks(app)
 ```
 
