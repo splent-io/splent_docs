@@ -40,8 +40,9 @@ This command:
 3. Adds the feature to `[tool.splent].features` in the product's `pyproject.toml`.
 4. Creates a symlink at `<product>/features/<namespace>/<feature_name>` pointing to the workspace root.
 5. Records the feature in `splent.manifest.json` with state **`declared`** and mode **`editable`**.
+6. Reinstalls the feature via `pip install -e` in the web container and triggers Flask reload.
 
-The feature is now part of the product but not yet installed. Run `splent product:run` to pip-install it.
+The running application picks up the new feature automatically — no restart or `product:derive` needed.
 
 ---
 

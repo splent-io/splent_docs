@@ -46,8 +46,9 @@ This command:
 3. Removes the feature entry from `[tool.splent].features` in `pyproject.toml`.
 4. Removes the symlink at `<product>/features/<namespace>/<feature_name>`.
 5. Removes the feature entry from `splent.manifest.json`.
+6. Uninstalls the feature via `pip uninstall` in the web container and triggers Flask reload.
 
-`.splent_cache` is never touched.
+The running application picks up the removal automatically — no restart or `product:derive` needed. `.splent_cache` is never touched.
 
 ---
 

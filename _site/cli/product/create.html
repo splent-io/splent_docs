@@ -572,7 +572,9 @@
 
 <p>The template context includes a <code class="language-plaintext highlighter-rouge">network_name</code> variable (default: <code class="language-plaintext highlighter-rouge">splent_network</code>) used in generated Compose files.</p>
 
-<p>After creation, the product has <strong>no features</strong> — add them with <code class="language-plaintext highlighter-rouge">feature:attach</code> or <code class="language-plaintext highlighter-rouge">feature:add</code>.</p><hr />
+<p>During creation, the command prompts you to select an SPL from the catalog. If the UVL model is not yet downloaded, it is fetched automatically from UVLHub.</p>
+
+<p>After creation, the product has <strong>no features</strong> — configure them with <code class="language-plaintext highlighter-rouge">product:configure</code>, or add them individually with <code class="language-plaintext highlighter-rouge">feature:attach</code> or <code class="language-plaintext highlighter-rouge">feature:add</code>.</p><hr />
 <h2 id="generated-structure">
   
   
@@ -629,10 +631,10 @@
   
 </h2>
     
-<h3 id="pyprojecttoml--empty-feature-registry">
+<h3 id="pyprojecttoml--product-metadata">
   
   
-    <a href="#pyprojecttoml--empty-feature-registry" class="anchor-heading" aria-labelledby="pyprojecttoml--empty-feature-registry"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">pyproject.toml</code> — empty feature registry
+    <a href="#pyprojecttoml--product-metadata" class="anchor-heading" aria-labelledby="pyprojecttoml--product-metadata"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">pyproject.toml</code> — product metadata
   
   
 </h3>
@@ -644,36 +646,11 @@
 <span class="py">requires-python</span> <span class="p">=</span> <span class="py">"&gt;</span><span class="p">=</span><span class="mf">3.13</span><span class="s">"</span><span class="err">
 </span>
 <span class="nn">[tool.splent]</span>
-<span class="py">features</span> <span class="p">=</span> <span class="p">[]</span>   <span class="err">←</span> <span class="err">add</span> <span class="err">features</span> <span class="err">with</span> <span class="err">splent</span> <span class="err">feature:attach</span> <span class="err">/</span> <span class="err">feature:add</span>
-
-<span class="nn">[tool.splent.uvl]</span>
-<span class="py">mirror</span> <span class="p">=</span> <span class="s">"uvlhub.io"</span>
-<span class="py">doi</span>    <span class="p">=</span> <span class="s">""</span>
-<span class="py">file</span>   <span class="p">=</span> <span class="s">"&lt;product_name&gt;.uvl"</span>
+<span class="py">spl</span> <span class="p">=</span> <span class="s">"&lt;spl_name&gt;"</span>
+<span class="py">features</span> <span class="p">=</span> <span class="p">[]</span>
 </code></pre></div></div>
 
-<p>Fill in <code class="language-plaintext highlighter-rouge">doi</code> after publishing your UVL model to UVLHub.</p>
-<h3 id="uvlproduct_nameuvl--variability-model-scaffold">
-  
-  
-    <a href="#uvlproduct_nameuvl--variability-model-scaffold" class="anchor-heading" aria-labelledby="uvlproduct_nameuvl--variability-model-scaffold"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">uvl/&lt;product_name&gt;.uvl</code> — variability model scaffold
-  
-  
-</h3>
-    
-
-<div class="language-uvl highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">features</span><span class="w">
-    </span>&lt;<span class="n">product_name</span>&gt;<span class="w">
-        </span><span class="c1">// Add your features here, e.g.:</span><span class="w">
-        </span><span class="c1">// mandatory</span><span class="w">
-        </span><span class="c1">//     auth {org 'splent-io', package 'splent_feature_auth'}</span><span class="w">
-
-</span><span class="k">constraints</span><span class="w">
-    </span><span class="c1">// Add dependency constraints here, e.g.:</span><span class="w">
-    </span><span class="c1">// profile =&gt; auth</span><span class="w">
-</span></code></pre></div></div>
-
-<p>Edit this file to declare which features belong to your product and what constraints exist between them.</p>
+<p>The <code class="language-plaintext highlighter-rouge">spl</code> field references the SPL from the catalog. Features are populated via <code class="language-plaintext highlighter-rouge">product:configure</code> or manually with <code class="language-plaintext highlighter-rouge">feature:attach</code> / <code class="language-plaintext highlighter-rouge">feature:add</code>.</p>
 <h3 id="startup-scripts">
   
   
@@ -754,17 +731,11 @@
     
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>splent product:select &lt;product_name&gt;
-splent feature:attach splent-io/splent_feature_auth v1.2.7
-<span class="c"># ... attach more features ...</span>
-<span class="c"># edit uvl/&lt;product_name&gt;.uvl</span>
-splent uvl:fetch
-splent product:validate
-splent feature:order
-splent product:sync
-splent product:run <span class="nt">--dev</span>
+splent product:configure
+splent product:derive <span class="nt">--dev</span>
 </code></pre></div></div>
 
-<p>See the <a href="/getting-started">Getting started</a> guide for the complete walkthrough.</p>
+<p>See the <a href="/tutorials">Tutorials</a> for the complete walkthrough.</p>
           
 
           

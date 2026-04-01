@@ -572,9 +572,10 @@
   <li>Adds the feature to <code class="language-plaintext highlighter-rouge">[tool.splent].features</code> in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>Creates a symlink at <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;</code> pointing to the workspace root.</li>
   <li>Records the feature in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> with state <strong><code class="language-plaintext highlighter-rouge">declared</code></strong> and mode <strong><code class="language-plaintext highlighter-rouge">editable</code></strong>.</li>
+  <li>Reinstalls the feature via <code class="language-plaintext highlighter-rouge">pip install -e</code> in the web container and triggers Flask reload.</li>
 </ol>
 
-<p>The feature is now part of the product but not yet installed. Run <code class="language-plaintext highlighter-rouge">splent product:run</code> to pip-install it.</p><hr />
+<p>The running application picks up the new feature automatically — no restart or <code class="language-plaintext highlighter-rouge">product:derive</code> needed.</p><hr />
 <h2 id="requirements">
   
   

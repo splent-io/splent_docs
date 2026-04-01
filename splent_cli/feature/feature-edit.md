@@ -24,7 +24,7 @@ splent feature:edit [<feature_name>] [--all] [--force]
 |-------------------|-------------|
 | `<feature_name>` | Feature to convert (`splent_feature_auth` or `auth`). |
 | `--all` | Convert every versioned feature declared in `pyproject.toml`. |
-| `--force` | Bypass lifecycle state checks (e.g. if feature is active). |
+| `--force` | Bypass lifecycle state checks. |
 
 ---
 
@@ -45,10 +45,10 @@ splent feature:edit --all --force
 ### Example output
 
 ```
-  🧩 splent-io/splent_feature_auth@v1.2.7
-     📦 Creating editable copy → /workspace/splent_feature_auth
-     🔄 Reinstalling splent_feature_auth in web container...
-     ✔  ready for editing.
+  auth (v1.2.7) -> editable
+    copying to workspace root...
+    reinstalling in web container...
+    ready.
 ```
 
 ---

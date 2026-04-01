@@ -57,14 +57,13 @@ An **SPL** (Software Product Line) is a reusable feature model that defines whic
 splent product:create my_first_app
 ```
 
-When prompted, select **sample_splent_spl**.
-
 {% include splent.html %} generates a full project directory at `/workspace/my_first_app/` containing:
 
 - `pyproject.toml` -- project metadata and feature declarations
-- `app/` -- the Flask application factory
+- `src/` -- the Flask application factory (`src/my_first_app/`)
 - `scripts/` -- numbered startup scripts (install deps, migrate DB, run server)
-- `features/` -- symlink directory where features will be linked
+- `docker/` -- Dockerfiles and Compose files for dev and prod
+- `entrypoints/` -- shell entrypoints for dev and prod containers
 
 ---
 
@@ -92,13 +91,16 @@ splent product:configure
 
 An interactive selector shows every feature from the SPL. Mandatory features (`auth`, `public`) are pre-selected and cannot be removed. Toggle the optional ones you want:
 
-- **redis** -- server-side session storage
+- **redis** -- Redis cache backend
+- **session_redis** -- server-side session storage with Redis (requires redis)
 - **profile** -- user profile management
 - **mail** -- email sending infrastructure
+- **mailhog** -- local email testing server (dev only)
 - **confirmemail** -- email verification (requires mail and auth)
 - **reset** -- password reset (requires mail and auth)
 
-Select **auth**, **public**, **redis**, and **profile** for this tutorial.
+{: .important }
+> For this tutorial, select **auth**, **public**, **redis**, **session_redis**, and **profile**.
 
 Watch what happens: when you select `profile`, the configurator already knows it depends on `auth`. These constraints come from the UVL model in the SPL catalog. If you tried to select `confirmemail` without `mail`, the validator would reject it.
 
@@ -106,7 +108,17 @@ After confirming, {% include splent.html %} writes the selection to `pyproject.t
 
 ---
 
-## Step 5 -- Derive the product
+## Step 5 -- Sync features
+
+```bash
+splent product:sync
+```
+
+This downloads and caches all declared features from GitHub, creates the `features/` symlink directory inside the product, and links each feature to its cached version. After this step, the product has all its dependencies resolved and ready for the build.
+
+---
+
+## Step 6 -- Derive and launch the product
 
 ```bash
 splent product:derive --dev
@@ -121,17 +133,17 @@ This is the main build command. It performs several steps:
 5. **Database setup** -- creates the database schema and runs migrations in UVL order
 6. **Server start** -- launches Flask with auto-reload enabled
 
-The terminal prints the URL when the server is ready (typically `http://localhost:5269`).
+The terminal prints the URL when the server is ready (typically `http://localhost:5591`).
 
 ---
 
-## Step 6 -- Open the browser
+## Step 7 -- Open the browser
 
 Navigate to the URL printed in the terminal. You will see the login page provided by `splent_feature_auth`. The authentication system, public pages, session management, and profile editing are all working -- composed from independent features.
 
 ---
 
-## Step 7 -- Stop the product
+## Step 8 -- Stop the product
 
 ```bash
 splent product:down --dev

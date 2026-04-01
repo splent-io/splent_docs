@@ -572,9 +572,10 @@
   <li>Removes the <code class="language-plaintext highlighter-rouge">feature_name@version</code> reference from <code class="language-plaintext highlighter-rouge">[tool.splent].features</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>Removes the versioned symlink at <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;</code>.</li>
   <li>Removes the feature entry from <code class="language-plaintext highlighter-rouge">splent.manifest.json</code>.</li>
+  <li>Uninstalls the feature via <code class="language-plaintext highlighter-rouge">pip uninstall</code> in the web container and triggers Flask reload.</li>
 </ol>
 
-<p><code class="language-plaintext highlighter-rouge">.splent_cache</code> is left untouched — the versioned snapshot remains available for reuse.</p><hr />
+<p>The running application picks up the removal automatically — no restart or <code class="language-plaintext highlighter-rouge">product:derive</code> needed. <code class="language-plaintext highlighter-rouge">.splent_cache</code> is left untouched — the versioned snapshot remains available for reuse.</p><hr />
 <h2 id="safety-guards">
   
   

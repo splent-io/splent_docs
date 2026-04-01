@@ -562,6 +562,7 @@
   </li>
   <li><a href="#product-layout-hooks" id="markdown-toc-product-layout-hooks">Product layout hooks</a>    <ol>
       <li><a href="#how-features-register-hook-callbacks" id="markdown-toc-how-features-register-hook-callbacks">How features register hook callbacks</a></li>
+      <li><a href="#feature-defined-hook-slots" id="markdown-toc-feature-defined-hook-slots">Feature-defined hook slots</a></li>
       <li><a href="#how-refinement-features-replace-hooks" id="markdown-toc-how-refinement-features-replace-hooks">How refinement features replace hooks</a></li>
     </ol>
   </li>
@@ -880,6 +881,57 @@ Layout template calls: get_template_hooks("nav_items")
 <span class="k">def</span> <span class="nf">render_auth_scripts</span><span class="p">():</span>
     <span class="k">return</span> <span class="sh">'</span><span class="s">&lt;script src=</span><span class="sh">"</span><span class="s">/static/auth/auth.bundle.js</span><span class="sh">"</span><span class="s">&gt;&lt;/script&gt;</span><span class="sh">'</span>
 </code></pre></div></div>
+<h3 id="feature-defined-hook-slots">
+  
+  
+    <a href="#feature-defined-hook-slots" class="anchor-heading" aria-labelledby="feature-defined-hook-slots"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Feature-defined hook slots
+  
+  
+</h3>
+    
+
+<p>Features are not limited to the product layout hooks listed above. Any feature can define its own hook slots in its templates, and other features can register callbacks for them. This is how optional features extend each other without coupling.</p>
+
+<p><strong>Example: auth exposes <code class="language-plaintext highlighter-rouge">auth.login.form_footer</code></strong></p>
+
+<p>The auth feature’s login template renders a hook slot:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- splent_feature_auth/templates/auth/login_form.html --&gt;</span>
+<span class="nt">&lt;form</span> <span class="na">method=</span><span class="s">"post"</span><span class="nt">&gt;</span>
+  ...
+  <span class="nt">&lt;button</span> <span class="na">type=</span><span class="s">"submit"</span><span class="nt">&gt;</span>Login<span class="nt">&lt;/button&gt;</span>
+
+  {% for hook in get_template_hooks("auth.login.form_footer") %}
+    {{ hook() | safe }}
+  {% endfor %}
+<span class="nt">&lt;/form&gt;</span>
+</code></pre></div></div>
+
+<p><strong>Example: reset hooks into auth’s slot</strong></p>
+
+<p>The reset feature registers a “Forgot your password?” link into that slot:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># splent_feature_reset/hooks.py
+</span><span class="kn">from</span> <span class="n">splent_framework.hooks.template_hooks</span> <span class="kn">import</span> <span class="n">register_template_hook</span>
+<span class="kn">from</span> <span class="n">flask</span> <span class="kn">import</span> <span class="n">render_template</span>
+
+<span class="k">def</span> <span class="nf">inject_reset_link</span><span class="p">():</span>
+    <span class="k">return</span> <span class="nf">render_template</span><span class="p">(</span><span class="sh">"</span><span class="s">hooks/reset_link.html</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">auth.login.form_footer</span><span class="sh">"</span><span class="p">,</span> <span class="n">inject_reset_link</span><span class="p">)</span>
+<span class="nf">register_template_hook</span><span class="p">(</span><span class="sh">"</span><span class="s">auth.signup.form_footer</span><span class="sh">"</span><span class="p">,</span> <span class="n">inject_reset_link</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>If <code class="language-plaintext highlighter-rouge">splent_feature_reset</code> is not installed, the hook slot renders nothing — auth works normally without the link. If reset is installed, the link appears automatically.</p>
+
+<p>This pattern works because:</p>
+<ul>
+  <li>Auth does not import or reference reset in any way.</li>
+  <li>Reset depends on auth (declared in the UVL), so it loads after auth and its hooks register into auth’s slots.</li>
+  <li>Removing reset from the product removes the link with no code changes.</li>
+</ul>
+
+<p><strong>Naming convention:</strong> feature-defined hook slots use the pattern <code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;.&lt;template&gt;.&lt;slot&gt;</code> (e.g., <code class="language-plaintext highlighter-rouge">auth.login.form_footer</code>). This avoids collisions with the <code class="language-plaintext highlighter-rouge">layout.*</code> namespace used by the product.</p><hr />
 <h3 id="how-refinement-features-replace-hooks">
   
   

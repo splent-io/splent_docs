@@ -107,7 +107,7 @@ Performs a full release pipeline:
 9. Compiles frontend assets (delegates to `feature:compile`).
 10. Builds and uploads the package to PyPI.
 11. Creates a versioned snapshot in `.splent_cache` (read-only).
-12. Optionally attaches the released version to the active product (`--attach`).
+12. Asks whether to attach the released version to the active product (default: yes). Use `--attach` to skip the prompt and attach automatically.
 
 ---
 

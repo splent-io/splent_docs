@@ -43,7 +43,9 @@ Generates a fully scaffolded product from official Jinja templates. No manual se
 
 The template context includes a `network_name` variable (default: `splent_network`) used in generated Compose files.
 
-After creation, the product has **no features** — add them with `feature:attach` or `feature:add`.
+During creation, the command prompts you to select an SPL from the catalog. If the UVL model is not yet downloaded, it is fetched automatically from UVLHub.
+
+After creation, the product has **no features** — configure them with `product:configure`, or add them individually with `feature:attach` or `feature:add`.
 
 ---
 
@@ -94,7 +96,7 @@ After creation, the product has **no features** — add them with `feature:attac
 
 ## Key generated files
 
-### `pyproject.toml` — empty feature registry
+### `pyproject.toml` — product metadata
 
 ```toml
 [project]
@@ -103,31 +105,11 @@ version = "0.0.1"
 requires-python = ">=3.13"
 
 [tool.splent]
-features = []   ← add features with splent feature:attach / feature:add
-
-[tool.splent.uvl]
-mirror = "uvlhub.io"
-doi    = ""
-file   = "<product_name>.uvl"
+spl = "<spl_name>"
+features = []
 ```
 
-Fill in `doi` after publishing your UVL model to UVLHub.
-
-### `uvl/<product_name>.uvl` — variability model scaffold
-
-```uvl
-features
-    <product_name>
-        // Add your features here, e.g.:
-        // mandatory
-        //     auth {org 'splent-io', package 'splent_feature_auth'}
-
-constraints
-    // Add dependency constraints here, e.g.:
-    // profile => auth
-```
-
-Edit this file to declare which features belong to your product and what constraints exist between them.
+The `spl` field references the SPL from the catalog. Features are populated via `product:configure` or manually with `feature:attach` / `feature:add`.
 
 ### Startup scripts
 
@@ -158,14 +140,8 @@ The startup pipeline runs in numbered order:
 
 ```bash
 splent product:select <product_name>
-splent feature:attach splent-io/splent_feature_auth v1.2.7
-# ... attach more features ...
-# edit uvl/<product_name>.uvl
-splent uvl:fetch
-splent product:validate
-splent feature:order
-splent product:sync
-splent product:run --dev
+splent product:configure
+splent product:derive --dev
 ```
 
-See the [Getting started](/getting-started) guide for the complete walkthrough.
+See the [Tutorials](/tutorials) for the complete walkthrough.

@@ -567,14 +567,16 @@
 <p>This command:</p>
 
 <ol>
-  <li>Verifies that the specified GitHub tag exists.</li>
-  <li>Clones the feature version into <code class="language-plaintext highlighter-rouge">.splent_cache</code> (if not already cached).</li>
+  <li>Verifies that the feature version exists in the local cache.</li>
   <li>Adds <code class="language-plaintext highlighter-rouge">&lt;feature_name&gt;@&lt;version&gt;</code> to <code class="language-plaintext highlighter-rouge">[tool.splent].features</code> in the product’s <code class="language-plaintext highlighter-rouge">pyproject.toml</code>.</li>
   <li>Creates a versioned symlink at <code class="language-plaintext highlighter-rouge">&lt;product&gt;/features/&lt;namespace&gt;/&lt;feature_name&gt;@&lt;version&gt;</code>.</li>
   <li>Records the feature in <code class="language-plaintext highlighter-rouge">splent.manifest.json</code> with state <strong><code class="language-plaintext highlighter-rouge">declared</code></strong>.</li>
+  <li>Reinstalls the feature via <code class="language-plaintext highlighter-rouge">pip install -e</code> in the web container and triggers Flask reload.</li>
 </ol>
 
-<p>The feature is now part of the product but not yet installed. Run <code class="language-plaintext highlighter-rouge">splent product:sync</code> to pip-install it.</p><hr />
+<p>The running application picks up the new feature automatically — no restart or <code class="language-plaintext highlighter-rouge">product:derive</code> needed.</p>
+
+<p>If the feature is not in the cache yet, clone it first with <code class="language-plaintext highlighter-rouge">splent feature:clone</code>.</p><hr />
 <h2 id="requirements">
   
   

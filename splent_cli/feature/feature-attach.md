@@ -35,13 +35,15 @@ splent feature:attach splent-io/splent_feature_auth v1.2.7
 
 This command:
 
-1. Verifies that the specified GitHub tag exists.
-2. Clones the feature version into `.splent_cache` (if not already cached).
-3. Adds `<feature_name>@<version>` to `[tool.splent].features` in the product's `pyproject.toml`.
-4. Creates a versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
-5. Records the feature in `splent.manifest.json` with state **`declared`**.
+1. Verifies that the feature version exists in the local cache.
+2. Adds `<feature_name>@<version>` to `[tool.splent].features` in the product's `pyproject.toml`.
+3. Creates a versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
+4. Records the feature in `splent.manifest.json` with state **`declared`**.
+5. Reinstalls the feature via `pip install -e` in the web container and triggers Flask reload.
 
-The feature is now part of the product but not yet installed. Run `splent product:sync` to pip-install it.
+The running application picks up the new feature automatically — no restart or `product:derive` needed.
+
+If the feature is not in the cache yet, clone it first with `splent feature:clone`.
 
 ---
 
