@@ -85,7 +85,7 @@ import pytz
 from splent_framework.db import db
 
 
-class Note(db.Model):
+class Notes(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     title = db.Column(db.String(200), nullable=False)
@@ -95,53 +95,37 @@ class Note(db.Model):
     user = db.relationship("User", backref=db.backref("notes", lazy=True))
 
     def __repr__(self):
-        return f"<Note {self.title}>"
+        return f"<Notes {self.title}>"
 ```
 
 The foreign key `user.id` references the `User` model from `splent_feature_auth`. This cross-feature dependency is why UVL constraints matter -- they guarantee auth is migrated before notes.
 
 ---
 
-## Step 3 -- Define the repository
+## Step 3 -- Add a custom query to the service
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/repositories.py`:
+The scaffold already generated `services.py` with a basic `NotesService` that inherits CRUD operations from `BaseService`. You need to add one domain-specific method to filter notes by user.
 
-```python
-from splent_io.splent_feature_notes.models import Note
-from splent_framework.repositories.BaseRepository import BaseRepository
-
-
-class NoteRepository(BaseRepository):
-    def __init__(self):
-        super().__init__(Note)
-```
-
-`BaseRepository` provides `create()`, `get_by_id()`, `get_by_column()`, `update()`, `delete()`, and `count()` out of the box. The `get_by_column()` method is what you will use to filter notes by user.
-
----
-
-## Step 4 -- Define the service
-
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/services.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/services.py` and add `get_by_user`:
 
 ```python
-from splent_io.splent_feature_notes.repositories import NoteRepository
+from splent_io.splent_feature_notes.repositories import NotesRepository
 from splent_framework.services.BaseService import BaseService
 
 
-class NoteService(BaseService):
+class NotesService(BaseService):
     def __init__(self):
-        super().__init__(NoteRepository())
+        super().__init__(NotesRepository())
 
     def get_by_user(self, user_id):
         return self.repository.get_by_column("user_id", user_id)
 ```
 
-`BaseService` delegates to the repository and provides `create()`, `get_by_id()`, `update()`, `delete()`, and `count()`. You only add methods for domain-specific queries.
+`BaseService` already provides `create()`, `get_by_id()`, `update()`, `delete()`, and `count()` out of the box. The only thing you add here is `get_by_user()` — a domain-specific query that the routes will use to show notes belonging to the logged-in user.
 
 ---
 
-## Step 5 -- Define the routes
+## Step 4 -- Define the routes
 
 Edit `splent_feature_notes/src/splent_io/splent_feature_notes/routes.py`:
 
@@ -150,15 +134,15 @@ from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 
 from splent_io.splent_feature_notes import notes_bp
-from splent_io.splent_feature_notes.services import NoteService
+from splent_io.splent_feature_notes.services import NotesService
 
-note_service = NoteService()
+notes_service = NotesService()
 
 
 @notes_bp.route("/notes/", methods=["GET"])
 @login_required
 def index():
-    notes = note_service.get_by_user(current_user.id)
+    notes = notes_service.get_by_user(current_user.id)
     return render_template("notes/index.html", notes=notes)
 
 
@@ -173,7 +157,7 @@ def create():
             flash("Title is required.", "danger")
             return render_template("notes/create.html")
 
-        note_service.create(
+        notes_service.create(
             user_id=current_user.id,
             title=title,
             content=content,
@@ -187,41 +171,19 @@ def create():
 @notes_bp.route("/notes/<int:note_id>/delete", methods=["POST"])
 @login_required
 def delete(note_id):
-    note = note_service.get_or_404(note_id)
+    note = notes_service.get_or_404(note_id)
     if note.user_id != current_user.id:
         flash("Access denied.", "danger")
         return redirect(url_for("notes.index"))
 
-    note_service.delete(note_id)
+    notes_service.delete(note_id)
     flash("Note deleted.", "success")
     return redirect(url_for("notes.index"))
 ```
 
 ---
 
-## Step 6 -- Update the blueprint
-
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/__init__.py`:
-
-```python
-from splent_framework.blueprints.base_blueprint import BaseBlueprint
-
-notes_bp = BaseBlueprint("notes", __name__, template_folder="templates")
-
-
-def init_feature(app):
-    pass
-
-
-def inject_context_vars(app):
-    return {}
-```
-
-The `init_feature()` function is called during Flask startup. For notes, there is nothing to initialize, but the function must exist. `inject_context_vars()` lets you inject variables into every Jinja template -- leave it empty for now.
-
----
-
-## Step 7 -- Create the templates
+## Step 5 -- Create the templates
 
 Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/index.html`:
 
@@ -258,6 +220,9 @@ Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/
         <p class="text-muted">No notes yet. Create your first one.</p>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
 {% endblock %}{% endraw %}
 ```
 
@@ -293,12 +258,15 @@ Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/
         <button type="submit" class="btn btn-primary">Save</button>
     </form>
 </div>
+{% endblock %}
+
+{% block scripts %}
 {% endblock %}{% endraw %}
 ```
 
 ---
 
-## Step 8 -- Register hooks
+## Step 6 -- Register hooks
 
 Edit `splent_feature_notes/src/splent_io/splent_feature_notes/hooks.py`:
 
@@ -328,7 +296,7 @@ This registers a sidebar link that appears for authenticated users. The hook nam
 
 ---
 
-## Step 9 -- Integrate into the SPL
+## Step 7 -- Integrate into the SPL
 
 Your feature has a foreign key to `user.id` (from auth), so the SPL needs to know that `notes` depends on `auth`. Without this constraint, `product:validate` would not enforce the dependency and `feature:order` could load notes before auth.
 
@@ -385,7 +353,7 @@ splent product:select my_first_app
 
 ---
 
-## Step 10 -- Add the feature to the product
+## Step 8 -- Add the feature to the product
 
 ```bash
 splent feature:add splent-io/splent_feature_notes
@@ -395,7 +363,7 @@ This declares the feature in `pyproject.toml` and creates the symlink in `my_fir
 
 ---
 
-## Step 11 -- Generate and apply the migration
+## Step 9 -- Generate and apply the migration
 
 ```bash
 splent db:migrate splent_feature_notes
@@ -423,33 +391,73 @@ The migration ran in UVL order — auth's tables were already in place, so the `
 
 ---
 
-## Step 12 -- Restart and verify
+## Step 10 -- Verify in the browser
 
-```bash
-splent product:run --dev
-```
+The `feature:add` command already reinstalled the feature and restarted Flask automatically. Open the browser (use `splent product:port` if you need the URL) and log in with the seeded test user:
 
-Open the browser. You will see **Notes** in the sidebar. Click it, create a note, verify it appears in the list. The feature is fully integrated.
+- **Email:** `user1@example.com`
+- **Password:** `1234`
+
+You will see **Notes** in the sidebar. Click it, create a note, verify it appears in the list. The feature is fully integrated.
 
 ---
 
-## Step 13 -- Inspect the composition
+## Step 11 -- Inspect the composition
 
 ```bash
 splent feature:xray
 ```
 
-The notes feature now appears in the composition map with its routes (`/notes/`, `/notes/create`, `/notes/<id>/delete`), its model (`Note`), and its hook registration (`layout.sidebar.authenticated.items`).
+You will see a warning about a stale contract for `splent_feature_notes`:
+
+```
+  ⚠ 1 feature(s) with potentially stale contracts:
+    - splent_feature_notes
+
+  Update stale contracts now? [Y/n]:
+```
+
+This is normal — we added models, routes, and hooks after the initial scaffold, so the contract (which describes what the feature provides) is out of date. Press **Y** to update it automatically.
+
+After the update, the notes feature appears in the composition map with its routes (`/notes/`, `/notes/create`, `/notes/<id>/delete`), its model (`Notes`), and its hook registration (`layout.sidebar.authenticated.items`).
 
 ---
 
-## Step 14 -- View the feature contract
+## Step 12 -- View the feature contract
 
 ```bash
 splent feature:contract splent_feature_notes
 ```
 
-This auto-infers and displays the feature's contract: which models it provides, which models it depends on (User from auth), which hooks it registers, and which routes it exposes. Contracts are the formal interface between features.
+```
+  feature:contract — splent_feature_notes
+  ────────────────────────────────────────────────────────────
+
+  [tool.splent.contract.provides]
+  routes     = ["/notes/", "/notes/<int:note_id>/delete", "/notes/create"]
+  blueprints = ["notes_bp"]
+  models     = ["Notes"]
+  commands   = []
+  hooks      = ["layout.sidebar.authenticated.items"]
+  services   = ["NotesService"]
+  signals    = ["item-created"]
+  translations = []
+  docker     = []
+
+  [tool.splent.contract.requires]
+  features   = []
+  env_vars   = ["MY_VAR"]
+  signals    = ["user-registered"]
+
+  [tool.splent.contract.extensible]
+  services   = ["NotesService"]
+  templates  = ["hooks/sidebar_notes.html", "notes/create.html", "notes/index.html"]
+  models     = ["Notes"]
+  hooks      = ["layout.sidebar.authenticated.items"]
+  routes     = True
+```
+
+The contract is the formal interface of the feature — what it provides (routes, models, hooks, services), what it requires (other features, env vars, signals), and what it exposes as extensible for refinement features.
 
 ---
 

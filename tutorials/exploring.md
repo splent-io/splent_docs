@@ -24,7 +24,7 @@ Use {% include splent.html %}'s inspection tools to understand how features are 
 
 ## Prerequisites
 
-You completed [Tutorial 1](/tutorials/first-product) and have `my_first_app` running with auth, public, redis, and profile.
+You completed [Tutorial 1](/tutorials/first-product) and have `my_first_app` running with auth, public, redis, session_redis, and profile.
 
 ---
 
@@ -37,15 +37,18 @@ splent feature:status
 This shows every feature and its current lifecycle state:
 
 ```
-  Feature                                   Mode      Progress   State
-  ────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.9      pinned    ●─●─●─●   active
-  splent_io/splent_feature_public@v1.2.9    pinned    ●─●─●─●   active
-  splent_io/splent_feature_redis@v1.2.9     pinned    ●─●─●─●   active
-  splent_io/splent_feature_profile@v1.2.9   pinned    ●─●─●─●   active
+  Feature                                          Mode      Progress   State
+  ──────────────────────────────────────────────────────────────────────────────
+  splent_io/splent_feature_auth@v1.5.5             pinned    ●─●─●─●   active
+  splent_io/splent_feature_profile@v1.5.4          pinned    ●─●─●─●   active
+  splent_io/splent_feature_public@v1.5.3           pinned    ●─●─○─●   active
+  splent_io/splent_feature_redis@v1.5.4            pinned    ●─●─○─●   active
+  splent_io/splent_feature_session_redis@v1.0.5    pinned    ●─●─○─●   active
 ```
 
-States progress through the lifecycle: **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All four features are `active` because `product:derive` ran the full pipeline.
+States progress through the lifecycle: **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All five features are `active` because `product:derive` ran the full pipeline.
+
+Notice that `public`, `redis`, and `session_redis` show `○` for the migrated step — they have no database tables, so that step is skipped. The progress bar reflects this accurately.
 
 ---
 
@@ -56,15 +59,20 @@ splent feature:order --short
 ```
 
 ```
+  Feature load order — my_first_app
+  ──────────────────────────────────────────────
   #    Feature                            Requires
   ──────────────────────────────────────────────
   1    splent_feature_auth                —
-  2    splent_feature_public              —
+  2    splent_feature_profile             splent_feature_auth
   3    splent_feature_redis               —
-  4    splent_feature_profile             splent_feature_auth
+  4    splent_feature_session_redis       splent_feature_redis
+  5    splent_feature_public              —
+
+  UVL: sample_splent_spl.uvl
 ```
 
-Load order matters because features depend on each other's models and hooks. The order comes from UVL constraints: `profile => auth` means profile always loads after auth. This guarantees that the `User` model exists before `UserProfile` tries to reference it via foreign key.
+Load order matters because features depend on each other's models and hooks. The order comes from UVL constraints: `profile => auth` means profile always loads after auth, and `session_redis => redis` means the session backend loads after Redis is available. This guarantees that dependencies are satisfied before the features that need them.
 
 ---
 
@@ -90,10 +98,16 @@ splent feature:xray --validate
   ✅ Services: no collisions (2 unique)
   ✅ Models: no collisions (2 unique)
   ✅ Routes: no collisions (5 unique)
-  ✅ Blueprints: no collisions (4 unique)
+  ✅ Blueprints: no collisions (5 unique)
+  ✅ Commands: no collisions (0 unique)
+  ✅ Signals: no collisions (1 unique)
+  ℹ️  Hook 'layout.navbar.authenticated' — 2 contributors: splent_feature_auth, splent_feature_profile
+  ℹ️  Hook 'layout.scripts' — 3 contributors: splent_feature_auth, splent_feature_profile, splent_feature_public
   ✅ Hooks: 2 shared slot(s) — additive, OK
-  ✅ Layout: 6/8 hooks active
-  ✅ All 6 checks passed.
+  ℹ️  Layout: 3 unused hook(s): layout.head.css, layout.sidebar.top, layout.footer
+  ✅ Layout: 6/9 hooks active
+
+  ✅ All 8 checks passed.
 ```
 
 If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated` used by both auth and profile) are OK — they're additive by design.
@@ -141,11 +155,16 @@ splent spl:features sample_splent_spl
   - auth
   - confirmemail
   - mail
+  - mailhog
+  - notes
   - profile
   - public
   - redis
   - reset
-  - sample_splent_spl  (root)
+  - sample_splent_app  (root)
+  - session_filesystem
+  - session_redis
+  - session_type
 ```
 
 The `(root)` entry is the SPL itself — it's the top-level feature in the UVL hierarchy, not a real feature you install.
@@ -188,7 +207,7 @@ splent product:select my_first_app
 splent doctor --fast
 ```
 
-Runs 9 checks in sequence: environment, pyproject, features, dependencies, Docker, infrastructure, containers, and more. Use it whenever something feels off.
+Runs 14 checks in sequence: version, environment, pyproject, features, dependencies, product, feature status, outdated, Docker, infrastructure, containers, database, GitHub, and PyPI. Some checks are skipped with `--fast`. Use it whenever something feels off.
 
 ---
 

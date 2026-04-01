@@ -137,13 +137,28 @@ The terminal prints the URL when the server is ready (typically `http://localhos
 
 ---
 
-## Step 7 -- Open the browser
+## Step 7 -- Seed the database
 
-Navigate to the URL printed in the terminal. You will see the login page provided by `splent_feature_auth`. The authentication system, public pages, session management, and profile editing are all working -- composed from independent features.
+```bash
+splent db:seed -y
+```
+
+This populates the database with initial data (test users, sample content) provided by each feature's seeders. Without this step, the database is empty and you cannot log in.
 
 ---
 
-## Step 8 -- Stop the product
+## Step 8 -- Open the browser
+
+Navigate to the URL printed in the terminal. You will see the login page provided by `splent_feature_auth`. Log in with the seeded test user:
+
+- **Email:** `user1@example.com`
+- **Password:** `1234`
+
+The authentication system, public pages, session management, and profile editing are all working -- composed from independent features.
+
+---
+
+## Step 9 -- Stop the product
 
 ```bash
 splent product:down --dev
