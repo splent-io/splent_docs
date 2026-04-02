@@ -45,7 +45,7 @@ You have completed [Tutorial 4 -- Testing](/tutorials/testing). You are inside t
 Before releasing, you need GitHub and PyPI tokens. If you don't have them yet, run:
 
 ```bash
-splent tokens
+splent tokens:setup
 ```
 
 This prints step-by-step instructions for obtaining:
@@ -80,7 +80,7 @@ splent check:pypi
 ```
 
 {: .warning }
-> Both checks must pass before `feature:release` will work. If either fails, follow the instructions from `splent tokens` to fix them.
+> Both checks must pass before `feature:release` will work. If either fails, follow the instructions from `splent tokens:setup` to fix them.
 
 ---
 

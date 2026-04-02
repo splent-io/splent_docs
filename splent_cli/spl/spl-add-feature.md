@@ -67,6 +67,6 @@ $ splent spl:add-feature sample_splent_spl splent_feature_notes
 
 ## See also
 
-- [spl:fix](/cli/spl/fix) — add missing constraints between features already in the SPL
+- [spl:add-constraints](/cli/spl/add-constraints) — add missing constraints between features already in the SPL
 - [spl:features](/cli/spl/features) — list all features in the SPL
 - [spl:deps](/cli/spl/deps) — show feature dependencies

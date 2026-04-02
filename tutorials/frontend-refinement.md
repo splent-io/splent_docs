@@ -172,7 +172,7 @@ splent feature:contract splent_feature_notes --write
 If you haven't configured refinement yet (or want to reconfigure it), the wizard detects the new hook slots automatically:
 
 ```bash
-splent feature:refinement splent_feature_notes_tags
+splent feature:refine splent_feature_notes_tags
 ```
 
 The wizard separates hooks into two categories:

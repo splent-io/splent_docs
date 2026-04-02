@@ -74,7 +74,7 @@ Every `product:derive` and `product:build` runs pre-flight checks:
 | Check | What it catches |
 |-------|-----------------|
 | `product:validate` | Mandatory features missing, unsatisfied constraints, invalid combinations |
-| `feature:diff` | Route collisions, blueprint name conflicts, missing dependencies |
+| `product:validate` | Route collisions, blueprint name conflicts, missing dependencies |
 | `check:infra` | Port conflicts, duplicate container names, missing Docker networks |
 
 Problems are caught before Docker starts — not after a failed deploy.

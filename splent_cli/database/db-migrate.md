@@ -60,7 +60,7 @@ Migration directories are resolved via the product's `features/` symlinks first,
 
 ## Refinement features
 
-Refinement features that add columns to a base feature's table (via mixins) are fully supported. The `feature:refinement` wizard configures the migration scope automatically so that Alembic detects `add_column` operations on the base table.
+Refinement features that add columns to a base feature's table (via mixins) are fully supported. The `feature:refine` wizard configures the migration scope automatically so that Alembic detects `add_column` operations on the base table.
 
 ---
 

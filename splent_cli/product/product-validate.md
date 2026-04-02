@@ -10,7 +10,16 @@ nav_order: 3
 # product:validate
 {: .no_toc }
 
-Validate the current feature selection in `pyproject.toml` against the UVL model.
+Validate the product: configuration, compatibility, and dependencies.
+{: .fs-4 .fw-300 }
+
+---
+
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
@@ -22,20 +31,70 @@ splent product:validate [--pyproject PATH] [--print-config] [--features "feat1,f
 
 ---
 
+## Description
+
+Runs three validation phases and gives a single verdict:
+
+| Phase | What it checks | Fails when |
+|-------|---------------|------------|
+| **1. Configuration (UVL)** | Is the feature selection satisfiable? | Mandatory features missing, mutual exclusions violated, cross-tree constraints broken |
+| **2. Compatibility (contracts)** | Route, blueprint, model, or service collisions between features | Two features register the same route or blueprint name |
+| **3. Dependencies (imports)** | Do Python imports in feature code respect UVL constraints? | A feature imports another without a UVL dependency declaration |
+
+All three phases must pass for the product to be valid.
+
+---
+
+## Example output
+
+```
+  Validating my_first_app...
+
+  1. Configuration (UVL)
+     ✅ Feature selection is satisfiable (9 features)
+
+  2. Compatibility (contracts)
+     ✅ No collisions detected
+     ℹ️  3 informational note(s)
+
+  3. Dependencies (imports)
+     ✅ All imports respect UVL constraints (12 checks)
+
+  ✅ Product is valid.
+```
+
+---
+
 ## Options
 
 | Option | Description |
 |--------|-------------|
+| `--only` | Run a single phase: `config` (UVL SAT), `compat` (contracts), or `deps` (imports). |
 | `--pyproject` | Override the `pyproject.toml` path. |
-| `--print-config` | Print the resolved feature configuration before validation. |
+| `--print-config` | Print the resolved feature configuration (0/1 assignment). |
 | `--features` | Validate a comma-separated list of features instead of reading from `pyproject.toml`. |
+
+### Running a single phase
+
+```bash
+splent product:validate --only config   # Only UVL satisfiability
+splent product:validate --only compat   # Only contract compatibility
+splent product:validate --only deps     # Only import constraints
+```
 
 ---
 
-## Description
+## When to use
 
-Compares the features listed in `pyproject.toml` against the constraints defined in the UVL model. Reports any violations (e.g. mandatory features missing, mutually exclusive features selected, unsatisfied cross-tree constraints).
+- After adding or removing features from a product
+- Before running `product:derive` or `product:build` (both run this as pre-flight)
+- In CI/CD pipelines to catch configuration issues early
 
-Run this after adding or removing features to ensure the product configuration remains valid.
+---
 
-Use `--features` to validate an arbitrary feature combination without modifying `pyproject.toml`.
+## See also
+
+- [`feature:compat`](/cli/feature/compat) — compare two specific features
+- [`feature:xray`](/cli/feature/xray) — visualize refinements and hook usage
+- [`product:derive`](/cli/product/derive) — full derivation pipeline (runs validate as pre-flight)
+- [`product:missing`](/cli/product/missing) — list features required but not declared

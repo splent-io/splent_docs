@@ -21,7 +21,7 @@ These commands handle discovering, creating, selecting, and configuring products
 | [`product:select`](/cli/product/select) | Set the active product (`SPLENT_APP`) |
 | [`product:deselect`](/cli/product/deselect) | Enter detached mode (clear `SPLENT_APP`) |
 | [`product:create`](/cli/product/create) | Scaffold a new product |
-| [`product:sync`](/cli/product/sync) | Clone and link all declared features |
+| [`product:resolve`](/cli/product/resolve) | Clone and link all declared features |
 | [`product:env`](/cli/product/env) | Generate and merge `.env` files |
 | [`product:configure`](/cli/product/configure) | Interactive feature configurator with constraint propagation |
 | [`product:derive`](/cli/product/derive) | Full SPL derivation pipeline (sync, env, up, run) |

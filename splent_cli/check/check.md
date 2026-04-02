@@ -16,4 +16,4 @@ Commands for verifying external credentials, service connectivity, and infrastru
 | [check:docker](check-docker) | Docker daemon and Compose availability |
 | [check:infra](check-infra) | Validate Docker infrastructure declarations (ports, services, networks) |
 | [check:features](check-features) | Feature cache, symlinks, install state |
-| [check:deps](check-deps) | Dependency constraint validation |
+| [product:validate](product-validate) | Dependency constraint validation |

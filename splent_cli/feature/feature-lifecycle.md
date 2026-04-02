@@ -24,7 +24,7 @@ These commands cover the full lifecycle of a feature -- creating new ones, acqui
 | [`feature:remove`](/cli/feature/remove) | Remove an editable feature from the active product |
 | [`feature:attach`](/cli/feature/attach) | Pin a released version to the active product. Use `--dev` or `--prod` for env-specific features. |
 | [`feature:detach`](/cli/feature/detach) | Unpin a versioned feature from the active product |
-| [`feature:edit`](/cli/feature/edit) | Convert a versioned snapshot to an editable clone |
+| [`feature:unlock`](/cli/feature/unlock) | Convert a versioned snapshot to an editable clone |
 | [`feature:delete`](/cli/feature/delete) | Delete a versioned snapshot from the cache |
 | [`feature:discard`](/cli/feature/discard) | Discard an editable clone from the cache |
 

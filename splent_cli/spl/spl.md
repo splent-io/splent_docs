@@ -19,7 +19,7 @@ Commands for managing the SPL catalog — creating, querying, and maintaining So
 | [spl:add-feature](/cli/spl/add-feature) | Add a feature with auto-detected constraints |
 | [spl:features](/cli/spl/features) | List features in an SPL |
 | [spl:deps](/cli/spl/deps) | Show feature dependencies |
-| [spl:configs](/cli/spl/configs) | Count valid configurations |
+| [spl:configurations](/cli/spl/configurations) | Count valid configurations |
 | [spl:info](/cli/spl/info) | Show SPL metadata |
 | [spl:fetch](/cli/spl/fetch) | Download UVL from UVLHub |
-| [spl:fix](/cli/spl/fix) | Add missing constraints interactively |
+| [spl:add-constraints](/cli/spl/add-constraints) | Add missing constraints interactively |

@@ -1,13 +1,13 @@
 ---
 layout: default
-title: product:complete
+title: product:auto-require
 parent: Product Inspection
 grand_parent: SPLENT CLI
-permalink: /cli/product/complete
+permalink: /cli/product/auto-require
 nav_order: 5
 ---
 
-# product:complete
+# product:auto-require
 {: .no_toc }
 
 Automatically add missing required features to `pyproject.toml` based on UVL constraints.
@@ -17,7 +17,7 @@ Automatically add missing required features to `pyproject.toml` based on UVL con
 ## Usage
 
 ```
-splent product:complete [--pyproject PATH] [--default-org ORG] [--yes] [--dry-run]
+splent product:auto-require [--pyproject PATH] [--default-org ORG] [--yes] [--dry-run]
 ```
 
 ### Examples
@@ -25,13 +25,13 @@ splent product:complete [--pyproject PATH] [--default-org ORG] [--yes] [--dry-ru
 Preview what would be added without modifying files:
 
 ```
-splent product:complete --dry-run
+splent product:auto-require --dry-run
 ```
 
 Apply changes automatically without a confirmation prompt:
 
 ```
-splent product:complete --yes
+splent product:auto-require --yes
 ```
 
 ---

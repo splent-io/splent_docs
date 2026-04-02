@@ -23,4 +23,4 @@ These commands help you browse and understand the features in your product. Use 
 | [`feature:search`](/cli/feature/search) | Browse available features on GitHub |
 | [`feature:versions`](/cli/feature/versions) | List all available versions of a feature on GitHub and PyPI |
 | [`feature:xray`](/cli/feature/xray) | Deep-inspect a feature's internal structure and metadata |
-| [`feature:diff`](/cli/feature/diff) | Compare two feature contracts (or all product features with `--all`) and report conflicts |
+| [`product:validate`](/cli/feature/diff) | Compare two feature contracts (or all product features with `--all`) and report conflicts |

@@ -1,13 +1,13 @@
 ---
 layout: default
-title: feature:edit
+title: feature:unlock
 parent: Feature Lifecycle
 grand_parent: SPLENT CLI
-permalink: /cli/feature/edit
+permalink: /cli/feature/unlock
 nav_order: 8
 ---
 
-# feature:edit
+# feature:unlock
 {: .no_toc }
 
 Convert one or all versioned (pinned) features to editable at the workspace root.
@@ -17,7 +17,7 @@ Convert one or all versioned (pinned) features to editable at the workspace root
 ## Usage
 
 ```
-splent feature:edit [<feature_name>] [--all] [--force]
+splent feature:unlock [<feature_name>] [--all] [--force]
 ```
 
 | Argument / Option | Description |
@@ -33,13 +33,13 @@ splent feature:edit [<feature_name>] [--all] [--force]
 Convert a single feature:
 
 ```
-splent feature:edit auth --force
+splent feature:unlock auth --force
 ```
 
 Convert all versioned features at once:
 
 ```
-splent feature:edit --all --force
+splent feature:unlock --all --force
 ```
 
 ### Example output

@@ -1,13 +1,13 @@
 ---
 layout: default
-title: product:sync
+title: product:resolve
 parent: Product Setup
 grand_parent: SPLENT CLI
-permalink: /cli/product/sync
+permalink: /cli/product/resolve
 nav_order: 5
 ---
 
-# product:sync
+# product:resolve
 {: .no_toc }
 
 Synchronize all versioned features declared in the active product.
@@ -17,13 +17,13 @@ Synchronize all versioned features declared in the active product.
 ## Usage
 
 ```
-splent product:sync
+splent product:resolve
 ```
 
 Force re-download of features:
 
 ```
-splent product:sync --force
+splent product:resolve --force
 ```
 
 ---

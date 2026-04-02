@@ -49,4 +49,4 @@ Also part of [`splent doctor`](/cli/doctor) (phase 4).
 ## See also
 
 - [feature:status](/cli/feature/status) — lifecycle state (declared → active) and mode (pinned/editable)
-- [product:sync](/cli/product/sync) — fix missing cache entries and symlinks
+- [product:resolve](/cli/product/resolve) — fix missing cache entries and symlinks

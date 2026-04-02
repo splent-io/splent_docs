@@ -1,13 +1,13 @@
 ---
 layout: default
-title: clear:pycache
+title: clear:build
 parent: Clear
 grand_parent: SPLENT CLI
 permalink: /cli/clear/pycache
 nav_order: 1
 ---
 
-# clear:pycache
+# clear:build
 {: .no_toc }
 
 Clear Python bytecode cache and build artifacts from the workspace.
@@ -17,7 +17,7 @@ Clear Python bytecode cache and build artifacts from the workspace.
 ## Usage
 
 ```
-splent clear:pycache
+splent clear:build
 ```
 
 ---

@@ -77,7 +77,7 @@ splent feature:status [--json] [--integrity] [--fix] [--timeline]
 
 Reads `splent.manifest.json` at the product root and renders a summary table with the current lifecycle state of each feature.
 
-Only features declared in the current `pyproject.toml` are shown. Stale entries from previous versions are hidden — run `splent product:sync` to clean them up.
+Only features declared in the current `pyproject.toml` are shown. Stale entries from previous versions are hidden — run `splent product:resolve` to clean them up.
 
 If `splent.manifest.json` does not exist yet, the command falls back to reading `pyproject.toml` and reports all features as `declared`.
 
@@ -100,7 +100,7 @@ If `splent.manifest.json` does not exist yet, the command falls back to reading 
 | Operation | State change | Who triggers it |
 |-----------|-------------|-----------------|
 | `splent feature:add` / `feature:attach` | → `declared` | Developer (CLI) |
-| `splent product:sync` | ensures `declared` for new entries, cleans stale | Developer (CLI) |
+| `splent product:resolve` | ensures `declared` for new entries, cleans stale | Developer (CLI) |
 | `00_install_features.sh` (pip install) | declared → `installed` | Startup script |
 | `splent db:upgrade` / `db:migrate` | installed → `migrated` | Developer or startup script |
 | `splent db:reset` | re-applies → `migrated` | Developer (CLI) |
@@ -118,7 +118,7 @@ Commands that modify feature structure are blocked if the feature is in `migrate
 |----------------|----------------------|
 | `feature:remove` | `splent db:rollback <feature>` |
 | `feature:detach` | `splent db:rollback <feature>` |
-| `feature:edit` | `splent db:rollback <feature>` |
+| `feature:unlock` | `splent db:rollback <feature>` |
 | `feature:rename` | `splent db:rollback <feature>` |
 
 Use `--force` to bypass these guards when you know what you're doing.
@@ -250,4 +250,4 @@ splent feature:status --timeline
 
 - [Feature lifecycle](/foundations/feature-lifecycle) — full state machine documentation
 - [Feature state — splent.manifest.json](/foundations/sources-of-truth/feature-state) — manifest format reference
-- [product:sync](/cli/product/sync) — sync features and clean stale manifest entries
+- [product:resolve](/cli/product/resolve) — sync features and clean stale manifest entries

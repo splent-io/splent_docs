@@ -297,7 +297,7 @@ splent feature:test notes -k test_create_note
 ## Step 6 -- Check dependency consistency
 
 ```bash
-splent check:deps
+splent product:validate
 ```
 
 This verifies that the Python imports in `splent_feature_notes` are consistent with the UVL constraints. Since notes imports `User` from auth, and the UVL declares `notes => auth`, the check passes. If you imported from a feature without declaring the dependency in the UVL, this command would flag it.
@@ -325,7 +325,7 @@ This runs unit tests across all features in the product (auth, public, redis, se
 | **Functional tests** | Use Flask's test client, verify routes return correct responses |
 | **Fixtures** | `test_app` and `test_client` from the framework, custom fixtures in `conftest.py` |
 | **feature:test** | Run tests by feature and level (`--unit`, `--integration`, `--functional`) |
-| **check:deps** | Verify Python imports match UVL dependency declarations |
+| **product:validate** | Verify Python imports match UVL dependency declarations |
 | **product:test** | Batch-run tests across all features in a product |
 
 ---

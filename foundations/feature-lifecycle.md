@@ -35,7 +35,7 @@ State transitions are triggered by CLI commands, startup scripts, and the Flask 
                       feature:attach      ▼        feature:delete
                                      [declared] ─────────────────→ (absent)
                                           │  ▲
-                   product:sync /         │  │ feature:remove
+                   product:resolve /         │  │ feature:remove
                    pip install            │  │ feature:detach
                                           ▼  │
                                      [installed]
@@ -84,7 +84,7 @@ The feature is registered in the product's `pyproject.toml` and a symlink exists
 Reached by:
 - `splent feature:add <ns>/<name>` — editable (unversioned) feature
 - `splent feature:attach <ns>/<name> <version>` — pinned release
-- `splent product:sync` — ensures all features have at least a "declared" entry
+- `splent product:resolve` — ensures all features have at least a "declared" entry
 
 Reversed by:
 - `splent feature:remove` — removes from product, returns feature to *cached*
@@ -135,7 +135,7 @@ At this stage:
 - No blueprints are registered yet
 
 {: .warning }
-Removing a *migrated* feature requires running `splent db:rollback <feature>` first. The CLI will block `feature:remove`, `feature:detach`, `feature:edit`, and `feature:upgrade` on migrated features unless `--force` is used.
+Removing a *migrated* feature requires running `splent db:rollback <feature>` first. The CLI will block `feature:remove`, `feature:detach`, `feature:unlock`, and `feature:upgrade` on migrated features unless `--force` is used.
 
 ---
 
@@ -176,7 +176,7 @@ Commands that modify a feature's structure are blocked if the feature has applie
 |---------|-----------------|----------|
 | `feature:remove` | migrated, active | Run `db:rollback <feature>` first |
 | `feature:detach` | migrated, active | Run `db:rollback <feature>` first |
-| `feature:edit` | migrated, active | Run `db:rollback <feature>` first |
+| `feature:unlock` | migrated, active | Run `db:rollback <feature>` first |
 | `feature:upgrade` | migrated, active | Run `db:rollback <feature>` first |
 
 All blocked commands accept `--force` to bypass the check when you know what you're doing.
@@ -191,7 +191,7 @@ These transitions happen automatically — no manual intervention needed:
 | `splent db:upgrade` succeeds | installed → migrated | `db:upgrade`, `db:migrate`, `db:reset` |
 | Flask loads feature | migrated → active | `FeatureManager.register_features()` |
 | `splent db:rollback` (full) | migrated → installed | `db:rollback` |
-| `splent product:sync` | (new entries) → declared | `product:sync` |
+| `splent product:resolve` | (new entries) → declared | `product:resolve` |
 
 ---
 
@@ -285,13 +285,13 @@ splent feature:status
   Modes:    pinned = versioned release   editable = local development
 ```
 
-`splent feature:status` only shows features declared in the current `pyproject.toml`. Stale entries from previous versions are hidden and can be cleaned up with `splent product:sync`.
+`splent feature:status` only shows features declared in the current `pyproject.toml`. Stale entries from previous versions are hidden and can be cleaned up with `splent product:resolve`.
 
 ---
 
 ## Manifest cleanup
 
-When upgrading features to a new version (e.g., `v1.2.2` → `v1.2.7`), the old manifest entries become stale. `splent product:sync` automatically:
+When upgrading features to a new version (e.g., `v1.2.2` → `v1.2.7`), the old manifest entries become stale. `splent product:resolve` automatically:
 
 1. Removes entries for features no longer in `pyproject.toml`
 2. Ensures every current feature has at least a "declared" entry
@@ -304,7 +304,7 @@ The lifecycle maps to four distinct system layers:
 
 | Layer | States | System | Who updates manifest |
 |-------|--------|--------|---------------------|
-| Configuration | declared | `pyproject.toml` + symlinks | `feature:add`, `feature:attach`, `product:sync` |
+| Configuration | declared | `pyproject.toml` + symlinks | `feature:add`, `feature:attach`, `product:resolve` |
 | Environment | installed | Python environment, pip | `00_install_features.sh` startup script |
 | Persistence | migrated | Database schema (Alembic) | `db:upgrade`, `db:migrate`, `db:reset` |
 | Runtime | active, disabled | Flask app, blueprints | `FeatureManager.register_features()` |

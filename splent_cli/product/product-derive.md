@@ -45,16 +45,16 @@ For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict c
 | Check | Command | What it validates |
 |-------|---------|-------------------|
 | 1 | `product:validate` | The product's feature selection is satisfiable under the UVL variability model (resolved from `splent_catalog/` via the product's `spl` setting, with legacy fallback). |
-| 2 | `feature:diff --all` | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). |
+| 2 | `product:validate` | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). |
 
 {: .warning }
-`product:derive` will **not** proceed if `product:validate` fails or if `feature:diff --all` reports any errors. Warnings and info findings do not block derivation.
+`product:derive` will **not** proceed if `product:validate` fails or if `product:validate` reports any errors. Warnings and info findings do not block derivation.
 
 ### Derivation pipeline
 
 | Step | Command | Description |
 |------|---------|-------------|
-| 1 | `product:sync` | Download and cache all versioned features declared in `pyproject.toml`. |
+| 1 | `product:resolve` | Download and cache all versioned features declared in `pyproject.toml`. |
 | 2 | `product:env --generate --all --dev` | Generate `.env` files for the product and all its features. |
 | 3 | `product:env --merge --dev` | Merge feature environment variables into the product `.env`. |
 | 4 | `product:up --dev` | Start all Docker Compose stacks (features + product). |
@@ -115,12 +115,12 @@ If a pre-flight check fails:
 
 - In `--prod` mode, the pipeline runs `product:build` followed by `product:deploy` instead of the dev-oriented steps.
 - Individual steps can always be run separately if you need finer control.
-- To inspect pre-flight results without running the pipeline use `splent product:validate` and `splent feature:diff --all` directly.
+- To inspect pre-flight results without running the pipeline use `splent product:validate` and `splent product:validate` directly.
 
 ---
 
 ## See also
 
 - [`product:validate`](/cli/product/validate) — validate the feature selection against the UVL model
-- [`feature:diff`](/cli/feature/diff) — compare feature contracts and report conflicts
-- [`product:sync`](/cli/product/sync) — step 1 of the pipeline, run independently
+- [`product:validate`](/cli/feature/diff) — compare feature contracts and report conflicts
+- [`product:resolve`](/cli/product/resolve) — step 1 of the pipeline, run independently

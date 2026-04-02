@@ -41,7 +41,7 @@ features = [
 ]
 ```
 
-Run `product:sync` to clone any missing features and create their symlinks.
+Run `product:resolve` to clone any missing features and create their symlinks.
 
 ---
 
@@ -50,7 +50,7 @@ Run `product:sync` to clone any missing features and create their symlinks.
 ```
 product:select   →  set the active product
 product:deselect →  enter detached mode
-product:sync     →  clone & link all declared features
+product:resolve     →  clone & link all declared features
 product:env      →  generate and merge .env files
 product:up       →  start Docker Compose services
 product:run      →  execute the entrypoint inside the container

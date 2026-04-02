@@ -61,7 +61,7 @@ feature:add / feature:attach
     ↓
   [declared]  — registered in pyproject.toml + symlinked + tracked in splent.manifest.json
 
-product:sync / 00_install_features.sh
+product:resolve / 00_install_features.sh
     ↓
   [installed]  — pip-installed, importable
 

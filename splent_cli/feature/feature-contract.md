@@ -164,7 +164,7 @@ When changes are detected:
 | You registered a new hook slot | `feature:contract --write` |
 | You added a dependency on another feature | `feature:contract --write` |
 | You want to preview the contract before releasing | `feature:contract` (dry-run) |
-| You are about to run `feature:diff --all` and want accurate contracts | `feature:contract --write` on each feature |
+| You are about to run `product:validate` and want accurate contracts | `feature:contract --write` on each feature |
 
 ---
 
@@ -177,7 +177,7 @@ When changes are detected:
 ## See also
 
 - [`feature:release`](/cli/feature/release) — full release pipeline (delegates to `update_contract()`)
-- [`feature:diff`](/cli/feature/diff) — compare contracts between features
+- [`product:validate`](/cli/feature/diff) — compare contracts between features
 - [`feature:hooks`](/cli/feature/hooks) — list registered hooks
 - [`export:puml`](/cli/export/puml) — generate diagrams from contracts
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference

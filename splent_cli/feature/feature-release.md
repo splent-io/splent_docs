@@ -197,7 +197,7 @@ If `--attach` is used, the feature version is also linked to the active product 
 
 ## Notes
 
-- The feature must be in editable (non-versioned) state at workspace root. Use `feature:edit` first to convert a versioned snapshot.
+- The feature must be in editable (non-versioned) state at workspace root. Use `feature:unlock` first to convert a versioned snapshot.
 - The semver wizard fetches the latest GitHub tag to compute the next version. If no tags exist yet, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`.
 - The wizard offers patch, minor, major, and cancel. Choosing cancel aborts immediately. The wizard also ends with a `Proceed?` confirmation before doing anything irreversible.
 - Passing an explicit `<version>` skips the wizard entirely — useful in CI or when you know exactly what to release.
@@ -209,7 +209,7 @@ If `--attach` is used, the feature version is also linked to the active product 
 
 - [`feature:contract`](/cli/feature/contract) — infer/update contract independently (same logic used here)
 - [`feature:attach`](/cli/feature/attach) — pin a released version to a product
-- [`feature:diff`](/cli/feature/diff) — compare two feature contracts before releasing
+- [`product:validate`](/cli/feature/diff) — compare two feature contracts before releasing
 - [`feature:status`](/cli/feature/status) — verify state after attaching
 - [`export:puml`](/cli/export/puml) — generate diagrams from contracts
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference

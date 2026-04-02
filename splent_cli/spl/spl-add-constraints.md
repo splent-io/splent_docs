@@ -1,13 +1,13 @@
 ---
 layout: default
-title: "spl:fix"
+title: "spl:add-constraints"
 parent: SPL
 grand_parent: SPLENT CLI
-permalink: /cli/spl/fix
+permalink: /cli/spl/add-constraints
 nav_order: 9
 ---
 
-# spl:fix
+# spl:add-constraints
 {: .no_toc }
 
 Interactive wizard to add missing UVL constraints based on code analysis.
@@ -17,7 +17,7 @@ Interactive wizard to add missing UVL constraints based on code analysis.
 ## Usage
 
 ```
-splent spl:fix
+splent spl:add-constraints
 ```
 
 ---
@@ -39,7 +39,7 @@ This ensures the UVL model stays in sync with the actual code dependencies witho
 ## Example
 
 ```
-splent spl:fix
+splent spl:add-constraints
 
   Scanning feature imports...
 
@@ -68,4 +68,4 @@ splent spl:fix
 
 - [`product:validate`](/cli/product/validate) — validate UVL model syntax
 - [`spl:deps`](/cli/spl/deps) — show dependency tree from UVL
-- [`check:deps`](/cli/check/deps) — validate code imports match UVL constraints
+- [`product:validate` (phase 3)](/cli/product/validate) — validate code imports match UVL constraints

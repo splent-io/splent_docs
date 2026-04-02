@@ -17,7 +17,7 @@ Run Ruff to lint and optionally auto-fix and reformat the project.
 ## Usage
 
 ```
-splent linter [--fix] [--target <target>]...
+splent lint [--fix] [--target <target>]...
 ```
 
 ### Examples
@@ -25,25 +25,25 @@ splent linter [--fix] [--target <target>]...
 Lint everything:
 
 ```
-splent linter
+splent lint
 ```
 
 Lint and auto-fix + reformat everything:
 
 ```
-splent linter --fix
+splent lint --fix
 ```
 
 Lint only the CLI:
 
 ```
-splent linter --target cli
+splent lint --target cli
 ```
 
 Fix only the app and its features:
 
 ```
-splent linter --fix --target app --target features
+splent lint --fix --target app --target features
 ```
 
 ---

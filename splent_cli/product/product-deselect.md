@@ -46,7 +46,7 @@ Some commands require **detached mode** (no product selected):
 | `product:test --product <name>` | Batch testing across products |
 | `spl:create` | Creating a new SPL |
 | `spl:list` | Listing SPLs |
-| `spl:features`, `spl:deps`, `spl:configs`, etc. | Querying SPL definitions |
+| `spl:features`, `spl:deps`, `spl:configurations`, etc. | Querying SPL definitions |
 
 ---
 

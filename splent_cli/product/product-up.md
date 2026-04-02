@@ -50,12 +50,14 @@ Uses, in order:
 This command:
 
 - Reads the declared features from the active product `pyproject.toml`.
-- For each feature, launches its Docker Compose stack from the cached feature directory:
+- Resolves the UVL dependency order for all declared features.
+- Launches each feature's Docker Compose stack **in UVL dependency order** from:
   - `<workspace>/.splent_cache/features/<feature>/docker/`
+- After each feature launch, **waits for its health checks to pass** before starting the next feature. This ensures that dependent services (e.g., a mail feature that depends on redis) only start once their dependencies are healthy.
 - Launches the product Docker Compose stack last from:
   - `<workspace>/<product>/docker/`
 
-Each stack is started with `docker compose up -d` using an isolated compose project name derived from the component name and the environment.
+Each stack is started with `docker compose up -d` using an isolated compose project name derived from the component name and the environment. If a service does not define a health check, it is considered ready immediately after container creation.
 
 ---
 

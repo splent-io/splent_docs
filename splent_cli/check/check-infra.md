@@ -30,6 +30,16 @@ splent check:infra
 ### Networks
 - **External network availability**: Verifies that all networks declared as `external: true` actually exist in Docker.
 
+### Build contexts
+- **Dockerfile existence**: Verifies that every service with a `build:` directive points to a valid build context directory containing a `Dockerfile`.
+- **Context path resolution**: Checks that relative build context paths resolve correctly from the feature's `docker/` directory.
+
+### Health checks
+- **Health check coverage**: Warns when a service does not define a `healthcheck`. Services without health checks cannot participate in ordered startup via `depends_on: condition: service_healthy`.
+
+### Volumes
+- **Volume name conflicts**: Detects when multiple features declare the same named volume with incompatible configurations (e.g., different drivers or driver options).
+
 ## Output
 
 ```
@@ -46,7 +56,17 @@ splent check:infra
   Networks
   [OK] Network 'splent_network' exists
 
-  All passed with 1 warning(s) (5 checks OK).
+  Build contexts
+  [OK] All build contexts resolve to valid Dockerfiles (2 services)
+
+  Health checks
+  [WARN] Service 'mailhog' has no healthcheck defined
+  [OK] 3 of 4 services define health checks
+
+  Volumes
+  [OK] No volume name conflicts (2 named volumes)
+
+  All passed with 2 warning(s) (8 checks OK).
 ```
 
 ## Integration

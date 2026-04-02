@@ -69,4 +69,4 @@ State in `splent.manifest.json`: `declared`, mode: `editable`
 - [`feature:attach`](/cli/feature/attach) — add a versioned (pinned) release instead
 - [`feature:remove`](/cli/feature/remove) — undo this operation
 - [`feature:status`](/cli/feature/status) — verify the feature state
-- [`product:sync`](/cli/product/sync) — re-sync all symlinks
+- [`product:resolve`](/cli/product/resolve) — re-sync all symlinks

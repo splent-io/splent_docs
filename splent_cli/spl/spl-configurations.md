@@ -1,13 +1,13 @@
 ---
 layout: default
-title: "spl:configs"
+title: "spl:configurations"
 parent: SPL
 grand_parent: SPLENT CLI
-permalink: /cli/spl/configs
+permalink: /cli/spl/configurations
 nav_order: 6
 ---
 
-# spl:configs
+# spl:configurations
 {: .no_toc }
 
 Print the number of valid configurations represented by the UVL model.
@@ -17,7 +17,7 @@ Print the number of valid configurations represented by the UVL model.
 ## Usage
 
 ```
-splent spl:configs [--workspace PATH] [--pyproject PATH] [--with-sat]
+splent spl:configurations [--workspace PATH] [--pyproject PATH] [--with-sat]
 ```
 
 ---

@@ -94,4 +94,4 @@ When `--upgrade` is passed, all outdated features are upgraded by delegating to 
 - `feature:upgrade` -- upgrade a single feature.
 - `feature:pin` -- pin editable features to their latest cached version.
 - `cache:prune` -- clean up old cached versions after upgrading.
-- `product:sync` -- update symlinks after upgrading.
+- `product:resolve` -- update symlinks after upgrading.

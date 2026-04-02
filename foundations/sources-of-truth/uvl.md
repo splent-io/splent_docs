@@ -126,7 +126,7 @@ These constraints are enforced by `product:validate` before derivation.
 | `feature:order` | Feature tree + constraints | Resolves the topological load order (dependencies load first) |
 | `db:seed` | Feature tree + constraints | Runs seeders in topological order |
 | `splent_framework` (FeatureLoadOrderResolver) | Feature tree + constraints | Determines runtime feature registration order |
-| `feature:diff --all` | Indirectly (via load order) | Checks inter-feature contract conflicts in dependency order |
+| `product:validate` | Indirectly (via load order) | Checks inter-feature contract conflicts in dependency order |
 
 ---
 
@@ -148,7 +148,7 @@ For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold t
 
 ### Fixing constraints
 
-`spl:fix` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model — they are shared across all products that derive from it.
+`spl:add-constraints` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model — they are shared across all products that derive from it.
 
 ### Validating
 
@@ -181,6 +181,6 @@ Both are required. A product with a valid `pyproject.toml` but an invalid UVL co
 
 - [`spl:fetch`](/cli/spl/fetch) — download the canonical UVL from UVLHub
 - [`product:validate`](/cli/product/validate) — validate the current feature selection
-- [`product:complete`](/cli/product/complete) — synchronise the local UVL with the published version
+- [`product:auto-require`](/cli/product/auto-require) — synchronise the local UVL with the published version
 - [`feature:order`](/cli/feature/order) — display the resolved load order
 - [UVLHub](https://www.uvlhub.io/) — public registry for UVL models

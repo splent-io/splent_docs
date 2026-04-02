@@ -116,7 +116,7 @@ Use `db:seed --reset` for day-to-day development. Use `db:reset` only when the s
 
 - `SPLENT_APP` must be set.
 - The database must be reachable.
-- Features must be installed (`splent product:sync`).
+- Features must be installed (`splent product:resolve`).
 
 ---
 

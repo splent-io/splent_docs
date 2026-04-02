@@ -1,13 +1,13 @@
 ---
 layout: default
-title: product:docker
+title: product:containers
 parent: Product Runtime
 grand_parent: SPLENT CLI
-permalink: /cli/product/docker
+permalink: /cli/product/containers
 nav_order: 9
 ---
 
-# product:docker
+# product:containers
 {: .no_toc }
 
 Show Docker container status for the active product **and all its features**.
@@ -17,7 +17,7 @@ Show Docker container status for the active product **and all its features**.
 ## Usage
 
 ```
-splent product:docker [--dev] [--prod]
+splent product:containers [--dev] [--prod]
 ```
 
 ## Example output

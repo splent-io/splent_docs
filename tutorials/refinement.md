@@ -67,7 +67,7 @@ Re-select the product and run the refinement wizard:
 
 ```bash
 splent product:select my_first_app
-splent feature:refinement splent_feature_notes_tags
+splent feature:refine splent_feature_notes_tags
 ```
 
 The wizard reads the contracts of all features in the product and presents their extensible points interactively:
@@ -454,7 +454,7 @@ splent db:upgrade
 | **Refinement** | A feature that extends another without modifying its source code |
 | **Model mixin** | `refine_model()` injects columns and methods into existing SQLAlchemy models |
 | **Service override** | `refine_service()` replaces a service class — all consumers get the new version |
-| **Refinement wizard** | `feature:refinement` reads contracts, generates pyproject, scaffolds code, and configures migrations |
+| **Refinement wizard** | `feature:refine` reads contracts, generates pyproject, scaffolds code, and configures migrations |
 | **UVL constraint** | `notes_tags => notes` ensures the dependency is formally declared and validated |
 | **Reversible uninstall** | `db:rollback` + `feature:remove` cleanly undoes everything |
 

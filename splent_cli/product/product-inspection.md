@@ -21,7 +21,7 @@ These commands help you understand the current state of a product. Use them to r
 | [`product:routes`](/cli/product/routes) | Show all HTTP routes with feature attribution |
 | [`product:validate`](/cli/product/validate) | Validate product configuration against the SPL |
 | [`product:missing`](/cli/product/missing) | List features required by UVL but not declared |
-| [`product:complete`](/cli/product/complete) | Add missing required features to pyproject |
+| [`product:auto-require`](/cli/product/auto-require) | Add missing required features to pyproject |
 | [`product:test`](/cli/product/test) | Run all feature tests for one or more products |
 | [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
 | [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |

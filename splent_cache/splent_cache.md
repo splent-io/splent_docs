@@ -47,7 +47,7 @@ Namespaces map to GitHub organisations, with `-` replaced by `_` on the filesyst
 **Pinned** features have a version (e.g. `splent-io/splent_feature_auth@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. All files are `chmod` read-only after clone. The CLI blocks operations that would modify them (e.g., `db:migrate` refuses to generate migrations for pinned features).
 
 To transition between modes:
-- **Pinned → editable**: `splent feature:edit <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
+- **Pinned → editable**: `splent feature:unlock <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
 - **Editable → pinned**: `splent feature:release` + `splent feature:attach` (publishes, clones snapshot, locks)
 
 ---
@@ -64,7 +64,7 @@ features/splent_io/splent_feature_auth@v1.2.7 → ../../../.splent_cache/feature
 features/splent_io/splent_feature_auth → ../../../splent_feature_auth
 ```
 
-`product:sync` creates and updates these symlinks automatically. If a cache entry or workspace root directory is deleted without going through the CLI, the symlink becomes broken. Cache cleanup commands handle this automatically.
+`product:resolve` creates and updates these symlinks automatically. If a cache entry or workspace root directory is deleted without going through the CLI, the symlink becomes broken. Cache cleanup commands handle this automatically.
 
 ---
 
@@ -72,7 +72,7 @@ features/splent_io/splent_feature_auth → ../../../splent_feature_auth
 
 **Reproducibility.** A product that declares `splent_feature_auth@v1.2.7` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
 
-**Speed.** Features are cloned once and reused. Running `product:sync` on a machine that already has the cache is near-instant.
+**Speed.** Features are cloned once and reused. Running `product:resolve` on a machine that already has the cache is near-instant.
 
 **Multiple versions coexisting.** You can have `@v1.0.0` and `@v1.2.7` of the same feature cached at the same time. Different products can reference different versions without conflict.
 

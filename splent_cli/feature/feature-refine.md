@@ -1,13 +1,13 @@
 ---
 layout: default
-title: feature:refinement
+title: feature:refine
 parent: Feature Contracts & Hooks
 grand_parent: SPLENT CLI
-permalink: /cli/feature/refinement
+permalink: /cli/feature/refine
 nav_order: 4
 ---
 
-# feature:refinement
+# feature:refine
 {: .no_toc }
 
 Interactive wizard to configure refinement for a feature — extend models, override services, templates, and hooks from a base feature.
@@ -26,13 +26,13 @@ Interactive wizard to configure refinement for a feature — extend models, over
 ## Usage
 
 ```
-splent feature:refinement <refiner_name>
+splent feature:refine <refiner_name>
 ```
 
 ### Example
 
 ```
-splent feature:refinement splent_feature_notes_tags
+splent feature:refine splent_feature_notes_tags
 ```
 
 ---

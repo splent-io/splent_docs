@@ -151,7 +151,7 @@ Blocked features are shown in red and cannot be selected:
   Configuration applied.
 
   Next: download and link features with:
-     splent product:sync
+     splent product:resolve
 ```
 
 ---
@@ -198,6 +198,6 @@ The configurator is aligned with the UVL specification (Benavides et al., JSS 20
 
 - [`product:validate`](/cli/product/validate) -- validate an existing configuration against UVL
 - [`product:missing`](/cli/product/missing) -- show missing mandatory features
-- [`product:complete`](/cli/product/complete) -- auto-complete a partial configuration
-- [`product:sync`](/cli/product/sync) -- download and link features after configuration
+- [`product:auto-require`](/cli/product/auto-require) -- auto-complete a partial configuration
+- [`product:resolve`](/cli/product/resolve) -- download and link features after configuration
 - [`product:derive`](/cli/product/derive) -- full derivation pipeline (validate + build + up)

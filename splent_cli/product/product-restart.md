@@ -59,7 +59,7 @@ This reinstalls dependencies, applies pending migrations, and restarts Flask. Us
 - After `feature:add` / `feature:attach` if the hot reload didn't work as expected
 
 {: .note }
-> `feature:add`, `feature:attach`, `feature:edit`, `feature:remove`, and `feature:detach` already trigger a hot reload automatically. You only need `product:restart` if something didn't pick up correctly.
+> `feature:add`, `feature:attach`, `feature:unlock`, `feature:remove`, and `feature:detach` already trigger a hot reload automatically. You only need `product:restart` if something didn't pick up correctly.
 
 {: .warning }
 > Do **not** use `--full` after `db:rollback` — the entrypoint re-runs `db:upgrade` which would re-apply the migrations you just rolled back.

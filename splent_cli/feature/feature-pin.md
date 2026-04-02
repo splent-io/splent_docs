@@ -50,7 +50,7 @@ splent feature:pin
   ✓  mail                 → v1.3.2
 
   ✅ Pinned 3 feature(s) in pyproject.toml.
-  Run 'splent product:sync' to update symlinks.
+  Run 'splent product:resolve' to update symlinks.
 ```
 
 ---
@@ -67,7 +67,7 @@ For each editable feature (no `@version`) declared in `pyproject.toml`:
 
 Features that have no cached version are skipped with a warning.
 
-After pinning, run `splent product:sync` to update symlinks.
+After pinning, run `splent product:resolve` to update symlinks.
 
 ---
 
@@ -83,5 +83,5 @@ After pinning, run `splent product:sync` to update symlinks.
 
 - `feature:release` -- release features before pinning.
 - `feature:attach` -- pin a specific feature to a specific version.
-- `product:sync` -- update symlinks after pinning.
+- `product:resolve` -- update symlinks after pinning.
 - `feature:outdated` -- check if pinned versions are up to date with GitHub.

@@ -176,4 +176,4 @@ make setup-rebuild
 
 - [product:validate](/cli/product/validate) — Validate the UVL model
 - [feature:contract](/cli/feature/contract) — Infer and write feature contracts
-- [feature:diff](/cli/feature/diff) — Check for conflicts between features
+- [product:validate](/cli/feature/diff) — Check for conflicts between features

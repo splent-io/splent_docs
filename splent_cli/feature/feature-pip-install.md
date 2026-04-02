@@ -79,5 +79,5 @@ This is the **production** equivalent of the development workflow where features
 ## See also
 
 - [`feature:release`](/cli/feature/release) -- publish a feature to PyPI
-- [`product:sync`](/cli/product/sync) -- sync symlinks for development
+- [`product:resolve`](/cli/product/resolve) -- sync symlinks for development
 - [`product:build`](/cli/product/build) -- build production Docker image

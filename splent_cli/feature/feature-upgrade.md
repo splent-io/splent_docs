@@ -61,7 +61,7 @@ splent feature:upgrade --yes
   ✔  splent_io/splent_feature_auth → v1.2.7
   ✔  splent_io/splent_feature_mail → v0.9.1
 
-  Done. Run 'splent product:sync' to reinstall pip dependencies.
+  Done. Run 'splent product:resolve' to reinstall pip dependencies.
 ```
 
 ---
@@ -77,7 +77,7 @@ Queries the GitHub API to find the latest tag for each declared feature, then up
 
 Features declared without a version (editable) are always offered for upgrade to the latest tagged release.
 
-After upgrading, run `splent product:sync` to reinstall pip dependencies with the new versions.
+After upgrading, run `splent product:resolve` to reinstall pip dependencies with the new versions.
 
 ---
 
@@ -94,5 +94,5 @@ After upgrading, run `splent product:sync` to reinstall pip dependencies with th
 
 - `feature:outdated` — check for newer versions across all pinned features.
 - `feature:outdated --upgrade` — upgrade all outdated features at once.
-- `product:sync` — reinstalls pip dependencies after an upgrade.
+- `product:resolve` — reinstalls pip dependencies after an upgrade.
 - `feature:pull` — keeps editable features up to date via `git pull`.

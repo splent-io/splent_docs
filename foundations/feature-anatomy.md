@@ -34,6 +34,31 @@ A feature is **not** a plugin, a module, or a loose collection of files. It is a
 
 ---
 
+## Feature archetypes
+
+Not every feature needs models, migrations, and a full UI. SPLENT recognizes four archetypes, each with a different scaffold:
+
+| Type | Purpose | Examples | Key files |
+|------|---------|----------|-----------|
+| **full** | Domain features with CRUD, UI, and database | auth, notes, reset | models, routes, services, repositories, hooks, signals, commands, seeders, templates, assets, migrations |
+| **light** | UI features without their own database tables | profile, sidebar, notes_tags | routes, hooks, templates |
+| **config** | Infrastructure that only injects configuration | redis, session_redis, mailhog | config.py only |
+| **service** | Backend services without UI | mail, confirmemail, email_queue | services, config, commands, signals |
+
+Use `feature:create --type <type>` to scaffold the right amount of structure. Default is `full`.
+
+### When to use each type
+
+**full** — Your feature owns a database table and has a user-facing UI. It needs models, migrations, routes, templates, and the full test suite. This is the most common type for domain features.
+
+**light** — Your feature adds UI (routes, templates, hooks) but doesn't own database tables. It might extend another feature's UI (like a sidebar widget) or provide view-only pages. No models, repositories, migrations, or seeders.
+
+**config** — Your feature configures an external service (Redis, SMTP, S3). It only needs `config.py` with `inject_config()` to push env vars into `app.config`. May include a `docker-compose.yml` for the service. No Python business logic.
+
+**service** — Your feature provides backend logic without a user interface. Think email sending, queue processing, API integrations. It has services, config, signals for cross-feature communication, and CLI commands for operations. No routes or templates.
+
+---
+
 ## Directory structure
 
 ```
@@ -105,6 +130,26 @@ splent_feature_auth/
 
 ---
 
+## Docker infrastructure
+
+Features that require external services (Redis, MailHog, Elasticsearch, etc.) can ship their own Docker infrastructure in a `docker/` directory at the feature root:
+
+```
+splent_feature_redis/
+└── docker/
+    ├── docker-compose.yml          # Required — defines the service(s)
+    ├── docker-compose.dev.yml      # Optional — dev-specific overrides (debug ports, volumes)
+    ├── docker-compose.prod.yml     # Optional — prod-specific overrides (resource limits, replicas)
+    ├── Dockerfile                  # Optional — custom image build (instead of pulling from registry)
+    └── .env.example                # Env vars for ports, credentials, image versions
+```
+
+The `docker-compose.yml` is the only required file. Environment-specific overrides are layered on top by `product:up` (dev) and `product:build` (prod). If a `Dockerfile` is present, `product:build` builds the image locally and replaces the `build:` directive with an `image:` reference in the merged compose output.
+
+Feature Docker services are declared in the [feature contract](/foundations/sources-of-truth/pyproject#docker-contract) under `[tool.splent.contract.docker]` so that [`check:infra`](/cli/check/infra) can validate ports, volumes, and service names across the entire product before any container starts.
+
+---
+
 ## Where features live
 
 Features exist in one of two locations depending on their mode:
@@ -122,16 +167,19 @@ Editable features are what you work with day to day. They live alongside `splent
 
 ### `__init__.py`
 
-The entry point. Defines the Flask blueprint and two optional hooks:
+The entry point. Defines the Flask blueprint, registers services, and provides framework hooks:
 
 ```python
-from splent_framework.blueprints.base_blueprint import BaseBlueprint
+from splent_framework.blueprints.base_blueprint import create_blueprint
+from splent_framework.services.service_locator import register_service
 
-auth_bp = BaseBlueprint("auth", __name__, template_folder="templates")
+from splent_io.splent_feature_auth.services import AuthenticationService
+
+auth_bp = create_blueprint(__name__)
 
 def init_feature(app):
     """Called once during app initialization. Use for app-level setup."""
-    pass
+    register_service(app, "AuthenticationService", AuthenticationService)
 
 def inject_context_vars(app):
     """Return a dict of variables available in all Jinja templates."""
@@ -194,7 +242,7 @@ class User(db.Model):
 ```
 
 {: .warning }
-> If the UVL declares `profile => auth`, then **profile may import from auth**, but **auth must not import from profile**. The dependency direction in code must match the UVL. Use [`check:deps`](/cli/check/deps) to validate this.
+> If the UVL declares `profile => auth`, then **profile may import from auth**, but **auth must not import from profile**. The dependency direction in code must match the UVL. Use [`product:validate` (phase 3)](/cli/product/validate) to validate this.
 
 ### `services.py`
 
@@ -226,7 +274,7 @@ from flask_login import current_user, login_required  # noqa: F401
 # from splent_io.splent_feature_auth.decorators import login_required
 ```
 
-This makes the dependency explicit — `check:deps` detects it and the UVL constraint `notes => auth` is enforced.
+This makes the dependency explicit — `product:validate` (phase 3) detects it and the UVL constraint `notes => auth` is enforced.
 
 ### `signals.py`
 
@@ -279,8 +327,6 @@ from splent_framework.seeders.BaseSeeder import BaseSeeder
 from splent_io.splent_feature_auth.models import User
 
 class AuthSeeder(BaseSeeder):
-    priority = 1  # Lower number = runs first
-
     def run(self):
         self.seed([
             User(email="admin@example.com", password="1234"),
@@ -375,7 +421,7 @@ For business logic that needs to flow "upstream" (e.g., auth notifying profile w
 Validate with:
 
 ```bash
-splent check:deps
+splent product:validate
 ```
 
 ---
@@ -413,6 +459,6 @@ This scaffolds the full directory structure from templates. See [`feature:create
 - [feature:contract](/cli/feature/contract) — infer contract from source
 - [feature:inject-config](/cli/feature/inject-config) — auto-generate config.py from env vars
 - [product:commands](/cli/product/commands) — list all feature-contributed CLI commands
-- [check:deps](/cli/check/deps) — validate dependency constraints
+- [product:validate](/cli/product/validate) — validate dependency constraints
 - [check:product](/cli/check/product) — validate env vars, symlinks, config
 - [export:puml --classes](/cli/export/puml) — generate UML class diagram

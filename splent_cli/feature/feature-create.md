@@ -26,146 +26,146 @@ Scaffold a new feature at the workspace root.
 ## Usage
 
 ```
-splent feature:create <namespace>/<feature_name>
+splent feature:create <namespace>/<feature_name> [--type TYPE]
 ```
 
 ---
 
-## Example
+## Feature types
 
-```
-splent feature:create splent-io/splent_feature_notes
-```
+Not every feature needs models, migrations, and a full UI. Use `--type` to scaffold only what you need:
+
+| Type | When to use | What you get |
+|------|-------------|-------------|
+| **`full`** (default) | Domain features with CRUD, UI, and database | Everything: models, routes, services, repositories, hooks, signals, seeders, commands, templates, assets, migrations, full test suite |
+| **`light`** | UI features without their own database tables | Routes, hooks, templates, and functional tests — no models, migrations, or seeders |
+| **`config`** | Infrastructure (Redis, session backends, mail providers) | Only `config.py` with `inject_config()` and unit tests — no routes, services, or UI |
+| **`service`** | Backend services without UI (queues, integrations, APIs) | Services, config, commands, signals, and unit tests — no routes or templates |
 
 ---
 
-## Description
+## Examples
 
-Scaffolds a complete SPLENT feature at the **workspace root** (`/workspace/splent_feature_notes/`). All files are generated from Jinja templates — no manual setup required.
+```bash
+# Full domain feature (default)
+splent feature:create splent-io/splent_feature_billing
 
-The feature is created locally and is **not** automatically added to any product. Use `feature:add` to link it to a product.
+# Infrastructure — just config and maybe docker-compose
+splent feature:create splent-io/splent_feature_redis --type config
+
+# Lightweight UI — no models or migrations
+splent feature:create splent-io/splent_feature_sidebar --type light
+
+# Backend service — no UI, has commands and signals
+splent feature:create splent-io/splent_feature_email_queue --type service
+```
 
 ---
 
 ## Generated structure
 
+### full (default)
+
 ```
-splent_feature_notes/                     ← workspace root (editable)
+splent_feature_billing/
 ├── pyproject.toml
 ├── MANIFEST.in
-├── src/
-│   └── <namespace>/
-│       └── splent_feature_notes/
-│           ├── __init__.py               ← Blueprint + inject_context_vars
-│           ├── routes.py
-│           ├── models.py
-│           ├── forms.py
-│           ├── repositories.py
-│           ├── services.py
-│           ├── hooks.py                  ← Bundle registration via layout.scripts
-│           ├── config.py                 ← Feature-specific configuration
-│           ├── signals.py                ← Signal definitions and connections
-│           ├── seeders.py
-│           ├── templates/
-│           │   └── splent_feature_notes/
-│           │       └── index.html
-│           ├── translations/
-│           │   └── .gitkeep
-│           ├── assets/
-│           │   └── js/
-│           │       ├── scripts.js
-│           │       └── webpack.config.js
-│           ├── migrations/
-│           │   ├── alembic.ini
-│           │   ├── env.py
-│           │   ├── script.py.mako
-│           │   └── versions/
-│           └── tests/
-│               ├── conftest.py
-│               ├── unit/
-│               │   └── test_services.py
-│               ├── integration/
-│               │   └── test_repositories.py
-│               ├── functional/
-│               │   └── test_routes.py
-│               ├── e2e/
-│               │   └── test_browser.py
-│               └── load/
-│                   └── locustfile.py
+├── .gitignore
+├── src/<namespace>/splent_feature_billing/
+│   ├── __init__.py          ← Blueprint + register_service
+│   ├── models.py            ← SQLAlchemy model
+│   ├── repositories.py      ← Data access layer
+│   ├── services.py          ← Business logic
+│   ├── routes.py            ← Flask routes
+│   ├── forms.py             ← WTForms
+│   ├── hooks.py             ← Template hook registration
+│   ├── signals.py           ← Signal definitions
+│   ├── commands.py          ← CLI commands (feature:billing ...)
+│   ├── config.py            ← Environment variable injection
+│   ├── seeders.py           ← Dev/test data
+│   ├── templates/billing/
+│   │   └── index.html
+│   ├── assets/js/
+│   │   ├── scripts.js
+│   │   └── webpack.config.js
+│   ├── migrations/
+│   │   ├── env.py
+│   │   ├── alembic.ini
+│   │   ├── script.py.mako
+│   │   └── versions/
+│   ├── translations/
+│   └── tests/
+│       ├── conftest.py
+│       ├── unit/test_services.py
+│       ├── integration/test_repositories.py
+│       ├── functional/test_routes.py
+│       ├── e2e/test_browser.py
+│       └── load/locustfile.py
+```
+
+### light
+
+```
+splent_feature_sidebar/
+├── pyproject.toml
+├── MANIFEST.in
+├── .gitignore
+├── src/<namespace>/splent_feature_sidebar/
+│   ├── __init__.py          ← Blueprint only
+│   ├── routes.py
+│   ├── hooks.py
+│   ├── templates/sidebar/
+│   │   └── index.html
+│   └── tests/
+│       ├── conftest.py
+│       ├── unit/test_services.py
+│       └── functional/test_routes.py
+```
+
+### config
+
+```
+splent_feature_redis/
+├── pyproject.toml
+├── MANIFEST.in
+├── .gitignore
+├── src/<namespace>/splent_feature_redis/
+│   ├── __init__.py          ← inject_config on init
+│   ├── config.py            ← inject_config(app)
+│   └── tests/
+│       ├── conftest.py
+│       └── unit/test_services.py
+```
+
+### service
+
+```
+splent_feature_email_queue/
+├── pyproject.toml
+├── MANIFEST.in
+├── .gitignore
+├── src/<namespace>/splent_feature_email_queue/
+│   ├── __init__.py          ← register_service
+│   ├── services.py          ← Business logic
+│   ├── config.py            ← Environment variables
+│   ├── signals.py           ← Signal definitions
+│   ├── commands.py          ← CLI commands
+│   └── tests/
+│       ├── conftest.py
+│       └── unit/test_services.py
 ```
 
 ---
 
-## What is generated
+## What happens next
 
-### `__init__.py` — Blueprint and framework hooks
+The feature is created locally and is **not** automatically added to any product. Typical next steps:
 
-```python
-from splent_framework.blueprints.base_blueprint import BaseBlueprint
-
-<feature_name>_bp = BaseBlueprint('<feature_name>', __name__, template_folder='templates')
-
-def init_feature(app):
-    pass
-
-def inject_context_vars(app):
-    return {}
+```bash
+splent feature:add splent-io/splent_feature_billing    # Link to product
+splent product:resolve                                     # Create symlinks
+splent product:restart                                  # Load the feature
 ```
-
-### `pyproject.toml` — Package definition and contract
-
-```toml
-[project]
-name = "splent_feature_<feature_name>"
-version = "0.0.1"
-requires-python = ">=3.13"
-
-[tool.splent.contract]
-description = "<feature_name> feature"
-
-[tool.splent.contract.provides]
-routes     = ["/<feature_name>"]
-blueprints = ["<feature_name>_bp"]
-models     = []
-commands   = []
-hooks      = []
-services   = []
-docker     = []
-
-[tool.splent.contract.requires]
-features  = []
-env_vars  = []
-```
-
-### `hooks.py` — Bundle registration
-
-```python
-from splent_framework.hooks.template_hooks import register_template_hook
-from flask import render_template
-
-def <feature_name>_scripts():
-    return render_template("hooks/scripts.html")
-
-register_template_hook("layout.scripts", <feature_name>_scripts)
-```
-
-Registers the feature's compiled JS bundle via the `layout.scripts` hook. The product's `base_template.html` renders all registered scripts automatically -- features never hardcode `{% raw %}{% block scripts %}{% endraw %}` in their own templates. See [Extensibility: bundle registration](/foundations/extensibility#bundle-registration-via-layoutscripts) for details.
-
-### `config.py` — Feature-specific configuration
-
-Holds configuration constants and defaults for the feature. When the contract is inferred (via `feature:contract --write` or `feature:release`), the command checks if `config.py` is missing or stale and offers to regenerate it with `feature:inject-config`.
-
-### Test structure
-
-Tests are scaffolded with the layered structure:
-
-- `unit/test_services.py` — placeholder for unit tests (mocked dependencies)
-- `integration/test_repositories.py` — placeholder for DB integration tests
-- `functional/test_routes.py` — basic route smoke test
-- `e2e/test_browser.py` — Selenium browser test scaffold
-- `load/locustfile.py` — Locust load test scaffold
-
-See [`feature:test`](/cli/feature/test) for how to run tests at each level.
 
 ---
 
@@ -181,4 +181,4 @@ See [`feature:test`](/cli/feature/test) for how to run tests at each level.
 - [`feature:add`](/cli/feature/add) — link the new feature to the active product
 - [`feature:release`](/cli/feature/release) — publish the feature and auto-update its contract
 - [Feature anatomy](/foundations/feature-anatomy) — full directory structure reference
-- [Feature lifecycle](/foundations/feature-lifecycle)
+- [Feature archetypes](/foundations/feature-anatomy#feature-archetypes) — when to use each type

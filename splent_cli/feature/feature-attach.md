@@ -78,4 +78,4 @@ State in `splent.manifest.json`: `declared`
 - [`feature:add`](/cli/feature/add) — add a non-versioned (editable) feature instead
 - [`feature:detach`](/cli/feature/detach) — undo this operation
 - [`feature:status`](/cli/feature/status) — verify the feature state
-- [`product:sync`](/cli/product/sync) — install all declared features
+- [`product:resolve`](/cli/product/resolve) — install all declared features
