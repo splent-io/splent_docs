@@ -31,17 +31,26 @@ Consider `splent_feature_auth`. It owns login, signup, and session management. N
 
 | Mechanism | What it does |
 |-----------|-------------|
-| **Template hooks** | Product layout declares named slots; features fill them |
+| **Template hooks** | Named slots in templates; features fill them with HTML callbacks |
 | **Refinement** | A new feature overrides services, templates, hooks, or adds routes to an existing feature |
-| **Service locator** | Features register replaceable service classes; refiners swap them |
+| **Service locator** | Features register replaceable service classes; routes resolve them at request time |
 
 ---
 
-## Product layout hooks
+## Template hooks
+
+Template hooks are named insertion points where features inject HTML at runtime. There are two levels:
+
+| Level | Declared in | Example |
+|-------|------------|---------|
+| **Product hooks** | Product's `pyproject.toml` + `base_template.html` | `layout.navbar.authenticated` |
+| **Inter-feature hooks** | A feature's own templates | `notes.index.before_list` |
+
+Both use the same API. The only difference is where the slot lives.
+
+### Product layout hooks
 
 The product's `base_template.html` declares **hook slots** — named insertion points where features inject HTML at runtime. Features register callbacks for these slots, and the template iterates over them.
-
-### Declaring hooks in the product
 
 In the product's `pyproject.toml`:
 
@@ -142,26 +151,111 @@ This pattern has two important properties:
 - **Each feature registers only its own bundle.** A feature must never reference another feature's assets in its templates or hooks.
 - **No invisible frontend coupling.** Because the layout renders all `layout.scripts` callbacks automatically, adding or removing a feature automatically adds or removes its JS — no manual `{% raw %}{% block scripts %}{% endraw %}` edits needed.
 
+---
+
+## Inter-feature template hooks
+
+Product hooks live in the product layout. Inter-feature hooks live in a **feature's own templates** — they let other features inject UI into a base feature without modifying its files.
+
+### The pattern
+
+1. **Base feature** declares a hook slot in its template:
+
+```html
+{% raw %}{% for hook in get_template_hooks("notes.create.form_extra") %}
+    {{ hook() | safe }}
+{% endfor %}{% endraw %}
+```
+
+2. **Refinement feature** registers a callback for that slot in its `hooks.py`:
+
+```python
+register_template_hook("notes.create.form_extra", tags_form_field)
+```
+
+3. At render time, Flask calls the registered function and injects the HTML.
+
+If no feature registers for a slot, it renders nothing. The base feature has no knowledge of what gets injected.
+
+### Passing context to hooks
+
+Hook callbacks can receive arguments. This is useful when the slot is inside a loop:
+
+```html
+{% raw %}{% for note in notes %}
+    <h5>{{ note.title }}</h5>
+    {% for hook in get_template_hooks("notes.index.note_extra") %}
+        {{ hook(note) | safe }}
+    {% endfor %}
+{% endfor %}{% endraw %}
+```
+
+The refinement feature's callback receives the `note` object:
+
+```python
+def note_tag_badges(note):
+    tags = note.get_tags_list()
+    if not tags:
+        return ""
+    return render_template("hooks/note_tag_badges.html", tags=tags)
+
+register_template_hook("notes.index.note_extra", note_tag_badges)
+```
+
+### Making form hooks work end-to-end
+
+When a hook injects a form field (like a `tags` input), the base feature's route needs to pass that data through to the service. Use the **extra form fields** pattern:
+
+```python
+notes_service = service_proxy("NotesService")
+FORM_BASE_FIELDS = {"title", "content"}
+
+@notes_bp.route("/notes/create", methods=["GET", "POST"])
+@login_required
+def create():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        content = request.form.get("content", "").strip()
+
+        # Collect extra fields injected by hook-based form extensions
+        extra = {k: v for k, v in request.form.items() if k not in FORM_BASE_FIELDS}
+
+        notes_service.create(user_id=current_user.id, title=title, content=content, **extra)
+        ...
+```
+
+The base route doesn't know about tags — it just passes any extra form data through. The refined service (`NotesServiceWithTags`) picks up the `tags` kwarg and normalizes it. Remove the refinement feature and `**extra` is empty — no harm done.
+
+### Hook naming convention
+
+Use dot-separated names: `feature.view.slot`.
+
+| Hook name | Where it renders |
+|-----------|-----------------|
+| `notes.index.before_list` | Above the notes list |
+| `notes.index.note_extra` | Inside each note card |
+| `notes.create.form_extra` | Extra fields in the create form |
+| `auth.login.form_footer` | Below the login form |
+| `layout.sidebar.authenticated.items` | Product sidebar items |
+
+Product-level hooks start with `layout.`. Feature-level hooks start with the feature's short name.
+
 ### Visualizing hook usage
 
 ```bash
-splent feature:xray --hooks
+splent feature:xray
 ```
 
 ```
-  Feature X-Ray — sample_splent_app
-
-  sample_splent_app (product layout)
-    template: base_template.html
-        hook: layout.head.css  (unused)
-        hook: layout.anonymous_sidebar  ← splent_feature_auth
-        hook: layout.authenticated_sidebar  ← splent_feature_auth
-        hook: layout.sidebar.authenticated.items  ← splent_feature_profile
-        hook: layout.navbar.anonymous  ← splent_feature_auth
-        hook: layout.navbar.authenticated  ← splent_feature_auth, splent_feature_profile
-        hook: layout.footer  (unused)
-        hook: layout.scripts  ← splent_feature_auth
+  splent_feature_notes (refined by splent_feature_notes_tags)
+       service: NotesService  ← overridden by splent_feature_notes_tags
+         model: Notes  ← extended by splent_feature_notes_tags
+          hook: notes.create.form_extra  ← splent_feature_notes_tags
+          hook: notes.index.before_list  ← splent_feature_notes_tags
+          hook: notes.index.note_extra  ← splent_feature_notes_tags
 ```
+
+By default, xray only shows active connections. Use `--full` to see all extensible points.
 
 ---
 
@@ -171,7 +265,7 @@ Every feature can declare which parts of itself are safe to override. This is th
 
 ### What it means
 
-"These parts of my feature can be overridden by a refinement feature." If a refiner tries to override something **not** listed here, the framework raises an error at startup.
+"These parts of my feature can be overridden or extended by a refinement feature." If a refiner tries to override something **not** listed here, the framework raises an error at startup.
 
 ### Auth's extensible contract
 
@@ -192,12 +286,19 @@ routes    = true
 | `services` | Service classes that can be replaced via the service locator |
 | `templates` | Jinja templates that can be overridden by a refiner's blueprint |
 | `models` | SQLAlchemy models that can be extended with mixin columns/methods |
-| `hooks` | Template hooks that can be replaced (not just appended to) |
+| `hooks` | Template hook slots (from `get_template_hooks()` in templates) and registered hooks that can be replaced |
 | `routes` | If `true`, refiners can add new routes to this feature's blueprint |
 
 ### Auto-inference
 
-By default, `feature:release` auto-generates the extensible section from `[tool.splent.contract.provides]` -- everything you provide is extensible. To restrict what can be overridden, edit the section manually after running `feature:contract --write`.
+`feature:contract --write` and `feature:release` auto-generate the extensible section from source code:
+
+- **services, models** — from class definitions in `services.py` and `models.py`
+- **templates** — from HTML files in the `templates/` directory
+- **hooks** — from `register_template_hook()` calls in `hooks.py` **and** `get_template_hooks()` slots in templates
+- **routes** — `true` if the feature defines a blueprint
+
+The extensible section is always regenerated from source code. To restrict what can be overridden, remove the code that provides it rather than editing the TOML manually.
 
 ---
 
@@ -241,14 +342,16 @@ routes = [{ blueprint = "auth", module = "routes_2fa" }]
 In `splent_feature_auth_2fa/__init__.py`:
 
 ```python
-from splent_framework.services.service_locator import register_service
+from splent_framework.refinement import refine_model, refine_service
+from .models import User2FAMixin
 from .services import AuthenticationService2FA
 
 def init_feature(app):
-    register_service(app, "AuthenticationService", AuthenticationService2FA)
+    refine_model("User", User2FAMixin)
+    refine_service(app, "AuthenticationService", AuthenticationService2FA)
 ```
 
-The base `auth` feature registered `AuthenticationService` first. Because UVL guarantees `auth_2fa` loads **after** `auth`, the refiner's `register_service` call overwrites the key.
+`refine_service` resolves the base service, builds a new class that inherits from both the replacement and the base (so `super()` works correctly), and registers it under the same name. Because UVL guarantees `auth_2fa` loads **after** `auth`, the refiner's class wins.
 
 #### Override template: auth/login_form.html
 
@@ -344,30 +447,6 @@ splent_feature_auth_2fa => splent_feature_auth
 
 This means `auth_2fa` **requires** `auth` and always loads after it. The framework uses this order for migrations, service registration, and blueprint registration.
 
-### feature:xray with refinements
-
-```bash
-splent feature:xray
-```
-
-```
-  Feature X-Ray — sample_splent_app
-
-  splent_feature_auth (refined by splent_feature_auth_2fa)
-      service: AuthenticationService  ← overridden by splent_feature_auth_2fa
-     template: auth/login_form.html  ← overridden by splent_feature_auth_2fa
-     template: auth/signup_form.html  (extensible)
-        model: User  ← extended by splent_feature_auth_2fa
-         hook: layout.navbar.authenticated  ← overridden by splent_feature_auth_2fa
-       routes: routes_2fa  ← added by splent_feature_auth_2fa
-
-  splent_feature_auth_2fa (refines splent_feature_auth)
-      service: AuthenticationService → AuthenticationService2FA
-     template: auth/login_form.html
-        model: User + User2FAMixin
-        route: auth + routes_2fa
-```
-
 ---
 
 ## Service locator pattern
@@ -377,41 +456,48 @@ Features register replaceable service classes on `app.splent_services`. Routes l
 ### Base feature registers
 
 ```python
-# splent_feature_auth/__init__.py
+# splent_feature_notes/__init__.py
 from splent_framework.services.service_locator import register_service
-from .services import AuthenticationService
+from .services import NotesService
 
 def init_feature(app):
-    register_service(app, "AuthenticationService", AuthenticationService)
+    register_service(app, "NotesService", NotesService)
 ```
 
-### Routes consume via locator
+### Routes consume via proxy
 
 ```python
-# splent_feature_auth/routes.py
-from splent_framework.services.service_locator import get_service_class
-from flask import current_app
+# splent_feature_notes/routes.py
+from splent_framework.services.service_locator import service_proxy
 
-@auth_bp.route("/login", methods=["POST"])
-def login():
-    svc_cls = get_service_class(current_app, "AuthenticationService")
-    svc = svc_cls()
-    user = svc.authenticate(email, password)
+notes_service = service_proxy("NotesService")
+
+@notes_bp.route("/notes/", methods=["GET"])
+@login_required
+def index():
+    notes = notes_service.get_by_user(current_user.id)
     ...
 ```
+
+`service_proxy` looks and works like a regular service instance, but resolves the registered class at request time — after all features (including refiners) have loaded. Same pattern Flask uses with `current_app`.
+
+{: .important }
+> Never import the service class directly in routes (`from .services import NotesService`). Direct imports create the instance at module load, before refiners have registered their overrides. Use `service_proxy()` instead.
 
 ### Refiner overrides
 
 ```python
-# splent_feature_auth_2fa/__init__.py
-from splent_framework.services.service_locator import register_service
-from .services import AuthenticationService2FA
+# splent_feature_notes_tags/__init__.py
+from splent_framework.refinement import refine_model, refine_service
+from .models import NotesTagsMixin
+from .services import NotesServiceWithTags
 
 def init_feature(app):
-    register_service(app, "AuthenticationService", AuthenticationService2FA)
+    refine_model("Notes", NotesTagsMixin)
+    refine_service(app, "NotesService", NotesServiceWithTags)
 ```
 
-The refiner calls `register_service` with the **same key**. Because UVL load order guarantees the refiner runs after the base, the refiner's class wins. Routes that call `get_service_class("AuthenticationService")` now get `AuthenticationService2FA` without any code changes.
+`refine_service` builds a merged class that inherits from both `NotesServiceWithTags` and `NotesService`, so `super()` works correctly in the replacement. Routes using `service_proxy("NotesService")` automatically get the merged class without any code changes.
 
 ---
 
@@ -488,12 +574,14 @@ Runs the same validation without starting Flask. Use this in CI or before deploy
 
 | Mechanism | When to use | Example |
 |-----------|-------------|---------|
-| **Template hook** (`register`) | Feature adds UI to product layout | auth registers `layout.navbar.anonymous` |
+| **Template hook** (`register`) | Feature adds UI to a slot | auth registers `layout.navbar.anonymous` |
 | **Template hook** (`replace`) | Refiner replaces a hook entirely | auth_2fa replaces `layout.navbar.authenticated` |
-| **Service locator** | Refiner swaps business logic | auth_2fa overrides `AuthenticationService` |
+| **Inter-feature hook** | Feature adds UI to another feature's template | notes_tags fills `notes.create.form_extra` |
+| **Service locator** | Refiner swaps business logic | notes_tags overrides `NotesService` |
 | **Template override** | Refiner replaces a page template | auth_2fa overrides `auth/login_form.html` |
-| **Model extension** | Refiner adds columns/methods to a model | auth_2fa adds `totp_secret` to `User` |
+| **Model extension** | Refiner adds columns/methods to a model | notes_tags adds `tags` to `Notes` |
 | **Route addition** | Refiner adds new endpoints to a base blueprint | auth_2fa adds `/login/2fa` |
+| **Extra form fields** | Base route passes hook-injected form data to service | notes passes `**extra` to `NotesService.create()` |
 | **Signal** | React to domain events across features (no override) | profile listens to `user_registered` from auth |
 | **Extensible contract** | Declare what can be overridden | auth declares `AuthenticationService` as extensible |
 

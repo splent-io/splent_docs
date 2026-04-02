@@ -251,11 +251,10 @@ Two lines — that's it. `refine_model` injects the mixin's columns and methods 
 Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/routes.py`:
 
 ```python
-from flask import render_template
+from flask import render_template, current_app
 from flask_login import current_user, login_required
 
 from splent_framework.services.service_locator import get_service_class
-
 from splent_io.splent_feature_notes_tags import notes_tags_bp
 
 
@@ -263,47 +262,56 @@ from splent_io.splent_feature_notes_tags import notes_tags_bp
 @login_required
 def by_tag(tag):
     """Show all notes with a given tag."""
-    svc_cls = get_service_class(notes_tags_bp, "NotesService")
-    svc = svc_cls(current_user)
+    svc_cls = get_service_class(current_app, "NotesService")
+    svc = svc_cls()
     notes = svc.get_by_tag(current_user.id, tag)
     all_tags = svc.get_all_tags(current_user.id)
     return render_template(
-        "notes/by_tag.html",
+        "notes_tags/by_tag.html",
         notes=notes,
         current_tag=tag,
         all_tags=all_tags,
     )
 ```
 
-Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/notes/by_tag.html`:
+Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/notes_tags/by_tag.html`:
 
 ```html
-{% raw %}{% extends "layout.html" %}
+{% raw %}{% extends "base_template.html" %}
+
+{% block title %}Notes tagged "{{ current_tag }}"{% endblock %}
 
 {% block content %}
-<h1>Notes tagged "{{ current_tag }}"</h1>
-
-<div class="tag-cloud">
-  {% for tag in all_tags %}
-    <a href="{{ url_for('notes_tags.by_tag', tag=tag) }}"
-       class="badge {% if tag == current_tag %}badge-primary{% else %}badge-secondary{% endif %}">
-      {{ tag }}
-    </a>
-  {% endfor %}
-</div>
-
-<div class="notes-list">
-  {% for note in notes %}
-    <div class="note-card">
-      <h3>{{ note.title }}</h3>
-      <p>{{ note.body | truncate(200) }}</p>
-      {% for t in note.get_tags_list() %}
-        <span class="badge badge-light">{{ t }}</span>
-      {% endfor %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Notes tagged "{{ current_tag }}"</h1>
+        <a href="{{ url_for('notes.index') }}" class="btn btn-outline-secondary">All Notes</a>
     </div>
-  {% empty %}
-    <p>No notes with this tag.</p>
-  {% endfor %}
+
+    <div class="mb-3">
+        <strong>Filter by tag:</strong>
+        {% for tag in all_tags %}
+            <a href="{{ url_for('notes_tags.by_tag', tag=tag) }}"
+               class="badge {{ 'bg-primary' if tag == current_tag else 'bg-secondary' }} text-decoration-none">{{ tag }}</a>
+        {% endfor %}
+    </div>
+
+    {% if notes %}
+        <div class="list-group">
+            {% for note in notes %}
+            <div class="list-group-item">
+                <h5 class="mb-1">{{ note.title }}</h5>
+                <p class="mb-1 text-muted">{{ note.content or "No content" }}</p>
+                {% for t in note.get_tags_list() %}
+                    <span class="badge bg-info text-dark">{{ t }}</span>
+                {% endfor %}
+                <br><small class="text-muted">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">No notes with this tag.</p>
+    {% endif %}
 </div>
 {% endblock %}
 

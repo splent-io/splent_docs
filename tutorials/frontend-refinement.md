@@ -9,7 +9,7 @@ permalink: /tutorials/frontend-refinement
 # Frontend refinement
 {: .no_toc }
 
-Override templates, replace hooks, and add custom JavaScript -- the frontend side of the refinement system.
+Use inter-feature template hooks to add tag UI to the notes feature — without touching a single file in the base feature.
 {: .fs-5 .fw-300 }
 
 ---
@@ -32,289 +32,333 @@ You have completed [Tutorial 6 -- Extend with refinement](/tutorials/refinement)
 
 ---
 
-## How frontend refinement works
+## How inter-feature hooks work
 
-SPLENT provides three mechanisms for a refinement feature to customize the frontend of a base feature:
+In Tutorial 3, you used product-level hooks (`layout.sidebar.authenticated.items`) to inject content into the product layout. But hooks are not limited to the product — **any feature can declare hook slots in its templates**, and any other feature can fill them.
 
-1. **Template override** -- Place a template with the same path in the refining feature. Flask searches blueprints in reverse registration order, so the refiner's template wins automatically.
-2. **Hook replacement** -- Call `replace_template_hook()` to swap out a base feature's hook content entirely.
-3. **Hook registration** -- Call `register_template_hook()` to add content to a hook slot (additive, does not remove existing content).
+The pattern:
 
-No patching, no monkey-patching, no build step. The framework handles resolution at request time.
+1. **Base feature** adds `get_template_hooks("notes.create.form_extra")` in its template — an empty slot by default.
+2. **Refinement feature** calls `register_template_hook("notes.create.form_extra", my_func)` in its `hooks.py`.
+3. At render time, Flask calls the registered function and injects the HTML into the slot.
+
+The base feature is completely aseptic — it has no knowledge of tags, badges, or filters. It just offers extension points. The refinement feature fills them.
 
 ---
 
-## Step 1 -- Override the notes list template
+## Step 1 -- Make notes routes refinement-aware
 
-The base `splent_feature_notes` renders its index at `templates/notes/index.html`. You want to show tag badges on each note in the list. Instead of modifying the base feature, create the same template path in `notes_tags`.
+Before adding hooks, we need to update the notes routes so they work with the service locator. This ensures that when `notes_tags` overrides `NotesService`, the routes use the refined version.
 
-Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/notes/index.html`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/routes.py`:
 
-```html
-{% raw %}{% extends "layout.html" %}
+```python
+from flask import render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
 
-{% block content %}
-<h1>My Notes</h1>
+from splent_framework.services.service_locator import service_proxy
+from splent_io.splent_feature_notes import notes_bp
 
-<a href="{{ url_for('notes.create') }}" class="btn btn-primary">New Note</a>
+notes_service = service_proxy("NotesService")
 
-{% if all_tags is defined and all_tags %}
-<div class="tag-filter mt-3 mb-3">
-  <strong>Filter by tag:</strong>
-  {% for tag in all_tags %}
-    <a href="{{ url_for('notes_tags.by_tag', tag=tag) }}" class="badge badge-secondary">
-      {{ tag }}
-    </a>
-  {% endfor %}
-</div>
-{% endif %}
+FORM_BASE_FIELDS = {"title", "content"}
 
-<div class="notes-list mt-3">
-  {% for note in notes %}
-    <div class="note-card card mb-2 p-3">
-      <h3>
-        <a href="{{ url_for('notes.edit', id=note.id) }}">{{ note.title }}</a>
-      </h3>
-      <p>{{ note.body | truncate(200) }}</p>
-      <div class="note-tags">
-        {% for tag in note.get_tags_list() %}
-          <span class="badge badge-info">{{ tag }}</span>
-        {% endfor %}
-      </div>
-      <small class="text-muted">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
-    </div>
-  {% else %}
-    <p>No notes yet. Create your first one.</p>
-  {% endfor %}
-</div>
-{% endblock %}{% endraw %}
+
+@notes_bp.route("/notes/", methods=["GET"])
+@login_required
+def index():
+    notes = notes_service.get_by_user(current_user.id)
+    return render_template("notes/index.html", notes=notes)
+
+
+@notes_bp.route("/notes/create", methods=["GET", "POST"])
+@login_required
+def create():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        content = request.form.get("content", "").strip()
+
+        if not title:
+            flash("Title is required.", "danger")
+            return render_template("notes/create.html")
+
+        # Collect extra fields injected by hook-based form extensions
+        extra = {k: v for k, v in request.form.items() if k not in FORM_BASE_FIELDS}
+
+        notes_service.create(
+            user_id=current_user.id,
+            title=title,
+            content=content,
+            **extra,
+        )
+        flash("Note created.", "success")
+        return redirect(url_for("notes.index"))
+
+    return render_template("notes/create.html")
+
+
+@notes_bp.route("/notes/<int:note_id>/delete", methods=["POST"])
+@login_required
+def delete(note_id):
+    note = notes_service.get_or_404(note_id)
+    if note.user_id != current_user.id:
+        flash("Access denied.", "danger")
+        return redirect(url_for("notes.index"))
+
+    notes_service.delete(note_id)
+    flash("Note deleted.", "success")
+    return redirect(url_for("notes.index"))
 ```
 
-Because `notes_tags_bp` is registered after `notes_bp` (the framework loads refiners after their base features), Flask finds this template first. The base feature's `index.html` is shadowed -- not deleted, not patched.
+Two changes from the original:
+
+1. **Service proxy** — `service_proxy("NotesService")` replaces the direct `NotesService()` import. It looks and works the same way (`notes_service.get_by_user(...)`) but resolves the service at request time instead of at module load. This means when `notes_tags` overrides the service with `NotesServiceWithTags`, the routes automatically use the refined version.
+
+2. **Extra form fields** — The `create` route collects any form field not in `FORM_BASE_FIELDS` and passes it as `**extra` to the service. This way, when a hook injects a `tags` input into the form, the value flows through to `NotesServiceWithTags.create()` — which knows how to normalize it — without the base route having to know about tags.
 
 {: .note }
-> If you later remove `notes_tags` from the product, the base template takes over again automatically. No cleanup needed.
+> Why not import `NotesService` directly? Because Python creates the instance when the module loads — before `notes_tags` has registered its override. The proxy delays resolution until request time, when all features are loaded. Same pattern Flask uses with `current_app`.
 
 ---
 
-## Step 2 -- Replace a sidebar hook
+## Step 2 -- Add hook slots to notes templates
 
-The base `splent_feature_notes` registers a hook for the authenticated sidebar that shows a simple "Notes" link. You want to replace it with a tag cloud.
+The base `splent_feature_notes` needs to declare where other features can inject content. Edit `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/index.html` and add hook slots:
 
-Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py`:
+- **`notes.index.before_list`** — above the notes list (for filter bars, search, etc.)
+- **`notes.index.note_extra`** — inside each note card (for badges, metadata, etc.)
 
-```python
-from flask import current_app
-from flask_login import current_user
-from markupsafe import Markup
-
-from splent_framework.hooks.template_hooks import (
-    register_template_hook,
-    replace_template_hook,
-)
-from splent_framework.services.service_locator import get_service_class
-
-
-def notes_sidebar_with_tags():
-    """Sidebar widget showing a tag cloud instead of a plain Notes link."""
-    try:
-        svc_cls = get_service_class(current_app, "NotesService")
-        svc = svc_cls(current_user)
-        tags = svc.get_all_tags(current_user.id)
-    except Exception:
-        tags = []
-
-    links = ['<li><a href="/notes/">All Notes</a></li>']
-    for tag in tags:
-        links.append(
-            f'<li><a href="/notes/tag/{tag}">'
-            f'<span class="badge badge-secondary">{tag}</span></a></li>'
-        )
-
-    return Markup(f'<ul class="nav flex-column">{"".join(links)}</ul>')
-
-
-def register_hooks(app):
-    """Called by init_feature() during app startup."""
-    # replace_template_hook removes all existing callbacks for this slot
-    # and installs ours as the only one.
-    replace_template_hook("layout.authenticated_sidebar", notes_sidebar_with_tags)
+```html
+{% raw %}{% for hook in get_template_hooks("notes.index.before_list") %}
+    {{ hook() | safe }}
+{% endfor %}{% endraw %}
 ```
 
-Now wire it into `__init__.py`. Update the `init_feature` function:
+And inside the note loop:
 
-```python
-from splent_framework.blueprints.base_blueprint import BaseBlueprint
-from splent_framework.refinement import refine_model, refine_service
-
-from .models import NotesTagsMixin
-from .services import NotesServiceWithTags
-from .hooks import register_hooks
-
-notes_tags_bp = BaseBlueprint(
-    "notes_tags",
-    __name__,
-    url_prefix="/notes",
-)
-
-
-def init_feature(app):
-    refine_model("Notes", NotesTagsMixin)
-    refine_service(app, "NotesService", NotesServiceWithTags)
-    register_hooks(app)
+```html
+{% raw %}{% for hook in get_template_hooks("notes.index.note_extra") %}
+    {{ hook(note) | safe }}
+{% endfor %}{% endraw %}
 ```
 
-The difference between `register_template_hook` and `replace_template_hook`:
+{: .note }
+> The `note_extra` hook passes `note` as an argument to the callback. This lets refiners access the note object to render context-specific content (like tag badges for that note).
 
-| Function | Behavior |
-|----------|----------|
-| `register_template_hook(name, func)` | **Additive** -- appends your callback to the slot. All existing callbacks still run. |
-| `replace_template_hook(name, func)` | **Destructive** -- removes all existing callbacks and installs yours as the only one. |
+Similarly, edit `notes/create.html` and add a hook slot for extra form fields:
 
-Use `replace` when you want to fully swap out a base feature's hook content. Use `register` when you want to add alongside it.
+- **`notes.create.form_extra`** — before the submit button (for additional inputs)
+
+```html
+{% raw %}{% for hook in get_template_hooks("notes.create.form_extra") %}
+    {{ hook() | safe }}
+{% endfor %}{% endraw %}
+```
+
+The base feature's templates are still completely generic — they have no idea what will be injected. If no feature registers for these hooks, the slots render nothing.
 
 ---
 
-## Step 3 -- Add custom JavaScript for tag autocompletion
+## Step 3 -- Register hooks in notes_tags
 
-Features can inject scripts into the page via the `layout.scripts` hook. Create a JS file and register it.
-
-Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/assets/js/tag_autocomplete.js`:
-
-```javascript
-document.addEventListener("DOMContentLoaded", function () {
-  const tagInput = document.querySelector('input[name="tags"]');
-  if (!tagInput) return;
-
-  // Fetch known tags from the data attribute set by the template
-  const knownTags = JSON.parse(tagInput.dataset.knownTags || "[]");
-
-  tagInput.addEventListener("input", function () {
-    const current = this.value.split(",").pop().trim().toLowerCase();
-    if (current.length < 1) return;
-
-    const matches = knownTags.filter(function (tag) {
-      return tag.toLowerCase().startsWith(current);
-    });
-
-    // Build and show suggestion dropdown
-    let dropdown = document.getElementById("tag-suggestions");
-    if (!dropdown) {
-      dropdown = document.createElement("div");
-      dropdown.id = "tag-suggestions";
-      dropdown.className = "tag-autocomplete-dropdown";
-      tagInput.parentNode.appendChild(dropdown);
-    }
-
-    dropdown.innerHTML = matches
-      .map(function (tag) {
-        return '<div class="tag-suggestion" data-tag="' + tag + '">' + tag + "</div>";
-      })
-      .join("");
-
-    dropdown.querySelectorAll(".tag-suggestion").forEach(function (el) {
-      el.addEventListener("click", function () {
-        var parts = tagInput.value.split(",");
-        parts.pop();
-        parts.push(" " + this.dataset.tag);
-        tagInput.value = parts.join(",").replace(/^,\s*/, "");
-        dropdown.innerHTML = "";
-        tagInput.focus();
-      });
-    });
-  });
-});
-```
-
-Register the script hook in `hooks.py`. Add this function and update `register_hooks`:
-
-```python
-def tag_autocomplete_script():
-    """Inject tag autocomplete JS into the page footer."""
-    return Markup(
-        '<script src="/notes_tags/js/tag_autocomplete.js"></script>'
-    )
-
-
-def register_hooks(app):
-    replace_template_hook("layout.authenticated_sidebar", notes_sidebar_with_tags)
-    register_template_hook("layout.scripts", tag_autocomplete_script)
-```
-
-Note that `layout.scripts` uses `register_template_hook` (additive) -- you want to add your script alongside any other scripts, not replace them all.
-
----
-
-## Step 4 -- Inspect with xray
+Before Step 2, the notes feature's hook slots were not yet in its contract. Now that the templates declare them, update the contract so the wizard can see them:
 
 ```bash
-splent feature:xray
+splent feature:contract splent_feature_notes --write
 ```
 
-The xray output now shows both backend and frontend refinements:
+### Option A: Use the refinement wizard
+
+If you haven't configured refinement yet (or want to reconfigure it), the wizard detects the new hook slots automatically:
+
+```bash
+splent feature:refinement splent_feature_notes_tags
+```
+
+The wizard separates hooks into two categories:
 
 ```
-  feature:xray -- my_first_app
-  ────────────────────────────
+  Step 2: What do you want to do?
 
-  splent_feature_notes_tags
-    refines: splent_feature_notes
+  Hook slots (fill with register_template_hook)
+    1. notes.create.form_extra
+    2. notes.index.before_list
+    3. notes.index.note_extra
 
-    Model extensions:
-      Notes <- NoteTagsMixin (tags, get_tags_list, has_tag)
+  Select hook slots to fill (space-separated numbers, or 0 for none): 1 2 3
+    fill: notes.create.form_extra
+    fill: notes.index.before_list
+    fill: notes.index.note_extra
+```
 
-    Service overrides:
-      NotesService -> NotesServiceWithTags
+The wizard scaffolds `hooks.py` with stub functions and `register_template_hook` calls. You then fill in the actual implementation (see below).
 
-    Template overrides:
-      notes/index.html (notes_tags wins over notes)
+### Option B: Write hooks.py manually
 
-    Hook replacements:
-      layout.authenticated_sidebar: notes_sidebar_with_tags (replaces notes)
+Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py` directly:
 
-    Hook registrations:
-      layout.scripts: tag_autocomplete_script (additive)
+```python
+from splent_framework.hooks.template_hooks import register_template_hook
+from flask import render_template
+
+
+def tags_filter_bar():
+    """Inject a tag filter bar above the notes list."""
+    from flask_login import current_user
+    from flask import current_app
+    from splent_framework.services.service_locator import get_service_class
+
+    try:
+        svc_cls = get_service_class(current_app, "NotesService")
+        svc = svc_cls()
+        all_tags = svc.get_all_tags(current_user.id)
+    except Exception:
+        all_tags = []
+
+    if not all_tags:
+        return ""
+
+    return render_template("hooks/tag_filter_bar.html", all_tags=all_tags)
+
+
+def note_tag_badges(note):
+    """Inject tag badges after a note's content."""
+    tags = []
+    if hasattr(note, "get_tags_list"):
+        tags = note.get_tags_list()
+    if not tags:
+        return ""
+    return render_template("hooks/note_tag_badges.html", tags=tags)
+
+
+def tags_form_field():
+    """Inject a tags input field in the note creation form."""
+    return render_template("hooks/tags_form_field.html")
+
+
+register_template_hook("notes.index.before_list", tags_filter_bar)
+register_template_hook("notes.index.note_extra", note_tag_badges)
+register_template_hook("notes.create.form_extra", tags_form_field)
+```
+
+### Either way
+
+Whether you used the wizard or wrote it by hand, you end up with three hooks, three slots — all additive, all reversible. If you used the wizard, replace the stub functions with the implementations shown in Option B.
+
+---
+
+## Step 4 -- Create the hook templates
+
+Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/tag_filter_bar.html`:
+
+```html
+{% raw %}<div class="mb-3">
+    <strong>Filter by tag:</strong>
+    {% for tag in all_tags %}
+        <a href="{{ url_for('notes_tags.by_tag', tag=tag) }}"
+           class="badge bg-secondary text-decoration-none">{{ tag }}</a>
+    {% endfor %}
+</div>{% endraw %}
+```
+
+Create `templates/hooks/note_tag_badges.html`:
+
+```html
+{% raw %}<div class="mt-1">
+    {% for tag in tags %}
+        <span class="badge bg-info text-dark">{{ tag }}</span>
+    {% endfor %}
+</div>{% endraw %}
+```
+
+Create `templates/hooks/tags_form_field.html`:
+
+```html
+{% raw %}<div class="mb-3">
+    <label for="tags" class="form-label">Tags</label>
+    <input type="text" class="form-control" id="tags" name="tags"
+           placeholder="e.g. work, important, personal">
+    <small class="form-text text-muted">Separate tags with commas.</small>
+</div>{% endraw %}
 ```
 
 ---
 
-## Step 5 -- Validate
+## Step 5 -- Restart and verify
+
+```bash
+splent product:restart
+```
+
+Open the browser (use `splent product:port` for the URL) and log in with `user1@example.com` / `1234`.
+
+- Navigate to `/notes/create` — you should see a **Tags** field in the form
+- Create a note with tags `work, important`
+- On the notes list, you should see tag **badges** on the note
+- If you have notes with tags, a **filter bar** appears above the list
+
+All of this was injected by `notes_tags` into `notes` templates — without modifying a single file in the base feature.
+
+---
+
+## Step 6 -- Inspect the composition
 
 ```bash
 splent feature:xray --validate
 ```
 
+The xray shows the hook registrations:
+
 ```
-  Refinement validation: PASS
-    - Notes model found in base contract: YES
-    - NotesService found in base contract: YES
-    - Template notes/index.html exists in base: YES
-    - Hook layout.authenticated_sidebar registered by base: YES
-    - Hook layout.scripts slot exists: YES
+  splent_feature_notes (refined by splent_feature_notes_tags)
+       service: NotesService  ← overridden by splent_feature_notes_tags
+         model: Notes  ← extended by splent_feature_notes_tags
+          hook: notes.index.before_list  ← splent_feature_notes_tags
+          hook: notes.index.note_extra  ← splent_feature_notes_tags
+          hook: notes.create.form_extra  ← splent_feature_notes_tags
 ```
 
-All refinement targets are valid -- the refiner is not pointing at things that do not exist.
+Use `--full` to see all extensible points, including those with no active connections.
 
 ---
 
-## Step 6 -- Check for invisible coupling
+## Step 7 -- Test reversibility
+
+Remove the refinement feature:
 
 ```bash
-splent check:deps
+splent db:rollback splent_feature_notes_tags
+splent feature:remove splent_feature_notes_tags
+splent product:restart
 ```
 
-This verifies that `notes_tags` only depends on `notes` through the declared refinement contract and the service locator -- not through direct imports of the base feature's internal modules. Direct imports would create invisible coupling that breaks when the base feature changes.
+Open the browser — the notes feature works exactly as before. No tags field, no badges, no filter bar. The hook slots in the templates render nothing because no feature is registered for them. The `**extra` in the create route passes nothing because there are no extra form fields.
 
+Add it back:
+
+```bash
+splent feature:add splent-io/splent_feature_notes_tags
+splent db:upgrade
+splent product:restart
 ```
-  check:deps -- my_first_app
-  ──────────────────────────
 
-  splent_feature_notes_tags:
-    Declared dependency: splent_feature_notes (via refinement)
-    Direct imports of splent_feature_notes internals: NONE
+Tags are back. Fully reversible.
 
-  No invisible coupling detected.
-```
+---
+
+## Hook naming convention
+
+Use dot-separated names that identify the feature, the view, and the insertion point:
+
+| Hook name | Where it renders |
+|-----------|-----------------|
+| `notes.index.before_list` | Above the notes list |
+| `notes.index.note_extra` | Inside each note card |
+| `notes.create.form_extra` | Extra fields in the create form |
+| `auth.login.form_footer` | Below the login form |
+| `layout.sidebar.authenticated.items` | Product sidebar items |
+
+Product-level hooks start with `layout.`. Feature-level hooks start with the feature's short name.
 
 ---
 
@@ -322,11 +366,14 @@ This verifies that `notes_tags` only depends on `notes` through the declared ref
 
 | Concept | What it means |
 |---------|---------------|
-| **Template override** | Same path in the refiner's `templates/` directory shadows the base -- Flask resolves by blueprint registration order |
-| **Hook replacement** | `replace_template_hook()` swaps out all callbacks for a slot; `register_template_hook()` adds alongside existing ones |
-| **Script injection** | Use the `layout.scripts` hook to add JS files without modifying the base layout |
-| **xray visibility** | `feature:xray` shows every override, extension, and hook registration in one view |
-| **Dependency hygiene** | `check:deps` catches invisible coupling -- always use the service locator, never import base internals directly |
+| **Service locator in routes** | Routes use `get_service_class()` so refiners can override behavior without modifying base routes |
+| **Extra form fields** | Base routes pass `**extra` form data to the service, letting hook-injected inputs flow through automatically |
+| **Inter-feature hooks** | Features declare hook slots in their templates; other features fill them via `register_template_hook()` |
+| **Hook arguments** | Hooks can receive arguments (like `note`) for context-specific rendering |
+| **Additive hooks** | `register_template_hook()` adds alongside existing content |
+| **Replacement hooks** | `replace_template_hook()` swaps out all existing content for a slot |
+| **Aseptic templates** | Base features have no knowledge of what gets injected — they just offer extension points |
+| **Full reversibility** | Remove the refiner and the base feature works unchanged |
 
 ---
 
@@ -336,10 +383,10 @@ Over seven tutorials you have gone from an empty workspace to a fully realized p
 
 1. **Created a product** from an SPL catalog with interactive feature selection.
 2. **Explored the composition** with xray, doctor, and UVL queries.
-3. **Built a feature from scratch** -- model, service, routes, hooks, and UVL integration.
-4. **Tested it** at every level -- unit, integration, and functional.
-5. **Released and deployed** -- published to PyPI, pinned a version, built a production image.
-6. **Extended with refinement** -- added tags to notes via model mixin and service override.
-7. **Customized the frontend** -- overrode templates, replaced hooks, and injected scripts.
+3. **Built a feature from scratch** — model, service, routes, hooks, and UVL integration.
+4. **Tested it** at every level — unit, integration, and functional.
+5. **Released and deployed** — published to PyPI, pinned a version, built a production image.
+6. **Extended with refinement** — added tags to notes via model mixin and service override.
+7. **Customized the frontend** — used inter-feature hooks to inject UI into the base feature's templates without modifying them.
 
 Every change was modular, reversible, and formally validated. That is what SPLENT is for.

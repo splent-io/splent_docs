@@ -285,9 +285,9 @@ register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
 Create the hook template at `splent_feature_notes/src/splent_io/splent_feature_notes/templates/hooks/sidebar_notes.html`:
 
 ```html
-{% raw %}<li class="nav-item">
-    <a class="nav-link" href="{{ url_for('notes.index') }}">
-        <i class="bi bi-journal-text"></i> Notes
+{% raw %}<li class="sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('notes.') else '' }}">
+    <a class="sidebar-link" href="{{ url_for('notes.index') }}">
+        <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Notes</span>
     </a>
 </li>{% endraw %}
 ```
