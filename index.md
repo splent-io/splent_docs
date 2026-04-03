@@ -19,9 +19,9 @@ From feature model to running product — in one command.
 
 ## What is SPLENT
 
-SPLENT is a Software Product Line (SPL) toolkit for Python. It connects a **formal variability model** (what features exist and how they can be combined) with **executable infrastructure** (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible.
+**SPLENT** — **S**oftware **P**roduct **L**ine **En**gineering **T**oolkit — is a framework for building modular web applications in Python using Software Product Line (SPL) principles. It connects a **formal variability model** (what features exist and how they can be combined) with **executable infrastructure** (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible.
 
-A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, mail, etc.). SPLENT handles composition, validation, and deployment.
+A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, Nginx, mail, etc.). SPLENT handles composition, validation, and deployment.
 
 ---
 
@@ -42,9 +42,9 @@ SPLENT connects both worlds: the variability model drives the infrastructure.
 ## How it works
 
 ```
-# Define which features the product includes
-splent feature:attach splent_feature_auth v1.0.0
-splent feature:attach splent_feature_profile v1.0.0
+# Install features into the product (clone, register, env merge)
+splent feature:install splent-io/splent_feature_auth --pinned
+splent feature:install splent-io/splent_feature_profile --pinned
 
 # Validate, build, and launch — one command
 splent product:derive --dev
@@ -71,11 +71,12 @@ This builds a multi-stage Docker image, merges feature infrastructure into a sin
 
 Every `product:derive` and `product:build` runs pre-flight checks:
 
-| Check | What it catches |
+| Phase | What it catches |
 |-------|-----------------|
-| `product:validate` | Mandatory features missing, unsatisfied constraints, invalid combinations |
-| `product:validate` | Route collisions, blueprint name conflicts, missing dependencies |
-| `check:infra` | Port conflicts, duplicate container names, missing Docker networks |
+| pyproject sanity | Duplicate features, inconsistent namespaces, missing SPL catalog |
+| UVL satisfiability | Mandatory features missing, unsatisfied constraints, invalid combinations |
+| Contract compatibility | Route collisions, blueprint name conflicts, missing dependencies |
+| PyPI availability (build only) | Unversioned features, packages not published |
 
 Problems are caught before Docker starts — not after a failed deploy.
 

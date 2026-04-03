@@ -597,9 +597,9 @@
 </h2>
     
 
-<p>SPLENT is a Software Product Line (SPL) toolkit for Python. It connects a <strong>formal variability model</strong> (what features exist and how they can be combined) with <strong>executable infrastructure</strong> (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible.</p>
+<p><strong>SPLENT</strong> — <strong>S</strong>oftware <strong>P</strong>roduct <strong>L</strong>ine <strong>En</strong>gineering <strong>T</strong>oolkit — is a framework for building modular web applications in Python using Software Product Line (SPL) principles. It connects a <strong>formal variability model</strong> (what features exist and how they can be combined) with <strong>executable infrastructure</strong> (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible.</p>
 
-<p>A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, mail, etc.). SPLENT handles composition, validation, and deployment.</p><hr />
+<p>A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, Nginx, mail, etc.). SPLENT handles composition, validation, and deployment.</p><hr />
 <h2 id="the-problem">
   
   
@@ -629,9 +629,9 @@
 </h2>
     
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Define which features the product includes
-splent feature:attach splent_feature_auth v1.0.0
-splent feature:attach splent_feature_profile v1.0.0
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Install features into the product (clone, register, env merge)
+splent feature:install splent-io/splent_feature_auth --pinned
+splent feature:install splent-io/splent_feature_profile --pinned
 
 # Validate, build, and launch — one command
 splent product:derive --dev
@@ -666,22 +666,26 @@ splent product:derive --dev
 <div class="table-wrapper"><table>
   <thead>
     <tr>
-      <th>Check</th>
+      <th>Phase</th>
       <th>What it catches</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">product:validate</code></td>
+      <td>pyproject sanity</td>
+      <td>Duplicate features, inconsistent namespaces, missing SPL catalog</td>
+    </tr>
+    <tr>
+      <td>UVL satisfiability</td>
       <td>Mandatory features missing, unsatisfied constraints, invalid combinations</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">product:validate</code></td>
+      <td>Contract compatibility</td>
       <td>Route collisions, blueprint name conflicts, missing dependencies</td>
     </tr>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">check:infra</code></td>
-      <td>Port conflicts, duplicate container names, missing Docker networks</td>
+      <td>PyPI availability (build only)</td>
+      <td>Unversioned features, packages not published</td>
     </tr>
   </tbody>
 </table></div>

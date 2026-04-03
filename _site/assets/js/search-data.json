@@ -4733,7 +4733,7 @@
   },"676": {
     "doc": "Home",
     "title": "What is SPLENT",
-    "content": "SPLENT is a Software Product Line (SPL) toolkit for Python. It connects a formal variability model (what features exist and how they can be combined) with executable infrastructure (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible. A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, mail, etc.). SPLENT handles composition, validation, and deployment. ",
+    "content": "SPLENT — Software Product Line Engineering Toolkit — is a framework for building modular web applications in Python using Software Product Line (SPL) principles. It connects a formal variability model (what features exist and how they can be combined) with executable infrastructure (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible. A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, Nginx, mail, etc.). SPLENT handles composition, validation, and deployment. ",
     "url": "/#what-is-splent",
     
     "relUrl": "/#what-is-splent"
@@ -4747,14 +4747,14 @@
   },"678": {
     "doc": "Home",
     "title": "How it works",
-    "content": "# Define which features the product includes splent feature:attach splent_feature_auth v1.0.0 splent feature:attach splent_feature_profile v1.0.0 # Validate, build, and launch — one command splent product:derive --dev . product:derive runs a full pipeline: . | Validates the feature selection against the UVL model (satisfiability) and feature contracts (no route or model collisions). | Syncs all declared features from the cache or PyPI. | Generates environment files and merges Docker Compose definitions from all features. | Starts containers, applies database migrations in dependency order, and launches the application. | . For production: . splent product:derive --prod . This builds a multi-stage Docker image, merges feature infrastructure into a single deploy-ready compose file, and launches production containers — with health checks, pinned image versions, and credential prompts. ",
+    "content": "# Install features into the product (clone, register, env merge) splent feature:install splent-io/splent_feature_auth --pinned splent feature:install splent-io/splent_feature_profile --pinned # Validate, build, and launch — one command splent product:derive --dev . product:derive runs a full pipeline: . | Validates the feature selection against the UVL model (satisfiability) and feature contracts (no route or model collisions). | Syncs all declared features from the cache or PyPI. | Generates environment files and merges Docker Compose definitions from all features. | Starts containers, applies database migrations in dependency order, and launches the application. | . For production: . splent product:derive --prod . This builds a multi-stage Docker image, merges feature infrastructure into a single deploy-ready compose file, and launches production containers — with health checks, pinned image versions, and credential prompts. ",
     "url": "/#how-it-works",
     
     "relUrl": "/#how-it-works"
   },"679": {
     "doc": "Home",
     "title": "What SPLENT validates before anything runs",
-    "content": "Every product:derive and product:build runs pre-flight checks: . | Check | What it catches | . | product:validate | Mandatory features missing, unsatisfied constraints, invalid combinations | . | product:validate | Route collisions, blueprint name conflicts, missing dependencies | . | check:infra | Port conflicts, duplicate container names, missing Docker networks | . Problems are caught before Docker starts — not after a failed deploy. ",
+    "content": "Every product:derive and product:build runs pre-flight checks: . | Phase | What it catches | . | pyproject sanity | Duplicate features, inconsistent namespaces, missing SPL catalog | . | UVL satisfiability | Mandatory features missing, unsatisfied constraints, invalid combinations | . | Contract compatibility | Route collisions, blueprint name conflicts, missing dependencies | . | PyPI availability (build only) | Unversioned features, packages not published | . Problems are caught before Docker starts — not after a failed deploy. ",
     "url": "/#what-splent-validates-before-anything-runs",
     
     "relUrl": "/#what-splent-validates-before-anything-runs"
