@@ -318,6 +318,51 @@ register_template_hook("layout.scripts", auth_scripts)
 
 Features register their compiled JS bundles through `layout.scripts` rather than hardcoding block-scripts tags in templates. This ensures that adding or removing a feature automatically includes or excludes its frontend assets.
 
+#### Sidebar active state
+
+To highlight the current feature's sidebar link, check `request.endpoint`:
+
+```python
+from flask import request, url_for
+
+def my_sidebar_link():
+    active = "active" if request.endpoint and request.endpoint.startswith("notes.") else ""
+    return (
+        f'<li class="sidebar-item {active}">'
+        f'<a class="sidebar-link" href="{url_for("notes.index")}">'
+        '<i class="align-middle" data-feather="file-text"></i> '
+        '<span class="align-middle">Notes</span>'
+        '</a></li>'
+    )
+```
+
+### Template blocks
+
+The product's `base_template.html` provides blocks that features can fill:
+
+| Block | Location | Purpose |
+|-------|----------|---------|
+| `title` | `<title>` tag | Page title |
+| `head` | End of `<head>` | Extra meta tags, CSS |
+| `breadcrumb` | Above the content card | Navigation breadcrumb |
+| `content` | Inside the content card | Main page content |
+| `scripts` | Before `</body>` | Page-specific JavaScript |
+
+The **breadcrumb block** renders above the main content card, on the gray background, providing consistent navigation:
+
+```html
+{% raw %}{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+        <li class="breadcrumb-item active">{{ model_name }}</li>
+    </ol>
+</nav>
+{% endblock %}{% endraw %}
+```
+
+Features that don't need breadcrumbs simply leave the block empty (the default).
+
 ### `seeders.py`
 
 Database seeder for development/testing data. Extends `BaseSeeder`:

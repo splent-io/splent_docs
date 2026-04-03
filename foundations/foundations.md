@@ -14,4 +14,5 @@ Core concepts that underpin the SPLENT ecosystem. Understanding these is essenti
 - [Feature lifecycle](/foundations/feature-lifecycle) — states, transitions, guards, and signals
 - [Extensibility](/foundations/extensibility) — extension points, refinement features, service overrides, and template hooks
 - [Sources of truth](/foundations/sources-of-truth) — `pyproject.toml`, UVL, and `splent.manifest.json`
-- [Admin feature](/foundations/feature-admin) — auto-generated CRUD admin panel for all product models
+- [Port offset](/foundations/port-offset) — automatic port adjustment per product to avoid collisions
+- [Env placeholders](/foundations/env-placeholders) — `__PRODUCT__` and other automatic substitutions during merge

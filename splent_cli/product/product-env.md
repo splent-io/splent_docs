@@ -134,8 +134,17 @@ The merge process:
 1. Uses the product `.env` as the base
 2. Reads `.env` files from features
 3. Adds missing keys to the product `.env`
+4. **Adjusts feature port variables** to avoid collisions (see below)
 
 Existing product variables remain unchanged.
+
+---
+
+## Port offset (automatic port adjustment)
+
+When merging feature `.env` files, SPLENT adds a **product-specific offset** to port variables to prevent collisions between multiple products running on the same host.
+
+For full details, examples, and rules for feature authors, see [Port offset](/foundations/port-offset).
 
 ---
 

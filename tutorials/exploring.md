@@ -76,6 +76,58 @@ Load order matters because features depend on each other's models and hooks. The
 
 ---
 
+## Dependency impact
+
+Once you know the load order, the natural next question is: *what happens if I add or remove a feature?*
+
+```bash
+splent feature:impact auth
+```
+
+```
+  feature:impact — auth
+  Product: my_first_app
+  UVL:     sample_splent_spl.uvl
+
+  Depends on
+    (none) — this feature is independent
+
+  Depended on by
+    ← confirmemail  (direct)
+    ← notes  (direct)
+      ← notes_tags  (transitive)
+    ← profile  (direct)
+    ← reset  (direct)
+
+  Removing auth would break 5 feature(s).
+```
+
+The command reads the UVL constraints and builds a bidirectional dependency graph. **Depends on** shows what the feature needs to work; **Depended on by** shows what would break if you removed it. Dependencies are labelled as *direct* (declared in the UVL) or *transitive* (propagated through the graph).
+
+Try it with a leaf feature:
+
+```bash
+splent feature:impact profile
+```
+
+```
+  feature:impact — profile
+  Product: my_first_app
+  UVL:     sample_splent_spl.uvl
+
+  Depends on
+    → auth  (direct)
+
+  Depended on by
+    (none) — safe to remove
+
+  Removing profile has no impact on other features.
+```
+
+Profile depends on auth but nothing depends on profile — it can be safely removed. This is useful before running `feature:remove` or when planning which features to include in a new product.
+
+---
+
 ## Composition map (xray)
 
 ```bash
@@ -230,6 +282,7 @@ Runs 14 checks in sequence: version, environment, pyproject, features, dependenc
 |------|---------|
 | `feature:status` | Lifecycle state of every feature |
 | `feature:order` | UVL-resolved load order |
+| `feature:impact` | Dependency impact analysis (what breaks if removed) |
 | `feature:xray` | Full composition map |
 | `feature:xray --validate` | Validate extensibility (collisions, hooks, refinements) |
 | `check:infra` | Docker port/container/network validation |
