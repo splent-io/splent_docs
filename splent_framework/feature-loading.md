@@ -345,6 +345,6 @@ In `strict=True` mode, any missing submodule or hook raises `FeatureError` immed
 - [`feature:xray`](/cli/feature/xray) — inspect extension points, hooks, and refinements
 - [`db:seed`](/cli/database/seed) — runs seeders in the same topological order
 - [Application initialization](/framework/application-initialization) — where `FeatureManager` is called
-- [Base classes](/framework/base-classes) — `BaseBlueprint` used in every feature
+- [Architecture layers](/framework/architecture-layers) — `BaseBlueprint` used in every feature
 - [Extensibility](/foundations/extensibility) — refinement features, service overrides, template hooks
 - [`feature:contract`](/cli/feature/contract) — update `inject_context_vars` and contract at any time during development

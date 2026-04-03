@@ -42,13 +42,20 @@ For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict c
 
 ### Pre-flight checks
 
-| Check | Command | What it validates |
-|-------|---------|-------------------|
-| 1 | `product:validate` | The product's feature selection is satisfiable under the UVL variability model (resolved from `splent_catalog/` via the product's `spl` setting, with legacy fallback). |
-| 2 | `product:validate` | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). |
+`product:derive` runs a 4-phase pre-flight sequence. Phase 0 aborts early if it fails -- later phases are skipped.
+
+| Phase | Name | What it validates | Runs when |
+|-------|------|-------------------|-----------|
+| 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
+| 1 | **SAT** | The product's feature selection is satisfiable under the UVL variability model (resolved from `splent_catalog/` via the product's `spl` setting, with legacy fallback). | Always |
+| 2 | **Contracts** | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | Always |
+| 3 | **PyPI** | All prod features are versioned and published on PyPI. | Build mode only |
+
+{: .note }
+`product:derive` does **not** run Phase 3 (PyPI availability) during its own pre-flight. That phase is only performed by `product:build` (which runs its own pre-flight with `build_mode=True`).
 
 {: .warning }
-`product:derive` will **not** proceed if `product:validate` fails or if `product:validate` reports any errors. Warnings and info findings do not block derivation.
+`product:derive` will **not** proceed if any pre-flight phase fails. Warnings and info findings do not block derivation.
 
 ### Derivation pipeline
 
@@ -70,9 +77,10 @@ If any pipeline step fails, the pipeline stops at that point.
 ```
   Deriving my_first_app (dev)
 
-  validate UVL configuration is satisfiable
-  contract no conflicts detected
-  ports    no conflicts detected
+  pyproject sanity checks passed
+  validate  UVL configuration is satisfiable
+  contract  no conflicts detected
+  ports     no conflicts detected
 
   sync     resolving feature symlinks...
   ...
@@ -113,9 +121,9 @@ If a pre-flight check fails:
 
 ## Notes
 
-- In `--prod` mode, the pipeline runs `product:build` followed by `product:deploy` instead of the dev-oriented steps.
+- In `--prod` mode, the pipeline runs `product:build` (merge env + compose + build Docker image) followed by `product:deploy` (start production containers) instead of the dev-oriented steps. Pre-flight validation still runs, but the PyPI check is delegated to `product:build`'s own pre-flight.
 - Individual steps can always be run separately if you need finer control.
-- To inspect pre-flight results without running the pipeline use `splent product:validate` and `splent product:validate` directly.
+- To inspect pre-flight results without running the pipeline use `splent product:validate` directly.
 
 ---
 

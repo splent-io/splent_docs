@@ -10,7 +10,7 @@ nav_order: 5
 # check:pyproject
 {: .no_toc }
 
-Validate the active product's pyproject.toml: parsing, dependencies, feature declarations, and UVL.
+Validate the active product's pyproject.toml: parsing, dependencies, feature declarations, duplicate detection, namespace consistency, and SPL/UVL configuration.
 
 ---
 
@@ -30,6 +30,8 @@ splent check:pyproject
 | Dependencies | All installed | Fail: missing packages |
 | Features | Count in `[tool.splent.features]` | — |
 | Dev/prod features | Count if present | — |
-| UVL file | Exists at `uvl/<file>` | Fail: not found |
+| Duplicate features | No feature appears in more than one of `features`, `features_dev`, `features_prod` | Fail: lists duplicates found across sections |
+| Namespace consistency | All feature refs use the same org format (e.g., `splent-io`) | Fail: mixed `splent_io` / `splent-io` refs detected |
+| SPL configuration | `[tool.splent].spl` found (catalog), or `[tool.splent.uvl]` found (legacy fallback) | Fail: "No SPL configured" if neither is present |
 
 Also part of [`splent doctor`](/cli/doctor) (phase 3).

@@ -1,12 +1,12 @@
 ---
 layout: default
-title: tokens
+title: tokens:setup
 parent: SPLENT CLI
-permalink: /cli/tokens
+permalink: /cli/tokens-setup
 nav_order: 24
 ---
 
-# tokens
+# tokens:setup
 {: .no_toc }
 
 Show step-by-step instructions for obtaining and configuring the tokens required by SPLENT commands.
@@ -17,7 +17,7 @@ Show step-by-step instructions for obtaining and configuring the tokens required
 ## Usage
 
 ```
-splent tokens
+splent tokens:setup
 ```
 
 No arguments or options.
@@ -30,8 +30,10 @@ Prints instructions for obtaining and setting up the two credentials that SPLENT
 
 | Token | Used by |
 |-------|---------|
-| `GITHUB_TOKEN` | `feature:release`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:github` |
+| `GITHUB_USER` + `GITHUB_TOKEN` | `feature:release`, `feature:clone`, `feature:versions`, `feature:upgrade`, `feature:search`, `feature:install`, `check:github` |
 | `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `check:pypi` |
+
+All tokens go in the **workspace `.env`** (loaded by the CLI container at startup).
 
 ---
 

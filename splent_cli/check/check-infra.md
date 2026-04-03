@@ -77,6 +77,6 @@ splent check:infra
 
 ## See also
 
-- [check:docker](check-docker.md) — Docker daemon and Compose availability
-- [check:features](check-features.md) — Feature cache, symlinks, install state
-- [product:derive](../product/product-derive.md) — Full derivation pipeline with pre-flight checks
+- [check:docker](/cli/check/docker) — Docker daemon and Compose availability
+- [check:features](/cli/check/features) — Feature cache, symlinks, install state
+- [product:derive](/cli/product/derive) — Full derivation pipeline with pre-flight checks

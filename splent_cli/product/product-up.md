@@ -59,6 +59,16 @@ This command:
 
 Each stack is started with `docker compose up -d` using an isolated compose project name derived from the component name and the environment. If a service does not define a health check, it is considered ready immediately after container creation.
 
+Progress is shown per service as it launches:
+
+```
+    ⏳ redis ✓
+    ⏳ nginx waiting... ✓
+    ⏳ my_first_app ✓
+```
+
+A `✓` means the service started (and is healthy, if it declares a health check). A `✗` means the service failed to start — error details are printed inline and the pipeline is aborted before launching the product.
+
 ---
 
 # Requirements

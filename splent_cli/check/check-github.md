@@ -38,12 +38,12 @@ The token is masked in the output (`ghp_****...****`).
 ```
 🐙 GitHub Credentials Check
 
-[✔] GITHUB_USER = davidromeroorganvidez
+[✔] GITHUB_USER = splent-dev
 [✔] GITHUB_TOKEN = ghp_****...****0b
 
 Contacting GitHub API...
-[✔] Authenticated as davidromeroorganvidez
-[✔] Name: David Romero
+[✔] Authenticated as splent-dev
+[✔] Name: Alex Rivera
 [✔] Plan: free
 [✔] Rate limit: 4998/5000 remaining
 

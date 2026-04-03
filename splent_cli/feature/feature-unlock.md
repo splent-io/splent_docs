@@ -24,7 +24,7 @@ splent feature:unlock [<feature_name>] [--all] [--force]
 |-------------------|-------------|
 | `<feature_name>` | Feature to convert (`splent_feature_auth` or `auth`). |
 | `--all` | Convert every versioned feature declared in `pyproject.toml`. |
-| `--force` | Bypass lifecycle state checks. |
+| `--force` | Bypass lifecycle state guards (see below). |
 
 ---
 
@@ -33,13 +33,13 @@ splent feature:unlock [<feature_name>] [--all] [--force]
 Convert a single feature:
 
 ```
-splent feature:unlock auth --force
+splent feature:unlock auth
 ```
 
 Convert all versioned features at once:
 
 ```
-splent feature:unlock --all --force
+splent feature:unlock --all
 ```
 
 ### Example output
@@ -67,6 +67,10 @@ For each versioned feature, this command:
 8. Touches `__init__.py` to trigger `watchmedo auto-restart` — **no manual restart needed**.
 
 Features that are already editable (no `@version`) are skipped silently.
+
+### `--force`
+
+If a feature has applied migrations (state `migrated` or `active`), unlock is blocked to prevent data loss — rolling back migrations on an editable copy could differ from the pinned version. Run `splent db:rollback <feature>` first, or use `--force` if you know what you're doing.
 
 ---
 

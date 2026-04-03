@@ -13,7 +13,12 @@ Commands for verifying external credentials, service connectivity, and infrastru
 
 | Command | Description |
 |---------|-------------|
-| [check:docker](check-docker) | Docker daemon and Compose availability |
-| [check:infra](check-infra) | Validate Docker infrastructure declarations (ports, services, networks) |
-| [check:features](check-features) | Feature cache, symlinks, install state |
-| [product:validate](product-validate) | Dependency constraint validation |
+| [check:docker](/cli/check/docker) | Docker daemon and Compose availability |
+| [check:env](/cli/check/env) | Python, env vars, CLI/framework versions |
+| [check:features](/cli/check/features) | Feature cache, symlinks, install state |
+| [check:github](/cli/check/github) | GitHub credentials and API access |
+| [check:infra](/cli/check/infra) | Docker infrastructure: ports, services, networks |
+| [check:product](/cli/check/product) | Env vars, symlinks, config overwrites |
+| [check:pypi](/cli/check/pypi) | PyPI credentials and token format |
+| [check:pyproject](/cli/check/pyproject) | pyproject.toml, dependencies, duplicates, SPL |
+| [check:deps](/cli/check/deps) | Feature dependency tree validation |

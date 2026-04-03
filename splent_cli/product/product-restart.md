@@ -35,18 +35,25 @@ splent product:restart [--dev|--prod] [--full]
 ### Default (no flags)
 
 1. Finds the product's web container
-2. Kills running Flask/watchmedo/gunicorn processes
-3. Loads the current `.env` file into the process environment
-4. Re-runs the start script (`05_0_start_app_dev.sh` or `05_1_start_app_prod.sh`)
+2. Resolves symlinks and detects feature changes (new, removed, mode switches). Installs any changed features via `pip`.
+3. **Restarts feature Docker containers** (nginx, redis, etc.) in UVL dependency order. Progress is shown per feature:
+   ```
+       ⏳ redis ✓
+       ⏳ nginx ✓
+   ```
+4. Kills running Flask/watchmedo/gunicorn processes
+5. Loads the current `.env` file into the process environment
+6. Re-runs the start script (`05_0_start_app_dev.sh` or `05_1_start_app_prod.sh`)
 
-This is fast — only Flask restarts, no reinstallation, no migrations. Updated `.env` variables are picked up automatically.
+Feature containers are restarted first so that services like Redis or Nginx pick up configuration changes before Flask starts. Updated `.env` variables are picked up automatically.
 
 ### With `--full`
 
 1. Finds the product's web container
-2. Kills running Flask/watchmedo/gunicorn processes
-3. Loads the current `.env` file into the process environment
-4. Re-runs the full entrypoint (`entrypoint.dev.sh` or `entrypoint.prod.sh`)
+2. **Restarts feature Docker containers** in UVL dependency order (same as default)
+3. Kills running Flask/watchmedo/gunicorn processes
+4. Loads the current `.env` file into the process environment
+5. Re-runs the full entrypoint (`entrypoint.dev.sh` or `entrypoint.prod.sh`)
 
 This reinstalls dependencies, applies pending migrations, and restarts Flask. Use when you need a full re-setup without tearing down containers.
 

@@ -63,7 +63,7 @@ splent env:list --keys-only
     ✔ SPLENT_ENV        dev
 
   GitHub
-    ✔ GITHUB_USER       davidromero
+    ✔ GITHUB_USER       splent-dev
     ✔ GITHUB_TOKEN      ghp_****02
 
   PyPI

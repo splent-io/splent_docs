@@ -335,7 +335,7 @@ The framework and features read configuration from environment variables defined
 | Variable | Default | Used by |
 |----------|---------|---------|
 | `SPLENT_APP` | — | ConfigManager (selects product) |
-| `SPLENT_ENV` | `dev` | Determines which config class to load |
+| `SPLENT_ENV` | `dev` | Determines which config class to load. Not in workspace `.env` — injected by `product:env --merge` (dev) or `product:build`/`product:deploy` (prod). `product:containers` auto-detects from the running web container. |
 | `SECRET_KEY` | dev fallback | `Config` base class |
 | `MARIADB_USER` | `default_user` | Database URI builder |
 | `MARIADB_PASSWORD` | `default_password` | Database URI builder |

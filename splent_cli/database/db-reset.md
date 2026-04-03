@@ -51,7 +51,7 @@ Performs a **full database reset** in this order:
 1. **Drops ALL tables** — including data tables, `alembic_<feature>` version tables, and `splent_migrations`. Uses `SET FOREIGN_KEY_CHECKS = 0` to handle FK constraints.
 2. **Recreates** the `splent_migrations` tracking table.
 3. **Clears uploaded files**.
-4. **Re-applies all existing feature migrations** via `alembic upgrade head`, respecting UVL dependency order (e.g., `auth` before `profile`).
+4. **Re-applies all existing feature migrations** via `alembic upgrade head`, respecting UVL dependency order (e.g., `auth` before `profile`). Features without a `models` module (e.g. config-only features like `admin` or `phpmyadmin`) are silently skipped.
 
 {: .warning }
 > This command destroys all data in the database. Feature migration **files** are NOT deleted — only the database is wiped and rebuilt.

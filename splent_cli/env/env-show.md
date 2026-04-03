@@ -32,7 +32,7 @@ Reads all variables from the `.env` file and prints them in a formatted table. S
 Variable               Value                  Shell
 ─────────────────────  ─────────────────────  ──────
 SPLENT_APP             sample_splent_app      ✔
-GITHUB_USER            davidromero            ✔
+GITHUB_USER            splent-dev            ✔
 GITHUB_TOKEN           ghp_****...****        ✔
 TWINE_PASSWORD         pypi-****...****       ✔
 DB_PASSWORD            (hidden)               ✔

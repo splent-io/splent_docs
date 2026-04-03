@@ -151,7 +151,7 @@ In `config.py` (optional, at the feature root):
 | [Application initialization](/framework/application-initialization) | `create_app()` factory, manager wiring, initialization order |
 | [Configuration](/framework/configuration) | Config hierarchy: framework defaults → product → feature → service |
 | [Feature loading](/framework/feature-loading) | `FeatureManager`, `FeatureLoader`, `FeatureLoadOrderResolver`, `FeatureRef` |
-| [Base classes](/framework/base-classes) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
+| [Architecture layers](/framework/architecture-layers) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |
 | [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars` |
 | [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |

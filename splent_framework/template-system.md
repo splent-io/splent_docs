@@ -337,7 +337,7 @@ By default, every SPLENT template has access to:
 
 - [Feature loading](/framework/feature-loading) — when `inject_context_vars` is collected
 - [Application initialization](/framework/application-initialization) — where `JinjaManager` is called
-- [Base classes](/framework/base-classes) — `BaseBlueprint` for template folder resolution
+- [Architecture layers](/framework/architecture-layers) — `BaseBlueprint` for template folder resolution
 - [Extensibility](/foundations/extensibility) — how refinement features extend and override base features
 - [`feature:hooks`](/cli/feature/hooks) — list all hooks registered by a feature
 - [`feature:hook:add`](/cli/feature/hook-add) — add a new hook to a feature

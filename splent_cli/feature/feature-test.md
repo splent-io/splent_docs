@@ -162,8 +162,9 @@ The `PYTHONPATH` for every pytest session includes the `src/` directory of **all
 
 The command validates the testing environment before running:
 
-- `TESTING` must be `True` in the Flask app configuration.
-- `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent running against a production database.
+1. **Production check** — If `SPLENT_ENV=prod` is set in the product's `.env` file or in the running web container, the command refuses to run and exits with a clear error message suggesting to stop the production deployment first.
+2. **TESTING flag** — `TESTING` must be `True` in the Flask app configuration.
+3. **Test database** — `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent running against a production database.
 
 {: .warning }
 Run this command inside the development container where the test database is available, not on the host machine.

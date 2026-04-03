@@ -76,10 +76,13 @@ splent product:env --merge --dev
 This command:
 
 - Loads the product `.env`
+- **Forces `SPLENT_ENV`** to match the target environment (`dev` or `prod`)
 - Reads `.env` files from all features
+- **Resolves `__FEATURE_HOST_DIR__`** placeholders in each feature's `.env` file to the real host path (so Docker Compose bind mounts work correctly)
 - Adds missing variables to the product `.env`
+- **Resolves `__PRODUCT__`** placeholders in the merged output to the actual product name
 
-Product variables are **never overridden**.
+Product variables (other than `SPLENT_ENV`) are **never overridden**.
 
 ---
 
@@ -132,11 +135,14 @@ splent product:env --merge --prod
 The merge process:
 
 1. Uses the product `.env` as the base
-2. Reads `.env` files from features
-3. Adds missing keys to the product `.env`
-4. **Adjusts feature port variables** to avoid collisions (see below)
+2. **Forces `SPLENT_ENV=prod`** in the merged output
+3. Reads `.env` files from features
+4. **Resolves `__FEATURE_HOST_DIR__`** in each feature's `.env` to the real host path
+5. Adds missing keys to the product `.env`
+6. **Resolves `__PRODUCT__`** placeholders to the actual product name
+7. **Adjusts feature port variables** to avoid collisions (see below)
 
-Existing product variables remain unchanged.
+Existing product variables (other than `SPLENT_ENV`) remain unchanged.
 
 ---
 

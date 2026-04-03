@@ -40,6 +40,8 @@ splent db:upgrade splent_feature_auth
 
 Runs `alembic upgrade head` for each feature that has a `migrations/` directory and pending migrations. After applying, updates the `splent_migrations` tracking table.
 
+Features without a `models` module (e.g. config-only features like `admin` or `phpmyadmin`) are silently skipped -- no error is shown.
+
 Use `db:upgrade` to apply existing migration scripts (e.g. after pulling new code or after `db:migrate` has generated new files). Use `db:migrate` to generate new scripts from model changes — it does not apply them automatically.
 
 ---
