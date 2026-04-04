@@ -115,7 +115,7 @@ If a pre-flight check fails:
 - `SPLENT_APP` must be set.
 - Docker must be available.
 - The product must contain `pyproject.toml` and a `docker/` directory.
-- The UVL model file must be present in the catalog (`splent uvl:fetch`) or at the legacy per-product location.
+- The UVL model file must be present in the SPL catalog (`splent spl:fetch`) or at the legacy per-product location.
 
 ---
 

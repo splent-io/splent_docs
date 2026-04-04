@@ -214,10 +214,10 @@ Your product's `pyproject.toml` now says `splent-io/splent_feature_notes@v1.0.0`
 
 ---
 
-## Step 6 -- Sync the product
+## Step 6 -- Resolve the product
 
 ```bash
-splent product:sync
+splent product:resolve
 ```
 
 This re-creates all symlinks. The notes symlink now points into `.splent_cache/` (read-only) instead of the workspace root (editable):

@@ -108,13 +108,13 @@ After confirming, {% include splent.html %} writes the selection to `pyproject.t
 
 ---
 
-## Step 5 -- Sync features
+## Step 5 -- Resolve features
 
 ```bash
-splent product:sync
+splent product:resolve
 ```
 
-This downloads and caches all declared features from GitHub, creates the `features/` symlink directory inside the product, and links each feature to its cached version. After this step, the product has all its dependencies resolved and ready for the build.
+This creates the `features/` symlink directory inside the product and links each feature to its location (workspace root for editable, `.splent_cache/` for pinned). After this step, the product has all its dependencies resolved and ready for the build.
 
 ---
 

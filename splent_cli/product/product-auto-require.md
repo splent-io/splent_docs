@@ -56,4 +56,4 @@ The dependency spec is built from the UVL feature metadata (`org`, `package`), p
 Use `--dry-run` to audit what would be added before committing changes. Use `product:missing` to inspect the missing features without modifying `pyproject.toml`.
 
 {: .note }
-Requires a locally downloaded UVL file. Run `splent uvl:fetch` first if the model has not been downloaded yet.
+Requires a locally available UVL file. Run `splent spl:fetch` first if the SPL catalog has not been downloaded yet.
