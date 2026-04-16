@@ -1,1 +1,1156 @@
-// custom SCSS (or CSS) goes here
+// ============================================================================
+// SPLENT docs — visual polish aligned with splent.io (the landing)
+// Loads after the theme. Focused on typography, chrome, code, links, cards.
+// ============================================================================
+
+// ---------- Theme tokens (light + dark) ------------------------------------
+// Colors live as CSS custom properties so a single `data-theme` attribute on
+// the <html> element switches the entire UI. Light is the default.
+:root {
+  --bg:           #ffffff;
+  --bg-soft:      #f6f9fd;
+  --bg-panel:     #ffffff;
+  --fg:           #1b2437;
+  --fg-strong:    #0a0f1a;
+  --fg-muted:     #60708b;
+
+  --border:       #{rgba($brand-blue-600, 0.10)};
+  --border-soft:  #{rgba($brand-blue-600, 0.06)};
+
+  --brand:        #{$brand-blue-600};
+  --brand-soft:   #{rgba($brand-blue-600, 0.08)};
+  --brand-strong: #{$brand-blue-700};
+  --accent:       #{$brand-amber-500};
+  --accent-soft:  #{rgba($brand-amber-500, 0.18)};
+
+  --code-bg:           #f4f7fc;
+  --code-fg:           #1b2437;
+  --code-border:       #{rgba($brand-blue-600, 0.12)};
+  --code-shadow:       0 1px 0 rgba(0,0,0,0.02), 0 6px 20px -16px rgba(0,0,0,0.15);
+
+  --inline-code-bg:    #{rgba($brand-blue-600, 0.08)};
+  --inline-code-fg:    #{$brand-blue-700};
+  --inline-code-border:#{rgba($brand-blue-600, 0.12)};
+
+  --copy-bg:           rgba(16, 91, 153, 0.06);
+  --copy-fg:           #{$brand-blue-700};
+  --copy-border:       #{rgba($brand-blue-600, 0.2)};
+  --copy-hover-bg:     #{rgba($brand-blue-600, 0.14)};
+  --copy-success-bg:   #10b98118;
+  --copy-success-fg:   #0f9468;
+
+  --scrollbar-track:       #eef2f8;
+  --scrollbar-thumb:       #c3cfe0;
+  --scrollbar-thumb-hover: #{$brand-blue-400};
+
+  --link:       #{$brand-blue-600};
+  --link-hover: #{$brand-blue-700};
+
+  // syntax (light)
+  --sx-comment: #6b7a92;
+  --sx-keyword: #{$brand-blue-600};
+  --sx-string:  #a15d12;
+  --sx-number:  #b47510;
+  --sx-name:    #1b2437;
+  --sx-builtin: #7a2cbf;
+  --sx-punct:   #59657a;
+}
+
+html[data-theme="dark"] {
+  --bg:           #07101f;
+  --bg-soft:      #0b1526;
+  --bg-panel:     #0e1a2d;
+  --fg:           #d7dfef;
+  --fg-strong:    #ffffff;
+  --fg-muted:     #8494ad;
+
+  --border:       rgba(255, 255, 255, 0.08);
+  --border-soft:  rgba(255, 255, 255, 0.05);
+
+  --brand:        #62a3d4;
+  --brand-soft:   rgba(98, 163, 212, 0.14);
+  --brand-strong: #9cc6e6;
+  --accent:       #{$brand-amber-500};
+  --accent-soft:  rgba(254, 206, 62, 0.18);
+
+  --code-bg:           #0b1526;
+  --code-fg:           #e6ecf5;
+  --code-border:       rgba(255, 255, 255, 0.07);
+  --code-shadow:       0 1px 0 rgba(0,0,0,0.4), 0 10px 30px -18px rgba(0,0,0,0.8);
+
+  --inline-code-bg:    rgba(98, 163, 212, 0.14);
+  --inline-code-fg:    #9cc6e6;
+  --inline-code-border:rgba(255, 255, 255, 0.08);
+
+  --copy-bg:           rgba(255, 255, 255, 0.06);
+  --copy-fg:           #c9d3e5;
+  --copy-border:       rgba(255, 255, 255, 0.1);
+  --copy-hover-bg:     rgba(254, 206, 62, 0.18);
+  --copy-success-bg:   rgba(16, 185, 129, 0.18);
+  --copy-success-fg:   #6ee7b7;
+
+  --scrollbar-track:       #0b1526;
+  --scrollbar-thumb:       #1f2d44;
+  --scrollbar-thumb-hover: #3f5474;
+
+  --link:       #9cc6e6;
+  --link-hover: #cfe3f3;
+
+  // syntax (dark)
+  --sx-comment: #7b8aa6;
+  --sx-keyword: #9cc6e6;
+  --sx-string:  #{$brand-amber-500};
+  --sx-number:  #ffd961;
+  --sx-name:    #e6ecf5;
+  --sx-builtin: #c4b5fd;
+  --sx-punct:   #8494ad;
+}
+
+// Honor the user's OS preference when no explicit choice is stored
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+  }
+}
+
+
+// ---------- Splent topbar (mirrors the landing's Nav) ----------------------
+$topbar-height: 64px;
+
+.splent-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 12px 16px 18px;
+  pointer-events: none;
+
+  // Opaque top band with a soft fade so scrolled content never shows through.
+  // The gradient uses the current theme's --bg so it adapts automatically.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      var(--bg) 55%,
+      color-mix(in srgb, var(--bg) 80%, transparent) 85%,
+      transparent 100%
+    );
+    z-index: -1;
+  }
+}
+
+.splent-topbar__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.splent-topbar__pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-panel);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  padding: 8px 12px;
+  box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.15);
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+html[data-theme="dark"] .splent-topbar__pill {
+  background: rgba(11, 21, 38, 0.78);
+}
+
+html[data-theme="dark"] .splent-topbar__brand img {
+  filter: brightness(0) invert(1);
+}
+
+.splent-topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  text-decoration: none !important;
+  background: none !important;
+
+  img {
+    display: block;
+    height: 22px;
+    width: auto;
+  }
+}
+
+.splent-topbar__links {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 28px;
+
+  @media (min-width: 900px) {
+    display: flex;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  a {
+    color: var(--fg);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none !important;
+    background: none !important;
+    transition: color 160ms ease;
+
+    &:hover {
+      color: var(--brand-strong);
+    }
+  }
+}
+
+.splent-topbar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.splent-topbar__ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand-strong);
+  text-decoration: none !important;
+  background: none !important;
+  transition: background-color 160ms ease;
+
+  &:hover {
+    background-color: var(--brand-soft) !important;
+  }
+
+  &[aria-current="page"] {
+    background-color: var(--brand-soft) !important;
+    color: var(--brand-strong);
+  }
+}
+
+.splent-topbar__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: var(--fg-strong);
+  color: var(--bg) !important;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: background-color 160ms ease, transform 160ms ease;
+
+  &:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+  }
+}
+
+// Theme toggle (sun/moon)
+.splent-topbar__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+
+  &:hover {
+    background-color: var(--brand-soft);
+    color: var(--brand-strong);
+    border-color: var(--brand);
+  }
+
+  .icon-sun { display: none; }
+  .icon-moon { display: block; }
+}
+
+html[data-theme="dark"] .splent-topbar__toggle {
+  .icon-sun { display: block; }
+  .icon-moon { display: none; }
+}
+
+// Push everything down to make room for the floating pill
+body {
+  padding-top: $topbar-height;
+}
+
+// Breakpoint just-the-docs uses to switch sidebar from mobile bar → left column
+$jtd-md: 50rem;
+
+// ---- Mobile: collapsed top bar with only the menu toggle ------------------
+@media (max-width: calc($jtd-md - 0.02px)) {
+  .side-bar .site-header {
+    min-height: 0;
+    height: 44px;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid rgba($brand-blue-600, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .side-bar .site-title,
+  .side-bar .site-logo {
+    display: none !important;
+  }
+
+  .side-bar .site-button {
+    padding: 0.25rem 0.4rem;
+  }
+
+  // Nav list right below, no gap
+  .site-nav {
+    padding-top: 0.25rem !important;
+  }
+}
+
+// ---- Desktop: topbar replaces the sidebar header entirely -----------------
+@media (min-width: $jtd-md) {
+  .side-bar .site-header {
+    display: none !important;
+  }
+
+  .side-bar {
+    top: $topbar-height;
+    padding-top: 0;
+  }
+
+  .site-nav {
+    padding-top: 0.75rem !important;
+    padding-bottom: 1rem;
+  }
+
+  // Just-the-docs uses a fixed footer inside the sidebar for the copyright
+  // that sticks to the very bottom — make sure the search-footer overlay
+  // doesn't overlap the topbar.
+  .search-overlay {
+    top: $topbar-height;
+  }
+}
+
+
+
+// ---------- Global typography ----------------------------------------------
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background-color: var(--bg);
+  color: var(--fg);
+
+  // Firefox scrollbar
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+// WebKit scrollbars (Chrome, Safari, Edge) — applied to every scrollable
+// element so the sidebar, dropdowns and the page itself all match the theme.
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid var(--scrollbar-track);
+  background-clip: padding-box;
+  transition: background-color 160ms ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+  border: 2px solid var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+body {
+  background-color: var(--bg) !important;
+  color: var(--fg) !important;
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.005em;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.main-content {
+  letter-spacing: -0.005em;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.022em;
+    font-weight: 650;
+    color: var(--fg-strong);
+  }
+
+  h1 {
+    background: linear-gradient(120deg, var(--fg-strong) 0%, var(--brand) 60%, var(--accent) 115%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  h2 {
+    margin-top: 2em;
+    padding-top: 0.3em;
+  }
+
+  p,
+  li {
+    line-height: 1.7;
+    color: var(--fg);
+  }
+
+  a {
+    color: var(--link) !important;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 220ms cubic-bezier(0.2, 0.8, 0.2, 1), color 200ms;
+
+    &:hover,
+    &:focus {
+      background-size: 100% 1px;
+      color: var(--link-hover) !important;
+    }
+  }
+}
+
+// Catch-all link colors (breadcrumbs, TOC, callouts — anything outside
+// .main-content still needs theme-aware colors). No underline by default.
+a,
+.breadcrumb-nav a,
+.toc a,
+.main-content blockquote a {
+  color: var(--link) !important;
+  text-decoration: none !important;
+  background-image: none;
+
+  &:hover,
+  &:focus {
+    color: var(--link-hover) !important;
+    text-decoration: none !important;
+  }
+}
+
+// Breadcrumbs: plain links, no underline, subtle hover color shift only
+.breadcrumb-nav-list-item a {
+  text-decoration: none !important;
+  background-image: none !important;
+
+  &:hover {
+    text-decoration: none !important;
+    background-image: none !important;
+    color: var(--link-hover) !important;
+  }
+}
+
+// Anchor-heading icons (the #) rendered by jekyll
+.anchor-heading svg {
+  color: var(--link) !important;
+}
+
+// ---------- Sidebar (nav) ---------------------------------------------------
+.side-bar {
+  border-right: 1px solid var(--border-soft) !important;
+  background: var(--bg-soft) !important;
+}
+
+.site-title {
+  padding: 1rem 1.25rem;
+}
+
+.site-logo {
+  background-size: contain !important;
+  background-position: left center !important;
+}
+
+.nav-list .nav-list-item .nav-list-link,
+.nav-list .nav-list-item > .nav-list .nav-list-item .nav-list-link {
+  border-radius: 8px;
+  padding: 0.35rem 0.8rem;
+  margin: 2px 0;
+  color: var(--fg) !important;
+  background-image: none !important;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+// Override the theme's light gradient hover/active — it bundles a fixed
+// `background-image: linear-gradient(..., #e9eff7 ...)` that doesn't adapt
+// to dark mode.
+.nav-list .nav-list-item .nav-list-link:hover,
+.nav-list .nav-list-item > .nav-list .nav-list-item .nav-list-link:hover {
+  background-image: none !important;
+  background-color: var(--brand-soft) !important;
+  color: var(--brand-strong) !important;
+}
+
+.nav-list .nav-list-item .nav-list-link.active,
+.nav-list .nav-list-item > .nav-list .nav-list-item .nav-list-link.active {
+  background-image: linear-gradient(90deg, var(--brand-soft) 0%, var(--accent-soft) 100%) !important;
+  background-color: transparent !important;
+  color: var(--brand-strong) !important;
+  font-weight: 600;
+}
+
+// Category/section headings inside the sidebar
+.nav-category {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.66rem;
+  color: #6b7a92;
+  font-weight: 600;
+}
+
+// ---------- Top header ------------------------------------------------------
+.main-header {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid rgba($brand-blue-600, 0.07);
+}
+
+// Aux links (top-right)
+.site-header .aux-nav .aux-nav-list-item a,
+.site-header .aux-nav-list-item a {
+  color: $brand-blue-700;
+  font-weight: 500;
+
+  &:hover {
+    color: $brand-blue-600;
+  }
+}
+
+// ---------- Search ----------------------------------------------------------
+// The aux-nav is provided by the shared topbar, so the main-header only
+// contains the search — stretch it edge-to-edge and make it prominent.
+.main-header,
+.side-bar + .main .main-header {
+  padding: 1.25rem 2rem !important;
+  background-color: var(--bg) !important;
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--border-soft) !important;
+  position: relative !important;
+  z-index: 1200 !important;
+
+  .aux-nav {
+    display: none !important;
+  }
+
+  @media (min-width: 50rem) {
+    // Override theme: no fixed height, let the padded search define size
+    height: auto !important;
+    display: block !important;
+  }
+
+  .search {
+    // In desktop the theme makes .search a flex item with width: auto;
+    // here we want it to fill the full main-header width.
+    flex: 1 1 auto;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    position: relative !important;
+    background: transparent !important;
+  }
+}
+
+.search-input-wrap {
+  position: relative !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 52px !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  border: 1px solid var(--border) !important;
+  background-color: var(--bg-panel) !important;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.03),
+    0 8px 24px -14px rgba(16, 91, 153, 0.22) !important;
+  transition: border-color 200ms, box-shadow 200ms, transform 200ms !important;
+
+  &:hover {
+    border-color: var(--brand) !important;
+    box-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.03),
+      0 12px 32px -14px rgba(16, 91, 153, 0.3) !important;
+  }
+
+  &:focus-within {
+    border-color: var(--brand) !important;
+    box-shadow:
+      0 0 0 4px var(--brand-soft),
+      0 12px 32px -12px rgba(16, 91, 153, 0.4) !important;
+  }
+}
+
+.search-input,
+.main-header .search-input {
+  font-family: inherit !important;
+  font-size: 15px !important;
+  color: var(--fg-strong) !important;
+  background-color: transparent !important;
+  background: transparent !important;
+  padding-left: 3rem !important;
+  border: 0 !important;
+
+  &::placeholder {
+    color: var(--fg-muted) !important;
+    font-weight: 400;
+  }
+
+  &:focus {
+    background: transparent !important;
+    background-color: transparent !important;
+    outline: 0 !important;
+  }
+}
+
+// The theme's search.scss also sets the media-query background on .search-input
+// — cover both responsive branches explicitly.
+@media (min-width: 50rem) {
+  .main-header .search-input {
+    background-color: transparent !important;
+  }
+}
+
+// ---- Search "active" state -----------------------------------------------
+// just-the-docs turns `.search` into a fullscreen fixed overlay on focus.
+// That fights with our in-flow topbar layout and bleeds page content through
+// the dropdown. Keep the search inline and let the results float below it.
+.search-active .search {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  background-color: transparent !important;
+  z-index: 1400 !important;
+}
+
+.search-active .search-input-wrap {
+  position: relative !important;
+  height: 52px !important;
+  width: 100% !important;
+  max-width: none !important;
+  border-radius: 14px !important;
+  background-color: var(--bg-panel) !important;
+  border: 1px solid var(--brand) !important;
+  box-shadow:
+    0 0 0 4px var(--brand-soft),
+    0 12px 32px -12px rgba(16, 91, 153, 0.4) !important;
+}
+
+.search-active .search-input,
+.search-active .main-header .search-input {
+  background-color: transparent !important;
+  color: var(--fg-strong) !important;
+  padding-left: 3rem !important;
+}
+
+.search-active .search-label .search-icon {
+  color: var(--brand) !important;
+}
+
+.search-label {
+  padding-left: 1rem !important;
+
+  .search-icon {
+    color: var(--brand) !important;
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+// ---- Search results dropdown ---------------------------------------------
+// Floating popover anchored below the search input. Solid bg, high z-index.
+.search-results,
+.search-active .search-results {
+  position: absolute !important;
+  top: calc(100% + 10px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: calc(100vh - 9rem) !important;
+  background-color: var(--bg-panel) !important;
+  background: var(--bg-panel) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--fg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 30px 80px -20px rgba(0, 0, 0, 0.35),
+    0 10px 30px -15px rgba(0, 0, 0, 0.25) !important;
+  padding: 6px !important;
+  z-index: 1500 !important;
+  isolation: isolate;
+}
+
+// Kill the theme's fullscreen dim overlay — not needed with an inline popover
+.search-overlay,
+.search-active .search-overlay {
+  display: none !important;
+  background: transparent !important;
+}
+
+.search-results-list {
+  background-color: transparent !important;
+}
+
+.search-result {
+  display: block !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--fg) !important;
+  border-radius: 10px !important;
+  padding: 0.5rem 0.85rem !important;
+  margin: 2px 0 !important;
+
+  &:hover,
+  &.active {
+    background-color: var(--brand-soft) !important;
+    background-image: none !important;
+  }
+}
+
+.search-result-title {
+  color: var(--fg-strong) !important;
+  font-weight: 600 !important;
+}
+
+.search-result-rel-url {
+  color: var(--fg-muted) !important;
+  font-family: $mono-font-family !important;
+  font-size: 0.78rem !important;
+}
+
+.search-result-preview,
+.search-result-doc-title {
+  color: var(--fg) !important;
+}
+
+.search-result-previews {
+  border-left: 1px solid var(--border-soft) !important;
+  padding-left: 0.75rem !important;
+}
+
+.search-result-highlight {
+  color: var(--brand-strong) !important;
+  background-color: var(--accent-soft) !important;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 700 !important;
+}
+
+.search-no-result {
+  color: var(--fg-muted) !important;
+  padding: 1rem !important;
+  font-style: italic;
+}
+
+.search-result {
+  border-radius: 10px;
+}
+
+.search-result-highlight {
+  color: $brand-blue-600;
+  background-color: rgba($brand-amber-500, 0.25);
+  font-weight: 600;
+}
+
+// ---------- Buttons ---------------------------------------------------------
+.btn {
+  border-radius: 9999px;
+  font-weight: 550;
+  padding: 0.45rem 1rem;
+  transition: transform 200ms, box-shadow 200ms, background-color 200ms;
+}
+
+.btn-primary {
+  background: $brand-blue-600;
+  color: #fff;
+  border: 1px solid transparent;
+
+  &:hover {
+    background: $brand-blue-700;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px -12px rgba($brand-blue-600, 0.6);
+  }
+}
+
+// ---------- Code blocks -----------------------------------------------------
+// Unified treatment for both light and dark modes via CSS tokens.
+// The theme bundles a hardcoded syntax theme (OneLightJekyll) whose selectors
+// set `background: #f9f9f9` on .highlight and fixed colors on every token
+// class. We override those with token-driven values.
+div.highlighter-rouge,
+figure.highlight,
+.highlight,
+.main-content .highlight,
+.main-content pre.highlight,
+.main-content .highlight pre {
+  background-color: var(--code-bg) !important;
+  background: var(--code-bg) !important;
+  color: var(--code-fg) !important;
+}
+
+div.highlighter-rouge,
+figure.highlight {
+  position: relative;
+  border-radius: 14px !important;
+  border: 1px solid var(--code-border) !important;
+  box-shadow: var(--code-shadow);
+  // No overflow: hidden — it would clip the floating copy button. The inner
+  // pre.highlight carries its own border-radius so the corners stay rounded.
+  overflow: visible;
+  margin: 1.25rem 0;
+}
+
+pre.highlight,
+code {
+  font-family: $mono-font-family !important;
+}
+
+.main-content pre.highlight,
+.main-content div.highlighter-rouge pre.highlight,
+.main-content .highlight pre.highlight {
+  padding: 1.1rem 1.25rem !important;
+  font-size: 0.86rem !important;
+  line-height: 1.65 !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  overflow-x: auto;
+  border: 0 !important;
+}
+
+// Kill the .hll (highlighted line) gray overlay from OneLightJekyll
+.highlight .hll {
+  background: transparent !important;
+}
+
+// Inline code
+.main-content code:not(pre code) {
+  background-color: var(--inline-code-bg) !important;
+  color: var(--inline-code-fg) !important;
+  border: 1px solid var(--inline-code-border);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 0.86em;
+}
+
+.main-content pre.highlight code {
+  background: transparent !important;
+  border: 0 !important;
+  color: inherit !important;
+  padding: 0 !important;
+  font-size: inherit !important;
+}
+
+// ---------- Copy-code button (enhanced) ------------------------------------
+// The theme spawns <button class="copy-code-button"> with an icon-only SVG.
+// footer_custom.html clones the button (stripping the theme's click handler)
+// and renders: <svg.copy-icon> + <span.copy-label>Copy</span>. On click we
+// copy the text, swap to "Copied!", flash green, then revert after 1.8s.
+// Beats the theme's `div.highlighter-rouge > button` (0,2,0) rule that forces
+// width: 0.75rem + a fat border on this button.
+div.highlighter-rouge > .copy-code-button,
+figure.highlight > .copy-code-button,
+.copy-code-button {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  z-index: 2;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box !important;
+  width: auto !important;
+  padding: 6px 12px !important;
+  height: auto !important;
+  min-width: auto !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  font-family: $body-font-family !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em !important;
+  color: var(--copy-fg) !important;
+  background-color: var(--copy-bg) !important;
+  border: 1px solid var(--copy-border) !important;
+  border-radius: 9999px !important;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease !important;
+
+  .copy-icon {
+    width: 13px !important;
+    height: 13px !important;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    flex-shrink: 0;
+  }
+
+  .copy-label {
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &:hover {
+    background-color: var(--copy-hover-bg) !important;
+    color: var(--brand-strong) !important;
+    border-color: var(--brand) !important;
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.96);
+  }
+
+  &.is-copied {
+    background-color: var(--copy-success-bg) !important;
+    color: var(--copy-success-fg) !important;
+    border-color: var(--copy-success-fg) !important;
+    animation: splent-copy-pulse 420ms ease-out;
+  }
+}
+
+@keyframes splent-copy-pulse {
+  0%   { transform: translateY(0) scale(1); }
+  35%  { transform: translateY(-2px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+// Reveal on hover / focus of the code block
+div.highlighter-rouge:hover .copy-code-button,
+figure.highlight:hover .copy-code-button,
+div.highlighter-rouge:focus-within .copy-code-button,
+figure.highlight:focus-within .copy-code-button,
+.copy-code-button.is-copied,
+.copy-code-button:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+// ---------- Syntax highlighting --------------------------------------------
+// Override the theme's bundled syntax theme (OneLightJekyll). Use the same
+// selectors it uses so we win on specificity regardless of wrapper.
+.highlight,
+.main-content .highlight,
+.main-content pre.highlight {
+  .c, .c1, .cm, .cp, .cs, .ch, .cpf { color: var(--sx-comment) !important; font-style: italic; background: transparent !important; }
+  .k, .kc, .kd, .kn, .kp, .kr, .kt, .kv { color: var(--sx-keyword) !important; font-weight: 500; background: transparent !important; }
+  .s, .s1, .s2, .sa, .sb, .sc, .dl, .sd, .se, .sh, .si, .sx, .sr, .ss { color: var(--sx-string) !important; background: transparent !important; }
+  .m, .mi, .mf, .mh, .mo, .mb, .il { color: var(--sx-number) !important; background: transparent !important; }
+  .n, .na, .nl, .no, .nx, .nc, .ne, .ni, .nn, .nt, .nv, .vc, .vg, .vi, .vm { color: var(--sx-name) !important; background: transparent !important; }
+  .nb, .nf, .bp, .fm { color: var(--sx-builtin) !important; background: transparent !important; }
+  .p, .o, .ow, .pi { color: var(--sx-punct) !important; background: transparent !important; }
+  .err, .gd, .gi, .gh, .gu, .gp, .gs, .ge { color: var(--sx-name) !important; background: transparent !important; }
+  .w { background: transparent !important; }
+}
+
+// ---------- Tables ----------------------------------------------------------
+// `overflow: hidden` on the table doesn't clip the cells because
+// `border-collapse: collapse` (the theme default) opts them out of the
+// rounded mask. Use `border-collapse: separate` and round only the corner
+// cells so the header no longer pokes past the rounded table corners.
+.main-content table {
+  border-radius: 12px !important;
+  border: 1px solid var(--border) !important;
+  background-color: var(--bg-panel) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  overflow: hidden;
+
+  th,
+  td {
+    border-top: 0 !important;
+    border-left: 0 !important;
+    border-right: 1px solid var(--border-soft) !important;
+    border-bottom: 1px solid var(--border-soft) !important;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: 0 !important;
+  }
+
+  tr:last-child td {
+    border-bottom: 0 !important;
+  }
+
+  th {
+    background-color: var(--brand-soft) !important;
+    color: var(--fg-strong) !important;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  td {
+    background-color: transparent !important;
+    color: var(--fg) !important;
+  }
+
+  tr:hover td {
+    background-color: var(--brand-soft) !important;
+  }
+
+  // Round the corners of the header row to match the table
+  thead tr:first-child th:first-child,
+  tr:first-child th:first-child,
+  tr:first-child td:first-child {
+    border-top-left-radius: 11px;
+  }
+
+  thead tr:first-child th:last-child,
+  tr:first-child th:last-child,
+  tr:first-child td:last-child {
+    border-top-right-radius: 11px;
+  }
+
+  tr:last-child td:first-child {
+    border-bottom-left-radius: 11px;
+  }
+
+  tr:last-child td:last-child {
+    border-bottom-right-radius: 11px;
+  }
+}
+
+// ---------- Callouts --------------------------------------------------------
+.main-content blockquote.highlight,
+.main-content blockquote.note,
+.main-content blockquote.warning,
+.main-content blockquote.important,
+.main-content blockquote.new {
+  border-radius: 12px;
+  border-left-width: 3px;
+  padding: 0.9rem 1.1rem;
+  background: var(--brand-soft);
+  border-left-color: var(--brand);
+  color: var(--fg);
+}
+
+.main-content blockquote.warning {
+  background: rgba(239, 68, 68, 0.08);
+  border-left-color: #ef4444;
+}
+
+.main-content blockquote.new {
+  background: rgba(16, 185, 129, 0.08);
+  border-left-color: #10b981;
+}
+
+.main-content blockquote.highlight {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+// ---------- Footer ----------------------------------------------------------
+.site-footer {
+  border-top: 1px solid var(--border-soft);
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+  padding: 1rem 1.25rem;
+  background-color: transparent !important;
+
+  a {
+    color: var(--brand);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Inline "splent" wordmark used across the footer
+.splent {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--brand);
+}
+
+// ---------- Selection & focus ----------------------------------------------
+::selection {
+  background: $brand-blue-600;
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid $brand-blue-600;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// ---------- Misc ------------------------------------------------------------
+hr {
+  border: 0;
+  border-top: 1px solid rgba($brand-blue-600, 0.1);
+  margin: 2rem 0;
+}
+
+.label-blue,
+.label.label-blue {
+  background-color: $brand-blue-600;
+  color: #fff;
+}
+
+.label-yellow,
+.label.label-yellow {
+  background-color: $brand-amber-500;
+  color: $brand-ink;
+}
+
+// Smooth-scroll anchor links within the page
+html {
+  scroll-behavior: smooth;
+}

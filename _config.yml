@@ -102,10 +102,9 @@ mermaid:
 # Enable or disable heading anchors
 heading_anchors: true
 
-# Aux links for the upper right navigation
-aux_links:
-  "SPLENT on GitHub":
-    - "https://github.com/splent-io"
+# Aux links are intentionally empty — the shared topbar (splent_topbar.html)
+# already exposes the GitHub link, so the docs main-header only shows search.
+aux_links: {}
 
 # Makes Aux links open in a new tab. Default is false
 aux_links_new_tab: false
@@ -180,6 +179,25 @@ plugins:
   - jekyll-seo-tag
   - jekyll-github-metadata
   - jekyll-include-cache
+  - jekyll-sitemap
+
+twitter:
+  card: summary_large_image
+
+# 1200x630 social preview. Replace with a dedicated og-image.png later.
+image: /assets/images/docs.splent.io.svg
+
+logo: /assets/images/docs.splent.io.svg
+
+author:
+  name: DiversoLab
+  email: drorganvidez@us.es
+
+social:
+  name: SPLENT
+  links:
+    - https://github.com/diverso-lab
+    - https://github.com/splent-io
 
 kramdown:
   syntax_highlighter_opts:

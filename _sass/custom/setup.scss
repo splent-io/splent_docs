@@ -1,1 +1,62 @@
-// custom setup code goes here
+// ============================================================================
+// SPLENT brand variable overrides
+// These values keep the docs visually aligned with splent.io (the landing).
+// Brand palette: blue #105b99 · amber #fece3e · ink #0a0f1a · gray #373737
+// ============================================================================
+
+// --- Typography ----------------------------------------------------------
+$body-font-family:
+  "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  "Helvetica Neue", Arial, sans-serif !default;
+$mono-font-family:
+  "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace !default;
+
+$body-line-height: 1.5 !default;
+$content-line-height: 1.7 !default;
+$body-heading-line-height: 1.2 !default;
+
+// --- Brand palette -------------------------------------------------------
+$brand-blue-50: #eaf3fb;
+$brand-blue-100: #cfe3f3;
+$brand-blue-200: #9cc6e6;
+$brand-blue-300: #62a3d4;
+$brand-blue-400: #3387c1;
+$brand-blue-500: #1a73b2;
+$brand-blue-600: #105b99;
+$brand-blue-700: #0b4378;
+$brand-blue-800: #082f57;
+$brand-blue-900: #051f3b;
+
+$brand-amber-100: #fff1c2;
+$brand-amber-300: #ffd961;
+$brand-amber-500: #fece3e;
+$brand-amber-700: #e9b71f;
+
+$brand-ink: #0a0f1a;
+$brand-ink-soft: #151d2c;
+
+// --- Semantic overrides (consumed by the theme) --------------------------
+// No !default here — we want these to override the theme's own !default values.
+$link-color: $brand-blue-600;
+$corporate-color: $brand-blue-600;
+$btn-primary-color: $brand-blue-600;
+
+// Map the theme's purple onto our brand blue so any purple-derived component
+// inherits the brand automatically.
+$purple-000: $brand-blue-500;
+$purple-100: $brand-blue-600;
+$purple-200: $brand-blue-700;
+$purple-300: $brand-blue-800;
+
+// Softer grays for text/headings
+$grey-dk-000: #5c6474;
+$grey-dk-100: #364050;
+$grey-dk-200: #1f2937;
+$grey-dk-250: #12182a;
+$grey-dk-300: $brand-ink;
+
+// Subtle brand-tinted surfaces
+$grey-lt-000: #f4f7fb; // sidebar background
+$grey-lt-100: #eef2f8;
+$grey-lt-200: #e8eef6;
+$grey-lt-300: #dde6f1;

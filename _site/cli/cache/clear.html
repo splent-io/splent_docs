@@ -61,6 +61,7 @@
 <title>cache:clear | SPLENT official docs</title>
 <meta name="generator" content="Jekyll v4.3.3" />
 <meta property="og:title" content="cache:clear" />
+<meta name="author" content="DiversoLab" />
 <meta property="og:locale" content="en_US" />
 <meta name="description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
 <meta property="og:description" content="A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)" />
@@ -70,17 +71,80 @@
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary" />
 <meta property="twitter:title" content="cache:clear" />
+<meta name="twitter:site" content="@" />
+<meta name="twitter:creator" content="@DiversoLab" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"cache:clear","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"}},"url":"http://0.0.0.0:4000/cli/cache/clear"}</script>
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"DiversoLab"},"description":"A modular ecosystem designed to streamline the development, deployment, and evolution of Software Product Lines (SPL)","headline":"cache:clear","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"http://0.0.0.0:4000/assets/images/docs.splent.io.svg"},"name":"DiversoLab"},"url":"http://0.0.0.0:4000/cli/cache/clear"}</script>
 <!-- End Jekyll SEO tag -->
 
 
-  
+  <!-- Brand-aligned typography (matches splent.io landing) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  rel="stylesheet"
+>
+
+<!-- Theme color -->
+<meta name="theme-color" content="#105b99">
+
+<!-- Early theme resolution to prevent flash of wrong color -->
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('splent-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = stored || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+
 
 </head>
 
 <body>
   <a class="skip-to-main" href="#main-content">Skip to main content</a>
+  <!-- Brand-aligned top bar, shared with splent.io landing -->
+<header class="splent-topbar" role="banner">
+  <div class="splent-topbar__inner">
+    <nav class="splent-topbar__pill" aria-label="Primary">
+      <a class="splent-topbar__brand" href="https://splent.io" aria-label="SPLENT home">
+        <img src="/assets/images/docs.splent.io.svg" alt="SPLENT docs" height="22" />
+      </a>
+
+      <ul class="splent-topbar__links">
+        <li><a href="https://splent.io/#features">Features</a></li>
+        <li><a href="https://splent.io/#pillars">Ecosystem</a></li>
+        <li><a href="https://splent.io/#how">How it works</a></li>
+        <li><a href="https://splent.io/#why">Why SPLENT</a></li>
+      </ul>
+
+      <div class="splent-topbar__actions">
+        <button
+          id="splent-theme-toggle"
+          type="button"
+          class="splent-topbar__toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <a class="splent-topbar__ghost" href="/" aria-current="page">
+          Docs
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+        <a class="splent-topbar__cta" href="https://github.com/diverso-lab" target="_blank" rel="noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2c-3.34.73-4.04-1.61-4.04-1.61-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.39 1.24-3.23-.13-.3-.54-1.53.11-3.18 0 0 1-.32 3.3 1.23a11.49 11.49 0 0 1 6 0c2.28-1.55 3.28-1.23 3.28-1.23.66 1.65.25 2.88.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
   <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
   <symbol id="svg-link" viewBox="0 0 24 24">
   <title>Link</title>
@@ -558,14 +622,6 @@
     <nav aria-label="Auxiliary" class="aux-nav">
   <ul class="aux-nav-list">
     
-      <li class="aux-nav-list-item">
-        <a href="https://github.com/splent-io" class="site-button"
-          
-        >
-          SPLENT on GitHub
-        </a>
-      </li>
-    
   </ul>
 </nav>
 
@@ -724,7 +780,92 @@
       <p><a href="#top" id="back-to-top">Back to top</a></p>
     
 
-    <p class="text-small text-grey-dk-100 mb-0"><span class='splent'>splent</span>. Distributed by an <a href='https://www.gnu.org/licenses/lgpl-3.0.en.html'>LGPL license v3.</a> Contact us: <a href='mailto:drorganvidez@us.es'>drorganvidez@us.es</a></p>
+    <p class="text-small text-grey-dk-100 mb-0"><span class='splent'>splent</span>. Distributed by an <a href='https://www.gnu.org/licenses/lgpl-3.0.en.html'>LGPL license v3.</a> Contact us: <a href='mailto:drorganvidez@us.es'>drorganvidez@us.es</a></p><!-- ==========================================================================
+     Splent enhancements: theme toggle + copy-code-button takeover.
+     ========================================================================== -->
+<script>
+  (function () {
+    // ----- Theme toggle (persists to localStorage) -------------------------
+    var toggle = document.getElementById('splent-theme-toggle');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme') === 'dark'
+          ? 'dark' : 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('splent-theme', next); } catch (e) {}
+      });
+    }
+
+    // ----- Copy-button takeover -------------------------------------------
+    // just-the-docs creates an icon-only button and attaches its own click
+    // handler that rewrites innerHTML. We replace the button with a clone
+    // (clones don't keep listeners) and implement the full behaviour
+    // ourselves: rendered label "Copy", clipboard copy, "Copied!" feedback.
+    var ICON_COPY = '<svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    var ICON_CHECK = '<svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function takeover(oldBtn) {
+      if (oldBtn.dataset.splentReady) return;
+
+      var btn = oldBtn.cloneNode(false);   // strips theme listeners
+      btn.dataset.splentReady = '1';
+      btn.type = 'button';
+      btn.className = 'copy-code-button';  // theme doesn't add one anymore
+      btn.setAttribute('aria-label', 'Copy code to clipboard');
+      btn.innerHTML = ICON_COPY + '<span class="copy-label">Copy</span>';
+      oldBtn.parentNode.replaceChild(btn, oldBtn);
+
+      btn.addEventListener('click', function () {
+        var block = btn.closest('.highlighter-rouge, figure.highlight') || btn.parentElement;
+        var pre = block ? block.querySelector('pre') : null;
+        var text = pre ? (pre.innerText || pre.textContent || '') : '';
+
+        var done = function () {
+          btn.classList.add('is-copied');
+          btn.innerHTML = ICON_CHECK + '<span class="copy-label">Copied!</span>';
+          setTimeout(function () {
+            btn.classList.remove('is-copied');
+            btn.innerHTML = ICON_COPY + '<span class="copy-label">Copy</span>';
+          }, 1800);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            // Fallback via temporary textarea
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          });
+        } else {
+          done();
+        }
+      });
+    }
+
+    // just-the-docs 0.8+ creates these buttons without any class (only an
+    // aria-label). Target both legacy and current markup.
+    var COPY_SEL =
+      '.copy-code-button:not([data-splent-ready]),' +
+      'div.highlighter-rouge > button[aria-label="Copy code to clipboard"]:not([data-splent-ready]),' +
+      'figure.highlight > button[aria-label="Copy code to clipboard"]:not([data-splent-ready])';
+
+    function takeoverAll() {
+      document.querySelectorAll(COPY_SEL).forEach(takeover);
+    }
+
+    // Run now and keep watching for buttons the theme inserts after load
+    takeoverAll();
+    new MutationObserver(takeoverAll).observe(document.body, { childList: true, subtree: true });
+  })();
+</script>
+
 
     
       <div class="d-flex mt-2">

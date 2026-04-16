@@ -1,0 +1,38 @@
+<!-- Brand-aligned top bar, shared with splent.io landing -->
+<header class="splent-topbar" role="banner">
+  <div class="splent-topbar__inner">
+    <nav class="splent-topbar__pill" aria-label="Primary">
+      <a class="splent-topbar__brand" href="https://splent.io" aria-label="SPLENT home">
+        <img src="{{ '/assets/images/docs.splent.io.svg' | relative_url }}" alt="SPLENT docs" height="22" />
+      </a>
+
+      <ul class="splent-topbar__links">
+        <li><a href="https://splent.io/#features">Features</a></li>
+        <li><a href="https://splent.io/#pillars">Ecosystem</a></li>
+        <li><a href="https://splent.io/#how">How it works</a></li>
+        <li><a href="https://splent.io/#why">Why SPLENT</a></li>
+      </ul>
+
+      <div class="splent-topbar__actions">
+        <button
+          id="splent-theme-toggle"
+          type="button"
+          class="splent-topbar__toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <a class="splent-topbar__ghost" href="{{ '/' | relative_url }}" aria-current="page">
+          Docs
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+        <a class="splent-topbar__cta" href="https://github.com/diverso-lab" target="_blank" rel="noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2c-3.34.73-4.04-1.61-4.04-1.61-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.39 1.24-3.23-.13-.3-.54-1.53.11-3.18 0 0 1-.32 3.3 1.23a11.49 11.49 0 0 1 6 0c2.28-1.55 3.28-1.23 3.28-1.23.66 1.65.25 2.88.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>

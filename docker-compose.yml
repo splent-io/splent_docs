@@ -5,7 +5,7 @@ services:
     ports:
       - "4001:4000"
     volumes:
-      - ${SPLENT_HOST_PROJECT_DIR}/splent_docs:/usr/src/app
+      - .:/usr/src/app
     stdin_open: true
     tty: true
     command: bash -c "bundle install && bundle exec jekyll serve -H 0.0.0.0 --livereload"
