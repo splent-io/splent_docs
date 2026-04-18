@@ -144,8 +144,26 @@ $topbar-height: 64px;
   }
 }
 
+// Shared container geometry. Every fixed column (topbar pill, sidebar, main
+// column, right TOC) pins to the same centered max-width so nothing drifts
+// past the pill's edges on wide monitors. Override $page-max-width if the
+// brand ever widens the landing pill.
+:root {
+  --page-max: 90rem;   // 1440px
+  --sidebar-w: 17rem;  // narrow enough to leave room for content + TOC at 88rem
+  --toc-w: 12rem;
+  --page-gutter: 1.5rem;
+  --page-offset: max(0px, calc((100vw - var(--page-max)) / 2));
+
+  // Combined offset from the top of the viewport to the first "free" pixel —
+  // topbar (64px) + sticky search bar (~93px). Anything else that pins to
+  // the viewport top (sticky TOC, anchor-link landing) uses this so nothing
+  // ends up hidden behind the two stacked bars.
+  --sticky-stack: calc(#{$topbar-height} + 5.75rem);
+}
+
 .splent-topbar__inner {
-  max-width: 1100px;
+  max-width: var(--page-max);
   margin: 0 auto;
   pointer-events: auto;
 }
@@ -342,6 +360,15 @@ $jtd-md: 50rem;
   .site-nav {
     padding-top: 0.75rem !important;
     padding-bottom: 1rem;
+    // Equal horizontal inset inside the sidebar column so items don't hug
+    // either edge. Items' own inner padding adds to this, not replaces it.
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .side-bar .site-footer {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
   }
 
   // Just-the-docs uses a fixed footer inside the sidebar for the copyright
@@ -568,7 +595,11 @@ a,
   background-color: var(--bg) !important;
   background: var(--bg) !important;
   border-bottom: 1px solid var(--border-soft) !important;
-  position: relative !important;
+  // Pin directly below the floating topbar so the search input stays
+  // within reach while scrolling long pages. The z-index keeps it above
+  // the main content but below the topbar pill (z-index: 1000 + 200).
+  position: sticky !important;
+  top: $topbar-height !important;
   z-index: 1200 !important;
 
   .aux-nav {
@@ -801,22 +832,69 @@ a,
 }
 
 // ---------- Buttons ---------------------------------------------------------
-.btn {
+// Beat `.main-content a { color: var(--link) !important }` — without the
+// !important overrides below the primary button's text collapses to the same
+// blue as its background, and the secondary button inherits the link color on
+// the theme's default pale background with no contrast.
+.btn,
+.main-content a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 9999px;
   font-weight: 550;
-  padding: 0.45rem 1rem;
-  transition: transform 200ms, box-shadow 200ms, background-color 200ms;
+  padding: 0.5rem 1.15rem;
+  background-color: var(--bg-panel) !important;
+  color: var(--fg-strong) !important;
+  border: 1px solid var(--border) !important;
+  background-image: none !important;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.03),
+    0 6px 18px -14px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 200ms,
+    box-shadow 200ms,
+    background-color 200ms,
+    color 200ms,
+    border-color 200ms;
+
+  &:hover,
+  &:focus {
+    background-color: var(--brand-soft) !important;
+    color: var(--brand-strong) !important;
+    border-color: var(--brand) !important;
+    background-image: none !important;
+    transform: translateY(-1px);
+  }
 }
 
-.btn-primary {
-  background: $brand-blue-600;
-  color: #fff;
-  border: 1px solid transparent;
+.btn-primary,
+.main-content a.btn.btn-primary {
+  background: $brand-blue-600 !important;
+  color: #fff !important;
+  border-color: transparent !important;
 
-  &:hover {
-    background: $brand-blue-700;
+  &:hover,
+  &:focus {
+    background: $brand-blue-700 !important;
+    color: #fff !important;
+    border-color: transparent !important;
     transform: translateY(-1px);
     box-shadow: 0 8px 24px -12px rgba($brand-blue-600, 0.6);
+  }
+}
+
+html[data-theme="dark"] {
+  .btn-primary,
+  .main-content a.btn.btn-primary {
+    background: $brand-blue-600 !important;
+    color: #fff !important;
+
+    &:hover,
+    &:focus {
+      background: $brand-blue-700 !important;
+      color: #fff !important;
+    }
   }
 }
 
@@ -842,9 +920,11 @@ figure.highlight {
   border-radius: 14px !important;
   border: 1px solid var(--code-border) !important;
   box-shadow: var(--code-shadow);
-  // No overflow: hidden — it would clip the floating copy button. The inner
-  // pre.highlight carries its own border-radius so the corners stay rounded.
-  overflow: visible;
+  // Clip to the rounded border so the theme's inner .highlight wrapper
+  // (which has no border-radius of its own) doesn't leak square corners
+  // past our rounded shape. The copy button lives at top/right: 10px so
+  // it sits inside the clip region — hiding overflow does not hide it.
+  overflow: hidden;
   margin: 1.25rem 0;
 }
 
@@ -1094,6 +1174,26 @@ figure.highlight:focus-within .copy-code-button,
   border-left-color: var(--accent);
 }
 
+// The theme paints each callout's "NOTE / IMPORTANT / WARNING" label in its
+// color-family's darker shade. That lands as a medium tone on the dark
+// background of dark mode and effectively disappears. Override per-type
+// with lighter shades so the label stays legible in both schemes.
+html[data-theme="dark"] {
+  .main-content blockquote.note::before,
+  .main-content blockquote.important::before {
+    color: #9cc6e6 !important;
+  }
+  .main-content blockquote.warning::before {
+    color: #fca5a5 !important;
+  }
+  .main-content blockquote.new::before {
+    color: #6ee7b7 !important;
+  }
+  .main-content blockquote.highlight::before {
+    color: #{$brand-amber-300} !important;
+  }
+}
+
 // ---------- Footer ----------------------------------------------------------
 .site-footer {
   border-top: 1px solid var(--border-soft);
@@ -1129,6 +1229,166 @@ figure.highlight:focus-within .copy-code-button,
   outline: 2px solid $brand-blue-600;
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+// ---------- Right-side TOC (Wikipedia-style) -------------------------------
+// Built by JS from h2/h3 inside .main-content. Shown only when viewport has
+// room: the grid layout below kicks in at 80rem and reserves a 15rem column
+// on the right. Below that breakpoint, or when the page opts out, the aside
+// stays hidden so nothing shifts in the mobile layout.
+//
+// Offset headings so smooth-scroll and anchor jumps don't land underneath the
+// fixed topbar + the sticky search bar.
+.main-content {
+  h1, h2, h3, h4, h5, h6 {
+    scroll-margin-top: calc(var(--sticky-stack) + 0.5rem);
+  }
+}
+
+.splent-toc {
+  display: none;
+
+  &[hidden] {
+    display: none !important;
+  }
+}
+
+.splent-toc__title {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+  margin: 0 0 0.55rem;
+  padding-left: 0.75rem;
+}
+
+.splent-toc__list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-left: 1px solid var(--border-soft);
+
+  li {
+    margin: 0;
+    padding: 0;
+    line-height: 1.35;
+  }
+
+  a {
+    display: block;
+    padding: 0.28rem 0.75rem;
+    margin-left: -1px;
+    font-size: 0.82rem;
+    color: var(--fg-muted) !important;
+    text-decoration: none !important;
+    background-image: none !important;
+    background-color: transparent !important;
+    border-left: 2px solid transparent;
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+
+    &:hover,
+    &:focus {
+      color: var(--brand-strong) !important;
+      background-color: var(--brand-soft) !important;
+      background-image: none !important;
+    }
+  }
+
+  .splent-toc__item.level-3 > a {
+    padding-left: 1.6rem;
+    font-size: 0.78rem;
+  }
+
+  .splent-toc__item.is-active > a {
+    color: var(--brand-strong) !important;
+    border-left-color: var(--brand);
+    font-weight: 600;
+  }
+}
+
+// ---------- Page column alignment -----------------------------------------
+// The theme keeps the sidebar pinned to the viewport's left edge and the
+// sidebar's width absorbs left whitespace at wide viewports. That stops
+// matching the topbar once viewports get past ~90rem — the pill floats in
+// the middle while content hugs the edges. Re-pin everything to the shared
+// --page-offset so sidebar, main and TOC stay inside the same container
+// the topbar defines.
+@media (min-width: $jtd-md) {
+  .side-bar {
+    left: var(--page-offset) !important;
+    width: var(--sidebar-w) !important;
+    min-width: var(--sidebar-w) !important;
+  }
+
+  .site-nav,
+  .side-bar .site-header,
+  .site-footer {
+    width: var(--sidebar-w) !important;
+  }
+
+  .side-bar + .main {
+    margin-left: calc(var(--page-offset) + var(--sidebar-w)) !important;
+    margin-right: auto !important;
+    max-width: calc(min(100vw, var(--page-max)) - var(--sidebar-w)) !important;
+  }
+}
+
+// Compact the sidebar nav so the whole label fits in the narrower column.
+.side-bar .nav-list .nav-list-item .nav-list-link {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.84rem;
+}
+
+// The theme parks the chevron (`.nav-list-expander`) at `right: 0` on top
+// of the link, so the link's background gradient bleeds under the chevron.
+// Pull the link's right edge back by the chevron's width on items that
+// actually carry one — items without a chevron keep their full width.
+.side-bar .nav-list .nav-list-item:has(> .nav-list-expander) > .nav-list-link {
+  padding-right: 2.25rem;
+  margin-right: 0.25rem;
+}
+
+.side-bar .site-footer {
+  font-size: 0.72rem;
+}
+
+// Activate the two-column grid for main + TOC only when the viewport has
+// enough room. Total budget: sidebar (13rem) + content (~42rem min) +
+// TOC (12rem) + gap + gutter ≈ 72rem — gate on 80rem for comfort.
+@media (min-width: 80rem) {
+  body.has-right-toc .main-content-wrap {
+    display: grid;
+    // Cap the content column at the reading width and let the TOC column
+    // absorb the rest — otherwise content sits left-aligned in a wider
+    // track, leaving an awkward gap between the text and the TOC.
+    grid-template-columns: minmax(0, 50rem) minmax(var(--toc-w), 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  body.has-right-toc .main-content-wrap > .breadcrumb-nav {
+    grid-column: 1 / -1;
+  }
+
+  body.has-right-toc .main-content {
+    min-width: 0;
+  }
+
+  body.has-right-toc .splent-toc {
+    display: block;
+    position: sticky;
+    top: calc(var(--sticky-stack) + 0.5rem);
+    align-self: start;
+    max-height: calc(100vh - var(--sticky-stack) - 2rem);
+    overflow-y: auto;
+    padding: 0.25rem 0;
+
+    // Hide the scrollbar chrome when idle — reveal on hover for feedback.
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-thumb { background: transparent; }
+    &:hover::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); }
+  }
 }
 
 // ---------- Misc ------------------------------------------------------------

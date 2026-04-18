@@ -104,13 +104,13 @@
 
 </head>
 
-<body>
+<body class="has-right-toc">
   <a class="skip-to-main" href="#main-content">Skip to main content</a>
   <!-- Brand-aligned top bar, shared with splent.io landing -->
 <header class="splent-topbar" role="banner">
   <div class="splent-topbar__inner">
     <nav class="splent-topbar__pill" aria-label="Primary">
-      <a class="splent-topbar__brand" href="https://splent.io" aria-label="SPLENT home">
+      <a class="splent-topbar__brand" href="/" aria-label="SPLENT docs home">
         <img src="/assets/images/docs.splent.io.svg" alt="SPLENT docs" height="22" />
       </a>
 
@@ -132,10 +132,6 @@
           <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         </button>
-        <a class="splent-topbar__ghost" href="/" aria-current="page">
-          Docs
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
-        </a>
         <a class="splent-topbar__cta" href="https://github.com/diverso-lab" target="_blank" rel="noreferrer">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2c-3.34.73-4.04-1.61-4.04-1.61-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.39 1.24-3.23-.13-.3-.54-1.53.11-3.18 0 0 1-.32 3.3 1.23a11.49 11.49 0 0 1 6 0c2.28-1.55 3.28-1.23 3.28-1.23.66 1.65.25 2.88.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z"/></svg>
           GitHub
@@ -851,6 +847,145 @@ docker/docker-compose.prod.yml
     takeoverAll();
     new MutationObserver(takeoverAll).observe(document.body, { childList: true, subtree: true });
   })();
+
+  // ----- Right-side TOC + scrollspy ---------------------------------------
+  // Build the Wikipedia-style "On this page" index from h2/h3 elements that
+  // already carry ids (added by the jekyll anchor_headings helper).
+  //
+  // The grid layout + the `has-right-toc` body class are applied server-side
+  // (see default.html) so the main-content column is already at its final
+  // width before JS runs. That way populating the TOC doesn't cause a layout
+  // shift — the right-hand column is just reserved space that fills in once
+  // the items are ready. On pages with <2 headings we leave the aside with
+  // its [hidden] attribute, which CSS resolves to display:none; the grid
+  // track is still there but empty, so the center column keeps its size.
+  //
+  // This script is embedded inside the page footer, which is rendered BEFORE
+  // the <aside> sibling (see default.html: footer lives inside #main-content,
+  // the aside comes after). So we have to wait for DOM parsing to finish —
+  // otherwise querySelector('.splent-toc') returns null and we bail silently.
+  function initRightToc() {
+    var aside = document.querySelector('.splent-toc');
+    if (!aside) return;
+
+    var main = document.querySelector('#main-content main') || document.querySelector('#main-content');
+    if (!main) return;
+
+    // Skip headings nested inside code blocks, tables or children_nav. Limit
+    // to h2/h3 for a compact list — deeper levels get noisy fast.
+    var all = main.querySelectorAll('h2[id], h3[id]');
+    var headings = [];
+    all.forEach(function (h) {
+      if (h.closest('.highlight, pre, figure.highlight, .children-nav')) return;
+      headings.push(h);
+    });
+
+    if (headings.length < 2) {
+      // Too few sections to justify an index — keep the aside hidden. Do NOT
+      // remove it or toggle the body class: the reserved grid track is what
+      // keeps the center column from jumping back to full width.
+      return;
+    }
+
+    var list = aside.querySelector('.splent-toc__list');
+    var items = headings.map(function (h) {
+      var li = document.createElement('li');
+      li.className = 'splent-toc__item level-' + h.tagName.charAt(1);
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      // Strip the anchor-heading icon text if present
+      var label = (h.textContent || '').replace(/\s+/g, ' ').trim();
+      a.textContent = label;
+      li.appendChild(a);
+      list.appendChild(li);
+      return { heading: h, li: li };
+    });
+
+    aside.removeAttribute('hidden');
+
+    // Scrollspy: the "active" heading is the last one whose top edge has
+    // crossed a reading line ~25% down the viewport. This matches how a
+    // reader's eye anchors and avoids flicker when a heading straddles it.
+    //
+    // TOPBAR captures the height of everything pinned to the viewport top
+    // (floating topbar + sticky search bar). Read it from the live elements
+    // so the offset tracks any CSS changes without needing a matching JS
+    // constant.
+    var active = null;
+    function stickyOffset() {
+      var topbar = document.querySelector('.splent-topbar');
+      var header = document.querySelector('.main-header');
+      var h1 = topbar ? topbar.offsetHeight : 64;
+      var h2 = header ? header.offsetHeight : 0;
+      return h1 + h2;
+    }
+    var TOPBAR = stickyOffset();
+    window.addEventListener('resize', function () { TOPBAR = stickyOffset(); });
+    var READ_LINE = 0.25;
+
+    function setActive(idx) {
+      var next = items[idx] || null;
+      if (next === active) return;
+      if (active) active.li.classList.remove('is-active');
+      active = next;
+      if (active) {
+        active.li.classList.add('is-active');
+        // Keep the active item in view inside the TOC's own scroll area
+        var tocRect = aside.getBoundingClientRect();
+        var liRect = active.li.getBoundingClientRect();
+        if (liRect.top < tocRect.top || liRect.bottom > tocRect.bottom) {
+          active.li.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+
+    function update() {
+      var line = window.innerHeight * READ_LINE + TOPBAR;
+      var best = 0;
+      for (var i = 0; i < items.length; i++) {
+        var top = items[i].heading.getBoundingClientRect().top;
+        if (top <= line) best = i;
+        else break;
+      }
+      // If user hasn't scrolled past the first heading yet, highlight it
+      setActive(best);
+    }
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        update();
+        ticking = false;
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+
+    // Smooth scroll with topbar offset; keep the URL hash in sync without
+    // scroll-jank from the default anchor jump.
+    list.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+      var target = document.getElementById(href.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      var y = target.getBoundingClientRect().top + window.pageYOffset - (TOPBAR + 16);
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      history.replaceState(null, '', href);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRightToc);
+  } else {
+    initRightToc();
+  }
 </script>
 
 
@@ -864,6 +999,12 @@ docker/docker-compose.prod.yml
 
 
       </div>
+      
+        <aside class="splent-toc" aria-label="Tabla de contenidos" hidden>
+          <div class="splent-toc__title">On this page</div>
+          <ol class="splent-toc__list"></ol>
+        </aside>
+      
     </div>
     
       

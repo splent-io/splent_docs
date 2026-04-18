@@ -6,7 +6,7 @@ layout: table_wrappers
 
 <html lang="{{ site.lang | default: 'en-US' }}">
 {% include head.html %}
-<body>
+<body class="{% unless page.right_toc == false %}has-right-toc{% endunless %}">
   <a class="skip-to-main" href="#main-content">Skip to main content</a>
   {% include splent_topbar.html %}
   {% include icons/icons.html %}
@@ -35,6 +35,12 @@ layout: table_wrappers
         </main>
         {% include components/footer.html %}
       </div>
+      {% unless page.right_toc == false %}
+        <aside class="splent-toc" aria-label="Tabla de contenidos" hidden>
+          <div class="splent-toc__title">On this page</div>
+          <ol class="splent-toc__list"></ol>
+        </aside>
+      {% endunless %}
     </div>
     {% if site.search_enabled != false %}
       {% include components/search_footer.html %}
