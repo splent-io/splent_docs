@@ -93,14 +93,12 @@ splent feature:impact auth
     (none) — this feature is independent
 
   Depended on by
-    ← confirmemail  (direct)
-    ← notes  (direct)
-      ← notes_tags  (transitive)
     ← profile  (direct)
-    ← reset  (direct)
 
-  Removing auth would break 5 feature(s).
+  Removing auth would break 1 feature(s).
 ```
+
+The analysis is scoped to the features **in this product** (`auth`, `public`, `redis`, `session_redis`, `profile`). Of those, only `profile` depends on `auth`, so removing `auth` would break one feature. Other features in the SPL that require `auth` (such as `admin`, `confirmemail` or `reset`) are not in this product, so they do not appear here.
 
 The command reads the UVL constraints and builds a bidirectional dependency graph. **Depends on** shows what the feature needs to work; **Depended on by** shows what would break if you removed it. Dependencies are labelled as *direct* (declared in the UVL) or *transitive* (propagated through the graph).
 
@@ -204,11 +202,13 @@ splent spl:features sample_splent_spl
 ```
 
 ```
+  - admin
   - auth
   - confirmemail
   - mail
   - mailhog
-  - notes
+  - nginx
+  - phpmyadmin
   - profile
   - public
   - redis
@@ -240,6 +240,7 @@ splent spl:deps auth sample_splent_spl --reverse
 
 ```
   Reverse dependencies of 'auth' (features that require it):
+  - admin
   - confirmemail
   - profile
   - reset

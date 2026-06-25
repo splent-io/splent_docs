@@ -13,6 +13,9 @@ nav_order: 7
 Full SPL product derivation pipeline — validates the product configuration, then syncs, configures, builds and launches it in one command.
 {: .fs-4 .fw-300 }
 
+{: .warning }
+> **Heavy command — expect several minutes on a first run.** `product:derive` builds the web and database Docker images, installs every feature, runs migrations and starts the server. The first derivation (cold Docker cache, base images to download) is slow; subsequent runs reuse cached layers and are much faster.
+
 ---
 
 ## Usage

@@ -143,7 +143,7 @@ class NotesTagsMixin:
     """Mixin applied to the Notes model at startup.
 
     Adds a comma-separated tags column. The base Notes model is not modified --
-    this mixin is injected by the refinement system via apply_model_mixin().
+    this mixin is injected by the refinement system via refine_model().
     """
 
     tags = db.Column(db.String(500), nullable=True, default="")
@@ -180,11 +180,12 @@ class NotesServiceWithTags:
     """Extends NotesService with tag-based queries.
 
     Inherits from the base NotesService at runtime (resolved from the service
-    locator) so it picks up all existing methods.
+    locator) so it picks up all existing methods. Do **not** define `__init__`
+    here: `refine_service` makes this class inherit `NotesService`, whose
+    `__init__` already wires up the repository. The service locator instantiates
+    services with no arguments (`svc_cls()`), so adding an `__init__(self, repository)`
+    would raise `TypeError: missing 1 required positional argument: 'repository'`.
     """
-
-    def __init__(self, repository):
-        super().__init__(repository)
 
     def get_by_tag(self, user_id, tag):
         """Return all notes for a user that contain the given tag."""
@@ -219,7 +220,7 @@ class NotesServiceWithTags:
 ```
 
 {: .note }
-> If you used the wizard in Step 2, `__init__.py` was already generated with the correct imports, `apply_model_mixin()`, and `register_service()` calls. You do not need to edit it. If you configured the refinement manually, edit `__init__.py` to match the generated code below.
+> If you used the wizard in Step 2, `__init__.py` was already generated with the correct imports, `refine_model()`, and `refine_service()` calls. You do not need to edit it. If you configured the refinement manually, edit `__init__.py` to match the generated code below.
 
 The wizard generates `__init__.py` with the following structure:
 
@@ -325,10 +326,10 @@ Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_n
 
 Refinement features that add columns to another feature's table need a **manual migration**. Alembic cannot auto-generate this because the mixin columns are injected at runtime into a table owned by the base feature.
 
-First, generate an empty migration:
+First, generate an empty migration with the `--empty` flag. This is required: a plain `db:migrate` runs autogenerate, finds no changes in the base models (the mixin is injected at runtime), and removes the empty file automatically. `--empty` creates a blank migration and **keeps it** for you to edit:
 
 ```bash
-splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
+splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
 ```
 
 Then edit the generated file in `splent_feature_notes_tags/.../migrations/versions/` and replace the `upgrade()` and `downgrade()` functions:
@@ -418,7 +419,10 @@ Refinements are fully reversible. Roll back the migration, then remove the featu
 splent db:rollback splent_feature_notes_tags
 ```
 
-This drops the `tags` column from the `note` table.
+This drops the `tags` column from the `notes` table.
+
+{: .warning }
+> Rolling a feature all the way back to base offers to **delete its migration files**: `Delete N migration file(s)? [y/N]`. Answer **No** (the default) — you re-apply the same migration in [Step 11](#step-11--re-add-the-feature) with `db:upgrade`, which needs the file to still be there. Only answer Yes if you intend to discard the migration permanently.
 
 ```bash
 splent feature:remove splent_feature_notes_tags

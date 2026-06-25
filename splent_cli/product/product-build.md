@@ -12,6 +12,9 @@ nav_order: 1
 
 Build deployment artifacts (`.env.deploy.example` and `docker-compose.deploy.yml`) by merging the product and its features.
 
+{: .warning }
+> **Heavy command.** Unless you pass `--no-image`, this builds a multi-stage production Docker image (installs pinned features from PyPI, compiles frontend assets with Webpack). Expect several minutes on a first run.
+
 ---
 
 ## Usage

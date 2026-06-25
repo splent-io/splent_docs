@@ -19,7 +19,7 @@ From feature model to running product — in one command.
 
 ## What is SPLENT
 
-**SPLENT** — **S**oftware **P**roduct **L**ine **En**gineering **T**oolkit — is a framework for building modular web applications in Python using Software Product Line (SPL) principles. It connects a **formal variability model** (what features exist and how they can be combined) with **executable infrastructure** (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible.
+**SPLENT** — **S**oftware **P**roduct **L**ine **En**gineering **T**oolkit — is a modular ecosystem for building web applications in Python using Software Product Line (SPL) principles. It connects a **formal variability model** (what features exist and how they can be combined) with **executable infrastructure** (Docker containers, databases, migrations, deployments) — so that deriving a product from a feature selection is automated, validated, and reproducible.
 
 A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, Nginx, mail, etc.). SPLENT handles composition, validation, and deployment.
 

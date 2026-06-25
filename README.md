@@ -1,6 +1,6 @@
 # SPLENT Docs
 
-Official documentation for the SPLENT framework, CLI, and feature system.
+Official documentation for the SPLENT ecosystem: framework, CLI, and feature system.
 
 Published at **[docs.splent.io](https://docs.splent.io)**
 

@@ -366,7 +366,7 @@ Product-level hooks start with `layout.`. Feature-level hooks start with the fea
 
 | Concept | What it means |
 |---------|---------------|
-| **Service locator in routes** | Routes use `get_service_class()` so refiners can override behavior without modifying base routes |
+| **Service locator in routes** | Routes use `service_proxy()` (module-level, resolved per request) so refiners can override behavior without modifying base routes |
 | **Extra form fields** | Base routes pass `**extra` form data to the service, letting hook-injected inputs flow through automatically |
 | **Inter-feature hooks** | Features declare hook slots in their templates; other features fill them via `register_template_hook()` |
 | **Hook arguments** | Hooks can receive arguments (like `note`) for context-specific rendering |

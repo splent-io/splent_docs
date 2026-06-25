@@ -95,6 +95,9 @@ This builds Docker containers and drops you into the CLI shell:
 (detached) /workspace$
 ```
 
+{: .note }
+> **This is the heavy step — be patient.** The first `make setup` builds the CLI image from scratch (Python 3.13, Java/PlantUML, Node.js, the Docker CLI and all dependencies), so it downloads and compiles a lot. Expect several minutes on a first run depending on your machine and connection. Subsequent runs are cached and start almost instantly. If the terminal looks idle, the build is still working — let it finish.
+
 You are now inside the {% include splent.html %} environment. Every command from this point runs inside this container.
 
 ---

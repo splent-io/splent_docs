@@ -103,11 +103,9 @@ You will see output like:
   Inferred contract:
 
   [tool.splent.contract.provides]
-  routes     = ["/notes/", "/notes/create", "/notes/<int:id>/edit", "/notes/<int:id>/delete"]
-  blueprints = ["notes_bp"]
+  routes     = ["/notes/", "/notes/<int:note_id>/delete", "/notes/create"]
   models     = ["Notes"]
-  commands   = []
-  hooks      = ["layout.authenticated_sidebar"]
+  hooks      = ["layout.sidebar.authenticated.items"]
   services   = ["NotesService"]
   docker     = []
 
@@ -267,11 +265,14 @@ This checks that all UVL constraints are satisfied and all feature contracts are
 splent product:build
 ```
 
+{: .warning }
+> **Heavy step — this can take several minutes.** `product:build` runs a multi-stage production Docker build: it installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
+
 This runs pre-flight checks (UVL validation, contract consistency, missing features) and then builds a multi-stage Docker image optimized for production. The image installs pinned features from PyPI, compiles frontend assets with Webpack in production mode, and strips dev dependencies.
 
 At the end, two files are generated in `my_first_app/docker/`:
 
-- **`.env.deploy`** — production environment variables (database credentials, secret key, Redis URL, etc.). Review and edit this file before deploying.
+- **`.env.deploy.example`** — a template of the production environment variables (database credentials, Redis URL, etc.) with placeholder `<SET>` values. `product:deploy` uses it to create the real `.env.deploy` in the next step, prompting you for any missing values.
 - **`docker-compose.deploy.yml`** — production Compose file that merges the product and all feature services into a single stack.
 
 ---
@@ -282,7 +283,7 @@ At the end, two files are generated in `my_first_app/docker/`:
 splent product:deploy
 ```
 
-The command prompts for production credentials (database host, Redis URL, secret key) if `.env.deploy` is not yet configured. Once confirmed, it starts the production containers and runs a health check to verify the app is responding.
+The command creates `.env.deploy` from the template and prompts for any required production credentials that are still unset (database name, user, password, root password). Once confirmed, it starts the production containers and runs a health check to verify the app is responding.
 
 Open the URL shown in the terminal and verify the product works — log in, navigate through the features, and confirm everything is functional.
 

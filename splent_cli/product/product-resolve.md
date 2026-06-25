@@ -12,6 +12,9 @@ nav_order: 5
 
 Synchronize all versioned features declared in the active product.
 
+{: .note }
+> **Network step.** Pinned features that are not yet cached are cloned from GitHub into `.splent_cache/` on the first resolve, so it can take a little while and requires network access. Already-cached versions resolve instantly.
+
 ---
 
 ## Usage

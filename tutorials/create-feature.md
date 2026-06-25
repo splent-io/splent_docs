@@ -372,19 +372,35 @@ splent db:migrate splent_feature_notes
 SPLENT auto-detects which tables belong to the feature by scanning the imported models. You should see:
 
 ```
-Detected added table 'note'
+Detected added table 'notes'
 📝 splent_feature_notes: new migration generated
-✅ splent_feature_notes → a35d10f0157f
 ```
 
-Check the migration status:
+`db:migrate` only **generates** the migration file — it does not apply it yet. Check the status:
 
 ```bash
 splent db:status
 ```
 
 ```
-  splent_feature_notes      a35d10f0157f    a35d10f0157f    ✔ synced
+  splent_feature_notes    —    ee9262d3b6c0    ⚠ not applied
+  1 feature(s) out of sync. Run 'splent db:upgrade' to apply pending migrations.
+```
+
+Now **apply** the pending migration:
+
+```bash
+splent db:upgrade
+```
+
+Check the status again — it is now synced:
+
+```bash
+splent db:status
+```
+
+```
+  splent_feature_notes    ee9262d3b6c0    ee9262d3b6c0    ✔ synced
 ```
 
 The migration ran in UVL order — auth's tables were already in place, so the `user.id` foreign key resolved correctly.

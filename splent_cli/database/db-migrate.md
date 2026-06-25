@@ -25,6 +25,7 @@ splent db:migrate [FEATURE] [-m MESSAGE]
 | Option | Description |
 |--------|-------------|
 | `-m` | Migration message (defaults to feature name). |
+| `--empty` | Generate a **blank** migration (no autogenerate) and keep it for manual editing. Requires a `FEATURE` argument. Use it for refinement features that add columns to a base feature's table — Alembic cannot autodetect runtime-injected mixins, so the empty migration would otherwise be removed. |
 
 ### Examples
 
@@ -38,6 +39,12 @@ Migrate a single feature with a descriptive message:
 
 ```
 splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
+```
+
+Create a blank migration to edit by hand (refinement features):
+
+```
+splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
 ```
 
 ---
@@ -60,7 +67,26 @@ Migration directories are resolved via the product's `features/` symlinks first,
 
 ## Refinement features
 
-Refinement features that add columns to a base feature's table (via mixins) are fully supported. The `feature:refine` wizard configures the migration scope automatically so that Alembic detects `add_column` operations on the base table.
+Refinement features add columns to a base feature's table through a mixin that is injected **at runtime** (`refine_model`). Alembic's autogenerate compares the *base* models against the database and therefore does **not** see those mixin columns — a plain `db:migrate` would generate an empty migration and remove it automatically.
+
+For these features, generate a **blank** migration with `--empty` and write the `upgrade()`/`downgrade()` by hand:
+
+```
+splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
+```
+
+Then edit the generated file in `migrations/versions/`, targeting the **base feature's** table (e.g. `notes`, not `notes_tags`):
+
+```python
+def upgrade():
+    op.add_column("notes", sa.Column("tags", sa.String(500), nullable=True))
+
+
+def downgrade():
+    op.drop_column("notes", "tags")
+```
+
+Apply it with `db:upgrade`. See [Tutorial 6 — Extend with refinement](/tutorials/refinement) for the full walkthrough.
 
 ---
 

@@ -10,8 +10,18 @@ nav_order: 4
 # product:create
 {: .no_toc }
 
-Create a new product inside the workspace with a complete scaffold.
+Scaffold a new product inside the workspace.
 {: .fs-4 .fw-300 }
+
+{: .warning }
+> **`product:create` does NOT build a runnable product — it only generates the scaffolding.**
+> It writes the directory skeleton (Docker files, scripts, `src/`, `pyproject.toml`, UVL scaffold) with **zero features** selected and **nothing built**. There are no installed dependencies, no database, no containers, and no running server at this point.
+>
+> Turning the scaffold into a working application is a separate, later sequence:
+> 1. `product:select` — make it the active product
+> 2. `product:configure` — choose its features
+> 3. `product:resolve` — link the selected features
+> 4. `product:derive --dev` — the command that actually **builds and launches** the product (Docker images, DB, migrations, server)
 
 ---
 
