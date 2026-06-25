@@ -40,7 +40,42 @@ On Windows, also ensure that:
 - Docker Desktop is integrated with WSL
 - Git is configured
 
-See the detailed Windows setup guide: [Windows development environment (WSL + Docker + Git)]({% link windows-environment.md %})
+Detailed per-platform setup guides:
+
+- Linux: [Linux development environment (Docker Engine + Make + Git)]({% link linux-environment.md %})
+- Windows: [Windows development environment (WSL + Docker + Git)]({% link windows-environment.md %})
+
+---
+
+## Configure Git (all platforms)
+
+{% include splent.html %} runs inside a container that bind-mounts your
+`~/.gitconfig` and `~/.ssh` from the host. If `~/.gitconfig` does **not** exist,
+Docker creates it as an empty **directory**, which breaks Git inside the
+container — this is the most common cause of `feature:clone` / `feature:install`
+failures.
+
+Before running `make setup`, create the file manually and configure your identity:
+
+```
+rm -rf ~/.gitconfig
+touch ~/.gitconfig
+git config --global user.name "Your Name"
+git config --global user.email "your_email@example.com"
+```
+
+Verify that `~/.gitconfig` is a file:
+
+```
+ls -l ~/.gitconfig
+```
+
+It should appear as a regular file, not a directory.
+
+> The host pre-flight (`make preflight`, and automatically before `make setup` /
+> `make cli`) checks this for you and warns if `~/.gitconfig` or `~/.ssh` are in
+> a state that would break feature cloning.
+{: .note}
 
 ---
 

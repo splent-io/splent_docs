@@ -49,6 +49,29 @@ This opens the Linux shell where all {% include splent.html %} commands must be 
 
 ---
 
+## Install GNU Make and Git
+
+A fresh WSL distribution (for example Ubuntu) does **not** ship GNU Make by
+default, and {% include splent.html %} is driven through `make`. Install the
+build tools and Git inside WSL:
+
+```
+sudo apt update
+sudo apt install -y make git
+```
+
+Verify they are available:
+
+```
+make --version
+git --version
+```
+
+> Run these commands **inside WSL**, not in PowerShell.
+{: .important}
+
+---
+
 ## Install Docker Desktop
 
 Download and install **Docker Desktop for Windows**.
