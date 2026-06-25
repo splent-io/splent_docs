@@ -451,29 +451,32 @@ splent feature:contract splent_feature_notes
 
   [tool.splent.contract.provides]
   routes     = ["/notes/", "/notes/<int:note_id>/delete", "/notes/create"]
-  blueprints = ["notes_bp"]
+  blueprints = []
   models     = ["Notes"]
-  commands   = []
+  commands   = ["hello"]
   hooks      = ["layout.sidebar.authenticated.items"]
   services   = ["NotesService"]
-  signals    = ["item-created"]
+  signals    = []
   translations = []
   docker     = []
 
   [tool.splent.contract.requires]
   features   = []
-  env_vars   = ["MY_VAR"]
-  signals    = ["user-registered"]
+  env_vars   = []
+  signals    = []
 
   [tool.splent.contract.extensible]
   services   = ["NotesService"]
   templates  = ["hooks/sidebar_notes.html", "notes/create.html", "notes/index.html"]
   models     = ["Notes"]
   hooks      = ["layout.sidebar.authenticated.items"]
-  routes     = True
+  routes     = False
 ```
 
 The contract is the formal interface of the feature — what it provides (routes, models, hooks, services), what it requires (other features, env vars, signals), and what it exposes as extensible for refinement features.
+
+> `commands = ["hello"]` comes from the sample command the scaffold ships in `commands.py`; remove that stub (or run `feature:clean`) and it disappears from the contract.
+{: .note }
 
 ---
 

@@ -307,18 +307,21 @@ All of this was injected by `notes_tags` into `notes` templates — without modi
 splent feature:xray --validate
 ```
 
-The xray shows the hook registrations:
+The xray shows the refinement — the service override and the model extension:
 
 ```
   splent_feature_notes (refined by splent_feature_notes_tags)
        service: NotesService  ← overridden by splent_feature_notes_tags
          model: Notes  ← extended by splent_feature_notes_tags
-          hook: notes.index.before_list  ← splent_feature_notes_tags
-          hook: notes.index.note_extra  ← splent_feature_notes_tags
-          hook: notes.create.form_extra  ← splent_feature_notes_tags
+
+  splent_feature_notes_tags (refines splent_feature_notes)
+       service: NotesService → NotesServiceWithTags
+         model: Notes + NotesTagsMixin
+
+  2 refinement(s) across 1 feature(s).
 ```
 
-Use `--full` to see all extensible points, including those with no active connections.
+The three inter-feature hooks you registered (`notes.index.before_list`, `notes.index.note_extra`, `notes.create.form_extra`) are live at render time — you saw them work in the browser above — even though the validation summary itemises the service and model refinement rather than each hook slot. Use `--full` to see all extensible points, including those with no active connections.
 
 ---
 

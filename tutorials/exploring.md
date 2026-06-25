@@ -144,23 +144,15 @@ To validate the composition is clean:
 splent feature:xray --validate
 ```
 
-```
-  ✅ Services: no collisions (2 unique)
-  ✅ Models: no collisions (2 unique)
-  ✅ Routes: no collisions (5 unique)
-  ✅ Blueprints: no collisions (5 unique)
-  ✅ Commands: no collisions (0 unique)
-  ✅ Signals: no collisions (1 unique)
-  ℹ️  Hook 'layout.navbar.authenticated' — 2 contributors: splent_feature_auth, splent_feature_profile
-  ℹ️  Hook 'layout.scripts' — 3 contributors: splent_feature_auth, splent_feature_profile, splent_feature_public
-  ✅ Hooks: 2 shared slot(s) — additive, OK
-  ℹ️  Layout: 3 unused hook(s): layout.head.css, layout.sidebar.top, layout.footer
-  ✅ Layout: 6/9 hooks active
+The composition tree is printed first (as above), followed by a validation summary:
 
-  ✅ All 8 checks passed.
+```
+  ── Validation ──
+
+  ✅ All 8 checks passed.  (2 shared hook(s), 2 unused layout hook(s))
 ```
 
-If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated` used by both auth and profile) are OK — they're additive by design.
+The eight checks cover service, model, route, blueprint, command and signal collisions plus hook sharing and layout coverage. If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated`, used by both auth and profile) are OK — they're additive by design.
 
 ---
 
