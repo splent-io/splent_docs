@@ -108,9 +108,10 @@ models = [{ target = "Notes", mixin = "NotesTagsMixin" }]
 services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 ```
 
-You will also need to create the mixin and service classes manually in Steps 3 and 4. After writing the code, update the contract to reflect the changes:
+You will also need to create the mixin and service classes manually in Steps 3 and 4. After writing the code, re-select the product (Step 1 left you in detached mode) and update the contract to reflect the changes:
 
 ```bash
+splent product:select my_first_app
 splent feature:contract splent_feature_notes_tags --write
 ```
 
@@ -121,6 +122,15 @@ Three things happen when the framework reads the refinement config:
 1. **Model extension**: The mixin class is applied to the existing `Notes` model, adding new columns without altering the base feature's `models.py`.
 2. **Service override**: The replacement service replaces `NotesService` in the service locator, so every route that looks up `NotesService` gets your enhanced version.
 3. **Validation**: The framework checks that `Notes` and `NotesService` actually exist in the base feature's contract.
+
+### Add the refinement feature to the product
+
+Configuring the refinement (either option above) only writes the feature's own files — it does **not** register it in the product. Add it now so it participates in migrations, composition, and `feature:xray`:
+
+```bash
+splent product:select my_first_app   # if not already selected
+splent feature:add splent-io/splent_feature_notes_tags
+```
 
 ---
 

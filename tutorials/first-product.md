@@ -57,6 +57,8 @@ An **SPL** (Software Product Line) is a reusable feature model that defines whic
 splent product:create my_first_app
 ```
 
+If more than one SPL exists in the catalog, the command prompts you to pick one (`Select SPL [1]:`); with a single SPL just press **Enter** to accept the default.
+
 {% include splent.html %} generates a full project directory at `/workspace/my_first_app/` containing:
 
 - `pyproject.toml` -- project metadata and feature declarations
@@ -112,7 +114,7 @@ Then it prompts the optional features one by one (answer `y`/`N`):
 - **nginx** -- reverse proxy
 
 {: .important }
-> For this tutorial: at the `session_type` prompt pick **session_redis** (option 1), and among the optionals enable **redis** and **profile** (answer `N` to the rest). Together with the mandatory `auth` and `public`, that gives you **auth, public, redis, session_redis, profile**.
+> For this tutorial: at the `session_type` prompt pick **session_redis** (option 1). Picking it auto-selects **redis** (its dependency), so `redis` is never prompted as an optional — among the optionals you only enable **profile** (answer `N` to the rest). Together with the mandatory `auth` and `public`, that gives you **auth, public, redis, session_redis, profile**.
 
 Watch what happens: when you pick `session_redis`, the configurator already knows it requires `redis` and auto-selects it, so `redis` then shows as *auto-selected by dependency*. The same happens with `profile => auth`. These constraints come from the UVL model in the SPL catalog. If you tried to select `confirmemail` without `mail`, the validator would reject it.
 
