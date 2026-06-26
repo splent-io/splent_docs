@@ -25,13 +25,14 @@ Release a product: bump version, create Git tag, publish GitHub Release, publish
 ## Usage
 
 ```
-splent product:release [<version>] [--product <name>]
+splent product:release [<version>] [--product <name>] [--skip-checks]
 ```
 
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<version>` | Optional. Version to release (e.g. `v1.2.1`). If omitted, the semver wizard runs. |
 | `--product` | Override `SPLENT_APP`. |
+| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests) — emergencies only. |
 
 ---
 
@@ -93,7 +94,8 @@ splent product:release v1.0.4 --product other_app
 
 1. Validates environment credentials (PyPI + Docker Hub).
 2. **Guards: all features must be pinned** (no editable features allowed).
-3. Bumps the version in `<product>/pyproject.toml`.
+3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)** — `ruff` lint + [`product:test`](/cli/product/test). Aborts with no changes if either fails. Skip with `--skip-checks`.
+4. Bumps the version in `<product>/pyproject.toml`.
 4. Stages, commits, and pushes all pending changes to `main`.
 5. Creates and pushes a Git tag (`v<version>`).
 6. Creates a GitHub Release.

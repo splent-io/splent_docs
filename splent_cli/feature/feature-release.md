@@ -26,7 +26,7 @@ Release a feature: auto-infer its contract, bump version, tag, publish to GitHub
 ## Usage
 
 ```
-splent feature:release <feature_name> [<version>] [--attach]
+splent feature:release <feature_name> [<version>] [--attach] [--skip-checks]
 ```
 
 | Argument / Option | Description |
@@ -34,6 +34,7 @@ splent feature:release <feature_name> [<version>] [--attach]
 | `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
 | `<version>` | Optional. Version to release (e.g. `v1.2.7`). If omitted, the semver wizard runs. |
 | `--attach` | After release, attach the new version to the active product. |
+| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests) — emergencies only. |
 
 ---
 
@@ -97,7 +98,8 @@ splent feature:release splent_feature_auth --attach
 Performs a full release pipeline:
 
 1. Validates environment credentials.
-2. **Infers the feature contract** from source code (see below).
+2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)** — runs `ruff` lint + [`feature:test`](/cli/feature/test) on the feature. Aborts with no changes if either fails. Skip with `--skip-checks`.
+3. **Infers the feature contract** from source code (see below).
 3. Writes the inferred contract to `[tool.splent.contract]` in the feature's `pyproject.toml`.
 4. Updates `[project].version` to `<version>`.
 5. Stages, commits, and pushes all pending changes to `main`.

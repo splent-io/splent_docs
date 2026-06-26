@@ -17,10 +17,12 @@ Release a new version of `splent_framework` to GitHub and PyPI.
 ## Usage
 
 ```
-splent release:framework [<version>]
+splent release:framework [<version>] [--skip-checks]
 ```
 
 When `<version>` is omitted, the interactive semver wizard runs: it fetches the latest tag from GitHub and offers patch, minor, or major bump options.
+
+`--skip-checks` bypasses the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests) — emergencies only.
 
 ### Examples
 
@@ -41,7 +43,8 @@ splent release:framework v1.4.1
 ## Pipeline
 
 1. Validates environment credentials.
-2. Bumps the version in `splent_framework/pyproject.toml`.
+2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)** — `ruff` lint + `pytest tests/` for `splent_framework`. Aborts with no changes if either fails. Skip with `--skip-checks`.
+3. Bumps the version in `splent_framework/pyproject.toml`.
 3. Stages, commits, and pushes all pending changes to `main`.
 4. Creates and pushes a Git tag (`v<version>`).
 5. Creates a GitHub Release.
