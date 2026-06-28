@@ -22,3 +22,5 @@ These commands manage extensibility contracts and template hooks. Contracts defi
 | [`feature:hook:add`](/cli/feature/hook-add) | Add a new hook registration to a feature |
 | [`feature:hook:remove`](/cli/feature/hook-remove) | Remove a hook registration from a feature |
 | [Navigation registry](/cli/feature/nav) | Declare one entry in the public main navigation so the menu is composed from the installed features |
+| [Asset registry](/cli/feature/assets) | Declare a feature's CSS/JS so the shell composes the page assets from the installed features |
+| [Feature settings](/cli/feature/settings) | Declare a feature's admin-editable settings and get a generic admin panel for free |
