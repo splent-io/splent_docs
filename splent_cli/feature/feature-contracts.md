@@ -21,3 +21,4 @@ These commands manage extensibility contracts and template hooks. Contracts defi
 | [`feature:hooks`](/cli/feature/hooks) | List all template hook registrations in a feature's `hooks.py` |
 | [`feature:hook:add`](/cli/feature/hook-add) | Add a new hook registration to a feature |
 | [`feature:hook:remove`](/cli/feature/hook-remove) | Remove a hook registration from a feature |
+| [Navigation registry](/cli/feature/nav) | Declare one entry in the public main navigation so the menu is composed from the installed features |
