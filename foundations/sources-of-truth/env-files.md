@@ -110,6 +110,10 @@ Feature values override product values (via `update`). This allows features to i
 | `RUN_DB_SEED` | Product env | Startup script `04_handle_migrations.sh` |
 | `GUNICORN_WORKERS` | Operator | Production entrypoint (default: `2*nproc+1`) |
 | `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default: `120`) |
+| `SELENIUM_GRID_URL` | Developer/CI | Framework (E2E driver — attach to a Selenium Grid) |
+| `SELENIUM_BROWSER` | Developer/CI | Framework (E2E driver — `chrome` or `firefox`, default `chrome`) |
+| `SELENIUM_TARGET_URL` | Developer/CI | Framework (base URL for E2E tests; required with a grid) |
+| `SPLENT_LOCUSTFILES` | Developer/CI | Framework (Locust bootstrap — override locustfile discovery) |
 
 ---
 

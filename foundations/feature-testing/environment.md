@@ -56,12 +56,27 @@ class TestingConfig(Config):
 
 ---
 
+## E2E and load variables
+
+E2E and load tests run against a live server and read their own variables:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `SELENIUM_GRID_URL` | unset | Attach the Selenium driver to this grid hub instead of launching a local browser. |
+| `SELENIUM_BROWSER` | `chrome` | Browser for E2E tests: `chrome` or `firefox`. |
+| `SELENIUM_TARGET_URL` | unset | Base URL for E2E tests. Required with a grid — the browser container resolves the URL, so `localhost` would point at itself. |
+| `SPLENT_LOCUSTFILES` | unset | Comma-separated glob patterns that replace the Locust bootstrap's default locustfile discovery. |
+
+See [E2E (Selenium)](/cli/testing/selenium) and [Load (Locust)](/cli/testing/locust) for details.
+
+---
+
 ## Production guard
 
 If `SPLENT_ENV=prod` is detected (in the product's `.env` or from the running web container), tests refuse to run:
 
 ```
-❌ Cannot run tests in production.
+Cannot run tests in production.
    A production deployment is active.
 
    Stop the deployment and start dev:

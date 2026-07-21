@@ -125,6 +125,8 @@ def test_index_page_loads(browser):
 
 Run with `splent feature:test --e2e`.
 
+`initialize_driver()` launches a local Chrome by default (Firefox via `SELENIUM_BROWSER` or the `browser` argument). When `SELENIUM_GRID_URL` is set it attaches to a Selenium Grid instead, and `get_host_for_selenium_testing()` returns `SELENIUM_TARGET_URL` when set — required with a grid, because the browser container resolves the URL and its `localhost` is not the application. See [E2E (Selenium)](/cli/testing/selenium) for details.
+
 ---
 
 ## Test helpers

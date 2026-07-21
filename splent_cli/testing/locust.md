@@ -45,6 +45,30 @@ class AuthUser(HttpUser):
 
 ---
 
+## Locustfile discovery
+
+To run every feature's load tests in a single Locust session, the framework ships a bootstrap module, `splent_framework.bootstraps.locustfile_bootstrap`. Pointing Locust at that module's file with `-f` makes it discover the locustfiles the product ships, import them, and re-export every `HttpUser` subclass so Locust offers them all.
+
+Discovery covers the layouts SPLENT products actually use:
+
+- `app/features/<feature>/tests/locustfile.py` — a product that keeps its features inside the application package.
+- `features/<namespace>/<feature>/` — a product composed from installed feature packages, including `tests/load/locustfile.py`. These entries are symlinks into the workspace or the feature cache, and discovery follows them.
+
+Paths are resolved relative to `WORKING_DIR`, deduplicated, and sorted. Each locustfile is imported under a module name derived from its feature, so user classes from two features cannot shadow each other.
+
+{: .note }
+> A locustfile that fails to import is skipped with a logged exception instead of aborting the run. If no `HttpUser` class is found at all, the error message lists where the bootstrap searched and how to override it.
+
+### Overriding discovery
+
+Set `SPLENT_LOCUSTFILES` to a comma-separated list of glob patterns to replace the default discovery entirely. Patterns are resolved relative to `WORKING_DIR` unless absolute. Use it when a product keeps its load tests somewhere else:
+
+```bash
+SPLENT_LOCUSTFILES="load_tests/*.py,extra/locustfile.py" locust -f <path-to>/locustfile_bootstrap.py
+```
+
+---
+
 ## Requirements
 
 - The application must be running (`splent product:run`).
