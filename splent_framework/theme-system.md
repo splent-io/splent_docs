@@ -36,9 +36,11 @@ A SPLENT product renders through **two distinct shells**:
 
 Public pages extend the theme's base template:
 
+{% raw %}
 ```jinja
 {% extends "public_base.html" %}
 ```
+{% endraw %}
 
 The public shell defines the page skeleton — `<head>` with brand tokens and the
 base stylesheet, a `site-header` with brand/nav/language switcher, hero and
@@ -113,6 +115,7 @@ def tokens_to_css(tokens: dict) -> str:
 The public shell emits that block inline in `<head>`, then loads the base
 stylesheet (which references the vars) and, if present, the brand font:
 
+{% raw %}
 ```jinja
 {% if theme_tokens and theme_tokens.font_url %}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,6 +124,7 @@ stylesheet (which references the vars) and, if present, the brand font:
 <style id="brand-tokens">{{ theme_tokens_css | safe }}</style>
 <link rel="stylesheet" href="{{ url_for('theme.assets', subfolder='css', filename='public.css') }}">
 ```
+{% endraw %}
 
 `public.css` is **brand-agnostic** — every colour, font, and radius is read from
 a `--brand-*` var, never a literal:
@@ -174,9 +178,11 @@ def _make_render_block():
 
 Inside any template you compose blocks declaratively:
 
+{% raw %}
 ```jinja
 {{ render_block('hero', title=site.name, subtitle=site.tagline) }}
 ```
+{% endraw %}
 
 The return value is wrapped in `Markup`, so the rendered HTML is injected as-is
 (not escaped) inside autoescaped templates. Blocks pair with the component
@@ -192,9 +198,11 @@ The public shell exposes named **template hook slots**, so any feature can
 inject markup into the shell without editing it. The shell iterates the hooks
 registered for each slot:
 
+{% raw %}
 ```jinja
 {% for hook in get_template_hooks("layout.head") %}{{ hook() | safe }}{% endfor %}
 ```
+{% endraw %}
 
 The slots provided by `public_base.html`:
 
@@ -206,7 +214,7 @@ The slots provided by `public_base.html`:
 | `layout.footer`   | inside the footer social list     |
 | `layout.scripts`  | end of `<body>`                   |
 
-Each slot also coexists with a Jinja `{% block %}` (`head`, `hero`, `content`,
+Each slot also coexists with a Jinja {% raw %}`{% block %}`{% endraw %} (`head`, `hero`, `content`,
 `scripts`) for page-level overrides.
 
 ---
@@ -313,6 +321,7 @@ site = {
 
 The shell consumes `site.*` directly — brand, nav, and footer:
 
+{% raw %}
 ```jinja
 <a class="site-brand" href="/">
     {% if site.logo %}<img class="site-brand__logo" src="{{ url_for('static', filename=site.logo) }}" alt="{{ site.name }}">{% endif %}
@@ -323,6 +332,7 @@ The shell consumes `site.*` directly — brand, nav, and footer:
     ...
 </nav>
 ```
+{% endraw %}
 
 ### Language switcher
 
@@ -340,6 +350,7 @@ site["locales"] = app.config.get("BABEL_SUPPORTED_LOCALES", ["en"])
 
 The shell renders a switcher only when more than one locale is supported:
 
+{% raw %}
 ```jinja
 {% if site.locales and site.locales | length > 1 %}
 <span class="lang-switch">
@@ -348,6 +359,7 @@ The shell renders a switcher only when more than one locale is supported:
 </span>
 {% endif %}
 ```
+{% endraw %}
 
 ---
 
@@ -356,8 +368,9 @@ The shell renders a switcher only when more than one locale is supported:
 Because everything the landing needs lives in `site.*`, the home template in
 `splent_feature_public` (`templates/public/index.html`) is generic — it has no
 product-specific copy. It simply renders whatever config is present, guarding
-each section with an `{% if %}`:
+each section with an {% raw %}`{% if %}`{% endraw %}:
 
+{% raw %}
 ```jinja
 {% block hero %}
 <section class="block block-hero hero--home">
@@ -382,10 +395,12 @@ each section with an `{% if %}`:
 </section>
 {% endblock %}
 ```
+{% endraw %}
 
 Highlights, sponsors, gallery, and the CTA banner all follow the same pattern —
 present the section only when its config exists:
 
+{% raw %}
 ```jinja
 {% if site.highlights %}
 <section class="container section">
@@ -412,6 +427,7 @@ present the section only when its config exists:
 </section>
 {% endif %}
 ```
+{% endraw %}
 
 The result: the **same** landing template serves many products. One product
 ships an events site with a countdown and sponsor wall; another ships a plain

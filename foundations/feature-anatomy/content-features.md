@@ -172,10 +172,11 @@ The typical pair of routes is a **list** (`/events`) and a **detail** (`/events/
 
 ## Templates extend the theme
 
-Templates live under `templates/<type>/` and `{% extends "public_base.html" %}` — the base layout provided by the **`theme`** feature. This is why a content feature *requires* `theme` (see the contract below): it relies on the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper, and the `_()` translation helper.
+Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %} — the base layout provided by the **`theme`** feature. This is why a content feature *requires* `theme` (see the contract below): it relies on the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper, and the `_()` translation helper.
 
 `templates/events/list.html`:
 
+{% raw %}
 ```jinja
 {% extends "public_base.html" %}
 
@@ -203,9 +204,11 @@ Templates live under `templates/<type>/` and `{% extends "public_base.html" %}` 
 </div>
 {% endblock %}
 ```
+{% endraw %}
 
 `templates/events/detail.html` does the same for a single record, using the theme's `hero` block and a `prose` container for the rich-text `description`:
 
+{% raw %}
 ```jinja
 {% extends "public_base.html" %}
 
@@ -220,6 +223,7 @@ Templates live under `templates/<type>/` and `{% extends "public_base.html" %}` 
 </article>
 {% endblock %}
 ```
+{% endraw %}
 
 Because the page styling comes from the theme, the **same content feature looks native in any product** that installs it — the product's theme decides the visual identity.
 
