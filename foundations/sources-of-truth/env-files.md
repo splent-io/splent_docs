@@ -129,6 +129,16 @@ Feature values override product values (via `update`). This allows features to i
 | Startup scripts | `$MARIADB_*`, `$RUN_DB_SEED` | Database connection, seeding |
 | Health checks | `$$MARIADB_USER`, `$$MARIADB_PASSWORD` | Docker Compose `CMD-SHELL` |
 
+### Precedence in the CLI
+
+Since CLI 1.13.0, an explicitly exported variable always wins. When `SPLENT_APP` is set, importing the CLI loads the product's `.env` over the workspace one, but never over the process environment:
+
+```
+shell environment  >  <product>/docker/.env  >  workspace .env
+```
+
+Earlier versions let the product `.env` override the shell, which made the CLI unusable from the host: a product `.env` carries container paths, so whatever `WORKING_DIR` the operator exported was clobbered on import.
+
 ---
 
 ## See also
