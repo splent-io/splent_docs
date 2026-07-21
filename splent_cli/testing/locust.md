@@ -17,11 +17,16 @@ Performance and load testing using Locust.
 ## Usage
 
 ```
-splent feature:test --load
-splent feature:test auth --load
+splent locust
+splent locust <feature>
+splent locust:stop
 ```
 
-Load tests live in `tests/load/locustfile.py` inside each feature and are **not** included in the default test run. Use the `--load` flag explicitly.
+`splent locust` (CLI 1.13.0 and later) runs Locust inside the product's web container, which already has `splent_framework` and every installed feature importable, so no extra image is built. With no argument, the framework bootstrap discovers every feature's locustfile; naming a feature narrows discovery to that feature through `SPLENT_LOCUSTFILES`. The web interface is served on port 8089, which products scaffolded by 1.13.0 publish; for an older product add `"8089:8089"` to the web service's ports and recreate the container.
+
+Two prerequisites, both reported with actionable errors when missing: the product must be up (`splent product:up`), and `locust` must be installed in the web image. New products declare it in the dev extras; for an older product add `"locust"` to `[project.optional-dependencies].dev` and rebuild, or install it once with `docker exec <product>_web pip install locust`.
+
+Load tests live in `tests/load/locustfile.py` inside each feature and are **not** part of the default pytest run.
 
 ---
 
@@ -71,6 +76,6 @@ SPLENT_LOCUSTFILES="load_tests/*.py,extra/locustfile.py" locust -f <path-to>/loc
 
 ## Requirements
 
-- The application must be running (`splent product:run`).
-- Locust must be installed in the environment.
-- Once running, the Locust web UI is available at `http://localhost:8089`.
+- The product must be running (`splent product:up`).
+- Locust must be installed in the product web image (dev extras in 1.13.0+ products).
+- Once running, the Locust web UI is available at `http://localhost:8089`. Stop it with `splent locust:stop`.

@@ -84,3 +84,6 @@ The URL a test opens is resolved **by the browser**, not by the test process. Wi
 - The application must be running (`splent product:run`).
 - Without a grid, a local Chrome or Firefox installation is required; `webdriver_manager` downloads the matching driver binary automatically.
 - With a grid, set `SELENIUM_GRID_URL` and `SELENIUM_TARGET_URL` — no local browser is needed.
+
+{: .note }
+> Products scaffolded by CLI 1.13.0 and later ship the grid out of the box: the compose file starts a Selenium hub with Chrome and Firefox nodes, and both variables come wired on the web service, pointing the driver at the hub and the browser at the web container. Scaffolded e2e tests run under Docker with no further setup.
