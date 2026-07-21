@@ -69,6 +69,9 @@ def create_app(config_name="development"):
 
 That is the entire `<product>/src/<product>/__init__.py`. The framework owns the pipeline — products just call it.
 
+{: .note }
+> `create_splent_app` is the package's public export. Framework versions 1.6.2 and 1.7.0 shipped without a package `__init__.py`, so `from splent_framework import create_splent_app` failed with an `ImportError` on those versions; 1.7.1 restores it. If you are pinned to an affected version, import from the module directly: `from splent_framework.app_factory import create_splent_app`.
+
 ---
 
 ## The initialization pipeline
