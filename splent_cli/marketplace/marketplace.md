@@ -9,6 +9,10 @@ nav_order: 12
 
 # Marketplace
 
+This page covers the CLI side of the marketplace. For the full concepts —
+the web catalog, the UVL configurator, publishing as a third party and
+the index architecture — see the [Marketplace](/marketplace) section.
+
 The SPLENT marketplace is built on one rule: **the index is a regenerable
 cache, never a second source of truth**. Everything the marketplace knows
 about a feature derives from the feature's own `pyproject.toml` — the

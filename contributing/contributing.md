@@ -3,7 +3,7 @@ layout: default
 title: Contributing
 has_children: true
 permalink: /contributing
-nav_order: 8
+nav_order: 10
 ---
 
 # Contributing
