@@ -10,69 +10,73 @@ nav_order: 4
 # feature:search
 {: .no_toc }
 
-List available features from a GitHub organisation.
+Search features in the marketplace index — or live on GitHub.
 
 ---
 
 ## Usage
 
 ```
-splent feature:search [QUERY] [--org ORG] [--all]
+splent feature:search [QUERY] [--category C] [--archetype A] [--tag T] [--provides X] [--requires F] [--refresh] [--org ORG] [--all]
 ```
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `QUERY` | Optional. Filter results to repos whose name contains this string. |
-| `--org` | GitHub organisation to search in. Defaults to `splent-io`. |
-| `--all` | Show all public repos in the org, not just those matching `feature` in the name. |
+| `QUERY` | Substring match over name, description, tags and provided services/models. |
+| `--category` | Filter by contract `category` (e.g. `content`, `integration`). |
+| `--archetype` | Filter by archetype: `full`, `light`, `service`, `config`. |
+| `--tag` | Filter by contract tag. |
+| `--provides` | Filter by a provided route/service/model/hook/signal (exact name). |
+| `--requires` | Filter by required feature short name (e.g. `auth`). |
+| `--refresh` | Re-fetch the index from `SPLENT_INDEX_URL`. |
+| `--org` | Live mode: list this GitHub organisation instead of the index. |
+| `--all` | Live mode: show all repos, not just `splent_feature_*` ones. |
 
 ### Examples
 
-List all features in the default org:
-
 ```
 splent feature:search
-```
-
-Search for auth-related features:
-
-```
 splent feature:search auth
-```
-
-Browse a custom org:
-
-```
-splent feature:search --org my-company
+splent feature:search --archetype service
+splent feature:search --provides MediaService
+splent feature:search --requires auth
+splent feature:search --org my-company        # live GitHub listing
 ```
 
 ### Example output
 
 ```
-🔍 Searching features in splent-io...
+  Marketplace search — requires=auth
+  ────────────────────────────────────────────────────────────
+  ● admin   1.1.0     full     Auto-generated CRUD admin panel for all product models
+    notes   0.0.1     full     Notes with title and body owned by the user
+    signup  0.0.1     light    Public self-registration for closed products
 
-Found 4 feature(s) in splent-io:
-
-  splent_feature_auth      v1.2.7   Authentication with JWT and session support
-  splent_feature_mail      v0.9.1   Transactional email via SMTP / Mailgun
-  splent_feature_profile   v1.0.0   User profile management
-  splent_feature_redis     no releases  Redis cache and queue integration
-
-💡 Set GITHUB_TOKEN to avoid rate limits and access private repos.
+  3 feature(s) · index from cache · details: splent feature:info <name>
 ```
+
+`●` marks features already installed in the active product.
 
 ---
 
 ## Description
 
-Paginates through all public repositories in the target GitHub organisation and filters by repos that contain `feature` in their name (unless `--all` is given). For each matching repo it fetches the latest release tag (falling back to the most recent git tag) and displays it alongside the repo description.
+With a marketplace index available (built locally with
+`marketplace:index`, or fetched from `SPLENT_INDEX_URL`), the search is
+instant, works offline, and understands the feature contracts — so you can
+ask questions like *"which features provide a MediaService?"* or *"what
+depends on auth?"*.
 
-Results are sorted alphabetically by name.
+Passing `--org`/`--all`, or having no index at all, falls back to the
+historical live listing: paginate the GitHub organisation's repos and show
+each repo's latest tag and description.
 
 ---
 
 ## Notes
 
-- Set `GITHUB_TOKEN` in your environment to raise the GitHub API rate limit from 60 to 5 000 requests per hour and to include private repositories.
-- The command only lists what is published on GitHub. To see what is already downloaded locally, use `cache:status`.
-- To add a feature to the active product after finding it here, use `feature:add`.
+- Build the local index once with `splent marketplace:index --local`
+  (offline, instant) or `splent marketplace:index` (from GitHub).
+- Set `GITHUB_TOKEN` to raise the GitHub API rate limit in live mode.
+- For the full contract card of a result, use `feature:info <name>`; to
+  install it, `feature:install <org>/<repo>`.
