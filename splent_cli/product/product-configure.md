@@ -29,7 +29,7 @@ Interactive SPL feature configurator with constraint propagation and formal vali
 splent product:configure
 ```
 
-No options -- the command is fully interactive.
+No options. The command is fully interactive.
 
 ---
 
@@ -37,7 +37,7 @@ No options -- the command is fully interactive.
 
 `product:configure` reads the UVL model from the SPL catalog, walks the entire feature tree interactively, and writes the resulting feature selection to the product's `pyproject.toml`.
 
-The configurator respects all UVL group semantics:
+The configurator respects all UVL group semantics.
 
 | Group type | Semantics | Prompt style |
 |------------|-----------|-------------|
@@ -63,7 +63,7 @@ The configurator respects all UVL group semantics:
 
 ## Constraint propagation
 
-The configurator propagates constraints after every user selection:
+The configurator propagates constraints after every user selection.
 
 | Rule | Direction | Example |
 |------|-----------|---------|
@@ -77,7 +77,7 @@ The propagation runs in a fixed-point loop until no more changes occur.
 
 ### Visual feedback
 
-During configuration, the command shows real-time feedback:
+During configuration, the command shows real-time feedback.
 
 ```
     Optional features:
@@ -90,7 +90,7 @@ During configuration, the command shows real-time feedback:
       ↳ redis  (auto-selected)
 ```
 
-Blocked features are shown in red and cannot be selected:
+Blocked features are shown in red and cannot be selected.
 
 ```
     ✗ session_filesystem  (blocked by constraint)
@@ -158,11 +158,11 @@ Blocked features are shown in red and cannot be selected:
 
 ## Version resolution
 
-When applying the configuration, the command resolves a version for each selected feature:
+When applying the configuration, the command resolves a version for each selected feature.
 
-1. **Cache first** -- looks in `.splent_cache/features/<org>/` for the highest versioned directory
-2. **PyPI fallback** -- queries `pip index versions <package>` if not cached
-3. **Editable** -- if no version is found, the feature is written without a version (editable mode)
+1. **Cache first**. Looks in `.splent_cache/features/<org>/` for the highest versioned directory
+2. **PyPI fallback**. Queries `pip index versions <package>` if not cached
+3. **Editable**. If no version is found, the feature is written without a version (editable mode)
 
 ---
 
@@ -183,21 +183,21 @@ Before applying, the configuration is validated with Flamapy's SAT solver agains
 
 ## UVL alignment
 
-The configurator is aligned with the UVL specification (Benavides et al., JSS 2025):
+The configurator is aligned with the UVL specification (Benavides et al., JSS 2025).
 
 | UVL concept | Implementation |
 |-------------|---------------|
-| Table 1: group semantics | mandatory, optional, alternative, or, cardinality |
-| Fig. 4-5: metamodel | SPLModel, SPLFeature, SPLGroup |
-| Fig. 7-9: cross-tree constraints | implies, excludes, equivalence (A <=> B) |
-| Section 5.2: feature cardinality | Recognised and displayed; clone semantics not yet implemented |
+| Table 1 (group semantics) | mandatory, optional, alternative, or, cardinality |
+| Fig. 4-5 (metamodel) | SPLModel, SPLFeature, SPLGroup |
+| Fig. 7-9 (cross-tree constraints) | implies, excludes, equivalence (A <=> B) |
+| Section 5.2 (feature cardinality) | Recognised and displayed; clone semantics not yet implemented |
 
 ---
 
 ## See also
 
-- [`product:validate`](/cli/product/validate) -- validate an existing configuration against UVL
-- [`product:missing`](/cli/product/missing) -- show missing mandatory features
-- [`product:auto-require`](/cli/product/auto-require) -- auto-complete a partial configuration
-- [`product:resolve`](/cli/product/resolve) -- download and link features after configuration
-- [`product:derive`](/cli/product/derive) -- full derivation pipeline (validate + build + up)
+- [`product:validate`](/cli/product/validate). Validate an existing configuration against UVL
+- [`product:missing`](/cli/product/missing). Show missing mandatory features
+- [`product:auto-require`](/cli/product/auto-require). Auto-complete a partial configuration
+- [`product:resolve`](/cli/product/resolve). Download and link features after configuration
+- [`product:derive`](/cli/product/derive). Full derivation pipeline (validate + build + up)

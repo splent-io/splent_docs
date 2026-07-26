@@ -26,7 +26,7 @@ splent product:down [--dev | --prod] [-v]
 
 | Option | Description |
 |--------|-------------|
-| `--dev` | Stop the development environment (compose files: `docker-compose.dev.yml` or `docker-compose.yml`). |
+| `--dev` | Stop the development environment (uses `docker-compose.dev.yml` or `docker-compose.yml`). |
 | `--prod` | Stop the production deployment (`docker-compose.deploy.yml`). |
 | `-v` | Remove volumes for the product and all its features (asks for confirmation). |
 
@@ -36,7 +36,7 @@ If neither `--dev` nor `--prod` is provided, the command auto-detects which envi
 
 ## Description
 
-This command:
+This command does the following.
 
 - Stops the product Docker Compose stack first.
 - Then stops all declared feature stacks.

@@ -32,19 +32,19 @@ If neither `--dev` nor `--prod` is given, the command auto-detects the scope fro
 
 ## Examples
 
-Attach a feature to all environments:
+Attach a feature to all environments.
 
 ```
 splent feature:attach splent-io/splent_feature_auth v1.2.7
 ```
 
-Explicitly attach to dev only:
+Explicitly attach to dev only.
 
 ```
 splent feature:attach splent-io/splent_feature_admin v0.3.1 --dev
 ```
 
-Auto-detection from contract (feature declares `env = "dev"`):
+Auto-detection from contract (feature declares `env = "dev"`).
 
 ```
 $ splent feature:attach splent-io/splent_feature_admin v0.3.1
@@ -57,7 +57,7 @@ $ splent feature:attach splent-io/splent_feature_admin v0.3.1
 
 ## Description
 
-This command:
+This command does the following.
 
 1. Verifies that the feature version exists in the local cache.
 2. Auto-detects the environment scope from `[tool.splent.contract].env` in the feature's `pyproject.toml` (unless `--dev` or `--prod` is explicitly passed).
@@ -66,7 +66,7 @@ This command:
 5. Records the feature in `splent.manifest.json` with state **`declared`**.
 6. Reinstalls the feature via `pip install -e` in the web container and triggers Flask reload.
 
-The running application picks up the new feature automatically — no restart or `product:derive` needed.
+The running application picks up the new feature automatically. No restart or `product:derive` needed.
 
 If the feature is not in the cache yet, clone it first with `splent feature:clone`.
 
@@ -82,25 +82,25 @@ If the feature is not in the cache yet, clone it first with `splent feature:clon
 
 ## Result
 
-Cached snapshot:
+Cached snapshot.
 
 ```
 <workspace>/.splent_cache/features/<namespace>/<feature_name>@<version>/
 ```
 
-Symlink in product:
+Symlink in product.
 
 ```
 <product>/features/<namespace>/<feature_name>@<version>/  →  .splent_cache/features/...
 ```
 
-State in `splent.manifest.json`: `declared`
+State in `splent.manifest.json` is `declared`
 
 ---
 
 ## See also
 
-- [`feature:add`](/cli/feature/add) — add a non-versioned (editable) feature instead
-- [`feature:detach`](/cli/feature/detach) — undo this operation
-- [`feature:status`](/cli/feature/status) — verify the feature state
-- [`product:resolve`](/cli/product/resolve) — install all declared features
+- [`feature:add`](/cli/feature/add). Add a non-versioned (editable) feature instead
+- [`feature:detach`](/cli/feature/detach). Undo this operation
+- [`feature:status`](/cli/feature/status). Verify the feature state
+- [`product:resolve`](/cli/product/resolve). Install all declared features

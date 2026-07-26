@@ -27,23 +27,23 @@ Install the {% include splent.html %} development environment in under 5 minutes
 If you are using Windows, you must work inside **WSL (Windows Subsystem for Linux)**.
 All commands in this guide must be executed inside the Linux terminal provided by WSL, not in PowerShell.
 
-Before continuing, ensure that the following tools are installed:
+Before continuing, ensure that the following tools are installed.
 
 - Git
 - Docker
 - SSH configured with GitHub
 - GNU Make
 
-On Windows, also ensure that:
+On Windows, also ensure the following.
 
 - WSL is installed
 - Docker Desktop is integrated with WSL
 - Git is configured
 
-Detailed per-platform setup guides:
+Detailed per-platform setup guides are available.
 
-- Linux: [Linux development environment (Docker Engine + Make + Git)]({% link linux-environment.md %})
-- Windows: [Windows development environment (WSL + Docker + Git)]({% link windows-environment.md %})
+- [Linux development environment (Docker Engine + Make + Git)]({% link linux-environment.md %})
+- [Windows development environment (WSL + Docker + Git)]({% link windows-environment.md %})
 
 ---
 
@@ -52,10 +52,10 @@ Detailed per-platform setup guides:
 {% include splent.html %} runs inside a container that bind-mounts your
 `~/.gitconfig` and `~/.ssh` from the host. If `~/.gitconfig` does **not** exist,
 Docker creates it as an empty **directory**, which breaks Git inside the
-container — this is the most common cause of `feature:clone` / `feature:install`
+container. This is the most common cause of `feature:clone` / `feature:install`
 failures.
 
-Before running `make setup`, create the file manually and configure your identity:
+Before running `make setup`, create the file manually and configure your identity.
 
 ```
 rm -rf ~/.gitconfig
@@ -64,7 +64,7 @@ git config --global user.name "Your Name"
 git config --global user.email "your_email@example.com"
 ```
 
-Verify that `~/.gitconfig` is a file:
+Verify that `~/.gitconfig` is a file.
 
 ```
 ls -l ~/.gitconfig
@@ -81,7 +81,7 @@ It should appear as a regular file, not a directory.
 
 ## Create the workspace
 
-{% include splent.html %} is not a single repository — it is an ecosystem. All components live in a single root directory called the **workspace**:
+{% include splent.html %} is not a single repository. It is an ecosystem, and all components live in a single root directory called the **workspace**.
 
 ```
 mkdir splent_workspace
@@ -98,7 +98,7 @@ git clone https://github.com/diverso-lab/splent_cli.git
 git clone https://github.com/splent-io/splent_catalog.git
 ```
 
-> If you have SSH access, clone via SSH instead:
+> If you have SSH access, clone via SSH instead.
 > ```
 > git clone git@github.com:diverso-lab/splent_framework.git
 > git clone git@github.com:diverso-lab/splent_cli.git
@@ -106,7 +106,7 @@ git clone https://github.com/splent-io/splent_catalog.git
 > ```
 {: .important}
 
-Your workspace now looks like:
+Your workspace now looks like this.
 
 ```
 splent_workspace/
@@ -124,14 +124,14 @@ cd splent_cli
 make setup
 ```
 
-This builds Docker containers and drops you into the CLI shell:
+This builds Docker containers and drops you into the CLI shell.
 
 ```
 (detached) /workspace$
 ```
 
 {: .note }
-> **This is the heavy step — be patient.** The first `make setup` builds the CLI image from scratch (Python 3.13, Java/PlantUML, Node.js, the Docker CLI and all dependencies), so it downloads and compiles a lot. Expect several minutes on a first run depending on your machine and connection. Subsequent runs are cached and start almost instantly. If the terminal looks idle, the build is still working — let it finish.
+> **This is the heavy step, so be patient.** The first `make setup` builds the CLI image from scratch (Python 3.13, Java/PlantUML, Node.js, the Docker CLI and all dependencies), so it downloads and compiles a lot. Expect several minutes on a first run depending on your machine and connection. Subsequent runs are cached and start almost instantly. If the terminal looks idle, the build is still working, so let it finish.
 
 You are now inside the {% include splent.html %} environment. Every command from this point runs inside this container.
 

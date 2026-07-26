@@ -22,25 +22,25 @@ splent feature:compile [<feature_name>] [--watch] [--dev | --prod]
 
 ### Examples
 
-Compile all features:
+Compile all features.
 
 ```
 splent feature:compile
 ```
 
-Compile a specific feature:
+Compile a specific feature.
 
 ```
 splent feature:compile splent_feature_auth
 ```
 
-Watch mode (recompile on change):
+Watch mode (recompile on change).
 
 ```
 splent feature:compile --watch
 ```
 
-Compile in production mode:
+Compile in production mode.
 
 ```
 splent feature:compile --prod
@@ -53,7 +53,7 @@ splent feature:compile --prod
 | Option | Description |
 |--------|-------------|
 | `<feature_name>` | Optional. Compile only this feature's assets. If omitted, compiles all features declared in `pyproject.toml`. |
-| `--watch` | Enable watch mode — recompiles on file changes (development only). |
+| `--watch` | Enable watch mode. Recompiles on file changes (development only). |
 | `--dev` | Force development environment. |
 | `--prod` | Force production environment (minified output, no source maps). |
 
@@ -63,7 +63,7 @@ splent feature:compile --prod
 
 This command runs the feature's asset bundler inside the active product's container, where `node_modules` is properly installed.
 
-For each feature it:
+For each feature it does the following.
 
 1. Locates the feature's build config file (`assets/js/webpack.config.js`) at the workspace root. Pinned (versioned) features are silently skipped since their assets are pre-built.
 2. Finds the running product container (the one with `/workspace` mounted).

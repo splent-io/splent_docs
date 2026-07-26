@@ -48,9 +48,9 @@ Implement `run()` with your seeding logic. Call `self.seed(data)` to bulk insert
 
 ---
 
-## Real example: profile seeder
+## Real example of a profile seeder
 
-Profile depends on auth — users must exist first. The seeder can safely assume users are already seeded because execution order follows UVL constraints:
+Profile depends on auth, so users must exist first. The seeder can safely assume users are already seeded because execution order follows UVL constraints.
 
 ```python
 # splent_feature_profile/seeders.py
@@ -74,7 +74,7 @@ class ProfileSeeder(BaseSeeder):
             self.seed(profiles)
 ```
 
-No need to check if auth ran first — UVL guarantees it.
+No need to check if auth ran first. UVL guarantees it.
 
 ---
 
@@ -101,7 +101,7 @@ splent db:seed --reset -y               # wipe DB first, then seed all
 
 ## Execution order
 
-`db:seed` discovers all `seeders.py` files across declared features and runs them in **UVL topological order** — the same order features load at runtime. If profile requires auth in the UVL model, `AuthSeeder` always runs before `ProfileSeeder`.
+`db:seed` discovers all `seeders.py` files across declared features and runs them in **UVL topological order**, the same order features load at runtime. If profile requires auth in the UVL model, `AuthSeeder` always runs before `ProfileSeeder`.
 
 No manual priority attribute. The UVL constraints handle it.
 
@@ -118,5 +118,5 @@ No manual priority attribute. The UVL constraints handle it.
 
 ## See also
 
-- [`db:seed`](/cli/database/seed) — the CLI command that runs seeders
-- [Repositories](/framework/architecture-layers/repositories) — the data layer seeders write to
+- [`db:seed`](/cli/database/seed). The CLI command that runs seeders
+- [Repositories](/framework/architecture-layers/repositories). The data layer seeders write to

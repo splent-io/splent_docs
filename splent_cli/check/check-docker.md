@@ -37,12 +37,12 @@ splent check:docker
 
 ## Description
 
-Runs four checks in sequence:
+Runs four checks in sequence.
 
-1. **Docker binary** — verifies `docker` is on `PATH` and reports the version.
-2. **Docker Compose** — checks for Compose V2 (`docker compose version`). Falls back to legacy `docker-compose` with a warning if only that is found.
-3. **Daemon** — runs `docker info` to confirm the Docker daemon is responding.
-4. **Socket access** — runs `docker ps` to verify the current user has permission to talk to the Docker socket, and reports how many containers are currently running.
+1. **Docker binary**. Verifies `docker` is on `PATH` and reports the version.
+2. **Docker Compose**. Checks for Compose V2 (`docker compose version`). Falls back to legacy `docker-compose` with a warning if only that is found.
+3. **Daemon**. Runs `docker info` to confirm the Docker daemon is responding.
+4. **Socket access**. Runs `docker ps` to verify the current user has permission to talk to the Docker socket, and reports how many containers are currently running.
 
 Any failed check exits with code `1`. Use this before `product:up` or `product:clean` when diagnosing Docker issues.
 

@@ -21,7 +21,7 @@ Install all declared features from PyPI as pre-built packages.
 splent feature:pip-install
 ```
 
-No arguments or options -- installs all features declared in the active product's `pyproject.toml`.
+No arguments or options. The command installs all features declared in the active product's `pyproject.toml`.
 
 ---
 
@@ -78,6 +78,6 @@ This is the **production** equivalent of the development workflow where features
 
 ## See also
 
-- [`feature:release`](/cli/feature/release) -- publish a feature to PyPI
-- [`product:resolve`](/cli/product/resolve) -- sync symlinks for development
-- [`product:build`](/cli/product/build) -- build production Docker image
+- [`feature:release`](/cli/feature/release). Publish a feature to PyPI
+- [`product:resolve`](/cli/product/resolve). Sync symlinks for development
+- [`product:build`](/cli/product/build). Build production Docker image

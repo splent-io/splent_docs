@@ -40,11 +40,11 @@ class NotesRepository(BaseRepository):
         super().__init__(Notes)
 ```
 
-That's it — CRUD is inherited. Add custom queries as needed.
+That's it. CRUD is inherited. Add custom queries as needed.
 
 ---
 
-## Real example: user repository
+## Real example of a user repository
 
 ```python
 # splent_feature_auth/repositories.py
@@ -70,7 +70,7 @@ class UserRepository(BaseRepository):
         return self.model.query.filter_by(email=email, active=active).first()
 ```
 
-`UserRepository` overrides `create()` to hash the password before persisting — domain logic that belongs at the data layer because it's about *how* the model gets stored.
+`UserRepository` overrides `create()` to hash the password before persisting, domain logic that belongs at the data layer because it's about *how* the model gets stored.
 
 ---
 
@@ -91,7 +91,7 @@ class UserRepository(BaseRepository):
 
 ## Transactions
 
-`create()` commits by default. Pass `commit=False` to flush without committing — useful for creating related objects in one transaction:
+`create()` commits by default. Pass `commit=False` to flush without committing, which is useful for creating related objects in one transaction.
 
 ```python
 user = user_repo.create(commit=False, email="a@b.com")
@@ -103,7 +103,7 @@ db.session.commit()  # one transaction for both
 
 ## Type hints
 
-The base class is generic. Type-annotate your subclass for IDE support:
+The base class is generic. Type-annotate your subclass for IDE support.
 
 ```python
 class UserRepository(BaseRepository[User]):
@@ -114,5 +114,5 @@ class UserRepository(BaseRepository[User]):
 
 ## See also
 
-- [Services](/framework/architecture-layers/services) — the layer that calls repositories
-- [Database](/framework/database) — the `db` instance used by repositories
+- [Services](/framework/architecture-layers/services). The layer that calls repositories
+- [Database](/framework/database). The `db` instance used by repositories

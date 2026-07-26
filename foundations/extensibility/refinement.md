@@ -10,7 +10,7 @@ nav_order: 2
 # Refinement
 {: .no_toc }
 
-A refinement feature modifies another feature — overriding services, templates, hooks, extending models, or adding routes — without forking.
+A refinement feature modifies another feature (overriding services, templates, hooks, extending models, or adding routes) without forking.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -28,9 +28,9 @@ A refinement feature declares `[tool.splent.refinement]` in its `pyproject.toml`
 
 ---
 
-## Real example: notes_tags refining notes
+## Real example of notes_tags refining notes
 
-`splent_feature_notes_tags` adds a `tags` column to `Notes` and overrides `NotesService`:
+`splent_feature_notes_tags` adds a `tags` column to `Notes` and overrides `NotesService`.
 
 ```toml
 # splent_feature_notes_tags/pyproject.toml
@@ -81,7 +81,7 @@ Routes using `service_proxy("NotesService")` automatically get the merged class.
 
 ---
 
-## Complete example: auth_2fa refining auth
+## Complete example of auth_2fa refining auth
 
 ```toml
 # splent_feature_auth_2fa/pyproject.toml
@@ -110,7 +110,7 @@ def init_feature(app):
 
 ### Override template
 
-Place the replacement at the same path:
+Place the replacement at the same path.
 
 ```
 splent_feature_auth_2fa/templates/auth/login_form.html
@@ -133,7 +133,7 @@ class User2FAMixin:
 
 ### Migrations for extended models
 
-The refiner owns its own migrations with **manual `ALTER TABLE`** operations:
+The refiner owns its own migrations with **manual `ALTER TABLE`** operations.
 
 ```python
 # migrations/versions/001_add_totp.py
@@ -142,7 +142,7 @@ def upgrade():
     op.add_column("user", sa.Column("totp_enabled", sa.Boolean, default=False))
 ```
 
-`FEATURE_TABLES = set()` in `env.py` — autogenerate ignores shared tables.
+With `FEATURE_TABLES = set()` in `env.py`, autogenerate ignores shared tables.
 
 ### UVL constraint
 
@@ -156,6 +156,6 @@ The refiner always loads after the base.
 
 ## See also
 
-- [Service locator](/foundations/extensibility/service-locator) — how services are registered and resolved
-- [Extension points](/foundations/extensibility/extension-points) — declaring what can be overridden
-- [Template hooks](/foundations/extensibility/template-hooks) — the hook system
+- [Service locator](/foundations/extensibility/service-locator). How services are registered and resolved
+- [Extension points](/foundations/extensibility/extension-points). Declaring what can be overridden
+- [Template hooks](/foundations/extensibility/template-hooks). The hook system

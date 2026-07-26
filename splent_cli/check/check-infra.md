@@ -20,25 +20,25 @@ splent check:infra
 ## What it checks
 
 ### Ports
-- **Declaration conflicts**: Detects when multiple features or the product declare the same host port.
-- **Running containers**: Warns if any declared port is already in use by a running Docker container.
+- **Declaration conflicts**. Detects when multiple features or the product declare the same host port.
+- **Running containers**. Warns if any declared port is already in use by a running Docker container.
 
 ### Services
-- **Service name collisions**: Warns when multiple features define a service with the same name (last one wins during merge).
-- **Container name collisions**: Fails if multiple features use the same `container_name`.
+- **Service name collisions**. Warns when multiple features define a service with the same name (last one wins during merge).
+- **Container name collisions**. Fails if multiple features use the same `container_name`.
 
 ### Networks
-- **External network availability**: Verifies that all networks declared as `external: true` actually exist in Docker.
+- **External network availability**. Verifies that all networks declared as `external: true` actually exist in Docker.
 
 ### Build contexts
-- **Dockerfile existence**: Verifies that every service with a `build:` directive points to a valid build context directory containing a `Dockerfile`.
-- **Context path resolution**: Checks that relative build context paths resolve correctly from the feature's `docker/` directory.
+- **Dockerfile existence**. Verifies that every service with a `build:` directive points to a valid build context directory containing a `Dockerfile`.
+- **Context path resolution**. Checks that relative build context paths resolve correctly from the feature's `docker/` directory.
 
 ### Health checks
-- **Health check coverage**: Warns when a service does not define a `healthcheck`. Services without health checks cannot participate in ordered startup via `depends_on: condition: service_healthy`.
+- **Health check coverage**. Warns when a service does not define a `healthcheck`. Services without health checks cannot participate in ordered startup via `depends_on: condition: service_healthy`.
 
 ### Volumes
-- **Volume name conflicts**: Detects when multiple features declare the same named volume with incompatible configurations (e.g., different drivers or driver options).
+- **Volume name conflicts**. Detects when multiple features declare the same named volume with incompatible configurations (e.g., different drivers or driver options).
 
 ## Output
 
@@ -77,6 +77,6 @@ splent check:infra
 
 ## See also
 
-- [check:docker](/cli/check/docker) — Docker daemon and Compose availability
-- [check:features](/cli/check/features) — Feature cache, symlinks, install state
-- [product:derive](/cli/product/derive) — Full derivation pipeline with pre-flight checks
+- [check:docker](/cli/check/docker). Docker daemon and Compose availability
+- [check:features](/cli/check/features). Feature cache, symlinks, install state
+- [product:derive](/cli/product/derive). Full derivation pipeline with pre-flight checks

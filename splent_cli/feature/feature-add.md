@@ -32,19 +32,19 @@ If neither `--dev` nor `--prod` is given, the command auto-detects the scope fro
 
 ## Examples
 
-Add a feature to all environments:
+Add a feature to all environments.
 
 ```
 splent feature:add splent-io/splent_feature_auth
 ```
 
-Explicitly add to dev only:
+Explicitly add to dev only.
 
 ```
 splent feature:add splent-io/splent_feature_admin --dev
 ```
 
-Auto-detection from contract (feature declares `env = "dev"`):
+Auto-detection from contract (feature declares `env = "dev"`).
 
 ```
 $ splent feature:add splent-io/splent_feature_admin
@@ -57,7 +57,7 @@ $ splent feature:add splent-io/splent_feature_admin
 
 ## Description
 
-This command:
+This command does the following.
 
 1. Validates the `<namespace>/<feature_name>` format.
 2. Checks that the feature exists at the **workspace root** (`/workspace/<feature_name>/`).
@@ -67,7 +67,7 @@ This command:
 6. Records the feature in `splent.manifest.json` with state **`declared`** and mode **`editable`**.
 7. Reinstalls the feature via `pip install -e` in the web container and triggers Flask reload.
 
-The running application picks up the new feature automatically — no restart or `product:derive` needed.
+The running application picks up the new feature automatically. No restart or `product:derive` needed.
 
 ---
 
@@ -85,13 +85,13 @@ The running application picks up the new feature automatically — no restart or
 <product>/features/<namespace>/<feature_name> → ../../../<feature_name>  (workspace root)
 ```
 
-State in `splent.manifest.json`: `declared`, mode: `editable`
+State in `splent.manifest.json` is `declared`, with mode `editable`
 
 ---
 
 ## See also
 
-- [`feature:attach`](/cli/feature/attach) — add a versioned (pinned) release instead
-- [`feature:remove`](/cli/feature/remove) — undo this operation
-- [`feature:status`](/cli/feature/status) — verify the feature state
-- [`product:resolve`](/cli/product/resolve) — re-sync all symlinks
+- [`feature:attach`](/cli/feature/attach). Add a versioned (pinned) release instead
+- [`feature:remove`](/cli/feature/remove). Undo this operation
+- [`feature:status`](/cli/feature/status). Verify the feature state
+- [`product:resolve`](/cli/product/resolve). Re-sync all symlinks

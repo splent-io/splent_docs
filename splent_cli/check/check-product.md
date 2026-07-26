@@ -10,7 +10,7 @@ nav_order: 9
 # check:product
 {: .no_toc }
 
-Validate the active product's feature integration: environment variables, symlinks, configuration, and blueprint registration.
+Validate the active product's feature integration (environment variables, symlinks, configuration, and blueprint registration).
 {: .fs-4 .fw-300 }
 
 ---
@@ -35,7 +35,7 @@ splent check:product
 
 | Check | Description |
 |-------|-------------|
-| **Env vars** | Validates that every env var declared in feature contracts is available -- either in `docker/.env` or injected at runtime by a feature's `inject_config`. Variables satisfied by refinement features (e.g. mailhog overriding mail's SMTP vars) are not flagged. |
+| **Env vars** | Validates that every env var declared in feature contracts is available, either in `docker/.env` or injected at runtime by a feature's `inject_config`. Variables satisfied by refinement features (e.g. mailhog overriding mail's SMTP vars) are not flagged. |
 | **Symlinks** | Verifies that all feature symlinks in `{product}/features/` resolve to valid targets. |
 | **Config overwrites** | Shows when a feature's config key is overwritten by another feature (e.g. mailhog overriding mail's `MAIL_SERVER`). |
 | **Blueprints** | Lists all feature blueprints registered in the Flask app. |
@@ -94,7 +94,7 @@ splent check:product
 |--------|---------|
 | `docker/.env` | Variable is set in the product's `docker/.env` file. |
 | `inject_config` | Variable is injected into `app.config` by a feature's `config.py` at runtime. |
-| `--` | Variable is not found anywhere -- action required. |
+| `--` | Variable is not found anywhere. Action required. |
 
 When multiple features require the same variable (e.g. `REDIS_URL` used by both `redis` and `session_redis`), they are grouped into a single row.
 
@@ -104,10 +104,10 @@ Variables overwritten by refinement features (visible in the Config Overwrites t
 
 ## Missing env vars
 
-If a variable is missing, you have two options:
+If a variable is missing, you have two options.
 
 1. **Add it to `docker/.env`** via `splent product:env --merge --dev`
-2. **Add a `config.py`** to the feature with `inject_config(app)` -- use `splent feature:inject-config <feature>` to auto-generate it from `os.getenv()` calls in the source code.
+2. **Add a `config.py`** to the feature with `inject_config(app)`. Use `splent feature:inject-config <feature>` to auto-generate it from `os.getenv()` calls in the source code.
 
 ---
 
@@ -118,7 +118,7 @@ If a variable is missing, you have two options:
 
 ## See also
 
-- [`feature:inject-config`](/cli/feature/inject-config) -- generate `config.py` from env vars in source code
-- [`feature:status`](/cli/feature/status) -- verify manifest state
-- [`check:features`](/cli/check/features) -- check feature-level health
-- [`product:env`](/cli/product/env) -- merge environment files
+- [`feature:inject-config`](/cli/feature/inject-config). Generate `config.py` from env vars in source code
+- [`feature:status`](/cli/feature/status). Verify manifest state
+- [`check:features`](/cli/check/features). Check feature-level health
+- [`product:env`](/cli/product/env). Merge environment files

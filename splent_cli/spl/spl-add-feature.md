@@ -32,14 +32,14 @@ Requires **detached mode** (no product selected).
 
 ## How it works
 
-1. Scans the feature's source code for dependencies:
-   - **Foreign keys**: `db.ForeignKey("user.id")` → looks up which feature owns the `user` table
-   - **Python imports**: `from splent_io.splent_feature_auth import ...`
-   - **Template references**: `url_for('auth.login')` in `.html` files
+1. Scans the feature's source code for dependencies.
+   - **Foreign keys**. `db.ForeignKey("user.id")` → looks up which feature owns the `user` table
+   - **Python imports**. `from splent_io.splent_feature_auth import ...`
+   - **Template references**. `url_for('auth.login')` in `.html` files
 
 2. Shows detected constraints and asks for confirmation.
 
-3. Writes to the UVL file:
+3. Writes to the UVL file.
    - Adds the feature declaration with `{org, package}` attributes
    - Adds detected constraints (e.g., `notes => auth`)
 
@@ -67,6 +67,6 @@ $ splent spl:add-feature sample_splent_spl splent_feature_notes
 
 ## See also
 
-- [spl:add-constraints](/cli/spl/add-constraints) — add missing constraints between features already in the SPL
-- [spl:features](/cli/spl/features) — list all features in the SPL
-- [spl:deps](/cli/spl/deps) — show feature dependencies
+- [spl:add-constraints](/cli/spl/add-constraints). Add missing constraints between features already in the SPL
+- [spl:features](/cli/spl/features). List all features in the SPL
+- [spl:deps](/cli/spl/deps). Show feature dependencies

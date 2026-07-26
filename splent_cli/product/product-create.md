@@ -14,14 +14,14 @@ Scaffold a new product inside the workspace.
 {: .fs-4 .fw-300 }
 
 {: .warning }
-> **`product:create` does NOT build a runnable product — it only generates the scaffolding.**
+> **`product:create` does NOT build a runnable product. It only generates the scaffolding.**
 > It writes the directory skeleton (Docker files, scripts, `src/`, `pyproject.toml`, UVL scaffold) with **zero features** selected and **nothing built**. There are no installed dependencies, no database, no containers, and no running server at this point.
 >
-> Turning the scaffold into a working application is a separate, later sequence:
-> 1. `product:select` — make it the active product
-> 2. `product:configure` — choose its features
-> 3. `product:resolve` — link the selected features
-> 4. `product:derive --dev` — the command that actually **builds and launches** the product (Docker images, DB, migrations, server)
+> Turning the scaffold into a working application is a separate, later sequence.
+> 1. `product:select`. Make it the active product
+> 2. `product:configure`. Choose its features
+> 3. `product:resolve`. Link the selected features
+> 4. `product:derive --dev`. The command that actually **builds and launches** the product (Docker images, DB, migrations, server)
 
 ---
 
@@ -51,11 +51,11 @@ If the CRC32-based port generation produces ports that collide with an existing 
 
 Generates a fully scaffolded product from official Jinja templates. No manual setup is required.
 
-The template context includes a `network_name` variable (default: `splent_network`) used in generated Compose files.
+The template context includes a `network_name` variable (defaults to `splent_network`) used in generated Compose files.
 
 During creation, the command prompts you to select an SPL from the catalog. If the UVL model is not yet downloaded, it is fetched automatically from UVLHub.
 
-After creation, the product has **no features** — configure them with `product:configure`, or add them individually with `feature:attach` or `feature:add`.
+After creation, the product has **no features**. Configure them with `product:configure`, or add them individually with `feature:attach` or `feature:add`.
 
 ---
 
@@ -106,7 +106,7 @@ After creation, the product has **no features** — configure them with `product
 
 ## Key generated files
 
-### `pyproject.toml` — product metadata
+### `pyproject.toml` (product metadata)
 
 ```toml
 [project]
@@ -123,19 +123,19 @@ The `spl` field references the SPL from the catalog. Features are populated via 
 
 ### Startup scripts
 
-The startup pipeline runs in numbered order:
+The startup pipeline runs in numbered order.
 
 | Script | Purpose |
 |--------|---------|
 | `00_core_requirements_dev.sh` | Install core Python dependencies |
-| `00_install_features.sh` | Pip-install all declared features → state: `installed` |
+| `00_install_features.sh` | Pip-install all declared features (state becomes `installed`) |
 | `01_compile_assets.sh` | Build frontend assets (Webpack) |
 | `02_0_db_wait_connection.sh` | Wait for MariaDB to be ready |
 | `02_1_db_create_db_test.sh` | Create the test database |
 | `02_2_db_create_splent_migrations.sh` | Create the `splent_migrations` tracking table |
 | `03_initialize_migrations.sh` | Run `splent db:migrate` (generate migration files) |
-| `04_handle_migrations.sh` | Run `splent db:upgrade` → state: `migrated` |
-| `05_0_start_app_dev.sh` | Start Flask dev server → state: `active` |
+| `04_handle_migrations.sh` | Run `splent db:upgrade` (state becomes `migrated`) |
+| `05_0_start_app_dev.sh` | Start Flask dev server (state becomes `active`) |
 
 ---
 

@@ -10,7 +10,7 @@ nav_order: 4
 # Contract and dependencies
 {: .no_toc }
 
-Every feature declares what it provides, requires, and allows to be overridden — all in `pyproject.toml`.
+Every feature declares what it provides, requires, and allows to be overridden, all in `pyproject.toml`.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -51,7 +51,7 @@ The contract is **auto-generated** by `feature:contract --write` and updated dur
 
 ## Extension points
 
-Features declare which parts are safe to override:
+Features declare which parts are safe to override.
 
 ```toml
 [tool.splent.contract.extensible]
@@ -68,7 +68,7 @@ Auto-inferred from source code during release. See [Extension points](/foundatio
 
 ## Dependency rules
 
-Features declare dependencies via the UVL model. The fundamental rule:
+Features declare dependencies via the UVL model, subject to one fundamental rule.
 
 > **If A depends on B (`A => B`), then A may import from B, but B must never import from A.**
 
@@ -77,9 +77,9 @@ Features declare dependencies via the UVL model. The fundamental rule:
 | `profile` imports from `auth` | `auth` imports from `profile` |
 | `confirmemail` imports from `mail` | `mail` imports from `confirmemail` |
 
-For upstream communication, use [signals](/foundations/feature-lifecycle/signals) — never direct imports.
+For upstream communication, use [signals](/foundations/feature-lifecycle/signals), never direct imports.
 
-Validate with:
+Validate with the command below.
 
 ```bash
 splent product:validate
@@ -113,7 +113,7 @@ Scaffolds the full directory structure. See [`feature:create`](/cli/feature/crea
 
 ## See also
 
-- [pyproject.toml reference](/foundations/sources-of-truth/pyproject) — full contract format
-- [`feature:contract`](/cli/feature/contract) — infer contract from source
-- [`feature:install`](/cli/feature/install) — checks contract dependencies before installing
-- [Extension points](/foundations/extensibility/extension-points) — how refinements use the contract
+- [pyproject.toml reference](/foundations/sources-of-truth/pyproject). Full contract format
+- [`feature:contract`](/cli/feature/contract). Infer contract from source
+- [`feature:install`](/cli/feature/install). Checks contract dependencies before installing
+- [Extension points](/foundations/extensibility/extension-points). How refinements use the contract

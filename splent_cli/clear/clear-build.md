@@ -24,7 +24,7 @@ splent clear:build
 
 ## Description
 
-Removes all Python bytecode cache and build artifacts across the workspace:
+Removes all Python bytecode cache and build artifacts across the workspace.
 
 - All `__pycache__/` directories (recursively)
 - All `.pyc` files (recursively)

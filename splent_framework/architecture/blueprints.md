@@ -30,7 +30,7 @@ A blueprint groups all routes, templates, and static assets for a feature into o
 
 ## Creating a blueprint
 
-In your feature's `__init__.py`:
+Create it in your feature's `__init__.py`.
 
 ```python
 # splent_feature_notes/__init__.py
@@ -47,7 +47,7 @@ def inject_context_vars(app):
     return {}
 ```
 
-`create_blueprint(__name__)` infers the short name from the module path:
+`create_blueprint(__name__)` infers the short name from the module path.
 - `splent_io.splent_feature_notes` → `notes`
 - `splent_io.splent_feature_notes_tags` → `notes_tags`
 
@@ -55,7 +55,7 @@ def inject_context_vars(app):
 
 ## Defining routes
 
-Routes go in `routes.py`. They handle HTTP only — parsing requests, rendering templates, flash messages, redirects. All logic is delegated to services:
+Routes go in `routes.py`. They handle HTTP only (parsing requests, rendering templates, flash messages, redirects). All logic is delegated to services.
 
 ```python
 # splent_feature_notes/routes.py
@@ -98,7 +98,7 @@ If you don't specify `template_folder`, the blueprint resolves it to `<package_d
 
 ### Asset routes
 
-Three routes are registered automatically:
+Three routes are registered automatically.
 
 | Route | Serves from |
 |-------|-------------|
@@ -116,7 +116,7 @@ The blueprint resolves its physical directory via Python's module system, so it 
 
 ## MANIFEST.in
 
-To include compiled assets in the package distribution:
+Use this rule to include compiled assets in the package distribution.
 
 ```
 recursive-include src/<org>/<feature>/assets/dist *.js *.css *.map
@@ -126,5 +126,5 @@ recursive-include src/<org>/<feature>/assets/dist *.js *.css *.map
 
 ## See also
 
-- [Services](/framework/architecture-layers/services) — the layer routes delegate to
-- [Feature anatomy](/foundations/feature-anatomy) — file structure of a feature
+- [Services](/framework/architecture-layers/services). The layer routes delegate to
+- [Feature anatomy](/foundations/feature-anatomy). File structure of a feature

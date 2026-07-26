@@ -104,7 +104,7 @@ splent feature:versions splent_feature_auth --status
 
 ### Check GitHub/PyPI sync (`--diff`)
 
-Shows a unified table with all versions from both sources, with arrows and colors indicating the status of each one:
+Shows a unified table with all versions from both sources, with arrows and colors indicating the status of each one.
 
 ```
 splent feature:versions splent_feature_auth --diff
@@ -127,12 +127,12 @@ splent feature:versions splent_feature_auth --diff
 
 | Symbol | Meaning |
 |--------|---------|
-| `↔` green | Version present in both sources — in sync |
+| `↔` green | Version present in both sources, in sync |
 | `→` yellow | Tagged on GitHub but not published on PyPI |
 | `←` yellow | Published on PyPI but no tag on GitHub |
 
 {: .note }
-`--diff` avoids false positives caused by PyPI CDN caching: if a version appears only on GitHub, it is verified directly against the PyPI per-version endpoint before marking it as absent.
+`--diff` avoids false positives caused by PyPI CDN caching. If a version appears only on GitHub, it is verified directly against the PyPI per-version endpoint before marking it as absent.
 
 ### Check all product features (`--all`)
 
@@ -154,10 +154,10 @@ splent feature:versions --all
 
 ## Description
 
-Queries GitHub and PyPI independently:
+Queries GitHub and PyPI independently.
 
-- **GitHub tags** — paginates through all tags in `github.com/<namespace>/<feature_name>`, newest first.
-- **PyPI releases** — fetches `pypi.org/pypi/<feature_name>/json` and sorts by upload date, newest first.
+- **GitHub tags**. Paginates through all tags in `github.com/<namespace>/<feature_name>`, newest first.
+- **PyPI releases**. Fetches `pypi.org/pypi/<feature_name>/json` and sorts by upload date, newest first.
 
 Version strings are normalised before comparison (leading `v` is stripped), so `v1.2.7` and `1.1.1` are treated as the same version.
 
@@ -170,8 +170,8 @@ Version strings are normalised before comparison (leading `v` is stripped), so `
 ## Notes
 
 - Set `GITHUB_TOKEN` to raise the GitHub API rate limit from 60 to 5 000 requests per hour and to access private repositories.
-- `--all` makes one GitHub request per feature — set `GITHUB_TOKEN` to avoid hitting the rate limit.
-- To pin a specific version to the active product, use `feature:attach`:
+- `--all` makes one GitHub request per feature. Set `GITHUB_TOKEN` to avoid hitting the rate limit.
+- To pin a specific version to the active product, use `feature:attach`.
 
   ```
   splent feature:attach splent_feature_auth v1.2.7

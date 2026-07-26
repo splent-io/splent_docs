@@ -86,11 +86,11 @@ Shows only keys containing "SESSION".
 
 ## How it works
 
-The framework instruments the configuration pipeline to trace the origin of every key:
+The framework instruments the configuration pipeline to trace the origin of every key.
 
-1. **Product config** (`<product>/config.py`) -- all keys set here are tagged with `product (<name>)`.
-2. **Feature config** (`<feature>/config.py` via `inject_config(app)`) -- the `FeatureIntegrator` snapshots `app.config` before and after each call. New or changed keys are attributed to the feature.
-3. **Flask defaults** -- keys present in `app.config` but not in the trace are labeled `flask default`.
+1. **Product config** (`<product>/config.py`). All keys set here are tagged with `product (<name>)`.
+2. **Feature config** (`<feature>/config.py` via `inject_config(app)`). The `FeatureIntegrator` snapshots `app.config` before and after each call. New or changed keys are attributed to the feature.
+3. **Flask defaults**. Keys present in `app.config` but not in the trace are labeled `flask default`.
 
 The trace is stored in `app.extensions['splent_config_trace']` and includes overwrite history, so the command can warn when a feature silently replaces a product-level value.
 
@@ -98,7 +98,7 @@ The trace is stored in `app.extensions['splent_config_trace']` and includes over
 
 ## Overwrite warnings
 
-When a feature replaces a config key that was already set by the product or another feature, the command shows a warning section:
+When a feature replaces a config key that was already set by the product or another feature, the command shows a warning section.
 
 ```
   ⚠  Overwritten keys:
@@ -117,6 +117,6 @@ This helps catch silent conflicts between features.
 
 ## See also
 
-- [Configuration](/framework/configuration) -- how the layered configuration system works
-- [`product:routes`](/cli/product/routes) -- inspect registered routes with feature attribution
-- [`product:validate`](/cli/product/validate) -- validate the product against UVL constraints
+- [Configuration](/framework/configuration). How the layered configuration system works
+- [`product:routes`](/cli/product/routes). Inspect registered routes with feature attribution
+- [`product:validate`](/cli/product/validate). Validate the product against UVL constraints

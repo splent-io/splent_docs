@@ -10,7 +10,7 @@ nav_order: 5
 # Content features
 {: .no_toc }
 
-A content feature is a real domain feature that owns its own model and table — events, team, projects, tools — and renders public pages from it.
+A content feature is a real domain feature that owns its own model and table (events, team, projects, tools) and renders public pages from it.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -24,18 +24,18 @@ A content feature is a real domain feature that owns its own model and table —
 
 ## What is a content feature?
 
-A **content feature** is a `full` archetype (see [Archetypes](/foundations/feature-anatomy/archetypes)) whose job is to own one **content type** and surface it on the public site. It bundles everything for that type: a model and table, a repository and service, public routes that render themed templates, an admin resource for back-office CRUD, and a seeder.
+A **content feature** is a `full` archetype (see [Archetypes](/foundations/feature-anatomy/archetypes)) whose job is to own one **content type** and surface it on the public site. It bundles everything for that type, including a model and table, a repository and service, public routes that render themed templates, an admin resource for back-office CRUD, and a seeder.
 
 The canonical example is `splent_feature_events`. The rest of this page walks through it file by file.
 
 ### One content type, one feature
 {: .text-purple-000 }
 
-The most important rule: **each content type is its own feature.** Events, team members, projects and tools are four separate features (`splent_feature_events`, `splent_feature_team`, …), each with its own table.
+The most important rule is that **each content type is its own feature.** Events, team members, projects and tools are four separate features (`splent_feature_events`, `splent_feature_team`, …), each with its own table.
 
-SPLENT deliberately does **not** model content as a single generic "collection" or WordPress-style custom-post-type table where everything shares one polymorphic row. Instead:
+SPLENT deliberately does **not** model content as a single generic "collection" or WordPress-style custom-post-type table where everything shares one polymorphic row. Instead, SPLENT works as follows.
 
-- Each type has a **typed model** (`Event`, with `speaker`, `room`, `starts_at` …) — no `meta` blob, no string keys.
+- Each type has a **typed model** (`Event`, with `speaker`, `room`, `starts_at` …). No `meta` blob, no string keys.
 - A type is **shared across products** by *installing the feature* into each product that needs it, not by copying rows between databases.
 - You compose a site by **selecting features**, the same way you select any other capability in the SPL.
 
@@ -77,7 +77,7 @@ class Event(db.Model):
         return f"Event<{self.slug}>"
 ```
 
-A few conventions worth copying:
+A few conventions are worth copying.
 
 - A unique, indexed **`slug`** drives clean public URLs (`/events/<slug>`).
 - A **`published`** flag lets editors hide drafts from the public site.
@@ -113,7 +113,7 @@ class EventsRepository(BaseRepository):
 
 {: .warning }
 > **Always start the file with `from __future__ import annotations`.**
-> `BaseRepository` defines a method named `list()`. Inside a class that inherits it, the bare name `list` resolves to that *method*, not the built-in — so an annotation like `-> list[Event]` would try to subscript the method and blow up. With `from __future__ import annotations`, all annotations become strings (PEP 563) and are never evaluated at definition time, so `list[Event]` is safe. Add this import to **every** repository.
+> `BaseRepository` defines a method named `list()`. Inside a class that inherits it, the bare name `list` resolves to that *method*, not the built-in, so an annotation like `-> list[Event]` would try to subscript the method and blow up. With `from __future__ import annotations`, all annotations become strings (PEP 563) and are never evaluated at definition time, so `list[Event]` is safe. Add this import to **every** repository.
 
 ---
 
@@ -141,7 +141,7 @@ class EventsService(BaseService):
 
 ## Public routes
 
-A content feature is **public-facing**: its routes render templates that extend the theme's `public_base.html`. They are resolved through the service locator with `service_proxy`, never by importing the service class directly.
+A content feature is **public-facing**. Its routes render templates that extend the theme's `public_base.html`. They are resolved through the service locator with `service_proxy`, never by importing the service class directly.
 
 ```python
 from flask import abort, render_template
@@ -172,9 +172,9 @@ The typical pair of routes is a **list** (`/events`) and a **detail** (`/events/
 
 ## Templates extend the theme
 
-Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %} — the base layout provided by the **`theme`** feature. This is why a content feature *requires* `theme` (see the contract below): it relies on the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper, and the `_()` translation helper.
+Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %}, the base layout provided by the **`theme`** feature. This is why a content feature *requires* `theme` (see the contract below). It relies on the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper, and the `_()` translation helper.
 
-`templates/events/list.html`:
+Here is `templates/events/list.html`.
 
 {% raw %}
 ```jinja
@@ -206,7 +206,7 @@ Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.h
 ```
 {% endraw %}
 
-`templates/events/detail.html` does the same for a single record, using the theme's `hero` block and a `prose` container for the rich-text `description`:
+`templates/events/detail.html` does the same for a single record, using the theme's `hero` block and a `prose` container for the rich-text `description`.
 
 {% raw %}
 ```jinja
@@ -225,7 +225,7 @@ Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.h
 ```
 {% endraw %}
 
-Because the page styling comes from the theme, the **same content feature looks native in any product** that installs it — the product's theme decides the visual identity.
+Because the page styling comes from the theme, the **same content feature looks native in any product** that installs it. The product's theme decides the visual identity.
 
 ---
 
@@ -233,7 +233,7 @@ Because the page styling comes from the theme, the **same content feature looks 
 
 Public routes are read-only. Editors manage content through the admin panel (the wp-admin-style back-office). A content feature surfaces its model there by calling `register_admin_resource` in `init_feature`.
 
-`__init__.py`:
+Here is `__init__.py`.
 
 ```python
 from splent_framework.admin import register_admin_resource
@@ -274,11 +274,11 @@ def init_feature(app):
     )
 ```
 
-What the registration controls:
+The registration controls the following.
 
-- **`name` / `label` / `label_plural` / `icon` / `group` / `order`** — how the resource appears in the admin navigation.
-- **`list_columns`** — the columns shown in the admin list view.
-- **`field_widgets`** — which editor widget renders each field (`richtext` for HTML, `slug`, `datetime`, `bool`, `image`, …) so editors get the right input per column.
+- **`name` / `label` / `label_plural` / `icon` / `group` / `order`**. How the resource appears in the admin navigation.
+- **`list_columns`**. The columns shown in the admin list view.
+- **`field_widgets`**. Which editor widget renders each field (`richtext` for HTML, `slug`, `datetime`, `bool`, `image`, …) so editors get the right input per column.
 
 `init_feature` is also where the service is bound into the locator with `register_service(app, "EventsService", EventsService)`, which is what makes `service_proxy("EventsService")` resolve.
 
@@ -288,7 +288,7 @@ What the registration controls:
 
 A `BaseSeeder` ships demo content so a freshly derived product has something to show immediately. The seeder constructs real model instances and hands them to `self.seed()`.
 
-`seeders.py`:
+Here is `seeders.py`.
 
 ```python
 from datetime import datetime
@@ -347,7 +347,7 @@ hooks = []
 routes = false
 ```
 
-Key points:
+Some key points are worth noting.
 
 - **`provides.routes`** and **`provides.models`** declare the public surface and the `Event` table the feature introduces.
 - **`requires.features = ["theme"]`** is the formal version of "templates extend `public_base.html`." Deriving a product that selects `events` without `theme` fails validation.
@@ -357,21 +357,21 @@ Key points:
 
 ## Checklist
 
-To build a new content feature (say, `team`), copy the events shape:
+To build a new content feature (say, `team`), copy the events shape.
 
-1. **Model** — a typed `Team` model with its own `__tablename__`, a unique indexed `slug`, `published` and `order`.
-2. **Repository** — extends `BaseRepository`; **start the file with `from __future__ import annotations`**; add `list_published()` / `get_by_slug()`.
-3. **Service** — extends `BaseService`, delegates to the repository.
-4. **Routes** — public `index` + `detail`, resolved via `service_proxy`, rendering templates.
-5. **Templates** — under `templates/team/`, extending `public_base.html`.
-6. **`init_feature`** — `register_service(...)` and `register_admin_resource(Team, ...)`.
-7. **Seeder** — a `BaseSeeder` with a few real records.
-8. **Contract** — `provides` the routes/blueprint/model, `requires = ["theme"]`.
+1. **Model**. A typed `Team` model with its own `__tablename__`, a unique indexed `slug`, `published` and `order`.
+2. **Repository**. Extends `BaseRepository`; **start the file with `from __future__ import annotations`**; add `list_published()` / `get_by_slug()`.
+3. **Service**. Extends `BaseService`, delegates to the repository.
+4. **Routes**. Public `index` + `detail`, resolved via `service_proxy`, rendering templates.
+5. **Templates**. Under `templates/team/`, extending `public_base.html`.
+6. **`init_feature`**. Calls `register_service(...)` and `register_admin_resource(Team, ...)`.
+7. **Seeder**. A `BaseSeeder` with a few real records.
+8. **Contract**. `provides` the routes/blueprint/model, `requires = ["theme"]`.
 
 ---
 
 ## See also
 
-- [Archetypes](/foundations/feature-anatomy/archetypes) — content features are the `full` archetype
-- [Feature contract](/foundations/feature-anatomy/contract) — the `pyproject.toml` `[tool.splent.contract]` block
-- [Directory structure](/foundations/feature-anatomy/directory-structure) — where each file lives
+- [Archetypes](/foundations/feature-anatomy/archetypes). Content features are the `full` archetype
+- [Feature contract](/foundations/feature-anatomy/contract). The `pyproject.toml` `[tool.splent.contract]` block
+- [Directory structure](/foundations/feature-anatomy/directory-structure). Where each file lives

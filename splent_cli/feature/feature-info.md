@@ -10,7 +10,7 @@ nav_order: 5
 # feature:info
 {: .no_toc }
 
-Show a feature's contract, dependencies and usage — without cloning it.
+Show a feature's contract, dependencies and usage, without cloning it.
 
 ---
 
@@ -36,10 +36,10 @@ splent feature:info media --json
 
 ## What it shows
 
-The full contract card: description, archetype, category/tags, everything
+The full contract card, with description, archetype, category/tags, everything
 the feature **provides** (models, services, routes, hooks, signals,
 commands, translations, docker services), everything it **requires**
-(features — marked ✔/✗ against the active product —, env vars, signals),
+(features, marked ✔/✗ against the active product, env vars, signals),
 its transitive dependency closure, which features **use it** (reverse
 dependencies), refinements, PyPI publication state and the repo URL.
 
@@ -50,8 +50,8 @@ already installed and prints the exact `feature:install` command if not.
 
 1. The marketplace index (local `.splent_cache/marketplace/index.json`,
    or `SPLENT_INDEX_URL`).
-2. Live fallback: with no index available, the command reads the feature's
+2. Live fallback. With no index available, the command reads the feature's
    `pyproject.toml` straight from GitHub at its latest released tag.
 
-Either way the information is the real `[tool.splent.contract]` — never a
+Either way the information is the real `[tool.splent.contract]`, never a
 copy maintained by hand.

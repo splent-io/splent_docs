@@ -24,10 +24,10 @@ make fix-workdir
 
 - Creates `../.env` from the template first if it doesn't exist yet.
 - Sets **`SPLENT_HOST_PROJECT_DIR`** to the real absolute path of the workspace
-  (or `/workspace` when running inside Vagrant — auto-detected via `.vagrant/`).
+  (or `/workspace` when running inside Vagrant, auto-detected via `.vagrant/`).
 - Ensures **`WORKING_DIR=/workspace`**.
 
-It is **idempotent**: if both values are already correct it reports so and
+It is **idempotent**. If both values are already correct it reports so and
 changes nothing.
 
 ## Why it matters
@@ -35,7 +35,7 @@ changes nothing.
 `SPLENT_HOST_PROJECT_DIR` is the host path that product containers bind-mount
 through the shared Docker socket. If you **move or rename the workspace folder**,
 the value in `.env` becomes stale and product containers would mount the wrong
-(or a non-existent) directory. The pre-flight warns about this with:
+(or a non-existent) directory. The pre-flight warns about this with the following message.
 
 ```
 [⚠] SPLENT_HOST_PROJECT_DIR is stale (breaks product bind-mounts)
@@ -59,5 +59,5 @@ the value in `.env` becomes stale and product containers would mount the wrong
 
 ## Related
 
-- [`make env-check`](/cli/manage/env-check) — detects the problem.
-- [`make env-prepare`](/cli/manage/env-prepare) — runs this as its first step.
+- [`make env-check`](/cli/manage/env-check). Detects the problem.
+- [`make env-prepare`](/cli/manage/env-prepare). Runs this as its first step.

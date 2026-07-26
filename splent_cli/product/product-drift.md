@@ -29,19 +29,19 @@ splent product:drift [<product_name>] [--verbose]
 
 ## Examples
 
-Check drift for the active product:
+Check drift for the active product.
 
 ```
 splent product:drift
 ```
 
-Check a specific product:
+Check a specific product.
 
 ```
 splent product:drift myapp
 ```
 
-Show the full diff of changed files:
+Show the full diff of changed files.
 
 ```
 splent product:drift myapp --verbose
@@ -84,7 +84,7 @@ splent product:drift myapp --verbose
 
 Re-renders the current templates with the product's original variables (re-derived deterministically from the product name) and compares the result against what is on disk.
 
-**SPLENT-owned files checked:**
+**SPLENT-owned files checked**.
 
 | Group | Files |
 |-------|-------|
@@ -92,7 +92,7 @@ Re-renders the current templates with the product's original variables (re-deriv
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` |
 | `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.prod`, `.env.dev.example`, `.env.prod.example` |
 
-**Never inspected** (developer-owned):
+**Never inspected** (developer-owned).
 - `src/{name}/config.py`, `errors.py`, `logging.py`
 - `src/{name}/templates/`, `src/{name}/static/`
 - `pyproject.toml` user sections, `docker-compose.*.yml`

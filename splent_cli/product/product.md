@@ -24,13 +24,13 @@ my_product/
 └── uvl/                    ← optional UVL variability model
 ```
 
-Features are not copied into the product — they are symlinked from `.splent_cache/features/` and installed as editable pip packages.
+Features are not copied into the product. They are symlinked from `.splent_cache/features/` and installed as editable pip packages.
 
 ---
 
 ## Declaring features
 
-Features are declared in `[tool.splent].features`:
+Features are declared in `[tool.splent].features`.
 
 ```toml
 [tool.splent]
@@ -63,7 +63,7 @@ product:down     →  stop all services
 
 ## Environments
 
-Most product commands accept `--dev` or `--prod`. If neither is provided, `SPLENT_ENV` is used (defaults to `dev`). Each environment maps to a separate Docker Compose file:
+Most product commands accept `--dev` or `--prod`. If neither is provided, `SPLENT_ENV` is used (defaults to `dev`). Each environment maps to a separate Docker Compose file.
 
 ```
 docker/docker-compose.dev.yml

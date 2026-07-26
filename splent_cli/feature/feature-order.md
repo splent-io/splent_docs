@@ -91,7 +91,7 @@ splent feature:order --short
 
 Reads the feature list from the active product's `pyproject.toml` and reorders it using a stable Kahn topological sort driven by the UVL constraints (`profile => auth`, `confirmemail => mail`, etc.).
 
-This is exactly the order used by:
+This is exactly the order used by these commands.
 
 - **`FeatureManager`** when registering blueprints at Flask startup
 - **`db:seed`** when running seeders
@@ -104,7 +104,7 @@ If no UVL file exists or contains no applicable constraints, the order falls bac
 
 The UVL constraint `A => B` means "A requires B". The resolver guarantees that B appears before A in the load order. Independent features preserve their original `pyproject.toml` order (stable sort).
 
-Example: with constraints `profile => auth` and `confirmemail => mail`:
+For example, with constraints `profile => auth` and `confirmemail => mail`.
 
 ```
 pyproject.toml order:   redis, public, mail, confirmemail, auth, profile, reset
@@ -116,7 +116,7 @@ resolved order:         redis, public, mail, confirmemail, auth, profile, reset
 
 ## Reverse dependencies
 
-Use `--reverse` to find out what would break if you removed a feature:
+Use `--reverse` to find out what would break if you removed a feature.
 
 ```
 splent feature:order --reverse auth
@@ -132,7 +132,7 @@ splent feature:order --reverse auth
     • splent_feature_notes  (direct)
 ```
 
-If no features depend on it:
+If no features depend on it, the output looks like this.
 
 ```
 splent feature:order --reverse redis
@@ -146,13 +146,13 @@ splent feature:order --reverse redis
   It can be safely removed.
 ```
 
-Accepts both short (`auth`) and full names (`splent_feature_auth`). The closure is transitive: if A depends on B and B depends on C, `--reverse C` shows both A and B, distinguishing direct from transitive dependencies.
+Accepts both short (`auth`) and full names (`splent_feature_auth`). The closure is transitive. If A depends on B and B depends on C, `--reverse C` shows both A and B, distinguishing direct from transitive dependencies.
 
 ---
 
 ## Circular dependency detection
 
-If the constraints form a cycle, the command aborts with an error:
+If the constraints form a cycle, the command aborts with an error.
 
 ```
 ❌ Circular dependency detected among features: ['auth', 'profile'].
@@ -163,7 +163,7 @@ If the constraints form a cycle, the command aborts with an error:
 
 ## Requires column
 
-The `Requires` column shows direct dependencies read from the UVL constraints (`A => B` means A requires B). This is always available as long as the UVL file is present — no `feature:release` needed.
+The `Requires` column shows direct dependencies read from the UVL constraints (`A => B` means A requires B). This is always available as long as the UVL file is present. No `feature:release` needed.
 
 ---
 
@@ -200,12 +200,12 @@ splent feature:order --json
 
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
-- The UVL file must exist at `uvl/<product_name>.uvl` for constraint resolution (optional — falls back gracefully).
+- The UVL file must exist at `uvl/<product_name>.uvl` for constraint resolution (optional, falls back gracefully).
 
 ---
 
 ## See also
 
-- [Feature lifecycle](/foundations/feature-lifecycle) — full state machine
-- [`product:validate`](/cli/product/validate) — validates the feature selection is satisfiable under UVL constraints
-- [`db:seed`](/cli/database/seed) — uses this same order when running seeders
+- [Feature lifecycle](/foundations/feature-lifecycle). Full state machine
+- [`product:validate`](/cli/product/validate). Validates the feature selection is satisfiable under UVL constraints
+- [`db:seed`](/cli/database/seed). Uses this same order when running seeders

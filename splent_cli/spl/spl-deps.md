@@ -22,13 +22,13 @@ splent spl:deps <feature> [--reverse]
 
 ### Examples
 
-Show what `splent_feature_profile` requires:
+Show what `splent_feature_profile` requires.
 
 ```
 splent spl:deps splent_feature_profile
 ```
 
-Show what features require `splent_feature_auth`:
+Show what features require `splent_feature_auth`.
 
 ```
 splent spl:deps splent_feature_auth --reverse
@@ -40,7 +40,7 @@ splent spl:deps splent_feature_auth --reverse
 
 | Option | Description |
 |--------|-------------|
-| `--reverse` | Show reverse dependencies — which features depend on the given one. |
+| `--reverse` | Show reverse dependencies (which features depend on the given one). |
 
 ---
 

@@ -29,4 +29,4 @@ For a conceptual explanation of what the cache is, how it works, and what proble
 | `cache:clear` | Full or partial cache wipe (by namespace, by feature) |
 
 {: .note }
-`cache:prune` is the safe option — it removes only what no product uses. `cache:clear` is the nuclear option.
+`cache:prune` is the safe option. It removes only what no product uses. `cache:clear` is the nuclear option.

@@ -26,7 +26,7 @@ splent feature:discard <feature_name> [--namespace <namespace>]
 splent feature:discard notepad
 ```
 
-With explicit namespace:
+With explicit namespace.
 
 ```
 splent feature:discard notepad --namespace splent_io
@@ -36,7 +36,7 @@ splent feature:discard notepad --namespace splent_io
 
 ## Description
 
-This command:
+This command does the following.
 
 - Removes only the editable feature folder from `.splent_cache`.
 - Scans all products in the workspace to detect if any product depends on the feature in editable mode (no `@version`).

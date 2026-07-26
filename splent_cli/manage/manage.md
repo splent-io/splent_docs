@@ -10,7 +10,7 @@ nav_order: 0
 # Manage the CLI environment
 {: .no_toc }
 
-Everything in the SPLENT CLI `Makefile` — the host-side targets that prepare your
+Everything in the SPLENT CLI `Makefile`, the host-side targets that prepare your
 `.env`, start the Docker container, and drop you into the CLI shell.
 {: .fs-4 .fw-300 }
 
@@ -26,8 +26,8 @@ Everything in the SPLENT CLI `Makefile` — the host-side targets that prepare y
 ## What "Manage" covers
 
 These commands run **on the host machine**, *before* you are inside the
-container. They are plain `make` targets — not `splent` subcommands — and they
-exist to make the environment correct and reproducible:
+container. They are plain `make` targets (not `splent` subcommands) and they
+exist to make the environment correct and reproducible.
 
 - **Generate & repair** the workspace `.env`.
 - **Validate** it (no duplicate, malformed, or stale entries).
@@ -41,14 +41,14 @@ exist to make the environment correct and reproducible:
 
 ## The Makefile layout
 
-The CLI repo ships a small root `Makefile` that includes two files:
+The CLI repo ships a small root `Makefile` that includes two files.
 
 | File | Responsibility |
 |------|----------------|
 | `makefiles/Makefile.setup` | `.env` generation/repair/validation + Docker lifecycle |
 | `makefiles/Makefile.cli`   | shortcuts to enter the running container |
 
-Run `make` with no arguments (or `make help`) to list every target:
+Run `make` with no arguments (or `make help`) to list every target.
 
 ```
 make help
@@ -58,7 +58,7 @@ make help
 
 ## The environment model
 
-Almost everything `make` does revolves around one file: the **workspace `.env`**.
+Almost everything `make` does revolves around one file, the **workspace `.env`**.
 
 ### Where the `.env` lives
 
@@ -75,14 +75,14 @@ splent_workspace/
 
 The `.env` sits at the **workspace root**, one level above `splent_cli/`. It is
 created by copying the committed `splent_cli/.env.example` template, so there is
-**no chicken-and-egg problem** — generating it never depends on anything that
+**no chicken-and-egg problem**. Generating it never depends on anything that
 needs the container or the `.env` itself.
 
 ### The variables
 
 | Variable | Set by | Purpose |
 |----------|--------|---------|
-| `WORKING_DIR` | template | Workspace path **inside** the container — always `/workspace`. |
+| `WORKING_DIR` | template | Workspace path **inside** the container, always `/workspace`. |
 | `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | Real **host** path of the workspace. Used so product containers (docker-in-docker) bind-mount the correct host folder. |
 | `SPLENT_APP` | `splent product:select` | The active product. Absent = *detached mode*. |
 | `SPLENT_ENV` | `splent env:set` | Target environment (`dev` / `prod`). Optional, defaults to `dev`. |
@@ -92,33 +92,33 @@ needs the container or the `.env` itself.
 {: .note }
 > `WORKING_DIR` is the path *inside* the container; `SPLENT_HOST_PROJECT_DIR` is
 > the *host* path that gets mounted there. They describe the same folder from two
-> sides — keeping them consistent is what [`fix-workdir`](/cli/manage/fix-workdir)
+> sides. Keeping them consistent is what [`fix-workdir`](/cli/manage/fix-workdir)
 > guarantees.
 
 ### The shell prompt reflects the `.env`
 
-Once inside the container, the prompt tells you the product state at a glance:
+Once inside the container, the prompt tells you the product state at a glance.
 
 | Prompt | Meaning |
 |--------|---------|
-| <span style="color:#8a8a8a">`(detached)`</span> `/workspace$` | No `SPLENT_APP` — no product selected. |
+| <span style="color:#8a8a8a">`(detached)`</span> `/workspace$` | No `SPLENT_APP`, no product selected. |
 | <span style="color:#2ea043">`(my_product)`</span> `/workspace$` | `SPLENT_APP=my_product` and the folder exists. |
-| <span style="color:#d29922">`(my_product?)`</span> `/workspace$` | `SPLENT_APP` is set but the folder is **missing** — a *dangling* product. Run [`make fix-app`](/cli/manage/fix-app). |
+| <span style="color:#d29922">`(my_product?)`</span> `/workspace$` | `SPLENT_APP` is set but the folder is **missing**, a *dangling* product. Run [`make fix-app`](/cli/manage/fix-app). |
 
 ---
 
-## Pre-flight: validation that always runs
+## Pre-flight validation that always runs
 
-Every lifecycle target runs `scripts/preflight_cli.sh` first. It checks, in order:
+Every lifecycle target runs `scripts/preflight_cli.sh` first. It makes the following checks, in order.
 
 1. Docker is installed.
 2. The Docker daemon is reachable without `sudo`.
 3. Docker Compose v2 is available.
 4. `~/.gitconfig` and `~/.ssh` are sane for bind-mounting.
-5. **The workspace `.env`** — duplicate/overlapping/malformed keys, a stale
+5. **The workspace `.env`**. Duplicate/overlapping/malformed keys, a stale
    `SPLENT_HOST_PROJECT_DIR`, a dangling `SPLENT_APP`, and drift from the
    template. *(This is the same logic as [`make env-check`](/cli/manage/env-check),
-   embedded into the pre-flight — single source of truth.)*
+   embedded into the pre-flight, a single source of truth.)*
 6. The container exists, is running, and has the Docker socket mounted
    *(only when checking a specific container)*.
 
@@ -127,9 +127,9 @@ A **hard** problem (duplicate/malformed keys, missing `.env`) stops the run; a
 you at the repair command.
 
 {: .highlight }
-The pre-flight runs twice during `make setup`: once **before** starting the
+The pre-flight runs twice during `make setup`, once **before** starting the
 container (full output) and once **after**, to verify the container itself. The
-second pass runs in quiet mode — it re-validates everything but only prints
+second pass runs in quiet mode. It re-validates everything but only prints
 problems, so you never see the same green checks twice.
 
 ---
@@ -140,16 +140,16 @@ problems, so you never see the same green checks twice.
 
 | Target | What it does |
 |--------|--------------|
-| [`make setup`](/cli/manage/setup) | Full setup: ensure+validate `.env`, start Docker, enter the CLI. |
+| [`make setup`](/cli/manage/setup) | Full setup (ensure+validate `.env`, start Docker, enter the CLI). |
 | [`make setup-rebuild`](/cli/manage/setup-rebuild) | Tear down, rebuild images from scratch, re-enter. |
 | [`make docker-up`](/cli/manage/docker-up) | Ensure `.env`, then start the container. |
 | [`make cli`](/cli/manage/cli) | Enter the running container (day-to-day shortcut). |
 | [`make help`](/cli/manage/help) | List every target. |
 
 {: .warning }
-> **Only one target is destructive:** [`make setup-rebuild`](/cli/manage/setup-rebuild)
+> **Only one target is destructive.** [`make setup-rebuild`](/cli/manage/setup-rebuild)
 > deletes volumes and prunes Docker images. It **asks for confirmation first** and
-> refuses to run unattended without `FORCE=1`. Every other target is safe — the
+> refuses to run unattended without `FORCE=1`. Every other target is safe. The
 > `.env` repairs preserve all your other keys, and nothing else removes data.
 
 ### `.env` management
@@ -167,37 +167,37 @@ problems, so you never see the same green checks twice.
 
 ## Common workflows
 
-**First time:**
+**First time**.
 
 ```
 make setup
 ```
 
-**Day-to-day (container already built):**
+**Day-to-day (container already built)**.
 
 ```
 make cli
 ```
 
-**You moved or renamed the workspace folder:**
+**You moved or renamed the workspace folder**.
 
 ```
 make fix-workdir      # re-points SPLENT_HOST_PROJECT_DIR at the new path
 ```
 
-**Your prompt shows `(something?)` in yellow:**
+**Your prompt shows `(something?)` in yellow**.
 
 ```
 make fix-app          # clears the dangling product → detached
 ```
 
-**Something feels off with the `.env`:**
+**Something feels off with the `.env`**.
 
 ```
 make env-check        # tells you exactly what; then fix-workdir / fix-app / fix-env
 ```
 
-**After major Docker or dependency changes:**
+**After major Docker or dependency changes**.
 
 ```
 make setup-rebuild

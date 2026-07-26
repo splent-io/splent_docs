@@ -34,7 +34,7 @@ splent feature:test --e2e                    # E2E only (needs running server)
 splent feature:test --load                   # Load only (needs running server)
 ```
 
-Default (no flags): **unit + integration + functional**.
+The default with no flags is **unit + integration + functional**.
 
 ---
 
@@ -66,6 +66,6 @@ Without flags, the first three run. E2E and load need explicit flags because the
 
 ## See also
 
-- [`feature:test`](/cli/feature/test) — CLI command reference
-- [`product:test`](/cli/product/test) — product-level test runner
-- [Test levels](/foundations/feature-testing/levels) — how to write tests at each level
+- [`feature:test`](/cli/feature/test). CLI command reference
+- [`product:test`](/cli/product/test). Product-level test runner
+- [Test levels](/foundations/feature-testing/levels). How to write tests at each level

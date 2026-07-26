@@ -28,13 +28,13 @@ splent feature:outdated [--upgrade]
 
 ## Examples
 
-Check for updates:
+Check for updates.
 
 ```
 splent feature:outdated
 ```
 
-Check and upgrade all at once:
+Check and upgrade all at once.
 
 ```
 splent feature:outdated --upgrade
@@ -69,7 +69,7 @@ splent feature:outdated --upgrade
 
 Queries the GitHub tags API for each pinned feature and compares the current version against the latest available release using proper semver sorting.
 
-Status values:
+Status values.
 
 | Status | Meaning |
 |--------|---------|
@@ -91,7 +91,7 @@ When `--upgrade` is passed, all outdated features are upgraded by delegating to 
 
 ## Pairs well with
 
-- `feature:upgrade` -- upgrade a single feature.
-- `feature:pin` -- pin editable features to their latest cached version.
-- `cache:prune` -- clean up old cached versions after upgrading.
-- `product:resolve` -- update symlinks after upgrading.
+- `feature:upgrade`. Upgrade a single feature.
+- `feature:pin`. Pin editable features to their latest cached version.
+- `cache:prune`. Clean up old cached versions after upgrading.
+- `product:resolve`. Update symlinks after upgrading.

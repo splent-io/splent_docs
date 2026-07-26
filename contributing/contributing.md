@@ -8,4 +8,4 @@ nav_order: 10
 
 # Contributing
 
-Guides for developers working on the SPLENT ecosystem itself: how to test the CLI, the Framework, and contribute changes back.
+Guides for developers working on the SPLENT ecosystem itself, covering how to test the CLI, the Framework, and contribute changes back.

@@ -33,14 +33,14 @@ splent feature:create <namespace>/<feature_name> [--type TYPE]
 
 ## Feature types
 
-Not every feature needs models, migrations, and a full UI. Use `--type` to scaffold only what you need:
+Not every feature needs models, migrations, and a full UI. Use `--type` to scaffold only what you need.
 
 | Type | When to use | What you get |
 |------|-------------|-------------|
-| **`full`** (default) | Domain features with CRUD, UI, and database | Everything: models, routes, services, repositories, hooks, signals, seeders, commands, templates, assets, migrations, full test suite |
-| **`light`** | UI features without their own database tables | Routes, hooks, templates, and functional tests — no models, migrations, or seeders |
-| **`config`** | Infrastructure (Redis, session backends, mail providers) | Only `config.py` with `inject_config()` and unit tests — no routes, services, or UI |
-| **`service`** | Backend services without UI (queues, integrations, APIs) | Services, config, commands, signals, and unit tests — no routes or templates |
+| **`full`** (default) | Domain features with CRUD, UI, and database | Everything (models, routes, services, repositories, hooks, signals, seeders, commands, templates, assets, migrations, full test suite) |
+| **`light`** | UI features without their own database tables | Routes, hooks, templates, and functional tests, but no models, migrations, or seeders |
+| **`config`** | Infrastructure (Redis, session backends, mail providers) | Only `config.py` with `inject_config()` and unit tests, but no routes, services, or UI |
+| **`service`** | Backend services without UI (queues, integrations, APIs) | Services, config, commands, signals, and unit tests, but no routes or templates |
 
 ---
 
@@ -159,7 +159,7 @@ splent_feature_email_queue/
 
 ## What happens next
 
-The feature is created locally and is **not** automatically added to any product. Typical next steps:
+The feature is created locally and is **not** automatically added to any product. Typical next steps.
 
 ```bash
 splent feature:add splent-io/splent_feature_billing    # Link to product
@@ -178,7 +178,7 @@ splent product:restart                                  # Load the feature
 
 ## See also
 
-- [`feature:add`](/cli/feature/add) — link the new feature to the active product
-- [`feature:release`](/cli/feature/release) — publish the feature and auto-update its contract
-- [Feature anatomy](/foundations/feature-anatomy) — full directory structure reference
-- [Feature archetypes](/foundations/feature-anatomy#feature-archetypes) — when to use each type
+- [`feature:add`](/cli/feature/add). Link the new feature to the active product
+- [`feature:release`](/cli/feature/release). Publish the feature and auto-update its contract
+- [Feature anatomy](/foundations/feature-anatomy). Full directory structure reference
+- [Feature archetypes](/foundations/feature-anatomy/archetypes). When to use each type

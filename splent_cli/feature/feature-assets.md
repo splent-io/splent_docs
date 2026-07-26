@@ -27,25 +27,25 @@ into hooks and templates.
 
 ## What it is
 
-The asset registry is a small framework module —
-`splent_framework.assets.asset_registry` — that lets each feature declare the
+The asset registry is a small framework module
+(`splent_framework.assets.asset_registry`) that lets each feature declare the
 CSS and JS files it ships from inside its `init_feature(app)`. The feature drops
 the file under its blueprint's `assets/` folder (served by the blueprint asset
 route) and **registers** it; the theme renders every declared asset in the right
 place, deduplicated and in a deterministic order.
 
-This replaces two old patterns: hand-written `<link>` tags emitted from a
+This replaces two old patterns, hand-written `<link>` tags emitted from a
 `layout.head.css` hook, and `<script>` blocks inlined into templates. A feature
-no longer injects raw markup to load its assets — it declares them as data, and
+no longer injects raw markup to load its assets. It declares them as data, and
 the shell decides where and in what order they land.
 
 ---
 
-## SPL rationale: the cascade is derived, not configured
+## SPL rationale. The cascade is derived, not configured
 
 In a Software Product Line the page's asset cascade is a point of
 **variability** resolved at **derivation time** from the set of installed
-features:
+features.
 
 - Install a feature that registers an asset → its `<link>`/`<script>` appears.
 - Remove it and re-derive the product → it disappears.
@@ -53,7 +53,7 @@ features:
 Two products built from different feature selections get different asset sets
 *for free*, because each set is exactly the union of what its installed features
 registered. There is no product-level list of stylesheets to maintain, and no
-risk of two features emitting a duplicate tag — registration is deduplicated by
+risk of two features emitting a duplicate tag. Registration is deduplicated by
 endpoint and params.
 
 ---
@@ -61,7 +61,7 @@ endpoint and params.
 ## The `register_asset` API
 
 Import it from `splent_framework.assets.asset_registry` and call it inside
-`init_feature(app)`. This is how the slider ships `slider.css` and `slider.js`:
+`init_feature(app)`. This is how the slider ships `slider.css` and `slider.js`.
 
 ```python
 from splent_framework.blueprints.base_blueprint import create_blueprint
@@ -86,16 +86,16 @@ def init_feature(app):
 | `order`    | no  | Load order; lower comes first. Defaults to `100`. See the cascade convention below. |
 | `**params` | no  | `url_for` params for the asset route, e.g. `subfolder="css"`, `filename="slider.css"`. |
 
-The call is **idempotent**: the registry dedupes by `(kind, endpoint, params)`,
+The call is **idempotent**. The registry dedupes by `(kind, endpoint, params)`,
 so registering the same asset twice does not emit a duplicate tag.
 
-Companion functions:
+Companion functions.
 
-- `get_assets(kind)` — returns the resolved, deduplicated asset URLs of a kind,
+- `get_assets(kind)`. Returns the resolved, deduplicated asset URLs of a kind,
   ordered by `(order, endpoint)`. `url_for` is resolved at call time, so this is
   called from the template (inside a request context); an asset whose route
   can't be resolved is silently skipped, not raised.
-- `clear_assets()` — empties the registry.
+- `clear_assets()`. Empties the registry.
 
 You rarely call these two yourself. `get_assets` is exposed as a Jinja global
 and used by the theme; `clear_assets()` is called per app at feature-load (see
@@ -105,7 +105,7 @@ below).
 
 ## The cascade order convention
 
-`order` governs the cascade deterministically. The convention is:
+`order` governs the cascade deterministically. The convention is as follows.
 
 | Layer | `order` | Wins |
 |-------|:-------:|------|
@@ -121,14 +121,14 @@ default `100`; the theme's own base CSS sits near `0`.
 
 ## How the theme renders assets
 
-The public shell — `public_base.html` in the theme — pulls the registered URLs
-straight from the Jinja globals. CSS goes in the `<head>`:
+The public shell (`public_base.html` in the theme) pulls the registered URLs
+straight from the Jinja globals. CSS goes in the `<head>`.
 
 ```html
 {% raw %}{% for href in get_assets('css') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endraw %}
 ```
 
-…and JS is emitted (deferred) just before `</body>`:
+…and JS is emitted (deferred) just before `</body>`.
 
 ```html
 {% raw %}{% for src in get_assets('js') %}<script defer src="{{ src }}"></script>{% endfor %}{% endraw %}
@@ -140,16 +140,16 @@ Because the URLs are already ordered and deduped, the template just iterates.
 
 ## Cleared per app
 
-Like the nav registry, the asset registry is cleared per app at feature-load:
+Like the nav registry, the asset registry is cleared per app at feature-load.
 the framework's `FeatureManager` calls `clear_assets()` in `register_features()`
 before loading each product's features. The registry therefore only ever holds
-the assets of **this** product's installed features — so a product only emits
+the assets of **this** product's installed features, so a product only emits
 the CSS/JS it actually uses.
 
 ---
 
 ## See also
 
-- [Navigation registry](/cli/feature/nav) — the same declare-then-compose pattern for the main menu
-- [Admin-configurable settings](/cli/feature/settings) — declare a feature's settings and get an admin panel for free
-- [`hooks.py` & template hooks](/cli/feature/hooks) — inject HTML into layout slots (the other way a feature contributes UI)
+- [Navigation registry](/cli/feature/nav). The same declare-then-compose pattern for the main menu
+- [Admin-configurable settings](/cli/feature/settings). Declare a feature's settings and get an admin panel for free
+- [`hooks.py` & template hooks](/cli/feature/hooks). Inject HTML into layout slots (the other way a feature contributes UI)

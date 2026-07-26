@@ -12,14 +12,14 @@ nav_order: 5
 `splent_framework` is the core library that every SPLENT product runs on. It wires together Flask, SQLAlchemy, Alembic, Flask-Session, and a feature loading pipeline into a single coherent application factory.
 {: .fs-4 .fw-300 }
 
-Developers building features or products almost never call framework internals directly — the CLI scaffolds the right hooks, and the factory wires everything at startup. This section documents the internals for contributors, advanced users, and anyone who wants to understand exactly what happens when `create_app()` runs.
+Developers building features or products almost never call framework internals directly. The CLI scaffolds the right hooks, and the factory wires everything at startup. This section documents the internals for contributors, advanced users, and anyone who wants to understand exactly what happens when `create_app()` runs.
 {: .fs-4 .fw-300 }
 
 ---
 
 ## Architecture
 
-The framework is organised around a **manager pattern**: each subsystem is owned by a single manager class that is instantiated once during `create_app()` and never touched again at runtime.
+The framework is organised around a **manager pattern**. Each subsystem is owned by a single manager class that is instantiated once during `create_app()` and never touched again at runtime.
 
 ```
 splent_framework/
@@ -66,7 +66,7 @@ splent_framework/
 
 ## Initialization sequence
 
-`create_app()` in every SPLENT product runs the same pipeline, in this order:
+`create_app()` in every SPLENT product runs the same pipeline, in this order.
 
 ```
 create_app(config_name)
@@ -99,7 +99,7 @@ See [Application initialization](/framework/application-initialization) for the 
 
 ## What features must provide
 
-A feature loaded by `FeatureManager` must expose certain hooks in its `__init__.py`. The framework calls them in order:
+A feature loaded by `FeatureManager` must expose certain hooks in its `__init__.py`. The framework calls them in order.
 
 | Hook | Required | Purpose |
 |------|----------|---------|
@@ -107,7 +107,7 @@ A feature loaded by `FeatureManager` must expose certain hooks in its `__init__.
 | `init_feature(app)` | No | One-time setup (register extensions, configure services) |
 | `inject_context_vars(app)` | No | Return a dict injected into every Jinja template as globals |
 
-In `config.py` (optional, at the feature root):
+One more hook lives in `config.py` (optional, at the feature root).
 
 | Hook | Required | Purpose |
 |------|----------|---------|
@@ -149,7 +149,7 @@ In `config.py` (optional, at the feature root):
 | Page | What it covers |
 |------|---------------|
 | [Application initialization](/framework/application-initialization) | `create_app()` factory, manager wiring, initialization order |
-| [Configuration](/framework/configuration) | Config hierarchy: framework defaults → product → feature → service |
+| [Configuration](/framework/configuration) | Config hierarchy (framework defaults → product → feature → service) |
 | [Feature loading](/framework/feature-loading) | `FeatureManager`, `FeatureLoader`, `FeatureLoadOrderResolver`, `FeatureRef` |
 | [Architecture layers](/framework/architecture-layers) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |

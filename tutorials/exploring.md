@@ -34,7 +34,7 @@ You completed [Tutorial 1](/tutorials/first-product) and have `my_first_app` run
 splent feature:status
 ```
 
-This shows every feature and its current lifecycle state:
+This shows every feature and its current lifecycle state.
 
 ```
   Feature                                          Mode      Progress   State
@@ -46,9 +46,9 @@ This shows every feature and its current lifecycle state:
   splent_io/splent_feature_session_redis@v1.0.5    pinned    ●─●─○─●   active
 ```
 
-States progress through the lifecycle: **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All five features are `active` because `product:derive` ran the full pipeline.
+The lifecycle runs **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All five features are `active` because `product:derive` ran the full pipeline.
 
-Notice that `public`, `redis`, and `session_redis` show `○` for the migrated step — they have no database tables, so that step is skipped. The progress bar reflects this accurately.
+Notice that `public`, `redis`, and `session_redis` show `○` for the migrated step. They have no database tables, so that step is skipped. The progress bar reflects this accurately.
 
 ---
 
@@ -72,13 +72,13 @@ splent feature:order --short
   UVL: sample_splent_spl.uvl
 ```
 
-Load order matters because features depend on each other's models and hooks. The order comes from UVL constraints: `profile => auth` means profile always loads after auth, and `session_redis => redis` means the session backend loads after Redis is available. This guarantees that dependencies are satisfied before the features that need them.
+Load order matters because features depend on each other's models and hooks. The order comes from UVL constraints. `profile => auth` means profile always loads after auth, and `session_redis => redis` means the session backend loads after Redis is available. This guarantees that dependencies are satisfied before the features that need them.
 
 ---
 
 ## Dependency impact
 
-Once you know the load order, the natural next question is: *what happens if I add or remove a feature?*
+Once you know the load order, the natural next question is *what happens if I add or remove a feature?*
 
 ```bash
 splent feature:impact auth
@@ -102,7 +102,7 @@ The analysis is scoped to the features **in this product** (`auth`, `public`, `r
 
 The command reads the UVL constraints and builds a bidirectional dependency graph. **Depends on** shows what the feature needs to work; **Depended on by** shows what would break if you removed it. Dependencies are labelled as *direct* (declared in the UVL) or *transitive* (propagated through the graph).
 
-Try it with a leaf feature:
+Try it with a leaf feature.
 
 ```bash
 splent feature:impact profile
@@ -122,7 +122,7 @@ splent feature:impact profile
   Removing profile has no impact on other features.
 ```
 
-Profile depends on auth but nothing depends on profile — it can be safely removed. This is useful before running `feature:remove` or when planning which features to include in a new product.
+Profile depends on auth but nothing depends on profile, so it can be safely removed. This is useful before running `feature:remove` or when planning which features to include in a new product.
 
 ---
 
@@ -132,19 +132,19 @@ Profile depends on auth but nothing depends on profile — it can be safely remo
 splent feature:xray
 ```
 
-This prints the full composition of your product:
+This prints the full composition of your product.
 
-- **Product layout** — which hooks are active in `base_template.html` and which features fill them
-- **Extension points** — what each feature declares as overridable (services, templates, models, hooks)
-- **Refinements** — what's been overridden by refinement features (none yet)
+- **Product layout**. Which hooks are active in `base_template.html` and which features fill them
+- **Extension points**. What each feature declares as overridable (services, templates, models, hooks)
+- **Refinements**. What's been overridden by refinement features (none yet)
 
-To validate the composition is clean:
+To validate that the composition is clean, run the same command with `--validate`.
 
 ```bash
 splent feature:xray --validate
 ```
 
-The composition tree is printed first (as above), followed by a validation summary:
+The composition tree is printed first (as above), followed by a validation summary.
 
 ```
   ── Validation ──
@@ -152,7 +152,7 @@ The composition tree is printed first (as above), followed by a validation summa
   ✅ All 8 checks passed.  (2 shared hook(s), 2 unused layout hook(s))
 ```
 
-The eight checks cover service, model, route, blueprint, command and signal collisions plus hook sharing and layout coverage. If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated`, used by both auth and profile) are OK — they're additive by design.
+The eight checks cover service, model, route, blueprint, command and signal collisions plus hook sharing and layout coverage. If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated`, used by both auth and profile) are OK. They're additive by design.
 
 ---
 
@@ -162,7 +162,7 @@ The eight checks cover service, model, route, blueprint, command and signal coll
 splent check:infra
 ```
 
-This validates Docker infrastructure without starting any containers: port conflicts between features, duplicate container names, and missing external networks. Useful when adding new features with Docker services.
+This validates Docker infrastructure without starting any containers, checking port conflicts between features, duplicate container names, and missing external networks. Useful when adding new features with Docker services.
 
 ---
 
@@ -172,7 +172,7 @@ This validates Docker infrastructure without starting any containers: port confl
 splent product:validate
 ```
 
-Checks your product's feature selection against the SPL constraints:
+Checks your product's feature selection against the SPL constraints.
 - All mandatory features present
 - All dependency constraints satisfied (`profile => auth`)
 - No conflicting features selected
@@ -181,13 +181,13 @@ Checks your product's feature selection against the SPL constraints:
 
 ## SPL queries
 
-These commands operate on the SPL itself (the feature model), not your product. They require **detached mode**:
+These commands operate on the SPL itself (the feature model), not your product. They require **detached mode**.
 
 ```bash
 splent product:deselect
 ```
 
-List all features defined in the SPL:
+List all features defined in the SPL.
 
 ```bash
 splent spl:features sample_splent_spl
@@ -211,9 +211,9 @@ splent spl:features sample_splent_spl
   - session_type
 ```
 
-The `(root)` entry is the SPL itself — it's the top-level feature in the UVL hierarchy, not a real feature you install.
+The `(root)` entry is the SPL itself. It's the top-level feature in the UVL hierarchy, not a real feature you install.
 
-Check why a feature has dependencies:
+Check why a feature has dependencies.
 
 ```bash
 splent spl:deps profile sample_splent_spl
@@ -224,7 +224,7 @@ splent spl:deps profile sample_splent_spl
   - auth
 ```
 
-See who depends on a feature (reverse lookup):
+See who depends on a feature (reverse lookup).
 
 ```bash
 splent spl:deps auth sample_splent_spl --reverse
@@ -238,7 +238,7 @@ splent spl:deps auth sample_splent_spl --reverse
   - reset
 ```
 
-When you're done, re-select the product:
+When you're done, re-select the product.
 
 ```bash
 splent product:select my_first_app
@@ -252,7 +252,7 @@ splent product:select my_first_app
 splent doctor --fast
 ```
 
-Runs 14 checks in sequence: version, environment, pyproject, features, dependencies, product, feature status, outdated, Docker, infrastructure, containers, database, GitHub, and PyPI. Some checks are skipped with `--fast`. Use it whenever something feels off.
+Runs 14 checks in sequence, covering version, environment, pyproject, features, dependencies, product, feature status, outdated, Docker, infrastructure, containers, database, GitHub, and PyPI. Some checks are skipped with `--fast`. Use it whenever something feels off.
 
 ---
 
@@ -287,4 +287,4 @@ Runs 14 checks in sequence: version, environment, pyproject, features, dependenc
 
 ## Next
 
-[Tutorial 3: Create a feature](/tutorials/create-feature) — build a note-taking feature from scratch.
+Continue with Tutorial 3, [Create a feature](/tutorials/create-feature), to build a note-taking feature from scratch.

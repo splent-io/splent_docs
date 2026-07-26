@@ -10,7 +10,7 @@ nav_order: 4
 # feature:search
 {: .no_toc }
 
-Search features in the marketplace index — or live on GitHub.
+Search features in the marketplace index, or live on GitHub.
 
 ---
 
@@ -24,13 +24,13 @@ splent feature:search [QUERY] [--category C] [--archetype A] [--tag T] [--provid
 |-------------------|-------------|
 | `QUERY` | Substring match over name, description, tags and provided services/models. |
 | `--category` | Filter by contract `category` (e.g. `content`, `integration`). |
-| `--archetype` | Filter by archetype: `full`, `light`, `service`, `config`. |
+| `--archetype` | Filter by archetype (`full`, `light`, `service`, `config`). |
 | `--tag` | Filter by contract tag. |
 | `--provides` | Filter by a provided route/service/model/hook/signal (exact name). |
 | `--requires` | Filter by required feature short name (e.g. `auth`). |
 | `--refresh` | Re-fetch the index from `SPLENT_INDEX_URL`. |
-| `--org` | Live mode: list this GitHub organisation instead of the index. |
-| `--all` | Live mode: show all repos, not just `splent_feature_*` ones. |
+| `--org` | Live mode. List this GitHub organisation instead of the index. |
+| `--all` | Live mode. Show all repos, not just `splent_feature_*` ones. |
 
 ### Examples
 
@@ -63,12 +63,12 @@ splent feature:search --org my-company        # live GitHub listing
 
 With a marketplace index available (built locally with
 `marketplace:index`, or fetched from `SPLENT_INDEX_URL`), the search is
-instant, works offline, and understands the feature contracts — so you can
+instant, works offline, and understands the feature contracts, so you can
 ask questions like *"which features provide a MediaService?"* or *"what
 depends on auth?"*.
 
 Passing `--org`/`--all`, or having no index at all, falls back to the
-historical live listing: paginate the GitHub organisation's repos and show
+historical live listing. It paginates the GitHub organisation's repos and shows
 each repo's latest tag and description.
 
 ---

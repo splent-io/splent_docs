@@ -10,7 +10,7 @@ nav_order: 6
 # check:features
 {: .no_toc }
 
-Validate every declared feature: location, symlinks, pip install, and git state.
+Validate every declared feature (location, symlinks, pip install, and git state).
 
 ---
 
@@ -27,7 +27,7 @@ splent check:features
 | Location | Exists in `.splent_cache/` with `src/` structure | Exists at workspace root with `src/` structure |
 | Symlink | Relative symlink in `features/` → cache | Relative symlink in `features/` → workspace root |
 | pip install | Package metadata found | Package metadata found |
-| Git state | — (not checked) | Clean working tree or warns about uncommitted changes |
+| Git state | not checked | Clean working tree or warns about uncommitted changes |
 
 ## Example output
 
@@ -48,5 +48,5 @@ Also part of [`splent doctor`](/cli/doctor) (phase 4).
 
 ## See also
 
-- [feature:status](/cli/feature/status) — lifecycle state (declared → active) and mode (pinned/editable)
-- [product:resolve](/cli/product/resolve) — fix missing cache entries and symlinks
+- [feature:status](/cli/feature/status). Lifecycle state (declared → active) and mode (pinned/editable)
+- [product:resolve](/cli/product/resolve). Fix missing cache entries and symlinks

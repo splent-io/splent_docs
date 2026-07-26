@@ -10,7 +10,7 @@ nav_order: 1
 # feature:release
 {: .no_toc }
 
-Release a feature: auto-infer its contract, bump version, tag, publish to GitHub and PyPI, and create a versioned cache snapshot.
+Release a feature. Auto-infer its contract, bump version, tag, publish to GitHub and PyPI, and create a versioned cache snapshot.
 {: .fs-4 .fw-300 }
 
 ---
@@ -34,7 +34,7 @@ splent feature:release <feature_name> [<version>] [--attach] [--skip-checks]
 | `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
 | `<version>` | Optional. Version to release (e.g. `v1.2.7`). If omitted, the semver wizard runs. |
 | `--attach` | After release, attach the new version to the active product. |
-| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests) — emergencies only. |
+| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. |
 
 ---
 
@@ -42,7 +42,7 @@ splent feature:release <feature_name> [<version>] [--attach] [--skip-checks]
 
 ### With the semver wizard (recommended)
 
-Omit the version and the wizard fetches the current tag from GitHub, shows the three semver options, and asks you to choose:
+Omit the version and the wizard fetches the current tag from GitHub, shows the three semver options, and asks you to choose.
 
 ```
 splent feature:release splent_feature_auth
@@ -95,10 +95,10 @@ splent feature:release splent_feature_auth --attach
 
 ## Description
 
-Performs a full release pipeline:
+Performs a full release pipeline.
 
 1. Validates environment credentials.
-2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)** — runs `ruff` lint + [`feature:test`](/cli/feature/test) on the feature. Aborts with no changes if either fails. Skip with `--skip-checks`.
+2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. Runs `ruff` lint + [`feature:test`](/cli/feature/test) on the feature. Aborts with no changes if either fails. Skip with `--skip-checks`.
 3. **Infers the feature contract** from source code (see below).
 3. Writes the inferred contract to `[tool.splent.contract]` in the feature's `pyproject.toml`.
 4. Updates `[project].version` to `<version>`.
@@ -109,7 +109,7 @@ Performs a full release pipeline:
 9. Compiles frontend assets (delegates to `feature:compile`).
 10. Builds and uploads the package to PyPI.
 11. Creates a versioned snapshot in `.splent_cache` (read-only).
-12. Asks whether to attach the released version to the active product (default: yes). Use `--attach` to skip the prompt and attach automatically.
+12. Asks whether to attach the released version to the active product (defaults to yes). Use `--attach` to skip the prompt and attach automatically.
 
 ---
 
@@ -142,7 +142,7 @@ hooks    = true
 signals  = true
 ```
 
-**What is scanned:**
+**What is scanned**.
 
 | Field | Source file | What is detected |
 |-------|-------------|-----------------|
@@ -168,7 +168,7 @@ Run `splent feature:release` after every meaningful change to keep the contract 
 
 ## Requirements
 
-Environment variables:
+Environment variables.
 
 | Variable | Purpose |
 |----------|---------|
@@ -181,13 +181,13 @@ Environment variables:
 
 ## Result
 
-After a successful release:
+After a successful release.
 
 - The feature contract in `pyproject.toml` is up to date.
 - A Git tag is pushed.
 - A GitHub Release is created.
 - The package is published to PyPI.
-- A versioned snapshot exists in:
+- A versioned snapshot exists at this path.
 
 ```
 <workspace>/.splent_cache/features/<namespace>/<feature_name>@<version>/
@@ -202,16 +202,16 @@ If `--attach` is used, the feature version is also linked to the active product 
 - The feature must be in editable (non-versioned) state at workspace root. Use `feature:unlock` first to convert a versioned snapshot.
 - The semver wizard fetches the latest GitHub tag to compute the next version. If no tags exist yet, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`.
 - The wizard offers patch, minor, major, and cancel. Choosing cancel aborts immediately. The wizard also ends with a `Proceed?` confirmation before doing anything irreversible.
-- Passing an explicit `<version>` skips the wizard entirely — useful in CI or when you know exactly what to release.
+- Passing an explicit `<version>` skips the wizard entirely, useful in CI or when you know exactly what to release.
 - Build artifacts (`__pycache__`, `dist/`, `build/`) are cleaned automatically before the PyPI build to prevent stale files or permission issues from causing build failures.
 
 ---
 
 ## See also
 
-- [`feature:contract`](/cli/feature/contract) — infer/update contract independently (same logic used here)
-- [`feature:attach`](/cli/feature/attach) — pin a released version to a product
-- [`product:validate`](/cli/feature/diff) — compare two feature contracts before releasing
-- [`feature:status`](/cli/feature/status) — verify state after attaching
-- [`export:puml`](/cli/export/puml) — generate diagrams from contracts
-- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference
+- [`feature:contract`](/cli/feature/contract). Infer or update the contract independently (same logic used here)
+- [`feature:attach`](/cli/feature/attach). Pin a released version to a product
+- [`product:validate`](/cli/feature/diff). Compare two feature contracts before releasing
+- [`feature:status`](/cli/feature/status). Verify state after attaching
+- [`export:puml`](/cli/export/puml). Generate diagrams from contracts
+- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature). Contract format reference

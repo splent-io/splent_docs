@@ -28,13 +28,13 @@ splent feature:pin [--dry-run]
 
 ## Examples
 
-Preview what would be pinned:
+Preview what would be pinned.
 
 ```
 splent feature:pin --dry-run
 ```
 
-Pin all editables:
+Pin all editables.
 
 ```
 splent feature:pin
@@ -57,9 +57,9 @@ splent feature:pin
 
 ## Description
 
-After running `feature:release` on editable features, this command updates the product's `pyproject.toml` to reference the latest version found in `.splent_cache/` -- turning editable entries into pinned ones.
+After running `feature:release` on editable features, this command updates the product's `pyproject.toml` to reference the latest version found in `.splent_cache/`, turning editable entries into pinned ones.
 
-For each editable feature (no `@version`) declared in `pyproject.toml`:
+For each editable feature (no `@version`) declared in `pyproject.toml`, the command does the following.
 
 1. Scans `.splent_cache/features/<org>/` for versioned directories matching the feature name.
 2. Sorts by semver and selects the highest version.
@@ -73,15 +73,15 @@ After pinning, run `splent product:resolve` to update symlinks.
 
 ## Notes
 
-- Only looks at the local cache -- does not fetch from GitHub. Run `feature:release` or `feature:clone` first.
-- Works across all feature lists: `features`, `features_dev`, and `features_prod`.
+- Only looks at the local cache. It does not fetch from GitHub. Run `feature:release` or `feature:clone` first.
+- Works across all feature lists (`features`, `features_dev`, and `features_prod`).
 - To pin a single feature to a specific version, use `feature:attach` instead.
 
 ---
 
 ## Pairs well with
 
-- `feature:release` -- release features before pinning.
-- `feature:attach` -- pin a specific feature to a specific version.
-- `product:resolve` -- update symlinks after pinning.
-- `feature:outdated` -- check if pinned versions are up to date with GitHub.
+- `feature:release`. Release features before pinning.
+- `feature:attach`. Pin a specific feature to a specific version.
+- `product:resolve`. Update symlinks after pinning.
+- `feature:outdated`. Check if pinned versions are up to date with GitHub.

@@ -11,7 +11,7 @@ nav_order: 7
 {: .no_toc }
 
 How a feature declares its admin-editable settings, so **every feature that
-injects UI becomes configurable from the admin** — without writing a single
+injects UI becomes configurable from the admin**, without writing a single
 per-feature settings panel.
 {: .fs-4 .fw-300 }
 
@@ -27,13 +27,13 @@ per-feature settings panel.
 
 ## What it is
 
-Feature settings live in a framework module —
-`splent_framework.settings.settings_schema` — that lets each feature declare a
+Feature settings live in a framework module
+(`splent_framework.settings.settings_schema`) that lets each feature declare a
 **typed schema** of its admin-editable settings from inside its
 `init_feature(app)`. The `settings` feature then renders **one** generic admin
 panel for every declared schema and persists the values through
 `SettingsService`. There is no per-feature panel code and no ad-hoc config
-module: declare the schema, get a panel plus typed reads.
+module. Declare the schema, get a panel plus typed reads.
 
 This is the SPL way to make any feature that injects UI configurable. The slider
 declares `scope`, `autoplay`, `interval`, `overlay`, and `caption_color` and
@@ -43,11 +43,11 @@ style the carousel.
 
 ---
 
-## SPL rationale: configurability is derived, not hand-built
+## SPL rationale. Configurability is derived, not hand-built
 
 In a Software Product Line the admin's configuration surface is a point of
 **variability** resolved at **derivation time** from the set of installed
-features:
+features.
 
 - Install a feature that registers a schema → its panel appears under
   `/admin/settings`.
@@ -63,7 +63,7 @@ per feature, and nobody wires a config table by hand.
 ## The `register_settings` API
 
 Import it from `splent_framework.settings.settings_schema` and call it inside
-`init_feature(app)`. This is the slider's full schema:
+`init_feature(app)`. This is the slider's full schema.
 
 ```python
 def init_feature(app):
@@ -105,7 +105,7 @@ def init_feature(app):
 
 ### Field dicts
 
-Each field is a dict `{key, type, default, label, help?, options?}`:
+Each field is a dict `{key, type, default, label, help?, options?}`.
 
 | Field key | Required | Description |
 |-----------|:--------:|-------------|
@@ -128,11 +128,11 @@ Each field is a dict `{key, type, default, label, help?, options?}`:
 
 ---
 
-## Reading values: `get_config`
+## Reading values (`get_config`)
 
 A feature reads its current, typed settings with `get_config(feature)`. It
 returns a dict keyed by the **short** field key (not the namespaced key), with
-each value already cast to its type, falling back to the declared default:
+each value already cast to its type, falling back to the declared default.
 
 ```python
 from splent_framework.settings.settings_schema import get_config
@@ -142,8 +142,8 @@ cfg = get_config("slider")
 #  "overlay": True, "caption_color": "#ffffff"}
 ```
 
-The slider's `layout.hero` hook uses exactly this to stay scope-aware — it bails
-out unless `cfg["scope"] == "all"` or the request is the homepage — and passes
+The slider's `layout.hero` hook uses exactly this to stay scope-aware (it bails
+out unless `cfg["scope"] == "all"` or the request is the homepage) and passes
 `cfg` straight into the carousel template for styling. No per-feature config
 module is involved.
 
@@ -166,20 +166,20 @@ namespacing is the framework's concern, not yours.
 ## The generic admin panel
 
 The `settings` feature renders the whole admin surface from the registered
-schemas — there is **no per-feature panel code**:
+schemas. There is **no per-feature panel code**.
 
-- `/admin/settings` — lists every configurable feature (each declared schema),
+- `/admin/settings`. Lists every configurable feature (each declared schema),
   using its `title` and `icon`.
-- `/admin/settings/<feature>` — an auto-generated form for one feature, built
+- `/admin/settings/<feature>`. An auto-generated form for one feature, built
   from its `fields`. Submitting it persists the namespaced values through
   `SettingsService`.
 
-Companion functions on the schema module:
+Companion functions on the schema module.
 
-- `get_schemas()` — all declared schemas, sorted by title (used to render the
+- `get_schemas()`. All declared schemas, sorted by title (used to render the
   list page).
-- `get_schema(feature)` — one schema (used to render its form).
-- `clear_settings_schemas()` — empties the registry.
+- `get_schema(feature)`. One schema (used to render its form).
+- `clear_settings_schemas()`. Empties the registry.
 
 Like the nav and asset registries, the schema registry is **cleared per app** at
 feature-load, so `/admin/settings` only lists the features actually installed in
@@ -189,6 +189,6 @@ this product.
 
 ## See also
 
-- [Asset registry](/cli/feature/assets) — declare CSS/JS files and have the shell compose them
-- [Navigation registry](/cli/feature/nav) — the same declare-then-compose pattern for the main menu
-- [`hooks.py` & template hooks](/cli/feature/hooks) — inject HTML into layout slots (config read with `get_config` decides what to render)
+- [Asset registry](/cli/feature/assets). Declare CSS/JS files and have the shell compose them
+- [Navigation registry](/cli/feature/nav). The same declare-then-compose pattern for the main menu
+- [`hooks.py` & template hooks](/cli/feature/hooks). Inject HTML into layout slots (config read with `get_config` decides what to render)

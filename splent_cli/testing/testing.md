@@ -13,11 +13,11 @@ Commands for running tests, measuring coverage, and load testing in the SPLENT w
 
 ## Test levels
 
-Features follow a layered test structure. Each level tests at a different scope:
+Features follow a layered test structure. Each level tests at a different scope.
 
 | Level | Directory | Dependencies | Run with |
 |-------|-----------|--------------|----------|
-| **Unit** | `tests/unit/` | Mocks only — no DB, no HTTP | `splent feature:test --unit` |
+| **Unit** | `tests/unit/` | Mocks only, no DB, no HTTP | `splent feature:test --unit` |
 | **Integration** | `tests/integration/` | Real test database | `splent feature:test --integration` |
 | **Functional** | `tests/functional/` | Flask test client + DB | `splent feature:test --functional` |
 | **E2E** | `tests/e2e/` | Selenium + running server | `splent feature:test --e2e` |

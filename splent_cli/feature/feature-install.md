@@ -10,7 +10,7 @@ nav_order: 1
 # feature:install
 {: .no_toc }
 
-Install a feature into the active product in one interactive step — clone, register, configure, and start.
+Install a feature into the active product in one interactive step (clone, register, configure, and start).
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -34,7 +34,7 @@ splent feature:install <namespace>/<feature_name> [options]
 |--------|-------------|
 | `--editable` | Clone as editable at workspace root |
 | `--pinned` | Pin a released version from cache |
-| `--version <tag>` | Version to pin (e.g. `v1.2.3`). Pinned mode only — skips version selection |
+| `--version <tag>` | Version to pin (e.g. `v1.2.3`). Pinned mode only. Skips version selection |
 | `--dev` | Add to `features_dev` (development only) |
 | `--prod` | Add to `features_prod` (production only) |
 
@@ -59,7 +59,7 @@ splent feature:install splent-io/splent_feature_admin --editable --dev
 
 ## What it does
 
-`feature:install` orchestrates several existing commands into a single flow:
+`feature:install` orchestrates several existing commands into a single flow.
 
 ### Pinned mode
 
@@ -89,7 +89,7 @@ splent feature:install splent-io/splent_feature_admin --editable --dev
 | **Dependency check** | Reads `[tool.splent.contract.requires].features` from the feature's `pyproject.toml`. If any are missing from the product, prompts to install them first (recursive). | See [Dependency resolution](#dependency-resolution) |
 | **Attach** | Adds `ns/feature@version` to `pyproject.toml`, creates versioned symlink, runs `pip install -e` in the web container, triggers Flask reload. | `feature:attach` |
 | **Env merge** | Generates and merges `.env` files so new variables (ports, upstream hosts) are available. | `product:env --generate + --merge` |
-| **Docker** | Starts the feature's own Docker services (if it has a compose file). Only the feature's containers — the product is not restarted. | `docker compose up -d` |
+| **Docker** | Starts the feature's own Docker services (if it has a compose file). Only the feature's containers. The product is not restarted. | `docker compose up -d` |
 
 ### Editable mode
 
@@ -107,7 +107,7 @@ splent feature:install splent-io/splent_feature_admin --editable --dev
 | Step | What happens | Delegated to |
 |------|-------------|-------------|
 | **Clone** | `git clone` to workspace root (latest tag or `main`). Skipped if directory already exists. | `git clone` |
-| **Dependency check** | Same as pinned — reads contract, prompts for missing dependencies. | See [Dependency resolution](#dependency-resolution) |
+| **Dependency check** | Same as pinned. Reads contract, prompts for missing dependencies. | See [Dependency resolution](#dependency-resolution) |
 | **Add** | Adds `ns/feature` (no version) to `pyproject.toml`, creates symlink, runs `pip install -e`, triggers Flask reload. | `feature:add` |
 | **Env merge** | Same as pinned. | `product:env` |
 | **Docker** | Same as pinned. | `docker compose up -d` |
@@ -116,7 +116,7 @@ splent feature:install splent-io/splent_feature_admin --editable --dev
 
 ## Dependency resolution
 
-After cloning a feature (but before registering it in the product), `feature:install` reads its contract to check for required features:
+After cloning a feature (but before registering it in the product), `feature:install` reads its contract to check for required features.
 
 ```toml
 # splent_feature_notes_tags/pyproject.toml
@@ -124,7 +124,7 @@ After cloning a feature (but before registering it in the product), `feature:ins
 features = ["notes"]
 ```
 
-If any required features are missing from the product, the command lists them and asks whether to install them first:
+If any required features are missing from the product, the command lists them and asks whether to install them first.
 
 ```
   notes_tags requires features not installed in my_first_app:
@@ -133,23 +133,23 @@ If any required features are missing from the product, the command lists them an
   Install them first? [Y/n]: y
 ```
 
-Accepting triggers a **recursive** `feature:install` for each missing dependency. If `notes` itself requires `auth`, that will be detected and resolved too — all the way down the chain.
+Accepting triggers a **recursive** `feature:install` for each missing dependency. If `notes` itself requires `auth`, that will be detected and resolved too, all the way down the chain.
 
 ### Why the contract and not the UVL?
 
-The UVL defines the variability model of the SPL — which features *can* coexist and under what constraints. But a feature being installed might not be in the UVL yet (e.g. a third-party feature, or a new feature you just created). The contract's `requires.features` is declared by the feature author and is always available in its `pyproject.toml`, regardless of whether the feature appears in any UVL model.
+The UVL defines the variability model of the SPL, which features *can* coexist and under what constraints. But a feature being installed might not be in the UVL yet (e.g. a third-party feature, or a new feature you just created). The contract's `requires.features` is declared by the feature author and is always available in its `pyproject.toml`, regardless of whether the feature appears in any UVL model.
 
 ### What it checks
 
-- Source: `[tool.splent.contract.requires].features` in the feature's `pyproject.toml`
-- Compared against: all features declared in the product's `pyproject.toml` (across `features`, `features_dev`, and `features_prod`)
-- Matching: by short name (e.g. `"auth"` matches `splent-io/splent_feature_auth` or `splent-io/splent_feature_auth@v1.5.7`)
+- Source. `[tool.splent.contract.requires].features` in the feature's `pyproject.toml`
+- Compared against. All features declared in the product's `pyproject.toml` (across `features`, `features_dev`, and `features_prod`)
+- Matching. By short name (e.g. `"auth"` matches `splent-io/splent_feature_auth` or `splent-io/splent_feature_auth@v1.5.7`)
 
 ---
 
 ## How it relates to other commands
 
-`feature:install` does **not** replace the lower-level commands — it composes them:
+`feature:install` does **not** replace the lower-level commands. It composes them.
 
 | Command | Scope | When to use directly |
 |---------|-------|---------------------|
@@ -164,15 +164,15 @@ The UVL defines the variability model of the SPL — which features *can* coexis
 
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` and `SPLENT_ENV` must be set.
-- For pinned mode: GitHub must be reachable (to fetch tags and clone).
-- For editable mode: the repository must be accessible via SSH or HTTPS.
+- For pinned mode, GitHub must be reachable (to fetch tags and clone).
+- For editable mode, the repository must be accessible via SSH or HTTPS.
 
 ---
 
 ## See also
 
-- [`feature:clone`](/cli/feature/clone) — clone a feature into the local cache
-- [`feature:add`](/cli/feature/add) — register an editable feature (low-level)
-- [`feature:attach`](/cli/feature/attach) — register a pinned feature (low-level)
-- [`feature:remove`](/cli/feature/remove) — uninstall a feature from the product
-- [Env placeholders](/foundations/env-placeholders) — `__PRODUCT__` and `__FEATURE_HOST_DIR__` resolved during env merge
+- [`feature:clone`](/cli/feature/clone). Clone a feature into the local cache
+- [`feature:add`](/cli/feature/add). Register an editable feature (low-level)
+- [`feature:attach`](/cli/feature/attach). Register a pinned feature (low-level)
+- [`feature:remove`](/cli/feature/remove). Uninstall a feature from the product
+- [Env placeholders](/foundations/env-placeholders). `__PRODUCT__` and `__FEATURE_HOST_DIR__` resolved during env merge

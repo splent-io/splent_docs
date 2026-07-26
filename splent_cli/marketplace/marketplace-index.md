@@ -31,19 +31,19 @@ splent marketplace:index [--org ORG]... [--repo ORG/REPO]... [--registry FILE] [
 
 ### Examples
 
-Index the default org from GitHub:
+Index the default org from GitHub.
 
 ```
 splent marketplace:index
 ```
 
-Index the workspace offline (instant, great during development):
+Index the workspace offline (instant, great during development).
 
 ```
 splent marketplace:index --local
 ```
 
-Build the published index in CI from a curated source list:
+Build the published index in CI from a curated source list.
 
 ```
 splent marketplace:index --registry registry.toml --output ./public/index.json
@@ -54,14 +54,14 @@ splent marketplace:index --registry registry.toml --output ./public/index.json
 For every `splent_feature_*` repo reachable from the sources, the command
 resolves the **latest semver tag**, downloads `pyproject.toml` at that tag,
 and turns `[tool.splent.contract]` into an index entry. Repos without a
-released tag are reported and skipped — releasing (`feature:release`) is
+released tag are reported and skipped. Releasing (`feature:release`) is
 what publishes a feature. The SPLs in `splent_catalog` are parsed
 (mandatory/optional, alternative groups, constraints) so index consumers
 can reason about variability. Finally it computes `used_by` (reverse
 dependencies) and **collisions** (features providing the same
 route/service/model).
 
-The registry file passed to `--registry` is plain TOML:
+The registry file passed to `--registry` is plain TOML.
 
 ```toml
 [registry]

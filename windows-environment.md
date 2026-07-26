@@ -25,7 +25,7 @@ The development environment relies on **WSL**, **Docker Desktop**, and **GitHub 
 
 First install **Windows Subsystem for Linux (WSL)** and a Linux distribution such as Ubuntu.
 
-Open **PowerShell** and run:
+Open **PowerShell** and run the following command.
 
 ```
 wsl --install
@@ -33,10 +33,10 @@ wsl --install
 
 After installation, reboot your computer if required.
 
-Once installed, you can open your Linux environment in several ways:
+Once installed, you can open your Linux environment in several ways.
 
 - Search **Ubuntu** in the Start Menu
-- Run from PowerShell:
+- Run the `wsl` command from PowerShell
 
 ```
 wsl
@@ -53,14 +53,14 @@ This opens the Linux shell where all {% include splent.html %} commands must be 
 
 A fresh WSL distribution (for example Ubuntu) does **not** ship GNU Make by
 default, and {% include splent.html %} is driven through `make`. Install the
-build tools and Git inside WSL:
+build tools and Git inside WSL.
 
 ```
 sudo apt update
 sudo apt install -y make git
 ```
 
-Verify they are available:
+Verify they are available.
 
 ```
 make --version
@@ -82,7 +82,7 @@ https://www.docker.com/products/docker-desktop/
 
 After installation, enable integration with WSL.
 
-Open Docker Desktop and go to:
+Open Docker Desktop and navigate to the WSL integration settings.
 
 ```
 Settings → Resources → WSL Integration
@@ -90,7 +90,7 @@ Settings → Resources → WSL Integration
 
 Enable integration with your Linux distribution (for example **Ubuntu**).
 
-Verify Docker works inside WSL:
+Verify Docker works inside WSL.
 
 ```
 docker --version
@@ -107,7 +107,7 @@ In some Windows/WSL setups, Docker may mount `.gitconfig` as a directory instead
 
 To avoid this issue, create the file manually and configure your identity.
 
-Run inside WSL:
+Run these commands inside WSL.
 
 ```
 rm -rf ~/.gitconfig
@@ -116,7 +116,7 @@ git config --global user.name "Your Name"
 git config --global user.email "your_email@example.com"
 ```
 
-Verify that `.gitconfig` is a file:
+Verify that `.gitconfig` is a file.
 
 ```
 ls -l ~/.gitconfig

@@ -31,13 +31,13 @@ splent version [--json]
 
 ## Description
 
-Displays the full version state of the workspace in a single view:
+Displays the full version state of the workspace in a single view.
 
 - `splent_cli` and `splent_framework` versions, read directly from their `pyproject.toml` files in the workspace (always up to date, regardless of when the editable install was last run)
 - Python version
 - Active product and its version
 - Every feature declared in `[tool.splent].features`, with its pinned version and whether it is present in the local cache
-- A short **fingerprint** — an 8-character hash of the entire version state
+- A short **fingerprint**, an 8-character hash of the entire version state
 
 {: .important }
 Two workspaces with the same fingerprint are identical in terms of versions. Use it when reporting bugs or comparing environments.

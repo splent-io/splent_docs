@@ -24,14 +24,14 @@ splent check:deps
 
 | Check | Pass | Fail/Warn |
 |-------|------|-----------|
-| Declared dependencies | All `requires` entries in `feature.toml` resolve to an installed feature | Fail: missing dependency |
-| Signal connections | Importing a feature's `signals.py` succeeds and all `@<signal>.connect` handlers register without errors | Warn: import error or missing signal source |
-| Circular dependencies | No circular `requires` chains detected | Fail: cycle found |
-| Version compatibility | Dependent feature's version constraint is satisfied by the installed version | Warn: version mismatch |
+| Declared dependencies | All `requires` entries in `feature.toml` resolve to an installed feature | Fail (missing dependency) |
+| Signal connections | Importing a feature's `signals.py` succeeds and all `@<signal>.connect` handlers register without errors | Warn (import error or missing signal source) |
+| Circular dependencies | No circular `requires` chains detected | Fail (cycle found) |
+| Version compatibility | Dependent feature's version constraint is satisfied by the installed version | Warn (version mismatch) |
 
 ## Signal validation
 
-Since v1.2.7, features use [blinker signals](/foundations/feature-lifecycle#signal-based-decoupling) for cross-feature business logic. `check:deps` verifies that:
+Since v1.2.7, features use [blinker signals](/foundations/feature-lifecycle/signals) for cross-feature business logic. `check:deps` verifies the following.
 
 1. The emitting feature (e.g., `splent_feature_auth`) is installed and its signal (e.g., `user_registered`) is importable.
 2. Each listening feature's `signals.py` can import and connect to the signal without errors.
@@ -59,7 +59,7 @@ Since v1.2.7, features use [blinker signals](/foundations/feature-lifecycle#sign
 
 ## See also
 
-- [Feature lifecycle — Signal-based decoupling](/foundations/feature-lifecycle#signal-based-decoupling) — the pattern `check:deps` validates
-- [check:features](/cli/check/features) — validates cache, symlinks, and install state
-- [feature:status](/cli/feature/status) — lifecycle state (declared to active)
-- [feature:order](/cli/feature/order) — topological install order based on dependencies
+- [Feature lifecycle (Signal-based decoupling)](/foundations/feature-lifecycle/signals). The pattern `check:deps` validates
+- [check:features](/cli/check/features). Validates cache, symlinks, and install state
+- [feature:status](/cli/feature/status). Lifecycle state (declared to active)
+- [feature:order](/cli/feature/order). Topological install order based on dependencies

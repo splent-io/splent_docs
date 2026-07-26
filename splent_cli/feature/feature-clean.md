@@ -33,12 +33,12 @@ splent feature:clean <feature_ref> [--apply]
 
 ## Description
 
-Analyzes a feature's source files to detect which [archetype](/foundations/feature-anatomy#feature-archetypes) it really is (`full`, `light`, `config`, or `service`), then identifies files that are:
+Analyzes a feature's source files to detect which [archetype](/foundations/feature-anatomy/archetypes) it really is (`full`, `light`, `config`, or `service`), then identifies the following kinds of files.
 
 - **Not needed** by the detected archetype (e.g., `models.py` in a `config` feature)
 - **Empty stubs** with no real content (scaffold placeholders with only comments or `pass`)
 
-By default this is a **dry-run** — it shows what would be removed without touching anything. Use `--apply` to actually delete the files.
+By default this is a **dry-run**. It shows what would be removed without touching anything. Use `--apply` to actually delete the files.
 
 ---
 
@@ -73,7 +73,7 @@ $ splent feature:clean splent_feature_redis
   Dry-run — run with --apply to remove these files.
 ```
 
-Then to actually clean:
+Then run it again with `--apply` to actually clean.
 
 ```
 $ splent feature:clean splent_feature_redis --apply
@@ -88,7 +88,7 @@ $ splent feature:clean splent_feature_redis --apply
 
 ## How archetype detection works
 
-The command reads actual file contents (not metadata) to determine the real archetype:
+The command reads actual file contents (not metadata) to determine the real archetype.
 
 | Check | Result |
 |-------|--------|
@@ -122,7 +122,7 @@ The command reads actual file contents (not metadata) to determine the real arch
 | `tests/e2e/` | Not needed by archetype |
 | `tests/load/` | Not needed by archetype |
 
-Files that are **never removed**: `__init__.py`, `pyproject.toml`, `.gitignore`, `MANIFEST.in`, `tests/conftest.py`, `tests/unit/`.
+Files that are **never removed** are `__init__.py`, `pyproject.toml`, `.gitignore`, `MANIFEST.in`, `tests/conftest.py`, and `tests/unit/`.
 
 ---
 
@@ -136,6 +136,6 @@ Files that are **never removed**: `__init__.py`, `pyproject.toml`, `.gitignore`,
 
 ## See also
 
-- [`feature:create`](/cli/feature/create) — scaffold with the right type from the start
-- [`feature:contract`](/cli/feature/contract) — update the contract after cleaning
-- [Feature archetypes](/foundations/feature-anatomy#feature-archetypes) — when to use each type
+- [`feature:create`](/cli/feature/create). Scaffold with the right type from the start
+- [`feature:contract`](/cli/feature/contract). Update the contract after cleaning
+- [Feature archetypes](/foundations/feature-anatomy/archetypes). When to use each type

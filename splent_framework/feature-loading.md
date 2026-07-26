@@ -24,7 +24,7 @@ The feature loading subsystem is responsible for taking the raw list of feature 
 
 ## Overview
 
-The loading pipeline has 5 phases, each handled by a dedicated class:
+The loading pipeline has 5 phases, each handled by a dedicated class.
 
 ```
 FeatureManager                ← entry point (called from create_splent_app)
@@ -40,7 +40,7 @@ FeatureManager                ← entry point (called from create_splent_app)
 
 ## FeatureManager
 
-**File:** `managers/feature_manager.py`
+**File**. `managers/feature_manager.py`
 
 The public API. Called once per app startup.
 
@@ -58,7 +58,7 @@ FeatureManager(app, strict=False).register_features()
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `app` | — | Flask application instance |
+| `app` | (required) | Flask application instance |
 | `strict` | `False` | If `True`, raise `FeatureError` on any missing optional submodule. If `False`, missing `routes`, `models`, `hooks` are silently ignored. |
 
 ### Methods
@@ -72,7 +72,7 @@ FeatureManager(app, strict=False).register_features()
 
 ## FeatureRef
 
-**File:** `managers/feature_loader.py`
+**File**. `managers/feature_loader.py`
 
 Immutable value object representing a single feature reference.
 
@@ -87,7 +87,7 @@ class FeatureRef:
 
 ### `import_name()`
 
-Returns the fully qualified Python import path:
+Returns the fully qualified Python import path.
 
 ```python
 ref.import_name()  # → "splent_io.splent_feature_auth"
@@ -95,9 +95,9 @@ ref.import_name()  # → "splent_io.splent_feature_auth"
 
 ---
 
-## Phase 1 — Parse (`FeatureEntryParser`)
+## Phase 1. Parse (`FeatureEntryParser`)
 
-**File:** `managers/feature_loader.py`
+**File**. `managers/feature_loader.py`
 
 Converts raw `pyproject.toml` entry strings into `FeatureRef` objects.
 
@@ -114,19 +114,19 @@ The default namespace (`splent-io`) is used when no org is specified. Filesystem
 
 ---
 
-## Phase 2 — Resolve (`FeatureLoadOrderResolver`)
+## Phase 2. Resolve (`FeatureLoadOrderResolver`)
 
-**File:** `managers/feature_order.py`
+**File**. `managers/feature_order.py`
 
 Reorders the raw feature list so that every dependency appears before the features that require it.
 
 ### Algorithm
 
-1. Parse the UVL file to extract:
+1. Parse the UVL file to extract two things.
    - A `{short_name → package_name}` mapping (from feature attribute blocks)
    - Implication constraints (`A => B` means "A requires B")
-2. Build a directed graph: if `A => B`, add edge `B → A` (B must come before A)
-3. Run **stable Kahn's topological sort**:
+2. Build a directed graph. If `A => B`, add edge `B → A` (B must come before A)
+3. Run **stable Kahn's topological sort**.
    - Use a min-heap seeded with all zero-in-degree nodes to preserve original order for independent features
    - Detect cycles and raise `FeatureError` if found
 4. Return the reordered `FeatureRef` list
@@ -144,7 +144,7 @@ Circular dependency detected among features: ['auth', 'profile'].
 
 ### Example
 
-Given these UVL constraints:
+Suppose the UVL has these constraints.
 
 ```uvl
 constraints
@@ -153,13 +153,13 @@ constraints
     reset => mail
 ```
 
-And this `pyproject.toml` order:
+And suppose `pyproject.toml` declares this order.
 
 ```
 redis, public, mail, confirmemail, auth, profile, reset
 ```
 
-The resolved load order is:
+The resolved load order follows.
 
 ```
 1  redis
@@ -175,9 +175,9 @@ This is the same order shown by `splent feature:order` and used by `db:seed`.
 
 ---
 
-## Phase 3 — Validate (`FeatureStructureValidator`)
+## Phase 3. Validate (`FeatureStructureValidator`)
 
-For each feature, checks that the resolved directory contains:
+For each feature, checks that the resolved directory contains the following layout.
 
 ```
 <feature_dir>/
@@ -190,18 +190,18 @@ Returns `(src_root, org_ns_dir, pkg_dir)`. Raises `FeatureError` if the layout i
 
 ---
 
-## Phase 4 — Import (`FeatureImporter`)
+## Phase 4. Import (`FeatureImporter`)
 
-1. **Resolve symlink** (`FeatureLinkResolver`) — looks for the feature directory under the product's `features/<org_safe>/` directory. Tries `<name>@<version>` first, falls back to `<name>`, then any prefix match.
-2. **Add to sys.path** — inserts `src_root` into `sys.path` so that `import splent_io.splent_feature_auth` works.
-3. **Import the package** — imports the feature root package via `importlib.import_module(ref.import_name())`.
-4. **Import submodules** — attempts to import conventional submodules in order: `routes`, `models`, `hooks`. Missing submodules are silently ignored in lenient mode (`strict=False`), or raise `FeatureError` in strict mode.
+1. **Resolve symlink** (`FeatureLinkResolver`). Looks for the feature directory under the product's `features/<org_safe>/` directory. Tries `<name>@<version>` first, falls back to `<name>`, then any prefix match.
+2. **Add to sys.path**. Inserts `src_root` into `sys.path` so that `import splent_io.splent_feature_auth` works.
+3. **Import the package**. Imports the feature root package via `importlib.import_module(ref.import_name())`.
+4. **Import submodules**. Attempts to import conventional submodules in order (`routes`, `models`, `hooks`). Missing submodules are silently ignored in lenient mode (`strict=False`), or raise `FeatureError` in strict mode.
 
 ---
 
-## Phase 5 — Integrate (`FeatureIntegrator`)
+## Phase 5. Integrate (`FeatureIntegrator`)
 
-The integration phase wires each feature into the running Flask app. It runs 5 sub-steps in this fixed order:
+The integration phase wires each feature into the running Flask app. It runs 5 sub-steps in this fixed order.
 
 ### 5a. Config injection (`inject_config`)
 
@@ -213,7 +213,7 @@ Applies any model extensions declared by the feature. This is how refinement fea
 
 ### 5c. Feature init (`init_feature`)
 
-Calls `<feature>.init_feature(app)` if the function is present in `__init__.py`. This is the feature's main startup hook — register template hooks, initialize extensions, configure services.
+Calls `<feature>.init_feature(app)` if the function is present in `__init__.py`. This is the feature's main startup hook, used to register template hooks, initialize extensions, and configure services.
 
 ### 5d. Service overrides (`apply_service_overrides`)
 
@@ -231,20 +231,20 @@ The `RefinementRegistry` is populated **before** the loading pipeline runs and i
 
 When a refinement feature is declared in `pyproject.toml`, the framework parses its `[tool.splent.contract.refines]` section to build a map of what it overrides. This map is available to `FeatureIntegrator` so that model extensions and service overrides are applied at the correct point in the pipeline.
 
-The registry is read-only during loading — no feature can modify it at runtime.
+The registry is read-only during loading. No feature can modify it at runtime.
 
 ---
 
 ## Service locator
 
-The framework provides a lightweight service locator for cross-feature service resolution:
+The framework provides a lightweight service locator for cross-feature service resolution.
 
 | Function | Description |
 |----------|-------------|
 | `register_service(name, cls)` | Register a service class under a string name |
 | `get_service_class(name)` | Look up the current class for a service name |
 
-Features register their services during `init_feature(app)`:
+Features register their services during `init_feature(app)`.
 
 ```python
 from splent_framework.services.service_locator import register_service
@@ -253,7 +253,7 @@ def init_feature(app):
     register_service("authentication", AuthenticationService)
 ```
 
-Other features (or the product) retrieve the class by name:
+Other features (or the product) retrieve the class by name.
 
 ```python
 from splent_framework.services.service_locator import get_service_class
@@ -269,7 +269,7 @@ When a refinement feature overrides a service via `apply_service_overrides`, the
 
 Features can override templates from other features (or the product) by placing a file at the same relative path in their own `templates/` directory.
 
-This works automatically via Flask's Jinja template loader order. Because features are registered as blueprints in topological order, a refinement feature's templates directory is searched **after** the base feature's. To override a base template, the refinement feature places a template at the same path — Flask's blueprint loader resolves it based on registration order.
+This works automatically via Flask's Jinja template loader order. Because features are registered as blueprints in topological order, a refinement feature's templates directory is searched **after** the base feature's. To override a base template, the refinement feature places a template at the same path. Flask's blueprint loader resolves it based on registration order.
 
 No configuration is needed. The loader order follows the feature load order.
 
@@ -321,13 +321,13 @@ register_blueprint(bp)        ← framework, per Blueprint (5e)
 inject_context_vars(app)      ← __init__.py, called later by JinjaManager
 ```
 
-`inject_context_vars` is not called during feature loading — it is collected by `JinjaManager` and called on every request as part of the context processor pipeline.
+`inject_context_vars` is not called during feature loading. It is collected by `JinjaManager` and called on every request as part of the context processor pipeline.
 
 ---
 
 ## Error handling
 
-All errors during feature loading raise `FeatureError` (importable from `splent_framework.managers.feature_loader`):
+All errors during feature loading raise `FeatureError` (importable from `splent_framework.managers.feature_loader`).
 
 ```python
 from splent_framework.managers.feature_loader import FeatureError
@@ -341,10 +341,10 @@ In `strict=True` mode, any missing submodule or hook raises `FeatureError` immed
 
 ## See also
 
-- [`feature:order`](/cli/feature/order) — CLI command that uses `FeatureLoadOrderResolver`
-- [`feature:xray`](/cli/feature/xray) — inspect extension points, hooks, and refinements
-- [`db:seed`](/cli/database/seed) — runs seeders in the same topological order
-- [Application initialization](/framework/application-initialization) — where `FeatureManager` is called
-- [Architecture layers](/framework/architecture-layers) — `BaseBlueprint` used in every feature
-- [Extensibility](/foundations/extensibility) — refinement features, service overrides, template hooks
-- [`feature:contract`](/cli/feature/contract) — update `inject_context_vars` and contract at any time during development
+- [`feature:order`](/cli/feature/order). CLI command that uses `FeatureLoadOrderResolver`
+- [`feature:xray`](/cli/feature/xray). Inspect extension points, hooks, and refinements
+- [`db:seed`](/cli/database/seed). Runs seeders in the same topological order
+- [Application initialization](/framework/application-initialization). Where `FeatureManager` is called
+- [Architecture layers](/framework/architecture-layers). `BaseBlueprint` used in every feature
+- [Extensibility](/foundations/extensibility). Refinement features, service overrides, template hooks
+- [`feature:contract`](/cli/feature/contract). Update `inject_context_vars` and contract at any time during development

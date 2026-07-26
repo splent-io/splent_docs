@@ -10,7 +10,7 @@ nav_order: 3
 # product:validate
 {: .no_toc }
 
-Validate the product: configuration, compatibility, and dependencies.
+Validate the product's configuration, compatibility, and dependencies.
 {: .fs-4 .fw-300 }
 
 ---
@@ -33,7 +33,7 @@ splent product:validate [--pyproject PATH] [--print-config] [--features "feat1,f
 
 ## Description
 
-Runs three validation phases and gives a single verdict:
+Runs three validation phases and gives a single verdict.
 
 | Phase | What it checks | Fails when |
 |-------|---------------|------------|
@@ -69,7 +69,7 @@ All three phases must pass for the product to be valid.
 
 | Option | Description |
 |--------|-------------|
-| `--only` | Run a single phase: `config` (UVL SAT), `compat` (contracts), or `deps` (imports). |
+| `--only` | Run a single phase, `config` (UVL SAT), `compat` (contracts), or `deps` (imports). |
 | `--pyproject` | Override the `pyproject.toml` path. |
 | `--print-config` | Print the resolved feature configuration (0/1 assignment). |
 | `--features` | Validate a comma-separated list of features instead of reading from `pyproject.toml`. |
@@ -94,7 +94,7 @@ splent product:validate --only deps     # Only import constraints
 
 ## See also
 
-- [`feature:compat`](/cli/feature/compat) — compare two specific features
-- [`feature:xray`](/cli/feature/xray) — visualize refinements and hook usage
-- [`product:derive`](/cli/product/derive) — full derivation pipeline (runs validate as pre-flight)
-- [`product:missing`](/cli/product/missing) — list features required but not declared
+- [`feature:compat`](/cli/feature/compat). Compare two specific features
+- [`feature:xray`](/cli/feature/xray). Visualize refinements and hook usage
+- [`product:derive`](/cli/product/derive). Full derivation pipeline (runs validate as pre-flight)
+- [`product:missing`](/cli/product/missing). List features required but not declared

@@ -71,7 +71,7 @@ splent_feature_auth/
 
 ## Docker infrastructure
 
-Features that require external services ship their own Docker infrastructure:
+Features that require external services ship their own Docker infrastructure.
 
 ```
 splent_feature_nginx/
@@ -106,5 +106,5 @@ Products reference features through relative symlinks in `{product}/features/{or
 
 ## See also
 
-- [Key files](/foundations/feature-anatomy/key-files) — what each file does
-- [Archetypes](/foundations/feature-anatomy/archetypes) — which files each type needs
+- [Key files](/foundations/feature-anatomy/key-files). What each file does
+- [Archetypes](/foundations/feature-anatomy/archetypes). Which files each type needs

@@ -66,7 +66,7 @@ splent feature:xray --validate                # Run all validation checks
 
 ## Product layout hooks
 
-When `--hooks` is active (or no flags are given), the output includes a **layout hook map** showing which feature fills each slot in the product's `base_template.html`:
+When `--hooks` is active (or no flags are given), the output includes a **layout hook map** showing which feature fills each slot in the product's `base_template.html`.
 
 ```
   Product layout hooks
@@ -84,13 +84,13 @@ When `--hooks` is active (or no flags are given), the output includes a **layout
   layout.modals                     (empty)
 ```
 
-Multiple features can contribute to the same slot — they are listed in load order.
+Multiple features can contribute to the same slot. They are listed in load order.
 
 ---
 
 ## Feature extension points
 
-For each feature, shows what it declares as extensible in `[tool.splent.contract.extensible]`:
+For each feature, shows what it declares as extensible in `[tool.splent.contract.extensible]`.
 
 ```
   Extension points — splent_feature_auth
@@ -107,7 +107,7 @@ For each feature, shows what it declares as extensible in `[tool.splent.contract
 
 ## Refinement map
 
-Shows what has been overridden by refinement features:
+Shows what has been overridden by refinement features.
 
 ```
   Refinement map
@@ -119,7 +119,7 @@ Shows what has been overridden by refinement features:
   auth                hook       layout.anonymous_sidebar   premium_auth
 ```
 
-This is the runtime view of the `RefinementRegistry` — it shows exactly what is overridden and by whom.
+This is the runtime view of the `RefinementRegistry`. It shows exactly what is overridden and by whom.
 
 ---
 
@@ -141,7 +141,7 @@ splent feature:xray --validate
 | 4 | **Blueprints** | error | Detects blueprint name collisions across features. |
 | 5 | **Commands** | error | Detects CLI command name collisions across features. |
 | 6 | **Signals** | error | Detects signal name collisions (two features emitting the same signal). |
-| 7 | **Hooks** | info | Reports shared hook slots (multiple features contributing to the same slot). This is informational — hooks are additive by design. |
+| 7 | **Hooks** | info | Reports shared hook slots (multiple features contributing to the same slot). This is informational. Hooks are additive by design. |
 | 8 | **Layout hooks** | info | Reports unused hook slots declared in the product layout. |
 | 9 | **Refinement targets** | error | Validates that every refinement override targets a point declared as extensible by the base feature. |
 
@@ -168,9 +168,9 @@ splent feature:xray --validate
 
 ## Description
 
-`feature:xray` reads the feature contract (`[tool.splent.contract]` in `pyproject.toml`) — including services, models, routes, hooks, commands, and signals — and the runtime `RefinementRegistry` to produce a complete picture of a feature's integration surface.
+`feature:xray` reads the feature contract (`[tool.splent.contract]` in `pyproject.toml`), including services, models, routes, hooks, commands, and signals, as well as the runtime `RefinementRegistry` to produce a complete picture of a feature's integration surface.
 
-It is useful for:
+It is useful for the following.
 
 - Understanding which slots in the product layout are filled and by whom
 - Verifying that a refinement feature is correctly overriding its target
@@ -182,8 +182,8 @@ It is useful for:
 
 ## See also
 
-- [`feature:hooks`](/cli/feature/hooks) — list hook registrations for a single feature
-- [`feature:contract`](/cli/feature/contract) — infer and update the feature contract
-- [Template system](/framework/template-system) — how hooks work at runtime
-- [Feature loading](/framework/feature-loading) — the integration pipeline and RefinementRegistry
-- [Extensibility](/foundations/extensibility) — how extension points and refinements work
+- [`feature:hooks`](/cli/feature/hooks). List hook registrations for a single feature
+- [`feature:contract`](/cli/feature/contract). Infer and update the feature contract
+- [Template system](/framework/template-system). How hooks work at runtime
+- [Feature loading](/framework/feature-loading). The integration pipeline and RefinementRegistry
+- [Extensibility](/foundations/extensibility). How extension points and refinements work

@@ -23,7 +23,7 @@ Synchronize all versioned features declared in the active product.
 splent product:resolve
 ```
 
-Force re-download of features:
+Force re-download of features.
 
 ```
 splent product:resolve --force
@@ -33,7 +33,7 @@ splent product:resolve --force
 
 ## Description
 
-This command:
+This command does the following.
 
 - Reads the feature list from the product `pyproject.toml`.
 - Detects versioned features (`feature@version`).

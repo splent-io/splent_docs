@@ -26,4 +26,4 @@ splent spl:list
 
 Lists all Software Product Lines registered in the SPL catalog, displaying their metadata (name, description, feature count, etc.).
 
-Requires **detached mode** — the command operates on the catalog directly, not on a specific product.
+Requires **detached mode**. The command operates on the catalog directly, not on a specific product.

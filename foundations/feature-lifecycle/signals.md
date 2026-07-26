@@ -24,9 +24,9 @@ Features communicate business events through [blinker](https://pypi.org/project/
 
 ## The problem
 
-When a user registers through `splent_feature_auth`, other features need to react:
-- `splent_feature_profile` — create a default profile
-- `splent_feature_confirmemail` — send a verification email
+When a user registers through `splent_feature_auth`, other features need to react.
+- `splent_feature_profile` must create a default profile
+- `splent_feature_confirmemail` must send a verification email
 
 Without signals, `auth` would have to import and call those features directly, creating hard coupling.
 
@@ -96,5 +96,5 @@ def on_user_registered(sender, **kwargs):
 
 ## See also
 
-- [Template hooks](/foundations/extensibility/template-hooks) — presentation-layer integration
-- [Signals framework page](/framework/signals) — API reference
+- [Template hooks](/foundations/extensibility/template-hooks). Presentation-layer integration
+- [Signals framework page](/framework/signals). API reference

@@ -27,7 +27,7 @@ splent feature:hook:add <feature_ref> <slot> <function_name>
 
 | Argument | Description |
 |----------|-------------|
-| `<feature_ref>` | Editable feature: `splent_feature_notes` or `splent-io/splent_feature_notes` |
+| `<feature_ref>` | Editable feature, `splent_feature_notes` or `splent-io/splent_feature_notes` |
 | `<slot>` | Hook slot name, e.g. `layout.sidebar` or `nav.top_links` |
 | `<function_name>` | Python function name for the hook callback, e.g. `render_notes_sidebar` |
 
@@ -43,14 +43,14 @@ splent feature:hook:add splent_feature_notes layout.sidebar render_notes_sidebar
 
 ## Description
 
-This command:
+This command does the following.
 
 1. If `hooks.py` does not exist, creates it with the standard framework imports.
 2. Appends a function stub for `<function_name>`.
 3. Appends a `register_template_hook("<slot>", <function_name>)` call.
 4. Updates `[tool.splent.contract.provides].hooks` in `pyproject.toml`.
 
-The generated stub in `hooks.py`:
+The generated stub in `hooks.py`.
 
 ```python
 def render_notes_sidebar():
@@ -74,6 +74,6 @@ Replace the stub body with a `render_template(...)` call or any HTML string.
 
 ## See also
 
-- [`feature:hooks`](/cli/feature/hooks) — list current hooks
-- [`feature:hook:remove`](/cli/feature/hook-remove) — remove a hook
-- [Template system](/framework/template-system) — hook slot naming conventions
+- [`feature:hooks`](/cli/feature/hooks). List current hooks
+- [`feature:hook:remove`](/cli/feature/hook-remove). Remove a hook
+- [Template system](/framework/template-system). Hook slot naming conventions

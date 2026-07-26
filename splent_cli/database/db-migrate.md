@@ -25,23 +25,23 @@ splent db:migrate [FEATURE] [-m MESSAGE]
 | Option | Description |
 |--------|-------------|
 | `-m` | Migration message (defaults to feature name). |
-| `--empty` | Generate a **blank** migration (no autogenerate) and keep it for manual editing. Requires a `FEATURE` argument. Use it for refinement features that add columns to a base feature's table — Alembic cannot autodetect runtime-injected mixins, so the empty migration would otherwise be removed. |
+| `--empty` | Generate a **blank** migration (no autogenerate) and keep it for manual editing. Requires a `FEATURE` argument. Use it for refinement features that add columns to a base feature's table. Alembic cannot autodetect runtime-injected mixins, so the empty migration would otherwise be removed. |
 
 ### Examples
 
-Migrate all features:
+Migrate all features.
 
 ```
 splent db:migrate
 ```
 
-Migrate a single feature with a descriptive message:
+Migrate a single feature with a descriptive message.
 
 ```
 splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 ```
 
-Create a blank migration to edit by hand (refinement features):
+Create a blank migration to edit by hand (refinement features).
 
 ```
 splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
@@ -51,31 +51,31 @@ splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes
 
 ## Description
 
-For each feature (or the specified one), this command:
+For each feature (or the specified one), this command does the following.
 
 1. Generates new migration scripts by comparing the current models against the database schema (`alembic revision --autogenerate`).
-2. **Detects empty migrations** (no schema changes) and removes them automatically — preventing accumulation of stub files with only `pass`.
+2. **Detects empty migrations** (no schema changes) and removes them automatically, preventing accumulation of stub files with only `pass`.
 
 Each feature uses an isolated Alembic version table named `alembic_<feature_name>`, so migrations never interfere with each other.
 
 Migration directories are resolved via the product's `features/` symlinks first, falling back to `importlib` for pip-installed features.
 
 {: .important }
-> `db:migrate` only **generates** migration files — it does not apply them. Use `db:upgrade` to apply pending migrations after reviewing the generated files.
+> `db:migrate` only **generates** migration files. It does not apply them. Use `db:upgrade` to apply pending migrations after reviewing the generated files.
 
 ---
 
 ## Refinement features
 
-Refinement features add columns to a base feature's table through a mixin that is injected **at runtime** (`refine_model`). Alembic's autogenerate compares the *base* models against the database and therefore does **not** see those mixin columns — a plain `db:migrate` would generate an empty migration and remove it automatically.
+Refinement features add columns to a base feature's table through a mixin that is injected **at runtime** (`refine_model`). Alembic's autogenerate compares the *base* models against the database and therefore does **not** see those mixin columns. A plain `db:migrate` would generate an empty migration and remove it automatically.
 
-For these features, generate a **blank** migration with `--empty` and write the `upgrade()`/`downgrade()` by hand:
+For these features, generate a **blank** migration with `--empty` and write the `upgrade()`/`downgrade()` by hand.
 
 ```
 splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
 ```
 
-Then edit the generated file in `migrations/versions/`, targeting the **base feature's** table (e.g. `notes`, not `notes_tags`):
+Then edit the generated file in `migrations/versions/`, targeting the **base feature's** table (e.g. `notes`, not `notes_tags`).
 
 ```python
 def upgrade():
@@ -86,7 +86,7 @@ def downgrade():
     op.drop_column("notes", "tags")
 ```
 
-Apply it with `db:upgrade`. See [Tutorial 6 — Extend with refinement](/tutorials/refinement) for the full walkthrough.
+Apply it with `db:upgrade`. See [Tutorial 6 (Extend with refinement)](/tutorials/refinement) for the full walkthrough.
 
 ---
 
@@ -98,7 +98,7 @@ Migrations are applied in **dependency order** based on UVL constraints. For exa
 
 ## Migration system
 
-SPLENT uses a per-feature migration layout:
+SPLENT uses a per-feature migration layout.
 
 ```
 src/splent_io/<feature>/
@@ -109,7 +109,7 @@ src/splent_io/<feature>/
     └── versions/
 ```
 
-The central tracking table:
+The central tracking table.
 
 ```sql
 CREATE TABLE splent_migrations (
@@ -129,7 +129,7 @@ CREATE TABLE splent_migrations (
 
 ## See also
 
-- [db:upgrade](/cli/database/upgrade) — Apply pending migrations
-- [db:status](/cli/database/status) — Show current migration status
-- [db:rollback](/cli/database/rollback) — Roll back migrations
-- [db:reset](/cli/database/reset) — Drop all tables and re-apply migrations
+- [db:upgrade](/cli/database/upgrade). Apply pending migrations
+- [db:status](/cli/database/status). Show current migration status
+- [db:rollback](/cli/database/rollback). Roll back migrations
+- [db:reset](/cli/database/reset). Drop all tables and re-apply migrations

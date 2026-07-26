@@ -26,7 +26,7 @@ splent feature:fork <feature_name> [--version <version>]
 splent feature:fork notepad
 ```
 
-Specify version:
+Specify a version.
 
 ```
 splent feature:fork notepad --version v1.2.7
@@ -36,7 +36,7 @@ splent feature:fork notepad --version v1.2.7
 
 ## Description
 
-This command:
+This command does the following.
 
 1. Forks the feature repository from `splent-io` into your GitHub account.
 2. Waits until the fork is ready.
@@ -48,7 +48,7 @@ The cloned version defaults to `v1.0.0` unless specified.
 
 ## Requirements
 
-Environment variables:
+Environment variables.
 
 - `GITHUB_TOKEN`
 - `GITHUB_USER`
@@ -59,10 +59,10 @@ The token must have permission to create forks.
 
 ## Result
 
-After execution:
+After execution.
 
 - A fork exists under your GitHub account.
-- The forked repository is cloned into:
+- The forked repository is cloned into this path.
 
 ```
 <workspace>/.splent_cache/features/<your_namespace>/<feature_name>@<version>/

@@ -25,25 +25,25 @@ splent db:seed [<feature_name>] [--reset] [-y]
 
 ## Examples
 
-Run all seeders:
+Run all seeders.
 
 ```
 splent db:seed
 ```
 
-Seed only one feature:
+Seed only one feature.
 
 ```
 splent db:seed splent_feature_auth
 ```
 
-Clear all data and re-seed from scratch:
+Clear all data and re-seed from scratch.
 
 ```
 splent db:seed --reset -y
 ```
 
-This deletes all row data (using `DELETE`, not `DROP`) — tables, migrations, and schema stay intact.
+This deletes all row data (using `DELETE`, not `DROP`). Tables, migrations, and schema stay intact.
 
 ---
 
@@ -63,13 +63,13 @@ Discovers and runs `seeders.py` from each installed feature.
 
 ### Topological execution order
 
-Seeders run in the **same topological order** as `feature:order` — features that depend on others always seed after their dependencies. This matters when a seeder creates data that references models from another feature (e.g. `splent_feature_auth` creates `User` records before `splent_feature_profile` creates `UserProfile` records that reference them).
+Seeders run in the **same topological order** as `feature:order`. Features that depend on others always seed after their dependencies. This matters when a seeder creates data that references models from another feature (e.g. `splent_feature_auth` creates `User` records before `splent_feature_profile` creates `UserProfile` records that reference them).
 
 The order is resolved from the product's UVL constraints. If no UVL is available, the `pyproject.toml` declaration order is used.
 
 ### Writing a seeder
 
-Each feature's `seeders.py` must contain a class that extends `BaseSeeder` and implements `run()`:
+Each feature's `seeders.py` must contain a class that extends `BaseSeeder` and implements `run()`.
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
@@ -91,7 +91,7 @@ There is no `priority` attribute. Execution order is determined exclusively by t
 
 ### Duplicate data
 
-If the database already contains seeded data and you run `db:seed` without `--reset`, seeders will fail on duplicate entries:
+If the database already contains seeded data and you run `db:seed` without `--reset`, seeders will fail on duplicate entries.
 
 ```
 ❌ AuthSeeder: duplicate data detected.
@@ -99,7 +99,7 @@ If the database already contains seeded data and you run `db:seed` without `--re
    Run: splent db:seed --reset
 ```
 
-Use `--reset` to clear all data before re-seeding. This only deletes row data — tables, migrations, and schema stay intact.
+Use `--reset` to clear all data before re-seeding. This only deletes row data. Tables, migrations, and schema stay intact.
 
 ### `--reset` vs `db:reset`
 
@@ -122,6 +122,6 @@ Use `db:seed --reset` for day-to-day development. Use `db:reset` only when the s
 
 ## See also
 
-- [`feature:order`](/cli/feature/order) — inspect the topological order before seeding
-- [`db:reset`](/cli/database/reset) — wipe the database
-- [`db:upgrade`](/cli/database/upgrade) — apply migrations before seeding
+- [`feature:order`](/cli/feature/order). Inspect the topological order before seeding
+- [`db:reset`](/cli/database/reset). Wipe the database
+- [`db:upgrade`](/cli/database/upgrade). Apply migrations before seeding

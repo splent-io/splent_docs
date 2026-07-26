@@ -16,13 +16,13 @@ Manage `.env` files for a feature (based on the feature symlink inside the activ
 
 ## Usage
 
-Show resolved paths / status:
+Show resolved paths / status.
 
 ```
 splent feature:env <feature_name>
 ```
 
-Generate the feature `.env`:
+Generate the feature `.env`.
 
 ```
 splent feature:env <feature_name> --generate --dev
@@ -44,12 +44,12 @@ splent feature:env splent_feature_auth --generate --dev
 
 ## Description
 
-This command:
+This command does the following.
 
 - Reads the active product `pyproject.toml` and locates the matching feature entry (including version if present).
 - Resolves the feature symlink in `<product>/features/`.
 - Works with the feature `docker/` directory.
-- When `--generate` is used, creates `docker/.env` from:
+- When `--generate` is used, creates `docker/.env` from these sources.
   - `.env.<env>.example` if present (`dev` or `prod`)
   - otherwise `.env.example`
 

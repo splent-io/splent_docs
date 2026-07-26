@@ -10,7 +10,7 @@ nav_order: 1
 # Template hooks
 {: .no_toc }
 
-Named insertion points where features inject HTML at runtime. A feature registers a callback, the template renders it — no file modifications needed.
+Named insertion points where features inject HTML at runtime. A feature registers a callback and the template renders it. No file modifications needed.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -37,7 +37,7 @@ Both use the same API. The only difference is where the slot lives.
 
 The product's `base_template.html` declares hook slots. Features register callbacks for these slots.
 
-In the product's `pyproject.toml`:
+The hooks are listed in the product's `pyproject.toml`.
 
 ```toml
 [tool.splent.layout]
@@ -100,11 +100,11 @@ Hooks are **additive**. Both `auth` and `profile` can register for `layout.navba
 
 ## Inter-feature hooks
 
-Product hooks live in the product layout. Inter-feature hooks live in a **feature's own templates** — they let other features inject UI into a base feature.
+Product hooks live in the product layout. Inter-feature hooks live in a **feature's own templates**. They let other features inject UI into a base feature.
 
 ### The pattern
 
-1. **Base feature** declares a slot in its template:
+1. **Base feature** declares a slot in its template.
 
 {% raw %}
 ```html
@@ -114,7 +114,7 @@ Product hooks live in the product layout. Inter-feature hooks live in a **featur
 ```
 {% endraw %}
 
-2. **Refinement feature** registers a callback:
+2. **Refinement feature** registers a callback.
 
 ```python
 register_template_hook("notes.create.form_extra", tags_form_field)
@@ -124,7 +124,7 @@ If no feature registers for a slot, it renders nothing.
 
 ### Passing context to hooks
 
-Hook callbacks can receive arguments:
+Hook callbacks can receive arguments.
 
 {% raw %}
 ```html
@@ -149,7 +149,7 @@ register_template_hook("notes.index.note_extra", note_tag_badges)
 
 ### Making form hooks work end-to-end
 
-When a hook injects a form field, the base feature's route passes extra data through:
+When a hook injects a form field, the base feature's route passes extra data through.
 
 ```python
 FORM_BASE_FIELDS = {"title", "content"}
@@ -164,11 +164,11 @@ def create():
         notes_service.create(user_id=current_user.id, title=title, content=content, **extra)
 ```
 
-The base route doesn't know about tags — it just passes extra form data through. Remove the refinement and `**extra` is empty.
+The base route doesn't know about tags. It just passes extra form data through. Remove the refinement and `**extra` is empty.
 
 ### Bundle registration via `layout.scripts`
 
-Features register their compiled JS bundles through the `layout.scripts` hook:
+Features register their compiled JS bundles through the `layout.scripts` hook.
 
 ```python
 def auth_scripts():
@@ -177,11 +177,11 @@ def auth_scripts():
 register_template_hook("layout.scripts", auth_scripts)
 ```
 
-Adding or removing a feature automatically adds or removes its JS — no manual edits needed.
+Adding or removing a feature automatically adds or removes its JS, with no manual edits needed.
 
 ### Hook naming convention
 
-Use dot-separated names: `feature.view.slot`.
+Use dot-separated names of the form `feature.view.slot`.
 
 | Hook name | Where it renders |
 |-----------|-----------------|
@@ -196,8 +196,8 @@ Product-level hooks start with `layout.`. Feature-level hooks start with the fea
 
 | Function | Behavior | Use case |
 |----------|----------|----------|
-| `register_template_hook(name, func)` | **Additive** — appends | Multiple features contribute |
-| `replace_template_hook(name, func)` | **Exclusive** — replaces all | Refiner replaces entirely |
+| `register_template_hook(name, func)` | **Additive**, appends | Multiple features contribute |
+| `replace_template_hook(name, func)` | **Exclusive**, replaces all | Refiner replaces entirely |
 
 {: .warning }
 > Use `replace_template_hook` sparingly. It removes **all** prior registrations for that slot.
@@ -206,6 +206,6 @@ Product-level hooks start with `layout.`. Feature-level hooks start with the fea
 
 ## See also
 
-- [Refinement](/foundations/extensibility/refinement) — how features override other features
-- [Extension points](/foundations/extensibility/extension-points) — declaring what can be overridden
-- [`feature:xray`](/cli/feature/xray) — visualize hook usage
+- [Refinement](/foundations/extensibility/refinement). How features override other features
+- [Extension points](/foundations/extensibility/extension-points). Declaring what can be overridden
+- [`feature:xray`](/cli/feature/xray). Visualize hook usage

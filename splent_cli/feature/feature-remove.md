@@ -29,7 +29,7 @@ splent feature:remove <feature_name> [--namespace <namespace>] [--force]
 splent feature:remove splent_feature_auth
 ```
 
-With explicit namespace:
+With explicit namespace.
 
 ```
 splent feature:remove splent_feature_auth --namespace splent-io
@@ -39,7 +39,7 @@ splent feature:remove splent_feature_auth --namespace splent-io
 
 ## Description
 
-This command:
+This command does the following.
 
 1. Checks that no other installed feature depends on `<feature_name>` (dependency guard).
 2. Checks that the feature has not had migrations applied (migration state guard).
@@ -48,7 +48,7 @@ This command:
 5. Removes the feature entry from `splent.manifest.json`.
 6. Uninstalls the feature via `pip uninstall` in the web container and triggers Flask reload.
 
-The running application picks up the removal automatically — no restart or `product:derive` needed. `.splent_cache` is never touched.
+The running application picks up the removal automatically. No restart or `product:derive` needed. `.splent_cache` is never touched.
 
 ---
 
@@ -56,7 +56,7 @@ The running application picks up the removal automatically — no restart or `pr
 
 ### Dependency guard
 
-If another installed feature declares `<feature_name>` in its `[tool.splent.contract.requires].features`, the command aborts:
+If another installed feature declares `<feature_name>` in its `[tool.splent.contract.requires].features`, the command aborts.
 
 ```
 ❌ Cannot remove 'splent_feature_auth': the following installed features depend on it:
@@ -69,7 +69,7 @@ Remove the dependent features first, then remove this one.
 
 ### Migration state guard
 
-If the feature has state `migrated` or `active` in `splent.manifest.json`, the command aborts:
+If the feature has state `migrated` or `active` in `splent.manifest.json`, the command aborts.
 
 ```
 ❌ Feature 'splent_feature_auth' has migrations applied (state: migrated).
@@ -94,13 +94,13 @@ Roll back the feature's migrations before removing it to avoid leaving orphaned 
 ## Requirements
 
 - A product must be selected (`splent product:select`).
-- The feature must be a non-versioned (editable) feature — no `@version` suffix.
+- The feature must be a non-versioned (editable) feature, with no `@version` suffix.
 - `SPLENT_APP` must be set.
 
 ---
 
 ## See also
 
-- [`feature:detach`](/cli/feature/detach) — remove a versioned (pinned) feature
-- [`db:rollback`](/cli/database/rollback) — roll back a feature's migrations before removal
-- [`feature:status`](/cli/feature/status) — check current lifecycle states
+- [`feature:detach`](/cli/feature/detach). Remove a versioned (pinned) feature
+- [`db:rollback`](/cli/database/rollback). Roll back a feature's migrations before removal
+- [`feature:status`](/cli/feature/status). Check current lifecycle states

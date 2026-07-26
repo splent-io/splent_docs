@@ -7,7 +7,7 @@ permalink: /foundations/sources-of-truth/feature-state
 nav_order: 3
 ---
 
-# Feature state — splent.manifest.json
+# Feature state (splent.manifest.json)
 {: .no_toc }
 
 Every product has a `splent.manifest.json` file that tracks the lifecycle state of each feature. It is the authoritative record the CLI and startup scripts use to answer "what state are my features in?".
@@ -37,7 +37,7 @@ Every product has a `splent.manifest.json` file that tracks the lifecycle state 
 
 ## What it governs
 
-`pyproject.toml` declares **which features** a product uses. The UVL declares **which combinations are valid**. `splent.manifest.json` tracks **where each feature stands** in the lifecycle pipeline:
+`pyproject.toml` declares **which features** a product uses. The UVL declares **which combinations are valid**. `splent.manifest.json` tracks **where each feature stands** in the lifecycle pipeline.
 
 | Question | Answered by |
 |----------|-------------|
@@ -91,7 +91,7 @@ Every product has a `splent.manifest.json` file that tracks the lifecycle state 
 | `name` | Feature package name (`splent_feature_auth`) |
 | `version` | Pinned version tag, or `null` for editable |
 | `mode` | `"pinned"` (versioned release) or `"editable"` (development) |
-| `state` | Current lifecycle state: `declared`, `installed`, `migrated`, `active`, `disabled` |
+| `state` | Current lifecycle state, one of `declared`, `installed`, `migrated`, `active`, `disabled` |
 | `declared_at` | When the feature was first added to the product |
 | `installed_at` | When `pip install` completed (set by startup scripts) |
 | `migrated_at` | When `db:upgrade` completed (set by startup scripts) |
@@ -101,7 +101,7 @@ Every product has a `splent.manifest.json` file that tracks the lifecycle state 
 
 ## Lifecycle states
 
-Features progress through a linear pipeline. Each state represents a layer of the system:
+Features progress through a linear pipeline. Each state represents a layer of the system.
 
 ```
 declared  →  installed  →  migrated  →  active
@@ -115,7 +115,7 @@ declared  →  installed  →  migrated  →  active
 | `installed` | Environment | Python package installed, code is importable |
 | `migrated` | Persistence | Database schema applied, tables exist |
 | `active` | Runtime | Blueprints registered, routes exposed, fully operational |
-| `disabled` | Runtime | Installed (possibly migrated) but not activated — blueprints are skipped |
+| `disabled` | Runtime | Installed (possibly migrated) but not activated; blueprints are skipped |
 
 For the full lifecycle diagram and detailed state descriptions, see [Feature lifecycle](/foundations/feature-lifecycle).
 
@@ -148,7 +148,7 @@ For the full lifecycle diagram and detailed state descriptions, see [Feature lif
 
 ## Inspecting feature state
 
-Use `feature:status` to view the manifest as a human-readable table:
+Use `feature:status` to view the manifest as a human-readable table.
 
 ```bash
 splent feature:status
@@ -165,9 +165,9 @@ splent feature:status
   splent_io/splent_feature_mail@v1.2.7       pinned    ●─○─○─○        declared
 ```
 
-Progress dots represent: `declared ─ installed ─ migrated ─ active`
+Progress dots represent `declared ─ installed ─ migrated ─ active`.
 
-Pass `--json` to output the raw manifest:
+Pass `--json` to output the raw manifest.
 
 ```bash
 splent feature:status --json
@@ -179,7 +179,7 @@ If `splent.manifest.json` does not exist, `feature:status` falls back to reading
 
 ## See also
 
-- [Feature lifecycle](/foundations/feature-lifecycle) — full state machine diagram and detailed state descriptions
-- [`feature:status`](/cli/feature/status) — CLI command to inspect the manifest
-- [pyproject.toml](/foundations/sources-of-truth/pyproject) — declares which features are included
-- [UVL feature model](/foundations/sources-of-truth/uvl) — validates feature combinations
+- [Feature lifecycle](/foundations/feature-lifecycle). Full state machine diagram and detailed state descriptions
+- [`feature:status`](/cli/feature/status). CLI command to inspect the manifest
+- [pyproject.toml](/foundations/sources-of-truth/pyproject). Declares which features are included
+- [UVL feature model](/foundations/sources-of-truth/uvl). Validates feature combinations

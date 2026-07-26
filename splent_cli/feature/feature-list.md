@@ -45,7 +45,7 @@ splent feature:list
 
 ## Description
 
-Reads the active product's `pyproject.toml` and displays features from three groups:
+Reads the active product's `pyproject.toml` and displays features from three groups.
 
 | Group | pyproject.toml key | When loaded |
 |-------|-------------------|-------------|
@@ -63,6 +63,6 @@ Empty groups are hidden from the output.
 
 ## See also
 
-- [feature:status](/cli/feature/status) — Show lifecycle state of each feature
-- [feature:order](/cli/feature/order) — Show UVL-based load order
-- [pyproject.toml reference](/foundations/sources-of-truth/pyproject) — Feature group format
+- [feature:status](/cli/feature/status). Show lifecycle state of each feature
+- [feature:order](/cli/feature/order). Show UVL-based load order
+- [pyproject.toml reference](/foundations/sources-of-truth/pyproject). Feature group format

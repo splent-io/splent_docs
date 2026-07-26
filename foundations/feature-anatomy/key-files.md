@@ -24,7 +24,7 @@ What each file in a feature does, with real code from the codebase.
 
 ## `__init__.py`
 
-The entry point. Defines the blueprint, registers services, provides framework hooks:
+The entry point. Defines the blueprint, registers services, and provides framework hooks.
 
 ```python
 # splent_feature_auth/__init__.py
@@ -45,7 +45,7 @@ def inject_context_vars(app):
 
 ## `config.py`
 
-Injects environment variables into `app.config`. This is how the framework tracks env vars and how refinement features (like mailhog overriding mail's SMTP) work:
+Injects environment variables into `app.config`. This is how the framework tracks env vars and how refinement features (like mailhog overriding mail's SMTP) work.
 
 ```python
 import os
@@ -64,7 +64,7 @@ def inject_config(app):
 
 ## `models.py`
 
-SQLAlchemy models. Each model is self-contained — it must not import models from other features:
+SQLAlchemy models. Each model is self-contained. It must not import models from other features.
 
 ```python
 from splent_framework.db import db
@@ -83,7 +83,7 @@ class User(db.Model):
 
 ## `services.py`
 
-Business logic. Extends `BaseService`. Can emit signals for cross-feature communication:
+Business logic. Extends `BaseService`. Can emit signals for cross-feature communication.
 
 ```python
 from splent_framework.services.BaseService import BaseService
@@ -106,7 +106,7 @@ See [Services](/framework/architecture-layers/services) for the full pattern.
 
 ## `repositories.py`
 
-Data access layer. One repository per model:
+Data access layer. One repository per model.
 
 ```python
 from splent_framework.repositories.BaseRepository import BaseRepository
@@ -126,7 +126,7 @@ See [Repositories](/framework/architecture-layers/repositories) for the full pat
 
 ## `routes.py`
 
-Flask routes. Handle HTTP only — delegate logic to services:
+Flask routes. Handle HTTP only and delegate logic to services.
 
 ```python
 from splent_io.splent_feature_auth import auth_bp
@@ -143,7 +143,7 @@ def login():
 
 ## `hooks.py`
 
-Registers template hooks — named slots where this feature injects HTML:
+Registers template hooks, the named slots where this feature injects HTML.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -161,7 +161,7 @@ See [Template hooks](/foundations/extensibility/template-hooks).
 
 ## `commands.py`
 
-CLI commands exposed as `splent feature:<name> <command>`:
+CLI commands exposed as `splent feature:<name> <command>`.
 
 ```python
 import click
@@ -179,7 +179,7 @@ cli_commands = [mail_test]
 
 ## `signals.py`
 
-Listens to signals from upstream features:
+Listens to signals from upstream features.
 
 ```python
 from splent_io.splent_feature_auth.signals import user_registered
@@ -196,7 +196,7 @@ Must be imported in `__init__.py` to register handlers.
 
 ## `decorators.py`
 
-Feature-specific decorators that other features import:
+Feature-specific decorators that other features import.
 
 ```python
 from flask_login import login_required  # noqa: F401
@@ -209,7 +209,7 @@ Makes the dependency explicit for `product:validate`.
 
 ## `seeders.py`
 
-Database seeder for development/test data:
+Database seeder for development/test data.
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
@@ -232,6 +232,6 @@ Per-feature Alembic migrations. Each feature has its own `alembic_<feature>` ver
 
 ## See also
 
-- [Directory structure](/foundations/feature-anatomy/directory-structure) — the full file tree
-- [Architecture layers](/framework/architecture-layers) — how services, repositories, and seeders work
-- [Extensibility](/foundations/extensibility) — hooks, refinement, service locator
+- [Directory structure](/foundations/feature-anatomy/directory-structure). The full file tree
+- [Architecture layers](/framework/architecture-layers). How services, repositories, and seeders work
+- [Extensibility](/foundations/extensibility). Hooks, refinement, service locator

@@ -21,7 +21,7 @@ make help
 ```
 
 `help` is the **default goal**, so a bare `make` (with no target) prints the same
-list instead of silently running setup:
+list instead of silently running setup.
 
 ```
 make
@@ -49,5 +49,5 @@ SPLENT CLI — host-side Make targets
 ## How it works
 
 The list is generated from the `## ` comments next to each target in the
-`Makefile`s, so it never goes stale — adding a documented target makes it appear
+`Makefile`s, so it never goes stale. Adding a documented target makes it appear
 here automatically.

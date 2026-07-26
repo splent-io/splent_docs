@@ -26,8 +26,8 @@ menu is **composed from the installed features** instead of hardcoded per produc
 
 ## What it is
 
-The navigation registry is a small framework module —
-`splent_framework.nav.nav_registry` — that lets each content feature declare
+The navigation registry is a small framework module
+(`splent_framework.nav.nav_registry`) that lets each content feature declare
 **one** entry in the public main navigation from inside its `init_feature(app)`.
 
 A feature that owns a public-facing page (a blog, a projects listing, a team
@@ -40,11 +40,11 @@ theme is free to reorder, relabel, hide, or merge with custom links.
 
 ---
 
-## SPL rationale: the menu is derived, not configured
+## SPL rationale. The menu is derived, not configured
 
 This is the key point. In a Software Product Line, the main menu is a point of
 **variability**, and that variability is resolved at **derivation time** from the
-set of installed features:
+set of installed features.
 
 - Install a content feature → its entry appears in the menu.
 - Remove it and re-derive the product → its entry disappears.
@@ -59,7 +59,7 @@ Adding a page to a product is the same action as adding the feature that owns it
 ## The `register_nav_item` API
 
 Import it from `splent_framework.nav.nav_registry` and call it inside
-`init_feature(app)`:
+`init_feature(app)`.
 
 ```python
 from splent_framework.blueprints.base_blueprint import create_blueprint
@@ -82,20 +82,20 @@ def inject_context_vars(app):
 | `order`   | no  | Sort weight; lower comes first. Defaults to `100`. |
 | `icon`    | no  | Optional icon identifier for themes that render icons. Defaults to `None`. |
 
-The call is **idempotent by `key`**: registering the same key twice does not
+The call is **idempotent by `key`**. Registering the same key twice does not
 create a duplicate entry.
 
-Companion functions:
+Companion functions.
 
-- `get_nav_items()` — returns all declared entries, sorted by `(order, label)`.
-- `clear_nav_items()` — empties the registry.
+- `get_nav_items()`. Returns all declared entries, sorted by `(order, label)`.
+- `clear_nav_items()`. Empties the registry.
 
 You rarely call these two yourself. The framework's `FeatureManager` calls
 `clear_nav_items()` before loading features in
 `register_features()`, so the registry only ever holds the entries for **this**
 product's installed features; the theme calls `get_nav_items()` at render time.
 
-Other content features register their entries the same way — for example
+Other content features register their entries the same way, for example
 `projects`, `tools`, `team`, and `events` each call `register_nav_item(...)` from
 their own `init_feature`.
 
@@ -105,7 +105,7 @@ their own `init_feature`.
 
 A declared entry is the *base* menu. On top of it sits an optional *override*
 that the admin can edit at runtime. The theme's `nav.py` reconciles the two with
-`compose_nav()` every time a page renders:
+`compose_nav()` every time a page renders.
 
 1. Start from the base entries returned by `get_nav_items()`.
 2. Load the override JSON from the settings store under the key `site_nav`.
@@ -115,14 +115,14 @@ that the admin can edit at runtime. The theme's `nav.py` reconciles the two with
 5. Apply `_safe_href` to custom links so external/relative URLs are well-formed.
 6. Dedupe by `key`.
 
-This gives **two levels of variability**:
+This gives **two levels of variability**.
 
 | Level | When | What it controls |
 |-------|------|------------------|
-| **Derivation** | `product:derive` | *Which* features registered an entry — the base menu. |
+| **Derivation** | `product:derive` | *Which* features registered an entry, the base menu. |
 | **Runtime** | admin **Menus** editor | Reorder, hide, or relabel feature entries, and add custom external links. |
 
-Because reconciliation runs at render time, an override can never go stale: if a
+Because reconciliation runs at render time, an override can never go stale. If a
 feature is removed and the product is re-derived, its entry simply disappears
 from the rendered menu even if it still lingers in the stored override.
 
@@ -131,7 +131,7 @@ from the rendered menu even if it still lingers in the stored override.
 ## The admin Menus editor
 
 The runtime override is produced by the **Menus** editor shipped in
-`splent_feature_theme` at `/admin/menus`. The editor lets an administrator:
+`splent_feature_theme` at `/admin/menus`. The editor lets an administrator.
 
 - reorder feature entries,
 - hide entries they don't want shown,
@@ -140,24 +140,24 @@ The runtime override is produced by the **Menus** editor shipped in
 
 It saves the result as an override JSON document in the settings store under the
 `site_nav` key. That document is exactly what `compose_nav()` reconciles against
-the base on every request — it never replaces the base, it layers on top of it.
+the base on every request. It never replaces the base, it layers on top of it.
 
 ---
 
-## Legacy fallback: `SITE_NAV`
+## Legacy fallback (`SITE_NAV`)
 
 If **no** installed feature registered a nav entry, the theme falls back to the
-product-level config `app.config["SITE_NAV"]` (the legacy `site.nav` list — see
+product-level config `app.config["SITE_NAV"]` (the legacy `site.nav` list, see
 [Theme system](/framework/theme-system)). This keeps older products rendering a
 menu during migration.
 
-New products **no longer set `SITE_NAV`**: they let the menu derive from their
+New products **no longer set `SITE_NAV`**. They let the menu derive from their
 installed content features and, optionally, refine it through the Menus editor.
 
 ---
 
 ## See also
 
-- [`hooks.py` & template hooks](/cli/feature/hooks) — inject HTML into layout slots (the other way a feature contributes UI)
-- [Theme system](/framework/theme-system) — how the public shell consumes `site.*` and the `SITE_NAV` fallback
-- [Feature loading](/framework/feature-loading) — when `init_feature` runs and the registry is cleared
+- [`hooks.py` & template hooks](/cli/feature/hooks). Inject HTML into layout slots (the other way a feature contributes UI)
+- [Theme system](/framework/theme-system). How the public shell consumes `site.*` and the `SITE_NAV` fallback
+- [Feature loading](/framework/feature-loading). When `init_feature` runs and the registry is cleared

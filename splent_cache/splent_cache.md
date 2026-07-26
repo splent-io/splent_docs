@@ -14,7 +14,7 @@ The local feature cache stores **pinned (versioned) features** as read-only snap
 
 ## What is the cache
 
-The cache is a directory at `.splent_cache/features/` inside the workspace. It holds **only versioned snapshots** — shallow clones of specific git tags. The cache is **read-only** (filesystem-enforced) and developers should never edit files there directly.
+The cache is a directory at `.splent_cache/features/` inside the workspace. It holds **only versioned snapshots**, shallow clones of specific git tags. The cache is **read-only** (filesystem-enforced) and developers should never edit files there directly.
 
 ```
 .splent_cache/features/
@@ -24,7 +24,7 @@ The cache is a directory at `.splent_cache/features/` inside the workspace. It h
     └── splent_feature_redis@v1.2.7/   ← versioned snapshot (read-only)
 ```
 
-Editable features live at the workspace root, alongside `splent_framework/` and `splent_cli/`:
+Editable features live at the workspace root, alongside `splent_framework/` and `splent_cli/`.
 
 ```
 splent_workspace/
@@ -42,19 +42,19 @@ Namespaces map to GitHub organisations, with `-` replaced by `_` on the filesyst
 
 ## Two kinds of features
 
-**Editable** features have no version suffix in `pyproject.toml` (e.g. `splent-io/splent_feature_auth`). They live at the workspace root as full git clones on the `main` branch — you edit code, commit, and push directly. Changes are reflected immediately without re-installing.
+**Editable** features have no version suffix in `pyproject.toml` (e.g. `splent-io/splent_feature_auth`). They live at the workspace root as full git clones on the `main` branch. You edit code, commit, and push directly. Changes are reflected immediately without re-installing.
 
 **Pinned** features have a version (e.g. `splent-io/splent_feature_auth@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. All files are `chmod` read-only after clone. The CLI blocks operations that would modify them (e.g., `db:migrate` refuses to generate migrations for pinned features).
 
-To transition between modes:
-- **Pinned → editable**: `splent feature:unlock <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
-- **Editable → pinned**: `splent feature:release` + `splent feature:attach` (publishes, clones snapshot, locks)
+There are two transitions between modes.
+- **Pinned → editable**. `splent feature:unlock <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
+- **Editable → pinned**. `splent feature:release` + `splent feature:attach` (publishes, clones snapshot, locks)
 
 ---
 
 ## Symlinks
 
-Products reference features through relative symlinks in `{product}/features/{org}/`:
+Products reference features through relative symlinks in `{product}/features/{org}/`.
 
 ```
 # Pinned → cache
@@ -98,4 +98,4 @@ The CLI provides a dedicated set of commands for inspecting and maintaining the 
 | `cache:clear` | Full or partial cache wipe (by namespace, by feature) |
 
 {: .note }
-`cache:prune` is the safe option — it removes only what no product uses. `cache:clear` is the nuclear option.
+`cache:prune` is the safe option. It removes only what no product uses. `cache:clear` is the nuclear option.

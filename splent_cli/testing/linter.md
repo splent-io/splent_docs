@@ -22,25 +22,25 @@ splent lint [--fix] [--target <target>]...
 
 ### Examples
 
-Lint everything:
+Lint everything.
 
 ```
 splent lint
 ```
 
-Lint and auto-fix + reformat everything:
+Lint and auto-fix + reformat everything.
 
 ```
 splent lint --fix
 ```
 
-Lint only the CLI:
+Lint only the CLI.
 
 ```
 splent lint --target cli
 ```
 
-Fix only the app and its features:
+Fix only the app and its features.
 
 ```
 splent lint --fix --target app --target features
@@ -62,18 +62,18 @@ splent lint --fix --target app --target features
 | `cli` | SPLENT CLI source (`splent_cli/src/splent_cli`) |
 | `framework` | SPLENT Framework source (`splent_framework/src/splent_framework`) |
 | `app` | Active product source (`<product>/src/<product>`) |
-| `features` | All installed features (`<product>/features/`) — symlinks are resolved automatically |
+| `features` | All installed features (`<product>/features/`). Symlinks are resolved automatically |
 
 ---
 
 ## Description
 
-Without `--fix` the command runs:
-- `ruff check` — reports lint violations
-- `ruff format --check` — reports files that need reformatting (without modifying them)
+Without `--fix` the command runs the following.
+- `ruff check`. Reports lint violations
+- `ruff format --check`. Reports files that need reformatting (without modifying them)
 
-With `--fix` the command runs:
-- `ruff check --fix` — fixes auto-fixable lint issues
-- `ruff format` — reformats all code
+With `--fix` the command runs the following.
+- `ruff check --fix`. Fixes auto-fixable lint issues
+- `ruff format`. Reformats all code
 
 Exits with code `2` if any lint or format check fails, making it suitable for use in CI pipelines.

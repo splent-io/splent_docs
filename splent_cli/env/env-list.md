@@ -31,25 +31,25 @@ splent env:list [FILTER] [--keys-only] [--no-mask] [--unset]
 
 ## Examples
 
-List everything:
+List everything.
 
 ```
 splent env:list
 ```
 
-Show only GitHub variables:
+Show only GitHub variables.
 
 ```
 splent env:list GITHUB
 ```
 
-Check what is still missing from the environment:
+Check what is still missing from the environment.
 
 ```
 splent env:list --unset
 ```
 
-Get variable names only (for scripting):
+Get variable names only (for scripting).
 
 ```
 splent env:list --keys-only
@@ -84,7 +84,7 @@ splent env:list --keys-only
 
 ## Status indicators
 
-Each line shows a one-character indicator:
+Each line shows a one-character indicator.
 
 | Symbol | Meaning |
 |--------|---------|
@@ -98,7 +98,7 @@ Each line shows a one-character indicator:
 
 Reads `/workspace/.env` and groups variables by well-known prefix categories (SPLENT_, GITHUB_, PYPI_, DB_, REDIS_, MAIL_, AWS_, CELERY_). Variables that do not match any category are listed under **Other**.
 
-Sensitive keys — those containing `TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `PWD`, or `PASS` in their name — are masked by default. Use `--no-mask` to reveal the actual values.
+Sensitive keys (those containing `TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `PWD`, or `PASS` in their name) are masked by default. Use `--no-mask` to reveal the actual values.
 
 ---
 
@@ -108,7 +108,7 @@ Sensitive keys — those containing `TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `PWD`,
 |---|---|---|
 | Output style | Grouped by category | Flat, line by line |
 | Primary use | Quick daily overview | Diagnosing load vs. file mismatches |
-| Filtering | `FILTER` argument, `--unset` | — |
-| Scripting support | `--keys-only` | — |
+| Filtering | `FILTER` argument, `--unset` | n/a |
+| Scripting support | `--keys-only` | n/a |
 
 Use `env:show` when you need to diagnose why a variable is not behaving as expected. Use `env:list` for a clean snapshot of what is in your `.env`.

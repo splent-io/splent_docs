@@ -10,11 +10,11 @@ nav_order: 7
 # product:derive
 {: .no_toc }
 
-Full SPL product derivation pipeline — validates the product configuration, then syncs, configures, builds and launches it in one command.
+Full SPL product derivation pipeline. Validates the product configuration, then syncs, configures, builds and launches it in one command.
 {: .fs-4 .fw-300 }
 
 {: .warning }
-> **Heavy command — expect several minutes on a first run.** `product:derive` builds the web and database Docker images, installs every feature, runs migrations and starts the server. The first derivation (cold Docker cache, base images to download) is slow; subsequent runs reuse cached layers and are much faster.
+> **Heavy command. Expect several minutes on a first run.** `product:derive` builds the web and database Docker images, installs every feature, runs migrations and starts the server. The first derivation (cold Docker cache, base images to download) is slow; subsequent runs reuse cached layers and are much faster.
 
 ---
 
@@ -39,13 +39,13 @@ splent product:derive --dev
 
 `product:derive` is the super-command for product derivation in the SPLENT Software Product Line methodology.
 
-Before running the derivation pipeline, the command executes **pre-flight checks**. If any check fails, the pipeline is aborted — a product that is not configuration-valid is never derived.
+Before running the derivation pipeline, the command executes **pre-flight checks**. If any check fails, the pipeline is aborted. A product that is not configuration-valid is never derived.
 
 For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another product (dev or prod), the command reports which environment is blocking and suggests a fix (e.g., `Run 'splent product:down --prod' to stop...`).
 
 ### Pre-flight checks
 
-`product:derive` runs a 4-phase pre-flight sequence. Phase 0 aborts early if it fails -- later phases are skipped.
+`product:derive` runs a 4-phase pre-flight sequence. Phase 0 aborts early if it fails, and later phases are skipped.
 
 | Phase | Name | What it validates | Runs when |
 |-------|------|-------------------|-----------|
@@ -102,7 +102,7 @@ If any pipeline step fails, the pipeline stops at that point.
   my_first_app (dev) derived successfully.
 ```
 
-If a pre-flight check fails:
+If a pre-flight check fails, the output looks like this.
 
 ```
   validate Configuration is NOT satisfiable under the UVL constraints.
@@ -132,6 +132,6 @@ If a pre-flight check fails:
 
 ## See also
 
-- [`product:validate`](/cli/product/validate) — validate the feature selection against the UVL model
-- [`product:validate`](/cli/feature/diff) — compare feature contracts and report conflicts
-- [`product:resolve`](/cli/product/resolve) — step 1 of the pipeline, run independently
+- [`product:validate`](/cli/product/validate). Validate the feature selection against the UVL model
+- [`product:validate`](/cli/feature/diff). Compare feature contracts and report conflicts
+- [`product:resolve`](/cli/product/resolve). Step 1 of the pipeline, run independently

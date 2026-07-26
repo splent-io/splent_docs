@@ -63,6 +63,6 @@ Reads `src/<namespace>/<feature_name>/hooks.py` and parses all `register_templat
 
 ## See also
 
-- [`feature:hook:add`](/cli/feature/hook-add) — add a new hook registration
-- [`feature:hook:remove`](/cli/feature/hook-remove) — remove a hook registration
-- [Template system](/framework/template-system) — how hooks work at runtime
+- [`feature:hook:add`](/cli/feature/hook-add). Add a new hook registration
+- [`feature:hook:remove`](/cli/feature/hook-remove). Remove a hook registration
+- [Template system](/framework/template-system). How hooks work at runtime

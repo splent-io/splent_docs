@@ -15,10 +15,10 @@ A feature is not just a Python module. It has an explicit lifecycle that spans c
 (absent) → [cached] → [declared] → [installed] → [migrated] → [active] ⇄ [disabled]
 ```
 
-- [States](/foundations/feature-lifecycle/states) — what each state means and how to reach it
-- [State guards](/foundations/feature-lifecycle/state-guards) — blocked operations and automatic transitions
-- [Signals](/foundations/feature-lifecycle/signals) — signal-based decoupling between features
-- [Manifest](/foundations/feature-lifecycle/manifest) — `splent.manifest.json` tracking and cleanup
+- [States](/foundations/feature-lifecycle/states). What each state means and how to reach it
+- [State guards](/foundations/feature-lifecycle/state-guards). Blocked operations and automatic transitions
+- [Signals](/foundations/feature-lifecycle/signals). Signal-based decoupling between features
+- [Manifest](/foundations/feature-lifecycle/manifest). `splent.manifest.json` tracking and cleanup
 
 State transitions are triggered by CLI commands, startup scripts, and the Flask application factory. The current state is persisted in `splent.manifest.json`.
 

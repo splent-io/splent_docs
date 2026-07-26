@@ -22,7 +22,7 @@ make fix-app
 
 ## What it does
 
-Reads `SPLENT_APP` from `../.env` and:
+Reads `SPLENT_APP` from `../.env` and does the following.
 
 - **unset** → nothing to do (already detached).
 - set and the product folder **exists** → nothing to do (valid).
@@ -35,7 +35,7 @@ It is idempotent and never touches a valid selection.
 
 `SPLENT_APP` is written by [`splent product:select`](/cli/product/select). If you
 later delete or rename that product folder, `SPLENT_APP` becomes *dangling* and
-the in-container prompt turns yellow:
+the in-container prompt turns yellow.
 
 <span style="color:#d29922">`(my_product?)`</span> `/workspace$`
 
@@ -58,5 +58,5 @@ you are back to a clean detached state.
 
 ## Related
 
-- [`splent product:select`](/cli/product/select) — choose a product again afterwards.
-- [`splent product:deselect`](/cli/product/deselect) — the in-container way to detach.
+- [`splent product:select`](/cli/product/select). Choose a product again afterwards.
+- [`splent product:deselect`](/cli/product/deselect). The in-container way to detach.

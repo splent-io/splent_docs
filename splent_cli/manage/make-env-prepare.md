@@ -23,30 +23,30 @@ make env-prepare
 ## What it does
 
 `env-prepare` is exactly [`fix-workdir`](/cli/manage/fix-workdir) followed by
-[`fix-app`](/cli/manage/fix-app):
+[`fix-app`](/cli/manage/fix-app).
 
-1. **`fix-workdir`** — if `../.env` does not exist, it is created from the
+1. **`fix-workdir`**. If `../.env` does not exist, it is created from the
    committed `splent_cli/.env.example` template; then `SPLENT_HOST_PROJECT_DIR`
    is set to the real host path and `WORKING_DIR` to `/workspace`.
-2. **`fix-app`** — if `SPLENT_APP` points to a product folder that no longer
+2. **`fix-app`**. If `SPLENT_APP` points to a product folder that no longer
    exists, it is cleared (back to detached mode).
 
-The result is a correct `.env`, **every time**, with no chicken-and-egg: the
+The result is a correct `.env`, **every time**, with no chicken-and-egg problem. The
 template is committed to the repo, so creating the file never depends on the
 container or on the `.env` itself.
 
 ## When to use
 
-You normally never call it directly — [`make setup`](/cli/manage/setup) and
+You normally never call it directly. [`make setup`](/cli/manage/setup) and
 [`make docker-up`](/cli/manage/docker-up) run it for you. Call it on its own to
 bootstrap a `.env` on a fresh clone without starting Docker.
 
 {: .note }
 `env-prepare` does **not** fill in your `GITHUB_TOKEN` / `TWINE_PASSWORD`. Those
-are secrets — open `../.env` and add them by hand (or with
+are secrets. Open `../.env` and add them by hand (or with
 [`splent env:set`](/cli/env/env-set) from inside the container).
 
 ## Related
 
-- [`make env-check`](/cli/manage/env-check) — validate without changing anything.
-- [`make fix-env`](/cli/manage/fix-env) — repair, then validate.
+- [`make env-check`](/cli/manage/env-check). Validate without changing anything.
+- [`make fix-env`](/cli/manage/fix-env). Repair, then validate.

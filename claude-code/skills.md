@@ -19,16 +19,16 @@ permalink: /claude-code/skills
 Each skill is invocable explicitly (`/splent:<name>`) or automatically when your
 request matches its purpose. You can always just describe what you want.
 
-## feature — author a feature end-to-end
+## feature (author a feature end-to-end)
 
 `/splent:feature <description>`
 
-Turns a plain-language request into a working, tested, wired-up feature. It:
+Turns a plain-language request into a working, tested, wired-up feature. It does the following.
 
 1. Infers the name, archetype (`full` / `light` / `service` / `config`), domain
-   model and target SPL/product — asking only what it can't infer.
+   model and target SPL/product, asking only what it can't infer.
 2. Scaffolds with `feature:create`, then reads the generated stubs.
-3. Writes idiomatic code — models, repositories (`BaseRepository`), services
+3. Writes idiomatic code, including models, repositories (`BaseRepository`), services
    (`BaseService`), routes (resolved via `service_proxy`), forms, namespaced
    templates, layout hooks, seeders.
 4. Infers the contract (`feature:contract`) and tests at the unit / integration
@@ -42,32 +42,32 @@ Turns a plain-language request into a working, tested, wired-up feature. It:
 `splent_feature_notes` (a `full` feature) with a `Notes` model
 (`user_id` FK to the auth `user` table), a CRUD service scoped to the current
 user, a login-protected `/notes` route, a sidebar hook, a seeder, and passing
-unit/integration/functional tests — added to the SPL with a `notes => auth`
+unit/integration/functional tests, added to the SPL with a `notes => auth`
 constraint and migrated into the product.
 
-## product — set up & run a product
+## product (set up & run a product)
 
 `/splent:product <what you want>`
 
 Drives a product from nothing to running, or onboards an existing one. It reads
 the current state first (`product:list`, `check:docker`, `product:containers`)
-and picks the path:
+and picks the path.
 
-- **New product:** `product:create` → `product:select` → `product:configure` →
+- **New product.** `product:create` → `product:select` → `product:configure` →
   `product:resolve` → `product:derive --dev` → `db:seed -y` → URL.
-- **Onboard / fresh clone:** select → resolve → derive → seed.
-- **Run / restart:** `product:up --dev` / `product:restart`.
+- **Onboard / fresh clone.** Select → resolve → derive → seed.
+- **Run / restart.** `product:up --dev` / `product:restart`.
 
 It then verifies with `product:validate`, `product:routes` and
 `product:containers`, and routes failures to the right diagnostic.
 
-## doctor — diagnose & fix
+## doctor (diagnose & fix)
 
 `/splent:doctor [symptom]`
 
-Works like a doctor: reproduce → run the right diagnostic → apply the smallest
+Works like a doctor. Reproduce → run the right diagnostic → apply the smallest
 fix → re-verify. It starts with `doctor` (all `check:*`) and narrows to the
-failing area:
+failing area.
 
 - Docker / infra → `check:docker`, `check:infra`
 - `feature:clone` git failures → the `.gitconfig`-is-a-directory trap
@@ -78,19 +78,19 @@ failing area:
 - `SESSION_TYPE: null` → add a session feature
   (`splent_feature_session_filesystem` / `_redis`)
 
-## conventions — always-on framework knowledge
+## conventions (always-on framework knowledge)
 
-_(automatic — no slash command)_
+_(automatic, no slash command)_
 
 Background knowledge Claude consults whenever you read, write or review SPLENT
 code. It carries the workspace model, the feature anatomy, the base classes, the
 service locator and template-hook systems, the test conventions, the feature
-contract, and the golden-path command sequences — so generated code is idiomatic
+contract, and the golden-path command sequences, so generated code is idiomatic
 SPLENT, not generic Flask.
 
 ## Tips
 
-- Prefer describing intent over typing commands — the right skill triggers
+- Prefer describing intent over typing commands. The right skill triggers
   automatically.
 - The skills never hand-edit pyproject feature lists, the `.uvl` model, or
   Alembic version tables; they use the CLI. Follow the same rule in your edits.

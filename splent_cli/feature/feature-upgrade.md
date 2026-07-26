@@ -27,19 +27,19 @@ splent feature:upgrade [<feature_name>] [--yes]
 
 ### Examples
 
-Check and upgrade all declared features:
+Check and upgrade all declared features.
 
 ```
 splent feature:upgrade
 ```
 
-Upgrade a specific feature:
+Upgrade a specific feature.
 
 ```
 splent feature:upgrade splent_feature_auth
 ```
 
-Non-interactive upgrade (CI/scripts):
+Non-interactive upgrade (CI/scripts).
 
 ```
 splent feature:upgrade --yes
@@ -68,7 +68,7 @@ splent feature:upgrade --yes
 
 ## Description
 
-Queries the GitHub API to find the latest tag for each declared feature, then upgrades any that are behind:
+Queries the GitHub API to find the latest tag for each declared feature, then upgrades any that are behind.
 
 1. Calls the GitHub tags API to resolve the true latest version.
 2. Clones the new version into `.splent_cache` if not already present.
@@ -92,7 +92,7 @@ After upgrading, run `splent product:resolve` to reinstall pip dependencies with
 
 ## Pairs well with
 
-- `feature:outdated` — check for newer versions across all pinned features.
-- `feature:outdated --upgrade` — upgrade all outdated features at once.
-- `product:resolve` — reinstalls pip dependencies after an upgrade.
-- `feature:pull` — keeps editable features up to date via `git pull`.
+- `feature:outdated`. Check for newer versions across all pinned features.
+- `feature:outdated --upgrade`. Upgrade all outdated features at once.
+- `product:resolve`. Reinstalls pip dependencies after an upgrade.
+- `feature:pull`. Keeps editable features up to date via `git pull`.

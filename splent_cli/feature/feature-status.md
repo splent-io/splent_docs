@@ -66,10 +66,10 @@ splent feature:status [--json] [--integrity] [--fix] [--timeline]
 
 ### Reading the table
 
-- **Feature**: namespace/name@version as declared in `pyproject.toml`
-- **Mode**: `pinned` (versioned release, cyan) or `editable` (local development, magenta)
-- **Progress**: visual dots mapping to the four core states
-- **State**: current lifecycle state with color coding
+- **Feature**. The `namespace/name@version` as declared in `pyproject.toml`
+- **Mode**. `pinned` (versioned release, cyan) or `editable` (local development, magenta)
+- **Progress**. Visual dots mapping to the four core states
+- **State**. Current lifecycle state with color coding
 
 ---
 
@@ -77,7 +77,7 @@ splent feature:status [--json] [--integrity] [--fix] [--timeline]
 
 Reads `splent.manifest.json` at the product root and renders a summary table with the current lifecycle state of each feature.
 
-Only features declared in the current `pyproject.toml` are shown. Stale entries from previous versions are hidden — run `splent product:resolve` to clean them up.
+Only features declared in the current `pyproject.toml` are shown. Stale entries from previous versions are hidden. Run `splent product:resolve` to clean them up.
 
 If `splent.manifest.json` does not exist yet, the command falls back to reading `pyproject.toml` and reports all features as `declared`.
 
@@ -112,7 +112,7 @@ If `splent.manifest.json` does not exist yet, the command falls back to reading 
 
 ## State guards
 
-Commands that modify feature structure are blocked if the feature is in `migrated` or `active` state:
+Commands that modify feature structure are blocked if the feature is in `migrated` or `active` state.
 
 | Blocked command | Required action first |
 |----------------|----------------------|
@@ -131,7 +131,7 @@ Use `--force` to bypass these guards when you know what you're doing.
 splent feature:status --json
 ```
 
-Returns the full `splent.manifest.json`:
+Returns the full `splent.manifest.json`.
 
 ```json
 {
@@ -158,7 +158,7 @@ Returns the full `splent.manifest.json`:
 
 ## Integrity check
 
-Use `--integrity` to verify that the manifest reflects the actual state of the system. Each feature is checked against three criteria: symlink resolution, pip installation, and migration status.
+Use `--integrity` to verify that the manifest reflects the actual state of the system. Each feature is checked against three criteria (symlink resolution, pip installation, and migration status).
 
 ```
 splent feature:status --integrity
@@ -235,9 +235,9 @@ splent feature:status --timeline
 
 ### Reading the timeline
 
-- **State symbols**: `○` declared, `◐` installed, `◑` migrated, `●` active
-- **Tree connectors**: `┬─` first transition, `├─` intermediate, `└─` final reached state
-- **NOW line**: inserted between the last completed transition and the next pending state
+- **State symbols**. `○` declared, `◐` installed, `◑` migrated, `●` active
+- **Tree connectors**. `┬─` first transition, `├─` intermediate, `└─` final reached state
+- **NOW line**. Inserted between the last completed transition and the next pending state
 
 ---
 
@@ -248,6 +248,6 @@ splent feature:status --timeline
 
 ## See also
 
-- [Feature lifecycle](/foundations/feature-lifecycle) — full state machine documentation
-- [Feature state — splent.manifest.json](/foundations/sources-of-truth/feature-state) — manifest format reference
-- [product:resolve](/cli/product/resolve) — sync features and clean stale manifest entries
+- [Feature lifecycle](/foundations/feature-lifecycle). Full state machine documentation
+- [Feature state (splent.manifest.json)](/foundations/sources-of-truth/feature-state). Manifest format reference
+- [product:resolve](/cli/product/resolve). Sync features and clean stale manifest entries

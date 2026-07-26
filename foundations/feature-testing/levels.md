@@ -10,7 +10,7 @@ nav_order: 3
 # Test levels
 {: .no_toc }
 
-How to write tests at each level — unit, integration, functional, and e2e — with real examples from the codebase.
+How to write tests at each level (unit, integration, functional, and e2e), with real examples from the codebase.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -45,7 +45,7 @@ def test_authenticate_valid_user(mock_login_user):
     mock_login_user.assert_called_once_with(mock_user, remember=True)
 ```
 
-**Key points:** no fixtures needed, mock repositories, patch external calls, test logic in isolation.
+**Key points**. No fixtures needed, mock repositories, patch external calls, test logic in isolation.
 
 ---
 
@@ -73,7 +73,7 @@ def test_create_and_retrieve_profile(test_client):
         assert found.name == "Test"
 ```
 
-**Key points:** use `test_client` (clean DB per test), wrap in app context, test real queries.
+**Key points**. Use `test_client` (clean DB per test), wrap in app context, test real queries.
 
 ---
 
@@ -98,7 +98,7 @@ def test_notes_requires_login(test_client):
     assert "login" in response.headers.get("Location", "").lower()
 ```
 
-**Key points:** use `test_client` or `logged_in_client`, assert on status codes, response data, redirects.
+**Key points**. Use `test_client` or `logged_in_client`, assert on status codes, response data, redirects.
 
 ---
 
@@ -125,7 +125,7 @@ def test_index_page_loads(browser):
 
 Run with `splent feature:test --e2e`.
 
-`initialize_driver()` launches a local Chrome by default (Firefox via `SELENIUM_BROWSER` or the `browser` argument). When `SELENIUM_GRID_URL` is set it attaches to a Selenium Grid instead, and `get_host_for_selenium_testing()` returns `SELENIUM_TARGET_URL` when set — required with a grid, because the browser container resolves the URL and its `localhost` is not the application. See [E2E (Selenium)](/cli/testing/selenium) for details.
+`initialize_driver()` launches a local Chrome by default (Firefox via `SELENIUM_BROWSER` or the `browser` argument). When `SELENIUM_GRID_URL` is set it attaches to a Selenium Grid instead, and `get_host_for_selenium_testing()` returns `SELENIUM_TARGET_URL` when set. This is required with a grid, because the browser container resolves the URL and its `localhost` is not the application. See [E2E (Selenium)](/cli/testing/selenium) for details.
 
 ---
 
@@ -145,7 +145,7 @@ def test_protected_route(test_client):
 
 ### Extending test_client per file
 
-Override `test_client` locally to seed file-specific data:
+Override `test_client` locally to seed file-specific data.
 
 ```python
 @pytest.fixture(scope="function")
@@ -162,5 +162,5 @@ def test_client(test_client):
 
 ## See also
 
-- [Fixtures](/foundations/feature-testing/fixtures) — fixture patterns and scope rules
-- [Running tests](/foundations/feature-testing/running) — CLI commands
+- [Fixtures](/foundations/feature-testing/fixtures). Fixture patterns and scope rules
+- [Running tests](/foundations/feature-testing/running). CLI commands

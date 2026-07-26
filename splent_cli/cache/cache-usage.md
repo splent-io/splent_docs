@@ -22,13 +22,13 @@ splent cache:usage [--feature FEATURE]
 
 ### Examples
 
-Show all feature-to-product mappings:
+Show all feature-to-product mappings.
 
 ```
 splent cache:usage
 ```
 
-Filter by partial feature name:
+Filter by partial feature name.
 
 ```
 splent cache:usage --feature auth
@@ -62,6 +62,6 @@ Feature usage across 3 feature(s):
 
 ## Description
 
-Reads every product's `pyproject.toml` in the workspace and builds a map of each feature reference to the product(s) that declare it. This is the reverse view of `cache:orphans`: instead of showing what is unused, it shows what is used and by whom.
+Reads every product's `pyproject.toml` in the workspace and builds a map of each feature reference to the product(s) that declare it. This is the reverse view of `cache:orphans`. Instead of showing what is unused, it shows what is used and by whom.
 
 Useful when deciding whether it is safe to remove a cache entry, or when tracking which products would be affected by updating a feature version.

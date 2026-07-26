@@ -24,7 +24,7 @@ SPLENT uses a layered configuration system. Each layer can add or override keys,
 
 ## Configuration hierarchy
 
-Configuration is applied in this order. Later layers override earlier ones:
+Configuration is applied in this order. Later layers override earlier ones.
 
 | Order | Layer | Source | Example |
 |-------|-------|--------|---------|
@@ -38,9 +38,9 @@ Every key set at any layer is recorded in `app.extensions["splent_config_trace"]
 
 ## Framework defaults
 
-**File:** `splent_framework/src/splent_framework/configuration/default_config.py`
+**File**. `splent_framework/src/splent_framework/configuration/default_config.py`
 
-The base class `Config` provides sensible defaults. Environment-specific classes inherit from it:
+The base class `Config` provides sensible defaults. Environment-specific classes inherit from it.
 
 ```python
 class Config:
@@ -80,18 +80,18 @@ class ProductionConfig(Config):
         self.SQLALCHEMY_DATABASE_URI = _build_db_uri("MARIADB_DATABASE", "default_db")
 ```
 
-Key points:
+A few key points are worth noting.
 - `SECRET_KEY` defaults to a dev value in dev/test, but `ProductionConfig` **raises an error** if it's not set via env var.
-- `SESSION_TYPE` is intentionally **not set** here — it must come from a session feature (`splent_feature_session_redis` or `splent_feature_session_filesystem`).
+- `SESSION_TYPE` is intentionally **not set** here. It must come from a session feature (`splent_feature_session_redis` or `splent_feature_session_filesystem`).
 - Database URIs are built at instantiation time from env vars (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_DATABASE`).
 
 ---
 
 ## Product configuration
 
-**File:** `<product>/src/<product>/config.py`
+**File**. `<product>/src/<product>/config.py`
 
-A product config extends the framework's environment-specific classes. The scaffold generates a minimal file — only override what your product actually needs:
+A product config extends the framework's environment-specific classes. The scaffold generates a minimal file. Only override what your product actually needs.
 
 ```python
 from splent_framework.configuration.default_config import (
@@ -117,14 +117,14 @@ class ProductionConfig(BaseProd):
 
 1. `ConfigManager` reads `SPLENT_APP` (e.g., `my_first_app`).
 2. It imports `my_first_app.config`.
-3. It selects the class matching the environment: `DevelopmentConfig`, `TestingConfig`, or `ProductionConfig`.
+3. It selects the class matching the environment (`DevelopmentConfig`, `TestingConfig`, or `ProductionConfig`).
 4. All uppercase attributes are injected into `app.config`.
 
 If a product does not provide a `config.py`, the framework falls back to its own defaults.
 
 ### What to customize
 
-Override only what differs from the framework defaults:
+Override only what differs from the framework defaults.
 
 ```python
 import os
@@ -160,7 +160,7 @@ class ProductionConfig(BaseProd):
 ```
 
 {: .warning }
-> Do not import `_build_db_uri` from the framework — it is an internal helper (underscore prefix). If you need a custom database URI, build it directly as shown above, or just inherit the default from the framework.
+> Do not import `_build_db_uri` from the framework. It is an internal helper (underscore prefix). If you need a custom database URI, build it directly as shown above, or just inherit the default from the framework.
 
 ### What NOT to do
 
@@ -182,7 +182,7 @@ class TestingConfig(BaseTest):
 
 ## Feature configuration
 
-**File:** `<feature>/src/<namespace>/<feature>/config.py`
+**File**. `<feature>/src/<namespace>/<feature>/config.py`
 
 Features inject configuration via an `inject_config(app)` function. This runs **after** the product config, so features can add keys or override product-level values.
 
@@ -197,7 +197,7 @@ def inject_config(app):
 
 ### Real examples
 
-**splent_feature_redis** — provides `REDIS_URL` for other features:
+**splent_feature_redis** provides `REDIS_URL` for other features.
 
 ```python
 import os
@@ -208,7 +208,7 @@ def inject_config(app):
     })
 ```
 
-**splent_feature_session_redis** — reads `REDIS_URL` (set by redis feature) and configures Flask-Session:
+**splent_feature_session_redis** reads `REDIS_URL` (set by redis feature) and configures Flask-Session.
 
 ```python
 import os
@@ -223,7 +223,7 @@ def inject_config(app):
     })
 ```
 
-**splent_feature_mail** — injects SMTP settings from env vars:
+**splent_feature_mail** injects SMTP settings from env vars.
 
 ```python
 import os
@@ -240,7 +240,7 @@ def inject_config(app):
     })
 ```
 
-**splent_feature_mailhog** — overrides mail's SMTP settings for local development. Loads **after** mail because the UVL declares `mailhog => mail`:
+**splent_feature_mailhog** overrides mail's SMTP settings for local development. It loads **after** mail because the UVL declares `mailhog => mail`.
 
 ```python
 import os
@@ -266,7 +266,7 @@ def inject_config(app):
 
 ### Auto-generating config.py
 
-If a feature uses `os.getenv()` directly in services or routes but lacks a `config.py`, the framework cannot trace those values. Use [`feature:inject-config`](/cli/feature/inject-config) to auto-generate `config.py` from your source code:
+If a feature uses `os.getenv()` directly in services or routes but lacks a `config.py`, the framework cannot trace those values. Use [`feature:inject-config`](/cli/feature/inject-config) to auto-generate `config.py` from your source code.
 
 ```bash
 splent feature:inject-config splent_feature_notes
@@ -280,13 +280,13 @@ This scans all `os.getenv()` calls in the feature's source and generates a `conf
 
 ### product:config
 
-Shows the final resolved configuration with full origin tracing:
+Shows the final resolved configuration with full origin tracing.
 
 ```bash
 splent product:config
 ```
 
-Each key shows its current value and which layer set it:
+Each key shows its current value and which layer set it.
 
 ```
   SECRET_KEY          = "dev_test_key_..."          (product)
@@ -296,14 +296,14 @@ Each key shows its current value and which layer set it:
   MAIL_SERVER         = "splent_feature_mailhog"    (feature: splent_feature_mailhog)
 ```
 
-If a feature overwrites a product-level key, a warning is displayed:
+If a feature overwrites a product-level key, a warning is displayed.
 
 ```
   Overwritten keys:
     MAIL_SERVER: 'smtp.example.com' (feature: splent_feature_mail) -> 'splent_feature_mailhog' (feature: splent_feature_mailhog)
 ```
 
-Filter by feature or key name:
+Filter by feature or key name.
 
 ```bash
 splent product:config --feature redis       # Only keys set by redis-related features
@@ -312,7 +312,7 @@ splent product:config --key session         # Only keys containing "session"
 
 ### check:env
 
-Validates that all required environment variables are set:
+Validates that all required environment variables are set.
 
 ```bash
 splent check:env
@@ -320,7 +320,7 @@ splent check:env
 
 ### product:validate
 
-Runs a comprehensive validation including configuration consistency:
+Runs a comprehensive validation including configuration consistency.
 
 ```bash
 splent product:validate
@@ -330,12 +330,12 @@ splent product:validate
 
 ## Environment variables
 
-The framework and features read configuration from environment variables defined in the `.env` file. Key variables:
+The framework and features read configuration from environment variables defined in the `.env` file. Key variables are listed below.
 
 | Variable | Default | Used by |
 |----------|---------|---------|
-| `SPLENT_APP` | — | ConfigManager (selects product) |
-| `SPLENT_ENV` | `dev` | Determines which config class to load. Not in workspace `.env` — injected by `product:env --merge` (dev) or `product:build`/`product:deploy` (prod). `product:containers` auto-detects from the running web container. |
+| `SPLENT_APP` | (none) | ConfigManager (selects product) |
+| `SPLENT_ENV` | `dev` | Determines which config class to load. Not in workspace `.env`; injected by `product:env --merge` (dev) or `product:build`/`product:deploy` (prod). `product:containers` auto-detects from the running web container. |
 | `SECRET_KEY` | dev fallback | `Config` base class |
 | `MARIADB_USER` | `default_user` | Database URI builder |
 | `MARIADB_PASSWORD` | `default_password` | Database URI builder |
@@ -353,8 +353,8 @@ The framework and features read configuration from environment variables defined
 
 ## See also
 
-- [Feature anatomy: config.py](/foundations/feature-anatomy#configpy) — how features define `inject_config`
-- [`feature:inject-config`](/cli/feature/inject-config) — auto-generate config.py from source code
-- [`product:config`](/cli/product/config) — inspect resolved configuration
-- [`check:env`](/cli/check/env) — validate environment variables
-- [Application initialization](/framework/application-initialization) — the full startup sequence
+- [Feature anatomy (config.py)](/foundations/feature-anatomy/key-files#configpy). How features define `inject_config`
+- [`feature:inject-config`](/cli/feature/inject-config). Auto-generate config.py from source code
+- [`product:config`](/cli/product/config). Inspect resolved configuration
+- [`check:env`](/cli/check/env). Validate environment variables
+- [Application initialization](/framework/application-initialization). The full startup sequence

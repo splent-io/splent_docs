@@ -29,10 +29,10 @@ Every infrastructure feature declares host ports in its `.env.example` (e.g. `RE
 
 ## How it works
 
-When `product:env --merge` runs, it:
+When `product:env --merge` runs, it does the following.
 
 1. Scans the merged environment for variables that look like port declarations (ending in `_HOST_PORT`, `_PORT_ONE`, `_PORT_TWO`).
-2. Computes a **deterministic offset** from the product name:
+2. Computes a **deterministic offset** from the product name.
 
    ```python
    offset = crc32(product_name.encode("utf-8")) % 1000
@@ -41,13 +41,13 @@ When `product:env --merge` runs, it:
 3. Adds the offset to each detected port value.
 4. Writes the adjusted values to the product's merged `.env`.
 
-The offset is stable — the same product name always produces the same offset, so ports don't change between runs.
+The offset is stable. The same product name always produces the same offset, so ports don't change between runs.
 
 ---
 
 ## Example
 
-For a product named `my_first_app` (offset `591`):
+For a product named `my_first_app` (offset `591`), the adjustments look like this.
 
 | Feature | Variable | Base port | Adjusted port |
 |---------|----------|-----------|---------------|
@@ -56,7 +56,7 @@ For a product named `my_first_app` (offset `591`):
 | Mailhog SMTP | `MAILHOG_SMTP_HOST_PORT` | 1025 | 1616 |
 | Mailhog UI | `MAILHOG_UI_HOST_PORT` | 8025 | 8616 |
 
-The merge output confirms adjustments:
+The merge output confirms adjustments.
 
 ```
   ports    adjusted 4 feature port(s) (+591)
@@ -70,31 +70,31 @@ The merge output confirms adjustments:
 {: .important }
 > Only **feature** port variables are adjusted. Product-level ports (like the web server port in `docker-compose.dev.yml`) are never touched.
 
-Rules:
+Three rules apply.
 - Variables ending in `_HOST_PORT`, `_PORT_ONE`, or `_PORT_TWO` are adjusted.
 - Feature ports that already exist in the product's `.env` are left unchanged (product values take precedence).
-- The offset only applies during `product:env --merge` — base values in each feature's `.env.example` are never modified.
+- The offset only applies during `product:env --merge`. Base values in each feature's `.env.example` are never modified.
 
 ---
 
 ## Implications for feature authors
 
-When creating a new infrastructure feature with Docker services:
+When creating a new infrastructure feature with Docker services, follow these steps.
 
 1. Use an `_HOST_PORT` suffix for your port variable (e.g. `NGINX_HTTP_HOST_PORT=80`).
 2. Pick a sensible base value that doesn't overlap with common system ports.
-3. Reference the variable in your `docker-compose.yml`:
+3. Reference the variable in your `docker-compose.yml`.
 
    ```yaml
    ports:
      - "${NGINX_HTTP_HOST_PORT}:80"
    ```
 
-4. The offset mechanism handles the rest — no extra code needed.
+4. The offset mechanism handles the rest, with no extra code needed.
 
 ---
 
 ## Related
 
-- [`product:env --merge`](/cli/product/env) — the CLI command that triggers port adjustment
-- [Feature anatomy](/foundations/feature-anatomy) — how features declare Docker infrastructure
+- [`product:env --merge`](/cli/product/env). The CLI command that triggers port adjustment
+- [Feature anatomy](/foundations/feature-anatomy). How features declare Docker infrastructure

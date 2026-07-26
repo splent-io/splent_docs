@@ -40,24 +40,24 @@ splent product:run --prod
 
 This command executes the product entrypoint script inside the main Docker container of the active product.
 
-The entrypoint executed is:
+The following entrypoint is executed.
 
 ```
 <product>/entrypoints/entrypoint.<env>.sh
 ```
 
 
-Where `<env>` is either:
+Where `<env>` is one of the following.
 
 - `dev`
 - `prod`
 
-The command:
+The command does the following.
 
 1. Detects the Docker Compose project for the selected product.
 2. Locates the container belonging to that project.
 3. Identifies the container that mounts `/workspace` (preferred).
-4. Executes the entrypoint inside that container using:
+4. Executes the entrypoint inside that container using the following command.
 
 ```
 docker exec
@@ -70,7 +70,7 @@ If no container is running, the entrypoint is executed **locally**.
 
 # Compose file resolution
 
-Compose files are resolved in this order:
+Compose files are resolved in this order.
 
 1. `docker-compose.<env>.yml`
 2. `docker-compose.yml`
@@ -80,13 +80,13 @@ Compose files are resolved in this order:
 
 # Requirements
 
-- A product must be selected:
+- A product must be selected.
 
 ```
 splent product:select <product>
 ```
 
-- The product must provide:
+- The product must provide the following.
 
 ```
 entrypoints/entrypoint.dev.sh

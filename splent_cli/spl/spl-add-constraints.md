@@ -26,7 +26,7 @@ splent spl:add-constraints
 
 Cross-checks feature imports against existing UVL constraints and offers to add the missing ones interactively.
 
-For each feature in the product, it:
+For each feature in the product, it does the following.
 
 1. Scans source code for imports of other `splent_feature_*` packages.
 2. Compares detected dependencies against constraints already declared in the `.uvl` file.
@@ -66,6 +66,6 @@ splent spl:add-constraints
 
 ## See also
 
-- [`product:validate`](/cli/product/validate) — validate UVL model syntax
-- [`spl:deps`](/cli/spl/deps) — show dependency tree from UVL
-- [`product:validate` (phase 3)](/cli/product/validate) — validate code imports match UVL constraints
+- [`product:validate`](/cli/product/validate). Validate UVL model syntax
+- [`spl:deps`](/cli/spl/deps). Show dependency tree from UVL
+- [`product:validate` (phase 3)](/cli/product/validate). Validate code imports match UVL constraints

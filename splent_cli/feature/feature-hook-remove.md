@@ -27,7 +27,7 @@ splent feature:hook:remove <feature_ref> <slot> [--with-function] [-y]
 
 | Argument | Description |
 |----------|-------------|
-| `<feature_ref>` | Editable feature: `splent_feature_notes` or `splent-io/splent_feature_notes` |
+| `<feature_ref>` | Editable feature, `splent_feature_notes` or `splent-io/splent_feature_notes` |
 | `<slot>` | Hook slot name to remove, e.g. `layout.sidebar` |
 
 ---
@@ -43,13 +43,13 @@ splent feature:hook:remove <feature_ref> <slot> [--with-function] [-y]
 
 ## Examples
 
-Remove only the registration line, keep the function:
+Remove only the registration line, keep the function.
 
 ```
 splent feature:hook:remove splent_feature_notes layout.sidebar
 ```
 
-Remove the registration and delete the function body:
+Remove the registration and delete the function body.
 
 ```
 splent feature:hook:remove splent_feature_notes layout.sidebar --with-function -y
@@ -59,13 +59,13 @@ splent feature:hook:remove splent_feature_notes layout.sidebar --with-function -
 
 ## Description
 
-This command:
+This command does the following.
 
 1. Finds the `register_template_hook("<slot>", func)` line in `hooks.py` and removes it.
 2. If `--with-function`, also removes the function definition block.
 3. Updates `[tool.splent.contract.provides].hooks` in `pyproject.toml`.
 
-Without `--with-function`, the callback function remains in `hooks.py` — useful if you want to repurpose it or reattach it to a different slot later.
+Without `--with-function`, the callback function remains in `hooks.py`, useful if you want to repurpose it or reattach it to a different slot later.
 
 ---
 
@@ -78,6 +78,6 @@ Without `--with-function`, the callback function remains in `hooks.py` — usefu
 
 ## See also
 
-- [`feature:hooks`](/cli/feature/hooks) — list current hooks
-- [`feature:hook:add`](/cli/feature/hook-add) — add a hook
+- [`feature:hooks`](/cli/feature/hooks). List current hooks
+- [`feature:hook:add`](/cli/feature/hook-add). Add a hook
 - [Template system](/framework/template-system)

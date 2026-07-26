@@ -26,7 +26,7 @@ splent feature:delete <namespace>/<feature_name> <version> [--force]
 splent feature:delete splent_io/notepad v1.2.7
 ```
 
-Delete without confirmation:
+Delete without confirmation.
 
 ```
 splent feature:delete splent_io/notepad v1.2.7 --force
@@ -38,7 +38,7 @@ If no namespace is provided, `splent-io` is used by default.
 
 ## Description
 
-This command:
+This command does the following.
 
 - Deletes the cached folder for `feature@version` under `.splent_cache`.
 - Scans all products in the workspace and warns if any product references that version.

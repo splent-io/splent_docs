@@ -33,7 +33,7 @@ splent product:select sample_splent_app
 
 This command sets the active product used by the SPLENT CLI.
 
-It updates the workspace `.env` file with:
+It updates the workspace `.env` file with these variables.
 
 ``
 SPLENT_APP=<product_name>
@@ -50,7 +50,7 @@ Once selected, all commands that operate on a product (features, environment, co
 
 Instead of modifying the environment directly, prints the shell commands needed to export the variables. This is useful when integrating with shell prompts or scripts.
 
-Example:
+For example.
 
 ```
 splent product:select sample_splent_app --shell

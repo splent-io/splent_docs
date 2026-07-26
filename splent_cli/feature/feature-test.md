@@ -37,31 +37,31 @@ When no level flags are given, the default is `--unit --integration --functional
 
 ## Examples
 
-Test all features (default levels):
+Test all features (default levels).
 
 ```
 splent feature:test
 ```
 
-Test a single feature:
+Test a single feature.
 
 ```
 splent feature:test auth
 ```
 
-Only unit tests (fastest — no DB, no HTTP):
+Only unit tests (fastest, no DB, no HTTP).
 
 ```
 splent feature:test --unit
 ```
 
-Only integration tests for a specific feature:
+Only integration tests for a specific feature.
 
 ```
 splent feature:test profile --integration -v
 ```
 
-Keyword filter across all features:
+Keyword filter across all features.
 
 ```
 splent feature:test -k test_login
@@ -87,7 +87,7 @@ splent feature:test -k test_login
 
 ## Test structure
 
-Each feature follows a layered test structure:
+Each feature follows a layered test structure.
 
 ```
 tests/
@@ -114,7 +114,7 @@ tests/
 
 ### Writing tests at each level
 
-**Unit tests** should mock all external dependencies:
+**Unit tests** should mock all external dependencies.
 
 ```python
 from unittest.mock import MagicMock
@@ -127,7 +127,7 @@ def test_login_calls_repository():
     assert service.login("user@test.com", "pass") is True
 ```
 
-**Integration tests** use the real database via `test_client` fixture:
+**Integration tests** use the real database via `test_client` fixture.
 
 ```python
 from splent_framework.db import db
@@ -141,7 +141,7 @@ def test_create_user(test_client):
         assert user.id is not None
 ```
 
-**Functional tests** exercise HTTP endpoints:
+**Functional tests** exercise HTTP endpoints.
 
 ```python
 def test_login_page_renders(test_client):
@@ -160,11 +160,11 @@ The `PYTHONPATH` for every pytest session includes the `src/` directory of **all
 
 ## Requirements
 
-The command validates the testing environment before running:
+The command validates the testing environment before running.
 
-1. **Production check** — If `SPLENT_ENV=prod` is set in the product's `.env` file or in the running web container, the command refuses to run and exits with a clear error message suggesting to stop the production deployment first.
-2. **TESTING flag** — `TESTING` must be `True` in the Flask app configuration.
-3. **Test database** — `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent running against a production database.
+1. **Production check**. If `SPLENT_ENV=prod` is set in the product's `.env` file or in the running web container, the command refuses to run and exits with a clear error message suggesting to stop the production deployment first.
+2. **TESTING flag**. `TESTING` must be `True` in the Flask app configuration.
+3. **Test database**. `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent running against a production database.
 
 {: .warning }
 Run this command inside the development container where the test database is available, not on the host machine.
@@ -175,5 +175,5 @@ Run this command inside the development container where the test database is ava
 
 - Directories with no `test_*.py` files are skipped silently.
 - Features not found on disk are skipped with a warning.
-- Exit code `1` if any test suite fails — suitable for CI pipelines.
+- Exit code `1` if any test suite fails, suitable for CI pipelines.
 - `feature:create` scaffolds the full test directory structure automatically.

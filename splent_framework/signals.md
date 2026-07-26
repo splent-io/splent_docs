@@ -22,9 +22,9 @@ Signals provide event-driven pub/sub for inter-feature communication. A producer
 
 ---
 
-## The problem: tight coupling between features
+## The problem of tight coupling between features
 
-When a user registers, the profile feature needs to create a `UserProfile`. Without signals, the auth feature has to know about profile and call it directly:
+When a user registers, the profile feature needs to create a `UserProfile`. Without signals, the auth feature has to know about profile and call it directly.
 
 ### Without signals (the wrong way)
 
@@ -49,7 +49,7 @@ class AuthenticationService:
         return user
 ```
 
-**Problems:**
+This creates three problems.
 
 1. **Auth depends on profile.** If you remove `splent_feature_profile` from the product, auth crashes on import. In an SPL where profile is optional, this is unacceptable.
 2. **Every new listener means editing auth.** Want to create a billing account on registration? Edit auth again. Want to send a welcome email? Edit auth again. Auth becomes a dumping ground.
@@ -91,11 +91,11 @@ def on_user_registered(sender, user, **kwargs):
     db.session.commit()
 ```
 
-**What this fixes:**
+This fixes three things.
 
 1. **Auth has zero knowledge of profile.** Remove profile from the product and auth keeps working. The signal fires, nobody listens, nothing happens.
 2. **Adding a new listener never touches auth.** Billing just adds its own `@connect_signal("user-registered", ...)` handler. Auth is never modified.
-3. **Full introspection.** Run `splent product:signals` and see exactly who emits what and who listens:
+3. **Full introspection.** Run `splent product:signals` and see exactly who emits what and who listens.
 
 ```
   SIGNAL           EMITTED BY           LISTENERS
@@ -121,7 +121,7 @@ auth emits "user-registered"  -->  profile listens  -->  creates UserProfile
 
 A producer feature defines a signal using `define_signal()` from `splent_framework.signals.signal_utils`. This creates a blinker signal and registers it in the framework's signal registry.
 
-**File:** `splent_feature_auth/signals.py`
+**File**. `splent_feature_auth/signals.py`
 
 ```python
 from splent_framework.signals.signal_utils import define_signal
@@ -129,7 +129,7 @@ from splent_framework.signals.signal_utils import define_signal
 user_registered = define_signal("user-registered", "splent_feature_auth")
 ```
 
-`define_signal(name, provider)` returns a blinker `NamedSignal`. The producer emits the signal by calling `.send()` with keyword arguments:
+`define_signal(name, provider)` returns a blinker `NamedSignal`. The producer emits the signal by calling `.send()` with keyword arguments.
 
 ```python
 from splent_io.splent_feature_auth.signals import user_registered
@@ -146,9 +146,9 @@ class AuthenticationService:
 
 ## Connecting to a signal (consumer)
 
-A consumer feature listens to a signal using the `@connect_signal()` decorator. If the producer feature is not installed in the product, the handler is silently skipped -- no crash.
+A consumer feature listens to a signal using the `@connect_signal()` decorator. If the producer feature is not installed in the product, the handler is silently skipped and nothing crashes.
 
-**File:** `splent_feature_profile/signals.py`
+**File**. `splent_feature_profile/signals.py`
 
 ```python
 from splent_framework.signals.signal_utils import connect_signal
@@ -220,7 +220,7 @@ The `feature:contract` command reads these declarations and reports mismatches. 
 
 ## Introspecting signals
 
-Use `product:signals` to see all signals, their providers, and their listeners in the active product:
+Use `product:signals` to see all signals, their providers, and their listeners in the active product.
 
 ```
 splent product:signals
@@ -240,7 +240,7 @@ See [`product:signals`](/cli/product/signals) for full usage.
 
 ## Signals vs template hooks
 
-Both signals and template hooks enable inter-feature communication, but they serve different purposes:
+Both signals and template hooks enable inter-feature communication, but they serve different purposes.
 
 | | Signals | Template hooks |
 |---|---------|----------------|
@@ -256,9 +256,9 @@ Use signals when one feature needs to trigger side effects in other features. Us
 
 ## Signal registry internals
 
-**File:** `splent_framework/signals/registry.py`
+**File**. `splent_framework/signals/registry.py`
 
-The registry is a module-level dict that tracks every defined signal, its provider, and its listeners:
+The registry is a module-level dict that tracks every defined signal, its provider, and its listeners.
 
 | Function | Description |
 |----------|-------------|
@@ -275,7 +275,7 @@ The registry is populated at import time during feature loading. Signal definiti
 
 ## See also
 
-- [Template system](/framework/template-system) -- template hooks for UI extension
-- [Feature loading](/framework/feature-loading) -- how `signals.py` is auto-imported
-- [`product:signals`](/cli/product/signals) -- list all signals in a product
-- [`feature:contract`](/cli/feature/contract) -- validate signal contracts
+- [Template system](/framework/template-system). Template hooks for UI extension
+- [Feature loading](/framework/feature-loading). How `signals.py` is auto-imported
+- [`product:signals`](/cli/product/signals). List all signals in a product
+- [`feature:contract`](/cli/feature/contract). Validate signal contracts

@@ -22,13 +22,13 @@ splent check:pypi [--test]
 
 ### Examples
 
-Check against PyPI (default):
+Check against PyPI (default).
 
 ```
 splent check:pypi
 ```
 
-Check against TestPyPI:
+Check against TestPyPI.
 
 ```
 splent check:pypi --test
@@ -46,11 +46,11 @@ splent check:pypi --test
 
 ## Description
 
-Reads `TWINE_USERNAME` and `TWINE_PASSWORD` (or `PYPI_PASSWORD`) from the environment and:
+Reads `TWINE_USERNAME` and `TWINE_PASSWORD` (or `PYPI_PASSWORD`) from the environment and does the following.
 
 1. Checks both variables are present.
 2. Validates the token format (must start with `pypi-` when using `__token__`).
-3. Sends a minimal POST to the PyPI upload endpoint to verify credentials:
+3. Sends a minimal POST to the PyPI upload endpoint to verify credentials.
    - HTTP `400` → credentials valid (upload rejected due to empty payload, as expected).
    - HTTP `401` / `403` → credentials invalid or expired.
 
@@ -80,4 +80,4 @@ Contacting PyPI API...
 | `TWINE_USERNAME` | Usually `__token__` for API token auth. |
 | `TWINE_PASSWORD` | PyPI API token (starts with `pypi-`). |
 
-Generate a token at: [pypi.org/manage/account/#api-tokens](https://pypi.org/manage/account/#api-tokens)
+Generate a token at [pypi.org/manage/account/#api-tokens](https://pypi.org/manage/account/#api-tokens)

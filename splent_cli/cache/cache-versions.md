@@ -30,7 +30,7 @@ splent cache:versions <feature_name>
 splent cache:versions splent_io/splent_feature_auth
 ```
 
-Output:
+Example output.
 
 ```
 Cache entries for splent_io/splent_feature_auth:

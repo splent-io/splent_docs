@@ -10,7 +10,7 @@ nav_order: 3
 # product:release
 {: .no_toc }
 
-Release a product: bump version, create Git tag, publish GitHub Release, publish to PyPI, and push a Docker image to Docker Hub.
+Release a product. Bump version, create Git tag, publish GitHub Release, publish to PyPI, and push a Docker image to Docker Hub.
 
 ---
 
@@ -32,13 +32,13 @@ splent product:release [<version>] [--product <name>] [--skip-checks]
 |-------------------|-------------|
 | `<version>` | Optional. Version to release (e.g. `v1.2.1`). If omitted, the semver wizard runs. |
 | `--product` | Override `SPLENT_APP`. |
-| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests) — emergencies only. |
+| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. |
 
 ---
 
 ## Examples
 
-Interactive (recommended):
+Interactive (recommended).
 
 ```bash
 splent product:release
@@ -76,13 +76,13 @@ splent product:release
   my_first_app v1.0.4 released.
 ```
 
-Explicit version:
+Explicit version.
 
 ```bash
 splent product:release v1.0.4
 ```
 
-Override product:
+Override the product.
 
 ```bash
 splent product:release v1.0.4 --product other_app
@@ -93,21 +93,21 @@ splent product:release v1.0.4 --product other_app
 ## Pipeline
 
 1. Validates environment credentials (PyPI + Docker Hub).
-2. **Guards: all features must be pinned** (no editable features allowed).
-3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)** — `ruff` lint + [`product:test`](/cli/product/test). Aborts with no changes if either fails. Skip with `--skip-checks`.
+2. **Guards. All features must be pinned** (no editable features allowed).
+3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + [`product:test`](/cli/product/test). Aborts with no changes if either fails. Skip with `--skip-checks`.
 4. Bumps the version in `<product>/pyproject.toml`.
 4. Stages, commits, and pushes all pending changes to `main`.
 5. Creates and pushes a Git tag (`v<version>`).
 6. Creates a GitHub Release.
 7. Cleans build artifacts (`__pycache__`, `dist/`, `build/`, `*.egg-info`).
 8. Builds and uploads the package to PyPI.
-9. Builds and pushes Docker images to Docker Hub:
+9. Builds and pushes Docker images to Docker Hub.
    - `<user>/<product>:<version>`
    - `<user>/<product>:latest`
 
 ### Feature pinning guard
 
-A product release must be reproducible. If any feature is editable (no version pinned), the command refuses to proceed and lists the offending features:
+A product release must be reproducible. If any feature is editable (no version pinned), the command refuses to proceed and lists the offending features.
 
 ```
   Cannot release: the following features are editable (no version pinned):
@@ -131,7 +131,7 @@ A product release must be reproducible. If any feature is editable (no version p
 | `DOCKERHUB_PASSWORD` | Yes | Docker Hub password |
 | `GITHUB_TOKEN` | Optional | GitHub Release creation + semver wizard tag fetch |
 
-Verify credentials before releasing:
+Verify credentials before releasing.
 
 ```bash
 splent check:github
@@ -142,8 +142,8 @@ splent check:pypi
 
 ## See also
 
-- [`feature:release`](/cli/feature/release) — release an individual feature
-- [`feature:attach`](/cli/feature/attach) — pin a released feature version to a product
-- [`feature:pin`](/cli/feature/pin) — pin all editable features at once
-- [`release:cli`](/cli/release/cli) — release the CLI package
-- [`release:framework`](/cli/release/framework) — release the framework package
+- [`feature:release`](/cli/feature/release). Release an individual feature
+- [`feature:attach`](/cli/feature/attach). Pin a released feature version to a product
+- [`feature:pin`](/cli/feature/pin). Pin all editable features at once
+- [`release:cli`](/cli/release/cli). Release the CLI package
+- [`release:framework`](/cli/release/framework). Release the framework package

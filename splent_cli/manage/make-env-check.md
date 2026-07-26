@@ -10,7 +10,7 @@ nav_order: 6
 # make env-check
 {: .no_toc }
 
-Validate the workspace `.env` — read-only, changes nothing.
+Validate the workspace `.env`. Read-only, changes nothing.
 
 ---
 
@@ -24,7 +24,7 @@ make env-check
 
 | Check | Severity | Meaning |
 |-------|----------|---------|
-| Duplicate variables | **fail** | The same key is defined more than once — the last one silently wins. |
+| Duplicate variables | **fail** | The same key is defined more than once. The last one silently wins. |
 | Malformed lines | **fail** | A line that is neither blank, a `#comment`, nor `KEY=value`. |
 | Missing `.env` | **fail** | The workspace `.env` does not exist. |
 | Stale `SPLENT_HOST_PROJECT_DIR` | warn | The host path doesn't match the real workspace folder. |
@@ -64,5 +64,5 @@ with its banner and summary, without starting anything.
 
 ## Related
 
-- [`make fix-workdir`](/cli/manage/fix-workdir) / [`make fix-app`](/cli/manage/fix-app) — fix what it flags.
-- [`make fix-env`](/cli/manage/fix-env) — repair, then re-check in one step.
+- [`make fix-workdir`](/cli/manage/fix-workdir) / [`make fix-app`](/cli/manage/fix-app). Fix what it flags.
+- [`make fix-env`](/cli/manage/fix-env). Repair, then re-check in one step.

@@ -22,25 +22,25 @@ splent cache:clear [--namespace NAMESPACE] [--feature FEATURE] [--yes]
 
 ### Examples
 
-Clear the entire feature cache:
+Clear the entire feature cache.
 
 ```
 splent cache:clear
 ```
 
-Clear only a specific namespace:
+Clear only a specific namespace.
 
 ```
 splent cache:clear --namespace splent_io
 ```
 
-Clear all entries for a specific feature (all versions):
+Clear all entries for a specific feature (all versions).
 
 ```
 splent cache:clear --feature splent_feature_auth
 ```
 
-Clear a specific feature within a namespace:
+Clear a specific feature within a namespace.
 
 ```
 splent cache:clear --namespace splent_io --feature splent_feature_auth

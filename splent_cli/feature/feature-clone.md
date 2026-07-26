@@ -22,13 +22,13 @@ splent feature:clone <namespace>/<repo>[@version]
 
 ### Examples
 
-Clone latest version:
+Clone latest version.
 
 ```
 splent feature:clone splent_io/notepad
 ```
 
-Clone specific tag:
+Clone specific tag.
 
 ```
 splent feature:clone splent_io/notepad@v1.2.7
@@ -38,7 +38,7 @@ splent feature:clone splent_io/notepad@v1.2.7
 
 ## Description
 
-This command:
+This command does the following.
 
 - Clones a feature repository from GitHub.
 - Stores it in `.splent_cache`.
@@ -51,7 +51,7 @@ The feature is not automatically added to any product.
 
 ## Authentication modes
 
-The CLI tries SSH first. If SSH is not available (no key loaded or agent not running), it falls back to HTTPS:
+The CLI tries SSH first. If SSH is not available (no key loaded or agent not running), it falls back to HTTPS.
 
 - **SSH available** → `git@github.com:...` (preferred)
 - **SSH unavailable + `GITHUB_TOKEN` set** → HTTPS with token

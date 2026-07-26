@@ -55,7 +55,7 @@ splent product:signals
 
 ### Signal with no listeners
 
-If a feature defines a signal but no other feature connects to it:
+If a feature defines a signal but no other feature connects to it, the output shows it with no listeners.
 
 ```
   sample_splent_app  --  2 signal(s)
@@ -68,7 +68,7 @@ If a feature defines a signal but no other feature connects to it:
 
 ### No signals registered
 
-If no feature in the product defines any signals:
+If no feature in the product defines any signals, the output says so.
 
 ```
   sample_splent_app: no signals registered.
@@ -90,7 +90,7 @@ The command boots the Flask application via `get_app()`, which triggers feature 
 
 ## See also
 
-- [Signals](/framework/signals) -- how the signal system works
-- [`product:routes`](/cli/product/routes) -- inspect registered HTTP routes
-- [`product:config`](/cli/product/config) -- inspect resolved configuration
-- [`feature:contract`](/cli/feature/contract) -- validate signal contracts between features
+- [Signals](/framework/signals). How the signal system works
+- [`product:routes`](/cli/product/routes). Inspect registered HTTP routes
+- [`product:config`](/cli/product/config). Inspect resolved configuration
+- [`feature:contract`](/cli/feature/contract). Validate signal contracts between features

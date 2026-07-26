@@ -9,7 +9,7 @@ permalink: /tutorials/create-feature
 # Create a feature
 {: .no_toc }
 
-Build **splent_feature_notes** from scratch -- a note-taking feature with models, services, routes, templates, hooks, and UVL integration.
+Build **splent_feature_notes** from scratch, a note-taking feature with models, services, routes, templates, hooks, and UVL integration.
 {: .fs-5 .fw-300 }
 
 ---
@@ -28,21 +28,21 @@ You completed [Tutorial 2](/tutorials/exploring) and have `my_first_app` running
 
 ---
 
-## Step 1 -- Scaffold the feature
+## Step 1. Scaffold the feature
 
-First, deselect the product (feature creation happens at workspace level):
+First, deselect the product (feature creation happens at workspace level).
 
 ```bash
 splent product:deselect
 ```
 
-Then create the feature:
+Then create the feature.
 
 ```bash
 splent feature:create splent-io/splent_feature_notes
 ```
 
-This generates a full feature scaffold at `/workspace/splent_feature_notes/`:
+This generates a full feature scaffold at `/workspace/splent_feature_notes/`.
 
 ```
 splent_feature_notes/
@@ -74,9 +74,9 @@ Every file has working boilerplate. You will now fill in the real logic.
 
 ---
 
-## Step 2 -- Define the model
+## Step 2. Define the model
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/models.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/models.py`.
 
 ```python
 from datetime import datetime
@@ -98,15 +98,15 @@ class Notes(db.Model):
         return f"<Notes {self.title}>"
 ```
 
-The foreign key `user.id` references the `User` model from `splent_feature_auth`. This cross-feature dependency is why UVL constraints matter -- they guarantee auth is migrated before notes.
+The foreign key `user.id` references the `User` model from `splent_feature_auth`. This cross-feature dependency is why UVL constraints matter. They guarantee auth is migrated before notes.
 
 ---
 
-## Step 3 -- Add a custom query to the service
+## Step 3. Add a custom query to the service
 
 The scaffold already generated `services.py` with a basic `NotesService` that inherits CRUD operations from `BaseService`. You need to add one domain-specific method to filter notes by user.
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/services.py` and add `get_by_user`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/services.py` and add `get_by_user`.
 
 ```python
 from splent_io.splent_feature_notes.repositories import NotesRepository
@@ -121,13 +121,13 @@ class NotesService(BaseService):
         return self.repository.get_by_column("user_id", user_id)
 ```
 
-`BaseService` already provides `create()`, `get_by_id()`, `update()`, `delete()`, and `count()` out of the box. The only thing you add here is `get_by_user()` — a domain-specific query that the routes will use to show notes belonging to the logged-in user.
+`BaseService` already provides `create()`, `get_by_id()`, `update()`, `delete()`, and `count()` out of the box. The only thing you add here is `get_by_user()`, a domain-specific query that the routes will use to show notes belonging to the logged-in user.
 
 ---
 
-## Step 4 -- Define the routes
+## Step 4. Define the routes
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/routes.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/routes.py`.
 
 ```python
 from flask import render_template, request, redirect, url_for, flash
@@ -183,9 +183,9 @@ def delete(note_id):
 
 ---
 
-## Step 5 -- Create the templates
+## Step 5. Create the templates
 
-Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/index.html`:
+Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/index.html`.
 
 ```html
 {% raw %}{% extends "base_template.html" %}
@@ -226,7 +226,7 @@ Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/
 {% endblock %}{% endraw %}
 ```
 
-Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/create.html`:
+Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/create.html`.
 
 ```html
 {% raw %}{% extends "base_template.html" %}
@@ -266,9 +266,9 @@ Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/
 
 ---
 
-## Step 6 -- Register hooks
+## Step 6. Register hooks
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/hooks.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/hooks.py`.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -282,7 +282,7 @@ def notes_sidebar_item():
 register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
 ```
 
-Create the hook template at `splent_feature_notes/src/splent_io/splent_feature_notes/templates/hooks/sidebar_notes.html`:
+Create the hook template at `splent_feature_notes/src/splent_io/splent_feature_notes/templates/hooks/sidebar_notes.html`.
 
 ```html
 {% raw %}<li class="sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('notes.') else '' }}">
@@ -292,21 +292,21 @@ Create the hook template at `splent_feature_notes/src/splent_io/splent_feature_n
 </li>{% endraw %}
 ```
 
-This registers a sidebar link that appears for authenticated users. The hook name `layout.sidebar.authenticated.items` is a product layout extension point -- any feature can register items into it.
+This registers a sidebar link that appears for authenticated users. The hook name `layout.sidebar.authenticated.items` is a product layout extension point. Any feature can register items into it.
 
 ---
 
-## Step 7 -- Integrate into the SPL
+## Step 7. Integrate into the SPL
 
 Your feature has a foreign key to `user.id` (from auth), so the SPL needs to know that `notes` depends on `auth`. Without this constraint, `product:validate` would not enforce the dependency and `feature:order` could load notes before auth.
 
-Deselect the product (SPL commands require detached mode):
+Deselect the product (SPL commands require detached mode).
 
 ```bash
 splent product:deselect
 ```
 
-Add the feature to the SPL:
+Add the feature to the SPL.
 
 ```bash
 splent spl:add-feature sample_splent_spl splent_feature_notes
@@ -328,13 +328,13 @@ splent spl:add-feature sample_splent_spl splent_feature_notes
 
 `spl:add-feature` scanned the source code of `splent_feature_notes`, found `db.ForeignKey("user.id")` in `models.py`, looked up which feature owns the `user` table (auth), and added the constraint `notes => auth` automatically.
 
-Verify:
+Verify the result.
 
 ```bash
 splent spl:features sample_splent_spl
 ```
 
-`notes` now appears in the feature list. Check the dependency:
+`notes` now appears in the feature list. Check the dependency.
 
 ```bash
 splent spl:deps notes sample_splent_spl
@@ -345,7 +345,7 @@ splent spl:deps notes sample_splent_spl
   - auth
 ```
 
-Re-select the product:
+Re-select the product.
 
 ```bash
 splent product:select my_first_app
@@ -353,7 +353,7 @@ splent product:select my_first_app
 
 ---
 
-## Step 8 -- Add the feature to the product
+## Step 8. Add the feature to the product
 
 ```bash
 splent feature:add splent-io/splent_feature_notes
@@ -363,20 +363,20 @@ This declares the feature in `pyproject.toml` and creates the symlink in `my_fir
 
 ---
 
-## Step 9 -- Generate and apply the migration
+## Step 9. Generate and apply the migration
 
 ```bash
 splent db:migrate splent_feature_notes
 ```
 
-SPLENT auto-detects which tables belong to the feature by scanning the imported models. You should see:
+SPLENT auto-detects which tables belong to the feature by scanning the imported models. You should see this output.
 
 ```
 Detected added table 'notes'
 📝 splent_feature_notes: new migration generated
 ```
 
-`db:migrate` only **generates** the migration file — it does not apply it yet. Check the status:
+`db:migrate` only **generates** the migration file. It does not apply it yet. Check the status.
 
 ```bash
 splent db:status
@@ -387,13 +387,13 @@ splent db:status
   1 feature(s) out of sync. Run 'splent db:upgrade' to apply pending migrations.
 ```
 
-Now **apply** the pending migration:
+Now **apply** the pending migration.
 
 ```bash
 splent db:upgrade
 ```
 
-Check the status again — it is now synced:
+Check the status again. It is now synced.
 
 ```bash
 splent db:status
@@ -403,28 +403,28 @@ splent db:status
   splent_feature_notes    ee9262d3b6c0    ee9262d3b6c0    ✔ synced
 ```
 
-The migration ran in UVL order — auth's tables were already in place, so the `user.id` foreign key resolved correctly.
+The migration ran in UVL order. Auth's tables were already in place, so the `user.id` foreign key resolved correctly.
 
 ---
 
-## Step 10 -- Verify in the browser
+## Step 10. Verify in the browser
 
-The `feature:add` command already reinstalled the feature and restarted Flask automatically. Open the browser (use `splent product:port` if you need the URL) and log in with the seeded test user:
+The `feature:add` command already reinstalled the feature and restarted Flask automatically. Open the browser (use `splent product:port` if you need the URL) and log in with the seeded test user.
 
-- **Email:** `user1@example.com`
-- **Password:** `1234`
+- Email is `user1@example.com`
+- Password is `1234`
 
 You will see **Notes** in the sidebar. Click it, create a note, verify it appears in the list. The feature is fully integrated.
 
 ---
 
-## Step 11 -- Inspect the composition
+## Step 11. Inspect the composition
 
 ```bash
 splent feature:xray
 ```
 
-You will see a warning about a stale contract for `splent_feature_notes`:
+You will see a warning about a stale contract for `splent_feature_notes`.
 
 ```
   ⚠ 1 feature(s) with potentially stale contracts:
@@ -433,13 +433,13 @@ You will see a warning about a stale contract for `splent_feature_notes`:
   Update stale contracts now? [Y/n]:
 ```
 
-This is normal — we added models, routes, and hooks after the initial scaffold, so the contract (which describes what the feature provides) is out of date. Press **Y** to update it automatically.
+This is normal. We added models, routes, and hooks after the initial scaffold, so the contract (which describes what the feature provides) is out of date. Press **Y** to update it automatically.
 
 After the update, the notes feature appears in the composition map with its routes (`/notes/`, `/notes/create`, `/notes/<id>/delete`), its model (`Notes`), and its hook registration (`layout.sidebar.authenticated.items`).
 
 ---
 
-## Step 12 -- View the feature contract
+## Step 12. View the feature contract
 
 ```bash
 splent feature:contract splent_feature_notes
@@ -473,7 +473,7 @@ splent feature:contract splent_feature_notes
   routes     = False
 ```
 
-The contract is the formal interface of the feature — what it provides (routes, models, hooks, services), what it requires (other features, env vars, signals), and what it exposes as extensible for refinement features.
+The contract is the formal interface of the feature, describing what it provides (routes, models, hooks, services), what it requires (other features, env vars, signals), and what it exposes as extensible for refinement features.
 
 > `commands = ["hello"]` comes from the sample command the scaffold ships in `commands.py`; remove that stub (or run `feature:clean`) and it disappears from the contract.
 {: .note }
@@ -497,4 +497,4 @@ The contract is the formal interface of the feature — what it provides (routes
 
 ## Next
 
-[Tutorial 4: Testing](/tutorials/testing) -- write unit, integration, and functional tests for the notes feature.
+Continue with Tutorial 4, [Testing](/tutorials/testing), to write unit, integration, and functional tests for the notes feature.

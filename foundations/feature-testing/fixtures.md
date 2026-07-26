@@ -24,7 +24,7 @@ Framework-provided fixtures, custom feature fixtures, scope rules, and patterns 
 
 ## Framework fixtures
 
-Provided by `splent_framework.fixtures.fixtures`. Import them in your `conftest.py`:
+Provided by `splent_framework.fixtures.fixtures`. Import them in your `conftest.py`.
 
 ```python
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
@@ -32,7 +32,7 @@ from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 
 All fixtures share a `_reset_db()` helper that drops and recreates all tables with FK checks disabled.
 
-### `test_app` — session scope
+### `test_app` (session scope)
 
 Creates the Flask app once and initializes the schema.
 
@@ -45,9 +45,9 @@ def test_app():
     yield app
 ```
 
-**Use when:** you need the app object for data fixtures or config access.
+**Use it when** you need the app object for data fixtures or config access.
 
-### `test_client` — function scope
+### `test_client` (function scope)
 
 Flask test client with **clean DB per test**.
 
@@ -60,18 +60,18 @@ def test_client(test_app):
         yield client
 ```
 
-**Use when:** most tests. Each starts with a clean slate.
+**Use it for** most tests. Each starts with a clean slate.
 
-### `test_client_module` — module scope
+### `test_client_module` (module scope)
 
 Same but scoped to the file. Tests share DB state within the module.
 
-**Use when:** tests form a sequence (create → update → delete).
+**Use it when** tests form a sequence (create → update → delete).
 
 {: .warning }
 > Module-scoped tests are order-dependent. Default to function scope.
 
-### `clean_database` — function scope
+### `clean_database` (function scope)
 
 Manually resets DB within a test. Combine with `test_client_module` for selective resets.
 
@@ -79,7 +79,7 @@ Manually resets DB within a test. Combine with `test_client_module` for selectiv
 
 ## Custom fixtures
 
-Add feature-specific fixtures after the framework import:
+Add feature-specific fixtures after the framework import.
 
 ```python
 # splent_feature_auth/tests/conftest.py
@@ -122,7 +122,7 @@ pytest resolves the chain automatically.
 
 ### Cross-feature data
 
-Import upstream models directly:
+Import upstream models directly.
 
 ```python
 from splent_io.splent_feature_auth.models import User
@@ -140,7 +140,7 @@ Works because `feature:test` sets `PYTHONPATH` to include all features.
 | `module` | Per file | Tests in same file | Sequential flows |
 | `session` | Once | All tests | App creation only |
 
-**Golden rules:**
+Four **golden rules** apply.
 1. Default to function scope
 2. Module scope only for sequential flows
 3. Never create data at session scope
@@ -150,5 +150,5 @@ Works because `feature:test` sets `PYTHONPATH` to include all features.
 
 ## See also
 
-- [Test levels](/foundations/feature-testing/levels) — where to use each fixture type
-- [Test environment](/foundations/feature-testing/environment) — how the test DB is configured
+- [Test levels](/foundations/feature-testing/levels). Where to use each fixture type
+- [Test environment](/foundations/feature-testing/environment). How the test DB is configured

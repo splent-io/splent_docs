@@ -45,7 +45,7 @@ Uses IPython if installed, otherwise falls back to the standard Python REPL.
 |----------|-------------|
 | `app` | The Flask application instance (context already pushed) |
 | `db` | The SQLAlchemy instance (`splent_framework.db.db`) |
-| Model classes | Every `db.Model` subclass: `User`, `Note`, `UserProfile`, ... |
+| Model classes | Every `db.Model` subclass (`User`, `Note`, `UserProfile`, ...) |
 | Services | Any services registered in `app.extensions['splent_services']` |
 
 ---
@@ -101,6 +101,6 @@ $ splent product:console
 
 ## See also
 
-- [`db:console`](/cli/database/console) -- MariaDB shell for raw SQL
-- [`product:shell`](/cli/product/shell) -- bash shell inside the container
-- [`product:config`](/cli/product/config) -- inspect resolved configuration
+- [`db:console`](/cli/database/console). MariaDB shell for raw SQL
+- [`product:shell`](/cli/product/shell). Bash shell inside the container
+- [`product:config`](/cli/product/config). Inspect resolved configuration

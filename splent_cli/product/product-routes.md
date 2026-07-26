@@ -111,5 +111,5 @@ During Flask startup, the `FeatureIntegrator` traces which feature registers eac
 
 ## See also
 
-- [`product:config`](/cli/product/config) -- inspect the resolved configuration with origin tracing
-- [`product:containers`](/cli/product/containers) -- show Docker container status
+- [`product:config`](/cli/product/config). Inspect the resolved configuration with origin tracing
+- [`product:containers`](/cli/product/containers). Show Docker container status

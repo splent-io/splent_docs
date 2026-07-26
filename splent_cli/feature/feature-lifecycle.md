@@ -9,7 +9,7 @@ nav_order: 3
 
 # Feature Lifecycle
 
-These commands cover the full lifecycle of a feature -- creating new ones, acquiring existing ones from GitHub, linking them to products, and removing or cleaning them up. A feature moves through several states: cached, declared, installed, migrated, and active.
+These commands cover the full lifecycle of a feature, creating new ones, acquiring existing ones from GitHub, linking them to products, and removing or cleaning them up. A feature moves through several states (cached, declared, installed, migrated, and active).
 
 ---
 
@@ -30,7 +30,7 @@ These commands cover the full lifecycle of a feature -- creating new ones, acqui
 
 ### Environment-specific features
 
-Features can be scoped to a specific environment using `--dev` or `--prod` flags:
+Features can be scoped to a specific environment using `--dev` or `--prod` flags.
 
 ```bash
 splent feature:add ns/name --dev          # adds to [tool.splent].features_dev

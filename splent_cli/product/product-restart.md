@@ -36,7 +36,7 @@ splent product:restart [--dev|--prod] [--full]
 
 1. Finds the product's web container
 2. Resolves symlinks and detects feature changes (new, removed, mode switches). Installs any changed features via `pip`.
-3. **Restarts feature Docker containers** (nginx, redis, etc.) in UVL dependency order. Progress is shown per feature:
+3. **Restarts feature Docker containers** (nginx, redis, etc.) in UVL dependency order. Progress is shown per feature.
    ```
        ⏳ redis ✓
        ⏳ nginx ✓
@@ -69,12 +69,12 @@ This reinstalls dependencies, applies pending migrations, and restarts Flask. Us
 > `feature:add`, `feature:attach`, `feature:unlock`, `feature:remove`, and `feature:detach` already trigger a hot reload automatically. You only need `product:restart` if something didn't pick up correctly.
 
 {: .warning }
-> Do **not** use `--full` after `db:rollback` — the entrypoint re-runs `db:upgrade` which would re-apply the migrations you just rolled back.
+> Do **not** use `--full` after `db:rollback`. The entrypoint re-runs `db:upgrade` which would re-apply the migrations you just rolled back.
 
 ---
 
 ## See also
 
-- [product:run](/cli/product/run) — run the entrypoint (first time setup)
-- [product:up](/cli/product/up) — start Docker containers
-- [product:down](/cli/product/down) — stop Docker containers
+- [product:run](/cli/product/run). Run the entrypoint (first time setup)
+- [product:up](/cli/product/up). Start Docker containers
+- [product:down](/cli/product/down). Stop Docker containers

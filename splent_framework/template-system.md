@@ -9,7 +9,7 @@ nav_order: 7
 # Template system
 {: .no_toc }
 
-SPLENT extends Flask's Jinja2 engine with two mechanisms: **context processors** that inject variables into every template automatically, and **template hooks** that let features contribute HTML fragments to named slots in layouts.
+SPLENT extends Flask's Jinja2 engine with two mechanisms. **Context processors** inject variables into every template automatically, and **template hooks** let features contribute HTML fragments to named slots in layouts.
 {: .fs-4 .fw-300 }
 
 ---
@@ -24,32 +24,32 @@ SPLENT extends Flask's Jinja2 engine with two mechanisms: **context processors**
 
 ## JinjaManager
 
-**File:** `managers/jinja_manager.py`
+**File**. `managers/jinja_manager.py`
 
 Initialized in `create_splent_app()` as step 7 of the pipeline, after all managers but before features.
 
 ### What it does
 
-1. **Registers a context processor** — merges the base context dict with every feature's `inject_context_vars()` return value. The result is available in every Jinja template without passing anything to `render_template`.
+1. **Registers a context processor**. Merges the base context dict with every feature's `inject_context_vars()` return value. The result is available in every Jinja template without passing anything to `render_template`.
 
-2. **Registers Jinja globals** — exposes `get_template_hooks(name)` as a global function callable from any template.
+2. **Registers Jinja globals**. Exposes `get_template_hooks(name)` as a global function callable from any template.
 
 ### Context processor pipeline
 
-On every request, Flask calls all registered context processors to build the template context. `JinjaManager` registers one that:
+On every request, Flask calls all registered context processors to build the template context. `JinjaManager` registers one that does the following.
 
 1. Starts with the base context passed at construction (e.g., `{"SPLENT_APP": "sample_splent_app"}`)
 2. Iterates over all registered feature context processors
 3. Calls each feature's `inject_context_vars(app)` and merges the returned dict
 4. Returns the merged dict
 
-If a feature's `inject_context_vars` raises an exception or returns a non-dict, a warning is logged and that feature's contribution is skipped — it does not crash the request.
+If a feature's `inject_context_vars` raises an exception or returns a non-dict, a warning is logged and that feature's contribution is skipped. It does not crash the request.
 
 ---
 
 ## inject_context_vars
 
-**Defined in:** each feature's `__init__.py`
+**Defined in** each feature's `__init__.py`
 
 ```python
 def inject_context_vars(app):
@@ -59,7 +59,7 @@ def inject_context_vars(app):
     }
 ```
 
-The dict returned here becomes available in every Jinja template in the application, not just templates from that feature. Use it for:
+The dict returned here becomes available in every Jinja template in the application, not just templates from that feature. Use it for the following.
 
 - Feature flags (`auth_enabled`, `profile_enabled`)
 - Configuration values that templates need (`mail_sender`, `app_name`)
@@ -68,7 +68,7 @@ The dict returned here becomes available in every Jinja template in the applicat
 
 ### Naming collisions
 
-If two features return the same key, the last feature in the topological load order wins. Prefix your keys with the feature name to avoid collisions:
+If two features return the same key, the last feature in the topological load order wins. Prefix your keys with the feature name to avoid collisions.
 
 ```python
 # Risky — "enabled" is too generic
@@ -93,7 +93,7 @@ return {"notes_enabled": True}
 
 ## Template hooks
 
-**File:** `hooks/template_hooks.py`
+**File**. `hooks/template_hooks.py`
 
 Template hooks are named slots in layouts that features can contribute HTML to. They let features inject navigation items, scripts, styles, or any other HTML into any layout without modifying the layout file.
 
@@ -122,7 +122,7 @@ The registry is a module-level dict and is not thread-safe for concurrent writes
 
 ### Registering a hook
 
-In a feature's `init_feature(app)` or `hooks.py`:
+In a feature's `init_feature(app)` or `hooks.py`, register the hook.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -138,7 +138,7 @@ def render_nav_item():
 
 ### Replacing a hook
 
-Refinement features can replace an existing hook's callbacks entirely using `replace_template_hook`:
+Refinement features can replace an existing hook's callbacks entirely using `replace_template_hook`.
 
 ```python
 from splent_framework.hooks.template_hooks import replace_template_hook
@@ -171,7 +171,7 @@ def custom_nav_item():
 
 ## Product layout hooks
 
-The product's `base_template.html` defines 8 standard hook slots. Features fill these slots to contribute UI fragments to the shared layout:
+The product's `base_template.html` defines 8 standard hook slots. Features fill these slots to contribute UI fragments to the shared layout.
 
 | Hook name | Purpose |
 |-----------|---------|
@@ -186,7 +186,7 @@ The product's `base_template.html` defines 8 standard hook slots. Features fill 
 
 ### How features register hook callbacks
 
-A feature registers callbacks during `init_feature(app)` or in its `hooks.py`:
+A feature registers callbacks during `init_feature(app)` or in its `hooks.py`.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -206,9 +206,9 @@ def render_auth_scripts():
 
 Features are not limited to the product layout hooks listed above. Any feature can define its own hook slots in its templates, and other features can register callbacks for them. This is how optional features extend each other without coupling.
 
-**Example: auth exposes `auth.login.form_footer`**
+**Example of auth exposing `auth.login.form_footer`**
 
-The auth feature's login template renders a hook slot:
+The auth feature's login template renders a hook slot.
 
 {% raw %}
 ```html
@@ -224,9 +224,9 @@ The auth feature's login template renders a hook slot:
 ```
 {% endraw %}
 
-**Example: reset hooks into auth's slot**
+**Example of reset hooking into auth's slot**
 
-The reset feature registers a "Forgot your password?" link into that slot:
+The reset feature registers a "Forgot your password?" link into that slot.
 
 ```python
 # splent_feature_reset/hooks.py
@@ -240,20 +240,20 @@ register_template_hook("auth.login.form_footer", inject_reset_link)
 register_template_hook("auth.signup.form_footer", inject_reset_link)
 ```
 
-If `splent_feature_reset` is not installed, the hook slot renders nothing — auth works normally without the link. If reset is installed, the link appears automatically.
+If `splent_feature_reset` is not installed, the hook slot renders nothing, and auth works normally without the link. If reset is installed, the link appears automatically.
 
-This pattern works because:
+This pattern works for three reasons.
 - Auth does not import or reference reset in any way.
 - Reset depends on auth (declared in the UVL), so it loads after auth and its hooks register into auth's slots.
 - Removing reset from the product removes the link with no code changes.
 
-**Naming convention:** feature-defined hook slots use the pattern `<feature_name>.<template>.<slot>` (e.g., `auth.login.form_footer`). This avoids collisions with the `layout.*` namespace used by the product.
+**Naming convention**. Feature-defined hook slots use the pattern `<feature_name>.<template>.<slot>` (e.g., `auth.login.form_footer`). This avoids collisions with the `layout.*` namespace used by the product.
 
 ---
 
 ### How refinement features replace hooks
 
-A refinement feature that depends on a base feature can replace its hook output. For example, a `premium_auth` feature that refines `auth`:
+A refinement feature that depends on a base feature can replace its hook output. For example, a `premium_auth` feature that refines `auth`.
 
 ```python
 from splent_framework.hooks.template_hooks import replace_template_hook
@@ -275,7 +275,7 @@ Features include their compiled JS bundles via the `layout.scripts` template hoo
 
 ### Old pattern (avoid)
 
-Previously, features loaded scripts by hardcoding asset references in their own templates:
+Previously, features loaded scripts by hardcoding asset references in their own templates.
 
 {% raw %}
 ```html
@@ -287,11 +287,11 @@ Previously, features loaded scripts by hardcoding asset references in their own 
 ```
 {% endraw %}
 
-This created **invisible frontend coupling**: one feature's template referenced another feature's assets. Removing `profile` from the product would break `auth`'s template.
+This created **invisible frontend coupling**. One feature's template referenced another feature's assets. Removing `profile` from the product would break `auth`'s template.
 
-### New pattern: `layout.scripts` hook
+### New pattern (`layout.scripts` hook)
 
-Each feature registers its own bundle in `hooks.py`:
+Each feature registers its own bundle in `hooks.py`.
 
 ```python
 # splent_feature_auth/hooks.py
@@ -304,7 +304,7 @@ def auth_scripts():
 register_template_hook("layout.scripts", auth_scripts)
 ```
 
-The product's `base_template.html` renders all registered scripts automatically:
+The product's `base_template.html` renders all registered scripts automatically.
 
 {% raw %}
 ```html
@@ -316,13 +316,13 @@ The product's `base_template.html` renders all registered scripts automatically:
 
 ### Convention
 
-Features **never** reference another feature's assets directly. Each feature registers only its own bundle through `layout.scripts`. When a feature is added or removed from the product, its scripts appear or disappear automatically — no template edits required.
+Features **never** reference another feature's assets directly. Each feature registers only its own bundle through `layout.scripts`. When a feature is added or removed from the product, its scripts appear or disappear automatically, with no template edits required.
 
 ---
 
-## Summary: variables available in every template
+## Summary of variables available in every template
 
-By default, every SPLENT template has access to:
+By default, every SPLENT template has access to the following.
 
 | Variable | Type | Source |
 |----------|------|--------|
@@ -335,10 +335,10 @@ By default, every SPLENT template has access to:
 
 ## See also
 
-- [Feature loading](/framework/feature-loading) — when `inject_context_vars` is collected
-- [Application initialization](/framework/application-initialization) — where `JinjaManager` is called
-- [Architecture layers](/framework/architecture-layers) — `BaseBlueprint` for template folder resolution
-- [Extensibility](/foundations/extensibility) — how refinement features extend and override base features
-- [`feature:hooks`](/cli/feature/hooks) — list all hooks registered by a feature
-- [`feature:hook:add`](/cli/feature/hook-add) — add a new hook to a feature
-- [`feature:hook:remove`](/cli/feature/hook-remove) — remove a hook from a feature
+- [Feature loading](/framework/feature-loading). When `inject_context_vars` is collected
+- [Application initialization](/framework/application-initialization). Where `JinjaManager` is called
+- [Architecture layers](/framework/architecture-layers). `BaseBlueprint` for template folder resolution
+- [Extensibility](/foundations/extensibility). How refinement features extend and override base features
+- [`feature:hooks`](/cli/feature/hooks). List all hooks registered by a feature
+- [`feature:hook:add`](/cli/feature/hook-add). Add a new hook to a feature
+- [`feature:hook:remove`](/cli/feature/hook-remove). Remove a hook from a feature

@@ -33,12 +33,12 @@ splent doctor --fast    # skip network and database checks
 
 | Option | Description |
 |--------|-------------|
-| `--fast` | Skip slow checks: `check:github`, `check:pypi`, `db:status` |
+| `--fast` | Skip the slow checks (`check:github`, `check:pypi`, `db:status`) |
 
 ## Exit codes
 
-- **0**: all checks passed
-- **1**: one or more checks failed
+- **0**. All checks passed
+- **1**. One or more checks failed
 
 ---
 
@@ -53,7 +53,7 @@ Doctor runs 11 checks organized in 4 sections. Each is a standalone command.
 | [`check:env`](/cli/check/env) | Python, env vars, CLI/framework versions |
 | [`check:pyproject`](/cli/check/pyproject) | pyproject.toml parsing, deps, UVL |
 | [`check:docker`](/cli/check/docker) | Docker binary, Compose, daemon |
-| [`check:infra`](/cli/check/infra) | Docker infrastructure: ports, services, networks |
+| [`check:infra`](/cli/check/infra) | Docker infrastructure (ports, services, networks) |
 
 ### Product
 
@@ -148,9 +148,9 @@ Run `doctor` when something is broken. Run `product:validate` before deploying.
 
 ## See also
 
-- [`product:validate`](/cli/product/validate) — Full product validation (UVL + contracts + imports)
-- [`check:env`](/cli/check/env) — Environment validation
-- [`check:features`](/cli/check/features) — Feature cache and symlink validation
-- [`feature:status`](/cli/feature/status) — Feature lifecycle states
-- [`product:containers`](/cli/product/containers) — Docker container status
-- [`db:status`](/cli/database/status) — Migration status
+- [`product:validate`](/cli/product/validate). Full product validation (UVL + contracts + imports)
+- [`check:env`](/cli/check/env). Environment validation
+- [`check:features`](/cli/check/features). Feature cache and symlink validation
+- [`feature:status`](/cli/feature/status). Feature lifecycle states
+- [`product:containers`](/cli/product/containers). Docker container status
+- [`db:status`](/cli/database/status). Migration status

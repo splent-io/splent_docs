@@ -30,19 +30,19 @@ splent feature:sync-template <feature_name> [--dry-run] [--yes]
 
 ## Examples
 
-Update scaffold files (with confirmation):
+Update scaffold files (with confirmation).
 
 ```
 splent feature:sync-template splent_feature_auth
 ```
 
-Preview changes without applying:
+Preview changes without applying.
 
 ```
 splent feature:sync-template splent_feature_auth --dry-run
 ```
 
-Non-interactive:
+Non-interactive.
 
 ```
 splent feature:sync-template splent_feature_auth --yes
@@ -68,7 +68,7 @@ splent feature:sync-template splent_feature_auth --yes
 
 Re-renders the current scaffold templates and overwrites only the files that have changed.
 
-**Files that can be updated:**
+**Files that can be updated**.
 
 | File | Location |
 |------|----------|
@@ -76,14 +76,14 @@ Re-renders the current scaffold templates and overwrites only the files that hav
 | `MANIFEST.in` | Feature root |
 | `webpack.config.js` | `src/{org}/{name}/assets/js/` |
 
-**Never touched:**
+**Never touched**.
 - `routes.py`, `models.py`, `services.py`, `repositories.py`, `forms.py`, `seeders.py`
 - `templates/`, `assets/js/scripts.js`
-- `pyproject.toml` — use `feature:contract` to update the contract sections
+- `pyproject.toml`. Use `feature:contract` to update the contract sections
 
 ---
 
 ## Pairs well with
 
-- `feature:drift` — inspect what has drifted before syncing.
-- `product:sync-template` — same workflow for products.
+- `feature:drift`. Inspect what has drifted before syncing.
+- `product:sync-template`. Same workflow for products.

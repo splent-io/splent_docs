@@ -10,7 +10,7 @@ nav_order: 1
 # cache:status
 {: .no_toc }
 
-Show all feature entries — pinned snapshots in the cache and editable features at the workspace root.
+Show all feature entries (pinned snapshots in the cache and editable features at the workspace root).
 
 ---
 
@@ -40,10 +40,10 @@ Feature cache — 7 feature(s), 8 total entries:
 
 ## Description
 
-Reads both `.splent_cache/features/` (pinned snapshots) and the workspace root (editable features matching `splent_feature_*`). Entries are grouped under their base feature name and labelled:
+Reads both `.splent_cache/features/` (pinned snapshots) and the workspace root (editable features matching `splent_feature_*`). Entries are grouped under their base feature name and labelled.
 
-- **`@version (pinned)`** — read-only versioned snapshot in the cache
-- **`editable (workspace root)`** — writable development copy at the workspace root
-- **`editable (cache)`** — legacy editable copy in the cache (from older workflow)
+- **`@version (pinned)`**. Read-only versioned snapshot in the cache
+- **`editable (workspace root)`**. Writable development copy at the workspace root
+- **`editable (cache)`**. Legacy editable copy in the cache (from older workflow)
 
 Useful as a quick overview before running `cache:prune`, `cache:clear`, or `cache:outdated`.

@@ -22,19 +22,19 @@ splent coverage [MODULE_NAME] [--html]
 
 ### Examples
 
-Run coverage on all features:
+Run coverage on all features.
 
 ```
 splent coverage
 ```
 
-Run coverage on a specific feature:
+Run coverage on a specific feature.
 
 ```
 splent coverage splent_feature_auth
 ```
 
-Generate an HTML report:
+Generate an HTML report.
 
 ```
 splent coverage --html

@@ -10,7 +10,7 @@ nav_order: 1
 # feature:contract
 {: .no_toc }
 
-Infer the feature contract from source code at any time — no release required.
+Infer the feature contract from source code at any time. No release required.
 {: .fs-4 .fw-300 }
 
 ---
@@ -25,25 +25,25 @@ splent feature:contract <feature_ref> [--write]
 
 ## Examples
 
-Preview what the contract would look like (dry-run):
+Preview what the contract would look like (dry-run).
 
 ```
 splent feature:contract splent_feature_notes
 ```
 
-With org and version:
+With org and version.
 
 ```
 splent feature:contract splent-io/splent_feature_auth@v1.2.7
 ```
 
-Without version (auto-detects the latest cached version):
+Without version (auto-detects the latest cached version).
 
 ```
 splent feature:contract splent_feature_auth
 ```
 
-Infer and write to `pyproject.toml`:
+Infer and write to `pyproject.toml`.
 
 ```
 splent feature:contract splent_feature_notes --write
@@ -61,9 +61,9 @@ splent feature:contract splent_feature_notes --write
 
 ## Description
 
-`feature:contract` scans a feature's source code and infers its contract — the same logic used by `feature:release`, but available **independently at any point**.
+`feature:contract` scans a feature's source code and infers its contract. It uses the same logic as `feature:release`, but is available **independently at any point**.
 
-The command:
+The command does the following.
 
 1. Scans the feature source code (routes, models, hooks, services, imports, env vars).
 2. Shows the full inferred contract.
@@ -77,7 +77,7 @@ After writing the contract, the command checks if `config.py` is missing or stal
 
 ### Feature resolution
 
-The command accepts features in multiple formats:
+The command accepts features in multiple formats.
 
 | Input | Resolves to |
 |-------|-------------|
@@ -125,7 +125,7 @@ The command accepts features in multiple formats:
   ✅ Contract is already up to date.
 ```
 
-When changes are detected:
+When changes are detected, the output looks like this.
 
 ```
   Changes detected:
@@ -176,8 +176,8 @@ When changes are detected:
 
 ## See also
 
-- [`feature:release`](/cli/feature/release) — full release pipeline (delegates to `update_contract()`)
-- [`product:validate`](/cli/feature/diff) — compare contracts between features
-- [`feature:hooks`](/cli/feature/hooks) — list registered hooks
-- [`export:puml`](/cli/export/puml) — generate diagrams from contracts
-- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) — contract format reference
+- [`feature:release`](/cli/feature/release). Full release pipeline (delegates to `update_contract()`)
+- [`product:validate`](/cli/feature/diff). Compare contracts between features
+- [`feature:hooks`](/cli/feature/hooks). List registered hooks
+- [`export:puml`](/cli/export/puml). Generate diagrams from contracts
+- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature). Contract format reference

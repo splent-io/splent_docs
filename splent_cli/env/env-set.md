@@ -26,13 +26,13 @@ splent env:set developer
 
 ### Examples
 
-Run the full interactive setup wizard:
+Run the full interactive setup wizard.
 
 ```
 splent env:set --wizard
 ```
 
-Set only GitHub credentials:
+Set only GitHub credentials.
 
 ```
 splent env:set github
@@ -61,6 +61,6 @@ splent env:set github
 
 ## Description
 
-Reads the current `.env`, prompts for new values interactively, and writes the updated variables back. Existing values are shown as defaults — press Enter to keep them.
+Reads the current `.env`, prompts for new values interactively, and writes the updated variables back. Existing values are shown as defaults. Press Enter to keep them.
 
 Values are written directly to the `.env` file in the workspace root.

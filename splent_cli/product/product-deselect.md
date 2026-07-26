@@ -38,7 +38,7 @@ If already in detached mode, the command does nothing (idempotent).
 
 ## When to use it
 
-Some commands require **detached mode** (no product selected):
+Some commands require **detached mode** (no product selected).
 
 | Command | Why detached |
 |---------|-------------|
@@ -52,5 +52,5 @@ Some commands require **detached mode** (no product selected):
 
 ## See also
 
-- [product:select](/cli/product/select) — select a product
-- [product:list](/cli/product/list) — list available products
+- [product:select](/cli/product/select). Select a product
+- [product:list](/cli/product/list). List available products

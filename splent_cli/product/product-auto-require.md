@@ -22,13 +22,13 @@ splent product:auto-require [--pyproject PATH] [--default-org ORG] [--yes] [--dr
 
 ### Examples
 
-Preview what would be added without modifying files:
+Preview what would be added without modifying files.
 
 ```
 splent product:auto-require --dry-run
 ```
 
-Apply changes automatically without a confirmation prompt:
+Apply changes automatically without a confirmation prompt.
 
 ```
 splent product:auto-require --yes

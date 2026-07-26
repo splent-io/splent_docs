@@ -41,7 +41,7 @@ splent product:commands
 
 Reads the `app.extensions["splent_feature_commands"]` registry populated by the framework during feature loading, and displays all feature-contributed CLI commands in a formatted table.
 
-The table shows:
+The table shows the following.
 
 | Column | Description |
 |--------|-------------|
@@ -54,7 +54,7 @@ The table shows:
 
 ## How features contribute commands
 
-Features define a `commands.py` module in their package with a `cli_commands` list:
+Features define a `commands.py` module in their package with a `cli_commands` list.
 
 ```python
 # splent_feature_mail/commands.py
@@ -77,7 +77,7 @@ def mail_config():
 cli_commands = [mail_test, mail_config]
 ```
 
-The framework auto-discovers `commands.py` during feature loading and registers the commands. The CLI exposes them as subcommands under `feature:<name>`:
+The framework auto-discovers `commands.py` during feature loading and registers the commands. The CLI exposes them as subcommands under `feature:<name>`.
 
 ```
 splent feature:mail test --to user@example.com
@@ -96,4 +96,4 @@ splent feature:mail config
 
 ## See also
 
-- [`feature:contract`](/cli/feature/contract) -- infer and update the feature contract (includes commands).
+- [`feature:contract`](/cli/feature/contract). Infer and update the feature contract (includes commands).

@@ -35,31 +35,31 @@ At least one of `--extract`, `--init`, or `--compile` must be provided.
 
 ## Examples
 
-Extract translatable strings from the auth feature:
+Extract translatable strings from the auth feature.
 
 ```
 splent feature:translate auth --extract
 ```
 
-Extract from all features:
+Extract from all features.
 
 ```
 splent feature:translate --extract
 ```
 
-Initialize Spanish translations for the auth feature:
+Initialize Spanish translations for the auth feature.
 
 ```
 splent feature:translate auth --init es
 ```
 
-Compile translations for all features:
+Compile translations for all features.
 
 ```
 splent feature:translate --compile
 ```
 
-Combine multiple operations in one invocation:
+Combine multiple operations in one invocation.
 
 ```
 splent feature:translate auth --extract --init es --compile
@@ -69,7 +69,7 @@ splent feature:translate auth --extract --init es --compile
 
 ## Step-by-step workflow
 
-A typical translation workflow for a new locale:
+A typical translation workflow for a new locale.
 
 ```bash
 # 1. Extract all translatable strings
@@ -91,19 +91,19 @@ After adding new translatable strings to your code, re-run `--extract` and then 
 
 ## What it does
 
-For each targeted feature, the command:
+For each targeted feature, the command does the following.
 
-1. **Resolves the feature's source directory** -- checks the workspace root (editable) first, then `.splent_cache` (pinned).
-2. **`--extract`**: Creates `babel.cfg` if missing (default: extract from `**.py` and `**/templates/**.html`), then runs `pybabel extract` to produce `translations/messages.pot`.
-3. **`--init`**: Runs `pybabel init` (new locale) or `pybabel update` (existing locale) using the `.pot` as input.
-4. **`--compile`**: Runs `pybabel compile` to generate `.mo` files from all `.po` files in the feature's `translations/` directory.
+1. **Resolves the feature's source directory**. Checks the workspace root (editable) first, then `.splent_cache` (pinned).
+2. **`--extract`**. Creates `babel.cfg` if missing (by default it extracts from `**.py` and `**/templates/**.html`), then runs `pybabel extract` to produce `translations/messages.pot`.
+3. **`--init`**. Runs `pybabel init` (new locale) or `pybabel update` (existing locale) using the `.pot` as input.
+4. **`--compile`**. Runs `pybabel compile` to generate `.mo` files from all `.po` files in the feature's `translations/` directory.
 
 ---
 
 ## Requirements
 
 - A product must be selected (`SPLENT_APP` set).
-- For `--init`, a `.pot` file must exist -- run `--extract` first.
+- For `--init`, a `.pot` file must exist. Run `--extract` first.
 - Flask-Babel and Babel must be installed in the environment.
 
 {: .warning }

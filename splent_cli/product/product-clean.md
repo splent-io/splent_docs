@@ -10,7 +10,7 @@ nav_order: 10
 # product:clean
 {: .no_toc }
 
-Nuclear reset: stop all containers, wipe volumes, reset the database, and clear uploads and logs.
+Nuclear reset. Stop all containers, wipe volumes, reset the database, and clear uploads and logs.
 
 ---
 
@@ -34,7 +34,7 @@ If neither `--dev` nor `--prod` is given, `SPLENT_ENV` is used (defaults to `dev
 
 ## What it does
 
-Executes four steps in order:
+Executes four steps in order.
 
 ### 1. Docker Compose down --volumes
 
@@ -95,6 +95,6 @@ This command is irreversible. All data in Docker volumes and the database will b
 
 ## See also
 
-- `product:up` — start the product after a clean.
-- `db:reset` — reset only the database without touching Docker or files.
-- `product:down` — stop containers without removing volumes.
+- `product:up`. Start the product after a clean.
+- `db:reset`. Reset only the database without touching Docker or files.
+- `product:down`. Stop containers without removing volumes.

@@ -33,11 +33,11 @@ Accepts a short name (`auth`) or full package name (`splent_feature_auth`).
 
 ## What it shows
 
-The command reads the product's UVL constraints and builds a bidirectional dependency graph:
+The command reads the product's UVL constraints and builds a bidirectional dependency graph.
 
-1. **Depends on** — features this one requires to work (direct and transitive)
-2. **Depended on by** — features that would break if this one were removed (direct and transitive)
-3. **Summary** — safe to remove, or how many features would be affected
+1. **Depends on**. Features this one requires to work (direct and transitive)
+2. **Depended on by**. Features that would break if this one were removed (direct and transitive)
+3. **Summary**. Safe to remove, or how many features would be affected
 
 ---
 
@@ -118,8 +118,8 @@ splent feature:impact notes_tags
 
 ## Direct vs transitive
 
-- **Direct**: the dependency is declared explicitly in the UVL constraints (e.g., `admin => auth`)
-- **Transitive**: the dependency is inherited through the graph (e.g., `notes_tags => notes => auth` makes auth a transitive dependency of notes_tags)
+- **Direct**. The dependency is declared explicitly in the UVL constraints (e.g., `admin => auth`)
+- **Transitive**. The dependency is inherited through the graph (e.g., `notes_tags => notes => auth` makes auth a transitive dependency of notes_tags)
 
 ---
 
@@ -131,7 +131,7 @@ The command reads `SPLENT_ENV` and includes features from `features_dev` or `fea
 
 ## When to use it
 
-- **Before removing a feature**: check if anything depends on it
-- **Before adding a feature**: see what it will pull in as dependencies
-- **During product planning**: understand the dependency structure of your configuration
-- **During SPL design**: identify core features (many dependents) vs leaf features (safe to swap)
+- **Before removing a feature**. Check if anything depends on it
+- **Before adding a feature**. See what it will pull in as dependencies
+- **During product planning**. Understand the dependency structure of your configuration
+- **During SPL design**. Identify core features (many dependents) vs leaf features (safe to swap)

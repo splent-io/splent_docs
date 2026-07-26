@@ -22,13 +22,13 @@ make fix-env
 
 ## What it does
 
-A one-shot convenience that runs, in order:
+A one-shot convenience that runs these targets, in order.
 
-1. [`fix-workdir`](/cli/manage/fix-workdir) — repair the host path / `WORKING_DIR`.
-2. [`fix-app`](/cli/manage/fix-app) — clear a dangling product.
-3. [`env-check`](/cli/manage/env-check) — re-validate and report.
+1. [`fix-workdir`](/cli/manage/fix-workdir). Repair the host path / `WORKING_DIR`.
+2. [`fix-app`](/cli/manage/fix-app). Clear a dangling product.
+3. [`env-check`](/cli/manage/env-check). Re-validate and report.
 
-If anything **unrepairable** remains (a duplicate or malformed key — which can't
+If anything **unrepairable** remains (a duplicate or malformed key, which can't
 be auto-fixed because there is no safe way to pick the intended value), the final
 check fails with a non-zero exit code and tells you what to edit by hand.
 
@@ -55,5 +55,5 @@ specific fixer to run.
 
 ## Related
 
-- [`make env-check`](/cli/manage/env-check) — validate only.
-- [`make env-prepare`](/cli/manage/env-prepare) — repair only (no final check).
+- [`make env-check`](/cli/manage/env-check). Validate only.
+- [`make env-prepare`](/cli/manage/env-prepare). Repair only (no final check).

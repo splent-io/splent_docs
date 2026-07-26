@@ -10,7 +10,7 @@ nav_order: 13
 # SPL commands
 {: .no_toc }
 
-Commands for managing the SPL catalog — creating, querying, and maintaining Software Product Line definitions.
+Commands for managing the SPL catalog (creating, querying, and maintaining Software Product Line definitions).
 
 | Command | Description |
 |---------|-------------|

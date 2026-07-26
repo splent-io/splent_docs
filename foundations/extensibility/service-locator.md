@@ -10,7 +10,7 @@ nav_order: 3
 # Service locator
 {: .no_toc }
 
-Features register replaceable service classes on `app.splent_services`. Routes look up the current implementation at request time — after all features (including refiners) have loaded.
+Features register replaceable service classes on `app.splent_services`. Routes look up the current implementation at request time, after all features (including refiners) have loaded.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -74,5 +74,5 @@ def init_feature(app):
 
 ## See also
 
-- [Services](/framework/architecture-layers/services) — the service layer architecture
-- [Refinement](/foundations/extensibility/refinement) — the full override mechanism
+- [Services](/framework/architecture-layers/services). The service layer architecture
+- [Refinement](/foundations/extensibility/refinement). The full override mechanism

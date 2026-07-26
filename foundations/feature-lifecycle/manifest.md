@@ -49,7 +49,7 @@ Only features declared in the current `pyproject.toml` are shown. Stale entries 
 
 ## Cleanup
 
-When upgrading features to a new version, old manifest entries become stale. `splent product:resolve` automatically:
+When upgrading features to a new version, old manifest entries become stale. `splent product:resolve` automatically does two things.
 
 1. Removes entries for features no longer in `pyproject.toml`
 2. Ensures every current feature has at least a "declared" entry
@@ -58,12 +58,12 @@ When upgrading features to a new version, old manifest entries become stale. `sp
 
 ## Format reference
 
-For the full field reference and update rules, see [Feature state — splent.manifest.json](/foundations/sources-of-truth/feature-state).
+For the full field reference and update rules, see [Feature state (splent.manifest.json)](/foundations/sources-of-truth/feature-state).
 
 ---
 
 ## See also
 
-- [States](/foundations/feature-lifecycle/states) — what each state means
-- [`feature:status`](/cli/feature/status) — CLI command to inspect the manifest
-- [`product:resolve`](/cli/product/resolve) — sync symlinks and clean stale entries
+- [States](/foundations/feature-lifecycle/states). What each state means
+- [`feature:status`](/cli/feature/status). CLI command to inspect the manifest
+- [`product:resolve`](/cli/product/resolve). Sync symlinks and clean stale entries

@@ -30,7 +30,7 @@ You completed [Tutorial 3](/tutorials/create-feature) and have `splent_feature_n
 
 ## Test structure recap
 
-Every feature has a layered test directory:
+Every feature has a layered test directory.
 
 ```
 tests/
@@ -46,9 +46,9 @@ tests/
 
 ---
 
-## Step 1 -- Set up fixtures
+## Step 1. Set up fixtures
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py`.
 
 ```python
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
@@ -93,13 +93,13 @@ def sample_note(test_client, test_app, auth_test_user):
         return note
 ```
 
-The `from splent_framework.fixtures.fixtures import *` line imports shared fixtures provided by the framework: `test_app` (a configured Flask app with a test database) and `test_client` (a Flask test client). Every feature test file inherits these through `conftest.py`.
+The `from splent_framework.fixtures.fixtures import *` line imports shared fixtures provided by the framework, namely `test_app` (a configured Flask app with a test database) and `test_client` (a Flask test client). Every feature test file inherits these through `conftest.py`.
 
 ---
 
-## Step 2 -- Write unit tests
+## Step 2. Write unit tests
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_services.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_services.py`.
 
 ```python
 from unittest.mock import MagicMock
@@ -152,9 +152,9 @@ Unit tests mock the repository entirely. No database, no Flask app, no HTTP. The
 
 ---
 
-## Step 3 -- Write integration tests
+## Step 3. Write integration tests
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py`.
 
 ```python
 from splent_io.splent_feature_notes.models import Notes
@@ -207,9 +207,9 @@ Integration tests use the real test database. The `test_app` fixture creates all
 
 ---
 
-## Step 4 -- Write functional tests
+## Step 4. Write functional tests
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py`:
+Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py`.
 
 ```python
 from flask import url_for
@@ -258,9 +258,9 @@ Functional tests use Flask's test client to make real HTTP requests against the 
 
 ---
 
-## Step 5 -- Run the tests
+## Step 5. Run the tests
 
-Run each level independently:
+Run each level independently.
 
 ```bash
 splent feature:test notes --unit
@@ -274,19 +274,19 @@ splent feature:test notes --integration
 splent feature:test notes --functional
 ```
 
-Or run all three levels at once (the default):
+Or run all three levels at once (the default).
 
 ```bash
 splent feature:test notes
 ```
 
-Add `-v` for verbose output showing each test name and result:
+Add `-v` for verbose output showing each test name and result.
 
 ```bash
 splent feature:test notes -v
 ```
 
-Use `-k` to filter by test name:
+Use `-k` to filter by test name.
 
 ```bash
 splent feature:test notes -k test_create_note
@@ -294,7 +294,7 @@ splent feature:test notes -k test_create_note
 
 ---
 
-## Step 6 -- Check dependency consistency
+## Step 6. Check dependency consistency
 
 ```bash
 splent product:validate
@@ -304,9 +304,9 @@ This verifies that the Python imports in `splent_feature_notes` are consistent w
 
 ---
 
-## Step 7 -- Batch test the product
+## Step 7. Batch test the product
 
-With the product selected, run tests across all features at once:
+With the product selected, run tests across all features at once.
 
 ```bash
 splent product:test --unit
@@ -332,4 +332,4 @@ This runs unit tests across all features in the product (auth, public, redis, se
 
 ## Next
 
-[Tutorial 5: Release and deploy](/tutorials/release-deploy) -- publish your feature to PyPI and deploy a production build.
+Continue with Tutorial 5, [Release and deploy](/tutorials/release-deploy), to publish your feature to PyPI and deploy a production build.

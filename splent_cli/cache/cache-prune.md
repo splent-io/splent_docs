@@ -26,7 +26,7 @@ splent cache:prune [--yes]
 splent cache:prune
 ```
 
-Output:
+Example output.
 
 ```
 Orphaned entries to remove (2):
@@ -48,7 +48,7 @@ Remove all of the above? [y/N]:
 
 ## Description
 
-Performs a targeted cleanup: it identifies orphaned cache entries (same logic as `cache:orphans`) and deletes only those, leaving all referenced entries intact. After deletion it removes any broken symlinks inside product `features/` directories.
+Performs a targeted cleanup. It identifies orphaned cache entries (same logic as `cache:orphans`) and deletes only those, leaving all referenced entries intact. After deletion it removes any broken symlinks inside product `features/` directories.
 
 Use `cache:prune` when you want to reclaim disk space from old versions or abandoned features without touching anything still in use.
 

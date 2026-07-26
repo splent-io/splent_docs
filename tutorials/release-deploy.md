@@ -24,7 +24,7 @@ Publish `splent_feature_notes` to PyPI, pin a versioned release, and deploy your
 
 ## Prerequisites
 
-You have completed [Tutorial 4 -- Testing](/tutorials/testing). You are inside the CLI container with `my_first_app` selected and `splent_feature_notes` working with passing tests.
+You have completed [Tutorial 4, Testing](/tutorials/testing). You are inside the CLI container with `my_first_app` selected and `splent_feature_notes` working with passing tests.
 
 ```
 (my_first_app) /workspace$
@@ -32,27 +32,27 @@ You have completed [Tutorial 4 -- Testing](/tutorials/testing). You are inside t
 
 ---
 
-# Part 1 — Release a feature
+# Part 1. Release a feature
 {: .no_toc }
 
 {: .warning }
-> **This part publishes real packages.** It requires a GitHub account with a repository for the feature and a PyPI account with an API token. The package published to PyPI is **permanent** — it cannot be fully deleted. If you are just exploring SPLENT and do not want to publish anything, **skip to [Part 2 — Deploy to production](#part-2--deploy-to-production)**.
+> **This part publishes real packages.** It requires a GitHub account with a repository for the feature and a PyPI account with an API token. The package published to PyPI is **permanent**. It cannot be fully deleted. If you are just exploring SPLENT and do not want to publish anything, **skip to [Part 2, Deploy to production](#part-2-deploy-to-production)**.
 
 ---
 
-## Step 1 -- Verify credentials
+## Step 1. Verify credentials
 
-Before releasing, you need GitHub and PyPI tokens. If you don't have them yet, run:
+Before releasing, you need GitHub and PyPI tokens. If you don't have them yet, run the setup command.
 
 ```bash
 splent tokens:setup
 ```
 
-This prints step-by-step instructions for obtaining:
+This prints step-by-step instructions for obtaining the following.
 - A **GitHub personal access token** (for creating releases and pushing tags)
 - A **PyPI API token** (for publishing packages)
 
-After adding the tokens to your `.env` file, reload them in your shell:
+After adding the tokens to your `.env` file, reload them in your shell.
 
 ```bash
 source .env
@@ -61,7 +61,7 @@ source .env
 {: .important }
 > Without `source .env`, the CLI cannot read the tokens you just configured. This is required every time you add or change variables in `.env`.
 
-Once configured, verify they work:
+Once configured, verify they work.
 
 ```bash
 splent check:github
@@ -84,7 +84,7 @@ splent check:pypi
 
 ---
 
-## Step 2 -- Write the feature contract
+## Step 2. Write the feature contract
 
 The contract is the machine-readable summary of what your feature provides and requires. It lives in `pyproject.toml` and is used by other features, the CLI, and the release pipeline.
 
@@ -92,7 +92,7 @@ The contract is the machine-readable summary of what your feature provides and r
 splent feature:contract splent_feature_notes --write
 ```
 
-You will see output like:
+You will see output like this.
 
 ```
   feature:contract -- splent_feature_notes
@@ -119,13 +119,13 @@ You will see output like:
 The contract scanner reads your routes, models, hooks, services, and imports automatically. No manual bookkeeping required.
 
 {: .note }
-> This step is optional — `feature:release` automatically updates the contract before publishing. Running it manually lets you review the contract before the release.
+> This step is optional. `feature:release` automatically updates the contract before publishing. Running it manually lets you review the contract before the release.
 
 ---
 
-## Step 3 -- Commit and push to GitHub
+## Step 3. Commit and push to GitHub
 
-`feature:release` needs a git repository with a clean working tree. If you have not initialized one yet:
+`feature:release` needs a git repository with a clean working tree. If you have not initialized one yet, do it now.
 
 ```bash
 cd /workspace/splent_feature_notes
@@ -141,15 +141,15 @@ git push -u origin main
 
 ---
 
-## Step 4 -- Release the feature
+## Step 4. Release the feature
 
-Back in the CLI container:
+Back in the CLI container, run the release command.
 
 ```bash
 splent feature:release splent-io/splent_feature_notes
 ```
 
-The semver wizard fetches the latest tag from GitHub and offers bump options:
+The semver wizard fetches the latest tag from GitHub and offers bump options.
 
 ```
   Fetching current version from GitHub...
@@ -167,7 +167,7 @@ The semver wizard fetches the latest tag from GitHub and offers bump options:
   Proceed? [y/N]: y
 ```
 
-After confirmation, the full pipeline runs:
+After confirmation, the full pipeline runs.
 
 ```
   Releasing splent_io/splent_feature_notes v1.0.0
@@ -191,34 +191,34 @@ After confirmation, the full pipeline runs:
   done.
 ```
 
-At the end, the release asks whether to attach the new version to the active product. Press **Y** — this pins the release in `pyproject.toml` (replacing the editable reference) and reinstalls it in the web container automatically.
+At the end, the release asks whether to attach the new version to the active product. Press **Y** to pin the release in `pyproject.toml` (replacing the editable reference) and reinstall it in the web container automatically.
 
-You can also pass the version explicitly to skip the wizard: `splent feature:release splent-io/splent_feature_notes v1.0.0`
+You can also pass the version explicitly to skip the wizard, e.g. `splent feature:release splent-io/splent_feature_notes v1.0.0`
 
 ---
 
-## Step 5 -- Pin a version manually (optional)
+## Step 5. Pin a version manually (optional)
 
 {: .note }
 > If you pressed **Y** at the attach prompt in the previous step, the feature is already pinned. This step is only needed if you skipped the prompt or want to attach a different version later.
 
-To manually pin a released version:
+Pin a released version manually with `feature:attach`.
 
 ```bash
 splent feature:attach splent-io/splent_feature_notes v1.0.0
 ```
 
-Your product's `pyproject.toml` now says `splent-io/splent_feature_notes@v1.0.0` instead of `splent-io/splent_feature_notes`. The feature is pinned -- it will not change unless you explicitly upgrade.
+Your product's `pyproject.toml` now says `splent-io/splent_feature_notes@v1.0.0` instead of `splent-io/splent_feature_notes`. The feature is pinned. It will not change unless you explicitly upgrade.
 
 ---
 
-## Step 6 -- Resolve the product
+## Step 6. Resolve the product
 
 ```bash
 splent product:resolve
 ```
 
-This re-creates all symlinks. The notes symlink now points into `.splent_cache/` (read-only) instead of the workspace root (editable):
+This re-creates all symlinks. The notes symlink now points into `.splent_cache/` (read-only) instead of the workspace root (editable).
 
 ```
 my_first_app/features/splent_io/
@@ -227,13 +227,13 @@ my_first_app/features/splent_io/
 
 ---
 
-## Step 7 -- Validate the product
+## Step 7. Validate the product
 
 ```bash
 splent product:validate
 ```
 
-This checks that all UVL constraints are satisfied and all feature contracts are compatible. You should see:
+This checks that all UVL constraints are satisfied and all feature contracts are compatible. You should see this output.
 
 ```
   product:validate -- my_first_app
@@ -248,36 +248,36 @@ This checks that all UVL constraints are satisfied and all feature contracts are
 
 ---
 
-# Part 2 — Deploy to production
+# Part 2. Deploy to production
 {: .no_toc }
 
 {: .note }
 > This part does not require GitHub or PyPI accounts. You can run it even if you skipped Part 1.
 
 {: .warning }
-> If you skipped Part 1, `splent_feature_notes` is not published on PyPI. The production build installs features from PyPI, so it will fail on `splent_feature_notes`. Remove it from your product before building: `splent feature:remove splent_feature_notes`. The product will deploy with the remaining features (auth, profile, redis, session_redis, public).
+> If you skipped Part 1, `splent_feature_notes` is not published on PyPI. The production build installs features from PyPI, so it will fail on `splent_feature_notes`. Remove it from your product before building with `splent feature:remove splent_feature_notes`. The product will deploy with the remaining features (auth, profile, redis, session_redis, public).
 
 ---
 
-## Step 8 -- Build the production image
+## Step 8. Build the production image
 
 ```bash
 splent product:build
 ```
 
 {: .warning }
-> **Heavy step — this can take several minutes.** `product:build` runs a multi-stage production Docker build: it installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
+> **Heavy step. This can take several minutes.** `product:build` runs a multi-stage production Docker build. It installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
 
 This runs pre-flight checks (UVL validation, contract consistency, missing features) and then builds a multi-stage Docker image optimized for production. The image installs pinned features from PyPI, compiles frontend assets with Webpack in production mode, and strips dev dependencies.
 
-At the end, two files are generated in `my_first_app/docker/`:
+At the end, two files are generated in `my_first_app/docker/`.
 
-- **`.env.deploy.example`** — a template of the production environment variables (database credentials, Redis URL, etc.) with placeholder `<SET>` values. `product:deploy` uses it to create the real `.env.deploy` in the next step, prompting you for any missing values.
-- **`docker-compose.deploy.yml`** — production Compose file that merges the product and all feature services into a single stack.
+- **`.env.deploy.example`**. A template of the production environment variables (database credentials, Redis URL, etc.) with placeholder `<SET>` values. `product:deploy` uses it to create the real `.env.deploy` in the next step, prompting you for any missing values.
+- **`docker-compose.deploy.yml`**. Production Compose file that merges the product and all feature services into a single stack.
 
 ---
 
-## Step 9 -- Deploy
+## Step 9. Deploy
 
 ```bash
 splent product:deploy
@@ -285,13 +285,13 @@ splent product:deploy
 
 The command creates `.env.deploy` from the template and prompts for any required production credentials that are still unset (database name, user, password, root password). Once confirmed, it starts the production containers and runs a health check to verify the app is responding.
 
-Open the URL shown in the terminal and verify the product works — log in, navigate through the features, and confirm everything is functional.
+Open the URL shown in the terminal and verify the product works. Log in, navigate through the features, and confirm everything is functional.
 
 ---
 
-## Step 10 -- Shut down production
+## Step 10. Shut down production
 
-When you are done verifying:
+When you are done verifying, shut it down.
 
 ```bash
 splent product:down --prod
@@ -299,9 +299,9 @@ splent product:down --prod
 
 ---
 
-## Step 11 -- Back to development
+## Step 11. Back to development
 
-Restart the dev environment:
+Restart the dev environment.
 
 ```bash
 splent product:up --dev
@@ -314,7 +314,7 @@ splent product:run --dev
 
 | Concept | What it means |
 |---------|---------------|
-| **Feature contract** | Machine-readable summary of routes, models, hooks, services, and dependencies -- inferred from source code |
+| **Feature contract** | Machine-readable summary of routes, models, hooks, services, and dependencies, inferred from source code |
 | **Release pipeline** | One command bumps, tags, publishes to PyPI, and snapshots to cache |
 | **Pinned vs editable** | Editable lives at workspace root (read-write); pinned lives in `.splent_cache/` (read-only) |
 | **Production deployment** | Multi-stage Docker build, `.env.deploy`, and `product:deploy` |
@@ -324,4 +324,4 @@ splent product:run --dev
 
 ## Next
 
-[Tutorial 6 -- Extend with refinement](/tutorials/refinement): override a service, extend a model, and add new routes without forking the base feature.
+Continue with Tutorial 6, [Extend with refinement](/tutorials/refinement), to override a service, extend a model, and add new routes without forking the base feature.

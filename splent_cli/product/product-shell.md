@@ -22,19 +22,19 @@ splent product:shell [--dev] [--prod] [--service SERVICE] [--cmd CMD]
 
 ### Examples
 
-Open an interactive bash shell:
+Open an interactive bash shell.
 
 ```
 splent product:shell
 ```
 
-Run a one-off command without an interactive shell:
+Run a one-off command without an interactive shell.
 
 ```
 splent product:shell --cmd "flask db upgrade"
 ```
 
-Open a shell in a specific service:
+Open a shell in a specific service.
 
 ```
 splent product:shell --service db

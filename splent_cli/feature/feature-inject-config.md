@@ -30,13 +30,13 @@ splent feature:inject-config <feature_ref> [--dry-run]
 
 ## Examples
 
-Preview what would be generated:
+Preview what would be generated.
 
 ```
 splent feature:inject-config splent_feature_confirmemail --dry-run
 ```
 
-Generate or update `config.py`:
+Generate or update `config.py`.
 
 ```
 splent feature:inject-config splent_feature_confirmemail
@@ -78,7 +78,7 @@ def inject_config(app):
 
 ## Description
 
-Scans all `.py` files in the feature's source directory (excluding `config.py` itself and `migrations/`) for environment variable usage:
+Scans all `.py` files in the feature's source directory (excluding `config.py` itself and `migrations/`) for environment variable usage.
 
 | Pattern | Example |
 |---------|---------|
@@ -89,7 +89,7 @@ Scans all `.py` files in the feature's source directory (excluding `config.py` i
 
 ### Type coercion
 
-The generator detects types from defaults and adds appropriate coercion:
+The generator detects types from defaults and adds appropriate coercion.
 
 | Default | Generated expression |
 |---------|---------------------|
@@ -107,13 +107,13 @@ If `config.py` already exists, the command checks for new variables that are mis
 
 When you run `splent feature:contract --write`, it checks whether `config.py` is missing or outdated. If env vars are detected but not in `config.py`, it prompts you to run `feature:inject-config` automatically.
 
-This ensures that developers never forget to create `config.py` -- the contract workflow catches it.
+This ensures that developers never forget to create `config.py`, because the contract workflow catches it.
 
 ---
 
 ## Why config.py matters
 
-Without `config.py`, environment variables used via `os.getenv()` in services or routes are invisible to the framework:
+Without `config.py`, environment variables used via `os.getenv()` in services or routes are invisible to the framework.
 
 - `check:product` cannot verify they are satisfied
 - Config overwrites by refinement features (e.g. mailhog overriding mail) are not tracked
@@ -129,6 +129,6 @@ With `config.py`, the framework's `FeatureIntegrator` calls `inject_config(app)`
 
 ## See also
 
-- [`feature:contract`](/cli/feature/contract) -- infer and update the feature contract
-- [`check:product`](/cli/check/product) -- validate env vars, symlinks, and config
-- [`feature:create`](/cli/feature/create) -- scaffolds a new feature with an empty `config.py`
+- [`feature:contract`](/cli/feature/contract). Infer and update the feature contract
+- [`check:product`](/cli/check/product). Validate env vars, symlinks, and config
+- [`feature:create`](/cli/feature/create). Scaffolds a new feature with an empty `config.py`

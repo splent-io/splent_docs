@@ -37,7 +37,7 @@ All blocked commands accept `--force` to bypass the check.
 
 ## Automatic transitions
 
-These happen without manual intervention:
+These happen without manual intervention.
 
 | Trigger | Transition | Where |
 |---------|-----------|-------|
@@ -51,5 +51,5 @@ These happen without manual intervention:
 
 ## See also
 
-- [States](/foundations/feature-lifecycle/states) — what each state means
-- [Manifest](/foundations/feature-lifecycle/manifest) — where state is persisted
+- [States](/foundations/feature-lifecycle/states). What each state means
+- [Manifest](/foundations/feature-lifecycle/manifest). Where state is persisted

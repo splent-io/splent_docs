@@ -10,7 +10,7 @@ nav_order: 4
 # feature:refine
 {: .no_toc }
 
-Interactive wizard to configure refinement for a feature — extend models, override services, templates, and hooks from a base feature.
+Interactive wizard to configure refinement for a feature. Extend models, override services, templates, and hooks from a base feature.
 {: .fs-4 .fw-300 }
 
 ---
@@ -39,17 +39,17 @@ splent feature:refine splent_feature_notes_tags
 
 ## Description
 
-This command launches an interactive wizard that:
+This command launches an interactive wizard that does the following.
 
 1. **Updates contracts** of all editable features in the product (so extensible points are current).
 2. **Lists features** with extensible points (models, services, templates, hooks, routes).
 3. **Presents extensible points** by category with multi-select.
 4. **Generates** the `[tool.splent.refinement]` section in `pyproject.toml`.
-5. **Scaffolds** skeleton code:
-   - `models.py` — mixin classes (replaces the scaffold's default `db.Model`)
-   - `services.py` — replacement service classes (replaces the scaffold's default service/repository)
-   - `__init__.py` — `refine_model()` and `refine_service()` calls wired up
-   - `migrations/env.py` — migration scope updated to include base feature tables
+5. **Scaffolds** skeleton code.
+   - `models.py`. Mixin classes (replaces the scaffold's default `db.Model`)
+   - `services.py`. Replacement service classes (replaces the scaffold's default service/repository)
+   - `__init__.py`. `refine_model()` and `refine_service()` calls wired up
+   - `migrations/env.py`. Migration scope updated to include base feature tables
 6. **Updates the contract** of the refiner feature.
 
 ---
@@ -123,7 +123,7 @@ def init_feature(app):
 
 ### migrations/env.py
 
-The wizard updates `FEATURE_TABLES` to include the base feature's table, so `db:migrate` detects `add_column` operations automatically:
+The wizard updates `FEATURE_TABLES` to include the base feature's table, so `db:migrate` detects `add_column` operations automatically.
 
 ```python
 FEATURE_TABLES = {"notes"}  # includes base table for mixin columns
@@ -133,7 +133,7 @@ FEATURE_TABLES = {"notes"}  # includes base table for mixin columns
 
 ## Name generation
 
-The wizard generates class names by combining the model/service name with the refiner's suffix:
+The wizard generates class names by combining the model/service name with the refiner's suffix.
 
 | Refiner | Base | Generated mixin | Generated service |
 |---------|------|-----------------|-------------------|
@@ -154,6 +154,6 @@ If the refiner name starts with the base feature name (e.g. `notes_tags` starts 
 
 ## See also
 
-- [feature:contract](/cli/feature/contract) — Infer and update feature contracts
-- [feature:xray](/cli/feature/xray) — View the full composition and refinement map
-- [Tutorial 6: Extend with refinement](/tutorials/refinement) — Step-by-step guide
+- [feature:contract](/cli/feature/contract). Infer and update feature contracts
+- [feature:xray](/cli/feature/xray). View the full composition and refinement map
+- [Tutorial 6 (Extend with refinement)](/tutorials/refinement). Step-by-step guide

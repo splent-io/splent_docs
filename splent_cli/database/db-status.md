@@ -57,7 +57,7 @@ Compares the `splent_migrations` table (applied revisions) against the migration
 
 When a feature is removed from the product but its `splent_migrations` entry remains in the database, it is shown as `⚠ orphan`. Orphans are **not** counted in the "out of sync" total because `db:upgrade` cannot fix them.
 
-To clean up an orphan entry, run `splent db:rollback <feature>` -- it will detect the orphan and offer to remove the database entry.
+To clean up an orphan entry, run `splent db:rollback <feature>`. It will detect the orphan and offer to remove the database entry.
 
 ---
 

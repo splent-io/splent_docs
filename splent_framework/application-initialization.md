@@ -9,7 +9,7 @@ nav_order: 1
 # Application initialization
 {: .no_toc }
 
-Every SPLENT product boots through a single function: `create_splent_app()`. It creates the Flask app, runs a fixed initialization pipeline, and returns a fully configured application — no global state, no side effects outside the factory.
+Every SPLENT product boots through a single function, `create_splent_app()`. It creates the Flask app, runs a fixed initialization pipeline, and returns a fully configured application, with no global state and no side effects outside the factory.
 {: .fs-4 .fw-300 }
 
 ---
@@ -24,9 +24,9 @@ Every SPLENT product boots through a single function: `create_splent_app()`. It 
 
 ## The old way vs the new way
 
-### Before: 8 manual manager imports
+### Before (8 manual manager imports)
 
-Previous versions of SPLENT required every product to import and wire each manager individually:
+Previous versions of SPLENT required every product to import and wire each manager individually.
 
 ```python
 import os
@@ -57,7 +57,7 @@ def create_app(config_name="development"):
 
 This was verbose, error-prone (wrong order broke things silently), and created drift between products.
 
-### Now: 1 import, 5 lines
+### Now (1 import, 5 lines)
 
 ```python
 from splent_framework import create_splent_app
@@ -67,22 +67,22 @@ def create_app(config_name="development"):
     return create_splent_app(__name__, config_name)
 ```
 
-That is the entire `<product>/src/<product>/__init__.py`. The framework owns the pipeline — products just call it.
+That is the entire `<product>/src/<product>/__init__.py`. The framework owns the pipeline. Products just call it.
 
 {: .note }
-> `create_splent_app` is the package's public export. Framework versions 1.6.2 and 1.7.0 shipped without a package `__init__.py`, so `from splent_framework import create_splent_app` failed with an `ImportError` on those versions; 1.7.1 restores it. If you are pinned to an affected version, import from the module directly: `from splent_framework.app_factory import create_splent_app`.
+> `create_splent_app` is the package's public export. Framework versions 1.6.2 and 1.7.0 shipped without a package `__init__.py`, so `from splent_framework import create_splent_app` failed with an `ImportError` on those versions; 1.7.1 restores it. If you are pinned to an affected version, import from the module directly with `from splent_framework.app_factory import create_splent_app`.
 
 ---
 
 ## The initialization pipeline
 
-`create_splent_app()` runs 8 steps in a fixed order. The pipeline cannot be reordered — each step depends on the previous ones.
+`create_splent_app()` runs 8 steps in a fixed order. The pipeline cannot be reordered, since each step depends on the previous ones.
 
 ### 1. Namespace initialization
 
 Sets up Python namespace packages for every organisation directory found in `.splent_cache/features/`. This makes features importable under paths like `splent_io.splent_feature_auth` before any feature is loaded.
 
-**Must run first** — nothing can import features until this completes.
+**Must run first**. Nothing can import features until this completes.
 
 ---
 
@@ -98,12 +98,12 @@ If the product does not have a `config.py`, the framework falls back to its own 
 
 ### 3. Database initialization
 
-`MigrationManager`:
+`MigrationManager` does three things.
 1. Initializes the `db` SQLAlchemy singleton with the Flask app.
 2. Initializes Flask-Migrate (Alembic).
 3. Creates the `splent_migrations` tracking table if it does not exist.
 
-The per-feature Alembic version tables (`alembic_<feature_name>`) are managed separately per feature — they are not created here.
+The per-feature Alembic version tables (`alembic_<feature_name>`) are managed separately per feature. They are not created here.
 
 **Must run before sessions** (sessions may use the database).
 
@@ -111,10 +111,10 @@ The per-feature Alembic version tables (`alembic_<feature_name>`) are managed se
 
 ### 4. Session initialization
 
-Initializes Flask-Session. The session backend is determined by `SESSION_TYPE` in `app.config`:
+Initializes Flask-Session. The session backend is determined by `SESSION_TYPE` in `app.config`.
 
-- `"redis"` — server-side sessions stored in Redis (requires `SESSION_REDIS` config key)
-- `"filesystem"` — sessions stored on disk (used in testing)
+- `"redis"`. Server-side sessions stored in Redis (requires `SESSION_REDIS` config key)
+- `"filesystem"`. Sessions stored on disk (used in testing)
 
 ---
 
@@ -128,7 +128,7 @@ Configures log handlers, formatters, and log level. The log file path resolves t
 
 Registers Flask error handlers for `400`, `401`, `404`, and `500`. The framework first attempts to import custom handlers from `<product>.errors`; if that module is missing, it falls back to built-in template-based responses.
 
-To customize error pages, define handler functions in your product's `errors.py`:
+To customize error pages, define handler functions in your product's `errors.py`.
 
 ```python
 # sample_splent_app/src/sample_splent_app/errors.py
@@ -144,7 +144,7 @@ def handle_404(e):
 
 ### 7. Jinja context
 
-`JinjaManager` registers a Flask context processor that merges:
+`JinjaManager` registers a Flask context processor that merges two sources.
 - The base context dict (e.g., `SPLENT_APP`)
 - Each feature's `inject_context_vars(app)` return value
 
@@ -156,11 +156,11 @@ The result is available in every Jinja template as template globals, without any
 
 ### 8. Feature registration
 
-The final step. `FeatureManager`:
+The final step. `FeatureManager` proceeds as follows.
 
 1. Reads `[tool.splent].features` from the active product's `pyproject.toml`.
 2. Resolves the topological load order via `FeatureLoadOrderResolver` (UVL constraints).
-3. For each feature in order, calls `FeatureLoader.load(ref)` which:
+3. For each feature in order, calls `FeatureLoader.load(ref)`, which does the following.
    - Locates the symlink in `features/<namespace>/`
    - Validates the `src/<org>/<name>/` directory structure
    - Adds the `src/` root to `sys.path`
@@ -175,14 +175,14 @@ The final step. `FeatureManager`:
 
 | Step | Name | Depends on |
 |------|------|-----------|
-| 1 | Namespaces | Nothing — must be first |
+| 1 | Namespaces | Nothing; must be first |
 | 2 | Config | Namespaces (product module importable) |
 | 3 | Database | Config (`SQLALCHEMY_DATABASE_URI`) |
 | 4 | Sessions | Config (`SESSION_TYPE`, `SESSION_REDIS`) |
 | 5 | Logging | Config |
 | 6 | Error handlers | Nothing strict, but by convention after config |
 | 7 | Jinja context | Nothing strict |
-| 8 | Features | **Everything above** — features may use db, sessions, config, Jinja |
+| 8 | Features | **Everything above**; features may use db, sessions, config, Jinja |
 
 The pipeline is fixed and cannot be reordered. If you need to run custom logic, do it in a feature's `init_feature(app)` hook, which runs at step 8 after the entire infrastructure is ready.
 
@@ -190,13 +190,13 @@ The pipeline is fixed and cannot be reordered. If you need to run custom logic, 
 
 ## strict mode
 
-By default, `create_splent_app()` initializes the feature manager with `strict=False`. This means:
+By default, `create_splent_app()` initializes the feature manager with `strict=False`. This means the following.
 
 - Missing optional submodules (`routes`, `models`, `hooks`) in a feature are treated as **warnings**, not errors.
 - The app still boots even if a feature is incomplete.
 - A warning is logged for each missing submodule so you can spot issues in development.
 
-Set `strict=True` to raise `FeatureError` on any missing dependency — useful in CI or when debugging feature loading issues:
+Set `strict=True` to raise `FeatureError` on any missing dependency, which is useful in CI or when debugging feature loading issues.
 
 ```python
 def create_app(config_name="development"):
@@ -207,13 +207,13 @@ def create_app(config_name="development"):
 
 ## Testing mode
 
-When running tests, the factory is called with `"testing"`:
+When running tests, the factory is called with `"testing"`.
 
 ```python
 app = create_app("testing")
 ```
 
-This selects `TestingConfig` which:
+This selects `TestingConfig`, which does the following.
 - Sets `TESTING = True`, `DEBUG = False`
 - Points the database to the test database (`MARIADB_DATABASE_TEST`)
 - Uses `SESSION_TYPE = "filesystem"` (no Redis required)

@@ -16,13 +16,13 @@ Show the real URL and port where the active product is running.
 
 ## Usage
 
-Inspect default environment (resolved automatically):
+Inspect default environment (resolved automatically).
 
 ```
 splent product:port
 ```
 
-Inspect a specific environment:
+Inspect a specific environment.
 
 ```
 splent product:port --env dev
@@ -35,11 +35,11 @@ splent product:port --env prod
 
 In development, SPLENT prints the URL of the running product based on the published Docker port.
 
-If running inside the official Vagrant VM, SPLENT uses:
+If running inside the official Vagrant VM, SPLENT uses this host.
 
 - `10.10.10.10`
 
-Otherwise it uses:
+Otherwise it uses this host.
 
 - `localhost`
 
@@ -47,21 +47,21 @@ Otherwise it uses:
 
 ## Production environment
 
-In production mode, the command behaves the same: it selects the compose file for `prod` and prints the actual published port.
+In production mode, the command behaves the same. It selects the compose file for `prod` and prints the actual published port.
 
 ---
 
 ## Description
 
-This command:
+This command does the following.
 
 1. Loads `/workspace/.env` to determine the active product (`SPLENT_APP`).
-2. Loads the product env file: `<product>/docker/.env`.
-3. Resolves the environment in this order:
+2. Loads the product env file, `<product>/docker/.env`.
+3. Resolves the environment in this order.
    - `--env`
    - `SPLENT_ENV` in the product `.env`
-   - default: `dev`
-4. Chooses the compose file in:
+   - otherwise `dev`
+4. Chooses the compose file from these candidates.
    - `docker-compose.<env>.yml`
    - `docker-compose.yml` (fallback)
 5. Finds the product web service (service name containing the product name).

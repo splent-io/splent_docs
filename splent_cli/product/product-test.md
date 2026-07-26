@@ -40,7 +40,7 @@ If no level flag is given, the default is unit + integration + functional (same 
 
 ### Active product (attached mode)
 
-When a product is selected, `product:test` tests it by default:
+When a product is selected, `product:test` tests it by default.
 
 ```bash
 splent product:test --unit
@@ -48,7 +48,7 @@ splent product:test --unit
 
 ### Explicit product (any mode)
 
-Use `--product` to specify the target, regardless of whether a product is selected:
+Use `--product` to specify the target, regardless of whether a product is selected.
 
 ```bash
 splent product:test --product sample_splent_app --unit
@@ -56,13 +56,13 @@ splent product:test --product sample_splent_app --unit
 
 ### Multiple products (batch testing)
 
-Pass `--product` multiple times to test several products in a single run:
+Pass `--product` multiple times to test several products in a single run.
 
 ```bash
 splent product:test --product app_a --product app_b --product app_c --unit
 ```
 
-The command reports per-product results and a final summary:
+The command reports per-product results and a final summary.
 
 ```
 🧪 product:test — 3 product(s)
@@ -77,7 +77,7 @@ The command reports per-product results and a final summary:
 ✅ All 3 product(s) passed.
 ```
 
-If any product fails, the command exits with a non-zero code and lists the failures:
+If any product fails, the command exits with a non-zero code and lists the failures.
 
 ```
 ❌ 1/3 product(s) failed: app_b
@@ -126,5 +126,5 @@ Like `feature:test`, this command checks whether a production deployment is acti
 
 ## See also
 
-- [feature:test](/cli/feature/test) -- test features of the active product
-- [product:derive](/cli/product/derive) -- full derivation pipeline with pre-flight checks
+- [feature:test](/cli/feature/test). Test features of the active product
+- [product:derive](/cli/product/derive). Full derivation pipeline with pre-flight checks

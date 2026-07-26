@@ -24,7 +24,7 @@ The framework validates refinement declarations at startup and through CLI comma
 
 ## Startup validation
 
-`FeatureIntegrator` reads `[tool.splent.contract.extensible]` from every base feature and `[tool.splent.refinement]` from every refiner. The `RefinementValidator` checks three rules:
+`FeatureIntegrator` reads `[tool.splent.contract.extensible]` from every base feature and `[tool.splent.refinement]` from every refiner. The `RefinementValidator` checks three rules.
 
 | Rule | Error message |
 |------|---------------|
@@ -65,7 +65,7 @@ Use `--full` to see all extensible points, not just active connections.
 
 ## See also
 
-- [Extension points](/foundations/extensibility/extension-points) — declaring what can be overridden
-- [Refinement](/foundations/extensibility/refinement) — the override mechanism
-- [`feature:xray`](/cli/feature/xray) — visualize refinements
-- [`product:validate`](/cli/product/validate) — full product validation
+- [Extension points](/foundations/extensibility/extension-points). Declaring what can be overridden
+- [Refinement](/foundations/extensibility/refinement). The override mechanism
+- [`feature:xray`](/cli/feature/xray). Visualize refinements
+- [`product:validate`](/cli/product/validate). Full product validation

@@ -24,21 +24,21 @@ How to write and run tests for `splent_cli` commands.
 
 ## Overview
 
-Testing a CLI is different from testing a library. The challenge is that commands:
+Testing a CLI is different from testing a library. The challenge is that commands do the following.
 
 - read environment variables (`SPLENT_APP`, `WORKING_DIR`)
 - touch the filesystem (pyproject.toml, cache, symlinks)
 - call external processes (`docker`, `git`, `splent`)
 
-The solution is **`click.testing.CliRunner`** — Click's built-in test runner — combined with `pytest`'s `tmp_path` fixture and `unittest.mock.patch`.
+The solution is **`click.testing.CliRunner`** (Click's built-in test runner) combined with `pytest`'s `tmp_path` fixture and `unittest.mock.patch`.
 
-The key insight: because all commands read context through the service layer (`context.workspace()`, `context.require_app()`), a single `monkeypatch.setenv("WORKING_DIR", ...)` redirects an entire command to a temporary directory. No Docker needed.
+The key insight is that because all commands read context through the service layer (`context.workspace()`, `context.require_app()`), a single `monkeypatch.setenv("WORKING_DIR", ...)` redirects an entire command to a temporary directory. No Docker needed.
 
 ---
 
 ## Running the tests
 
-From inside the Docker container:
+From inside the Docker container, run the tests as follows.
 
 ```bash
 cd /workspace/splent_cli
@@ -87,7 +87,7 @@ splent_cli/
 
 Every CLI command falls into one of three categories, each with its own testing approach.
 
-### Pattern 1 — Pure logic (no mocking)
+### Pattern 1. Pure logic (no mocking)
 
 Commands that are just functions with no side effects (service helpers, string transformations).
 
@@ -101,7 +101,7 @@ def test_normalize_bare_name():
     assert normalize_feature_ref("splent_feature_auth") == "splent_io/splent_feature_auth"
 ```
 
-### Pattern 2 — Filesystem commands
+### Pattern 2. Filesystem commands
 
 Commands that read or write files (pyproject.toml, .env, cache directories).
 
@@ -125,7 +125,7 @@ def test_cache_shows_versioned_feature(tmp_path, monkeypatch):
     assert "v1.0.0" in result.output
 ```
 
-### Pattern 3 — Subprocess commands
+### Pattern 3. Subprocess commands
 
 Commands that call `docker`, `git`, or other processes.
 
@@ -153,7 +153,7 @@ def test_shows_running_containers(product_workspace):
 
 ## Shared fixtures
 
-Defined in `tests/conftest.py`. Import them by name — pytest injects them automatically.
+Defined in `tests/conftest.py`. Import them by name; pytest injects them automatically.
 
 ### `runner`
 
@@ -206,7 +206,7 @@ make_cache_entry(workspace, "splent_io", "splent_feature_notes")           # edi
 
 ## What to assert
 
-`result` from `runner.invoke()` has three useful attributes:
+`result` from `runner.invoke()` has three useful attributes.
 
 | Attribute | What it contains |
 |-----------|-----------------|
@@ -214,7 +214,7 @@ make_cache_entry(workspace, "splent_io", "splent_feature_notes")           # edi
 | `result.output` | Everything printed to stdout (and stderr if `mix_stderr=True`) |
 | `result.exception` | The exception if the command crashed (not `SystemExit`) |
 
-Always assert `exit_code` first. If a test fails unexpectedly, print `result.output` to debug:
+Always assert `exit_code` first. If a test fails unexpectedly, print `result.output` to debug.
 
 ```python
 result = runner.invoke(my_command, ["--flag"])
@@ -227,7 +227,7 @@ assert result.exit_code == 0
 
 ## Testing error paths
 
-Error paths are as important as the happy path. For every command, test:
+Error paths are as important as the happy path. For every command, test the following.
 
 ```python
 # Missing required env var
@@ -257,7 +257,7 @@ def test_exits_when_no_env_file(runner, workspace):
 2. Import the command function directly (not through the CLI entry point)
 3. Use the appropriate fixture (`workspace`, `product_workspace`, or `tmp_path`)
 4. Mock subprocess if the command calls external tools
-5. Test at minimum: flag validation, happy path, one error path
+5. Test, at minimum, flag validation, the happy path, and one error path
 
 ```python
 from click.testing import CliRunner
@@ -278,7 +278,7 @@ class TestHappyPath:
 
 ---
 
-## Important: avoid string substring traps
+## Watch out for string substring traps
 
 When asserting that a variable name does NOT appear in output, make sure your test variable names are not substrings of each other. For example, `"SET_VAR"` is a substring of `"UNSET_VAR"`, so `assert "SET_VAR" not in output` would fail even when `SET_VAR` itself is absent.
 

@@ -33,25 +33,25 @@ splent product:sync-template [<product_name>] [--scripts] [--entrypoints] [--doc
 
 ## Examples
 
-Update all SPLENT-owned files (with confirmation):
+Update all SPLENT-owned files (with confirmation).
 
 ```
 splent product:sync-template myapp
 ```
 
-Preview changes without applying them:
+Preview changes without applying them.
 
 ```
 splent product:sync-template myapp --dry-run
 ```
 
-Update only shell scripts:
+Update only shell scripts.
 
 ```
 splent product:sync-template myapp --scripts
 ```
 
-Non-interactive (CI/scripts):
+Non-interactive (CI/scripts).
 
 ```
 splent product:sync-template myapp --yes
@@ -81,7 +81,7 @@ splent product:sync-template myapp --yes
 
 Re-renders the current templates and overwrites only the files that have changed. It never touches developer-owned files.
 
-**Files that can be updated:**
+**Files that can be updated**.
 
 | Group | Files | Flag |
 |-------|-------|------|
@@ -89,7 +89,7 @@ Re-renders the current templates and overwrites only the files that have changed
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` | `--entrypoints` |
 | `docker/` | `Dockerfile.{name}.dev/prod`, `.env.*.example` | `--docker` |
 
-**Never touched:**
+**Never touched**.
 - `src/{name}/config.py`, `errors.py`, `logging.py`
 - `src/{name}/templates/`, `src/{name}/static/`
 - `pyproject.toml`, `docker-compose.*.yml`
@@ -98,5 +98,5 @@ Re-renders the current templates and overwrites only the files that have changed
 
 ## Pairs well with
 
-- `product:drift` — inspect what has drifted before syncing.
-- `feature:sync-template` — same workflow for individual features.
+- `product:drift`. Inspect what has drifted before syncing.
+- `feature:sync-template`. Same workflow for individual features.

@@ -26,14 +26,14 @@ In SPLENT, a **feature** is a self-contained, independently versioned Python pac
 
 | Type | Description |
 |------|-------------|
-| **Editable** | Full git clone in `.splent_cache/features/<namespace>/<feature_name>/`. No version pin — changes take effect immediately. Used during development. |
+| **Editable** | Full git clone in `.splent_cache/features/<namespace>/<feature_name>/`. No version pin. Changes take effect immediately. Used during development. |
 | **Versioned snapshot** | Shallow clone at a specific tag in `.splent_cache/features/<namespace>/<feature_name>@<version>/`. Immutable. Used in stable and production products. |
 
 ---
 
 ## Feature reference format
 
-Feature identifiers follow this format throughout the CLI:
+Feature identifiers follow this format throughout the CLI.
 
 ```
 [namespace/]feature_name[@version]
@@ -92,7 +92,7 @@ For the full state machine see [Feature lifecycle](/foundations/feature-lifecycl
     └── splent_feature_redis@v1.2.7/   ← versioned snapshot
 ```
 
-Products reference features via symlinks:
+Products reference features via symlinks.
 
 ```
 sample_splent_app/features/splent_io/splent_feature_auth@v1.2.7

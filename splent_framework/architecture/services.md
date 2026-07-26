@@ -10,7 +10,7 @@ nav_order: 2
 # Services
 {: .no_toc }
 
-Services contain business logic. They receive data, apply rules, and return results — never HTTP responses.
+Services contain business logic. They receive data, apply rules, and return results, never HTTP responses.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -43,7 +43,7 @@ class NotesService(BaseService):
         return self.repository.get_by_column("user_id", user_id)
 ```
 
-The base class gives you CRUD for free:
+The base class gives you CRUD for free.
 
 | Method | What it does |
 |--------|-------------|
@@ -56,7 +56,7 @@ The base class gives you CRUD for free:
 
 ---
 
-## Real example: authentication
+## Real example of authentication
 
 ```python
 # splent_feature_auth/services.py
@@ -82,7 +82,7 @@ class AuthenticationService(BaseService):
 
 ---
 
-## Real example: profile update
+## Real example of profile update
 
 ```python
 # splent_feature_profile/services.py
@@ -104,12 +104,12 @@ class UserProfileService(BaseService):
 
 ## Why services don't handle HTTP
 
-Services need to work from anywhere:
+Services need to work from anywhere.
 
-- **Routes** — HTTP responses
-- **Signal handlers** — no request context
-- **CLI commands** — no Flask app
-- **Tests** — no browser
+- **Routes**. HTTP responses
+- **Signal handlers**. No request context
+- **CLI commands**. No Flask app
+- **Tests**. No browser
 
 If a service returned `redirect(...)`, you couldn't call it from a signal handler. By returning data, each caller decides how to present it.
 
@@ -117,7 +117,7 @@ If a service returned `redirect(...)`, you couldn't call it from a signal handle
 
 ## Form helpers
 
-For the common form POST pattern (validate → flash → redirect or re-render), routes use framework helpers:
+For the common form POST pattern (validate → flash → redirect or re-render), routes use framework helpers.
 
 ```python
 # splent_feature_profile/routes.py
@@ -152,7 +152,7 @@ Two lines instead of seven. Every form handler in the framework follows this pat
 
 ## Service locator
 
-Features register services during `init_feature(app)` so other features can discover and override them:
+Features register services during `init_feature(app)` so other features can discover and override them.
 
 ```python
 # splent_feature_notes/__init__.py
@@ -162,7 +162,7 @@ def init_feature(app):
     register_service(app, "NotesService", NotesService)
 ```
 
-Routes consume them via `service_proxy`:
+Routes consume them via `service_proxy`.
 
 ```python
 from splent_framework.services.service_locator import service_proxy
@@ -176,6 +176,6 @@ A refinement feature can override a service by registering the same name with a 
 
 ## See also
 
-- [Repositories](/framework/architecture-layers/repositories) — the layer services delegate to
-- [Blueprints](/framework/architecture-layers/blueprints) — the layer that calls services
-- [Extensibility](/foundations/extensibility) — service overrides via the service locator
+- [Repositories](/framework/architecture-layers/repositories). The layer services delegate to
+- [Blueprints](/framework/architecture-layers/blueprints). The layer that calls services
+- [Extensibility](/foundations/extensibility). Service overrides via the service locator

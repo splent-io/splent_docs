@@ -22,7 +22,7 @@ splent feature:git <feature_name> <git_args>...
 
 | Argument | Description |
 |----------|-------------|
-| `<feature_name>` | Feature name — short (`auth`) or full (`splent_feature_auth`). |
+| `<feature_name>` | Feature name, short (`auth`) or full (`splent_feature_auth`). |
 | `<git_args>` | Any git subcommand and its arguments, passed through verbatim. |
 
 ---
@@ -55,7 +55,7 @@ Changes not staged for commit:
 
 Resolves the feature's root directory from the local cache and executes `git <git_args>` inside it. The resolved path is printed before the git output so you always know which directory is being targeted.
 
-Resolution order:
+Resolution order.
 
 1. Symlinks in `{product}/features/{namespace}/` (resolves to the cache entry).
 2. `.splent_cache/features/{namespace}/{name}[@version]/` directly.
@@ -67,6 +67,6 @@ The git exit code is propagated, so `feature:git` is safe to use in scripts and 
 
 ## Notes
 
-- All git subcommands are supported — `feature:git` passes arguments through without interpretation.
+- All git subcommands are supported. `feature:git` passes arguments through without interpretation.
 - For pulling all editable features at once, use `feature:pull` instead.
 - For upgrading a feature to a newer cached version, use `feature:upgrade`.

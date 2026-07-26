@@ -42,5 +42,5 @@ splent feature:compat splent_feature_auth splent_feature_profile --min-severity 
 
 ## See also
 
-- [`product:validate`](/cli/product/validate) — full product validation (SAT + contracts + dependencies)
-- [`feature:xray`](/cli/feature/xray) — visualize the refinement and hook map
+- [`product:validate`](/cli/product/validate). Full product validation (SAT + contracts + dependencies)
+- [`feature:xray`](/cli/feature/xray). Visualize the refinement and hook map

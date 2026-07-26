@@ -10,7 +10,7 @@ nav_order: 4
 # make cli
 {: .no_toc }
 
-Enter the running CLI container — the day-to-day shortcut.
+Enter the running CLI container, the day-to-day shortcut.
 
 ---
 
@@ -34,7 +34,7 @@ You land at the `(detached)` or `(product)` prompt, ready to run `splent …`.
 ## `make cli` vs `make cli-enter`
 
 Both enter the container through the same internal step. They differ only in
-the pre-flight verbosity:
+the pre-flight verbosity.
 
 | Target | Pre-flight | Used by |
 |--------|-----------|---------|
@@ -47,5 +47,5 @@ Any time the container is already built and you just want a shell.
 
 ## Related
 
-- [`make setup`](/cli/manage/setup) — first-time build + enter.
-- [`make docker-up`](/cli/manage/docker-up) — start without entering.
+- [`make setup`](/cli/manage/setup). First-time build + enter.
+- [`make docker-up`](/cli/manage/docker-up). Start without entering.

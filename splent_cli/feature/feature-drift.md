@@ -52,9 +52,9 @@ splent feature:drift splent_feature_auth --verbose
 
 ## Description
 
-Re-renders the current scaffold templates and compares them against what is on disk. Only the three scaffold files that SPLENT fully owns are checked — all developer source code is ignored.
+Re-renders the current scaffold templates and compares them against what is on disk. Only the three scaffold files that SPLENT fully owns are checked. All developer source code is ignored.
 
-**Files checked:**
+**Files checked**.
 
 | File | Location |
 |------|----------|
@@ -62,7 +62,7 @@ Re-renders the current scaffold templates and compares them against what is on d
 | `MANIFEST.in` | Feature root |
 | `webpack.config.js` | `src/{org}/{name}/assets/js/` |
 
-**Never inspected** (developer-owned):
+**Never inspected** (developer-owned).
 - `routes.py`, `models.py`, `services.py`, `repositories.py`, `forms.py`, `seeders.py`
 - `templates/`, `assets/js/scripts.js`
 - `pyproject.toml` (managed by `feature:contract`)

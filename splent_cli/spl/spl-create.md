@@ -26,11 +26,11 @@ splent spl:create <name>
 
 Creates a new Software Product Line entry in the SPL catalog. This scaffolds a `metadata.toml` file with the SPL name and a template UVL model file that you can edit to define features and constraints.
 
-Requires **detached mode** — the command operates on the catalog directly, not on a specific product.
+Requires **detached mode**. The command operates on the catalog directly, not on a specific product.
 
 ---
 
 ## What it creates
 
-- `metadata.toml` — SPL metadata (name, description, author, etc.)
-- A template `.uvl` file — starter feature model with a root feature and placeholder structure.
+- `metadata.toml`. SPL metadata (name, description, author, etc.)
+- A template `.uvl` file. A starter feature model with a root feature and placeholder structure.

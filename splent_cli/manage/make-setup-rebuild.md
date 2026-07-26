@@ -13,7 +13,7 @@ nav_order: 2
 Tear down and rebuild the environment from scratch.
 
 {: .warning }
-> **Destructive — asks for confirmation first.** This target deletes volumes and
+> **Destructive. Asks for confirmation first.** This target deletes volumes and
 > prunes images. It will not proceed until you type `y`, and it refuses to run
 > unattended (no TTY) unless forced.
 
@@ -25,7 +25,7 @@ Tear down and rebuild the environment from scratch.
 make setup-rebuild
 ```
 
-You will be prompted before anything is touched:
+You will be prompted before anything is touched.
 
 ```
 ⚠️  setup-rebuild is DESTRUCTIVE:
@@ -50,13 +50,13 @@ make setup-rebuild FORCE=1
 
 ## What it does
 
-1. **`env-prepare`** — ensure `../.env` exists and is correct.
+1. **`env-prepare`**. Ensure `../.env` exists and is correct.
 2. Host pre-flight.
-3. `docker compose down -v --remove-orphans` — stop containers and drop volumes.
-4. `docker image prune -a -f` — remove old images.
-5. `docker compose build --no-cache` — rebuild images from scratch.
-6. `docker compose up -d --build` — start fresh containers.
-7. [`cli-enter`](/cli/manage/cli) — enter the CLI shell.
+3. `docker compose down -v --remove-orphans`. Stop containers and drop volumes.
+4. `docker image prune -a -f`. Remove old images.
+5. `docker compose build --no-cache`. Rebuild images from scratch.
+6. `docker compose up -d --build`. Start fresh containers.
+7. [`cli-enter`](/cli/manage/cli). Enter the CLI shell.
 
 ## When to use
 
@@ -70,4 +70,4 @@ living only in a container volume will be lost.
 
 ## Related
 
-- [`make setup`](/cli/manage/setup) — the non-destructive setup.
+- [`make setup`](/cli/manage/setup). The non-destructive setup.

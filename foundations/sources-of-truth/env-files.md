@@ -10,7 +10,7 @@ nav_order: 4
 # Environment files
 {: .no_toc }
 
-Environment files (`.env`) define how a product connects to its infrastructure — database hostnames, ports, credentials, feature-specific service URLs, and runtime flags. They are the source of truth for **runtime configuration**.
+Environment files (`.env`) define how a product connects to its infrastructure (database hostnames, ports, credentials, feature-specific service URLs, and runtime flags). They are the source of truth for **runtime configuration**.
 {: .fs-5 .fw-300 }
 
 ---
@@ -25,7 +25,7 @@ Environment files (`.env`) define how a product connects to its infrastructure �
 
 ## Why they matter
 
-The other sources of truth define *what* a product is made of (`pyproject.toml`), *which combinations are valid* (UVL), and *what state features are in* (manifest). Environment files define *how it runs*: which hostname the database listens on, which port Redis exposes, what credentials to use, and whether to seed the database on startup.
+The other sources of truth define *what* a product is made of (`pyproject.toml`), *which combinations are valid* (UVL), and *what state features are in* (manifest). Environment files define *how it runs*. That covers which hostname the database listens on, which port Redis exposes, what credentials to use, and whether to seed the database on startup.
 
 Without environment files, Docker containers cannot connect to each other, the framework cannot build a database URI, and features that depend on external services (mail, Redis, storage) cannot function.
 
@@ -58,10 +58,10 @@ Each product and feature can declare environment files. During deployment, these
 
 ## Dev vs prod separation
 
-Development and production use **separate files** to prevent configuration collisions:
+Development and production use **separate files** to prevent configuration collisions.
 
-- **Dev** reads from `docker/.env` — contains dev hostnames (e.g., `sample_splent_app_db`), default passwords, seeding enabled.
-- **Prod** reads from `docker/.env.deploy` — contains deploy hostnames (e.g., `sample_splent_app_db_deploy`), real credentials, seeding disabled.
+- **Dev** reads from `docker/.env`, which contains dev hostnames (e.g., `sample_splent_app_db`), default passwords, and seeding enabled.
+- **Prod** reads from `docker/.env.deploy`, which contains deploy hostnames (e.g., `sample_splent_app_db_deploy`), real credentials, and seeding disabled.
 
 The production entrypoint syncs `.env.deploy` to `.env` on startup so the framework's `load_dotenv()` picks up the correct values.
 
@@ -108,12 +108,12 @@ Feature values override product values (via `update`). This allows features to i
 | `REDIS_HOST_PORT` | Redis feature | Docker Compose (port mapping) |
 | `MAIL_SERVER` / `MAIL_PORT` | Mail feature | Framework (Flask-Mail), app code |
 | `RUN_DB_SEED` | Product env | Startup script `04_handle_migrations.sh` |
-| `GUNICORN_WORKERS` | Operator | Production entrypoint (default: `2*nproc+1`) |
-| `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default: `120`) |
-| `SELENIUM_GRID_URL` | Developer/CI | Framework (E2E driver — attach to a Selenium Grid) |
-| `SELENIUM_BROWSER` | Developer/CI | Framework (E2E driver — `chrome` or `firefox`, default `chrome`) |
+| `GUNICORN_WORKERS` | Operator | Production entrypoint (default `2*nproc+1`) |
+| `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default `120`) |
+| `SELENIUM_GRID_URL` | Developer/CI | Framework (E2E driver; attach to a Selenium Grid) |
+| `SELENIUM_BROWSER` | Developer/CI | Framework (E2E driver; `chrome` or `firefox`, default `chrome`) |
 | `SELENIUM_TARGET_URL` | Developer/CI | Framework (base URL for E2E tests; required with a grid) |
-| `SPLENT_LOCUSTFILES` | Developer/CI | Framework (Locust bootstrap — override locustfile discovery) |
+| `SPLENT_LOCUSTFILES` | Developer/CI | Framework (Locust bootstrap; override locustfile discovery) |
 
 ---
 
@@ -131,19 +131,19 @@ Feature values override product values (via `update`). This allows features to i
 
 ### Precedence in the CLI
 
-Since CLI 1.13.0, an explicitly exported variable always wins. When `SPLENT_APP` is set, importing the CLI loads the product's `.env` over the workspace one, but never over the process environment:
+Since CLI 1.13.0, an explicitly exported variable always wins. When `SPLENT_APP` is set, importing the CLI loads the product's `.env` over the workspace one, but never over the process environment.
 
 ```
 shell environment  >  <product>/docker/.env  >  workspace .env
 ```
 
-Earlier versions let the product `.env` override the shell, which made the CLI unusable from the host: a product `.env` carries container paths, so whatever `WORKING_DIR` the operator exported was clobbered on import.
+Earlier versions let the product `.env` override the shell, which made the CLI unusable from the host. A product `.env` carries container paths, so whatever `WORKING_DIR` the operator exported was clobbered on import.
 
 ---
 
 ## See also
 
-- [pyproject.toml](/foundations/sources-of-truth/pyproject) — feature declarations and versions
-- [product:env](/cli/product/env) — generate and merge env files
-- [product:build](/cli/product/build) — merge env + compose for production
-- [product:deploy](/cli/product/deploy) — deploy with `.env.deploy`
+- [pyproject.toml](/foundations/sources-of-truth/pyproject). Feature declarations and versions
+- [product:env](/cli/product/env). Generate and merge env files
+- [product:build](/cli/product/build). Merge env + compose for production
+- [product:deploy](/cli/product/deploy). Deploy with `.env.deploy`

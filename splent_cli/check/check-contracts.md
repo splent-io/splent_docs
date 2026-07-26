@@ -27,25 +27,25 @@ splent check:contracts [--spl SPL]
 
 ## Why it exists
 
-A feature dependency lives in two places: the feature's own contract
+A feature dependency lives in two places, the feature's own contract
 (`[tool.splent.contract.requires].features`) and the SPL's UVL model
 (`A => B` constraints). When they disagree, one half of the system is
-blind: `feature:install` and the marketplace only see the contract, while
+blind. `feature:install` and the marketplace only see the contract, while
 `product:auto-require` and configuration validity only see the UVL.
 
 ## What it reports
 
-- **Error** — a contract dependency with no matching UVL constraint: the
+- **Error**. A contract dependency with no matching UVL constraint. The
   SPL would let a product select `A` without `B` and break at runtime.
   The output prints the exact `spl:add-constraints` command to fix it.
-- **Warning** — a UVL implication not backed by any contract: the
+- **Warning**. A UVL implication not backed by any contract. The
   dependency is invisible to `feature:install` and the marketplace. The
   output points to the `requires.features_manual` entry to add (preserved
   when the contract is regenerated).
 - Features referenced by the UVL but not available locally are listed and
   skipped.
 
-Exit code is `1` when there are errors, `0` otherwise — safe to wire into
+Exit code is `1` when there are errors, `0` otherwise, so it is safe to wire into
 CI next to `product:validate`.
 
 ### Example

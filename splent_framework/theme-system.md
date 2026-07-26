@@ -10,7 +10,7 @@ nav_order: 8
 {: .no_toc }
 
 SPLENT separates the *public website* of a product from its *admin/app
-interface*, and makes the public look fully data-driven: a product becomes its
+interface*, and makes the public look fully data-driven. A product becomes its
 own website by setting config, not by rewriting CSS. The whole system is
 delivered by `splent_feature_theme`, with optional *skin* features layering a
 concrete aesthetic on top.
@@ -25,16 +25,16 @@ concrete aesthetic on top.
 
 ## 1. The dual-shell idea
 
-A SPLENT product renders through **two distinct shells**:
+A SPLENT product renders through **two distinct shells**.
 
-- **The public shell** — provided by `splent_feature_theme` via
+- **The public shell**. Provided by `splent_feature_theme` via
   `public_base.html`. This is the brand-agnostic, marketing-facing website
   (landing, events, sponsors, etc.). It is built entirely from design tokens and
   product config, so it carries no product-specific markup of its own.
-- **The admin shell** — the authenticated app interface where the actual
+- **The admin shell**. The authenticated app interface where the actual
   application lives.
 
-Public pages extend the theme's base template:
+Public pages extend the theme's base template.
 
 {% raw %}
 ```jinja
@@ -42,9 +42,9 @@ Public pages extend the theme's base template:
 ```
 {% endraw %}
 
-The public shell defines the page skeleton — `<head>` with brand tokens and the
+The public shell defines the page skeleton (`<head>` with brand tokens and the
 base stylesheet, a `site-header` with brand/nav/language switcher, hero and
-content regions, and a `site-footer` — plus a set of named **hook slots** and
+content regions, and a `site-footer`), plus a set of named **hook slots** and
 Jinja **blocks** that downstream features fill in. The shell never hardcodes a
 product name, palette, or font.
 
@@ -53,7 +53,7 @@ product name, palette, or font.
 ## 2. Design tokens → `:root { --brand-* }`
 
 The look of the public shell is driven by a small set of **design tokens**
-defined in `tokens.py`. These are neutral defaults:
+defined in `tokens.py`. These are neutral defaults.
 
 ```python
 DEFAULT_TOKENS = {
@@ -76,7 +76,7 @@ DEFAULT_TOKENS = {
 ```
 
 Each token key maps to a CSS custom property under `--brand-*` (the `font_url`
-token is the one exception — it is a font stylesheet URL, not a CSS var):
+token is the one exception; it is a font stylesheet URL, not a CSS var).
 
 ```python
 _CSS_VAR = {
@@ -93,7 +93,7 @@ _CSS_VAR = {
 ### Overriding tokens via `THEME_TOKENS`
 
 A product (or a skin feature) sets `THEME_TOKENS` in `app.config`. `get_tokens`
-merges those overrides over the defaults — only non-`None` values win:
+merges those overrides over the defaults. Only non-`None` values win.
 
 ```python
 def get_tokens(app) -> dict:
@@ -104,7 +104,7 @@ def get_tokens(app) -> dict:
     return tokens
 ```
 
-The merged tokens are rendered into a `:root` block by `tokens_to_css`:
+The merged tokens are rendered into a `:root` block by `tokens_to_css`.
 
 ```python
 def tokens_to_css(tokens: dict) -> str:
@@ -113,7 +113,7 @@ def tokens_to_css(tokens: dict) -> str:
 ```
 
 The public shell emits that block inline in `<head>`, then loads the base
-stylesheet (which references the vars) and, if present, the brand font:
+stylesheet (which references the vars) and, if present, the brand font.
 
 {% raw %}
 ```jinja
@@ -126,8 +126,8 @@ stylesheet (which references the vars) and, if present, the brand font:
 ```
 {% endraw %}
 
-`public.css` is **brand-agnostic** — every colour, font, and radius is read from
-a `--brand-*` var, never a literal:
+`public.css` is **brand-agnostic**. Every colour, font, and radius is read from
+a `--brand-*` var, never a literal.
 
 ```css
 body.cms-public {
@@ -141,11 +141,11 @@ body.cms-public {
 }
 ```
 
-> **Reskinning a product means changing tokens — not rewriting CSS.** This is
+> **Reskinning a product means changing tokens, not rewriting CSS.** This is
 > what replaces the old "one css and that's it" approach.
 
 The tokens, their CSS, the block renderer, and the site config are all exposed
-to templates by `inject_context_vars`:
+to templates by `inject_context_vars`.
 
 ```python
 return {
@@ -162,7 +162,7 @@ return {
 
 Beyond the page skeleton, the theme offers reusable, self-contained UI
 **blocks** living in `templates/blocks/<name>.html`. They are rendered through a
-`render_block` helper injected into the template context:
+`render_block` helper injected into the template context.
 
 ```python
 def _make_render_block():
@@ -176,7 +176,7 @@ def _make_render_block():
     return render_block
 ```
 
-Inside any template you compose blocks declaratively:
+Inside any template you compose blocks declaratively.
 
 {% raw %}
 ```jinja
@@ -196,7 +196,7 @@ stays consistent across products and skins.
 
 The public shell exposes named **template hook slots**, so any feature can
 inject markup into the shell without editing it. The shell iterates the hooks
-registered for each slot:
+registered for each slot.
 
 {% raw %}
 ```jinja
@@ -204,7 +204,7 @@ registered for each slot:
 ```
 {% endraw %}
 
-The slots provided by `public_base.html`:
+The slots provided by `public_base.html` are listed below.
 
 | Slot              | Location                          |
 | ----------------- | --------------------------------- |
@@ -221,12 +221,12 @@ Each slot also coexists with a Jinja {% raw %}`{% block %}`{% endraw %} (`head`,
 
 ## 5. Skins as light features (tokens + `skin.css` via `layout.head`)
 
-A **skin** is a deliberately light feature: it does not add domain logic,
+A **skin** is a deliberately light feature. It does not add domain logic,
 models, or routes. It only (a) sets `THEME_TOKENS` and (b) injects its own
 stylesheet through the `layout.head` hook. `splent_feature_skin_arcade` is the
 reference example.
 
-It sets the palette and fonts as tokens in `init_feature`:
+It sets the palette and fonts as tokens in `init_feature`.
 
 ```python
 ARCADE_TOKENS = {
@@ -255,7 +255,7 @@ def init_feature(app):
 ```
 
 And it layers its concrete stylesheet on top of the base `public.css` by
-registering a `layout.head` hook (`hooks.py`):
+registering a `layout.head` hook (`hooks.py`).
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -279,11 +279,11 @@ public aesthetic with no edits to the theme or to product templates.
 
 ---
 
-## 6. Product-level config: `SITE_*` → `site.*`
+## 6. Product-level config (`SITE_*` → `site.*`)
 
 The theme never hardcodes a product's identity. Instead, `inject_context_vars`
 reads **product-level config** from `app.config['SITE_*']` and exposes it as a
-single `site` object in templates:
+single `site` object in templates.
 
 ```python
 site = {
@@ -319,7 +319,7 @@ site = {
 | `SITE_GALLERY`         | `site.gallery`     | image gallery                         |
 | `SITE_CTA`             | `site.cta`         | bottom call-to-action banner          |
 
-The shell consumes `site.*` directly — brand, nav, and footer:
+The shell consumes `site.*` directly for brand, nav, and footer.
 
 {% raw %}
 ```jinja
@@ -337,7 +337,7 @@ The shell consumes `site.*` directly — brand, nav, and footer:
 ### Language switcher
 
 `inject_context_vars` also resolves the active locale via Flask-Babel and the
-list of supported locales:
+list of supported locales.
 
 ```python
 try:
@@ -348,7 +348,7 @@ except Exception:
 site["locales"] = app.config.get("BABEL_SUPPORTED_LOCALES", ["en"])
 ```
 
-The shell renders a switcher only when more than one locale is supported:
+The shell renders a switcher only when more than one locale is supported.
 
 {% raw %}
 ```jinja
@@ -366,9 +366,9 @@ The shell renders a switcher only when more than one locale is supported:
 ## 7. The home is config-driven (and reusable across products)
 
 Because everything the landing needs lives in `site.*`, the home template in
-`splent_feature_public` (`templates/public/index.html`) is generic — it has no
+`splent_feature_public` (`templates/public/index.html`) is generic. It has no
 product-specific copy. It simply renders whatever config is present, guarding
-each section with an {% raw %}`{% if %}`{% endraw %}:
+each section with an {% raw %}`{% if %}`{% endraw %}.
 
 {% raw %}
 ```jinja
@@ -397,8 +397,8 @@ each section with an {% raw %}`{% if %}`{% endraw %}:
 ```
 {% endraw %}
 
-Highlights, sponsors, gallery, and the CTA banner all follow the same pattern —
-present the section only when its config exists:
+Highlights, sponsors, gallery, and the CTA banner all follow the same pattern,
+presenting the section only when its config exists.
 
 {% raw %}
 ```jinja
@@ -429,9 +429,9 @@ present the section only when its config exists:
 ```
 {% endraw %}
 
-The result: the **same** landing template serves many products. One product
+The result is that the **same** landing template serves many products. One product
 ships an events site with a countdown and sponsor wall; another ships a plain
-product landing with highlights and a CTA — purely by changing `SITE_*` config
+product landing with highlights and a CTA, purely by changing `SITE_*` config
 and, optionally, the active skin. No template forks, no per-product CSS.
 
 ---
@@ -445,6 +445,6 @@ and, optionally, the active skin. No template forks, no per-product CSS.
    `THEME_TOKENS`), turning the shell into *its* website.
 3. **A skin feature** (e.g. `splent_feature_skin_arcade`) overrides the palette
    and fonts via `THEME_TOKENS` and layers `skin.css` through the `layout.head`
-   hook — a complete reskin with no template edits.
+   hook, a complete reskin with no template edits.
 4. **`splent_feature_public`** ships a config-driven home that any product can
    reuse unchanged.

@@ -1,12 +1,12 @@
 # SPLENT Docs
 
-Official documentation for the SPLENT ecosystem: framework, CLI, and feature system.
+Official documentation for the SPLENT ecosystem (framework, CLI, and feature system).
 
 Published at **[docs.splent.io](https://docs.splent.io)**
 
 ## Local development
 
-This site lives in the same workspace as `splent_cli` and `splent_framework`:
+This site lives in the same workspace as `splent_cli` and `splent_framework`.
 
 ```
 splent_workspace/

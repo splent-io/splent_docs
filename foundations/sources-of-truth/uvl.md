@@ -10,7 +10,7 @@ nav_order: 2
 # UVL feature model
 {: .no_toc }
 
-The UVL (Universal Variability Language) file is the formal model of an SPL's variability. It defines which features exist, whether they are mandatory or optional, and what constraints govern their combination. The UVL lives in the shared `splent_catalog/` repository at workspace root — not inside individual products.
+The UVL (Universal Variability Language) file is the formal model of an SPL's variability. It defines which features exist, whether they are mandatory or optional, and what constraints govern their combination. The UVL lives in the shared `splent_catalog/` repository at workspace root, not inside individual products.
 {: .fs-5 .fw-300 }
 
 ---
@@ -25,9 +25,9 @@ The UVL (Universal Variability Language) file is the formal model of an SPL's va
 
 ## What it governs
 
-`pyproject.toml` declares **which features a product uses and at which version**. The UVL declares **which combinations are valid** — structure, optionality, and cross-tree constraints.
+`pyproject.toml` declares **which features a product uses and at which version**. The UVL declares **which combinations are valid** (structure, optionality, and cross-tree constraints).
 
-Together they answer two different questions:
+Together they answer two different questions.
 
 | Question | Answered by |
 |----------|-------------|
@@ -40,7 +40,7 @@ The UVL does not contain version numbers. Versions are managed exclusively in `p
 
 ## Location
 
-The UVL lives in the **SPL catalog** — a shared `splent_catalog/` git repository at workspace root. Each SPL has its own directory containing a `metadata.toml` and the `.uvl` file:
+The UVL lives in the **SPL catalog**, a shared `splent_catalog/` git repository at workspace root. Each SPL has its own directory containing a `metadata.toml` and the `.uvl` file.
 
 ```
 <workspace>/
@@ -54,14 +54,14 @@ The UVL lives in the **SPL catalog** — a shared `splent_catalog/` git reposito
     └── pyproject.toml                       <- spl = "<spl_name>" (same SPL)
 ```
 
-Products reference an SPL by name in `pyproject.toml`:
+Products reference an SPL by name in `pyproject.toml`.
 
 ```toml
 [tool.splent]
 spl = "sample_splent_app"
 ```
 
-The catalog's `metadata.toml` holds the UVLHub metadata:
+The catalog's `metadata.toml` holds the UVLHub metadata.
 
 ```toml
 mirror = "uvlhub.io"
@@ -71,13 +71,13 @@ doi    = "10.5281/zenodo.19219696"
 Multiple products can derive from the same SPL. Constraints are properties of the feature model (the SPL), not of individual products.
 
 {: .note }
-**Legacy support**: Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `product/uvl/`) continue to work. All UVL commands resolve from the catalog first, then fall back to the legacy per-product location.
+**Legacy support**. Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `product/uvl/`) continue to work. All UVL commands resolve from the catalog first, then fall back to the legacy per-product location.
 
 ---
 
 ## Format
 
-UVL is a domain-specific language for variability modelling. A typical SPLENT product model looks like this:
+UVL is a domain-specific language for variability modelling. A typical SPLENT product model looks like this.
 
 ```uvl
 features
@@ -109,10 +109,10 @@ Each feature is declared as `mandatory` or `optional` under the product root. Th
 
 ### Constraints block
 
-Cross-tree constraints express dependencies between features:
+Cross-tree constraints express dependencies between features.
 
-- `profile => auth` — selecting `profile` requires `auth`
-- `confirmemail => mail` — selecting `confirmemail` requires `mail`
+- `profile => auth` means selecting `profile` requires `auth`
+- `confirmemail => mail` means selecting `confirmemail` requires `mail`
 
 These constraints are enforced by `product:validate` before derivation.
 
@@ -134,7 +134,7 @@ These constraints are enforced by `product:validate` before derivation.
 
 ### Fetching from UVLHub
 
-If the SPL's UVL is already published on [UVLHub](https://www.uvlhub.io/), fetch it:
+If the SPL's UVL is already published on [UVLHub](https://www.uvlhub.io/), fetch it.
 
 ```bash
 splent spl:fetch
@@ -148,11 +148,11 @@ For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold t
 
 ### Fixing constraints
 
-`spl:add-constraints` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model — they are shared across all products that derive from it.
+`spl:add-constraints` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model. They are shared across all products that derive from it.
 
 ### Validating
 
-Run `product:validate` every time you add or remove a feature:
+Run `product:validate` every time you add or remove a feature.
 
 ```bash
 splent product:validate
@@ -168,10 +168,10 @@ If the check fails, the product cannot be derived.
 
 ## UVL vs pyproject.toml
 
-A common question: why two files?
+A common question is why there are two files.
 
-- **pyproject.toml** is the operational truth — it tells the system exactly what to install and run.
-- **The UVL** is the formal truth — it proves that the chosen configuration is valid according to the product line model.
+- **pyproject.toml** is the operational truth. It tells the system exactly what to install and run.
+- **The UVL** is the formal truth. It proves that the chosen configuration is valid according to the product line model.
 
 Both are required. A product with a valid `pyproject.toml` but an invalid UVL configuration will be rejected at derivation time. A product with a valid UVL but missing feature entries in `pyproject.toml` will fail at sync time.
 
@@ -179,8 +179,8 @@ Both are required. A product with a valid `pyproject.toml` but an invalid UVL co
 
 ## See also
 
-- [`spl:fetch`](/cli/spl/fetch) — download the canonical UVL from UVLHub
-- [`product:validate`](/cli/product/validate) — validate the current feature selection
-- [`product:auto-require`](/cli/product/auto-require) — synchronise the local UVL with the published version
-- [`feature:order`](/cli/feature/order) — display the resolved load order
-- [UVLHub](https://www.uvlhub.io/) — public registry for UVL models
+- [`spl:fetch`](/cli/spl/fetch). Download the canonical UVL from UVLHub
+- [`product:validate`](/cli/product/validate). Validate the current feature selection
+- [`product:auto-require`](/cli/product/auto-require). Synchronise the local UVL with the published version
+- [`feature:order`](/cli/feature/order). Display the resolved load order
+- [UVLHub](https://www.uvlhub.io/). Public registry for UVL models

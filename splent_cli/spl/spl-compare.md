@@ -10,8 +10,8 @@ nav_order: 11
 # spl:compare
 {: .no_toc }
 
-Compare two products in the workspace by their feature sets — what they **share**
-and what is **specific** to each.
+Compare two products in the workspace by their feature sets (what they **share**
+and what is **specific** to each).
 
 ---
 
@@ -27,18 +27,18 @@ Runs in detached mode (no product selected).
 
 ## Description
 
-Reads the feature list from each product's `pyproject.toml` and reports:
+Reads the feature list from each product's `pyproject.toml` and reports the following.
 
-- **Shared** — features present in both products.
-- **Only in `<product>`** — features specific to each product.
+- **Shared**. Features present in both products.
+- **Only in `<product>`**. Features specific to each product.
 
-Features are matched by **organisation/package**: two features count as the same
+Features are matched by **organisation/package**. Two features count as the same
 only when both the org (or user) **and** the package name coincide. The version
 is ignored on purpose, so two products pinned to different versions of the same
 feature still share it.
 
-The header shows a **reuse** percentage (`shared / union`) — a quick health
-signal for a Software Product Line: the larger the shared core, the better the
+The header shows a **reuse** percentage (`shared / union`), a quick health
+signal for a Software Product Line. The larger the shared core, the better the
 products exploit the line.
 
 ---

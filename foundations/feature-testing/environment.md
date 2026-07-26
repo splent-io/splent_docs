@@ -26,7 +26,7 @@ How the test database and Flask app are configured when tests run.
 
 1. `SPLENT_APP` identifies the active product
 2. `get_create_app_in_testing_mode()` calls `create_app("testing")`
-3. Flask picks up `TestingConfig`:
+3. Flask picks up `TestingConfig`
 
 ```python
 class TestingConfig(Config):
@@ -52,19 +52,19 @@ class TestingConfig(Config):
 | `MARIADB_TEST_DATABASE` | `default_test_db` | Test database name |
 
 {: .important }
-> Tests always run inside the CLI container. The test database is separate from dev — `feature:test` validates that `SQLALCHEMY_DATABASE_URI` contains `test` before running.
+> Tests always run inside the CLI container. The test database is separate from dev. `feature:test` validates that `SQLALCHEMY_DATABASE_URI` contains `test` before running.
 
 ---
 
 ## E2E and load variables
 
-E2E and load tests run against a live server and read their own variables:
+E2E and load tests run against a live server and read their own variables.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `SELENIUM_GRID_URL` | unset | Attach the Selenium driver to this grid hub instead of launching a local browser. |
-| `SELENIUM_BROWSER` | `chrome` | Browser for E2E tests: `chrome` or `firefox`. |
-| `SELENIUM_TARGET_URL` | unset | Base URL for E2E tests. Required with a grid — the browser container resolves the URL, so `localhost` would point at itself. |
+| `SELENIUM_BROWSER` | `chrome` | Browser for E2E tests, `chrome` or `firefox`. |
+| `SELENIUM_TARGET_URL` | unset | Base URL for E2E tests. Required with a grid, since the browser container resolves the URL and `localhost` would point at itself. |
 | `SPLENT_LOCUSTFILES` | unset | Comma-separated glob patterns that replace the Locust bootstrap's default locustfile discovery. |
 
 See [E2E (Selenium)](/cli/testing/selenium) and [Load (Locust)](/cli/testing/locust) for details.
@@ -73,7 +73,7 @@ See [E2E (Selenium)](/cli/testing/selenium) and [Load (Locust)](/cli/testing/loc
 
 ## Production guard
 
-If `SPLENT_ENV=prod` is detected (in the product's `.env` or from the running web container), tests refuse to run:
+If `SPLENT_ENV=prod` is detected (in the product's `.env` or from the running web container), tests refuse to run.
 
 ```
 Cannot run tests in production.
@@ -88,4 +88,4 @@ Cannot run tests in production.
 
 ## See also
 
-- [Fixtures](/foundations/feature-testing/fixtures) — the test fixtures that create the app and reset the DB
+- [Fixtures](/foundations/feature-testing/fixtures). The test fixtures that create the app and reset the DB

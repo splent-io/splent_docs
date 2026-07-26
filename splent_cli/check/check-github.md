@@ -24,7 +24,7 @@ splent check:github
 
 ## Description
 
-Reads `GITHUB_USER` and `GITHUB_TOKEN` from the environment and:
+Reads `GITHUB_USER` and `GITHUB_TOKEN` from the environment and does the following.
 
 1. Checks both variables are present and non-empty.
 2. Calls `GET /user` on the GitHub API to verify the token is valid.
@@ -59,4 +59,4 @@ Contacting GitHub API...
 | `GITHUB_USER` | Your GitHub username. |
 | `GITHUB_TOKEN` | A personal access token (classic) with `repo` scope. |
 
-Generate a token at: [github.com/settings/tokens](https://github.com/settings/tokens)
+Generate a token at [github.com/settings/tokens](https://github.com/settings/tokens)

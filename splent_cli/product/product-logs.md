@@ -22,19 +22,19 @@ splent product:logs [--dev] [--prod] [--tail N] [--no-follow] [--service SERVICE
 
 ### Examples
 
-Follow all logs (default):
+Follow all logs (default).
 
 ```
 splent product:logs
 ```
 
-Show the last 100 lines and exit:
+Show the last 100 lines and exit.
 
 ```
 splent product:logs --tail 100 --no-follow
 ```
 
-Follow logs from a specific service:
+Follow logs from a specific service.
 
 ```
 splent product:logs --service web
@@ -48,7 +48,7 @@ splent product:logs --service web
 |--------|-------------|
 | `--dev` | Use the development Docker Compose file. |
 | `--prod` | Use the production Docker Compose file. |
-| `--tail N` | Number of lines to show from the end (default: 50). |
+| `--tail N` | Number of lines to show from the end (defaults to 50). |
 | `--no-follow` | Print a snapshot and exit instead of following. |
 | `--service` | Restrict output to a specific service name. |
 

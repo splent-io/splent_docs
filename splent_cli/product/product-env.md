@@ -31,14 +31,14 @@ splent product:env --generate --dev
 ```
 
 
-Creates:
+It creates this file.
 
 ```
 <product>/docker/.env
 ```
 
 
-From:
+From these templates.
 
 - `.env.dev.example` (preferred)
 - `.env.example`
@@ -52,12 +52,12 @@ splent product:env --generate --all --dev
 ```
 
 
-This:
+This does the following.
 
 1. Generates the product `.env`
 2. Generates `.env` for every declared feature
 
-Internally calls:
+Internally it calls the following.
 
 ```
 splent feature:env <feature> --generate --dev
@@ -73,7 +73,7 @@ splent product:env --merge --dev
 ```
 
 
-This command:
+This command does the following.
 
 - Loads the product `.env`
 - **Forces `SPLENT_ENV`** to match the target environment (`dev` or `prod`)
@@ -97,14 +97,14 @@ splent product:env --generate --prod
 ```
 
 
-Creates:
+It creates this file.
 
 ```
 <product>/docker/.env
 ```
 
 
-From:
+From these templates.
 
 - `.env.prod.example` (preferred)
 - `.env.example`
@@ -118,7 +118,7 @@ splent product:env --generate --all --prod
 ```
 
 
-Generates `.env` for:
+Generates `.env` for the following.
 
 - the product
 - every declared feature
@@ -132,7 +132,7 @@ splent product:env --merge --prod
 ```
 
 
-The merge process:
+The merge process.
 
 1. Uses the product `.env` as the base
 2. **Forces `SPLENT_ENV=prod`** in the merged output
@@ -156,14 +156,14 @@ For full details, examples, and rules for feature authors, see [Port offset](/fo
 
 # Requirements
 
-- A product must be selected:
+- A product must be selected.
 
 ```
 splent product:select <product>
 ```
 
 
-- The product must contain:
+- The product must contain the following.
 
 ```
 pyproject.toml

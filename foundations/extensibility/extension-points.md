@@ -28,7 +28,7 @@ Every feature declares which parts of itself are safe to override. This is the `
 
 ---
 
-## Example: auth
+## Example for auth
 
 ```toml
 [tool.splent.contract.extensible]
@@ -56,12 +56,12 @@ routes    = true
 
 ## Auto-inference
 
-`feature:contract --write` and `feature:release` auto-generate the extensible section from source code:
+`feature:contract --write` and `feature:release` auto-generate the extensible section from source code.
 
-- **services, models** — from class definitions in `services.py` and `models.py`
-- **templates** — from HTML files in `templates/`
-- **hooks** — from `register_template_hook()` calls and `get_template_hooks()` slots in templates
-- **routes** — `true` if the feature defines a blueprint
+- **services, models**. From class definitions in `services.py` and `models.py`
+- **templates**. From HTML files in `templates/`
+- **hooks**. From `register_template_hook()` calls and `get_template_hooks()` slots in templates
+- **routes**. Set to `true` if the feature defines a blueprint
 
 The section is always regenerated from source. To restrict what can be overridden, remove the code rather than editing the TOML.
 
@@ -69,6 +69,6 @@ The section is always regenerated from source. To restrict what can be overridde
 
 ## See also
 
-- [Refinement](/foundations/extensibility/refinement) — how features use extension points
-- [Validation](/foundations/extensibility/validation) — guardrails that enforce extension points
-- [`feature:contract`](/cli/feature/contract) — generate the extensible contract
+- [Refinement](/foundations/extensibility/refinement). How features use extension points
+- [Validation](/foundations/extensibility/validation). Guardrails that enforce extension points
+- [`feature:contract`](/cli/feature/contract). Generate the extensible contract

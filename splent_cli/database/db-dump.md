@@ -22,13 +22,13 @@ splent db:dump [FILENAME]
 
 ### Examples
 
-Dump to a timestamped file:
+Dump to a timestamped file.
 
 ```
 splent db:dump
 ```
 
-Dump to a specific file:
+Dump to a specific file.
 
 ```
 splent db:dump backup_2026.sql

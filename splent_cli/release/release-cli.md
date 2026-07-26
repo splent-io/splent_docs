@@ -20,13 +20,13 @@ Release a new version of `splent_cli` to GitHub and PyPI.
 splent release:cli [<version>] [--skip-checks]
 ```
 
-When `<version>` is omitted, the interactive semver wizard runs: it fetches the latest tag from GitHub and offers patch, minor, or major bump options.
+When `<version>` is omitted, the interactive semver wizard runs. It fetches the latest tag from GitHub and offers patch, minor, or major bump options.
 
-`--skip-checks` bypasses the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests) — emergencies only.
+`--skip-checks` bypasses the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only.
 
 ### Examples
 
-Interactive (recommended):
+Interactive (recommended).
 
 ```bash
 splent release:cli
@@ -61,7 +61,7 @@ splent release:cli
   splent_cli v1.3.1 released.
 ```
 
-Explicit version (CI / automation):
+Explicit version (CI / automation).
 
 ```bash
 splent release:cli v1.3.1
@@ -72,7 +72,7 @@ splent release:cli v1.3.1
 ## Pipeline
 
 1. Validates environment credentials.
-2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)** — `ruff` lint + `pytest tests/` for `splent_cli`. Aborts with no changes if either fails. Skip with `--skip-checks`.
+2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + `pytest tests/` for `splent_cli`. Aborts with no changes if either fails. Skip with `--skip-checks`.
 3. Bumps the version in `splent_cli/pyproject.toml`.
 3. Stages, commits, and pushes all pending changes to `main`.
 4. Creates and pushes a Git tag (`v<version>`).
@@ -82,7 +82,7 @@ splent release:cli v1.3.1
 8. Uploads to PyPI via `twine`.
 
 {: .note }
-> All pending changes in the `splent_cli/` directory are included in the release commit. This is intentional — the release captures the current state of the codebase.
+> All pending changes in the `splent_cli/` directory are included in the release commit. This is intentional. The release captures the current state of the codebase.
 
 ---
 
@@ -94,7 +94,7 @@ splent release:cli v1.3.1
 | `TWINE_USERNAME` / `PYPI_USERNAME` | PyPI authentication (usually `__token__`). |
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | PyPI API token. |
 
-Verify credentials before releasing:
+Verify credentials before releasing.
 
 ```bash
 splent check:github
@@ -105,6 +105,6 @@ splent check:pypi
 
 ## See also
 
-- [`release:framework`](/cli/release/framework) — same pipeline for `splent_framework`
-- [`feature:release`](/cli/feature/release) — feature release pipeline (includes contract inference and cache snapshot)
-- [`product:release`](/cli/product/release) — product release pipeline (includes Docker Hub)
+- [`release:framework`](/cli/release/framework). Same pipeline for `splent_framework`
+- [`feature:release`](/cli/feature/release). Feature release pipeline (includes contract inference and cache snapshot)
+- [`product:release`](/cli/product/release). Product release pipeline (includes Docker Hub)
