@@ -22,4 +22,5 @@ Commands for managing the SPL catalog — creating, querying, and maintaining So
 | [spl:configurations](/cli/spl/configurations) | Count valid configurations |
 | [spl:info](/cli/spl/info) | Show SPL metadata |
 | [spl:fetch](/cli/spl/fetch) | Download UVL from UVLHub |
+| [spl:publish](/cli/spl/publish) | Publish the local UVL to UVLHub |
 | [spl:add-constraints](/cli/spl/add-constraints) | Add missing constraints interactively |
