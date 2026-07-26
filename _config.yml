@@ -104,7 +104,9 @@ heading_anchors: true
 
 # Aux links are intentionally empty — the shared topbar (splent_topbar.html)
 # already exposes the GitHub link, so the docs main-header only shows search.
-aux_links: {}
+aux_links:
+  "splent.io": "https://splent.io"
+  "Marketplace": "https://marketplace.splent.io"
 
 # Makes Aux links open in a new tab. Default is false
 aux_links_new_tab: false
