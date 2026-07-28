@@ -53,7 +53,7 @@ Generates a fully scaffolded product from official Jinja templates. No manual se
 
 The template context includes a `network_name` variable (defaults to `splent_network`) used in generated Compose files.
 
-During creation, the command prompts you to select an SPL from the catalog. If the UVL model is not yet downloaded, it is fetched automatically from UVLHub.
+During creation, the command prompts you to select one of the SPL models the workspace knows. If the model is not on disk it is fetched from UVLHub, and the DOI is recorded in the new product under `[tool.splent.spl_model]` so any clone can resolve it. Pass `--spl <name> --spl-doi <doi>` to name a model this workspace has never seen.
 
 After creation, the product has **no features**. Configure them with `product:configure`, or add them individually with `feature:attach` or `feature:add`.
 

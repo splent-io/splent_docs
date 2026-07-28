@@ -55,9 +55,13 @@ For every `splent_feature_*` repo reachable from the sources, the command
 resolves the **latest semver tag**, downloads `pyproject.toml` at that tag,
 and turns `[tool.splent.contract]` into an index entry. Repos without a
 released tag are reported and skipped. Releasing (`feature:release`) is
-what publishes a feature. The SPLs in `splent_catalog` are parsed
+what publishes a feature. Every SPL model the workspace knows is parsed
 (mandatory/optional, alternative groups, constraints) so index consumers
-can reason about variability. Finally it computes `used_by` (reverse
+can reason about variability. That means the working copies at
+`splent_spl_*/`, the models in `.splent_cache/spls/` and the ones the
+products pin by DOI, which are downloaded on demand. A model that cannot
+be fetched is indexed without one and warned about, never silently
+dropped and never a build failure. Finally it computes `used_by` (reverse
 dependencies) and **collisions** (features providing the same
 route/service/model).
 

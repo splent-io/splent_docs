@@ -27,13 +27,21 @@ cache, never a second source of truth**.
   comes from the feature's own auto-generated
   [`[tool.splent.contract]`](/foundations/sources-of-truth/pyproject) in
   `pyproject.toml`, read at its **latest released tag**. What it knows
-  about product lines comes from the SPL catalog's
+  about product lines comes from their
   [UVL variability models](/foundations/sources-of-truth/uvl). Nothing is
   typed into the marketplace by hand.
-- **Publishing is releasing.** [`feature:release`](/cli/feature/release)
-  bumps the version, regenerates the contract, tags the repo and uploads
-  to GitHub/PyPI. The tag IS the publication. There is no upload form,
-  no login, and no publish API.
+- **Publishing a feature is releasing it.**
+  [`feature:release`](/cli/feature/release) bumps the version,
+  regenerates the contract, tags the repo and uploads to GitHub and PyPI.
+  The tag IS the publication. There is no upload form, no account, and no
+  publish API for features.
+- **Publishing a variability model is the one exception, and it goes
+  through the marketplace.** [`spl:publish`](/cli/spl/publish) sends the
+  `.uvl` to the marketplace, which relays it to UVLHub on **its** key and
+  reports back the DOI. The marketplace holds one key for everybody, so
+  you authenticate to the marketplace with
+  [`splent login`](/cli/marketplace/login) and never touch UVLHub
+  yourself.
 - **If the index is stale, wrong or lost, rebuild it.** A single command,
   [`marketplace:index`](/cli/marketplace/index), regenerates the entire
   `index.json` from the sources of truth. Nothing is ever edited in place.
@@ -45,29 +53,51 @@ cache, never a second source of truth**.
 
 ## The ecosystem at a glance
 
+Features go out through git and PyPI, and come back in through the index.
+
 ```
 feature code ──▶ [tool.splent.contract] ──▶ feature:release (git tag + PyPI)
    (pyproject.toml, auto-generated)                  │
                                                      ▼
-splent_catalog (UVL models) ──────────▶ marketplace:index (CI, splent_index)
-        ▲      │                                     │
- spl:publish   │ spl:fetch                           ▼
-        │      ▼                                index.json  (static, cached)
-      UVLHub (remote source                     │         │
-      of truth for .uvl files)                  ▼         ▼
-                                        CLI (feature:      web catalog +
-                                        search/info)       configurator
-                                                     │
+UVL models ───────────────────────────▶ marketplace:index (CI, splent_index)
+   (parsed structure + DOI pointer)                  │
+                                                     ▼
+                                          index.json  (static, cached)
+                                              │             │
+                                              ▼             ▼
+                                     CLI (feature:      web catalog +
+                                     search/info)       configurator
+                                              │             │
+                                              └──────┬──────┘
                                                      ▼
                                         splent commands ──▶ your product
                                         (feature:install / feature:add,
                                          product:resolve, product:derive)
 ```
 
-The UVL models close their own loop with UVLHub.
-[`spl:publish`](/cli/spl/publish) uploads a line's model and records its
-DOI, [`spl:fetch`](/cli/spl/fetch) brings it back. The `.uvl` files are
-not tracked in git.
+Variability models go out and come back by different routes, and that
+asymmetry is the point.
+
+```
+WRITING    splent_spl_<name>/          your working copy
+                   │
+                   │  spl:publish   (needs splent login)
+                   ▼
+              MARKETPLACE  ──── on its one UVLHub key ────▶  UVLHub
+                                                               │
+READING    <product>/pyproject.toml                            │
+           [tool.splent.spl_model] ─ DOI ─▶ spl:fetch ─────────┘
+                                                │
+                                                ▼
+                                       .splent_cache/spls/
+                                       (offline from here on)
+```
+
+[`spl:publish`](/cli/spl/publish) goes through the marketplace, which is
+the only holder of a UVLHub key. [`spl:fetch`](/cli/spl/fetch) reads
+straight from UVLHub by DOI and needs no account at all. The DOI travels
+with the product, so a clone resolves the model with nothing but its own
+repository and UVLHub.
 
 ## In this section
 

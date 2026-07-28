@@ -56,9 +56,10 @@ only the indexer can compute.
 
 ### `spls`
 
-One entry per product line in the catalog, with `name`, `description`, the
-`uvl` pointer (UVLHub DOI/file from `metadata.toml`) and the **parsed
-model**, so consumers never need a UVL parser.
+One entry per product line the build can resolve, with `name`,
+`description`, the `uvl` pointer (`mirror`, `doi`, `concept_doi`,
+`version`, `file`) and the **parsed model**, so consumers never need a UVL
+parser.
 
 - `model.features`, each feature with its `presence`
   (mandatory/optional), `org`, `package`, and group membership;
@@ -82,15 +83,17 @@ workflow. The repo contains no data, only the recipe.
 
 - **Cadence**. On every push, every 6 hours, and on demand
   (`workflow_dispatch`).
-- **Build**. Install the `splent` CLI, shallow-clone `splent_catalog`,
-  then run one command, `splent marketplace:index --registry registry.toml
-  --output public/index.json`, published to GitHub Pages.
+- **Build**. Install the `splent` CLI, then run one command,
+  `splent marketplace:index --registry registry.toml --output
+  public/index.json`, published to GitHub Pages. There is no catalog
+  repository to clone.
 - **Auth**. The workflow's `GITHUB_TOKEN` is only used to read
-  repositories at API rate limits; nothing is written back.
-- **UVL models**. The catalog tracks `metadata.toml` (DOI pointers), not
-  the `.uvl` files. Those are fetched from UVLHub
-  ([`spl:fetch`](/cli/spl/fetch)) during the build, keeping UVLHub the
-  single remote source of truth for variability models.
+  repositories at API rate limits; nothing is written back. No marketplace
+  login is involved, because indexing only reads.
+- **UVL models**. The indexer resolves each model the same way the CLI
+  does, from a working copy, then from `.splent_cache/spls/`, then by
+  downloading it from UVLHub by DOI. A model it cannot fetch is indexed
+  without one and warned about, never a build failure.
 
 The full option set (orgs, explicit repos, local mode) is documented at
 [`marketplace:index`](/cli/marketplace/index).

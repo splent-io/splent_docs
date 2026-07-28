@@ -4,7 +4,7 @@ title: "spl:configurations"
 parent: SPL
 grand_parent: SPLENT CLI
 permalink: /cli/spl/configurations
-nav_order: 6
+nav_order: 8
 ---
 
 # spl:configurations

@@ -95,14 +95,12 @@ cd splent_workspace
 ```
 git clone https://github.com/diverso-lab/splent_framework.git
 git clone https://github.com/diverso-lab/splent_cli.git
-git clone https://github.com/splent-io/splent_catalog.git
 ```
 
 > If you have SSH access, clone via SSH instead.
 > ```
 > git clone git@github.com:diverso-lab/splent_framework.git
 > git clone git@github.com:diverso-lab/splent_cli.git
-> git clone git@github.com:splent-io/splent_catalog.git
 > ```
 {: .important}
 
@@ -112,8 +110,13 @@ Your workspace now looks like this.
 splent_workspace/
   splent_framework/       # Runtime core
   splent_cli/             # Command-line interface
-  splent_catalog/         # SPL definitions (UVL feature models)
 ```
+
+Two repositories, plus your products. There is no catalog repository to
+clone. A product records the DOI of the
+[variability model](/foundations/sources-of-truth/uvl) it derives from in
+its own `pyproject.toml`, and the CLI downloads it once from UVLHub into
+`.splent_cache/spls/`.
 
 ---
 

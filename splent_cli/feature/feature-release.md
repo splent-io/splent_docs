@@ -27,6 +27,7 @@ Release a feature. Auto-infer its contract, bump version, tag, publish to GitHub
 
 ```
 splent feature:release <feature_name> [<version>] [--attach] [--skip-checks]
+                      [--no-github] [--no-pypi] [--allow-unfinished]
 ```
 
 | Argument / Option | Description |
@@ -34,7 +35,14 @@ splent feature:release <feature_name> [<version>] [--attach] [--skip-checks]
 | `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
 | `<version>` | Optional. Version to release (e.g. `v1.2.7`). If omitted, the semver wizard runs. |
 | `--attach` | After release, attach the new version to the active product. |
-| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. |
+| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. It does **not** bypass the channel gate. |
+| `--no-github` | Publish to PyPI only. Nothing at all is pushed to GitHub for this version, so the commit and the tag stay on this machine and no cache snapshot is created. |
+| `--no-pypi` | Publish to GitHub only. The feature will not exist on PyPI for this version, and a production build cannot install it. |
+| `--allow-unfinished` | Release even though the previous version never finished publishing. The older version stays broken. |
+
+Releasing a feature needs **no account and no token** beyond your own GitHub and PyPI credentials. There is nothing to log in to, and the git tag is the publication.
+
+The release [refuses to start](/cli/release#the-channel-gate) unless every channel it publishes to would accept it right now, so a version number is never burned on a credential that was going to fail.
 
 ---
 
@@ -65,15 +73,19 @@ splent feature:release splent_feature_auth
 
   Releasing splent_io/splent_feature_auth v1.2.7
 
+  Release gate (channels)
+  github   ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
+  pypi     ready, credentials accepted, splent_feature_auth exists so this is a new version
+
   contract updating from source code...
   contract written to pyproject.toml
   version  1.2.7 written to pyproject.toml
-  commit   changes committed and pushed
+  commit   changes committed
+  pypi     building package...
+  pypi     upload complete
   tag      v1.2.7 created
   tag      v1.2.7 pushed to origin
   github   release created: https://github.com/...
-  pypi     building package...
-  pypi     upload complete
   snapshot splent_feature_auth@v1.2.7 (read-only)
 
   splent_io/splent_feature_auth v1.2.7 released.
@@ -98,18 +110,20 @@ splent feature:release splent_feature_auth --attach
 Performs a full release pipeline.
 
 1. Validates environment credentials.
-2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. Runs `ruff` lint + [`feature:test`](/cli/feature/test) on the feature. Aborts with no changes if either fails. Skip with `--skip-checks`.
-3. **Infers the feature contract** from source code (see below).
-3. Writes the inferred contract to `[tool.splent.contract]` in the feature's `pyproject.toml`.
-4. Updates `[project].version` to `<version>`.
-5. Stages, commits, and pushes all pending changes to `main`.
-6. Creates and pushes a Git tag.
-7. Creates a GitHub Release.
-8. Cleans build artifacts (`__pycache__`, `dist/`, `build/`, `*.egg-info`).
-9. Compiles frontend assets (delegates to `feature:compile`).
-10. Builds and uploads the package to PyPI.
-11. Creates a versioned snapshot in `.splent_cache` (read-only).
-12. Asks whether to attach the released version to the active product (defaults to yes). Use `--attach` to skip the prompt and attach automatically.
+2. **[Channel gate](/cli/release#the-channel-gate)**, pass one. Proves every enabled channel would accept this exact version, before anything is spent on tests.
+3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. Runs `ruff` lint + [`feature:test`](/cli/feature/test) on the feature. Aborts with no changes if either fails. Skip with `--skip-checks`.
+4. **Channel gate**, pass two. The binding one, so the verdict acted on is seconds old rather than minutes.
+5. Updates `[project].version` to `<version>`.
+6. **Infers the feature contract** from source code (see below) and writes it to `[tool.splent.contract]`.
+7. Stages and commits, locally.
+8. Cleans build artifacts, builds, and **uploads the package to PyPI**.
+9. Pushes `main`, creates and pushes the Git tag, creates the GitHub Release.
+10. Compiles frontend assets (delegates to `feature:compile`) and creates a versioned snapshot in `.splent_cache` (read-only).
+11. Asks whether to attach the released version to the active product (defaults to yes). Use `--attach` to skip the prompt and attach automatically.
+
+PyPI is published before anything is pushed, because a PyPI version can never be replaced or removed while an unpushed tag costs nothing. If step 9 fails after step 8 succeeded, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
+
+The cache snapshot is a clone of the tag from GitHub, so with `--no-github` there is no tag on the remote and no snapshot is created. The command says so rather than failing.
 
 ---
 
@@ -211,7 +225,7 @@ If `--attach` is used, the feature version is also linked to the active product 
 
 - [`feature:contract`](/cli/feature/contract). Infer or update the contract independently (same logic used here)
 - [`feature:attach`](/cli/feature/attach). Pin a released version to a product
-- [`product:validate`](/cli/feature/diff). Compare two feature contracts before releasing
+- [`product:validate`](/cli/product/validate). Compare feature contracts before releasing
 - [`feature:status`](/cli/feature/status). Verify state after attaching
 - [`export:puml`](/cli/export/puml). Generate diagrams from contracts
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature). Contract format reference

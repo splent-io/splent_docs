@@ -177,7 +177,7 @@ When changes are detected, the output looks like this.
 ## See also
 
 - [`feature:release`](/cli/feature/release). Full release pipeline (delegates to `update_contract()`)
-- [`product:validate`](/cli/feature/diff). Compare contracts between features
+- [`product:validate`](/cli/product/validate). Compare contracts between features
 - [`feature:hooks`](/cli/feature/hooks). List registered hooks
 - [`export:puml`](/cli/export/puml). Generate diagrams from contracts
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature). Contract format reference

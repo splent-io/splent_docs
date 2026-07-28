@@ -74,7 +74,34 @@ features_dev = [
 
 # Features active only in prod
 features_prod = []
+
+# Where the SPL model itself comes from. The name above is not enough to
+# download anything, so the DOI travels with the product.
+[tool.splent.spl_model]
+mirror = "uvlhub.io"
+doi = "10.5281/zenodo.19219696"
+concept_doi = "10.5281/zenodo.19219695"
+version = "v2"
 ```
+
+### The SPL model pin
+
+`spl` names the product line. `[tool.splent.spl_model]` is what makes that
+name resolvable, since a name on its own cannot be turned into a download.
+With the DOI recorded here, any clone of this repository fetches the model
+from UVLHub with nothing else in the workspace, no catalog repository and
+no marketplace.
+
+| Key | Meaning |
+|-----|---------|
+| `mirror` | Where the model is published. Only `uvlhub.io` is implemented |
+| `doi` | The **version** DOI. This is what gets downloaded, and it pins the exact bytes |
+| `concept_doi` | The DOI of the line, stable across versions. Used by [`spl:outdated`](/cli/spl/outdated) to report that a newer model exists |
+| `version` | A label for humans reading the file, and what the cache directory is keyed on when it is known |
+| `file` | The model's filename on UVLHub, when it is not `<name>.uvl` |
+
+The block is machine managed. Write it with [`spl:pin`](/cli/spl/pin)
+rather than by hand, and it is replaced wholesale rather than merged.
 
 ### Feature groups
 
@@ -102,7 +129,7 @@ Features present in both base and env-specific lists are deduplicated automatica
 | `db:upgrade` / `db:migrate` | `[tool.splent].features` + env-specific | Applies migrations in dependency order |
 | `db:seed` | `[tool.splent].features` + UVL | Runs seeders in topological order |
 | `feature:status` | `[tool.splent].features` + env-specific | Shows which features from pyproject are tracked in manifest |
-| `spl:*` / `product:validate` / `product:missing` / `product:auto-require` | `[tool.splent].spl` or `[tool.splent.uvl]` | Resolves the UVL model from the catalog (preferred) or legacy per-product location |
+| `spl:*` / `product:validate` / `product:missing` / `product:auto-require` | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Resolves the UVL model from the working copy, the cache, then UVLHub by DOI (preferred), or from the legacy per-product location |
 | `doctor` | Multiple sections | Validates the full product configuration |
 
 {: .note }
@@ -316,7 +343,8 @@ The `version` command reads CLI and framework versions directly from their `pypr
 | `[tool.splent].features` | framework, CLI, startup scripts | Base feature composition (all envs) |
 | `[tool.splent].features_dev` | framework, CLI, startup scripts | Dev-only features |
 | `[tool.splent].features_prod` | framework, CLI, startup scripts | Prod-only features |
-| `[tool.splent].spl` | `product:validate`, `product:missing`, `product:auto-require`, `doctor`, `feature:order` | SPL name, resolves the UVL from `splent_catalog/` |
+| `[tool.splent].spl` | `product:validate`, `product:missing`, `product:auto-require`, `doctor`, `feature:order` | SPL name. Resolved to a model through the working copy, the cache, then UVLHub |
+| `[tool.splent.spl_model]` | Everything that resolves the SPL above | The DOI pointer that makes the name resolvable. Written by [`spl:pin`](/cli/spl/pin) |
 | `[tool.splent.uvl]` | `product:validate`, `product:missing`, `product:auto-require`, `doctor`, `feature:order` | **(Legacy)** UVL model location and metadata; still supported, but `spl` is preferred |
 | `[tool.splent.contract]` | `feature:remove`, `product:validate`, `export:puml` | Feature public interface declaration |
 | `[tool.setuptools]` | pip | Package discovery (`src/` layout) |

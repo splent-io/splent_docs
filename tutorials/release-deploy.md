@@ -169,18 +169,31 @@ The semver wizard fetches the latest tag from GitHub and offers bump options.
 
 After confirmation, the full pipeline runs.
 
+Notice the gate at the top. Nothing is bumped, committed, tagged or
+uploaded until both channels have confirmed they would accept this exact
+version, so a bad token costs you a message rather than a burned version
+number. PyPI is then published **before** the tag is pushed, because a
+PyPI version can never be taken back while an unpushed tag costs nothing.
+If something still fails halfway, finish it with
+[`release:resume`](/cli/release/resume), which never bumps the version.
+
 ```
   Releasing splent_io/splent_feature_notes v1.0.0
+
+  Release gate (channels)
+  github   ready, splent-io/splent_feature_notes accepts push, tag and release as you
+  pypi     ready, this upload would create splent_feature_notes and PyPI accepted
+           the project name and the credentials
 
   contract updating from source code...
   contract written to pyproject.toml
   version  1.0.0 written to pyproject.toml
-  commit   changes committed and pushed
+  commit   changes committed
+  pypi     building package...
+  pypi     upload complete
   tag      v1.0.0 created
   tag      v1.0.0 pushed to origin
   github   release created: https://github.com/...
-  pypi     building package...
-  pypi     upload complete
   snapshot splent_feature_notes@v1.0.0 (read-only)
 
   splent_io/splent_feature_notes v1.0.0 released.

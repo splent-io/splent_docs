@@ -49,7 +49,7 @@ The configurator respects all UVL group semantics.
 
 ### What it does
 
-1. Loads the UVL model via Flamapy from `splent_catalog/<spl_name>/<spl_name>.uvl`
+1. Resolves the UVL model of `[tool.splent].spl` (working copy, then `.splent_cache/spls/`, then a download by DOI) and loads it via Flamapy
 2. Computes mandatory features from the root down
 3. Walks the feature tree recursively, prompting for selections per group type
 4. Propagates constraints in real-time (implications, exclusions, parent-chain activation)
@@ -176,7 +176,7 @@ Before applying, the configuration is validated with Flamapy's SAT solver agains
 
 - `SPLENT_APP` must be set (a product must be selected)
 - `[tool.splent].spl` must be set in the product's `pyproject.toml`
-- The SPL must exist in `splent_catalog/` with a valid UVL file
+- The SPL model must be resolvable, meaning a working copy at `splent_spl_<core>/`, a cached copy, or a DOI recorded under `[tool.splent.spl_model]`
 - Flamapy must be installed (`pip install flamapy`)
 
 ---

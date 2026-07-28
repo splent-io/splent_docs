@@ -26,13 +26,19 @@ Release a product. Bump version, create Git tag, publish GitHub Release, publish
 
 ```
 splent product:release [<version>] [--product <name>] [--skip-checks]
+                      [--no-github] [--no-pypi] [--allow-unfinished]
 ```
 
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<version>` | Optional. Version to release (e.g. `v1.2.1`). If omitted, the semver wizard runs. |
 | `--product` | Override `SPLENT_APP`. |
-| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. |
+| `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. It does **not** bypass the channel gate. |
+| `--no-github` | Publish to PyPI only. The commit and the tag stay on this machine. |
+| `--no-pypi` | Publish to GitHub only. The product will not exist on PyPI for this version. |
+| `--allow-unfinished` | Release even though the previous version never finished publishing. |
+
+A product publishes to **three** channels, and the Docker image is the last one, after GitHub and PyPI are already irreversible. That makes it the channel most able to diverge, so the [channel gate](/cli/release#the-channel-gate) verifies Docker Hub with the others, before anything moves.
 
 ---
 
@@ -61,13 +67,18 @@ splent product:release
 
   Releasing my_first_app v1.0.4
 
+  Release gate (channels)
+  github   ready, my-org/my_first_app accepts push, tag and release as drorganvidez
+  pypi     ready, credentials accepted, my_first_app exists so this is a new version
+  docker   ready, credentials accepted for my-org/my_first_app
+
   version  1.0.4 written to pyproject.toml
-  commit   changes committed and pushed
+  commit   changes committed
+  pypi     building package...
+  pypi     upload complete
   tag      v1.0.4 created
   tag      v1.0.4 pushed to origin
   github   release created: https://github.com/...
-  pypi     building package...
-  pypi     upload complete
   docker   logging into Docker Hub...
   docker   building image...
   docker   pushing images...
@@ -92,18 +103,19 @@ splent product:release v1.0.4 --product other_app
 
 ## Pipeline
 
-1. Validates environment credentials (PyPI + Docker Hub).
+1. Validates environment credentials (GitHub, PyPI and Docker Hub).
 2. **Guards. All features must be pinned** (no editable features allowed).
-3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + [`product:test`](/cli/product/test). Aborts with no changes if either fails. Skip with `--skip-checks`.
-4. Bumps the version in `<product>/pyproject.toml`.
-4. Stages, commits, and pushes all pending changes to `main`.
-5. Creates and pushes a Git tag (`v<version>`).
-6. Creates a GitHub Release.
-7. Cleans build artifacts (`__pycache__`, `dist/`, `build/`, `*.egg-info`).
-8. Builds and uploads the package to PyPI.
+3. **[Channel gate](/cli/release#the-channel-gate)**, pass one, across all three channels.
+4. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + [`product:test`](/cli/product/test). Aborts with no changes if either fails. Skip with `--skip-checks`.
+5. **Channel gate**, pass two. The binding one.
+6. Bumps the version in `<product>/pyproject.toml`, stages and commits.
+7. Cleans build artifacts, builds, and **uploads the package to PyPI**.
+8. Pushes `main`, creates and pushes the Git tag (`v<version>`), creates the GitHub Release.
 9. Builds and pushes Docker images to Docker Hub.
    - `<user>/<product>:<version>`
    - `<user>/<product>:latest`
+
+PyPI goes before anything is pushed, because a PyPI version can never be replaced or removed. If a later step fails, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command, which finishes what is missing (Docker image included) without bumping the version.
 
 ### Feature pinning guard
 
@@ -129,7 +141,7 @@ A product release must be reproducible. If any feature is editable (no version p
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | Yes | PyPI API token |
 | `DOCKERHUB_USERNAME` | Yes | Docker Hub authentication |
 | `DOCKERHUB_PASSWORD` | Yes | Docker Hub password |
-| `GITHUB_TOKEN` | Optional | GitHub Release creation + semver wizard tag fetch |
+| `GITHUB_TOKEN` | Yes | The channel gate refuses to start without it. Also what keeps the semver wizard off the anonymous rate limit |
 
 Verify credentials before releasing.
 
@@ -147,3 +159,4 @@ splent check:pypi
 - [`feature:pin`](/cli/feature/pin). Pin all editable features at once
 - [`release:cli`](/cli/release/cli). Release the CLI package
 - [`release:framework`](/cli/release/framework). Release the framework package
+- [`release:resume`](/cli/release/resume). Finish an interrupted product release, Docker image included

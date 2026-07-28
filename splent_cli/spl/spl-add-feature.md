@@ -4,7 +4,7 @@ title: "spl:add-feature"
 parent: SPL
 grand_parent: SPLENT CLI
 permalink: /cli/spl/add-feature
-nav_order: 3
+nav_order: 5
 ---
 
 # spl:add-feature

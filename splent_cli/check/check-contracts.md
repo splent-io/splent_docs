@@ -23,7 +23,11 @@ splent check:contracts [--spl SPL]
 
 | Option | Description |
 |--------|-------------|
-| `--spl` | Check a single SPL instead of every SPL in `splent_catalog`. |
+| `--spl` | Check a single SPL instead of every model the workspace knows. |
+
+A model that is not on disk is reported as a warning, with the
+[`spl:fetch`](/cli/spl/fetch) command that gets it, or with the fact that
+no DOI records it. It is never checked against silently.
 
 ## Why it exists
 

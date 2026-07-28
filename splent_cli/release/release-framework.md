@@ -43,14 +43,16 @@ splent release:framework v1.4.1
 ## Pipeline
 
 1. Validates environment credentials.
-2. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + `pytest tests/` for `splent_framework`. Aborts with no changes if either fails. Skip with `--skip-checks`.
-3. Bumps the version in `splent_framework/pyproject.toml`.
-3. Stages, commits, and pushes all pending changes to `main`.
-4. Creates and pushes a Git tag (`v<version>`).
-5. Creates a GitHub Release.
-6. Cleans build artifacts (`__pycache__`, `dist/`, `build/`, `*.egg-info`).
-7. Builds the package (`python -m build`).
-8. Uploads to PyPI via `twine`.
+2. **[Channel gate](/cli/release#the-channel-gate)**, pass one. Proves GitHub and PyPI would accept this exact version before anything is spent on tests.
+3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + `pytest tests/` for `splent_framework`. Aborts with no changes if either fails. Skip with `--skip-checks`.
+4. **Channel gate**, pass two. The binding one, so the verdict acted on is seconds old.
+5. Bumps the version in `splent_framework/pyproject.toml`, stages and commits.
+6. Cleans build artifacts, builds the package, and **uploads to PyPI**.
+7. Pushes `main`, creates and pushes the Git tag (`v<version>`), creates the GitHub Release.
+
+PyPI goes first because a PyPI version can never be replaced or removed, while an unpushed tag costs nothing. If step 7 fails after step 6 succeeded, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
+
+`--no-github`, `--no-pypi` and `--allow-unfinished` are available here too. See [Declaring channels](/cli/release#declaring-channels).
 
 ---
 
@@ -58,7 +60,7 @@ splent release:framework v1.4.1
 
 | Variable | Description |
 |----------|-------------|
-| `GITHUB_TOKEN` | Optional. Required for GitHub Release creation and for the semver wizard to fetch tags without rate limits. |
+| `GITHUB_TOKEN` | Required. The channel gate refuses to start without it, because a push, a tag and a release cannot be verified. Also what keeps the semver wizard off the anonymous rate limit. |
 | `TWINE_USERNAME` / `PYPI_USERNAME` | PyPI authentication (usually `__token__`). |
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | PyPI API token. |
 
@@ -74,5 +76,6 @@ splent check:pypi
 ## See also
 
 - [`release:cli`](/cli/release/cli). Same pipeline for `splent_cli`
+- [`release:resume`](/cli/release/resume). Finish an interrupted release
 - [`feature:release`](/cli/feature/release). Feature release pipeline
 - [`product:release`](/cli/product/release). Product release pipeline

@@ -347,7 +347,7 @@ The framework and features read configuration from environment variables defined
 | `MAIL_SERVER` | `smtp.example.com` | `splent_feature_mail` |
 
 {: .important }
-> The `.env` file is git-ignored and generated from `.env.example`. Never commit credentials. See [Environment](/foundations/environment) for the full variable reference.
+> The `.env` file is git-ignored and generated from `.env.example`. Never commit credentials. See [Environment files](/foundations/sources-of-truth/env-files) for the full variable reference.
 
 ---
 

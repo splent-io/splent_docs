@@ -50,7 +50,7 @@ For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict c
 | Phase | Name | What it validates | Runs when |
 |-------|------|-------------------|-----------|
 | 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
-| 1 | **SAT** | The product's feature selection is satisfiable under the UVL variability model (resolved from `splent_catalog/` via the product's `spl` setting, with legacy fallback). | Always |
+| 1 | **SAT** | The product's feature selection is satisfiable under the UVL variability model (resolved from the working copy, the cache, or UVLHub by the DOI in `[tool.splent.spl_model]`, with legacy fallback). | Always |
 | 2 | **Contracts** | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | Always |
 | 3 | **PyPI** | All prod features are versioned and published on PyPI. | Build mode only |
 
@@ -132,6 +132,5 @@ If a pre-flight check fails, the output looks like this.
 
 ## See also
 
-- [`product:validate`](/cli/product/validate). Validate the feature selection against the UVL model
-- [`product:validate`](/cli/feature/diff). Compare feature contracts and report conflicts
+- [`product:validate`](/cli/product/validate). Validate the feature selection against the UVL model, and compare feature contracts for conflicts
 - [`product:resolve`](/cli/product/resolve). Step 1 of the pipeline, run independently

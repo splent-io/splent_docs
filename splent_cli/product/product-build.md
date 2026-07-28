@@ -41,7 +41,7 @@ Before generating any artifacts, `product:build` runs a 4-phase pre-flight seque
 | 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
 | 1 | **SAT** | The feature selection is satisfiable under the UVL variability model. | Always |
 | 2 | **Contracts** | No ERROR-level conflicts between the contracts of the declared features (route or blueprint name collisions). | Always |
-| 3 | **PyPI** | All prod features are versioned and published on PyPI. Editable (non-versioned) features trigger a warning since they cannot be installed from PyPI during the Docker build. | Build mode only |
+| 3 | **PyPI** | All prod features are versioned and published on PyPI. A feature declared **without** a version triggers a warning, because the production image installs it as a bare package name and pip serves whatever PyPI already has under that name, which is not your local checkout. If the name was never published that step fails; if it was, the image quietly ships a different version. | Build mode only |
 
 Phase 0 aborts early if it fails, and later phases are skipped. If any other phase fails, the build is also aborted. Use `--skip-preflight` (internal flag, used by `product:derive` to avoid double-checking) to bypass.
 

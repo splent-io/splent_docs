@@ -17,14 +17,21 @@ The SPLENT marketplace is built on one rule. **The index is a regenerable
 cache, never a second source of truth**. Everything the marketplace knows
 about a feature derives from the feature's own `pyproject.toml` (the
 auto-generated `[tool.splent.contract]`), read at its latest released tag,
-plus the SPL catalog (`splent_catalog`) for variability.
+plus every SPL model the workspace knows for variability.
 
 ## The model
 
-- **Publishing is releasing.** `splent feature:release` bumps the version,
-  regenerates the contract, tags the repo and uploads to GitHub/PyPI. The
-  tag IS the publication. There is no separate upload to the marketplace,
-  no login, and no publish API.
+- **Publishing a feature is releasing it.** `splent feature:release` bumps
+  the version, regenerates the contract, tags the repo and uploads to
+  GitHub and PyPI. The tag IS the publication. There is no upload to the
+  marketplace, no account, and no publish API for features.
+- **Publishing an SPL model is the one thing that does go through the
+  marketplace.** [`spl:publish`](/cli/spl/publish) sends the `.uvl` to the
+  marketplace, which relays it to UVLHub **on its own key** and reports
+  back the DOI. That is what [`login`](/cli/marketplace/login),
+  [`whoami`](/cli/marketplace/whoami) and
+  [`logout`](/cli/marketplace/logout) exist for, and it is the only thing
+  they are needed for. You never hold a UVLHub key.
 - **The index is derived.** `splent marketplace:index` scans the configured
   GitHub organisations (and any explicitly registered third-party repos),
   reads each feature's contract at its latest tag, and emits a single
@@ -45,17 +52,37 @@ plus the SPL catalog (`splent_catalog`) for variability.
 Per feature, the full contract (provides / requires / extensible / docker),
 the derived `archetype`, presentation metadata (`description`, `category`,
 `tags`), distribution state (latest Git tag, PyPI presence), reverse
-dependencies (`used_by`) and the source repo. Per SPL, the parsed UVL
-structure (mandatory/optional features, alternative groups, and
-constraints). Plus computed **collisions**, features that provide the same
-route/service/model and therefore can only coexist behind an `alternative`
-group.
+dependencies (`used_by`) and the source repo. Per SPL, the DOI pointer and
+the parsed UVL structure (mandatory/optional features, alternative groups,
+and constraints). Plus computed **collisions**, features that provide the
+same route/service/model and therefore can only coexist behind an
+`alternative` group.
 
 ## Commands
 
 | Command | Purpose |
 |---------|---------|
-| `marketplace:index` | Build `index.json` from GitHub orgs, a registry file, or the workspace (`--local`). |
-| `feature:search` | Search the index (query + filters by category/archetype/tag/provides/requires). |
-| `feature:info` | Full contract card of a feature without cloning it. |
-| `check:contracts` | Verify contracts and SPL UVL constraints tell the same dependency story. |
+| [`marketplace:index`](/cli/marketplace/index) | Build `index.json` from GitHub orgs, a registry file, or the workspace (`--local`). |
+| [`login`](/cli/marketplace/login) | Authenticate against a marketplace and store the token per registry. |
+| [`whoami`](/cli/marketplace/whoami) | Identity, scopes, expiry, and which credential is in use. |
+| [`logout`](/cli/marketplace/logout) | Revoke the token on the server and remove it locally. |
+| [`feature:search`](/cli/feature/search) | Search the index (query + filters by category/archetype/tag/provides/requires). |
+| [`feature:info`](/cli/feature/info) | Full contract card of a feature without cloning it. |
+| [`check:contracts`](/cli/check/contracts) | Verify contracts and SPL UVL constraints tell the same dependency story. |
+
+`login`, `whoami` and `logout` are bare command names on purpose, the same
+ergonomics as `docker login`. The CLI help lists them next to the
+namespaced `marketplace:` commands they belong with.
+
+## Which marketplace
+
+| Variable | Effect |
+|----------|--------|
+| `SPLENT_MARKETPLACE_URL` | The registry to talk to. Defaults to `https://marketplace.splent.io`. Every command also takes `--registry URL`. |
+| `SPLENT_MARKETPLACE_TOKEN` | A token from the environment. Wins over the stored one, which is what CI expects. |
+| `SPLENT_CREDENTIALS` | Path of the credential store. Defaults to `<WORKING_DIR>/.splent/credentials.json`. |
+
+Credentials are stored per registry, so a production marketplace and a
+local one coexist. From inside `splent_cli_container` a local one answers
+at `http://splent_marketplace_app_web:5000`, from the host at
+`http://localhost:5818`.

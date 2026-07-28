@@ -49,6 +49,8 @@ exclude:
    - docs_old
  # theme test code
    - fixtures/
+ # structural tests for this site, not content
+   - tests/
 
 # Set a path/url to a logo that will be displayed instead of the title
 logo: "/assets/images/docs.splent.io.svg"

@@ -22,3 +22,5 @@ Commands for verifying external credentials, service connectivity, and infrastru
 | [check:pypi](/cli/check/pypi) | PyPI credentials and token format |
 | [check:pyproject](/cli/check/pyproject) | pyproject.toml, dependencies, duplicates, SPL |
 | [check:deps](/cli/check/deps) | Feature dependency tree validation |
+| [check:contracts](/cli/check/contracts) | Contracts and UVL constraints tell the same story |
+| [check:releases](/cli/check/releases) | GitHub and PyPI divergence across the workspace |

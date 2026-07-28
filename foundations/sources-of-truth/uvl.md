@@ -10,7 +10,7 @@ nav_order: 2
 # UVL feature model
 {: .no_toc }
 
-The UVL (Universal Variability Language) file is the formal model of an SPL's variability. It defines which features exist, whether they are mandatory or optional, and what constraints govern their combination. The UVL lives in the shared `splent_catalog/` repository at workspace root, not inside individual products.
+The UVL (Universal Variability Language) file is the formal model of an SPL's variability. It defines which features exist, whether they are mandatory or optional, and what constraints govern their combination. The UVL is not stored inside a product. It lives in its own repository while it is being authored, and is resolved from a DOI everywhere else.
 {: .fs-5 .fw-300 }
 
 ---
@@ -40,38 +40,67 @@ The UVL does not contain version numbers. Versions are managed exclusively in `p
 
 ## Location
 
-The UVL lives in the **SPL catalog**, a shared `splent_catalog/` git repository at workspace root. Each SPL has its own directory containing a `metadata.toml` and the `.uvl` file.
+There are three homes for a model, tried in this order. There is no
+catalog repository any more, and nothing in the CLI reads one.
 
 ```
 <workspace>/
-├── splent_catalog/                          <- shared catalog repo
-│   └── <spl_name>/
-│       ├── metadata.toml                    <- DOI, mirror, description
-│       └── <spl_name>.uvl                   <- the feature model
+├── splent_spl_<core>/                       <- 1. the working copy, yours
+│   ├── metadata.toml                        <-    name, description, DOI
+│   └── <spl_name>.uvl                       <-    the feature model, tracked
+├── .splent_cache/spls/                      <- 2. the cache, derived data
+│   └── <spl_name>@<version or DOI>/
+│       ├── metadata.toml
+│       └── <spl_name>.uvl
 ├── <product_a>/
-│   └── pyproject.toml                       <- spl = "<spl_name>"
+│   └── pyproject.toml                       <- spl + DOI
 └── <product_b>/
-    └── pyproject.toml                       <- spl = "<spl_name>" (same SPL)
+    └── pyproject.toml                       <- same SPL, its own pin
 ```
 
-Products reference an SPL by name in `pyproject.toml`.
+Third is UVLHub itself, by DOI. Whatever comes down is written into the
+cache, so the next resolution and every one after it works offline. The
+working copy is never overwritten by a fetch.
+
+Products reference an SPL by name **and** by DOI in `pyproject.toml`,
+because a name on its own cannot be turned into a download.
 
 ```toml
 [tool.splent]
 spl = "sample_splent_app"
-```
 
-The catalog's `metadata.toml` holds the UVLHub metadata.
-
-```toml
+[tool.splent.spl_model]
 mirror = "uvlhub.io"
-doi    = "10.5281/zenodo.19219696"
+doi = "10.5281/zenodo.19219696"
+concept_doi = "10.5281/zenodo.19219695"
+version = "v2"
 ```
 
-Multiple products can derive from the same SPL. Constraints are properties of the feature model (the SPL), not of individual products.
+`doi` pins the exact bytes, the way `org/repo@version` pins a feature.
+`concept_doi` identifies the line across versions, which is what
+[`spl:outdated`](/cli/spl/outdated) uses to say a newer model exists. The
+block is written by [`spl:pin`](/cli/spl/pin), and by
+[`spl:publish`](/cli/spl/publish) into the working copy's
+`metadata.toml`.
+
+With the DOI travelling inside the product, deriving needs the product's
+own repository and UVLHub. It needs no catalog, no marketplace, and no
+other repository in the workspace.
+
+Multiple products can derive from the same SPL, each pinning its own
+version. Constraints are properties of the feature model (the SPL), not of
+individual products.
 
 {: .note }
-**Legacy support**. Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `product/uvl/`) continue to work. All UVL commands resolve from the catalog first, then fall back to the legacy per-product location.
+**Legacy support**. Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `product/uvl/`) continue to work. All UVL commands resolve the named SPL first, then fall back to the legacy per-product location.
+
+{: .warning }
+> **Coming from a workspace with `splent_catalog/`?** Run
+> [`spl:migrate-catalog`](/cli/spl/migrate-catalog) once. It copies the
+> models into the cache and writes each product's DOI, and it never
+> deletes the catalog directory. Until it has run, no product carries a
+> pin and nothing can resolve a model, which `spl:list`, `spl:info` and
+> `product:validate` all say out loud.
 
 ---
 
@@ -132,23 +161,31 @@ These constraints are enforced by `product:validate` before derivation.
 
 ## Lifecycle of the UVL
 
-### Fetching from UVLHub
+### Fetching
 
-If the SPL's UVL is already published on [UVLHub](https://www.uvlhub.io/), fetch it.
+If the SPL's model is already published on [UVLHub](https://www.uvlhub.io/), fetch it.
 
 ```bash
-splent spl:fetch
+splent spl:fetch <spl_name>
 ```
 
-This downloads the canonical model into `splent_catalog/<spl_name>/` using the DOI declared in the catalog's `metadata.toml`.
+This downloads the canonical model into `.splent_cache/spls/` using the DOI recorded by whatever knows it, usually the product's own `pyproject.toml`. It needs **no account and no key**. Most of the time you never run it by hand, because the commands that need a model resolve and download it themselves.
 
 ### Creating from scratch
 
-For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold the catalog entry at `splent_catalog/<name>/`. Edit the `.uvl` file manually, then publish to UVLHub and add the DOI to `metadata.toml`.
+For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold `splent_spl_<core>/`. Edit the `.uvl` file, then publish it.
+
+```bash
+splent login
+splent spl:publish <spl_name>
+splent spl:pin <spl_name>
+```
+
+[`spl:publish`](/cli/spl/publish) goes through the marketplace, which holds the only UVLHub key, and writes the DOI it reports back into `metadata.toml`. [`spl:pin`](/cli/spl/pin) records it in the product. A model with no DOI yet works fine locally, it simply cannot be resolved by anyone who does not have the working copy.
 
 ### Fixing constraints
 
-`spl:add-constraints` writes changes to the catalog, not to the product. Constraints are properties of the SPL's feature model. They are shared across all products that derive from it.
+`spl:add-constraints` writes to the model, not to the product. Constraints are properties of the SPL's feature model. They are shared across all products that derive from it, and they only reach those products once the model is published and each one is re-pinned.
 
 ### Validating
 
@@ -179,7 +216,10 @@ Both are required. A product with a valid `pyproject.toml` but an invalid UVL co
 
 ## See also
 
-- [`spl:fetch`](/cli/spl/fetch). Download the canonical UVL from UVLHub
+- [`spl:fetch`](/cli/spl/fetch). Download a model from UVLHub by DOI
+- [`spl:publish`](/cli/spl/publish). Publish a model through the marketplace
+- [`spl:pin`](/cli/spl/pin). Record the DOI in a product
+- [`spl:outdated`](/cli/spl/outdated). Report products on an older model
 - [`product:validate`](/cli/product/validate). Validate the current feature selection
 - [`product:auto-require`](/cli/product/auto-require). Synchronise the local UVL with the published version
 - [`feature:order`](/cli/feature/order). Display the resolved load order

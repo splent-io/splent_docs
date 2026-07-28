@@ -35,6 +35,14 @@ Prints instructions for obtaining and setting up the two credentials that SPLENT
 
 All tokens go in the **workspace `.env`** (loaded by the CLI container at startup).
 
+### What this command deliberately does not cover
+
+| Credential | Where it comes from instead |
+|------------|----------------------------|
+| The SPLENT marketplace token | [`splent login`](/cli/marketplace/login), which stores it per registry in `.splent/credentials.json`. It never goes in `.env`, and it is only needed by [`spl:publish`](/cli/spl/publish). |
+| A UVLHub API key | Nowhere. There is no longer one to obtain. The marketplace holds a single key for everybody, and reading a model needs no account at all. |
+| `DOCKERHUB_USERNAME` / `DOCKERHUB_PASSWORD` | Set them in `.env` by hand. [`product:release`](/cli/product/release) is the only command that publishes an image. |
+
 ---
 
 ## GITHUB_TOKEN

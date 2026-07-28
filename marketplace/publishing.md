@@ -46,10 +46,21 @@ splent feature:release
 
 [`feature:release`](/cli/feature/release) regenerates the contract, bumps
 the version, creates a **semver tag** (`vX.Y.Z`) and publishes to GitHub
-(and PyPI, which production builds require). The tag is the publication.
-The marketplace always reads your `pyproject.toml` **at the latest
-released tag**, never from `main`. An unreleased feature is invisible,
-and reported as such by the indexer.
+and PyPI, which production builds install from. The tag is the
+publication. The marketplace always reads your `pyproject.toml` **at the
+latest released tag**, never from `main`. An unreleased feature is
+invisible, and reported as such by the indexer.
+
+No account and no token beyond your own GitHub and PyPI credentials.
+There is nothing to sign into for this.
+
+The release [refuses to start](/cli/release#the-channel-gate) unless both
+channels would accept it right now, so a version number is never burned on
+a token that was going to fail. If one channel does fail after the other
+has accepted, finish it with
+[`release:resume`](/cli/release/resume), which publishes what is missing
+without bumping the version, and check the whole workspace with
+[`check:releases`](/cli/check/releases).
 
 ## 3. Get listed
 
@@ -73,36 +84,53 @@ never push data into the marketplace. The index pulls from you.
 
 ## 4. Publish your SPL's model (if you maintain a line)
 
-Product lines carry a UVL variability model, and the `.uvl` files are not
-tracked in git. **UVLHub is their remote source of truth**. After editing
-a model locally, publish it with one command.
+Product lines carry a UVL variability model. You edit it in your own
+`splent_spl_<name>/` repository and publish it with one command.
 
 ```
+splent login
 splent spl:publish my_spl
 ```
 
-[`spl:publish`](/cli/spl/publish) uploads the model to UVLHub, mints or
-versions its DOI, and records it in the catalog's `metadata.toml`, but
-only after downloading the published file back and verifying it
-**byte-for-byte** against your local copy. On any mismatch, nothing is
-recorded.
-
-You need a UVLHub account and an API key with the `write_dataset`
-permission, generated at `https://www.uvlhub.io/developer/api-keys`.
+This is the one thing in SPLENT that **does** go through the marketplace,
+and the reason it has a login at all.
 
 ```
-export UVLHUB_API_KEY=<your-key>
+you --(splent CLI, bearer token)--> MARKETPLACE --(one key)--> UVLHub
 ```
 
-The reverse direction is [`spl:fetch`](/cli/spl/fetch), which downloads
-models by DOI. It is how CI and fresh workspaces obtain the `.uvl` files.
+[`spl:publish`](/cli/spl/publish) sends the model to the marketplace,
+which relays it to UVLHub on its own key, mints or versions the DOI,
+verifies the published file byte for byte against what you sent, and
+answers with the DOI it recorded. Identical bytes it has already published
+get that same DOI back rather than a second one.
+
+**You never generate a UVLHub API key.** The marketplace holds one for
+everybody, so there is no `write_dataset` scope to request, no
+`UVLHUB_API_KEY` to export, and nothing on uvlhub.io you need an account
+for. If you set that variable in an older workspace, nothing reads it any
+more.
+
+The DOI that comes back is written into your model's `metadata.toml`, and
+into each product with [`spl:pin`](/cli/spl/pin). Publishing does not move
+any product onto the new version, and `spl:publish` names the ones still
+on the old one.
+
+The reverse direction, [`spl:fetch`](/cli/spl/fetch), is not
+authenticated. It downloads models by DOI straight from UVLHub, which is
+how CI and fresh workspaces obtain the `.uvl` files with no account and no
+login.
+
+See [`login`](/cli/marketplace/login) for where the token is stored, and
+[`whoami`](/cli/marketplace/whoami) for which credential is in use.
 
 ## What deliberately does not exist
 
 | Missing on purpose | Why |
 |--------------------|-----|
-| Upload form / publish API | The index is a regenerable cache over released tags. An upload channel would create a second source of truth that can drift from your repo, the exact failure mode SPLENT is designed against. |
-| Marketplace accounts | GitHub and PyPI already are the distribution and identity layer. `feature:release` is the only publish action; there is nothing to sign into, and no credentials for the marketplace to leak. |
+| Upload form / publish API for features | The index is a regenerable cache over released tags. An upload channel would create a second source of truth that can drift from your repo, the exact failure mode SPLENT is designed against. |
+| An account to publish a feature | GitHub and PyPI already are the distribution and identity layer. `feature:release` is the only publish action for a feature, and there is nothing to sign into. The marketplace login exists for exactly one thing, publishing a variability model, because that is the one operation somebody has to hold a UVLHub key for. |
+| A UVLHub key of your own | The marketplace holds one for everybody. Handing every developer a `write_dataset` key was handing out the exact credential the marketplace exists to replace. |
 | Manual index edits | If the index is wrong, the fix is in a contract or a tag. Regenerate and it is correct again. Editing `index.json` would only hide the real bug until the next rebuild. |
 | Push-based listing | Curation by reviewed pull request keeps the registry auditable and the barrier honest. Releasing well-formed, contracted features is the whole submission process. |
 

@@ -260,8 +260,8 @@ Runs 14 checks in sequence, covering version, environment, pyproject, features, 
 
 | File | Purpose |
 |------|---------|
-| `my_first_app/pyproject.toml` | Feature declarations, SPL reference, layout hooks |
-| `splent_catalog/sample_splent_spl/` | SPL metadata (UVL model downloaded on demand via `spl:fetch`) |
+| `my_first_app/pyproject.toml` | Feature declarations, SPL reference and its DOI, layout hooks |
+| `.splent_cache/spls/` | UVL models downloaded on demand from UVLHub by DOI |
 | `my_first_app/splent.manifest.json` | Lifecycle state of every feature |
 | `.splent_cache/features/` | Read-only clones of pinned feature versions |
 | `my_first_app/features/splent_io/` | Symlinks to cached or editable features |

@@ -4,7 +4,7 @@ title: "spl:add-constraints"
 parent: SPL
 grand_parent: SPLENT CLI
 permalink: /cli/spl/add-constraints
-nav_order: 9
+nav_order: 6
 ---
 
 # spl:add-constraints

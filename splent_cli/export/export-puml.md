@@ -161,9 +161,9 @@ The output is written to `exports/puml/<product>_deployment.puml`.
 
 ## UVL resolution
 
-The command resolves the UVL model using the **SPL catalog** first. It reads `[tool.splent].spl` from the product's `pyproject.toml` and looks for the UVL file at `splent_catalog/{spl_name}/{spl_name}.uvl`.
+The command reads `[tool.splent].spl` from the product's `pyproject.toml` and resolves that model the same way every other command does, from the working copy at `splent_spl_<core>/`, then from `.splent_cache/spls/`, then by downloading it with the DOI recorded under `[tool.splent.spl_model]`.
 
-If no SPL catalog entry is found, it falls back to the **legacy** `[tool.splent.uvl].file` configuration.
+If the product names no SPL, it falls back to the **legacy** `[tool.splent.uvl].file` configuration.
 
 ---
 
@@ -189,6 +189,5 @@ When PlantUML fails to render a diagram, the actual PlantUML error output (stder
 
 ## See also
 
-- [product:validate](/cli/product/validate). Validate the UVL model
+- [product:validate](/cli/product/validate). Validate the UVL model and check for conflicts between features
 - [feature:contract](/cli/feature/contract). Infer and write feature contracts
-- [product:validate](/cli/feature/diff). Check for conflicts between features

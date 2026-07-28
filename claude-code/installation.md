@@ -19,8 +19,8 @@ permalink: /claude-code/installation
 ## Requirements
 
 - [Claude Code](https://claude.com/claude-code) installed and signed in.
-- A SPLENT workspace, a folder containing `splent_cli`, `splent_framework`,
-  `splent_catalog` and your products (see [Getting started](../getting-started)).
+- A SPLENT workspace, a folder containing `splent_cli`, `splent_framework`
+  and your products (see [Getting started](../getting-started)).
 - The SPLENT CLI container running (`make cli` / `make setup` from `splent_cli`).
   The skills call `splent` through `docker exec splent_cli_container splent …`.
 

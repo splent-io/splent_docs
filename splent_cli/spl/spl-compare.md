@@ -4,7 +4,7 @@ title: "spl:compare"
 parent: SPL
 grand_parent: SPLENT CLI
 permalink: /cli/spl/compare
-nav_order: 11
+nav_order: 9
 ---
 
 # spl:compare
