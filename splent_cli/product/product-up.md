@@ -57,7 +57,9 @@ This command does the following.
 - Launches the product Docker Compose stack last from this directory.
   - `<workspace>/<product>/docker/`
 
-Each stack is started with `docker compose up -d` using an isolated compose project name derived from the component name and the environment. If a service does not define a health check, it is considered ready immediately after container creation.
+Each stack is started with `docker compose up -d` under a compose project name of its own. For the product's own stack that name comes from the product and the environment; for a feature's stack it also carries the product, so two products of one line each get their own containers and their own volumes rather than sharing one set. The feature stack is handed the product's merged env file and joins the product's network, both created here if they do not exist yet. See [Features that run a server]({{ site.baseurl }}/foundations/feature-docker-services).
+
+If a service does not define a health check, it is considered ready immediately after container creation.
 
 Progress is shown per service as it launches.
 

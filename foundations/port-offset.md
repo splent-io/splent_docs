@@ -92,9 +92,15 @@ When creating a new infrastructure feature with Docker services, follow these st
 
 4. The offset mechanism handles the rest, with no extra code needed.
 
+The offset only means anything because each product runs its own instance of
+the feature's stack: a port of one's own presupposes a container of one's own
+to publish it. That is the other half of the same rule, and it comes with
+three more conditions on the compose file.
+
 ---
 
 ## Related
 
+- [Features that run a server](/foundations/feature-docker-services). The rest of the rule this offset is part of
 - [`product:env --merge`](/cli/product/env). The CLI command that triggers port adjustment
 - [Feature anatomy](/foundations/feature-anatomy). How features declare Docker infrastructure
