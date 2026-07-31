@@ -139,6 +139,75 @@ Nine values is a number worth reading. A product that decides forty things about
 
 ---
 
+## Editable from the admin
+
+Some settings are a deployment fact: a hostname, a port, a path tied to a volume, a credential. Others are an editorial decision that whoever runs the site revisits without wanting to ask a developer, like what the search box says or what a new academic year is called.
+
+A feature marks the second kind by declaring a schema, and the `settings` feature renders a panel for it automatically. There is no per-feature panel code.
+
+```python
+# In init_feature(app)
+from splent_framework.settings.settings_schema import register_settings
+
+register_settings(
+    "search",
+    "Search",
+    [
+        {
+            "key": "placeholder",
+            "env": "SEARCH_PLACEHOLDER",   # the variable this field shadows
+            "type": "text",
+            "default": "",
+            "label": "Placeholder",
+            "help": "What the empty box says.",
+        },
+    ],
+    icon="search",
+)
+```
+
+`env` names the variable the field shadows. State it whenever the variable is not named after the feature: the theme's `site_name` field shadows `SITE_NAME`, not `THEME_SITE_NAME`. Left out, it is `<FEATURE>_<KEY>` uppercased.
+
+### Which value wins
+
+Three places can answer, and they are consulted in the order of how recently somebody decided.
+
+| Source | When it was decided |
+|--------|---------------------|
+| the stored setting | somebody typed it into the panel, after the app started |
+| `app.config` | the product set the variable, before the app started |
+| the schema default | nobody decided |
+
+The middle step is the one that makes both halves work. Without it a product setting `SITE_NAME` in its environment would see the panel offer an empty box, and filling that box in would silently disagree with the file.
+
+A field submitted unchanged is stored empty, meaning "follow the environment". So pressing Save without touching anything does not quietly freeze the current values into the database, where a later change to the `.env` would be shadowed by a copy nobody remembers making.
+
+### Reading it back
+
+The read path has to go through the resolver, or a value typed into the panel does nothing.
+
+```python
+from splent_framework.settings.settings_schema import setting_value, get_config
+
+setting_value("search", "limit")   # one field
+get_config("search")               # the whole schema, typed
+```
+
+```jinja
+{% raw %}{{ feature_setting('search', 'placeholder') }}{% endraw %}
+```
+
+{: .warning }
+> `config.SEARCH_PLACEHOLDER` in a template reads the environment alone. For a setting declared editable, that is the value before anybody changed it.
+
+The whole store is read once per request and memoised, so a schema with six fields costs one query, not six. With no `settings` feature installed, every read falls back to the environment.
+
+### What not to make editable
+
+A URL segment, a path, a port, or anything read while the app is starting up. Routes are built from `SEARCH_PATH` at registration time, so a value typed into a panel would change nothing until a restart and would look broken in the meantime. Credentials never belong in a form either: a panel that can read a password back is a panel that shows it to whoever gets in.
+
+---
+
 ## What stays in the env file
 
 {: .important }
