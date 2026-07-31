@@ -213,4 +213,6 @@ A URL segment, a path, a port, or anything read while the app is starting up. Ro
 {: .important }
 > Secrets, hostnames, ports, paths tied to a volume, and anything that differs between machines. `pyproject.toml` is committed; `docker/.env` is not.
 
+A URL segment is worth singling out, because getting it wrong is invisible until somebody clicks. `COURSES_PAGE_SEGMENT` decides the word pages are served under, and a wiki replacing an older one has to answer to whatever that one served: EGC's material links between its own pages 1,388 times, every link written as `/documento/`, and taking the feature's default of `/pagina/` turned every one of them into a 404 while the site itself looked perfectly healthy.
+
 `ARCHIVE_DIR` is the example worth keeping in mind. In development it is a plain path and belongs in the product's `[tool.splent.config]`. In production it is also the mount target of a named volume declared in `docker-compose.prod.yml`, so it stays in `.env.prod.example` next to the volume it has to match, and wins there.
