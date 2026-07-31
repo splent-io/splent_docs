@@ -129,10 +129,11 @@ cannot add entries to a feature's `.po`. One string in a `.env` therefore
 stays in one language forever, which is how a wiki switched to English and
 went on saying `Buscar en esta wiki` in its search box.
 
-Write a variant per language instead:
+Write a variant per language instead, in the product's
+[`[tool.splent.config]`](/foundations/feature-settings) block:
 
-```bash
-SEARCH_PLACEHOLDER=es:Buscar en esta wiki|en:Search this wiki
+```toml
+SEARCH_PLACEHOLDER = "es:Buscar en esta wiki|en:Search this wiki"
 ```
 
 Resolved by `splent_framework.i18n.localized`, available in templates:

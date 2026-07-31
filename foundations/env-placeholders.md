@@ -12,6 +12,9 @@ nav_order: 8
 Features can use placeholders in their `.env` files that get resolved automatically during `product:env --merge`. This keeps features generic and decoupled from any specific product.
 {: .fs-4 .fw-300 }
 
+{: .note }
+> Placeholders are for values a feature cannot know until a product uses it, like a container name. For plain settings and their defaults, see [feature settings](/foundations/feature-settings): a feature declares those in its `pyproject.toml`, whether or not it ships a `docker/` directory.
+
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
