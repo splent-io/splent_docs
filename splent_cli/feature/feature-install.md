@@ -52,7 +52,7 @@ splent feature:install splent-io/splent_feature_nginx
 splent feature:install splent-io/splent_feature_redis --pinned --version v1.5.6
 
 # Editable, dev-only
-splent feature:install splent-io/splent_feature_admin --editable --dev
+splent feature:install drorganvidez/fake_users --editable --dev
 ```
 
 ---

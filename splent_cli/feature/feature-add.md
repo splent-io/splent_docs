@@ -35,21 +35,21 @@ If neither `--dev` nor `--prod` is given, the command auto-detects the scope fro
 Add a feature to all environments.
 
 ```
-splent feature:add splent-io/splent_feature_auth
+splent feature:add splent-io/splent_feature_admin
 ```
 
 Explicitly add to dev only.
 
 ```
-splent feature:add splent-io/splent_feature_admin --dev
+splent feature:add drorganvidez/fake_users --dev
 ```
 
 Auto-detection from contract (feature declares `env = "dev"`).
 
 ```
-$ splent feature:add splent-io/splent_feature_admin
+$ splent feature:add drorganvidez/fake_users
   scope    contract declares env=dev → features_dev
-  admin added to features_dev (dev only)
+  fake_users added to features_dev (dev only)
   done.
 ```
 

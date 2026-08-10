@@ -35,21 +35,21 @@ If neither `--dev` nor `--prod` is given, the command auto-detects the scope fro
 Attach a feature to all environments.
 
 ```
-splent feature:attach splent-io/splent_feature_auth v1.2.7
+splent feature:attach splent-io/splent_feature_admin v1.2.0
 ```
 
 Explicitly attach to dev only.
 
 ```
-splent feature:attach splent-io/splent_feature_admin v0.3.1 --dev
+splent feature:attach drorganvidez/fake_users v0.3.1 --dev
 ```
 
 Auto-detection from contract (feature declares `env = "dev"`).
 
 ```
-$ splent feature:attach splent-io/splent_feature_admin v0.3.1
+$ splent feature:attach drorganvidez/fake_users v0.3.1
   scope    contract declares env=dev → features_dev
-  admin@v0.3.1 attached (dev only)
+  fake_users@v0.3.1 attached (dev only)
   done.
 ```
 
