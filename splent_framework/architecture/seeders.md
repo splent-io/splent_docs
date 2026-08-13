@@ -116,6 +116,18 @@ No manual priority attribute. The UVL constraints handle it.
 
 ---
 
+## Who seeds what
+
+A feature seeds the content every product of the line shares. What a single
+website says about itself (its about page, its own copy) is the least
+shareable content there is, so it lives in the product, in
+`src/<product>/seeders.py`. Product seeders run after all feature seeders,
+and one may declare `replaces = ("splent_io.splent_feature_about",)` to take
+over a feature's content entirely. See [`db:seed`](/cli/database/seed) for
+the mechanics.
+
+---
+
 ## See also
 
 - [`db:seed`](/cli/database/seed). The CLI command that runs seeders

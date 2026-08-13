@@ -89,6 +89,37 @@ class AuthSeeder(BaseSeeder):
 {: .note }
 There is no `priority` attribute. Execution order is determined exclusively by the UVL dependency constraints, the same mechanism used at runtime and in `feature:order`.
 
+### Product seeders
+
+Features seed the content every product of the line shares. Anything a single
+product decides for itself (its about page, its own copy) belongs to the
+product, in `src/<product>/seeders.py`. Product seeders run after all feature
+seeders, once the shared content they build on is in place.
+
+```python
+from splent_framework.seeders.BaseSeeder import BaseSeeder
+from splent_io.splent_feature_about.models import AboutSection
+
+class AboutSeeder(BaseSeeder):
+    replaces = ("splent_io.splent_feature_about",)
+
+    def run(self):
+        self.seed([
+            AboutSection(slug="who-we-are", title="Who we are", content="..."),
+        ])
+```
+
+`replaces` names feature seeder modules the product takes over. Those feature
+seeders are skipped entirely, so a product can own a feature's content without
+forking the feature:
+
+```
+  ↷ about: seeder replaced by the product
+✔ AboutSeeder completed.
+```
+
+A product without `seeders.py` behaves exactly as before.
+
 ### Duplicate data
 
 If the database already contains seeded data and you run `db:seed` without `--reset`, seeders will fail on duplicate entries.

@@ -84,6 +84,14 @@ This command does the following.
 
 Product variables (other than `SPLENT_ENV`) are **never overridden**.
 
+### Values with spaces are quoted
+
+A generated value containing whitespace or `#` is written double-quoted
+(`ABOUT_NAV_LABEL="Quiénes somos"`). Unquoted, a shell sourcing the file
+stops right there and silently drops every variable after that line, while
+docker compose and python-dotenv strip the quotes the same way the shell
+does. Plain values stay bare, so existing files do not churn.
+
 ---
 
 # Production environment
