@@ -140,6 +140,14 @@ def handle_404(e):
     return render_template("errors/404.html"), 404
 ```
 
+The theme feature ships both templates, so a product does not need its own.
+`errors/404.html` renders inside the public shell with the product's skin, and
+its copy (title, message, button) is editable from the admin Appearance
+screen; `errors/500.html` is deliberately self-contained, because a 500 may
+mean the database or the theme context are down and the error page must not
+depend on either. A product that wants a different page shadows the template
+path in its own `templates/`.
+
 ---
 
 ### 7. Jinja context
