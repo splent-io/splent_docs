@@ -192,6 +192,29 @@ Use dot-separated names of the form `feature.view.slot`.
 
 Product-level hooks start with `layout.`. Feature-level hooks start with the feature's short name.
 
+### Slots with a fallback (`render_template_hooks`)
+
+Sometimes a page has its own default markup for a slot and only wants to
+step aside when a feature contributes something. Iterating
+`get_template_hooks` cannot tell an empty contribution from an absent one, so
+the framework also exposes `render_template_hooks(name)`: it calls every hook
+of the slot and returns their joined output as one `Markup` string. Empty
+means nobody rendered anything (no feature registered, or every registered
+hook returned `""` for this page).
+
+{% raw %}
+```jinja
+{% set hero = render_template_hooks("home.hero") %}
+{% if hero %}{{ hero }}{% else %}…the page's own hero…{% endif %}
+```
+{% endraw %}
+
+The home page of `splent_feature_public` uses this for `home.hero` (the
+`editions` feature renders the current edition there) next to the additive
+`home.section` slot. Both are inferred into the feature contract by
+`feature:contract`, which recognises `render_template_hooks(...)` as well as
+`get_template_hooks(...)`.
+
 ### Hook replacement
 
 | Function | Behavior | Use case |

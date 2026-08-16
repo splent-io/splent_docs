@@ -217,6 +217,29 @@ The slots provided by `public_base.html` are listed below.
 Each slot also coexists with a Jinja {% raw %}`{% block %}`{% endraw %} (`head`, `hero`, `content`,
 `scripts`) for page-level overrides.
 
+The home page (`splent_feature_public`) opens two more slots of its own, so
+content features compose the landing instead of the product hardcoding it:
+
+| Slot           | Behaviour | Who fills it |
+| -------------- | --------- | ------------ |
+| `home.hero`    | exclusive with fallback: when any feature renders something here, it **is** the hero and the shell's own `SITE_*` hero is not drawn | a feature that owns the headline moment, e.g. `editions` renders the current edition (dates, venue, countdown, registration) |
+| `home.section` | additive, ordered by the `order` given at registration | `events` (upcoming events, order 20), `partners` (logo strip, 30), `media` (latest photos, 40)… |
+
+The fallback shape uses `render_template_hooks(name)`, a Jinja global that
+returns the joined output of a slot as one `Markup` string. An empty result
+means nobody contributed (or every hook declined for this page), which is
+what lets a template keep a built-in fallback:
+
+{% raw %}
+```jinja
+{% set contributed_hero = render_template_hooks("home.hero") %}
+{% if contributed_hero %}{{ contributed_hero }}{% else %}…shell hero from SITE_*…{% endif %}
+```
+{% endraw %}
+
+Hooks that apply to one page only check `request.endpoint` (`"public.index"`
+for the home) and return `""` elsewhere.
+
 ---
 
 ## 5. Skins as light features (tokens + `skin.css` via `layout.head`)
@@ -312,11 +335,11 @@ site = {
 | `SITE_NAV`             | `site.nav`         | header nav links                      |
 | `SITE_SOCIAL`          | `site.social`      | footer social links                   |
 | `SITE_LOGO`            | `site.logo`        | brand logo `<img>`                    |
-| `SITE_EVENT`           | `site.event`       | countdown + event eyebrow             |
-| `SITE_SPONSORS`        | `site.sponsors`    | sponsor logo wall                     |
+| `SITE_EVENT`           | `site.event`       | countdown + event eyebrow (fallback; the `editions` feature owns this through `home.hero`) |
+| `SITE_SPONSORS`        | `site.sponsors`    | sponsor logo wall (fallback; the `partners` feature owns this through `home.section`) |
 | `SITE_HIGHLIGHTS`      | `site.highlights`  | feature/highlight grid                |
 | `SITE_HERO_ACTIONS`    | `site.hero_actions`| hero call-to-action buttons           |
-| `SITE_GALLERY`         | `site.gallery`     | image gallery                         |
+| `SITE_GALLERY`         | `site.gallery`     | image gallery (fallback; the `media` feature owns this through `home.section`, see `MEDIA_HOME_COUNT`) |
 | `SITE_CTA`             | `site.cta`         | bottom call-to-action banner          |
 
 The shell consumes `site.*` directly for brand, nav, and footer.
@@ -363,16 +386,34 @@ The shell renders a switcher only when more than one locale is supported.
 
 ---
 
-## 7. The home is config-driven (and reusable across products)
+## 7. The home is composed by features (and reusable across products)
 
-Because everything the landing needs lives in `site.*`, the home template in
-`splent_feature_public` (`templates/public/index.html`) is generic. It has no
-product-specific copy. It simply renders whatever config is present, guarding
-each section with an {% raw %}`{% if %}`{% endraw %}.
+The home template in `splent_feature_public` (`templates/public/index.html`)
+is generic and knows no content feature. Two things fill it:
+
+1. **Content features**, through the `home.hero` and `home.section` slots
+   (section 4). Install `events` and the next events appear; install
+   `partners` and the logo strip appears; install `editions` and the hero
+   becomes the current edition with its countdown. Remove a feature and its
+   section disappears on its own. Anything editorial that changes from one
+   edition to the next lives in a feature with an admin screen, never in
+   `config.py`.
+2. **Product brand copy** from `site.*` (`SITE_*` config): name, tagline,
+   highlights, hero actions, the closing CTA. These read the same for every
+   edition, so config is the right place. `SITE_EVENT`, `SITE_SPONSORS` and
+   `SITE_GALLERY` remain as zero-feature fallbacks and are ignored the moment
+   a feature contributes the equivalent section.
+
+Each config-driven section is guarded with an {% raw %}`{% if %}`{% endraw %}, and the shell hero
+is drawn only when no feature rendered `home.hero`:
 
 {% raw %}
 ```jinja
 {% block hero %}
+{% set contributed_hero = render_template_hooks("home.hero") %}
+{% if contributed_hero %}
+{{ contributed_hero }}
+{% else %}
 <section class="block block-hero hero--home">
     <div class="container">
         {% set ev_eyebrow = ('Edición ' ~ site.event.edition ~ ' · ' ~ site.event.dates ~ ' · ' ~ site.event.venue)
@@ -393,12 +434,39 @@ each section with an {% raw %}`{% if %}`{% endraw %}.
         {% endif %}
     </div>
 </section>
+{% endif %}
 {% endblock %}
 ```
 {% endraw %}
 
-Highlights, sponsors, gallery, and the CTA banner all follow the same pattern,
-presenting the section only when its config exists.
+The countdown markup (`.countdown[data-target]`) is driven by the theme's
+`countdown.js`, a shell asset registered like `lightbox.js`, so any feature
+that announces a date (the edition hero, a call for papers) reuses it without
+shipping a timer.
+
+The same goes for pictures: `lightbox.js` opens every image inside `.prose`,
+anything marked `data-lightbox`, and every image inside a gallery
+(`.gallery-grid` or any element marked `data-lightbox-gallery`) large over
+the darkened page, with previous/next, keyboard and swipe navigation and a
+slideshow inside a gallery. A feature that renders a photo grid only has to
+wrap each thumbnail in a link to the full-size file (no `target="_blank"`;
+the link is what the lightbox opens and what remains without JavaScript)
+inside a `.gallery-grid`. Control labels are translated by the shell through
+`data-lightbox-*` attributes on `<body>`. Pages that drive it themselves use
+`window.splentLightbox` (`open(img, {play})`, `next()`, `prev()`, `refresh()`,
+`close()`); a gallery that grows while the slideshow runs (infinite scroll)
+listens for `splent:lightbox:end` on the grid, appends the next page and
+calls `refresh()` then `next()`, which is what the media feature's gallery
+does. A grid may set its own pace with `data-slideshow-ms`.
+
+Highlights and the CTA banner follow the same pattern, presenting the section
+only when its config exists, and the feature sections render in between:
+
+{% raw %}
+```jinja
+{% for hook in get_template_hooks("home.section") %}{{ hook() | safe }}{% endfor %}
+```
+{% endraw %}
 
 {% raw %}
 ```jinja
@@ -430,9 +498,10 @@ presenting the section only when its config exists.
 {% endraw %}
 
 The result is that the **same** landing template serves many products. One product
-ships an events site with a countdown and sponsor wall; another ships a plain
-product landing with highlights and a CTA, purely by changing `SITE_*` config
-and, optionally, the active skin. No template forks, no per-product CSS.
+ships a conference site with the current edition's countdown, its programme
+and a sponsor strip; another ships a lab landing with highlights, projects
+and a CTA, purely by choosing features and setting `SITE_*` config, plus the
+active skin. No template forks, no per-product CSS.
 
 ---
 
@@ -446,5 +515,6 @@ and, optionally, the active skin. No template forks, no per-product CSS.
 3. **A skin feature** (e.g. `splent_feature_skin_arcade`) overrides the palette
    and fonts via `THEME_TOKENS` and layers `skin.css` through the `layout.head`
    hook, a complete reskin with no template edits.
-4. **`splent_feature_public`** ships a config-driven home that any product can
-   reuse unchanged.
+4. **`splent_feature_public`** ships a home that any product can reuse
+   unchanged: content features fill its `home.hero` and `home.section` slots
+   and the product's `SITE_*` config supplies the brand copy.

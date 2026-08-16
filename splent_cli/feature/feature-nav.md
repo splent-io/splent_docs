@@ -81,13 +81,38 @@ def inject_context_vars(app):
 | `href`    | yes | Target URL or path (e.g. `"/blog"`). |
 | `order`   | no  | Sort weight; lower comes first. Defaults to `100`. |
 | `icon`    | no  | Optional icon identifier for themes that render icons. Defaults to `None`. |
+| `children` | no | Sub-entries rendered as a dropdown under the entry: a list of `{"label", "href"}` dicts, or a zero-argument callable returning that list. A callable is resolved on every render, so an entry can list content that changes at runtime without re-registering. Defaults to `None` (a plain link). |
 
 The call is **idempotent by `key`**. Registering the same key twice does not
 create a duplicate entry.
 
+### Dropdowns (`children`)
+
+An entry stays a link (it works with the keyboard and without JavaScript);
+its children open under it on hover, focus or the caret button, and simply
+follow it in the stacked mobile menu. The theme resolves a callable through
+`resolve_children(item)`, which never raises: a lookup that fails (no
+database yet) renders a plain link. A child may carry `"current": true` to
+be highlighted.
+
+```python
+def _nav_children():
+    service = service_proxy("EditionsService")
+    current = service.current()
+    items = [{"label": current.name, "href": ..., "current": True}] if current else []
+    return items + [{"label": e.name, "href": ...} for e in service.past(current)]
+
+register_nav_item(key="editions", label="Editions", href="/editions", order=12,
+                  children=_nav_children)
+```
+
+This is how `splent_feature_editions` lists every edition under its entry,
+the current one first, the moment an administrator publishes a new one.
+
 Companion functions.
 
 - `get_nav_items()`. Returns all declared entries, sorted by `(order, label)`.
+- `resolve_children(item)`. The rendered sub-entries of an item (see above).
 - `clear_nav_items()`. Empties the registry.
 
 You rarely call these two yourself. The framework's `FeatureManager` calls

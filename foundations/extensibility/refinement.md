@@ -154,6 +154,48 @@ The refiner always loads after the base.
 
 ---
 
+## Shipped example of editions refining events
+
+`splent_feature_editions` is a full content feature (its own `Edition` model,
+public archive at `/editions`, admin screen) that ALSO refines
+`splent_feature_events`, so a recurring event gets a memory without the
+events feature knowing about editions.
+
+```toml
+[tool.splent.refinement]
+refines = "splent_feature_events"
+
+[tool.splent.refinement.extends]
+models = [{ target = "Event", mixin = "EventEditionMixin" }]
+
+[tool.splent.refinement.overrides]
+templates = [
+    { target = "events/list.html" },        # programme of the current edition, by day
+    { target = "events/detail.html" },      # the edition the event belongs to
+    { target = "events/admin/list.html" },  # edition badge per event
+    { target = "events/admin/form.html" },  # edition selector
+]
+```
+
+Three details worth copying:
+
+- **The mixin adds a nullable FK** (`edition_id`, ON DELETE SET NULL). A
+  product with events and no editions never sees the column; a product
+  that removes an edition keeps its events.
+- **The base admin form maps by model columns.** `events` builds the saved
+  data by iterating `Event.__table__.columns`, so the selector the override
+  adds to the form is persisted with no route change in the refiner
+  (`projects` does the same for `research_projects`).
+- **Templates read a lazy context object.** `inject_context_vars` returns
+  `{"editions": EditionsContext()}`; the overridden events templates ask it
+  for the current edition, its programme grouped by day or the edition of an
+  event, and each answer costs a query only when a template asks.
+
+The hand-written migration creates `edition` and alters `event`, because
+autogenerate for the refiner only sees its own table.
+
+---
+
 ## See also
 
 - [Service locator](/foundations/extensibility/service-locator). How services are registered and resolved
