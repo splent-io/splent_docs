@@ -42,7 +42,7 @@ You normally never call it directly. [`make setup`](/cli/manage/setup) and
 bootstrap a `.env` on a fresh clone without starting Docker.
 
 {: .note }
-`env-prepare` does **not** fill in your `GITHUB_TOKEN` / `TWINE_PASSWORD`. Those
+`env-prepare` does **not** fill in your `SPLENT_FORGE_TOKEN` / `TWINE_PASSWORD`. Those
 are secrets. Open `../.env` and add them by hand (or with
 [`splent env:set`](/cli/env/set) from inside the container).
 

@@ -60,7 +60,7 @@ splent release:cli
   pypi     upload complete
   tag      v1.3.1 created
   tag      v1.3.1 pushed to origin
-  github   release created: https://github.com/...
+  github   release created: https://git.splent.io/...
 
   splent_cli v1.3.1 released.
 ```
@@ -96,7 +96,7 @@ PyPI goes first because a PyPI version can never be replaced or removed, while a
 
 | Variable | Description |
 |----------|-------------|
-| `GITHUB_TOKEN` | Required. The channel gate refuses to start without it, because a push, a tag and a release cannot be verified. Also what keeps the semver wizard off the anonymous rate limit. |
+| `SPLENT_FORGE_TOKEN` | Required. The channel gate refuses to start without it, because a push, a tag and a release cannot be verified. Also what keeps the semver wizard off the anonymous rate limit. |
 | `TWINE_USERNAME` / `PYPI_USERNAME` | PyPI authentication (usually `__token__`). |
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | PyPI API token. |
 

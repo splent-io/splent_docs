@@ -30,7 +30,7 @@ Prints instructions for obtaining and setting up the two credentials that SPLENT
 
 | Token | Used by |
 |-------|---------|
-| `GITHUB_USER` + `GITHUB_TOKEN` | `feature:release`, `feature:clone`, `feature:versions`, `feature:upgrade`, `feature:search`, `feature:install`, `check:github` |
+| `GITHUB_USER` + the forge token | `feature:release`, `feature:clone`, `feature:versions`, `feature:upgrade`, `feature:search`, `feature:install`, `check:github` |
 | `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `check:pypi` |
 
 All tokens go in the **workspace `.env`** (loaded by the CLI container at startup).
@@ -45,14 +45,47 @@ All tokens go in the **workspace `.env`** (loaded by the CLI container at startu
 
 ---
 
-## GITHUB_TOKEN
+## The forge token
 
-A GitHub **Personal Access Token (classic)** with `repo` scope.
+SPLENT talks to whichever git forge the workspace is configured against, so the
+variable you set depends on that forge. `splent tokens:setup` prints the right
+instructions for your workspace, and the two cases are below.
+
+The variable name follows the host. On `github.com` it stays `GITHUB_TOKEN`, as
+it always was. On any other forge it is `SPLENT_FORGE_TOKEN`.
+
+### Self-hosted Forgejo
+
+This is what the splent workspace uses, against `git.splent.io`.
 
 **How to get it**.
 
-1. Go to [github.com](https://github.com) → **Settings** → **Developer settings**
-   → **Personal access tokens** → **Tokens (classic)**
+1. Go to your forge, then **Settings** then **Applications** then **Access Tokens**
+2. Click **Generate new token**
+3. Enable the scopes `write:repository` and `write:organization`
+4. Copy the token. It is shown only once
+
+**Add to your `.env`**.
+
+```
+SPLENT_FORGE_HOST=git.splent.io
+SPLENT_FORGE_SSH_PORT=2223
+SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+{: .note }
+`SPLENT_FORGE_SSH_PORT` is only needed when the forge serves git over SSH on a
+port other than 22. Two Forgejo instances behind one public address cannot
+share a port, because SSH carries no server name to route on.
+
+### GitHub
+
+Still the default when `SPLENT_FORGE_HOST` is unset.
+
+**How to get it**.
+
+1. Go to [github.com](https://github.com), then **Settings** then **Developer settings**
+   then **Personal access tokens** then **Tokens (classic)**
 2. Click **Generate new token (classic)**
 3. Enable the `repo` scope (full control of private repos)
 4. Copy the token. It is shown only once

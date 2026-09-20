@@ -8,7 +8,7 @@ nav_order: 21
 {: .no_toc }
 
 This guide explains how to prepare a native Linux machine to run {% include splent.html %}.
-The development environment relies on **Docker Engine**, **GNU Make**, and **GitHub access (SSH or token)**.
+The development environment relies on **Docker Engine**, **GNU Make**, and **access to the git forge (SSH or token)**.
 {: .fs-4 .fw-300 }
 
 ---
@@ -105,20 +105,21 @@ ls -l ~/.gitconfig
 
 ---
 
-## Configure GitHub access
+## Configure forge access
 
-Features are cloned from GitHub. The CLI tries **SSH first** and falls back to
-**HTTPS with a token**. Set up at least one of the two.
+Features are cloned from whichever forge the workspace points at, `git.splent.io`
+for splent and `github.com` by default. The CLI tries **SSH first** and falls back
+to **HTTPS with a token**. Set up at least one of the two.
 
 ### Option A. SSH (recommended)
 
-Make sure `~/.ssh` exists and contains a key registered with GitHub.
+Make sure `~/.ssh` exists and contains a key registered with your forge.
 
 ```
 ls -ld ~/.ssh                 # must exist as a directory
 ssh-keygen -t ed25519 -C "your_email@example.com"   # if you have no key
-cat ~/.ssh/id_ed25519.pub     # add this to GitHub → Settings → SSH keys
-ssh -T git@github.com         # should say "successfully authenticated"
+cat ~/.ssh/id_ed25519.pub     # add this to your forge → Settings → SSH keys
+ssh -T -p 2223 git@git.splent.io   # or: ssh -T git@github.com
 ```
 
 > If `~/.ssh` does not exist on the host, Docker mounts an empty directory and
@@ -127,7 +128,7 @@ ssh -T git@github.com         # should say "successfully authenticated"
 
 ### Option B. HTTPS token
 
-Set `GITHUB_USER` and `GITHUB_TOKEN` in your workspace `.env`. Run
+Set `GITHUB_USER` and `SPLENT_FORGE_TOKEN` in your workspace `.env`. Run
 `splent tokens:setup` for step-by-step instructions, then verify with
 `splent check:github`.
 

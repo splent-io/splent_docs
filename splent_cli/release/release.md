@@ -107,7 +107,7 @@ a token and a new token will not fix a window.
 
 What the gate refuses on.
 
-- No `GITHUB_TOKEN`, a token that cannot push to the repository, or an
+- No `SPLENT_FORGE_TOKEN`, a token that cannot push to the repository, or an
   archived repository.
 - A version **lower** than the newest tag already on the repo. A tag
   cannot be taken back, so a version that goes backwards is permanent.

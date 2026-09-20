@@ -85,7 +85,7 @@ splent feature:release splent_feature_auth
   pypi     upload complete
   tag      v1.2.7 created
   tag      v1.2.7 pushed to origin
-  github   release created: https://github.com/...
+  github   release created: https://git.splent.io/...
   snapshot splent_feature_auth@v1.2.7 (read-only)
 
   splent_io/splent_feature_auth v1.2.7 released.
@@ -189,7 +189,7 @@ Environment variables.
 | `SPLENT_APP` | Active product (required for `--attach`) |
 | `TWINE_USERNAME` / `PYPI_USERNAME` | PyPI authentication |
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | PyPI authentication |
-| `GITHUB_TOKEN` | Required for creating GitHub Releases and for the semver wizard to fetch the current version without rate limits |
+| `SPLENT_FORGE_TOKEN` | Required for creating releases on the forge and for the semver wizard to fetch the current version without rate limits |
 
 ---
 

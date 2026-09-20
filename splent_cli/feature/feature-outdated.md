@@ -83,7 +83,7 @@ When `--upgrade` is passed, all outdated features are upgraded by delegating to 
 
 ## Notes
 
-- Set `GITHUB_TOKEN` to avoid GitHub API rate limits (60 req/hr unauthenticated vs 5,000 authenticated).
+- Set `SPLENT_FORGE_TOKEN` to avoid forge API rate limits (60 req/hr unauthenticated vs 5,000 authenticated).
 - Only checks pinned features (with `@version`). Editable features are skipped.
 - To upgrade a single feature, use `feature:upgrade <feature>` directly.
 

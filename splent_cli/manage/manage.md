@@ -86,7 +86,7 @@ needs the container or the `.env` itself.
 | `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | Real **host** path of the workspace. Used so product containers (docker-in-docker) bind-mount the correct host folder. |
 | `SPLENT_APP` | `splent product:select` | The active product. Absent = *detached mode*. |
 | `SPLENT_ENV` | `splent env:set` | Target environment (`dev` / `prod`). Optional, defaults to `dev`. |
-| `GITHUB_USER` / `GITHUB_TOKEN` | you | Credentials for cloning/releasing features over HTTPS. |
+| `GITHUB_USER` / `SPLENT_FORGE_TOKEN` | you | Credentials for cloning/releasing features over HTTPS. |
 | `TWINE_USERNAME` / `TWINE_PASSWORD` | you | PyPI credentials for publishing. |
 
 {: .note }

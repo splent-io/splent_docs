@@ -23,7 +23,7 @@ plus every SPL model the workspace knows for variability.
 
 - **Publishing a feature is releasing it.** `splent feature:release` bumps
   the version, regenerates the contract, tags the repo and uploads to
-  GitHub and PyPI. The tag IS the publication. There is no upload to the
+  the forge and PyPI. The tag IS the publication. There is no upload to the
   marketplace, no account, and no publish API for features.
 - **Publishing an SPL model is the one thing that does go through the
   marketplace.** [`spl:publish`](/cli/spl/publish) sends the `.uvl` to the
@@ -33,7 +33,7 @@ plus every SPL model the workspace knows for variability.
   [`logout`](/cli/marketplace/logout) exist for, and it is the only thing
   they are needed for. You never hold a UVLHub key.
 - **The index is derived.** `splent marketplace:index` scans the configured
-  GitHub organisations (and any explicitly registered third-party repos),
+  forge organisations (and any explicitly registered third-party repos),
   reads each feature's contract at its latest tag, and emits a single
   `index.json`. If the index is ever stale, wrong or lost, rebuild it.
   Nothing is edited in place.

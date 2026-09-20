@@ -46,8 +46,8 @@ cache, never a second source of truth**.
   [`marketplace:index`](/cli/marketplace/index), regenerates the entire
   `index.json` from the sources of truth. Nothing is ever edited in place.
 - **No data server.** The published index is a static `index.json` built
-  by CI in [`splent-io/splent_index`](https://github.com/splent-io/splent_index)
-  and served from GitHub Pages. The web catalog, the configurator and the
+  by CI in [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index)
+  and served as a raw file straight from the repository. The web catalog, the configurator and the
   CLI all read that same file. There is no database and no API backend to
   operate, scale or breach.
 

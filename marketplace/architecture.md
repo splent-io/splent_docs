@@ -77,7 +77,7 @@ group. The web sheet and the configurator both surface this.
 ## The build pipeline
 
 The published index lives in
-[`splent-io/splent_index`](https://github.com/splent-io/splent_index). It
+[`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index). It
 holds `registry.toml` (the curated source list) plus a GitHub Actions
 workflow. The repo contains no data, only the recipe.
 
@@ -85,9 +85,9 @@ workflow. The repo contains no data, only the recipe.
   (`workflow_dispatch`).
 - **Build**. Install the `splent` CLI, then run one command,
   `splent marketplace:index --registry registry.toml --output
-  public/index.json`, published to GitHub Pages. There is no catalog
+  index.json`, committed back to the repository and served raw from it. There is no catalog
   repository to clone.
-- **Auth**. The workflow's `GITHUB_TOKEN` is only used to read
+- **Auth**. The workflow's `SPLENT_FORGE_TOKEN` is only used to read
   repositories at API rate limits; nothing is written back. No marketplace
   login is involved, because indexing only reads.
 - **UVL models**. The indexer resolves each model the same way the CLI

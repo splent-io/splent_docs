@@ -8,7 +8,7 @@ nav_order: 20
 {: .no_toc }
 
 This guide explains how to prepare a Windows machine to run {% include splent.html %}.  
-The development environment relies on **WSL**, **Docker Desktop**, and **GitHub SSH access**.
+The development environment relies on **WSL**, **Docker Desktop**, and **SSH access to the git forge**.
 {: .fs-4 .fw-300 }
 
 ---

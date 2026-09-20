@@ -46,7 +46,7 @@ The CLI resolves the index **local-first**.
 2. The URL in `SPLENT_INDEX_URL`, when set.
 
    ```
-   SPLENT_INDEX_URL=https://splent-io.github.io/splent_index/index.json
+   SPLENT_INDEX_URL=https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json
    ```
 
 3. With no index at all, `feature:info` falls back to reading the
@@ -79,7 +79,7 @@ options.
 ## Private features
 
 Features in private GitHub repositories work through the same flow. Set
-`GITHUB_USER` and `GITHUB_TOKEN` in the workspace `.env` so
+`GITHUB_USER` and `SPLENT_FORGE_TOKEN` in the workspace `.env` so
 `feature:install`, `feature:clone` and the live search can authenticate
 (a token also raises the API rate limit for public repos). See
 [Tokens setup](/cli/tokens-setup). A private feature will not appear in

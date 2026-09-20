@@ -77,6 +77,6 @@ each repo's latest tag and description.
 
 - Build the local index once with `splent marketplace:index --local`
   (offline, instant) or `splent marketplace:index` (from GitHub).
-- Set `GITHUB_TOKEN` to raise the GitHub API rate limit in live mode.
+- Set `SPLENT_FORGE_TOKEN` to raise the forge API rate limit in live mode.
 - For the full contract card of a result, use `feature:info <name>`; to
   install it, `feature:install <org>/<repo>`.

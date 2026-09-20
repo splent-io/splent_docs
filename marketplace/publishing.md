@@ -66,7 +66,7 @@ without bumping the version, and check the whole workspace with
 
 Being indexed is a curated, one-line change, the Homebrew-tap model.
 Open a pull request against
-[`splent-io/splent_index`](https://github.com/splent-io/splent_index)
+[`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index)
 adding your org or repo to `registry.toml`.
 
 ```toml

@@ -50,7 +50,7 @@ The cloned version defaults to `v1.0.0` unless specified.
 
 Environment variables.
 
-- `GITHUB_TOKEN`
+- `SPLENT_FORGE_TOKEN`
 - `GITHUB_USER`
 
 The token must have permission to create forks.

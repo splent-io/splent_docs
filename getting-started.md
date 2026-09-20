@@ -31,7 +31,7 @@ Before continuing, ensure that the following tools are installed.
 
 - Git
 - Docker
-- SSH configured with GitHub
+- SSH configured with the forge
 - GNU Make
 
 On Windows, also ensure the following.
@@ -93,14 +93,14 @@ cd splent_workspace
 ## Clone repositories
 
 ```
-git clone https://github.com/diverso-lab/splent_framework.git
-git clone https://github.com/diverso-lab/splent_cli.git
+git clone https://git.splent.io/splent-io/splent_framework.git
+git clone https://git.splent.io/splent-io/splent_cli.git
 ```
 
 > If you have SSH access, clone via SSH instead.
 > ```
-> git clone git@github.com:diverso-lab/splent_framework.git
-> git clone git@github.com:diverso-lab/splent_cli.git
+> git clone ssh://git@git.splent.io:2223/splent-io/splent_framework.git
+> git clone ssh://git@git.splent.io:2223/splent-io/splent_cli.git
 > ```
 {: .important}
 

@@ -169,8 +169,8 @@ Version strings are normalised before comparison (leading `v` is stripped), so `
 
 ## Notes
 
-- Set `GITHUB_TOKEN` to raise the GitHub API rate limit from 60 to 5 000 requests per hour and to access private repositories.
-- `--all` makes one GitHub request per feature. Set `GITHUB_TOKEN` to avoid hitting the rate limit.
+- Set `SPLENT_FORGE_TOKEN` to raise the forge API rate limit from 60 to 5 000 requests per hour and to access private repositories.
+- `--all` makes one forge request per feature. Set `SPLENT_FORGE_TOKEN` to avoid hitting the rate limit.
 - To pin a specific version to the active product, use `feature:attach`.
 
   ```

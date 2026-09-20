@@ -53,7 +53,7 @@ splent env:set github
 | Subcommand | Description |
 |------------|-------------|
 | `mode` | Set `SPLENT_ENV` (dev/prod). |
-| `github` | Set `GITHUB_USER` and `GITHUB_TOKEN`. |
+| `github` | Set `GITHUB_USER` and `SPLENT_FORGE_TOKEN`. |
 | `pypi` | Set `TWINE_USERNAME` and `TWINE_PASSWORD`. |
 | `developer` | Set developer-specific variables. |
 

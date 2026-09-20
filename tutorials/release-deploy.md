@@ -132,7 +132,7 @@ cd /workspace/splent_feature_notes
 git init
 git add .
 git commit -m "Initial release of splent_feature_notes"
-git remote add origin git@github.com:splent-io/splent_feature_notes.git
+git remote add origin ssh://git@git.splent.io:2223/splent-io/splent_feature_notes.git
 git push -u origin main
 ```
 
@@ -193,7 +193,7 @@ If something still fails halfway, finish it with
   pypi     upload complete
   tag      v1.0.0 created
   tag      v1.0.0 pushed to origin
-  github   release created: https://github.com/...
+  github   release created: https://git.splent.io/...
   snapshot splent_feature_notes@v1.0.0 (read-only)
 
   splent_io/splent_feature_notes v1.0.0 released.

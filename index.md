@@ -13,7 +13,7 @@ From feature model to running product, in one command.
 {: .fs-5 .fw-300 }
 
 [Get started](getting-started){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[GitHub](https://github.com/diverso-lab){: .btn .fs-5 .mb-4 .mb-md-0 }
+[Source]((https://git.splent.io/splent-io){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 ---
 
@@ -114,6 +114,6 @@ The first three define **what** a product is. Environment files define **how it 
 
 SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville.
 
-The code lives in [splent_cli](https://github.com/diverso-lab/splent_cli) · [splent_framework](https://github.com/diverso-lab/splent_framework) · [splent_docs](https://github.com/diverso-lab/splent_docs)
+The code lives in [splent_cli](https://git.splent.io/splent-io/splent_cli) · [splent_framework](https://git.splent.io/splent-io/splent_framework) · [splent_docs](https://git.splent.io/splent-io/splent_docs)
 
 [getting-started]: {% link getting-started.md %}

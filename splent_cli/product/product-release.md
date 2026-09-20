@@ -78,7 +78,7 @@ splent product:release
   pypi     upload complete
   tag      v1.0.4 created
   tag      v1.0.4 pushed to origin
-  github   release created: https://github.com/...
+  github   release created: https://git.splent.io/...
   docker   logging into Docker Hub...
   docker   building image...
   docker   pushing images...
@@ -141,7 +141,7 @@ A product release must be reproducible. If any feature is editable (no version p
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | Yes | PyPI API token |
 | `DOCKERHUB_USERNAME` | Yes | Docker Hub authentication |
 | `DOCKERHUB_PASSWORD` | Yes | Docker Hub password |
-| `GITHUB_TOKEN` | Yes | The channel gate refuses to start without it. Also what keeps the semver wizard off the anonymous rate limit |
+| `SPLENT_FORGE_TOKEN` | Yes | The channel gate refuses to start without it. Also what keeps the semver wizard off the anonymous rate limit |
 
 Verify credentials before releasing.
 

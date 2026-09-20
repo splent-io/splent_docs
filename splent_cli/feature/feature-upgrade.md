@@ -83,7 +83,7 @@ After upgrading, run `splent product:resolve` to reinstall pip dependencies with
 
 ## Notes
 
-- Set `GITHUB_TOKEN` to raise the API rate limit from 60 to 5,000 requests per hour.
+- Set `SPLENT_FORGE_TOKEN` to raise the API rate limit from 60 to 5,000 requests per hour.
 - To check what versions are available without upgrading, use `feature:outdated`.
 - To upgrade all outdated features at once, use `feature:outdated --upgrade`.
 - To pin a specific version (not the latest), use `feature:attach` instead.

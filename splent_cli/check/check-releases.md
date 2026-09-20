@@ -116,7 +116,7 @@ Exit status is non zero when anything diverged or could not be checked.
 
 ## Environment
 
-`GITHUB_TOKEN` is not required, but without it GitHub rate limits the
+`SPLENT_FORGE_TOKEN` is not required, but without it the forge rate limits the
 listing quickly and the command says so at the end of every run.
 
 ---

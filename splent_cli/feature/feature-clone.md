@@ -53,8 +53,8 @@ The feature is not automatically added to any product.
 
 The CLI tries SSH first. If SSH is not available (no key loaded or agent not running), it falls back to HTTPS.
 
-- **SSH available** → `git@github.com:...` (preferred)
-- **SSH unavailable + `GITHUB_TOKEN` set** → HTTPS with token
+- **SSH available** → the forge's SSH URL (preferred)
+- **SSH unavailable + `SPLENT_FORGE_TOKEN` set** → HTTPS with token
 - **SSH unavailable + no token** → HTTPS read-only
 
 ---

@@ -80,6 +80,6 @@ confirm it with `--help` at runtime, so they survive CLI version changes.
 ## Source
 
 The plugin lives at
-[github.com/diverso-lab/splent_claude](https://github.com/diverso-lab/splent_claude)
+[git.splent.io/splent-io/splent_claude](https://git.splent.io/splent-io/splent_claude)
 (CC BY 4.0). Contributions are welcome. Add a `skills/<name>/SKILL.md` and bump the
 version in `.claude-plugin/plugin.json`.
