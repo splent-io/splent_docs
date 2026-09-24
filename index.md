@@ -13,7 +13,7 @@ From feature model to running product, in one command.
 {: .fs-5 .fw-300 }
 
 [Get started](getting-started){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[Source]((https://git.splent.io/splent-io){: .btn .fs-5 .mb-4 .mb-md-0 }
+[Source](https://git.splent.io/splent-io){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 ---
 
