@@ -72,7 +72,7 @@ The command lists the SPL models it knows and asks which one to derive from. Pre
 
   Select SPL [1]:
   No local model for 'sample_splent_spl', fetching it from UVLHub...
-  Downloading UVL from https://www.uvlhub.io/doi/10.5281/zenodo.<DOI>/files/raw/sample_splent_app.uvl/
+  Downloading UVL from https://www.uvlhub.io/doi/10.5281/zenodo.23076870/files/raw/sample_splent_spl.uvl/
   UVL cached at /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
 ✅ Product 'my_first_app' created successfully in /workspace/my_first_app
 ```
@@ -292,7 +292,7 @@ splent product:down --dev
 
 This stops all Docker containers for the product. Your data stays in the database volume, so the next start picks up where you left it.
 
-To bring the product back later, run `splent product:derive --dev` again. With everything already built and cached, it takes seconds.
+To bring the product back later, run `splent product:derive --dev` again. With the images already built and the features cached, it takes well under a minute.
 
 ---
 

@@ -36,7 +36,7 @@ Requires **detached mode** (no product selected).
 
 Resolves the model (working copy, then cache, then UVLHub by DOI, see
 [Where a model lives](/cli/spl#where-a-model-lives)), parses it and prints
-every feature name in the model tree, the root marked `(root)`. Use this
+every feature name in the model, sorted alphabetically, the root marked `(root)`. Use this
 to explore what features a line offers before configuring a product from it.
 
 ```
@@ -47,11 +47,13 @@ SPL      : sample_splent_spl
 UVL      : /workspace/.splent_cache/spls/sample_splent_spl@<version>/sample_splent_spl.uvl
 Features : <n>
 
-- sample_splent_app  (root)
+- admin
 - auth
-- public
-- theme
-- settings
+- confirmemail
+...
+- reset
+- sample_splent_spl  (root)
+- session_filesystem
 ...
 ```
 

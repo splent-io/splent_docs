@@ -26,7 +26,7 @@ Use {% include splent.html %}'s inspection tools to understand how features are 
 
 You completed [Tutorial 1](/tutorials/first-product). `my_first_app` is selected and has auth, public, theme, settings, redis, session_redis and profile.
 
-Tutorial 1 ended by stopping the product. Start it again, which takes seconds now that everything is built.
+Tutorial 1 ended by stopping the product. Start it again. Now that the images are built it takes well under a minute.
 
 ```bash
 splent product:select my_first_app
@@ -59,6 +59,8 @@ This shows every feature and its current lifecycle state.
   ──────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active
   Modes:    pinned = versioned release   editable = local development
+
+  Last updated: <timestamp>
 ```
 
 The lifecycle runs **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All seven features are `active` because `product:derive` ran the full pipeline.
@@ -243,7 +245,7 @@ splent check:infra
   [OK] 1 service(s) with health checks
 
   Volumes
-  [OK] No volume name conflicts (1 volumes)
+  [OK] No volume name conflicts (2 volumes)
 
   All 9 checks passed.
 ```
@@ -313,7 +315,7 @@ Features : 17
 - public
 - redis
 - reset
-- sample_splent_app  (root)
+- sample_splent_spl  (root)
 - session_filesystem
 - session_redis
 - session_type

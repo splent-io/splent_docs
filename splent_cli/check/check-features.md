@@ -26,7 +26,7 @@ splent check:features
 |-------|----------------|-------------------|
 | Location | Exists in `.splent_cache/` with `src/` structure | Exists at workspace root with `src/` structure |
 | Symlink | Relative symlink in `features/` → cache | Relative symlink in `features/` → workspace root |
-| pip install | Package metadata found | Package metadata found |
+| Install | Installed (or further) in the product manifest, which the dev container's install script updates, or package metadata found in the CLI's own Python | Same |
 | Git state | not checked | Clean working tree or warns about uncommitted changes |
 
 ## Example output
@@ -35,12 +35,12 @@ splent check:features
   splent_io/splent_feature_auth@v1.2.7
   [✔] Found in cache
   [✔] Symlink OK (relative)
-  [✔] pip installed
+  [✔] Installed in the product container (active)
 
   splent_io/splent_feature_profile
   [✔] Found in workspace root
   [✔] Symlink OK (relative)
-  [⚠] Not pip-installed (run product:run to install)
+  [⚠] Not installed yet (product:derive installs it)
   [⚠] Uncommitted changes
 ```
 

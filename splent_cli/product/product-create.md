@@ -79,6 +79,7 @@ After creation, the product has **no features**. Configure them with `product:co
     │   ├── docker-compose.dev.yml
     │   ├── docker-compose.prod.yml
     │   ├── Dockerfile.<product_name>.dev
+    │   ├── Dockerfile.<product_name>.dev.dockerignore
     │   └── Dockerfile.<product_name>.prod
     ├── entrypoints/
     │   ├── entrypoint.dev.sh

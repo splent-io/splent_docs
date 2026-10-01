@@ -82,11 +82,11 @@ features_prod = []
 # clone of this repository can resolve the model from UVLHub alone.
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
-doi = "10.5281/zenodo.20837624"
+doi = "10.5281/zenodo.23076870"
 # Same line, every version. Used to report that a newer model exists.
 concept_doi = "10.5281/zenodo.18873371"
-version = "v3"
-file = "sample_splent_app.uvl"
+version = "v4"
+file = "sample_splent_spl.uvl"
 ```
 
 ### The SPL model pin

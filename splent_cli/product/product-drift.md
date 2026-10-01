@@ -71,6 +71,7 @@ splent product:drift myapp --verbose
 
   docker/  [SPLENT-owned — safe to update]
     Dockerfile.myapp.dev                               ⚠  2 line(s) changed
+    Dockerfile.myapp.dev.dockerignore                  ⚠  missing
     Dockerfile.myapp.prod                              ✔  up to date
     .env.dev.example                                   ✔  up to date
     .env.prod.example                                  ✔  up to date
@@ -82,7 +83,7 @@ splent product:drift myapp --verbose
 
 ## Description
 
-Re-renders the current templates with the product's original variables (re-derived deterministically from the product name) and compares the result against what is on disk.
+Re-renders the current templates with the product's original variables (re-derived deterministically from the product name) and compares the result against what is on disk. A file a newer CLI added and the product lacks is reported as `missing`; `product:sync-template` creates it.
 
 **SPLENT-owned files checked**.
 
@@ -90,7 +91,7 @@ Re-renders the current templates with the product's original variables (re-deriv
 |-------|-------|
 | `scripts/` | 10 numbered setup/startup scripts |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` |
-| `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.prod`, `.env.dev.example`, `.env.prod.example` |
+| `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod`, `.env.dev.example`, `.env.prod.example` |
 
 **Never inspected** (developer-owned).
 - `src/{name}/config.py`, `errors.py`, `logging.py`

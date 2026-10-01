@@ -166,6 +166,7 @@ SPLENT workspace snapshot
   Python         3.13.14
   Product        (not selected)
 ────────────────────────────────────────────────────────
+  Fingerprint  <hash>
 ```
 
 ```

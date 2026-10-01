@@ -79,7 +79,7 @@ splent product:sync-template myapp --yes
 
 ## Description
 
-Re-renders the current templates and overwrites only the files that have changed. It never touches developer-owned files.
+Re-renders the current templates and overwrites only the files that have changed. A SPLENT-owned file that a newer CLI introduced and the product does not have yet is created, and listed as `(new file)`. It never touches developer-owned files.
 
 **Files that can be updated**.
 
@@ -87,7 +87,7 @@ Re-renders the current templates and overwrites only the files that have changed
 |-------|-------|------|
 | `scripts/` | 10 numbered setup/startup scripts | `--scripts` |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` | `--entrypoints` |
-| `docker/` | `Dockerfile.{name}.dev/prod`, `.env.*.example` | `--docker` |
+| `docker/` | `Dockerfile.{name}.dev/prod`, `Dockerfile.{name}.dev.dockerignore`, `.env.*.example` | `--docker` |
 
 **Never touched**.
 - `src/{name}/config.py`, `errors.py`, `logging.py`
@@ -97,7 +97,7 @@ Re-renders the current templates and overwrites only the files that have changed
 ---
 
 {: .note }
-> Products created with an older CLI keep their old scripts and Dockerfiles until they are synced. Two recent fixes only reach an existing product this way: automatic seeding of a fresh development database (`scripts/03_initialize_migrations.sh` and `scripts/04_handle_migrations.sh`), and `pytest` in the dev image (`docker/Dockerfile.<name>.dev` installs `splent_framework[dev]`). Run `splent product:sync-template <product> --scripts --docker`, then rebuild the containers with `product:derive --dev`.
+> Products created with an older CLI keep their old scripts and Dockerfiles until they are synced. Two recent fixes only reach an existing product this way: automatic seeding of a fresh development database (`scripts/03_initialize_migrations.sh` and `scripts/04_handle_migrations.sh`), `pytest` in the dev image (`docker/Dockerfile.<name>.dev` installs `splent_framework[dev]`), and a dev image that is not rebuilt on every derive (`docker/Dockerfile.<name>.dev` copies only the `pyproject.toml` files, and `scripts/00_install_features.sh` installs every feature in one pip call). Run `splent product:sync-template <product> --scripts --docker`, then rebuild the containers with `product:derive --dev`.
 
 ## Pairs well with
 
