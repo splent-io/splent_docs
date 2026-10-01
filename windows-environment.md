@@ -8,7 +8,7 @@ nav_order: 20
 {: .no_toc }
 
 This guide explains how to prepare a Windows machine to run {% include splent.html %}.  
-The development environment relies on **WSL**, **Docker Desktop**, and **SSH access to the git forge**.
+The development environment relies on **WSL** and **Docker Desktop**. SSH access to the git forge ([git.splent.io](https://git.splent.io), port 2223) is optional: every repository is public and the CLI clones over HTTPS when SSH is not set up. You need it only to push and release your own features.
 {: .fs-4 .fw-300 }
 
 ---
@@ -110,7 +110,7 @@ To avoid this issue, create the file manually and configure your identity.
 Run these commands inside WSL.
 
 ```
-rm -rf ~/.gitconfig
+[ -d ~/.gitconfig ] && rm -rf ~/.gitconfig
 touch ~/.gitconfig
 git config --global user.name "Your Name"
 git config --global user.email "your_email@example.com"

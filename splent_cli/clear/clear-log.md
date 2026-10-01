@@ -10,7 +10,7 @@ nav_order: 3
 # clear:log
 {: .no_toc }
 
-Clear the `app.log` file.
+Delete the `app.log` file.
 
 ---
 
@@ -24,4 +24,9 @@ splent clear:log
 
 ## Description
 
-Empties the `app.log` file without deleting it. The file is kept in place so that the logging system does not need to recreate it.
+Deletes the `app.log` file at the workspace root (`$WORKING_DIR/app.log`). The logging system creates it again on the next write. Requires an active product.
+
+| Output | Meaning |
+|--------|---------|
+| `The 'app.log' file has been successfully cleared.` | The file was deleted. |
+| `The 'app.log' file does not exist.` | Nothing to do. |

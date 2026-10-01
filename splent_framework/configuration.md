@@ -51,6 +51,9 @@ class Config:
 
     def __init__(self):
         self.TIMEZONE = os.getenv("TIMEZONE", "Europe/Madrid")
+        self.BABEL_DEFAULT_LOCALE = os.getenv("BABEL_DEFAULT_LOCALE", "en").strip()
+        self.BABEL_SUPPORTED_LOCALES = _locales(...)      # BABEL_SUPPORTED_LOCALES
+        self.BABEL_NEGOTIATE_FROM_HEADER = ...            # BABEL_NEGOTIATE_FROM_HEADER
 
 
 class DevelopmentConfig(Config):
@@ -75,8 +78,10 @@ class ProductionConfig(Config):
 
     def __init__(self):
         super().__init__()
-        if not os.getenv("SECRET_KEY"):
+        secret_key = os.getenv("SECRET_KEY")
+        if not secret_key:
             raise RuntimeError("SECRET_KEY environment variable must be set in production.")
+        self.SECRET_KEY = secret_key
         self.SQLALCHEMY_DATABASE_URI = _build_db_uri("MARIADB_DATABASE", "default_db")
 ```
 
@@ -286,33 +291,38 @@ Shows the final resolved configuration with full origin tracing.
 splent product:config
 ```
 
-Each key shows its current value and which layer set it.
+Each key shows its current value and which layer set it. Flask's own keys (including `SECRET_KEY` and the `SESSION_COOKIE_*` family) are hidden unless you pass `--all`.
 
 ```
-  SECRET_KEY          = "dev_test_key_..."          (product)
-  SQLALCHEMY_DATABASE_URI = "mysql+pymysql://..."   (product)
-  REDIS_URL           = "redis://redis:6379"        (feature: splent_feature_redis)
-  SESSION_TYPE        = "redis"                     (feature: splent_feature_session_redis)
-  MAIL_SERVER         = "splent_feature_mailhog"    (feature: splent_feature_mailhog)
+  my_first_app  [dev]  4 feature(s) injecting config
+
+  KEY                      VALUE                     SOURCE
+  ──────────────────────────────────────────────────────────────────────────────
+  MAIL_SERVER              'splent_feature_mailhog'  feature (splent_feature_mailhog)
+  REDIS_URL                'redis://redis:6379'      feature (splent_feature_redis)
+  SESSION_TYPE             'redis'                   feature (splent_feature_session_redis)
+  SQLALCHEMY_DATABASE_URI  'mysql+pymysql://…'       product (my_first_app)
+  TIMEZONE                 'Europe/Madrid'           product (my_first_app)
 ```
 
-If a feature overwrites a product-level key, a warning is displayed.
+If a feature overwrites a key an earlier layer set, a warning is displayed.
 
 ```
-  Overwritten keys:
-    MAIL_SERVER: 'smtp.example.com' (feature: splent_feature_mail) -> 'splent_feature_mailhog' (feature: splent_feature_mailhog)
+  ⚠  Overwritten keys:
+     MAIL_SERVER: 'smtp.example.com' (splent_io.splent_feature_mail) → 'splent_feature_mailhog' (feature (splent_feature_mailhog))
 ```
 
 Filter by feature or key name.
 
 ```bash
+splent product:config --all                 # Include Flask's internal keys
 splent product:config --feature redis       # Only keys set by redis-related features
 splent product:config --key session         # Only keys containing "session"
 ```
 
 ### check:env
 
-Validates that all required environment variables are set.
+Validates the workspace environment: `.env`, `SPLENT_APP`, tool versions and credentials.
 
 ```bash
 splent check:env
@@ -335,7 +345,7 @@ The framework and features read configuration from environment variables defined
 | Variable | Default | Used by |
 |----------|---------|---------|
 | `SPLENT_APP` | (none) | ConfigManager (selects product) |
-| `SPLENT_ENV` | `dev` | Determines which config class to load. Not in workspace `.env`; injected by `product:env --merge` (dev) or `product:build`/`product:deploy` (prod). `product:containers` auto-detects from the running web container. |
+| `SPLENT_ENV` | (none, `DevelopmentConfig`) | Determines which config class to load when `create_app()` is called without a name: `prod` → `ProductionConfig`, `test` → `TestingConfig`, anything else → `DevelopmentConfig` (`FLASK_ENV` is read when it is unset). Not in workspace `.env`; injected by `product:env --merge` (dev) or `product:build`/`product:deploy` (prod). `product:containers` auto-detects from the running web container. |
 | `SECRET_KEY` | dev fallback | `Config` base class |
 | `MARIADB_USER` | `default_user` | Database URI builder |
 | `MARIADB_PASSWORD` | `default_password` | Database URI builder |
@@ -343,6 +353,10 @@ The framework and features read configuration from environment variables defined
 | `MARIADB_DATABASE` | `default_db` | Dev/prod database name |
 | `MARIADB_TEST_DATABASE` | `default_test_db` | Test database name |
 | `TIMEZONE` | `Europe/Madrid` | `Config` base class |
+| `BABEL_DEFAULT_LOCALE` | `en` | `Config` base class, `LocaleManager` |
+| `BABEL_SUPPORTED_LOCALES` | the default locale | `Config` base class (comma separated; the default is always included, first) |
+| `BABEL_NEGOTIATE_FROM_HEADER` | off | `Config` base class (`1`/`true`/`yes`/`on` lets the browser's `Accept-Language` pick the language) |
+| `SPLENT_TRUSTED_PROXIES` | `0` | `ProxyManager` (number of reverse proxies in front of the app) |
 | `REDIS_URL` | `redis://redis:6379` | `splent_feature_redis` |
 | `MAIL_SERVER` | `smtp.example.com` | `splent_feature_mail` |
 

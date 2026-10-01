@@ -40,8 +40,9 @@ The UVL does not contain version numbers. Versions are managed exclusively in `p
 
 ## Location
 
-There are three homes for a model, tried in this order. There is no
-catalog repository any more, and nothing in the CLI reads one.
+Three places hold a model, tried in this order. There is no catalog
+repository any more: a leftover `splent_catalog/` is only read as a last
+resort, for workspaces that have not been migrated yet.
 
 ```
 <workspace>/
@@ -49,7 +50,7 @@ catalog repository any more, and nothing in the CLI reads one.
 │   ├── metadata.toml                        <-    name, description, DOI
 │   └── <spl_name>.uvl                       <-    the feature model, tracked
 ├── .splent_cache/spls/                      <- 2. the cache, derived data
-│   └── <spl_name>@<version or DOI>/
+│   └── <spl_name>@<version or DOI slug>/
 │       ├── metadata.toml
 │       └── <spl_name>.uvl
 ├── <product_a>/
@@ -62,23 +63,46 @@ Third is UVLHub itself, by DOI. Whatever comes down is written into the
 cache, so the next resolution and every one after it works offline. The
 working copy is never overwritten by a fetch.
 
+The cache leaf is keyed on the pin's `version` when it records one, and on
+the DOI (as a filesystem-safe slug) otherwise. A cached copy whose
+`metadata.toml` records a different DOI from the product's pin is skipped,
+so a product never derives from another product's version of the same SPL.
+
+The running application (`splent_framework`, which never downloads
+anything) looks in the same places on disk, in the same order, through
+`splent_framework.utils.uvl_resolver`:
+
+1. The working copy, `splent_spl_<name without _spl>/` (or the literal
+   `splent_spl_<name>/`).
+2. The cache, `.splent_cache/spls/<name>@<version>/`, then
+   `<name>@<DOI slug>/`, then `<name>/`, and, when no version is pinned,
+   any other cached `<name>@*` copy.
+3. **(Legacy)** `splent_catalog/<name>/`.
+4. **(Legacy)** `[tool.splent.uvl].file`, read from `<product>/uvl/<file>`.
+
+If none is on disk the runtime does not fail: features are loaded in
+`pyproject.toml` order, which a pinned product already ships correct.
+
 Products reference an SPL by name **and** by DOI in `pyproject.toml`,
 because a name on its own cannot be turned into a download.
 
 ```toml
 [tool.splent]
-spl = "sample_splent_app"
+spl = "sample_splent_spl"
 
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
-doi = "10.5281/zenodo.19219696"
-concept_doi = "10.5281/zenodo.19219695"
-version = "v2"
+doi = "10.5281/zenodo.20837624"
+concept_doi = "10.5281/zenodo.18873371"
+version = "v3"
+file = "sample_splent_app.uvl"
 ```
 
 `doi` pins the exact bytes, the way `org/repo@version` pins a feature.
 `concept_doi` identifies the line across versions, which is what
-[`spl:outdated`](/cli/spl/outdated) uses to say a newer model exists. The
+[`spl:outdated`](/cli/spl/outdated) uses to say a newer model exists.
+`file` is only written when the model's filename on UVLHub is not
+`<spl_name>.uvl`, as here. The
 block is written by [`spl:pin`](/cli/spl/pin), and by
 [`spl:publish`](/cli/spl/publish) into the working copy's
 `metadata.toml`.
@@ -92,21 +116,22 @@ version. Constraints are properties of the feature model (the SPL), not of
 individual products.
 
 {: .note }
-**Legacy support**. Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `product/uvl/`) continue to work. All UVL commands resolve the named SPL first, then fall back to the legacy per-product location.
+**Legacy support**. Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `<product>/uvl/`) continue to work. The named SPL (`[tool.splent].spl`) is resolved first, and the legacy per-product location is only used when it is absent or cannot be found.
 
 {: .warning }
 > **Coming from a workspace with `splent_catalog/`?** Run
 > [`spl:migrate-catalog`](/cli/spl/migrate-catalog) once. It copies the
 > models into the cache and writes each product's DOI, and it never
-> deletes the catalog directory. Until it has run, no product carries a
-> pin and nothing can resolve a model, which `spl:list`, `spl:info` and
-> `product:validate` all say out loud.
+> deletes the catalog directory. Until it has run, products carry no pin,
+> so the model can only be read from the leftover catalog on this machine
+> and nothing can fetch it anywhere else. `spl:list`, `spl:info` and
+> `product:validate` all point at the command.
 
 ---
 
 ## Format
 
-UVL is a domain-specific language for variability modelling. A typical SPLENT product model looks like this.
+UVL is a domain-specific language for variability modelling. The sample product line every tutorial derives from (`sample_splent_spl`, v4 on UVLHub) looks like this.
 
 ```uvl
 features
@@ -115,6 +140,10 @@ features
             auth {org 'splent-io', package 'splent_feature_auth'}
         mandatory
             public {org 'splent-io', package 'splent_feature_public'}
+        mandatory
+            theme {org 'splent-io', package 'splent_feature_theme'}
+        mandatory
+            settings {org 'splent-io', package 'splent_feature_settings'}
         optional
             redis {org 'splent-io', package 'splent_feature_redis'}
         optional
@@ -125,23 +154,44 @@ features
             profile {org 'splent-io', package 'splent_feature_profile'}
         optional
             reset {org 'splent-io', package 'splent_feature_reset'}
+        optional
+            admin {org 'splent-io', package 'splent_feature_admin'}
+        optional
+            mailhog {org 'splent-io', package 'splent_feature_mailhog'}
+        optional
+            phpmyadmin {org 'splent-io', package 'splent_feature_phpmyadmin'}
+        optional
+            nginx {org 'splent-io', package 'splent_feature_nginx'}
+        mandatory
+            session_type
+                alternative
+                    session_redis {org 'splent-io', package 'splent_feature_session_redis'}
+                    session_filesystem {org 'splent-io', package 'splent_feature_session_filesystem'}
 
 constraints
+    public => theme
+    theme => settings
+    admin => auth
     profile => auth
     confirmemail => mail
+    confirmemail => auth
     reset => mail
+    reset => auth
+    mailhog => mail
+    session_redis => redis
 ```
 
 ### Features block
 
-Each feature is declared as `mandatory` or `optional` under the product root. The `{org, package}` attributes link the UVL name to its SPLENT package identity.
+Each feature is declared under a `mandatory`, `optional` or `alternative` group below the product root. `session_type` is an abstract feature with no package of its own: its `alternative` group means a product picks exactly one session backend. The `{org, package}` attributes link the UVL name to its SPLENT package identity.
 
 ### Constraints block
 
 Cross-tree constraints express dependencies between features.
 
 - `profile => auth` means selecting `profile` requires `auth`
-- `confirmemail => mail` means selecting `confirmemail` requires `mail`
+- `public => theme` and `theme => settings` mean the public pages need the site shell, which needs the settings store
+- `session_redis => redis` means the Redis session backend requires `redis`
 
 These constraints are enforced by `product:validate` before derivation.
 
@@ -195,8 +245,11 @@ Run `product:validate` every time you add or remove a feature.
 splent product:validate
 ```
 
+It checks the configuration against the model with Flamapy, then contract
+compatibility and imports, and ends with
+
 ```
-OK: configuration is satisfiable.
+  ✅ Product is valid.
 ```
 
 If the check fails, the product cannot be derived.
@@ -221,6 +274,6 @@ Both are required. A product with a valid `pyproject.toml` but an invalid UVL co
 - [`spl:pin`](/cli/spl/pin). Record the DOI in a product
 - [`spl:outdated`](/cli/spl/outdated). Report products on an older model
 - [`product:validate`](/cli/product/validate). Validate the current feature selection
-- [`product:auto-require`](/cli/product/auto-require). Synchronise the local UVL with the published version
+- [`product:auto-require`](/cli/product/auto-require). Add the features the UVL constraints require but `pyproject.toml` is missing
 - [`feature:order`](/cli/feature/order). Display the resolved load order
 - [UVLHub](https://www.uvlhub.io/). Public registry for UVL models

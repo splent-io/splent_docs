@@ -10,7 +10,7 @@ nav_order: 4
 # feature:search
 {: .no_toc }
 
-Search features in the marketplace index, or live on GitHub.
+Search features in the marketplace index, or live on the git forge. Alias of `marketplace:search`.
 
 ---
 
@@ -29,8 +29,8 @@ splent feature:search [QUERY] [--category C] [--archetype A] [--tag T] [--provid
 | `--provides` | Filter by a provided route/service/model/hook/signal (exact name). |
 | `--requires` | Filter by required feature short name (e.g. `auth`). |
 | `--refresh` | Re-fetch the index from `SPLENT_INDEX_URL`. |
-| `--org` | Live mode. List this GitHub organisation instead of the index. |
-| `--all` | Live mode. Show all repos, not just `splent_feature_*` ones. |
+| `--org` | Live mode. List this organisation on the configured forge (`git.splent.io` by default) instead of the index. |
+| `--all` | Live mode. Show all repos, not just the ones with `feature` in their name. With no `--org`, lists `splent-io`. |
 
 ### Examples
 
@@ -40,14 +40,14 @@ splent feature:search auth
 splent feature:search --archetype service
 splent feature:search --provides MediaService
 splent feature:search --requires auth
-splent feature:search --org my-company        # live GitHub listing
+splent feature:search --org my-company        # live listing on the forge
 ```
 
 ### Example output
 
 ```
   Marketplace search — requires=auth
-  ────────────────────────────────────────────────────────────
+  ────────────────────────────────────────────────────────────────────────
   ● admin   1.1.0     full     Auto-generated CRUD admin panel for all product models
     notes   0.0.1     full     Notes with title and body owned by the user
     signup  0.0.1     light    Public self-registration for closed products
@@ -68,7 +68,8 @@ ask questions like *"which features provide a MediaService?"* or *"what
 depends on auth?"*.
 
 Passing `--org`/`--all`, or having no index at all, falls back to the
-historical live listing. It paginates the GitHub organisation's repos and shows
+historical live listing of the `splent-io` organisation (or the one given with
+`--org`) on the configured forge. It paginates the organisation's repos and shows
 each repo's latest tag and description.
 
 ---
@@ -76,7 +77,7 @@ each repo's latest tag and description.
 ## Notes
 
 - Build the local index once with `splent marketplace:index --local`
-  (offline, instant) or `splent marketplace:index` (from GitHub).
-- Set `SPLENT_FORGE_TOKEN` to raise the forge API rate limit in live mode.
+  (offline, instant) or `splent marketplace:index` (from the forge).
+- Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate live mode and see private repos. The hint the command prints still names `GITHUB_TOKEN`.
 - For the full contract card of a result, use `feature:info <name>`; to
   install it, `feature:install <org>/<repo>`.

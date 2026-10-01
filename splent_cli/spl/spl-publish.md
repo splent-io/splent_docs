@@ -141,6 +141,20 @@ use. See [`spl:pin`](/cli/spl/pin) and
 
 ---
 
+## The marketplace index is asked to catch up
+
+The last step asks the forge to run the index build workflow
+(`build-index.yml` in `splent-io/splent_index` on git.splent.io, overridable
+with `SPLENT_INDEX_REPO`, `SPLENT_INDEX_WORKFLOW` and `SPLENT_INDEX_REF`),
+so the new model shows in the marketplace within minutes instead of at the
+next scheduled build. It needs `SPLENT_FORGE_TOKEN` (or the legacy
+`GITHUB_TOKEN`) with write access to the index repository. It is best
+effort: without a token, or when the forge refuses, a yellow `index` line
+says the index will catch up on its own schedule, and the publication
+still succeeds.
+
+---
+
 ## Example
 
 ```

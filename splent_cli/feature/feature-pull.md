@@ -59,5 +59,8 @@ Scans `.splent_cache/features/` for editable entries (directories without a `@ve
 
 `<feature_name>` accepts both `namespace/feature_name` and plain `feature_name` formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace.
 
+{: .warning }
+Only `.splent_cache/features/` is scanned, the pre-workspace-root location of editable features. Editable features at the workspace root (`<workspace>/<feature_name>/`, where `feature:create`, `feature:unlock` and `feature:install --editable` put them) are not pulled; use [`feature:git`](/cli/feature/git) `<feature> pull` for those.
+
 {: .note }
 If a feature has uncommitted local changes, `--ff-only` will refuse to pull and report an error. Commit or stash changes before pulling.

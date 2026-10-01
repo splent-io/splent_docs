@@ -44,7 +44,13 @@ splent doctor --fast    # skip network and database checks
 
 ## Sections
 
-Doctor runs 11 checks organized in 4 sections. Each is a standalone command.
+Doctor runs 11 checks organized in 4 sections. Each is a standalone command,
+and its own output is printed under its name. A check that exits non zero
+counts as failed, and doctor keeps going.
+
+Before the first section, doctor warns once when `WORKING_DIR` or
+`SPLENT_APP` are unset or point to a missing directory, since nearly every
+check resolves its paths from them.
 
 ### Environment
 
@@ -74,12 +80,14 @@ Doctor runs 11 checks organized in 4 sections. Each is a standalone command.
 
 | Command | What it checks |
 |---------|---------------|
-| [`check:github`](/cli/check/github) | GitHub credentials and API access |
+| [`check:github`](/cli/check/github) | Forge credentials and API access (git.splent.io by default) |
 | [`check:pypi`](/cli/check/pypi) | PyPI credentials and token format |
 
 ---
 
 ## Example output
+
+Abridged: each check prints its own full output where the `…` are.
 
 ```
   SPLENT Doctor
@@ -87,51 +95,52 @@ Doctor runs 11 checks organized in 4 sections. Each is a standalone command.
   ── Environment ──
 
   check:env
+
   [✔] Python 3.13.12
+  [✔] WORKING_DIR = /workspace
+  [✔] .env file found
   [✔] SPLENT_APP = my_first_app
-  [✔] CLI 1.4.5 / Framework 1.4.5 — compatible
+  [✔] SPLENT_ENV = dev
+  [✔] CLI 1.24.0 / Framework 1.15.0 — compatible
+  [✔] SPLENT_FORGE_TOKEN set (git.splent.io)
+  [✔] PyPI token set
 
   check:pyproject
-  [✔] Valid pyproject.toml
+  …
 
   check:docker
-  [✔] Docker 24.0.7
-  [✔] Compose v2.23.0
+  …
 
   check:infra
-  [✔] No port conflicts
+  …
 
   ── Product ──
-
-  check:product
-  [✔] env vars OK
-
-  check:features
-  [✔] 7 features, all symlinks valid
-
-  feature:status
-  splent_io/splent_feature_auth  editable  ●─●─●─●  active
+  …
 
   ── Services ──
-
-  product:containers
-  my_first_app_web     running    5269→5000
-
-  db:status
-  splent_feature_auth → 990210b54b52
+  …
 
   ── Credentials ──
 
   check:github
-  [✔] Authenticated as splent-io
+
+git.splent.io Credentials Check
+
+[✔] GITHUB_USER = splent-dev
+…
+Credentials for git.splent.io OK.
 
   check:pypi
-  [✔] Token valid
+  …
 
   ── Summary ──
   Passed: 11
+
   All checks passed.
 ```
+
+With `--fast`, the three slow checks print `(skipped)` and the summary
+adds a `Skipped: 3` line.
 
 ---
 

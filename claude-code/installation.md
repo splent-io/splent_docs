@@ -20,7 +20,9 @@ permalink: /claude-code/installation
 
 - [Claude Code](https://claude.com/claude-code) installed and signed in.
 - A SPLENT workspace, a folder containing `splent_cli`, `splent_framework`
-  and your products (see [Getting started](../getting-started)).
+  and your products (see [Getting started](../getting-started)). SPL models
+  are working copies `splent_spl_<name>/` or cached under
+  `.splent_cache/spls/`; no catalog repository is needed.
 - The SPLENT CLI container running (`make cli` / `make setup` from `splent_cli`).
   The skills call `splent` through `docker exec splent_cli_container splent …`.
 
@@ -29,9 +31,13 @@ permalink: /claude-code/installation
 From inside Claude Code, add the marketplace and install the plugin.
 
 ```text
-/plugin marketplace add diverso-lab/splent_claude
+/plugin marketplace add https://git.splent.io/splent-io/splent_claude.git
 /plugin install splent@diverso-lab
 ```
+
+The plugin lives on SPLENT's own forge, `git.splent.io`, so the marketplace
+is added by its full git URL. The `owner/repo` shorthand only resolves
+against GitHub, where the plugin is not published.
 
 That's it. No per-project configuration is needed, and the plugin works in any
 SPLENT workspace.

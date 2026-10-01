@@ -49,11 +49,13 @@ Uses these compose files, in order.
 
 This command does the following.
 
+- Requires `--dev`, `--prod` or `SPLENT_ENV`, and writes the resolved environment into `<product>/docker/.env` as `SPLENT_ENV`, so a product that was deployed before returns cleanly to dev.
 - Reads the declared features from the active product `pyproject.toml`.
 - Resolves the UVL dependency order for all declared features.
-- Launches each feature's Docker Compose stack **in UVL dependency order** from this directory.
-  - `<workspace>/.splent_cache/features/<feature>/docker/`
-- After each feature launch, **waits for its health checks to pass** before starting the next feature. This ensures that dependent services (e.g., a mail feature that depends on redis) only start once their dependencies are healthy.
+- Launches each feature's Docker Compose stack **in UVL dependency order** from the feature's `docker/` directory.
+  - `<workspace>/<feature>/docker/` for an editable feature at the workspace root
+  - `<workspace>/.splent_cache/features/<org>/<feature>@<version>/docker/` for a pinned feature
+- After each feature launch, **waits for its health checks to pass** (up to 60 seconds, then prints `timeout` and moves on) before starting the next feature. This ensures that dependent services (e.g., a mail feature that depends on redis) only start once their dependencies are healthy.
 - Launches the product Docker Compose stack last from this directory.
   - `<workspace>/<product>/docker/`
 

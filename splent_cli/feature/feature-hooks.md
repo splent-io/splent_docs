@@ -57,7 +57,7 @@ splent feature:hooks splent_feature_auth --json
 
 ## Description
 
-Reads `src/<namespace>/<feature_name>/hooks.py` and parses all `register_template_hook(slot, func)` calls. Works on both editable and versioned cache entries.
+Reads `src/<namespace>/<feature_name>/hooks.py` and parses all `register_template_hook(slot, func)` calls. With `@version` it reads that snapshot in `.splent_cache/features/<namespace>/`; otherwise the editable feature at the workspace root, then a legacy editable copy in the cache.
 
 ---
 

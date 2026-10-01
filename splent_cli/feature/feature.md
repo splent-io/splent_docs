@@ -26,7 +26,7 @@ In SPLENT, a **feature** is a self-contained, independently versioned Python pac
 
 | Type | Description |
 |------|-------------|
-| **Editable** | Full git clone in `.splent_cache/features/<namespace>/<feature_name>/`. No version pin. Changes take effect immediately. Used during development. |
+| **Editable** | Full git clone at the workspace root, `<workspace>/<feature_name>/`. No version pin. Changes take effect immediately. Used during development. |
 | **Versioned snapshot** | Shallow clone at a specific tag in `.splent_cache/features/<namespace>/<feature_name>@<version>/`. Immutable. Used in stable and production products. |
 
 ---
@@ -46,7 +46,7 @@ Feature identifiers follow this format throughout the CLI.
 | `splent_feature_auth@v1.2.7` | Versioned, default namespace |
 | `splent-io/splent_feature_auth v1.2.7` | Versioned, two-argument form (used by `feature:attach`) |
 
-Namespaces use `_` on the filesystem and `-` on GitHub. The CLI normalises this automatically.
+Namespaces use `_` on the filesystem and `-` on the git forge (`splent_io` ↔ `splent-io`). The CLI normalises this automatically.
 
 ---
 
@@ -84,19 +84,22 @@ For the full state machine see [Feature lifecycle](/foundations/feature-lifecycl
 ## Cache structure
 
 ```
-.splent_cache/features/
-└── splent_io/
-    ├── splent_feature_auth/           ← editable clone
-    ├── splent_feature_auth@v1.2.6/    ← versioned snapshot
-    ├── splent_feature_auth@v1.2.7/    ← versioned snapshot
-    └── splent_feature_redis@v1.2.7/   ← versioned snapshot
+<workspace>/
+├── splent_feature_notes/              ← editable clone (workspace root)
+└── .splent_cache/features/
+    └── splent_io/
+        ├── splent_feature_auth@v1.2.6/    ← versioned snapshot (read-only)
+        ├── splent_feature_auth@v1.2.7/    ← versioned snapshot (read-only)
+        └── splent_feature_redis@v1.2.7/   ← versioned snapshot (read-only)
 ```
 
-Products reference features via symlinks.
+Products reference features via relative symlinks.
 
 ```
-sample_splent_app/features/splent_io/splent_feature_auth@v1.2.7
-  → .splent_cache/features/splent_io/splent_feature_auth@v1.2.7
+my_first_app/features/splent_io/splent_feature_auth@v1.2.7
+  → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.7
+my_first_app/features/splent_io/splent_feature_notes
+  → ../../../splent_feature_notes
 ```
 
 ---

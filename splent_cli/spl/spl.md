@@ -20,9 +20,10 @@ definitions, and for the UVL variability model each one carries.
 | [spl:info](/cli/spl/info) | Show where one model lives and what points at it |
 | [spl:features](/cli/spl/features) | List features in an SPL |
 | [spl:add-feature](/cli/spl/add-feature) | Add a feature with auto-detected constraints |
+| [spl:remove-feature](/cli/spl/remove-feature) | Remove a feature and the constraints naming it |
 | [spl:add-constraints](/cli/spl/add-constraints) | Add missing constraints interactively |
 | [spl:deps](/cli/spl/deps) | Show feature dependencies |
-| [spl:configurations](/cli/spl/configurations) | Count valid configurations |
+| [spl:configurations](/cli/spl/configurations) | Enumerate and count valid configurations |
 | [spl:compare](/cli/spl/compare) | Compare two products by feature set |
 | [spl:fetch](/cli/spl/fetch) | Download a model from UVLHub by DOI |
 | [spl:publish](/cli/spl/publish) | Publish a model through the marketplace |
@@ -55,6 +56,17 @@ the DOI next to it in its own `pyproject.toml` under
 `[tool.splent.spl_model]`. See [`spl:pin`](/cli/spl/pin). With that,
 deriving a product needs the product's own repository and UVLHub, and
 never the marketplace.
+
+A fresh workspace has no product yet, so the CLI ships one pin of its own,
+for `sample_splent_spl`, the line every tutorial derives from. That is why
+[`spl:list`](/cli/spl/list) shows it as `not fetched` before you have done
+anything, and why `splent spl:fetch sample_splent_spl` works right away.
+It is the least authoritative source there is: any product, working copy
+or cache entry that records something else for that name wins.
+
+A workspace that still holds a legacy `splent_catalog/` keeps working
+(the catalog is read as a last resort), but it should be adopted once with
+[`spl:migrate-catalog`](/cli/spl/migrate-catalog).
 
 ---
 

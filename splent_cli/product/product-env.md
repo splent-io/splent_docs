@@ -31,7 +31,7 @@ splent product:env --generate --dev
 ```
 
 
-It creates this file.
+It creates this file, unless it already exists (then it is left alone).
 
 ```
 <product>/docker/.env
@@ -75,14 +75,15 @@ splent product:env --merge --dev
 
 This command does the following.
 
-- Loads the product `.env`
+- Rebuilds `<product>/docker/.env` from the product template (`.env.dev.example`, otherwise `.env.example`, otherwise the existing `.env`). Values edited by hand in `.env` are therefore replaced by the template's; change the template instead.
 - **Forces `SPLENT_ENV`** to match the target environment (`dev` or `prod`)
-- Reads `.env` files from all features
-- **Resolves `__FEATURE_HOST_DIR__`** placeholders in each feature's `.env` file to the real host path (so Docker Compose bind mounts work correctly)
-- Adds missing variables to the product `.env`
+- **Sets `SPLENT_NETWORK`** to the product's own Docker network
+- For each declared feature, creates the feature's `docker/.env` from its template if missing, and **resolves `__FEATURE_HOST_DIR__`** in it to the real host path (so Docker Compose bind mounts work correctly)
+- Adds the feature variables missing from the product `.env`, applying the port offset to port variables
+- Applies what the features declare under `[tool.splent.config]` in their `pyproject.toml`, then what the product declares under its own `[tool.splent.config]`
 - **Resolves `__PRODUCT__`** placeholders in the merged output to the actual product name
 
-Product variables (other than `SPLENT_ENV`) are **never overridden**.
+Precedence, weakest first: feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]`, product `.env.<env>.example`. A key stated in the product's own env template is never overridden (except `SPLENT_ENV`).
 
 ### Values with spaces are quoted
 
@@ -105,7 +106,7 @@ splent product:env --generate --prod
 ```
 
 
-It creates this file.
+It creates this file, unless it already exists (then it is left alone). Note that it is the same `docker/.env` the dev mode generates.
 
 ```
 <product>/docker/.env
@@ -140,17 +141,12 @@ splent product:env --merge --prod
 ```
 
 
-The merge process.
+The merge process is the same as in dev, with two differences.
 
-1. Uses the product `.env` as the base
-2. **Forces `SPLENT_ENV=prod`** in the merged output
-3. Reads `.env` files from features
-4. **Resolves `__FEATURE_HOST_DIR__`** in each feature's `.env` to the real host path
-5. Adds missing keys to the product `.env`
-6. **Resolves `__PRODUCT__`** placeholders to the actual product name
-7. **Adjusts feature port variables** to avoid collisions (see below)
+1. The base template is `.env.prod.example` (otherwise `.env.example`)
+2. The result is written to `<product>/docker/.env.deploy`, not `.env`, so a `--prod` merge never clobbers the development `.env` the dev containers read
 
-Existing product variables (other than `SPLENT_ENV`) remain unchanged.
+`SPLENT_ENV=prod` is forced in the merged output. Product variables stated in the template (other than `SPLENT_ENV`) remain unchanged.
 
 ---
 

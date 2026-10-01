@@ -45,7 +45,7 @@ splent feature:pin
 ```
   feature:pin
 
-  ✓  admin               → v1.0.1
+  ✓  admin                → v1.0.1
   ✓  session_redis        → v1.0.1
   ✓  mail                 → v1.3.2
 
@@ -73,7 +73,7 @@ After pinning, run `splent product:resolve` to update symlinks.
 
 ## Notes
 
-- Only looks at the local cache. It does not fetch from GitHub. Run `feature:release` or `feature:clone` first.
+- Only looks at the local cache. It does not fetch from the forge. Run `feature:release` or `feature:clone` first.
 - Works across all feature lists (`features`, `features_dev`, and `features_prod`).
 - To pin a single feature to a specific version, use `feature:attach` instead.
 
@@ -84,4 +84,4 @@ After pinning, run `splent product:resolve` to update symlinks.
 - `feature:release`. Release features before pinning.
 - `feature:attach`. Pin a specific feature to a specific version.
 - `product:resolve`. Update symlinks after pinning.
-- `feature:outdated`. Check if pinned versions are up to date with GitHub.
+- `feature:outdated`. Check if pinned versions are up to date with the forge.

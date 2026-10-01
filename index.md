@@ -73,7 +73,7 @@ Every `product:derive` and `product:build` runs pre-flight checks.
 
 | Phase | What it catches |
 |-------|-----------------|
-| pyproject sanity | Duplicate features, inconsistent namespaces, missing SPL catalog |
+| pyproject sanity | Duplicate features, inconsistent namespaces, an SPL model that cannot be found (no working copy, no cache entry, no DOI pin to fetch) |
 | UVL satisfiability | Mandatory features missing, unsatisfied constraints, invalid combinations |
 | Contract compatibility | Route collisions, blueprint name conflicts, missing dependencies |
 | PyPI availability (build only) | Unversioned features, packages not published |

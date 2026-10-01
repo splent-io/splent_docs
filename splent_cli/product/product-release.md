@@ -10,7 +10,7 @@ nav_order: 3
 # product:release
 {: .no_toc }
 
-Release a product. Bump version, create Git tag, publish GitHub Release, publish to PyPI, and push a Docker image to Docker Hub.
+Release a product. Bump version, create the Git tag, publish the release on the forge (git.splent.io by default), publish to PyPI, and push a Docker image to Docker Hub.
 
 ---
 
@@ -26,7 +26,8 @@ Release a product. Bump version, create Git tag, publish GitHub Release, publish
 
 ```
 splent product:release [<version>] [--product <name>] [--skip-checks]
-                      [--no-github] [--no-pypi] [--allow-unfinished]
+                      [--no-github] [--no-pypi] [--no-docker]
+                      [--allow-unfinished] [--wait]
 ```
 
 | Argument / Option | Description |
@@ -34,11 +35,15 @@ splent product:release [<version>] [--product <name>] [--skip-checks]
 | `<version>` | Optional. Version to release (e.g. `v1.2.1`). If omitted, the semver wizard runs. |
 | `--product` | Override `SPLENT_APP`. |
 | `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. It does **not** bypass the channel gate. |
-| `--no-github` | Publish to PyPI only. The commit and the tag stay on this machine. |
-| `--no-pypi` | Publish to GitHub only. The product will not exist on PyPI for this version. |
+| `--no-github` | Publish to PyPI only. Nothing is pushed to the forge: the commit and the tag stay on this machine. |
+| `--no-pypi` | Publish to the forge only. The product will not exist on PyPI for this version. |
+| `--no-docker` | Do not build or push the Docker image for this version (a warning says so). |
 | `--allow-unfinished` | Release even though the previous version never finished publishing. |
+| `--wait` | If PyPI's new-project limit is spent, wait for it however long it takes. See [PyPI new-project limits](#pypi-new-project-limits). |
 
-A product publishes to **three** channels, and the Docker image is the last one, after GitHub and PyPI are already irreversible. That makes it the channel most able to diverge, so the [channel gate](/cli/release#the-channel-gate) verifies Docker Hub with the others, before anything moves.
+The flags `--no-github` and `--no-pypi` keep their historical names; "github" is the channel that pushes to whichever forge the workspace uses.
+
+A product publishes to **three** channels, and the Docker image is the last one, after the forge and PyPI are already irreversible. That makes it the channel most able to diverge, so the [channel gate](/cli/release#the-channel-gate) verifies Docker Hub with the others, before anything moves.
 
 ---
 
@@ -51,7 +56,7 @@ splent product:release
 ```
 
 ```
-  Fetching current version from GitHub...
+  Reading the current version...
   Current version: v1.0.3
 
   Bump type:
@@ -73,12 +78,12 @@ splent product:release
   docker   ready, credentials accepted for my-org/my_first_app
 
   version  1.0.4 written to pyproject.toml
-  commit   changes committed
+  commit   changes committed locally
   pypi     building package...
   pypi     upload complete
   tag      v1.0.4 created
   tag      v1.0.4 pushed to origin
-  github   release created: https://git.splent.io/...
+  github   release created https://git.splent.io/my-org/my_first_app/releases/tag/v1.0.4
   docker   logging into Docker Hub...
   docker   building image...
   docker   pushing images...
@@ -103,19 +108,23 @@ splent product:release v1.0.4 --product other_app
 
 ## Pipeline
 
-1. Validates environment credentials (GitHub, PyPI and Docker Hub).
+1. Validates environment credentials (forge, PyPI and Docker Hub).
 2. **Guards. All features must be pinned** (no editable features allowed).
-3. **[Channel gate](/cli/release#the-channel-gate)**, pass one, across all three channels.
+3. **[Channel gate](/cli/release#the-channel-gate)**, pass one, across all three channels. When the upload would create a new PyPI project, the new-project budget is checked here too, so a release that has to stop does so before the test run.
 4. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + [`product:test`](/cli/product/test). Aborts with no changes if either fails. Skip with `--skip-checks`.
-5. **Channel gate**, pass two. The binding one.
+5. **Channel gate**, pass two, and the new-project budget again. The binding one.
 6. Bumps the version in `<product>/pyproject.toml`, stages and commits.
 7. Cleans build artifacts, builds, and **uploads the package to PyPI**.
-8. Pushes `main`, creates and pushes the Git tag (`v<version>`), creates the GitHub Release.
+8. Pushes `main`, creates and pushes the Git tag (`v<version>`), creates the release on the forge.
 9. Builds and pushes Docker images to Docker Hub.
    - `<user>/<product>:<version>`
    - `<user>/<product>:latest`
 
 PyPI goes before anything is pushed, because a PyPI version can never be replaced or removed. If a later step fails, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command, which finishes what is missing (Docker image included) without bumping the version.
+
+### PyPI new-project limits
+
+The first release of a product creates its project on PyPI, and PyPI rate limits project creation separately from uploads (20 new projects per hour per user, with SPLENT stopping 2 short of that). When the budget is spent, the release waits with a countdown if the wait is at most about an hour, and otherwise stops before changing anything and says when to come back. Pass `--wait` to wait however long it takes. A new version of a product that already exists on PyPI never waits. See [PyPI new-project limits](/cli/release#pypi-new-project-limits) for the ledger and the environment variables.
 
 ### Feature pinning guard
 
@@ -141,7 +150,7 @@ A product release must be reproducible. If any feature is editable (no version p
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | Yes | PyPI API token |
 | `DOCKERHUB_USERNAME` | Yes | Docker Hub authentication |
 | `DOCKERHUB_PASSWORD` | Yes | Docker Hub password |
-| `SPLENT_FORGE_TOKEN` | Yes | The channel gate refuses to start without it. Also what keeps the semver wizard off the anonymous rate limit |
+| `SPLENT_FORGE_TOKEN` | Yes | Forge token (`GITHUB_TOKEN` is read as a fallback). The channel gate refuses to start without it. Also what keeps the semver wizard off the anonymous rate limit |
 
 Verify credentials before releasing.
 

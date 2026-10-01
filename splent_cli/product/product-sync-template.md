@@ -96,6 +96,9 @@ Re-renders the current templates and overwrites only the files that have changed
 
 ---
 
+{: .note }
+> Products created with an older CLI keep their old scripts and Dockerfiles until they are synced. Two recent fixes only reach an existing product this way: automatic seeding of a fresh development database (`scripts/03_initialize_migrations.sh` and `scripts/04_handle_migrations.sh`), and `pytest` in the dev image (`docker/Dockerfile.<name>.dev` installs `splent_framework[dev]`). Run `splent product:sync-template <product> --scripts --docker`, then rebuild the containers with `product:derive --dev`.
+
 ## Pairs well with
 
 - `product:drift`. Inspect what has drifted before syncing.

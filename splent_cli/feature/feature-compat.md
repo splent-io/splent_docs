@@ -21,11 +21,27 @@ Compare two features and report compatibility issues.
 splent feature:compat <feature_a> <feature_b> [--min-severity <level>] [--json]
 ```
 
+| Argument / Option | Description |
+|-------------------|-------------|
+| `<feature_a>`, `<feature_b>` | `name`, `namespace/name` or `name@version`. Looked up at the workspace root first (editable), then in `.splent_cache/features/<namespace>/` (the given version, or the first cached one). |
+| `--min-severity` | `error`, `warning` or `info` (default). Hide findings below this level. |
+| `--json` | Print the findings as a JSON array. |
+
 ---
 
 ## Description
 
 Compares the contracts of two specific features and reports conflicts. Useful when you want to check a new feature against an existing one before adding it to a product.
+
+What is compared, from each feature's `[tool.splent.contract]`.
+
+| Severity | Finding |
+|----------|---------|
+| error | The same route, or the same blueprint name, in both |
+| warning | The same model class, or the same service class, in both |
+| info | A hook slot both fill (both callbacks run), an env var both require, one feature declaring a dependency on the other |
+
+With no findings at or above `--min-severity`, it prints `✅ Compatible.`
 
 For validating all features in a product at once, use [`product:validate`](/cli/product/validate) instead.
 

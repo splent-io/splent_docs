@@ -30,8 +30,8 @@ Prints instructions for obtaining and setting up the two credentials that SPLENT
 
 | Token | Used by |
 |-------|---------|
-| `GITHUB_USER` + the forge token | `feature:release`, `feature:clone`, `feature:versions`, `feature:upgrade`, `feature:search`, `feature:install`, `check:github` |
-| `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `check:pypi` |
+| `GITHUB_USER` + the forge token (`SPLENT_FORGE_TOKEN`) | `feature:release`, `product:release`, `release:*`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:github`, and any clone of a private repository |
+| `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `product:release`, `release:*`, `check:pypi` |
 
 All tokens go in the **workspace `.env`** (loaded by the CLI container at startup).
 
@@ -47,20 +47,28 @@ All tokens go in the **workspace `.env`** (loaded by the CLI container at startu
 
 ## The forge token
 
-SPLENT talks to whichever git forge the workspace is configured against, so the
-variable you set depends on that forge. `splent tokens:setup` prints the right
-instructions for your workspace, and the two cases are below.
+SPLENT talks to whichever git forge the workspace is configured against,
+[git.splent.io](https://git.splent.io) (Forgejo) unless `SPLENT_FORGE_HOST`
+says otherwise. `splent tokens:setup` prints the instructions for the forge
+your workspace uses, and the two cases are below.
 
-The variable name follows the host. On `github.com` it stays `GITHUB_TOKEN`, as
-it always was. On any other forge it is `SPLENT_FORGE_TOKEN`.
+The variable to set follows the host. On any forge other than `github.com`
+it is `SPLENT_FORGE_TOKEN`. On `github.com` the CLI asks for `GITHUB_TOKEN`.
+Either way the CLI reads `SPLENT_FORGE_TOKEN` first and falls back to
+`GITHUB_TOKEN`, so an existing workspace keeps working while it migrates.
 
-### Self-hosted Forgejo
+`GITHUB_USER` keeps its historical name on every forge. It is your
+username there, and [`check:github`](/cli/check/github) compares it with
+the owner of the token.
 
-This is what the splent workspace uses, against `git.splent.io`.
+### git.splent.io (the default)
+
+Nothing but the token needs setting. The host, and SSH on port 2223, are
+the CLI's defaults.
 
 **How to get it**.
 
-1. Go to your forge, then **Settings** then **Applications** then **Access Tokens**
+1. Go to [git.splent.io](https://git.splent.io), then **Settings** then **Applications** then **Access Tokens**
 2. Click **Generate new token**
 3. Enable the scopes `write:repository` and `write:organization`
 4. Copy the token. It is shown only once
@@ -68,19 +76,36 @@ This is what the splent workspace uses, against `git.splent.io`.
 **Add to your `.env`**.
 
 ```
-SPLENT_FORGE_HOST=git.splent.io
-SPLENT_FORGE_SSH_PORT=2223
+GITHUB_USER=your-username
 SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
+
+### Another Forgejo or Gitea
+
+Same token steps on that host, plus where it is.
+
+```
+SPLENT_FORGE_HOST=git.example.org
+SPLENT_FORGE_SSH_PORT=2222
+SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+| Variable | Default |
+|----------|---------|
+| `SPLENT_FORGE_HOST` | `git.splent.io` |
+| `SPLENT_FORGE_SSH_HOST` | `SPLENT_FORGE_HOST` |
+| `SPLENT_FORGE_SSH_PORT` | `2223` on git.splent.io, `22` anywhere else |
+| `SPLENT_FORGE_API` | `https://<host>/api/v1` (`https://api.github.com` for github.com) |
+| `SPLENT_FORGE_KIND` | `github` for github.com, `forgejo` for anything else |
 
 {: .note }
 `SPLENT_FORGE_SSH_PORT` is only needed when the forge serves git over SSH on a
 port other than 22. Two Forgejo instances behind one public address cannot
 share a port, because SSH carries no server name to route on.
 
-### GitHub
+### github.com
 
-Still the default when `SPLENT_FORGE_HOST` is unset.
+Only when the workspace sets `SPLENT_FORGE_HOST=github.com`.
 
 **How to get it**.
 
@@ -93,6 +118,7 @@ Still the default when `SPLENT_FORGE_HOST` is unset.
 **Add to your `.env`**.
 
 ```
+SPLENT_FORGE_HOST=github.com
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
@@ -118,12 +144,19 @@ TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 {: .note }
 `TWINE_USERNAME` is always the literal string `__token__`, not your PyPI username.
+`PYPI_USERNAME` / `PYPI_PASSWORD` are accepted as alternatives.
+
+A token scoped to one project can only upload that project. Releasing a
+package that is not on PyPI yet creates the project, which needs an
+account-wide token, and is subject to PyPI's
+[new-project limits](/cli/release#pypi-new-project-limits).
 
 ---
 
 ## Verify
 
-Once the tokens are set, confirm they work.
+Once the tokens are set, reload them with `source .env` and confirm they
+work.
 
 ```
 splent check:github
@@ -134,6 +167,6 @@ splent check:pypi
 
 ## See also
 
-- [`check:github`](/cli/check/github). Verify GitHub token and connectivity
+- [`check:github`](/cli/check/github). Verify the forge token and connectivity
 - [`check:pypi`](/cli/check/pypi). Verify PyPI credentials
 - [`feature:release`](/cli/feature/release). Requires both tokens

@@ -86,7 +86,8 @@ needs the container or the `.env` itself.
 | `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | Real **host** path of the workspace. Used so product containers (docker-in-docker) bind-mount the correct host folder. |
 | `SPLENT_APP` | `splent product:select` | The active product. Absent = *detached mode*. |
 | `SPLENT_ENV` | `splent env:set` | Target environment (`dev` / `prod`). Optional, defaults to `dev`. |
-| `GITHUB_USER` / `SPLENT_FORGE_TOKEN` | you | Credentials for cloning/releasing features over HTTPS. |
+| `GITHUB_USER` / `SPLENT_FORGE_TOKEN` | you | Credentials for cloning/releasing features over HTTPS. `SPLENT_FORGE_TOKEN` falls back to `GITHUB_TOKEN` when unset. |
+| `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API` | you (optional) | Which git forge hosts the features. Empty means `git.splent.io` (SSH on port 2223). Set them to use another Forgejo, Gitea or `github.com`. |
 | `TWINE_USERNAME` / `TWINE_PASSWORD` | you | PyPI credentials for publishing. |
 
 {: .note }
@@ -122,9 +123,13 @@ Every lifecycle target runs `scripts/preflight_cli.sh` first. It makes the follo
 6. The container exists, is running, and has the Docker socket mounted
    *(only when checking a specific container)*.
 
-A **hard** problem (duplicate/malformed keys, missing `.env`) stops the run; a
+A **hard** problem (duplicate/malformed keys) stops the run; a
 **recoverable** one (stale host path, dangling product) only warns and points
-you at the repair command.
+you at the repair command. A **missing** `.env` is not a problem here: on a new
+workspace the pre-flight prints
+`• .env not created yet (make setup creates it from .env.example)` and carries
+on, because `make setup` creates it right after. (Run on its own,
+[`make env-check`](/cli/manage/env-check) still fails on a missing `.env`.)
 
 {: .highlight }
 The pre-flight runs twice during `make setup`, once **before** starting the

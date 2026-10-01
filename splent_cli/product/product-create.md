@@ -15,7 +15,7 @@ Scaffold a new product inside the workspace.
 
 {: .warning }
 > **`product:create` does NOT build a runnable product. It only generates the scaffolding.**
-> It writes the directory skeleton (Docker files, scripts, `src/`, `pyproject.toml`, UVL scaffold) with **zero features** selected and **nothing built**. There are no installed dependencies, no database, no containers, and no running server at this point.
+> It writes the directory skeleton (Docker files, scripts, `src/`, `pyproject.toml` with the SPL pin) with **zero features** selected and **nothing built**. There are no installed dependencies, no database, no containers, and no running server at this point.
 >
 > Turning the scaffold into a working application is a separate, later sequence.
 > 1. `product:select`. Make it the active product
@@ -28,8 +28,17 @@ Scaffold a new product inside the workspace.
 ## Usage
 
 ```
-splent product:create <product_name>
+splent product:create <product_name> [--spl <name>] [--spl-doi <doi>] [--force]
 ```
+
+| Option | Description |
+|--------|-------------|
+| `--spl <name>` | SPL model to derive from. Without it, the command lists the models the workspace knows and asks you to pick one. |
+| `--spl-doi <doi>` | DOI of the SPL model, when this workspace has never seen it before. Recorded in the product's `[tool.splent.spl_model]`. |
+| `--force` | Overwrite the product if it already exists (the existing directory is deleted first). |
+| `--features-file <path>` | Accepted for compatibility; currently not used. |
+
+The command runs in detached mode only: deselect the active product first (`splent product:deselect`).
 
 ---
 
@@ -43,7 +52,7 @@ splent product:create sample_splent_app
 The product name must be unique inside the workspace and must be a valid Python identifier (lowercase, underscores).
 
 {: .warning }
-If the CRC32-based port generation produces ports that collide with an existing product in the workspace, a warning is displayed. Review the generated Docker files and adjust ports if needed.
+Ports are derived from `crc32(<product_name>) % 1000` (web `5000+offset`, database `33060+offset`, Locust `8089+offset`). If one of them collides with a port in another product's `docker/docker-compose.dev.yml`, a warning is displayed. Review the generated Docker files and adjust ports if needed.
 
 ---
 
@@ -51,9 +60,9 @@ If the CRC32-based port generation produces ports that collide with an existing 
 
 Generates a fully scaffolded product from official Jinja templates. No manual setup is required.
 
-The template context includes a `network_name` variable (defaults to `splent_network`) used in generated Compose files.
+The generated Compose files attach to an external network declared as `splent_network`, whose real name is `${SPLENT_NETWORK:-splent_network}`. The merged product `.env` sets `SPLENT_NETWORK` to a network of the product's own, so two products never share one.
 
-During creation, the command prompts you to select one of the SPL models the workspace knows. If the model is not on disk it is fetched from UVLHub, and the DOI is recorded in the new product under `[tool.splent.spl_model]` so any clone can resolve it. Pass `--spl <name> --spl-doi <doi>` to name a model this workspace has never seen.
+During creation, the command prompts you to select one of the SPL models the workspace knows (working copies, cache entries, and the sample line `sample_splent_spl`, whose DOI ships with the CLI). If the model is not on disk it is fetched from UVLHub, and the pin (mirror, DOI, concept DOI, version and file name) is recorded in the new product under `[tool.splent.spl_model]` so any clone can resolve it. If the download fails, the product is still created and a warning tells you to fetch the model before deriving. If no DOI is known, the command says so and suggests `spl:publish` followed by `spl:pin`. Pass `--spl <name> --spl-doi <doi>` to name a model this workspace has never seen.
 
 After creation, the product has **no features**. Configure them with `product:configure`, or add them individually with `feature:attach` or `feature:add`.
 
@@ -85,16 +94,15 @@ After creation, the product has **no features**. Configure them with `product:co
     │   ├── 04_handle_migrations.sh
     │   ├── 05_0_start_app_dev.sh
     │   └── 05_1_start_app_prod.sh
-    ├── uvl/
-    │   └── <product_name>.uvl          ← UVL variability model scaffold
     ├── src/
+    │   ├── __init__.py
     │   └── <product_name>/
     │       ├── __init__.py
     │       ├── config.py
     │       ├── errors.py
     │       ├── logging.py
-    │       ├── static/
-    │       └── templates/
+    │       ├── static/          ← css/, js/, favicon.svg
+    │       └── templates/       ← base_template.html, 400.html, 401.html
     ├── pyproject.toml
     ├── package.json
     ├── .gitignore
@@ -115,11 +123,21 @@ version = "0.0.1"
 requires-python = ">=3.13"
 
 [tool.splent]
-spl = "<spl_name>"
+cli_version = "<cli version>"
 features = []
+features_dev = []
+features_prod = []
+spl = "<spl_name>"
+
+[tool.splent.spl_model]
+mirror = "uvlhub.io"
+doi = "<doi>"
+concept_doi = "<concept doi>"
+version = "<version>"
+file = "<file>.uvl"
 ```
 
-The `spl` field references the SPL from the catalog. Features are populated via `product:configure` or manually with `feature:attach` / `feature:add`.
+The `spl` field names the SPL model; it is resolved from the working copy `splent_spl_<name>/`, then `.splent_cache/spls/`, then downloaded from UVLHub with the DOI in `[tool.splent.spl_model]`. The model itself is never stored in the product. Features are populated via `product:configure` or manually with `feature:attach` / `feature:add`. The generated file also declares the layout hooks of `base_template.html` under `[tool.splent.layout]`.
 
 ### Startup scripts
 
@@ -133,9 +151,16 @@ The startup pipeline runs in numbered order.
 | `02_0_db_wait_connection.sh` | Wait for MariaDB to be ready |
 | `02_1_db_create_db_test.sh` | Create the test database |
 | `02_2_db_create_splent_migrations.sh` | Create the `splent_migrations` tracking table |
-| `03_initialize_migrations.sh` | Run `splent db:migrate` (generate migration files) |
-| `04_handle_migrations.sh` | Run `splent db:upgrade` (state becomes `migrated`) |
+| `03_initialize_migrations.sh` | Record whether the database is fresh (no tables besides `splent_migrations`), then run `splent db:upgrade` |
+| `04_handle_migrations.sh` | Run `splent db:upgrade` (state becomes `migrated`); on a fresh database with `RUN_DB_SEED=true`, run `splent db:seed -y` |
 | `05_0_start_app_dev.sh` | Start Flask dev server (state becomes `active`) |
+| `05_1_start_app_prod.sh` | Start the production server |
+
+The dev entrypoint runs `00` to `05_0`; the prod entrypoint skips `00`, `01` and `02_1` and ends with `05_1`.
+
+**Seeding.** `RUN_DB_SEED` is `true` in `.env.dev.example` and `false` in `.env.prod.example`, so a development product seeds itself the first time it starts on an empty database (the first `product:derive --dev`, or after its volumes are removed) and never again after that. Run [`db:seed`](/cli/database/seed) to seed by hand.
+
+**Dev image.** `Dockerfile.<product_name>.dev` installs the workspace `splent_framework` (with its `dev` extra, which brings `pytest` for `feature:test` and `product:test`) and `splent_cli` in editable mode, then the product itself.
 
 ---
 

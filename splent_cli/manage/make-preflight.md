@@ -34,6 +34,18 @@ The host-side `scripts/preflight_cli.sh`, without touching any container.
 
 Exit code is `1` if a hard problem is found, `0` otherwise.
 
+{: .note }
+> A workspace `.env` that does not exist yet is **not** a failure here. Before
+> the first `make setup` there is no `.env`, so the pre-flight prints an info
+> line and passes:
+>
+> ```
+>   • .env not created yet (make setup creates it from .env.example)
+> ```
+>
+> Only the standalone [`make env-check`](/cli/manage/env-check) treats a
+> missing `.env` as an error.
+
 ## When to use
 
 To diagnose your machine before running [`make setup`](/cli/manage/setup), e.g.

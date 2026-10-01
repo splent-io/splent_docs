@@ -53,7 +53,10 @@ This command does the following.
   - `.env.<env>.example` if present (`dev` or `prod`)
   - otherwise `.env.example`
 
-If `--dev` / `--prod` is not provided, it can use `SPLENT_ENV=dev|prod`.
+If `--dev` / `--prod` is not provided, it uses `SPLENT_ENV=dev|prod`, and stops if neither is set (also when only showing the status). An existing `docker/.env` is never overwritten.
+
+{: .note }
+The feature is matched against the **beginning** of each entry in `pyproject.toml`, so pass it as the entry is written, namespace included (for example `splent_io/splent_feature_auth`). A bare `splent_feature_auth` matches only entries written without a namespace.
 
 ---
 

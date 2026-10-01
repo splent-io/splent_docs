@@ -84,7 +84,7 @@ def inject_context_vars(app):
 | `children` | no | Sub-entries rendered as a dropdown under the entry: a list of `{"label", "href"}` dicts, or a zero-argument callable returning that list. A callable is resolved on every render, so an entry can list content that changes at runtime without re-registering. Defaults to `None` (a plain link). |
 
 The call is **idempotent by `key`**. Registering the same key twice does not
-create a duplicate entry.
+create a duplicate entry; the last registration wins.
 
 ### Dropdowns (`children`)
 

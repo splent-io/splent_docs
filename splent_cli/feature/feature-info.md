@@ -50,8 +50,12 @@ already installed and prints the exact `feature:install` command if not.
 
 1. The marketplace index (local `.splent_cache/marketplace/index.json`,
    or `SPLENT_INDEX_URL`).
-2. Live fallback. With no index available, the command reads the feature's
-   `pyproject.toml` straight from GitHub at its latest released tag.
+2. Live fallback. When there is no index, or the index does not list the
+   feature, the command reads the feature's `pyproject.toml` straight from
+   the forge (`git.splent.io` by default) at its latest released tag. A bare
+   name is looked up under `splent-io` (override with `SPLENT_DEFAULT_ORG`).
+   The card then shows `source: github (live)`, a historical label, whatever
+   the forge.
 
 Either way the information is the real `[tool.splent.contract]`, never a
 copy maintained by hand.

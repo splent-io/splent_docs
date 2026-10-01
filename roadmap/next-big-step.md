@@ -83,7 +83,7 @@ splent feature:impact splent_feature_auth
 
 ### Why it matters
 
-- Turns SPLENT into a **native CI/CD system for SPL**, not a wrapper around GitHub Actions, but a tool that understands variability.
+- Turns SPLENT into a **native CI/CD system for SPL**, not a wrapper around a CI service (Forgejo or GitHub Actions), but a tool that understands variability.
 - Essential when you have 5+ products sharing features. Without this, every feature release is a leap of faith.
 
 ### Relationship to Option A

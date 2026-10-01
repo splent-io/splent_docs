@@ -47,7 +47,7 @@ the model out.
 
 | File | Contents |
 |------|----------|
-| `metadata.toml` | `[spl]` name and description, and an `[spl.uvl]` block with the mirror and empty DOI fields |
+| `metadata.toml` | `[spl]` name and description, and an `[spl.uvl]` block with the mirror, empty DOI, concept DOI and version fields, and the file name |
 | `<name>.uvl` | A minimal **valid** model, the root feature and nothing else. No empty `mandatory` or `optional` group, which UVL rejects. Tabs, consistent with [`spl:add-feature`](/cli/spl/add-feature) |
 | `.gitignore` | Ignores `*.uvl.bak` only |
 

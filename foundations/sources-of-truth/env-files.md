@@ -107,7 +107,7 @@ Feature values override product values (via `update`). This allows features to i
 | `REDIS_URL` | Redis feature | Framework (session store), app code |
 | `REDIS_HOST_PORT` | Redis feature | Docker Compose (port mapping) |
 | `MAIL_SERVER` / `MAIL_PORT` | Mail feature | Framework (Flask-Mail), app code |
-| `RUN_DB_SEED` | Product env | Startup script `04_handle_migrations.sh` |
+| `RUN_DB_SEED` | Product env | Startup script `04_handle_migrations.sh` (seeds only a database that `03_initialize_migrations.sh` found empty) |
 | `GUNICORN_WORKERS` | Operator | Production entrypoint (default `2*nproc+1`) |
 | `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default `120`) |
 | `SELENIUM_GRID_URL` | Developer/CI | Framework (E2E driver; attach to a Selenium Grid) |

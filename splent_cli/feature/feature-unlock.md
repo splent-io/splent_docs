@@ -22,9 +22,9 @@ splent feature:unlock [<feature_name>] [--all] [--force]
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | Feature to convert (`splent_feature_auth` or `auth`). |
+| `<feature_name>` | Feature to convert, by its package name (`splent_feature_auth` or `splent-io/splent_feature_auth`). Looked up in `features`, `features_dev` and `features_prod`. |
 | `--all` | Convert every versioned feature declared in `pyproject.toml`. |
-| `--force` | Bypass lifecycle state guards (see below). |
+| `--force` | Accepted, but currently has no effect (see below). |
 
 ---
 
@@ -33,7 +33,7 @@ splent feature:unlock [<feature_name>] [--all] [--force]
 Convert a single feature.
 
 ```
-splent feature:unlock auth
+splent feature:unlock splent_feature_auth
 ```
 
 Convert all versioned features at once.
@@ -48,6 +48,7 @@ splent feature:unlock --all
   auth (v1.2.7) -> editable
     copying to workspace root...
     reinstalling in web container...
+    compiling assets...
     ready.
 ```
 
@@ -59,18 +60,20 @@ For each versioned feature, this command does the following.
 
 1. Copies the versioned snapshot from `.splent_cache/` to the **workspace root** (`/workspace/<feature_name>/`).
 2. Unlocks files (restores write permissions, since cached features are read-only).
-3. Switches the Git working copy to the `main` branch.
-4. Fixes the Git remote origin (SSH or HTTPS depending on env).
-5. Removes the `@version` from `pyproject.toml`.
-6. Replaces the versioned symlink (`→ cache`) with an editable symlink (`→ workspace root`).
-7. Runs `pip install -e` in the web container so the running Flask process picks up the new path.
-8. Touches `__init__.py` to trigger `watchmedo auto-restart`. **No manual restart needed**.
+3. Points the Git remote `origin` at the configured forge (SSH when an SSH key can reach it, `ssh://git@git.splent.io:2223/...` by default; HTTPS otherwise), restores the normal branch fetch refspec, fetches, switches to `main` and pulls. This also repoints a checkout cloned from a previous forge.
+4. Removes the `@version` from `pyproject.toml`.
+5. Replaces the versioned symlink (`→ cache`) with an editable symlink (`→ workspace root`).
+6. Runs `pip install -e` in the web container so the running Flask process picks up the new path. **No manual restart needed**.
+7. Compiles the feature's webpack assets in the web container, when it has a `webpack.config.js`.
+8. Checks, through the forge API and only when a token is set, whether you can push to the repository, and if not suggests [`feature:fork`](/cli/feature/fork).
 
-Features that are already editable (no `@version`) are skipped silently.
+If the Git step fails, a copy made by this run is removed again, so a feature is never left half converted.
+
+Features that are already editable (no `@version`) are reported as `already editable` and skipped.
 
 ### `--force`
 
-If a feature has applied migrations (state `migrated` or `active`), unlock is blocked to prevent data loss. Rolling back migrations on an editable copy could differ from the pinned version. Run `splent db:rollback <feature>` first, or use `--force` if you know what you're doing.
+The lifecycle table lists `feature:unlock` as blocked for `migrated` and `active` features, but the command does not consult it yet: unlock runs whatever the feature's state, and `--force` changes nothing.
 
 ---
 

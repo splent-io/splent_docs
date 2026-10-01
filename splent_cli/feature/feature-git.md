@@ -43,7 +43,7 @@ splent feature:git auth checkout -b fix/my-fix
 ### Example output
 
 ```
-  📁 /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.7
+  📁 /workspace/splent_feature_auth
 On branch main
 Changes not staged for commit:
   modified:   src/splent_io/splent_feature_auth/tests/unit/test_auth_service.py
@@ -53,13 +53,15 @@ Changes not staged for commit:
 
 ## Description
 
-Resolves the feature's root directory from the local cache and executes `git <git_args>` inside it. The resolved path is printed before the git output so you always know which directory is being targeted.
+Resolves the feature's root directory and executes `git <git_args>` inside it. The resolved path is printed before the git output so you always know which directory is being targeted.
 
 Resolution order.
 
-1. Symlinks in `{product}/features/{namespace}/` (resolves to the cache entry).
+1. Symlinks in `{product}/features/{namespace}/`, resolved to their target: the workspace root for an editable feature, the cache entry for a pinned one.
 2. `.splent_cache/features/{namespace}/{name}[@version]/` directly.
-3. Bare directory at `/workspace/{name}/` (legacy manual clone).
+3. The directory `/workspace/{name}/` at the workspace root.
+
+A pinned snapshot is a shallow, read-only clone of a tag, so write operations belong in the editable copy (see [`feature:unlock`](/cli/feature/unlock)).
 
 The git exit code is propagated, so `feature:git` is safe to use in scripts and CI steps.
 

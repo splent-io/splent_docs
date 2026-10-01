@@ -25,7 +25,7 @@ splent product:deploy [--ci] [--down]
 | Option | Description |
 |--------|-------------|
 | `--ci` | Non-interactive mode for CI/CD pipelines. Variables marked `<SET>` are read from system environment variables instead of prompting. |
-| `--down` | Stop the running deployment instead of starting it. |
+| `--down` | Stop the running deployment instead of starting it (same `<product>_deploy` project and `.env.deploy` it was started with). |
 
 ---
 
@@ -39,10 +39,10 @@ It does the following.
 2. **Creates** `.env.deploy` from the template if it doesn't exist.
 3. **Syncs** `.env.deploy` with the template. Infrastructure variables are updated from the template, user-configured values (those that were `<SET>` and filled in) are preserved. This means you can re-run `product:build` + `product:deploy` without losing your passwords or domain settings.
 4. **Prompts** interactively for variables with `<SET>` values, offering an answer wherever one can be made up so the ordinary deploy is Enter, Enter, Enter. `SECRET_KEY` is generated without asking. Passwords and other secrets get a random default. `MARIADB_DATABASE` and `MARIADB_USER` default to `<product>_db` and `<product>_db_user`. Values only the operator knows (a mail host, a trusted proxy, keys issued by a third party) are asked without a default. In `--ci` mode, every `<SET>` is read from system environment variables instead.
-5. **Sets `SPLENT_ENV=prod`** in the product's `.env` so the workspace knows the active environment.
+5. **Sets `SPLENT_ENV=prod`** in the product's `docker/.env` so the workspace knows the active environment.
 6. **Checks for port conflicts** and offers to stop conflicting containers.
-7. **Deploys** with `docker compose -f docker-compose.deploy.yml --env-file .env.deploy up -d --build`.
-8. **Health checks** the app and shows the URL.
+7. **Deploys** under its own Compose project, `<product>_deploy`, with `docker compose -p <product>_deploy -f docker-compose.deploy.yml --env-file .env.deploy up -d --build`. The project name keeps two products deployed on one host apart; containers still running under the old shared `docker` project are reported with the command to remove them.
+8. **Health checks** the app (up to about 90 seconds, inside `<product>_web_deploy`) and shows the URL.
 
 ### Environment sync strategy
 
@@ -80,10 +80,12 @@ splent product:deploy
 ## CI/CD example
 
 ```bash
-export DB_PASSWORD=secret
-export SECRET_KEY=abc123
+export MARIADB_DATABASE=my_first_app_db
+export MARIADB_USER=my_first_app_db_user
+export MARIADB_PASSWORD=secret
+export MARIADB_ROOT_PASSWORD=rootsecret
 splent product:build
 splent product:deploy --ci
 ```
 
-In `--ci` mode, every `<SET>` placeholder in `.env.deploy.example` is resolved from the corresponding system environment variable. If a variable is missing, the command fails with an error.
+In `--ci` mode, every `<SET>` placeholder in `.env.deploy.example` is resolved from the corresponding system environment variable, except `SECRET_KEY`, which is always generated. If a variable is missing, the command fails with an error listing the missing names.

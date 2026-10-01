@@ -10,7 +10,7 @@ nav_order: 11
 # check:releases
 {: .no_toc }
 
-Report GitHub and PyPI divergence for every releasable package in the
+Report forge and PyPI divergence for every releasable package in the
 workspace.
 
 ---
@@ -54,7 +54,7 @@ report silently incomplete for exactly the packages
 |--------|---------|
 | Tagged but not on PyPI | A git tag exists that the package never reached PyPI under |
 | On PyPI with no tag | A published version whose source nobody can find |
-| Tagged with no GitHub release | The tag is there and the Release was never created |
+| Tagged with no GitHub release | The tag is there and the release on the forge was never created |
 
 The third one is answered for **every** tag from one listing of the
 releases, not sampled from the newest tag. A feature released again after
@@ -64,14 +64,18 @@ Versions are compared on the number alone, so `v1.2.3` and `1.2.3` are the
 same release, and each channel keeps its own spelling in the output.
 
 A package that declares `channels = ["github"]` in
-`[tool.splent.release]` is only checked against GitHub, and is reported as
+`[tool.splent.release]` is only checked against the forge, and is reported as
 `github only by declaration`.
+
+The output says "GitHub" for the forge whichever host it is (the channel
+keeps its historical name). Tags and releases are read from the
+configured forge, [git.splent.io](https://git.splent.io) by default.
 
 ---
 
 ## It never turns a failed lookup into a finding
 
-"GitHub would not answer" and "there are no tags" are different facts.
+"The forge would not answer" and "there are no tags" are different facts.
 "PyPI would not answer" and "nothing is published" are different facts.
 A report that mixes them sends someone to republish packages that are
 fine.
@@ -116,8 +120,17 @@ Exit status is non zero when anything diverged or could not be checked.
 
 ## Environment
 
-`SPLENT_FORGE_TOKEN` is not required, but without it the forge rate limits the
-listing quickly and the command says so at the end of every run.
+A token is not required, but without one the forge rate limits the
+listing quickly and private repositories are invisible. This command reads
+the token from `GITHUB_TOKEN` only, not from `SPLENT_FORGE_TOKEN`, and
+without it prints at the end of every run
+
+```
+  Set GITHUB_TOKEN to avoid rate limits on this command.
+```
+
+On a workspace that only sets `SPLENT_FORGE_TOKEN`, set `GITHUB_TOKEN` to
+the same value for this command.
 
 ---
 

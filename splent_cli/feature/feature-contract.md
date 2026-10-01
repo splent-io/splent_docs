@@ -73,7 +73,9 @@ The command does the following.
 No version bump. No git tag. No publish.
 
 {: .note }
-After writing the contract, the command checks if `config.py` is missing or stale and offers to run `feature:inject-config` to regenerate it.
+After writing the contract, the command checks if `config.py` is missing or stale and offers to run `feature:inject-config` to regenerate it. On every run it also reports settings the feature reads with `os.getenv` but does not declare under `[tool.splent.config]` (credentials and framework variables such as `SPLENT_APP` are not reported).
+
+Entries you list under `requires.features_manual` and `provides.routes_manual` are merged into the inferred `requires.features` and `provides.routes`, for dependencies and routes a source scan cannot see.
 
 ### Feature resolution
 
@@ -81,10 +83,10 @@ The command accepts features in multiple formats.
 
 | Input | Resolves to |
 |-------|-------------|
-| `splent_feature_auth` | Latest cached version (e.g., `splent_feature_auth@v1.2.7`) |
+| `splent_feature_notes` | The editable feature at the workspace root, `<workspace>/splent_feature_notes/`, when it exists |
+| `splent_feature_auth` | Otherwise a cached copy: `.splent_cache/features/splent_io/splent_feature_auth/`, or the last `splent_feature_auth@*` directory in name order |
 | `splent-io/splent_feature_auth` | Same, with explicit org |
-| `splent-io/splent_feature_auth@v1.2.7` | Exact version in cache |
-| `splent_feature_notes` | Editable (unversioned) feature in cache |
+| `splent-io/splent_feature_auth@v1.2.7` | Workspace root first, then that exact version in the cache |
 
 ### Shared logic with feature:release
 
@@ -96,31 +98,36 @@ The command accepts features in multiple formats.
 
 ```
   feature:contract — splent_feature_auth
-  ────────────────────────────────────────────────────
-
+  ────────────────────────────────────────────────────────────
   🔍 Scanning source code…
-
   Inferred contract:
 
+  [tool.splent.contract]
+  archetype  = "full"
+
   [tool.splent.contract.provides]
-  routes       = ["/login", "/logout", "/signup/"]
-  blueprints   = ["auth_bp"]
-  models       = ["User"]
-  commands     = []
-  hooks        = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
-  services     = ["AuthenticationService"]
-  docker       = []
-  signals      = ["user_registered", "user_logged_in"]
+  routes     = ["/login", "/logout", "/signup/"]
+  blueprints = ["auth_bp"]
+  models     = ["User"]
+  commands   = []
+  hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
+  services   = ["AuthenticationService"]
+  signals    = ["user_registered", "user_logged_in"]
   translations = ["en", "es"]
+  docker     = []
 
   [tool.splent.contract.requires]
   features   = []
+  features_optional = []
   env_vars   = []
   signals    = ["profile_updated"]
 
   [tool.splent.contract.extensible]
-  hooks    = true
-  signals  = true
+  services   = ["AuthenticationService"]
+  templates  = []
+  models     = ["User"]
+  hooks      = []
+  routes     = False
 
   ✅ Contract is already up to date.
 ```
@@ -170,7 +177,7 @@ When changes are detected, the output looks like this.
 
 ## Requirements
 
-- The feature must exist in `.splent_cache/features/` (cloned or synced).
+- The feature must exist at the workspace root (editable) or in `.splent_cache/features/` (cloned or synced). Otherwise the command stops and suggests `splent feature:clone`.
 
 ---
 

@@ -10,7 +10,8 @@ nav_order: 7
 # check:deps
 {: .no_toc }
 
-Verify that every feature's declared dependencies are satisfied and that signal-based connections between features are intact.
+Validate that the features' code only depends on the features the UVL
+model says it may depend on.
 
 ---
 
@@ -20,46 +21,54 @@ Verify that every feature's declared dependencies are satisfied and that signal-
 splent check:deps
 ```
 
+Needs an active product. The UVL is the product's SPL model
+(`[tool.splent].spl`, resolved from the working copy or the cache, and
+fetched from UVLHub when it is pinned but not on disk yet), or the legacy
+`[tool.splent.uvl].file` under the product's `uvl/` directory.
+
 ## What it checks
 
-| Check | Pass | Fail/Warn |
-|-------|------|-----------|
-| Declared dependencies | All `requires` entries in `feature.toml` resolve to an installed feature | Fail (missing dependency) |
-| Signal connections | Importing a feature's `signals.py` succeeds and all `@<signal>.connect` handlers register without errors | Warn (import error or missing signal source) |
-| Circular dependencies | No circular `requires` chains detected | Fail (cycle found) |
-| Version compatibility | Dependent feature's version constraint is satisfied by the installed version | Warn (version mismatch) |
+A constraint `A => B` in the UVL means `A` depends on `B`, so `A` may use
+`B`. For every feature of the model that is present under the product's
+`features/` directory, the command scans the feature's source for uses of
+other features of the model.
 
-## Signal validation
+| Scanned | What counts as a use |
+|---------|----------------------|
+| `.py` files | `from splent_io.splent_feature_<x> ...` or `import splent_io.splent_feature_<x>` |
+| `.html` templates | `url_for('<x>.endpoint', ...)`, where `<x>` is another feature's short name |
 
-Since v1.2.7, features use [blinker signals](/foundations/feature-lifecycle/signals) for cross-feature business logic. `check:deps` verifies the following.
+Each use is then classified.
 
-1. The emitting feature (e.g., `splent_feature_auth`) is installed and its signal (e.g., `user_registered`) is importable.
-2. Each listening feature's `signals.py` can import and connect to the signal without errors.
-3. No listener references a signal from a feature that is not declared in `pyproject.toml`.
+| Result | Meaning |
+|--------|---------|
+| `[✔]` allowed | The UVL has `A => B` |
+| `[✖]` INVERTED | The UVL says the opposite, `B => A` |
+| `[✖]` UNDECLARED | No UVL constraint between the two |
+
+A feature of the model that is not in the product's `features/` directory
+is listed as `(not in cache, skipped)`.
 
 ## Example output
 
 ```
-  Dependency check — sample_splent_app
-  ─────────────────────────────────────────────────────────────────────
-  splent_feature_profile
-    [✔] requires splent_feature_auth          → v1.2.7 installed
-    [✔] signal  user_registered               → connected
+  admin  (not in cache, skipped)
+  [✔] auth — no cross-feature dependencies
+  [✔] profile imports auth  (allowed: profile => auth)
+  [✖] reset references (template) profile  UNDECLARED — no UVL constraint between reset and profile
 
-  splent_feature_confirmemail
-    [✔] requires splent_feature_mail          → v1.2.7 installed
-    [✔] signal  user_registered               → connected
+  1 violation(s) found. Fix the code or update the UVL.
+```
 
-  splent_feature_reset
-    [✔] requires splent_feature_mail          → v1.2.7 installed
+Exit code is `1` when there is any violation. With none it ends with
 
-  ─────────────────────────────────────────────────────────────────────
-  All dependency checks passed.
+```
+  ✅ All cross-feature imports are consistent with UVL (<n> checks passed).
 ```
 
 ## See also
 
-- [Feature lifecycle (Signal-based decoupling)](/foundations/feature-lifecycle/signals). The pattern `check:deps` validates
+- [check:contracts](/cli/check/contracts). Contracts and UVL constraints tell the same story
+- [spl:add-constraints](/cli/spl/add-constraints). Add the missing constraints interactively
 - [check:features](/cli/check/features). Validates cache, symlinks, and install state
-- [feature:status](/cli/feature/status). Lifecycle state (declared to active)
 - [feature:order](/cli/feature/order). Topological install order based on dependencies

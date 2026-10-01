@@ -134,9 +134,10 @@ This is the only state observable by end users.
 
 ## disabled
 
-Installed (and possibly migrated) but **not** activated at runtime. Blueprints are not registered.
+Installed (and possibly migrated) but **not** activated at runtime. Intended for gradual rollout, feature flags, or experimental functionality.
 
-Useful for gradual rollout, feature flags, or experimental functionality.
+{: .warning }
+`disabled` is a reserved state today. The manifest accepts it, but no command sets it, and `FeatureManager` does not read the manifest: a feature declared in `pyproject.toml` is loaded whatever its recorded state. To keep a feature out of a product, remove it from `pyproject.toml` (or put it in `features_dev` / `features_prod`).
 
 ---
 

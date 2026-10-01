@@ -35,7 +35,7 @@ No options. The command is fully interactive.
 
 ## Description
 
-`product:configure` reads the UVL model from the SPL catalog, walks the entire feature tree interactively, and writes the resulting feature selection to the product's `pyproject.toml`.
+`product:configure` reads the UVL model of the product's SPL (working copy, cache, or UVLHub by DOI), walks the entire feature tree interactively, and writes the resulting feature selection to the product's `pyproject.toml`.
 
 The configurator respects all UVL group semantics.
 
@@ -55,9 +55,9 @@ The configurator respects all UVL group semantics.
 4. Propagates constraints in real-time (implications, exclusions, parent-chain activation)
 5. Shows auto-selected and blocked features as propagation resolves them
 6. Validates the final configuration against the UVL model (SAT check via Flamapy)
-7. Clears existing feature entries and symlinks
-8. Resolves versions from cache or PyPI
-9. Writes the new feature list to `[tool.splent.features]` in `pyproject.toml`
+7. Resolves a version for each selected feature from the cache or PyPI
+8. Writes the new lists to `features`, `features_dev` and `features_prod` under `[tool.splent]` in `pyproject.toml`, according to the `env` each feature's contract declares (a `pyproject.toml.bak` backup is written first)
+9. Removes the old symlinks under `<product>/features/`, so `product:resolve` recreates them
 
 ---
 
@@ -67,27 +67,27 @@ The configurator propagates constraints after every user selection.
 
 | Rule | Direction | Example |
 |------|-----------|---------|
-| A selected and A => B | Forward | Selecting `confirmemail` auto-selects `auth` |
+| A selected and A => B | Forward | Selecting `confirmemail` auto-selects `mail` |
 | Child selected => parent selected | Forward | Selecting a leaf activates its ancestor chain |
 | Parent selected => mandatory children | Forward | Selecting a group parent adds mandatory children |
-| A selected and A excludes B | Exclusion | Selecting `filesystem_session` blocks `redis_session` |
-| B excluded and A => B | Contrapositive | If `auth` is blocked, anything that requires `auth` is also blocked |
+| A selected and A excludes B | Exclusion | With `session_filesystem excludes redis`, selecting `session_filesystem` blocks `redis` |
+| B excluded and A => B | Contrapositive | If `redis` is blocked, `session_redis` (which requires `redis`) is also blocked |
 
 The propagation runs in a fixed-point loop until no more changes occur.
 
 ### Visual feedback
 
-During configuration, the command shows real-time feedback.
+During configuration, the command shows real-time feedback. Mandatory features never appear as requirements, because they are selected anyway.
 
 ```
-    Optional features:
+    Include confirmemail?  (requires: + mail)  [y/N]: y
+      ↳ mail  (auto-selected)
+```
 
-    Include admin? (requires: + auth)  [y/N]: y
-      ↳ auth  (auto-selected)
+A feature already selected by an earlier answer is not asked again.
 
-    Include session_filesystem?  [y/N]: n
-    Include session_redis?  [y/N]: y
-      ↳ redis  (auto-selected)
+```
+    ✓ redis  (auto-selected by dependency)
 ```
 
 Blocked features are shown in red and cannot be selected.
@@ -100,52 +100,54 @@ Blocked features are shown in red and cannot be selected.
 
 ## Example output
 
+With the sample line `sample_splent_spl`, whose `session_type` is a mandatory alternative group:
+
 ```
-  SPL Configurator -- sample_splent_spl
+  SPL Configurator — sample_splent_spl
   ───────────────────────────────────────────────────────
 
   Mandatory (auto-selected):
     ✓ auth
     ✓ public
+    ✓ settings
+    ✓ theme
 
-  WebFramework  (pick exactly one)
-    1) flask
-    2) django (blocked by constraint)
-  Select [1-2]: 1
-  → flask
+    session_type  (pick exactly one)
+      1) session_redis  (requires: redis)
+      2) session_filesystem
+      Select [1-2] [1]: 1
+        ↳ redis  (auto-selected)
+      → session_redis
 
-  Optional features:
+    ✓ redis  (auto-selected by dependency)
+    Optional features:
 
-  Include admin? (requires: + auth)  [y/N]: y
-  Include mail?  [y/N]: y
-  Include confirmemail? (requires: auth ✓)  [y/N]: y
-  Include profile? (requires: auth ✓)  [y/N]: y
-  Include redis?  [y/N]: y
-  Include session_redis? (requires: + redis)  [y/N]: y
+    Include mail? [y/N]: y
+    Include confirmemail?  (requires: mail ✓) [y/N]: y
+    Include profile? [y/N]: y
+    Include reset?  (requires: mail ✓) [y/N]: n
+    Include admin? [y/N]: y
+    Include mailhog?  (requires: mail ✓) [y/N]: n
+    Include phpmyadmin? [y/N]: n
+    Include nginx? [y/N]: n
 
   ─── Configuration ───
 
     ✓ auth  (mandatory)
     ✓ public  (mandatory)
-    ✓ admin
-    ✓ confirmemail
-    ✓ mail
-    ✓ profile
-    ✓ redis
-    ✓ session_redis
-    · session_filesystem
+    ...
+    ✓ session_type  (mandatory)
+      ✓ session_redis
+      · session_filesystem
 
   Validating configuration... satisfiable
 
   Apply this configuration? (attach features to product) [y/N]: y
 
-    splent-io/splent_feature_auth@v1.5.3
-    splent-io/splent_feature_public@v1.5.2
     splent-io/splent_feature_admin@v1.0.1
+    splent-io/splent_feature_auth@v1.5.3
     splent-io/splent_feature_confirmemail@v1.2.10
-    splent-io/splent_feature_mail@v1.3.2
-    splent-io/splent_feature_profile@v1.5.2
-    splent-io/splent_feature_redis@v1.5.2
+    ...
     splent-io/splent_feature_session_redis@v1.0.1
 
   Configuration applied.
@@ -154,15 +156,17 @@ Blocked features are shown in red and cannot be selected.
      splent product:resolve
 ```
 
+The exact tree, and the order of the questions, follow the UVL model the product is pinned to.
+
 ---
 
 ## Version resolution
 
 When applying the configuration, the command resolves a version for each selected feature.
 
-1. **Cache first**. Looks in `.splent_cache/features/<org>/` for the highest versioned directory
+1. **Cache first**. Looks in `.splent_cache/features/<org>/` for `<package>@<version>` directories and takes the last one in reverse name order
 2. **PyPI fallback**. Queries `pip index versions <package>` if not cached
-3. **Editable**. If no version is found, the feature is written without a version (editable mode)
+3. **Unversioned**. If no version is found, a warning is printed and the feature is written without a version, which `product:build` rejects. Cache or publish the feature, then re-run
 
 ---
 

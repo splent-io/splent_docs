@@ -34,6 +34,6 @@ Products in /workspace (3):
 
 ## Description
 
-Scans `WORKING_DIR` for directories that contain a `pyproject.toml` and reads each product's name, version, and declared feature count from it. The currently active product (set via `SPLENT_APP`) is marked with `◀ active`.
+Scans `WORKING_DIR` for directories (not hidden) that contain a `pyproject.toml` and reads each one's name, version, and feature count (`[tool.splent].features`) from it. Any such directory is listed, so editable features and the `splent_cli` / `splent_framework` checkouts at the workspace root show up too, with `(0 features)`. The currently active product (set via `SPLENT_APP`) is marked with `◀ active`.
 
 Useful as a quick overview before running `product:select`.

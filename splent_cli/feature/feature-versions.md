@@ -10,7 +10,7 @@ nav_order: 5
 # feature:versions
 {: .no_toc }
 
-List all available versions of a feature from GitHub tags and PyPI releases.
+List all available versions of a feature from its git tags on the forge and its PyPI releases.
 
 ---
 
@@ -31,10 +31,10 @@ splent feature:versions [<feature_name>] [--github] [--pypi] [--latest] [--statu
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<feature_name>` | Feature name (`splent_feature_auth`) or namespaced form (`splent-io/splent_feature_auth`). A version suffix is ignored if present. Required unless `--all` is used. |
-| `--github` | Show only GitHub tags. |
+| `--github` | Show only the forge's git tags (the flag keeps its historical name; it queries the configured forge). |
 | `--pypi` | Show only PyPI releases. |
 | `--latest` | Show only the latest available version from each source. |
-| `--status` | Compare the version declared in `pyproject.toml` against the latest on GitHub. |
+| `--status` | Compare the version declared in `pyproject.toml` against the latest tag on the forge. |
 | `--diff` | Show versions missing from one source or the other. |
 | `--all` | Check all features declared in the active product. |
 
@@ -54,15 +54,15 @@ splent feature:versions splent_feature_auth
 
   GitHub tags
     v1.2.7
-    v1.2.7
+    v1.2.6
     v1.0.4
     v1.0.3
     v1.0.2
     v1.0.0
 
   PyPI releases
-    1.1.1
-    1.1.0
+    1.2.7
+    1.2.6
     1.0.4
     1.0.3
     1.0.2
@@ -82,12 +82,12 @@ splent feature:versions splent_feature_auth --latest
   ──────────────────────────────────────────────────
 
   GitHub:    v1.2.7
-  PyPI:      1.1.1
+  PyPI:      1.2.7
 ```
 
 ### Compare against declared version (`--status`)
 
-Shows the version pinned in `pyproject.toml` and how many GitHub tags behind it is.
+Shows the version pinned in `pyproject.toml` and how many tags behind it is.
 
 ```
 splent feature:versions splent_feature_auth --status
@@ -99,10 +99,10 @@ splent feature:versions splent_feature_auth --status
 
   Declared:    v1.0.2
   Latest (GH): v1.2.7
-  Status:      ⚠  3 behind
+  Status:      ⚠  4 behind
 ```
 
-### Check GitHub/PyPI sync (`--diff`)
+### Check forge/PyPI sync (`--diff`)
 
 Shows a unified table with all versions from both sources, with arrows and colors indicating the status of each one.
 
@@ -114,8 +114,7 @@ splent feature:versions splent_feature_auth --diff
   Version     GitHub                PyPI
   ──────────────────────────────────────────────────────────────────
   v1.2.7      ✔  tagged            ↔   ✔  published
-  v1.2.7      ✔  tagged            ↔   ✔  published
-  v1.2.7      ✔  tagged            ↔   ✔  published
+  v1.2.6      ✔  tagged            ↔   ✔  published
   v1.0.4      ✔  tagged            ↔   ✔  published
   v1.0.3      ✔  tagged            ↔   ✔  published
   v1.0.2      ✔  tagged            ↔   ✔  published
@@ -128,11 +127,11 @@ splent feature:versions splent_feature_auth --diff
 | Symbol | Meaning |
 |--------|---------|
 | `↔` green | Version present in both sources, in sync |
-| `→` yellow | Tagged on GitHub but not published on PyPI |
-| `←` yellow | Published on PyPI but no tag on GitHub |
+| `→` yellow | Tagged on the forge but not published on PyPI |
+| `←` yellow | Published on PyPI but no tag on the forge |
 
 {: .note }
-`--diff` avoids false positives caused by PyPI CDN caching. If a version appears only on GitHub, it is verified directly against the PyPI per-version endpoint before marking it as absent.
+`--diff` avoids false positives caused by PyPI CDN caching. If a version appears only as a tag, it is verified directly against the PyPI per-version endpoint before marking it as absent.
 
 ### Check all product features (`--all`)
 
@@ -143,7 +142,7 @@ splent feature:versions --all
 ```
   Feature                                Declared        Latest (GH)     Status
   ──────────────────────────────────────────────────────────────────────────────
-  splent_feature_auth                    v1.0.2          v1.2.7          ⚠  3 behind
+  splent_feature_auth                    v1.0.2          v1.2.7          ⚠  4 behind
   splent_feature_mail                    v0.9.1          v0.9.1          ✔ up to date
   splent_feature_profile                 (editable)      v1.0.0          (editable)
 
@@ -154,23 +153,24 @@ splent feature:versions --all
 
 ## Description
 
-Queries GitHub and PyPI independently.
+Queries the forge and PyPI independently.
 
-- **GitHub tags**. Paginates through all tags in `github.com/<namespace>/<feature_name>`, newest first.
-- **PyPI releases**. Fetches `pypi.org/pypi/<feature_name>/json` and sorts by upload date, newest first.
+- **Tags**. Paginates through all tags of `<namespace>/<feature_name>` on the configured forge (`git.splent.io` by default), newest first as the forge returns them.
+- **PyPI releases**. Fetches `pypi.org/pypi/<feature_name>/json`, newest first.
 
-Version strings are normalised before comparison (leading `v` is stripped), so `v1.2.7` and `1.1.1` are treated as the same version.
+Version strings are normalised before comparison (leading `v` is stripped), so `v1.2.7` and `1.2.7` are treated as the same version.
 
-`--diff` merges both version lists into a single sorted table and verifies "only on GitHub" candidates against PyPI's per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release.
+`--diff` merges both version lists into a single sorted table and verifies "only tagged" candidates against PyPI's per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release.
 
-`--all` reads the `features` group from the active product's `pyproject.toml` and makes one GitHub API call per feature.
+`--all` reads the `features` group from the active product's `pyproject.toml` and makes one forge API call per feature.
 
 ---
 
 ## Notes
 
-- Set `SPLENT_FORGE_TOKEN` to raise the forge API rate limit from 60 to 5 000 requests per hour and to access private repositories.
-- `--all` makes one forge request per feature. Set `SPLENT_FORGE_TOKEN` to avoid hitting the rate limit.
+- The column headers and hints still say *GitHub* whatever the forge is; the tags come from the configured forge.
+- This command authenticates with `GITHUB_TOKEN` only (it does not read `SPLENT_FORGE_TOKEN`). Without it, it prints `💡 Set GITHUB_TOKEN to avoid rate limits.` and queries anonymously, which works for public repositories.
+- `--all` makes one forge request per feature.
 - To pin a specific version to the active product, use `feature:attach`.
 
   ```

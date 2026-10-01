@@ -22,7 +22,7 @@ splent cache:versions <feature_name>
 
 | Argument | Description |
 |----------|-------------|
-| `<feature_name>` | Feature to inspect, in `namespace/feature_name` format (e.g. `splent_io/splent_feature_auth`). |
+| `<feature_name>` | Feature to inspect, in `namespace/feature_name` format (e.g. `splent_io/splent_feature_auth`). The namespace is normalised, so `splent-io/...` works too. A name without a namespace is refused with `❌ Use format: namespace/feature_name`. |
 
 ### Example
 
@@ -34,9 +34,9 @@ Example output.
 
 ```
 Cache entries for splent_io/splent_feature_auth:
-  - editable  (no version)
-  - @v1.0.0
-  - @v1.2.7
+  editable  (no version)
+  @v1.0.0
+  @v1.2.7
 ```
 
 ---

@@ -84,7 +84,7 @@ splent feature:install drorganvidez/fake_users --editable --dev
 
 | Step | What happens | Delegated to |
 |------|-------------|-------------|
-| **Version selection** | Fetches available tags from GitHub and presents a numbered list. Default is latest. Skipped if `--version` is passed. | `_get_available_versions()` |
+| **Version selection** | Fetches the newest semver tags (up to ten) from the forge and presents a numbered list. Default is latest. Skipped if `--version` is passed. | `_get_available_versions()` |
 | **Clone** | Downloads to `.splent_cache/` if not already cached. Skipped if version is already in cache. | `feature:clone` |
 | **Dependency check** | Reads `[tool.splent.contract.requires].features` from the feature's `pyproject.toml`. If any are missing from the product, prompts to install them first (recursive). | See [Dependency resolution](#dependency-resolution) |
 | **Attach** | Adds `ns/feature@version` to `pyproject.toml`, creates versioned symlink, runs `pip install -e` in the web container, triggers Flask reload. | `feature:attach` |
@@ -106,7 +106,7 @@ splent feature:install drorganvidez/fake_users --editable --dev
 
 | Step | What happens | Delegated to |
 |------|-------------|-------------|
-| **Clone** | `git clone` to workspace root (latest tag or `main`). Skipped if directory already exists. | `git clone` |
+| **Clone** | `git clone` to workspace root (latest tag, or the default branch when there is none), SSH first and HTTPS as fallback. Skipped if directory already exists. | `git clone` |
 | **Dependency check** | Same as pinned. Reads contract, prompts for missing dependencies. | See [Dependency resolution](#dependency-resolution) |
 | **Add** | Adds `ns/feature` (no version) to `pyproject.toml`, creates symlink, runs `pip install -e`, triggers Flask reload. | `feature:add` |
 | **Env merge** | Same as pinned. | `product:env` |
@@ -164,7 +164,7 @@ The UVL defines the variability model of the SPL, which features *can* coexist a
 
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` and `SPLENT_ENV` must be set.
-- For pinned mode, GitHub must be reachable (to fetch tags and clone).
+- For pinned mode, the forge (`git.splent.io` by default) must be reachable, to fetch tags and clone, unless `--version` names a version already in the cache.
 - For editable mode, the repository must be accessible via SSH or HTTPS.
 
 ---

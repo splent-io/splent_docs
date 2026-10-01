@@ -12,9 +12,11 @@ This site lives in the same workspace as `splent_cli` and `splent_framework`.
 splent_workspace/
 ├── splent_framework/   # Core library
 ├── splent_cli/         # CLI tool
-├── splent_docs/        # This site (Jekyll + Just the Docs)
-└── sample_splent_app/  # Reference product
+└── splent_docs/        # This site (Jekyll + Just the Docs)
 ```
+
+All three repositories live under the `splent-io` organisation on
+[git.splent.io](https://git.splent.io/splent-io).
 
 ### Run locally with Docker
 
@@ -39,20 +41,29 @@ bundle exec jekyll serve --port 4001
 splent_docs/
 ├── index.md                    # Landing page
 ├── getting-started.md          # Quick start guide
+├── tutorials/                  # Step-by-step tutorials
 ├── foundations/                # Core concepts (lifecycle, sources of truth)
 ├── splent_framework/           # Framework documentation
-└── splent_cli/                 # CLI command reference
+├── splent_cache/               # The .splent_cache directory
+├── marketplace/                # The SPLENT marketplace
+├── claude-code/                # The Claude Code plugin
+├── contributing/               # Testing the CLI and the framework
+├── roadmap/                    # What comes next
+└── splent_cli/                 # CLI reference, one page per command
     ├── feature/                #   feature:* commands
     ├── product/                #   product:* commands
+    ├── spl/                    #   spl:* commands
     ├── database/               #   db:* commands
     ├── cache/                  #   cache:* commands
-    ├── uvl/                    #   uvl:* commands
-    ├── export/                 #   export:* commands
-    ├── release/                #   release commands
     ├── check/                  #   check:* commands
-    ├── env/                    #   env commands
+    ├── release/                #   release:* commands
+    ├── marketplace/            #   login, logout, whoami, marketplace:index
+    ├── export/                 #   export:* commands
+    ├── env/                    #   env:* commands
     ├── clear/                  #   clear:* commands
-    └── testing/                #   test/coverage/locust
+    ├── manage/                 #   make targets of the workspace
+    ├── misc/                   #   command:create
+    └── testing/                #   lint, coverage, locust, selenium
 ```
 
 ## License

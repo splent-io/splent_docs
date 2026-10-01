@@ -36,7 +36,8 @@ Requires an **active product**. The block is written into that product.
 
 With no options it adopts whatever the workspace already knows about the
 model, which after [`spl:publish`](/cli/spl/publish) is the DOI that was
-just minted. With `--doi` it pins exactly what you say, which is what a
+just minted (for `sample_splent_spl` in a fresh workspace, the pin the CLI
+ships). With `--doi` it pins exactly what you say, which is what a
 deployment reproducing an older build needs.
 
 The name is optional when the product already declares one under
@@ -81,7 +82,9 @@ The block is machine managed. It is replaced wholesale when it is already
 there, appended at the end of the file when it is not, and never inserted
 into the middle of `[tool.splent]`, because opening a sub-table there
 would silently reparent every key that follows it. The file is written
-atomically and re-parsed to confirm the DOI landed.
+atomically and re-parsed to confirm the DOI landed. A `file` key is added when the model's
+file name on UVLHub is not `<name>.uvl` (the sample line publishes
+`sample_splent_app.uvl`).
 
 ---
 

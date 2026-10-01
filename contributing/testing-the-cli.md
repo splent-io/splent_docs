@@ -38,6 +38,8 @@ The key insight is that because all commands read context through the service la
 
 ## Running the tests
 
+The source lives at
+[git.splent.io/splent-io/splent_cli](https://git.splent.io/splent-io/splent_cli).
 From inside the Docker container, run the tests as follows.
 
 ```bash
@@ -65,20 +67,23 @@ pytest tests/ -v --cov=splent_cli --cov-report=term-missing
 splent_cli/
   tests/
     conftest.py                          # shared fixtures (runner, workspace, product_workspace)
+    integration/
+      test_cli_smoke.py
     unit/
       services/
         test_context.py                  # context.workspace(), require_app(), resolve_env()
         test_compose.py                  # project_name(), resolve_file(), normalize_feature_ref()
+        test_pypi_quota.py               # the PyPI new-project ledger and pacing
+        ...
+      utils/
+        test_forge.py                    # forge host, SSH port, URL builders
+        ...
       commands/
-        cache/
-          test_cache_status.py
-        env/
-          test_env_list.py
-        product/
-          test_product_status.py
+        cache/     check/     database/  env/
+        feature/   marketplace/  product/  spl/  uvl/
+          test_product_status.py         # product:containers
           test_product_up.py
-        feature/
-          test_feature_add.py
+          ...
 ```
 
 ---
@@ -135,14 +140,14 @@ Mock `subprocess.run` to avoid needing Docker. Return a `MagicMock` with the rig
 import json
 from unittest.mock import patch, MagicMock
 from click.testing import CliRunner
-from splent_cli.commands.product.product_status import product_status
+from splent_cli.commands.product.product_containers import product_docker
 
 def test_shows_running_containers(product_workspace):
     containers = [{"Service": "web", "State": "running", "Publishers": []}]
     mock_output = json.dumps(containers[0])
 
     with patch("subprocess.run", return_value=MagicMock(returncode=0, stdout=mock_output, stderr="")):
-        result = CliRunner().invoke(product_status, ["--dev"])
+        result = CliRunner().invoke(product_docker, ["--dev"])
 
     assert result.exit_code == 0
     assert "web" in result.output
@@ -195,12 +200,26 @@ def test_something(product_workspace):
 from tests.conftest import make_env_file, make_cache_entry
 
 # Write a .env file into a workspace
-make_env_file(workspace, "SPLENT_APP=my_app\nGITHUB_TOKEN=secret\n")
+make_env_file(workspace, "SPLENT_APP=my_app\nSPLENT_FORGE_TOKEN=secret\n")
 
 # Create a cache directory entry
 make_cache_entry(workspace, "splent_io", "splent_feature_auth", "v1.0.0")  # versioned
 make_cache_entry(workspace, "splent_io", "splent_feature_notes")           # editable
+
+# SPL models: a working copy, a cache entry, and a product's DOI pin
+make_spl_working_copy(workspace, "my_spl", uvl_text)          # splent_spl_my/
+make_spl_cache_entry(workspace, "my_spl", uvl_text, version="v2")
+write_product_spl_pin(workspace, "test_app", "my_spl", doi="10.5281/zenodo.1")
 ```
+
+### Automatic isolation
+
+Two `autouse` fixtures apply to every test without being named.
+
+| Fixture | What it does |
+|---------|-------------|
+| `forge_env_is_clean` | Removes every `SPLENT_FORGE_*` variable the developer's shell or workspace `.env` might carry, then sets `SPLENT_FORGE_HOST=github.com`. The suite was written against github.com URL shapes; tests of the `git.splent.io` default clear the variable themselves. |
+| `no_builtin_spl_pins` | Empties `spl_store.BUILTIN_PINS`, so the pin the CLI ships for `sample_splent_spl` does not show up in listings and resolutions a test asserts on. Tests of the built-in pin restore it themselves. |
 
 ---
 
@@ -211,7 +230,7 @@ make_cache_entry(workspace, "splent_io", "splent_feature_notes")           # edi
 | Attribute | What it contains |
 |-----------|-----------------|
 | `result.exit_code` | `0` = success, `1` = error, `0` with `raise SystemExit(0)` = cancelled |
-| `result.output` | Everything printed to stdout (and stderr if `mix_stderr=True`) |
+| `result.output` | Everything printed to stdout (the shared `runner` fixture uses `mix_stderr=False`, so stderr is in `result.stderr`) |
 | `result.exception` | The exception if the command crashed (not `SystemExit`) |
 
 Always assert `exit_code` first. If a test fails unexpectedly, print `result.output` to debug.
@@ -238,7 +257,7 @@ def test_requires_splent_app(runner, workspace):
 
 # Mutually exclusive flags
 def test_rejects_both_dev_and_prod(runner, product_workspace):
-    result = runner.invoke(product_status, ["--dev", "--prod"])
+    result = runner.invoke(product_docker, ["--dev", "--prod"])
     assert result.exit_code == 1
     assert "Cannot specify both" in result.output
 

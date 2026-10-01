@@ -45,7 +45,7 @@ splent feature:inject-config splent_feature_confirmemail
 ### Example output
 
 ```
-  feature:inject-config -- splent_feature_confirmemail
+  feature:inject-config — splent_feature_confirmemail
 
   Detected 2 env var(s):
     CONFIRM_EMAIL_SALT                  default: "sample_salt"
@@ -99,7 +99,7 @@ The generator detects types from defaults and adds appropriate coercion.
 
 ### Update mode
 
-If `config.py` already exists, the command checks for new variables that are missing from the existing file. If all detected variables are already present, it reports the file is up to date.
+If `config.py` already exists, the command checks for detected variables that are missing from it. If all are present, it reports `✅ config.py is already up to date.` and writes nothing. Otherwise it lists them (`New vars to add: ...`) and **regenerates the whole file** from the scan, so hand edits to `config.py` are lost; review the result with `--dry-run` first.
 
 ---
 

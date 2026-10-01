@@ -92,7 +92,8 @@ so registering the same asset twice does not emit a duplicate tag.
 Companion functions.
 
 - `get_assets(kind)`. Returns the resolved, deduplicated asset URLs of a kind,
-  ordered by `(order, endpoint)`. `url_for` is resolved at call time, so this is
+  ordered by `(order, endpoint)`, each with a `?v=<file mtime>` cache-busting
+  suffix so an edited stylesheet is refetched instead of served stale. `url_for` is resolved at call time, so this is
   called from the template (inside a request context); an asset whose route
   can't be resolved is silently skipped, not raised.
 - `clear_assets()`. Empties the registry.

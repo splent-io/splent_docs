@@ -24,15 +24,19 @@ The framework validates refinement declarations at startup and through CLI comma
 
 ## Startup validation
 
-`FeatureIntegrator` reads `[tool.splent.contract.extensible]` from every base feature and `[tool.splent.refinement]` from every refiner. The `RefinementValidator` checks three rules.
+At startup, `FeatureManager` reads `[tool.splent.contract.extensible]` from every base feature and `[tool.splent.refinement]` from every refiner, and `validate_refinements()` (`refinement/validator.py`) checks them. Each error is prefixed with the refiner's name.
 
 | Rule | Error message |
 |------|---------------|
-| Override targets an extensible point | `"overrides service 'X' from auth, but auth does not declare it as extensible"` |
-| No duplicate overrides | `"overrides service 'X' from auth, but it is already overridden by auth_sso"` |
-| Base feature exists in product | `"refines 'auth' but it is not declared in the product"` |
+| Base feature exists in product | `"<refiner>: refines 'auth' but it is not declared in the product."` |
+| Override targets an extensible point (service, template, hook) | `"<refiner>: overrides service 'X' from auth, but auth does not declare it as extensible."` |
+| No duplicate overrides (a service, template or hook has one winner) | `"<refiner>: overrides service 'X' from auth, but it is already overridden by auth_sso."` |
+| Extended model is declared extensible | `"<refiner>: extends model 'X' from auth, but auth does not declare it as extensible."` |
+| Added routes target a base with `routes = true` | `"<refiner>: adds routes to blueprint 'x_bp' from auth, but auth does not declare routes as extensible."` |
 
-If any rule fails, the app refuses to start.
+Model extensions are **additive**, unlike overrides: several refiners may each add their own columns to the same extensible model, and a column that already exists is skipped rather than reported.
+
+If any rule fails, the app refuses to start with a `FeatureError` that begins `Refinement validation failed:` and lists every error.
 
 ---
 
@@ -52,11 +56,11 @@ splent feature:xray
 
 ```
   splent_feature_notes (refined by splent_feature_notes_tags)
-       service: NotesService  <- overridden by splent_feature_notes_tags
-         model: Notes  <- extended by splent_feature_notes_tags
-          hook: notes.create.form_extra  <- splent_feature_notes_tags
-          hook: notes.index.before_list  <- splent_feature_notes_tags
-          hook: notes.index.note_extra  <- splent_feature_notes_tags
+       service: NotesService  ← overridden by splent_feature_notes_tags
+         model: Notes  ← extended by splent_feature_notes_tags
+          hook: notes.create.form_extra  ← splent_feature_notes_tags
+          hook: notes.index.before_list  ← splent_feature_notes_tags
+          hook: notes.index.note_extra  ← splent_feature_notes_tags
 ```
 
 Use `--full` to see all extensible points, not just active connections.

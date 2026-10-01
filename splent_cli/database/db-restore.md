@@ -22,7 +22,7 @@ splent db:restore FILENAME [--yes]
 
 | Argument | Description |
 |----------|-------------|
-| `FILENAME` | Path to the `.sql` dump file to restore. |
+| `FILENAME` | Path to the `.sql` or `.sql.gz` dump file to restore. |
 
 ### Examples
 
@@ -53,6 +53,21 @@ splent db:restore dump_20250101_120000.sql --yes
 Reads connection credentials from the workspace `.env` file (`MARIADB_HOSTNAME`, `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`) and imports the given SQL file into the active database.
 
 Unless `--yes` is passed, the command asks for confirmation before proceeding, since the operation overwrites all existing data.
+
+A `.gz` dump is decompressed to a temporary file first. A truncated or corrupt archive aborts the command before anything touches the database.
+
+Before importing, it takes an automatic **pre-restore backup** of the current database, `pre_restore_<database>_YYYYMMDD_HHMMSS.sql`, in the current directory (mode `0600`). If that backup cannot be taken (usually because the database is unreachable), the restore aborts without touching the live database.
+
+```
+🛟 Pre-restore backup saved to: pre_restore_splentdb_20260930_120000.sql
+✅ Database restored from: dump_splentdb_20260101_120000.sql
+```
+
+If the import fails, it prints the command to roll back to the backup.
+
+```
+splent db:restore pre_restore_splentdb_20260930_120000.sql --yes
+```
 
 {: .warning }
 This operation is destructive. All existing data in the target database will be replaced by the contents of the dump file. Consider running `db:dump` first to back up the current state.

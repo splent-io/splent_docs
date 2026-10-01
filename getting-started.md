@@ -7,7 +7,7 @@ nav_order: 2
 # Getting started
 {: .no_toc }
 
-Install the {% include splent.html %} development environment in under 5 minutes.
+Install the {% include splent.html %} development environment.
 {: .fs-4 .fw-300 }
 
 ---
@@ -31,8 +31,12 @@ Before continuing, ensure that the following tools are installed.
 
 - Git
 - Docker
-- SSH configured with the forge
 - GNU Make
+
+An SSH key registered on [git.splent.io](https://git.splent.io) is optional. Every
+{% include splent.html %} repository is public, so cloning works over HTTPS without
+any account. You only need SSH (or a token) later, to push and release your own
+features.
 
 On Windows, also ensure the following.
 
@@ -55,10 +59,12 @@ Docker creates it as an empty **directory**, which breaks Git inside the
 container. This is the most common cause of `feature:clone` / `feature:install`
 failures.
 
-Before running `make setup`, create the file manually and configure your identity.
+Before running `make setup`, make sure the file exists and configure your identity.
+The first line only removes `~/.gitconfig` when it is a directory, so an existing
+configuration is kept.
 
 ```
-rm -rf ~/.gitconfig
+[ -d ~/.gitconfig ] && rm -rf ~/.gitconfig
 touch ~/.gitconfig
 git config --global user.name "Your Name"
 git config --global user.email "your_email@example.com"
@@ -116,7 +122,13 @@ Two repositories, plus your products. There is no catalog repository to
 clone. A product records the DOI of the
 [variability model](/foundations/sources-of-truth/uvl) it derives from in
 its own `pyproject.toml`, and the CLI downloads it once from UVLHub into
-`.splent_cache/spls/`.
+`.splent_cache/spls/`. The CLI already knows the sample product line the
+tutorials use, `sample_splent_spl`, so a new workspace can list and use it
+straight away.
+
+Features are cloned from [git.splent.io](https://git.splent.io) by default,
+over SSH when your key is registered there and over HTTPS otherwise. You do
+not need to configure anything for that.
 
 ---
 
@@ -137,6 +149,41 @@ This builds Docker containers and drops you into the CLI shell.
 > **This is the heavy step, so be patient.** The first `make setup` builds the CLI image from scratch (Python 3.13, Java/PlantUML, Node.js, the Docker CLI and all dependencies), so it downloads and compiles a lot. Expect several minutes on a first run depending on your machine and connection. Subsequent runs are cached and start almost instantly. If the terminal looks idle, the build is still working, so let it finish.
 
 You are now inside the {% include splent.html %} environment. Every command from this point runs inside this container.
+
+---
+
+## Check the installation
+
+```
+splent version
+```
+
+```
+SPLENT workspace snapshot
+────────────────────────────────────────────────────────
+  CLI            1.24.0
+  Framework      1.15.0      ✔ compatible
+  Python         3.13.14
+  Product        (not selected)
+────────────────────────────────────────────────────────
+```
+
+```
+splent spl:list
+```
+
+```
+  SPL models (1)
+
+  sample_splent_spl  not fetched  v4
+                     Sample SPLENT app, the product line the tutorials use
+```
+
+`not fetched` is expected. The model is downloaded from UVLHub the first time a
+product uses it, in Tutorial 1.
+
+To leave the container, type `exit`. To come back later, run `make cli` from
+`splent_cli`.
 
 ---
 

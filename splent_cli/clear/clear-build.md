@@ -24,12 +24,22 @@ splent clear:build
 
 ## Description
 
-Removes all Python bytecode cache and build artifacts across the workspace.
+Asks for confirmation, then removes Python bytecode caches and build artifacts across the workspace.
 
+- The `dist/` and `build/` directories at the workspace root
+- All `*.egg-info` directories (recursively)
+- All `.pytest_cache/` directories (recursively)
 - All `__pycache__/` directories (recursively)
-- All `.pyc` files (recursively)
-- The `.pytest_cache/` directory inside the active product's modules
-- The `build/` directory at the workspace root
+- All stray `.pyc` files (recursively)
+
+When it finishes it prints how many `__pycache__` directories it removed.
+
+```
+Are you sure you want to clear caches and build artifacts? [y/N]: y
+  Cleared build artifacts (42 __pycache__ dirs removed).
+```
+
+The release commands run the same cleanup, silently, on the package they are about to build.
 
 Useful before a clean test run, or when stale bytecode is causing unexpected behaviour after moving or renaming files.
 

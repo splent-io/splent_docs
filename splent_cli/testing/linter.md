@@ -62,7 +62,7 @@ splent lint --fix --target app --target features
 | `cli` | SPLENT CLI source (`splent_cli/src/splent_cli`) |
 | `framework` | SPLENT Framework source (`splent_framework/src/splent_framework`) |
 | `app` | Active product source (`<product>/src/<product>`) |
-| `features` | All installed features (`<product>/features/`). Symlinks are resolved automatically |
+| `features` | Every editable feature at the workspace root (`splent_feature_*/` with a `pyproject.toml`). Pinned features in `.splent_cache` are read-only and never linted |
 
 ---
 
@@ -76,4 +76,4 @@ With `--fix` the command runs the following.
 - `ruff check --fix`. Fixes auto-fixable lint issues
 - `ruff format`. Reformats all code
 
-Exits with code `2` if any lint or format check fails, making it suitable for use in CI pipelines.
+It ends with `✔️  All checks passed.` or `✖  Some checks failed.`, and exits with code `2` if any lint or format check fails, making it suitable for use in CI pipelines.

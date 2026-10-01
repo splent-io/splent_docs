@@ -30,6 +30,14 @@ splent command:create my_command
 
 ## Description
 
-Generates a new command file with the standard SPLENT CLI boilerplate (Click decorators, `cli_command` export). The file is created in the `commands/` directory of the CLI package.
+Generates a new command file with the standard SPLENT CLI boilerplate (Click decorators, `cli_command` export). The file is created in the `commands/` directory of the CLI package (`splent_cli/src/splent_cli/commands/` in the workspace), named after the command with `:` replaced by `_` (`my:command` becomes `my_command.py`). If that file already exists, nothing is written.
+
+It asks one question:
+
+```
+Does this command require access to the Flask app context? [y/N]:
+```
+
+Answer `y` and the skeleton is decorated with `@requires_app` and imports `current_app`, so the CLI builds the active product's app before running it.
 
 Use this as a starting point when adding new commands to `splent_cli`.

@@ -105,7 +105,7 @@ mermaid:
 heading_anchors: true
 
 # Aux links are intentionally empty — the shared topbar (splent_topbar.html)
-# already exposes the GitHub link, so the docs main-header only shows search.
+# already exposes the source-code (forge) link, so the docs main-header only shows search.
 aux_links:
   "splent.io": "https://splent.io"
   "Marketplace": "https://marketplace.splent.io"

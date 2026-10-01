@@ -81,6 +81,9 @@ Re-renders the current scaffold templates and overwrites only the files that hav
 - `templates/`, `assets/js/scripts.js`
 - `pyproject.toml`. Use `feature:contract` to update the contract sections
 
+{: .warning }
+Like [`feature:drift`](/cli/feature/drift), the command looks only in `.splent_cache/features/<namespace>/`: a legacy editable copy there first, otherwise a versioned snapshot. An editable feature at the workspace root is not updated.
+
 ---
 
 ## Pairs well with

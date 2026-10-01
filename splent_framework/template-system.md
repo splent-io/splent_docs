@@ -104,17 +104,19 @@ Feature A registers a hook → "nav_items"
 Feature B registers a hook → "nav_items"
 
 Layout template calls: get_template_hooks("nav_items")
-→ returns [result_of_A, result_of_B]
-→ template renders each one
+→ returns [callback_of_A, callback_of_B]
+→ template calls and renders each one
 ```
 
 ### Hook registry API
 
 | Function | Description |
 |----------|-------------|
-| `register_template_hook(name, func)` | Add `func` to the hook list for slot `name` |
-| `replace_template_hook(name, func)` | Replace all existing callbacks for slot `name` with `func` |
-| `get_template_hooks(name)` | Return the list of hook results for slot `name` |
+| `register_template_hook(name, func, order=100)` | Add `func` to the hook list for slot `name`. Lower `order` renders first |
+| `replace_template_hook(name, func, order=100)` | Replace all existing callbacks for slot `name` with `func` |
+| `remove_template_hook(name, func)` | Remove one callback from slot `name` |
+| `get_template_hooks(name)` | Return the callbacks for slot `name`, sorted by `order` (templates call them) |
+| `render_template_hooks(name)` | Call every callback of slot `name` with no arguments and return their joined output as `Markup` (empty when nothing rendered) |
 | `clear_hooks()` | Reset the entire registry (used in tests) |
 
 {: .note }

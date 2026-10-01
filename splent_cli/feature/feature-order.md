@@ -51,9 +51,9 @@ splent feature:order
 
 ```
   Feature load order — sample_splent_app
-  ──────────────────────────────────────────────────────────────────
+  ────────────────────────────────────────────────────────
   #    Feature                                      Requires
-  ──────────────────────────────────────────────────────────────────
+  ────────────────────────────────────────────────────────
   1    splent-io/splent_feature_redis@v1.2.7        —
   2    splent-io/splent_feature_public@v1.2.7       —
   3    splent-io/splent_feature_mail@v1.2.7         —
@@ -62,7 +62,7 @@ splent feature:order
   6    splent-io/splent_feature_profile@v1.2.7      splent_feature_auth
   7    splent-io/splent_feature_reset@v1.2.7        splent_feature_mail
 
-  UVL: sample_splent_app.uvl
+  UVL: sample_splent_spl.uvl
 ```
 
 ```
@@ -71,9 +71,9 @@ splent feature:order --short
 
 ```
   Feature load order — sample_splent_app
-  ──────────────────────────────────────────────────────
+  ──────────────────────────────────────────────
   #    Feature                            Requires
-  ──────────────────────────────────────────────────────
+  ──────────────────────────────────────────────
   1    splent_feature_redis               —
   2    splent_feature_public              —
   3    splent_feature_mail                —
@@ -82,7 +82,7 @@ splent feature:order --short
   6    splent_feature_profile             splent_feature_auth
   7    splent_feature_reset               splent_feature_mail
 
-  UVL: sample_splent_app.uvl
+  UVL: sample_splent_spl.uvl
 ```
 
 ---
@@ -124,7 +124,7 @@ splent feature:order --reverse auth
 
 ```
   Reverse dependencies — sample_splent_app
-  UVL: sample_splent_app.uvl
+  UVL: sample_splent_spl.uvl
 
   ⚠ Removing splent_feature_auth would break 2 feature(s):
 
@@ -140,7 +140,7 @@ splent feature:order --reverse redis
 
 ```
   Reverse dependencies — sample_splent_app
-  UVL: sample_splent_app.uvl
+  UVL: sample_splent_spl.uvl
 
   ✓ No features depend on splent_feature_redis.
   It can be safely removed.
@@ -200,7 +200,8 @@ splent feature:order --json
 
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
-- The UVL file must exist at `uvl/<product_name>.uvl` for constraint resolution (optional, falls back gracefully).
+- The product's SPL model must be on disk for constraint resolution: the working copy `splent_spl_<name>/` or the cache `.splent_cache/spls/<name>@<version>/` (run [`spl:fetch`](/cli/spl/fetch) if it is missing), or, for a legacy product, `<product>/uvl/<file>` from `[tool.splent.uvl].file`. Without it the order falls back to `pyproject.toml` (`No UVL found — preserving pyproject.toml order`), and `--reverse` stops with an error.
+- Only `[tool.splent].features` is ordered; `features_dev` and `features_prod` are not listed.
 
 ---
 

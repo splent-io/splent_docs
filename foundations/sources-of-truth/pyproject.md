@@ -56,6 +56,8 @@ spl = "sample_splent_spl"
 features = [
     "splent-io/splent_feature_auth@v1.5.8",
     "splent-io/splent_feature_public@v1.6.0",
+    "splent-io/splent_feature_theme@v0.12.1",
+    "splent-io/splent_feature_settings@v0.4.0",
     "splent-io/splent_feature_redis@v1.5.6",
     "splent-io/splent_feature_mail@v1.3.6",
     "splent-io/splent_feature_confirmemail@v1.2.15",
@@ -75,13 +77,16 @@ features_dev = [
 # Features active only in prod
 features_prod = []
 
-# Where the SPL model itself comes from. The name above is not enough to
-# download anything, so the DOI travels with the product.
+# Where the SPL model itself comes from. The name above is not enough
+# to download anything, so the DOI travels with the product and any
+# clone of this repository can resolve the model from UVLHub alone.
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
-doi = "10.5281/zenodo.19219696"
-concept_doi = "10.5281/zenodo.19219695"
-version = "v2"
+doi = "10.5281/zenodo.20837624"
+# Same line, every version. Used to report that a newer model exists.
+concept_doi = "10.5281/zenodo.18873371"
+version = "v3"
+file = "sample_splent_app.uvl"
 ```
 
 ### The SPL model pin
@@ -129,7 +134,8 @@ Features present in both base and env-specific lists are deduplicated automatica
 | `db:upgrade` / `db:migrate` | `[tool.splent].features` + env-specific | Applies migrations in dependency order |
 | `db:seed` | `[tool.splent].features` + UVL | Runs seeders in topological order |
 | `feature:status` | `[tool.splent].features` + env-specific | Shows which features from pyproject are tracked in manifest |
-| `spl:*` / `product:validate` / `product:missing` / `product:auto-require` | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Resolves the UVL model from the working copy, the cache, then UVLHub by DOI (preferred), or from the legacy per-product location |
+| `spl:*` / `product:validate` / `product:missing` / `product:auto-require` | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Resolves the UVL model from the working copy, the cache, then UVLHub by DOI (preferred), or from the legacy locations (`splent_catalog/`, then the per-product `uvl/` file) |
+| `splent_framework` (load order) | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Finds the model **on disk only** (working copy, cache, legacy catalog, legacy per-product file) to order features; never downloads |
 | `doctor` | Multiple sections | Validates the full product configuration |
 
 {: .note }

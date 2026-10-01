@@ -38,11 +38,11 @@ Executes four steps in order.
 
 ### 1. Docker Compose down --volumes
 
-Runs `docker compose down -v` for the product itself and for every feature declared in `pyproject.toml`. All containers are stopped and all named volumes are deleted.
+Runs `docker compose down -v` for the product itself and for every feature declared in `pyproject.toml` that has a Compose file. Feature stacks are addressed under this product's own project names, so a sibling product running the same feature keeps its volumes. All containers are stopped and all named volumes are deleted.
 
 ### 2. Database reset
 
-Runs `splent db:reset --clear-migrations --yes` to drop and recreate the database and regenerate all migrations from scratch.
+Runs `splent db:reset --clear-migrations --yes` to drop and recreate the database and regenerate all migrations from scratch. A failure here is reported as a warning and the remaining steps still run.
 
 ### 3. Clear uploads
 
@@ -58,7 +58,7 @@ Runs `splent clear:log` to truncate the application log file.
 
 ```
 ⚠️  This will completely wipe sample_splent_app (dev):
-  - Stop all Docker containers and remove volumes
+  - Stop all Docker containers and DELETE ALL VOLUMES/DATA (irreversible)
   - Reset the database and regenerate migrations
   - Clear uploads and application log
 
@@ -66,7 +66,7 @@ Continue? [y/N]: y
 
 🐳 Stopping containers and removing volumes...
   🛑  sample_splent_app stopped and volumes removed.
-  🛑  splent_io/splent_feature_auth stopped and volumes removed.
+  🛑  splent_io/splent_feature_redis@v1.5.6 stopped and volumes removed.
 
 🗄️  Resetting database...
   ✔ Database reset.

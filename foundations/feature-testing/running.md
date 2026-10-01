@@ -36,6 +36,8 @@ splent feature:test --load                   # Load only (needs running server)
 
 The default with no flags is **unit + integration + functional**.
 
+The tests run inside the product's web container, so start the product first (`splent product:up --dev`). Called from the CLI container, `feature:test` re-runs itself there.
+
 ---
 
 ## Product tests

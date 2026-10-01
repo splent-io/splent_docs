@@ -45,4 +45,7 @@ This command does the following.
 
 This is intended to clean up local development copies safely.
 
+{: .warning }
+The command only looks for the editable copy at `.splent_cache/features/<namespace>/<feature_name>/`, the pre-workspace-root location. Editable features created by `feature:create`, `feature:unlock` or `feature:install --editable` live at the workspace root (`<workspace>/<feature_name>/`) and are reported as *No editable folder found*.
+
 ---

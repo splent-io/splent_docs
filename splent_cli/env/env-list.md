@@ -37,10 +37,10 @@ List everything.
 splent env:list
 ```
 
-Show only GitHub variables.
+Show only the forge variables.
 
 ```
-splent env:list GITHUB
+splent env:list FORGE
 ```
 
 Check what is still missing from the environment.
@@ -59,25 +59,26 @@ splent env:list --keys-only
 
 ```
   SPLENT
-    ✔ SPLENT_APP        sample_splent_app
-    ✔ SPLENT_ENV        dev
+    ✔ SPLENT_APP           sample_splent_app
+    ✔ SPLENT_ENV           dev
+    ✔ SPLENT_FORGE_TOKEN   3f9a****1c
 
   GitHub
-    ✔ GITHUB_USER       splent-dev
-    ✔ GITHUB_TOKEN      ghp_****02
+    ✔ GITHUB_USER   splent-dev
 
   PyPI
-    · PYPI_TOKEN        pypi-****0b
+    · PYPI_PASSWORD   pypi****0b
+    · PYPI_USERNAME   __token__
 
   Database
-    ✔ DB_HOST           db
-    ✔ DB_NAME           sample_splent_app
-    ✔ DB_PASSWORD       ****
+    ✔ DB_HOST       db
+    ✔ DB_NAME       sample_splent_app
+    ✔ DB_PASSWORD   ********
 
   Other
-    ✔ REDIS_URL         redis://redis:6379/0
+    ✔ REDIS_URL   redis://redis:6379/0
 
-  12 variable(s) in /workspace/.env  (sensitive values masked)
+  10 variable(s) in /workspace/.env  (sensitive values masked)
 ```
 
 ---
@@ -96,9 +97,9 @@ Each line shows a one-character indicator.
 
 ## Description
 
-Reads `/workspace/.env` and groups variables by well-known prefix categories (SPLENT_, GITHUB_, PYPI_, DB_, REDIS_, MAIL_, AWS_, CELERY_). Variables that do not match any category are listed under **Other**.
+Reads the workspace `.env` (`$WORKING_DIR/.env`, `/workspace/.env` in the CLI container) and groups variables by well-known prefix categories (SPLENT_, GITHUB_, PYPI_, DB_, REDIS_, MAIL_, AWS_, CELERY_). The `SPLENT_FORGE_*` variables therefore appear under SPLENT. Variables that do not match any category are listed under **Other**.
 
-Sensitive keys (those containing `TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `PWD`, or `PASS` in their name) are masked by default. Use `--no-mask` to reveal the actual values.
+Sensitive keys (those containing `TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `PWD`, or `PASS` in their name) are masked by default (the first four and last two characters are kept for values longer than ten characters). Use `--no-mask` to reveal the actual values.
 
 ---
 

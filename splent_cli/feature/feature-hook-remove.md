@@ -74,6 +74,9 @@ Without `--with-function`, the callback function remains in `hooks.py`, useful i
 - The feature must be editable (no `@version` suffix).
 - The slot must be registered in `hooks.py`.
 
+{: .warning }
+The feature is looked up only at `.splent_cache/features/<namespace>/<feature_name>/`, the pre-workspace-root location of editable features. An editable feature at the workspace root (`<workspace>/<feature_name>/`, where `feature:create` puts it) is reported as *Editable feature not found*; edit its `hooks.py` by hand there.
+
 ---
 
 ## See also

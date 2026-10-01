@@ -50,11 +50,12 @@ The CLI resolves the index **local-first**.
    ```
 
 3. With no index at all, `feature:info` falls back to reading the
-   feature's `pyproject.toml` live from GitHub at its latest tag, and
-   `feature:search` falls back to listing GitHub organisations.
+   feature's `pyproject.toml` live from the forge at its latest tag, and
+   `feature:search` falls back to listing the organisation's repositories
+   live on the forge (`splent-io` on `git.splent.io` by default).
 
 Build the local copy yourself whenever you want, offline from the
-workspace or from GitHub.
+workspace or from the forge.
 
 ```
 splent marketplace:index --local
@@ -66,7 +67,7 @@ options.
 
 ## Dev versus prod
 
-- **Development** installs from **GitHub tags**. `feature:install` fetches
+- **Development** installs from **git tags on the forge**. `feature:install` fetches
   the released tags, caches the chosen version under `.splent_cache/`, and
   registers it in the product (or clones it editable at the workspace
   root). PyPI is not involved.
@@ -78,8 +79,9 @@ options.
 
 ## Private features
 
-Features in private GitHub repositories work through the same flow. Set
-`GITHUB_USER` and `SPLENT_FORGE_TOKEN` in the workspace `.env` so
+Features in private repositories on the forge work through the same flow. Set
+`GITHUB_USER` (your forge username) and `SPLENT_FORGE_TOKEN` in the
+workspace `.env` (`GITHUB_TOKEN` is still read as a fallback) so
 `feature:install`, `feature:clone` and the live search can authenticate
 (a token also raises the API rate limit for public repos). See
 [Tokens setup](/cli/tokens-setup). A private feature will not appear in

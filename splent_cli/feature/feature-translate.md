@@ -93,7 +93,7 @@ After adding new translatable strings to your code, re-run `--extract` and then 
 
 For each targeted feature, the command does the following.
 
-1. **Resolves the feature's source directory**. Checks the workspace root (editable) first, then `.splent_cache` (pinned).
+1. **Resolves the feature's source directory**. Checks the workspace root (editable) first, then a legacy editable copy at `.splent_cache/features/<namespace>/<name>/`. Pinned snapshots (`<name>@<version>`, read-only) are skipped silently, so only editable features are translated.
 2. **`--extract`**. Creates `babel.cfg` if missing (by default it extracts from `**.py` and `**/templates/**.html`), then runs `pybabel extract` to produce `translations/messages.pot`.
 3. **`--init`**. Runs `pybabel init` (new locale) or `pybabel update` (existing locale) using the `.pot` as input.
 4. **`--compile`**. Runs `pybabel compile` to generate `.mo` files from all `.po` files in the feature's `translations/` directory.

@@ -40,17 +40,32 @@ see [`spl:publish`](/cli/spl/publish).
 
 The DOI comes from whatever records it, most authoritative first.
 
-1. The product that pins the model, under `[tool.splent.spl_model]` in its
-   own `pyproject.toml`.
-2. The working copy at `splent_spl_<name>/`, if you are editing the model
+1. The working copy at `splent_spl_<name>/`, if you are editing the model
    here.
-3. Any other product in the workspace that pins the same SPL.
-4. A previous fetch, from the `metadata.toml` left in the cache.
+2. Any product in the workspace that pins the SPL under
+   `[tool.splent.spl_model]` in its own `pyproject.toml`.
+3. A previous fetch, from the `metadata.toml` left in the cache.
+4. A leftover `splent_catalog/<name>/` entry in a legacy workspace.
+5. The pin the CLI ships for `sample_splent_spl`, so a fresh workspace can
+   fetch the tutorials' line before any product exists:
 
-The file lands under `.splent_cache/spls/<name>@<version or DOI>/` and
-nowhere else. A working copy you are editing is never overwritten, and
+   ```bash
+   splent spl:fetch sample_splent_spl
+   ```
+
+The file lands under `.splent_cache/spls/<name>@<version or DOI>/`, next
+to a `metadata.toml` describing the pin, and nowhere else. A working copy you are editing is never overwritten, and
 deleting the cache costs one download. When you do have a working copy the
 command says so, because that copy is what wins when the model is read.
+
+```
+  Downloading UVL from https://www.uvlhub.io/doi/<doi>/files/raw/<file>/
+  UVL cached at /workspace/.splent_cache/spls/<name>@<version>/<name>.uvl
+  Cached <name> at /workspace/.splent_cache/spls/<name>@<version>/<name>.uvl
+```
+
+Without `--force`, a model already in that cache directory is not
+downloaded again.
 
 Without a DOI anywhere there is nothing to download, so the command lists
 every path it looked in plus how to record one.

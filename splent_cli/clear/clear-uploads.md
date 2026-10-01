@@ -24,4 +24,4 @@ splent clear:uploads
 
 ## Description
 
-Deletes all files inside the `uploads/` directory. The directory itself is preserved so that the application continues to function correctly. Also called internally by `db:reset`.
+Deletes all files and subdirectories inside the active product's uploads directory. The directory itself is preserved so that the application continues to function correctly. Requires an active product. Also called internally by [`db:reset`](/cli/database/reset).

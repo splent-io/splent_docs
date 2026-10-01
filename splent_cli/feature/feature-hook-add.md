@@ -60,7 +60,7 @@ def render_notes_sidebar():
 register_template_hook("layout.sidebar", render_notes_sidebar)
 ```
 
-Replace the stub body with a `render_template(...)` call or any HTML string.
+Replace the stub body with a `render_template(...)` call or any HTML string. The stub takes no arguments; if the slot passes context (a per-item slot passes the item), change the signature to `def render_notes_sidebar(*args, **kwargs):`, as [`feature:refine`](/cli/feature/refine) does for the stubs it writes.
 
 ---
 
@@ -69,6 +69,9 @@ Replace the stub body with a `render_template(...)` call or any HTML string.
 - The feature must be editable (no `@version` suffix). Versioned snapshots are immutable.
 - The slot name must not already be registered in `hooks.py`.
 - The function name must not already be used in `hooks.py`.
+
+{: .warning }
+The feature is looked up only at `.splent_cache/features/<namespace>/<feature_name>/`, the pre-workspace-root location of editable features. An editable feature at the workspace root (`<workspace>/<feature_name>/`, where `feature:create` puts it) is reported as *Editable feature not found*; edit its `hooks.py` by hand there.
 
 ---
 

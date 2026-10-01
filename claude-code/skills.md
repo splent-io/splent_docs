@@ -31,12 +31,15 @@ Turns a plain-language request into a working, tested, wired-up feature. It does
 3. Writes idiomatic code, including models, repositories (`BaseRepository`), services
    (`BaseService`), routes (resolved via `service_proxy`), forms, namespaced
    templates, layout hooks, seeders.
-4. Infers the contract (`feature:contract`) and tests at the unit / integration
-   / functional levels using the framework fixtures.
-5. Adds the feature to the SPL (`spl:add-feature`, which auto-detects `=>`
-   dependency constraints), installs it into the product (`feature:add`), runs
-   migrations (`db:migrate` + `db:upgrade`), and verifies
-   (`feature:test`, `feature:xray --validate`, `product:validate`).
+4. Writes tests at the unit / integration / functional levels using the
+   framework fixtures.
+5. Adds the feature to the SPL (`spl:add-feature`, run with no product
+   selected, which auto-detects `=>` dependency constraints and edits the
+   working copy `splent_spl_<name>/` when there is one, otherwise the cached
+   model), installs it into the product (`feature:add`), infers the contract
+   (`feature:contract`) once the product is selected, runs migrations
+   (`db:migrate` + `db:upgrade`), and verifies (`feature:test`,
+   `feature:xray --validate`, `product:validate`).
 
 **Example.** "add a notes feature with title and body owned by the user" produces
 `splent_feature_notes` (a `full` feature) with a `Notes` model
@@ -53,7 +56,8 @@ Drives a product from nothing to running, or onboards an existing one. It reads
 the current state first (`product:list`, `check:docker`, `product:containers`)
 and picks the path.
 
-- **New product.** `product:create` → `product:select` → `product:configure` →
+- **New product.** `spl:list` → `product:create <name> --spl <spl>` (fetches
+  the model once and pins its DOI) → `product:select` → `product:configure` →
   `product:resolve` → `product:derive --dev` → `db:seed -y` → URL.
 - **Onboard / fresh clone.** Select → resolve → derive → seed.
 - **Run / restart.** `product:up --dev` / `product:restart`.
@@ -70,9 +74,16 @@ fix → re-verify. It starts with `doctor` (all `check:*`) and narrows to the
 failing area.
 
 - Docker / infra → `check:docker`, `check:infra`
-- `feature:clone` git failures → the `.gitconfig`-is-a-directory trap
+- `feature:clone` git failures → the `.gitconfig`-is-a-directory trap, then
+  the forge itself: features live on `git.splent.io` (SSH on port 2223),
+  and the token is `SPLENT_FORGE_TOKEN` (`check:github`, `tokens:setup`)
+- SPL model not found → `spl:info`, `spl:fetch --force`, `spl:pin`, or
+  `spl:migrate-catalog` for a workspace that still has a legacy
+  `splent_catalog/`
 - missing features → `product:missing` → `product:auto-require`
-- UVL unsatisfiable → `product:validate`, `spl:deps`
+- UVL unsatisfiable → `product:validate`, `spl:deps <feature> <spl>`,
+  `spl:configurations <spl>` (the `spl:*` commands run with no product
+  selected)
 - migrations → `db:status`, `db:migrate`, `db:rollback`, `db:reset`
 - env / config → `env:list`, `product:env --generate --merge`
 - `SESSION_TYPE: null` → add a session feature

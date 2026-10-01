@@ -9,7 +9,8 @@ nav_order: 4
 # Publishing your feature
 {: .no_toc }
 
-There is no upload. You release your feature on your own GitHub org, open
+There is no upload. You release your feature in your own organisation on
+the forge, open
 one pull request to get listed, and the marketplace derives everything
 else from your released tag.
 
@@ -45,14 +46,21 @@ splent feature:release
 ```
 
 [`feature:release`](/cli/feature/release) regenerates the contract, bumps
-the version, creates a **semver tag** (`vX.Y.Z`) and publishes to GitHub
-and PyPI, which production builds install from. The tag is the
+the version, creates a **semver tag** (`vX.Y.Z`) and publishes it on the
+forge (tag and release) and on PyPI, which production builds install from. The tag is the
 publication. The marketplace always reads your `pyproject.toml` **at the
 latest released tag**, never from `main`. An unreleased feature is
 invisible, and reported as such by the indexer.
 
-No account and no token beyond your own GitHub and PyPI credentials.
-There is nothing to sign into for this.
+No account and no token beyond your own forge and PyPI credentials
+(`SPLENT_FORGE_TOKEN`, `TWINE_PASSWORD`). There is nothing to sign into
+for this.
+
+The first release of a feature creates a **new project** on PyPI, and
+PyPI limits how many new projects an account may create per hour. The
+release paces itself under that limit, waiting or stopping before
+anything is changed; see
+[PyPI new-project limits](/cli/release#pypi-new-project-limits).
 
 The release [refuses to start](/cli/release#the-channel-gate) unless both
 channels would accept it right now, so a version number is never burned on
@@ -65,6 +73,8 @@ without bumping the version, and check the whole workspace with
 ## 3. Get listed
 
 Being indexed is a curated, one-line change, the Homebrew-tap model.
+The index is built against one forge, `git.splent.io`, so the repository
+you list has to live there.
 Open a pull request against
 [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index)
 adding your org or repo to `registry.toml`.
@@ -129,7 +139,7 @@ See [`login`](/cli/marketplace/login) for where the token is stored, and
 | Missing on purpose | Why |
 |--------------------|-----|
 | Upload form / publish API for features | The index is a regenerable cache over released tags. An upload channel would create a second source of truth that can drift from your repo, the exact failure mode SPLENT is designed against. |
-| An account to publish a feature | GitHub and PyPI already are the distribution and identity layer. `feature:release` is the only publish action for a feature, and there is nothing to sign into. The marketplace login exists for exactly one thing, publishing a variability model, because that is the one operation somebody has to hold a UVLHub key for. |
+| An account to publish a feature | The forge and PyPI already are the distribution and identity layer. `feature:release` is the only publish action for a feature, and there is nothing to sign into. The marketplace login exists for exactly one thing, publishing a variability model, because that is the one operation somebody has to hold a UVLHub key for. |
 | A UVLHub key of your own | The marketplace holds one for everybody. Handing every developer a `write_dataset` key was handing out the exact credential the marketplace exists to replace. |
 | Manual index edits | If the index is wrong, the fix is in a contract or a tag. Regenerate and it is correct again. Editing `index.json` would only hide the real bug until the next rebuild. |
 | Push-based listing | Curation by reviewed pull request keeps the registry auditable and the barrier honest. Releasing well-formed, contracted features is the whole submission process. |

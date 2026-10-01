@@ -105,7 +105,7 @@ def init_feature(app):
 
 ### Field dicts
 
-Each field is a dict `{key, type, default, label, help?, options?}`.
+Each field is a dict `{key, type, default, label, help?, options?, env?}`.
 
 | Field key | Required | Description |
 |-----------|:--------:|-------------|
@@ -115,6 +115,7 @@ Each field is a dict `{key, type, default, label, help?, options?}`.
 | `label`   | yes | Field label in the form. |
 | `help`    | no  | Help text shown under the field. |
 | `options` | for `select` | List of `(value, label)` pairs. |
+| `env`     | no  | The environment variable (and `app.config` key) this field shadows. Defaults to `<FEATURE>_<KEY>` uppercased (`SLIDER_INTERVAL`). Set it when the variable is not named after the feature, e.g. the theme's `site_name` shadows `SITE_NAME`. Declare the same variable under `[tool.splent.config]` in the feature's `pyproject.toml`. |
 
 ### Field types
 
@@ -123,7 +124,7 @@ Each field is a dict `{key, type, default, label, help?, options?}`.
 | `bool`   | checkbox | `True` / `False` |
 | `int`    | number input | `int` (falls back to the default, else `0`) |
 | `text`   | text input | string |
-| `color`  | colour picker | validated `#rrggbb` string (else the default) |
+| `color`  | colour picker | validated `#rgb` to `#rrggbbaa` hex string (else the default, else `#000000`) |
 | `select` | dropdown from `options` | the chosen `value` string |
 
 ---
@@ -132,7 +133,17 @@ Each field is a dict `{key, type, default, label, help?, options?}`.
 
 A feature reads its current, typed settings with `get_config(feature)`. It
 returns a dict keyed by the **short** field key (not the namespaced key), with
-each value already cast to its type, falling back to the declared default.
+each value already cast to its type. Each value comes from the first of these
+that has one:
+
+1. the stored setting, what an administrator saved in the panel;
+2. `app.config[<env key>]`, the variable the product set in its environment
+   (see `env` above), so the panel starts from what the `.env` says;
+3. the default declared in the schema.
+
+`setting_value(feature, key)` returns one value resolved the same way, for a
+template that would otherwise read `config.SOMETHING` and miss what the panel
+changed.
 
 ```python
 from splent_framework.settings.settings_schema import get_config

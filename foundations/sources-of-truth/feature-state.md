@@ -115,7 +115,7 @@ declared  →  installed  →  migrated  →  active
 | `installed` | Environment | Python package installed, code is importable |
 | `migrated` | Persistence | Database schema applied, tables exist |
 | `active` | Runtime | Blueprints registered, routes exposed, fully operational |
-| `disabled` | Runtime | Installed (possibly migrated) but not activated; blueprints are skipped |
+| `disabled` | Runtime | Reserved: installed (possibly migrated) but not meant to be activated. Nothing sets it yet and the framework does not skip it |
 
 For the full lifecycle diagram and detailed state descriptions, see [Feature lifecycle](/foundations/feature-lifecycle).
 
@@ -141,7 +141,7 @@ For the full lifecycle diagram and detailed state descriptions, see [Feature lif
 |----------|--------------|-----|
 | `feature:status` | Full manifest | Displays lifecycle progress table |
 | Startup scripts (`00_install_features.sh`, `04_handle_migrations.sh`) | `state` per feature | Decides which features need installation or migration |
-| `splent_framework` (FeatureManager) | `state` per feature | Skips `disabled` features during registration |
+| `splent_framework` (FeatureManager) | Nothing (writes only) | Advances each feature to `active` after it loads, when the CLI is installed |
 | `doctor` | Full manifest | Cross-references against `pyproject.toml` for consistency |
 
 ---

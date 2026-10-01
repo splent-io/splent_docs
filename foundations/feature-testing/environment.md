@@ -52,7 +52,7 @@ class TestingConfig(Config):
 | `MARIADB_TEST_DATABASE` | `default_test_db` | Test database name |
 
 {: .important }
-> Tests always run inside the CLI container. The test database is separate from dev. `feature:test` validates that `SQLALCHEMY_DATABASE_URI` contains `test` before running.
+> Tests run inside the product's web container (`<product>_web`), where the features' dependencies and pytest (from `splent_framework[dev]` in the dev image) are installed. Run from the CLI container, `feature:test` re-runs itself there, and stops if that container is not running (`splent product:up --dev` first). The test database is separate from dev. `feature:test` validates that `SQLALCHEMY_DATABASE_URI` contains `test` before running.
 
 ---
 

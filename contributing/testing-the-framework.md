@@ -193,12 +193,48 @@ Used internally by the fixtures to import the active product's `create_app`.
 
 ```python
 def get_create_app_in_testing_mode():
-    app_name = os.getenv("SPLENT_APP")
-    module = importlib.import_module(app_name)
-    return module.create_app("testing")
+    module_name = os.getenv("SPLENT_APP")
+    if not module_name:
+        raise RuntimeError("SPLENT_APP is not set.")
+
+    # the product's own .env overrides, and its src/ goes on sys.path
+    dotenv_path = PathUtils.get_app_env_file()
+    if os.path.exists(dotenv_path):
+        load_dotenv(dotenv_path, override=True)
+    src_path = os.path.join(PathUtils.get_app_base_dir(), "src")
+    if src_path not in sys.path:
+        sys.path.insert(0, src_path)
+
+    mod = importlib.import_module(module_name)
+    return mod.create_app("testing")
 ```
 
+A missing module or a module without `create_app()` raises a
+`RuntimeError` that names it.
+
 This avoids any dependency on the CLI during test execution. Tests run purely in the Python environment with no Docker or CLI involvement.
+
+---
+
+## Running the framework's own tests
+
+`splent_framework` has its own unit suite under `tests/`, independent of any
+product. The `dev` extra brings `pytest` and `pytest-cov`.
+
+```bash
+cd /workspace/splent_framework
+pip install -e ".[dev]"
+pytest                                    # testpaths = ["tests"], pythonpath = ["src"]
+pytest --cov=splent_framework --cov-report=term-missing
+```
+
+The product development image installs the workspace framework the same
+way (`pip install -e "./splent_framework[dev]"`), which is where
+`feature:test` and `product:test` get `pytest` from inside the product
+container.
+
+The source lives at
+[git.splent.io/splent-io/splent_framework](https://git.splent.io/splent-io/splent_framework).
 
 ---
 

@@ -84,8 +84,9 @@ This only removes the tracking entry. It does **not** drop tables. To remove the
 When a rollback reaches base (all migrations undone), the command asks whether to delete the migration files.
 
 ```
-  splent_feature_notes_tags -> base
-  Delete 1 migration file(s)? [y/N]: y
+  ✅ splent_feature_notes_tags → base
+  ⚠️  Deleting migration files is IRREVERSIBLE — the files cannot be recovered and the feature will need new migrations to be re-applied.
+  Permanently delete 1 migration file(s)? (irreversible) [y/N]: y
   deleted: 1 file(s)
 ```
 

@@ -20,7 +20,7 @@ These commands help you browse and understand the features in your product. Use 
 | [`feature:list`](/cli/feature/list) | List features declared in the active product's `pyproject.toml` |
 | [`feature:status`](/cli/feature/status) | Show lifecycle state of all features. Supports `--integrity`, `--fix`, and `--timeline` flags. |
 | [`feature:order`](/cli/feature/order) | Show the topological load order resolved by UVL constraints |
-| [`feature:search`](/cli/feature/search) | Browse available features on GitHub |
-| [`feature:versions`](/cli/feature/versions) | List all available versions of a feature on GitHub and PyPI |
+| [`feature:search`](/cli/feature/search) | Search features in the marketplace index, or live on the forge |
+| [`feature:versions`](/cli/feature/versions) | List all available versions of a feature on the forge and PyPI |
 | [`feature:xray`](/cli/feature/xray) | Deep-inspect a feature's internal structure and metadata |
 | [`product:validate`](/cli/product/validate) | Compare feature contracts across the product and report conflicts |

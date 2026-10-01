@@ -23,6 +23,12 @@ splent feature:test auth --e2e
 
 E2E tests live in `tests/e2e/` inside each feature and are **not** included in the default test run. Use the `--e2e` flag explicitly.
 
+{: .note }
+> There is also a legacy `splent selenium [MODULE]` command. It runs
+> `python <product>/src/<product>/modules/*/tests/test_selenium.py` on the
+> machine itself and refuses to run inside the Docker CLI container (or
+> Vagrant). Use `feature:test --e2e` instead.
+
 ---
 
 ## Description
@@ -81,7 +87,7 @@ The URL a test opens is resolved **by the browser**, not by the test process. Wi
 
 ## Requirements
 
-- The application must be running (`splent product:run`).
+- The application must be running (`splent product:up`).
 - Without a grid, a local Chrome or Firefox installation is required; `webdriver_manager` downloads the matching driver binary automatically.
 - With a grid, set `SELENIUM_GRID_URL` and `SELENIUM_TARGET_URL`. No local browser is needed.
 

@@ -26,7 +26,7 @@ Validate the product's configuration, compatibility, and dependencies.
 ## Usage
 
 ```
-splent product:validate [--pyproject PATH] [--print-config] [--features "feat1,feat2,..."]
+splent product:validate [--only config|compat|deps] [--pyproject PATH] [--print-config] [--features "feat1,feat2,..."]
 ```
 
 ---
@@ -50,14 +50,14 @@ All three phases must pass for the product to be valid.
 ```
   Validating my_first_app...
 
-  1. Configuration (UVL)
+  1. Configuration  (UVL — splent product:validate --only config)
      ✅ Feature selection is satisfiable (9 features)
 
-  2. Compatibility (contracts)
+  2. Compatibility  (contracts — splent product:validate --only compat)
      ✅ No collisions detected
      ℹ️  3 informational note(s)
 
-  3. Dependencies (imports)
+  3. Dependencies  (imports — splent product:validate --only deps)
      ✅ All imports respect UVL constraints (12 checks)
 
   ✅ Product is valid.
@@ -87,7 +87,7 @@ splent product:validate --only deps     # Only import constraints
 ## When to use
 
 - After adding or removing features from a product
-- Before running `product:derive` or `product:build` (both run this as pre-flight)
+- Before running `product:derive` or `product:build` (both run the configuration and compatibility phases as pre-flight)
 - In CI/CD pipelines to catch configuration issues early
 
 ---

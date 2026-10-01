@@ -46,16 +46,16 @@ splent feature:status [--json] [--integrity] [--fix] [--timeline]
 
 ```
   Feature status — sample_splent_app
-  ─────────────────────────────────────────────────────────────────────────────
+  ──────────────────────────────────────────────────────────────────
   Feature                                        Mode      Progress   State
   ─────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.7           pinned    ●─●─●─●   active
-  splent_io/splent_feature_confirmemail@v1.2.7   pinned    ●─●─●─●   active
-  splent_io/splent_feature_mail@v1.2.7           pinned    ●─●─○─○   installed
-  splent_io/splent_feature_profile@v1.2.7        pinned    ●─●─●─●   active
-  splent_io/splent_feature_public@v1.2.7         pinned    ●─●─●─●   active
-  splent_io/splent_feature_redis@v1.2.7          pinned    ●─●─○─○   installed
-  splent_io/splent_feature_reset@v1.2.7          pinned    ●─●─●─●   active
+  splent_io/splent_feature_auth@v1.2.7           pinned    ●─●─●─●  active
+  splent_io/splent_feature_confirmemail@v1.2.7   pinned    ●─●─●─●  active
+  splent_io/splent_feature_mail@v1.2.7           pinned    ●─●─○─○  installed
+  splent_io/splent_feature_profile@v1.2.7        pinned    ●─●─●─●  active
+  splent_io/splent_feature_public@v1.2.7         pinned    ●─●─●─●  active
+  splent_io/splent_feature_redis@v1.2.7          pinned    ●─●─○─○  installed
+  splent_io/splent_feature_reset@v1.2.7          pinned    ●─●─●─●  active
 
   ─────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active
@@ -112,14 +112,12 @@ If `splent.manifest.json` does not exist yet, the command falls back to reading 
 
 ## State guards
 
-Commands that modify feature structure are blocked if the feature is in `migrated` or `active` state.
+Commands that take a feature out of the product are blocked while its migrations are applied.
 
-| Blocked command | Required action first |
-|----------------|----------------------|
-| `feature:remove` | `splent db:rollback <feature>` |
-| `feature:detach` | `splent db:rollback <feature>` |
-| `feature:unlock` | `splent db:rollback <feature>` |
-| `feature:rename` | `splent db:rollback <feature>` |
+| Blocked command | Blocked in state | Required action first |
+|----------------|------------------|----------------------|
+| `feature:remove` | `migrated` | `splent db:rollback <feature>` |
+| `feature:detach` | `migrated`, `active` | `splent db:rollback <feature>` |
 
 Use `--force` to bypass these guards when you know what you're doing.
 
@@ -158,57 +156,57 @@ Returns the full `splent.manifest.json`.
 
 ## Integrity check
 
-Use `--integrity` to verify that the manifest reflects the actual state of the system. Each feature is checked against three criteria (symlink resolution, pip installation, and migration status).
+Use `--integrity` to verify that the manifest reflects the actual state of the system. The check is printed below the status table. Each feature is checked for:
+
+- **Symlink**. `<product>/features/<namespace>/<name>[@version]` exists and resolves.
+- **pip**. The package is installed (`pip show`), checked when the manifest says `installed` or later. For a `declared` feature, being installed already is reported as the manifest being behind.
+- **Migrations**. For `migrated` and `active` features, whether migration files are present. The database revision itself is not verified (that needs a running app and database).
 
 ```
 splent feature:status --integrity
 ```
 
 ```
-  Integrity check — sample_splent_app
-  ─────────────────────────────────────────────────────────────────────────────
-  splent_feature_auth@v1.2.7
-    [✔] symlink resolves to .splent_cache/features/splent_io/splent_feature_auth@v1.2.7
-    [✔] pip package installed (splent_feature_auth 1.2.7)
-    [✔] migrations applied (3/3 revisions)
+  Integrity check
+  ──────────────────────────────────────────────────────────────────
 
-  splent_feature_mail@v1.2.7
-    [✔] symlink resolves to .splent_cache/features/splent_io/splent_feature_mail@v1.2.7
-    [✖] pip package not installed
-    [✖] migrations pending (0/2 revisions)
+  splent_feature_auth
+    [✔] Symlink: OK
+    [✔] pip: 1.2.7
+    [✔] Migrations: 3 migration file(s) present (DB revision not verified)
 
-  ─────────────────────────────────────────────────────────────────────────────
-  Result: 1 feature has integrity issues
+  splent_feature_mail
+    [✔] Symlink: OK
+    [✖] pip: not pip-installed
+
+  4 passed, 1 failed.
 ```
+
+With no failures the last line is `✅ All <n> checks passed.`
 
 ---
 
 ## Auto-fix
 
-Use `--fix` to automatically correct detected integrity issues. This implies `--integrity` and will attempt to reinstall pip packages, recreate broken symlinks, and report any issues that require manual intervention.
+Use `--fix` to automatically correct detected integrity issues. It implies `--integrity`. A missing symlink is repaired by running `product:resolve`; a missing pip package is installed with `pip install -e` from the workspace root, or from the cache entry for a pinned feature. The fix lines are printed under the feature's checks.
 
 ```
 splent feature:status --fix
 ```
 
 ```
-  Integrity fix — sample_splent_app
-  ─────────────────────────────────────────────────────────────────────────────
-  splent_feature_mail@v1.2.7
-    [✖] pip package not installed
-        → reinstalling via pip install -e ... done
-    [✖] migrations pending (0/2 revisions)
-        → run `splent db:upgrade` to apply migrations
-
-  ─────────────────────────────────────────────────────────────────────────────
-  Fixed: 1 issue    Remaining: 1 issue (manual action required)
+  splent_feature_mail
+    [✔] Symlink: OK
+    [✖] pip: not pip-installed
+    Fixing pip → installing splent_feature_mail...
+    ✔ pip install fixed.
 ```
 
 ---
 
 ## Timeline
 
-Use `--timeline` to display a vertical graph of lifecycle transitions for each feature, showing when each state change occurred.
+Use `--timeline` to display a vertical, git-graph style timeline of lifecycle transitions across all features of the product. Transitions that happened in the same second are grouped under one timestamp; a gap of more than two seconds draws a `│`, and one of more than thirty seconds is labelled with its length.
 
 ```
 splent feature:status --timeline
@@ -216,28 +214,27 @@ splent feature:status --timeline
 
 ```
   Feature timeline — sample_splent_app
-  ─────────────────────────────────────────────────────────────────────────────
 
-  splent_feature_auth@v1.2.7
-  ┬─ ○ declared       2026-03-20 09:00:12
-  ├─ ◐ installed      2026-03-20 09:00:30
-  ├─ ◑ migrated       2026-03-20 09:00:45
-  └─ ● active         2026-03-20 09:01:02
+  09:00:12  ┬─○ auth  declared
+           └─○ mail  declared
+            │
+  09:00:30  ┬─◐ auth  installed
+           └─◐ mail  installed
+            │
+  09:00:45  ──◑ auth  migrated
+            │
+  09:01:02  ──● auth  active
+            │
+  NOW     ──● 2 feature(s) auth, mail
 
-  splent_feature_mail@v1.2.7
-  ┬─ ○ declared       2026-03-22 14:10:00
-  ├─ ◐ installed      2026-03-22 14:10:18
-  │
-  │  ─── NOW ───
-  │
-  └─ (migrated)       pending
+  ○ declared   ◐ installed   ◑ migrated   ● active
 ```
 
 ### Reading the timeline
 
 - **State symbols**. `○` declared, `◐` installed, `◑` migrated, `●` active
-- **Tree connectors**. `┬─` first transition, `├─` intermediate, `└─` final reached state
-- **NOW line**. Inserted between the last completed transition and the next pending state
+- **Connectors**. `──` a single transition at that time, `┬─` / `├─` / `└─` several transitions in the same second
+- **NOW line**. The present, with the number of features shown
 
 ---
 

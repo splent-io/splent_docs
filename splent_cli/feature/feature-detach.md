@@ -37,7 +37,7 @@ This command does the following.
 
 1. Checks that no other installed feature depends on `<feature_name>` (dependency guard).
 2. Checks that the feature has not had migrations applied (migration state guard).
-3. Removes the `feature_name@version` reference from `[tool.splent].features` in `pyproject.toml`.
+3. Drops the `@version` pin from the matching entry in `features`, `features_dev` or `features_prod` in `pyproject.toml`, leaving the bare `<namespace>/<feature_name>` (editable) entry in its place. Delete that line, or [`feature:remove`](/cli/feature/remove) it, if the feature should leave the product altogether.
 4. Removes the versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
 5. Removes the feature entry from `splent.manifest.json`.
 6. Uninstalls the feature via `pip uninstall` in the web container and triggers Flask reload.
@@ -53,9 +53,9 @@ The running application picks up the removal automatically. No restart or `produ
 If another installed feature declares `<feature_name>` in its `[tool.splent.contract.requires].features`, the command aborts.
 
 ```
-❌ Cannot detach 'splent_feature_auth': the following installed features depend on it:
-   • splent_feature_profile
-   Remove those features first, or use --force to bypass.
+  Cannot detach 'auth': the following features depend on it:
+    - splent_feature_profile
+  Remove those first, or use --force.
 ```
 
 ### Migration state guard
@@ -63,10 +63,9 @@ If another installed feature declares `<feature_name>` in its `[tool.splent.cont
 If the feature has state `migrated` or `active` in `splent.manifest.json`, the command aborts.
 
 ```
-❌ Feature 'splent_feature_auth' has migrations applied (state: active).
-   Roll them back first:
-   splent db:rollback splent_feature_auth --steps 999
-   Or use --force to skip this check.
+  auth has migrations applied (state: active).
+  Roll them back first: splent db:rollback splent_feature_auth --steps 999
+  Or use --force.
 ```
 
 Roll back the feature's migrations before detaching to avoid leaving orphaned tables in the database.

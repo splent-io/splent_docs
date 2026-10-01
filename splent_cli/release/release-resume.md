@@ -26,7 +26,7 @@ bumping the version**.
 ## Usage
 
 ```
-splent release:resume <target> [--yes] [--no-pypi] [--no-github]
+splent release:resume <target> [--yes] [--no-pypi] [--no-github] [--wait]
 ```
 
 | Target | Resolves to |
@@ -36,6 +36,9 @@ splent release:resume <target> [--yes] [--no-pypi] [--no-github]
 | `product` | The active product |
 | A feature reference | `splent_feature_auth`, or `splent-io/splent_feature_auth` |
 
+`splent_cli` and `splent_framework` are accepted as aliases of `cli` and
+`framework`.
+
 ---
 
 ## Options
@@ -44,7 +47,8 @@ splent release:resume <target> [--yes] [--no-pypi] [--no-github]
 |--------|-------------|
 | `--yes` | Do not ask for confirmation before publishing what is missing. |
 | `--no-pypi` | Do not touch PyPI, even if something is missing there. |
-| `--no-github` | Do not touch GitHub, even if something is missing there. |
+| `--no-github` | Do not touch the forge, even if something is missing there. |
+| `--wait` | If PyPI's [new-project limit](/cli/release#pypi-new-project-limits) is spent, wait for it however long it takes instead of stopping. |
 
 ---
 
@@ -69,7 +73,7 @@ It exists for a workspace where something is already wrong, so it is built
 for that state.
 
 - **A channel that is blocked never stops a channel that is not.** If
-  GitHub answers 401 and PyPI is the only thing missing, the PyPI half
+  the forge answers 401 and PyPI is the only thing missing, the PyPI half
   runs. Refusing to do the reachable half is how thirteen features became
   unrecoverable behind one unrelated token. The blocked channel is
   reported, the command exits non zero, and you run it again once that is
@@ -86,16 +90,19 @@ for that state.
 
 | Step | When it runs |
 |------|--------------|
-| Build and upload to PyPI | The version is not on PyPI and PyPI is reachable |
+| Build and upload to PyPI | The version is not on PyPI and PyPI is reachable. When the upload would create the project, the [new-project budget](/cli/release#pypi-new-project-limits) is checked first, before anything is built or pushed |
 | Push the tag to origin | The tag is not on the remote |
-| Create the GitHub release | The tag has no Release |
+| Create the release on the forge | The tag has no release |
 | Build and push the Docker image | Products only, when the tag is not on Docker Hub |
 | Create the local snapshot | Features only, when `.splent_cache/features/<org>/<name>@<tag>` is missing and the tag is on the remote |
 
-The snapshot is a clone of the tag from GitHub, so it can only be created
+The snapshot is a clone of the tag from the forge, so it can only be created
 once the tag is actually there. A feature release whose original run died
 before that step leaves a version that is published and still unusable
 locally, so finishing the job includes creating it.
+
+The steps run in that order, PyPI first, for the same reason as in a
+release.
 
 When the tag does not exist yet, the tag will be created at `HEAD` and the
 package built from the working tree, so the command refuses to start on a
@@ -123,8 +130,14 @@ splent release:resume splent_feature_team
 ```
 
 When everything is already in place the command says so and does nothing.
+
+```
+  splent-io/splent_feature_team v0.2.1 is already complete on every channel it publishes to. Nothing to do.
+```
+
 When every channel is unreachable it refuses, because nothing can be
-finished.
+finished. On success it asks the marketplace index to rebuild and points
+at [`check:releases`](/cli/check/releases) to confirm the whole workspace.
 
 ---
 

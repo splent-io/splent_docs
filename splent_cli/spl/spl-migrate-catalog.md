@@ -13,6 +13,12 @@ nav_order: 14
 One off. Move everything `splent_catalog` held into the two places that
 now hold it.
 
+{: .note }
+`splent_catalog` no longer exists. A workspace created today never has
+one, and this command then just says `No splent_catalog/ in <workspace>,
+nothing to migrate.` It is only for a legacy workspace that still holds a
+clone of the old catalog.
+
 ---
 
 ## Usage
@@ -64,6 +70,10 @@ For each SPL the catalog describes.
 An SPL with no DOI recorded is left alone and reported, with the
 suggestion to publish it. A product that already records the same DOI is
 skipped.
+
+Until the directory is gone, a leftover catalog is still read as a last
+resort (after the working copy, the cache and the product pins), so a
+legacy checkout keeps resolving while you migrate.
 
 **It never deletes the catalog directory.** It is your repository, it may
 hold uncommitted work, and removing it is a decision for a human with git

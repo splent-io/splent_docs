@@ -43,20 +43,41 @@ This command launches an interactive wizard that does the following.
 
 1. **Updates contracts** of all editable features in the product (so extensible points are current).
 2. **Lists features** with extensible points (models, services, templates, hooks, routes).
-3. **Presents extensible points** by category with multi-select.
-4. **Generates** the `[tool.splent.refinement]` section in `pyproject.toml`.
+3. **Presents extensible points** by category. Each category is a numbered list; type the numbers separated by spaces, or `0` for none.
+   - Models, extended with a mixin
+   - Services, overridden by a replacement class
+   - Templates, overridden
+   - Hook slots the base offers, filled with `register_template_hook`
+   - Hooks the base registers, overridden with `replace_template_hook`
+   - Routes, added to the base feature's blueprint (yes/no)
+4. **Generates** the `[tool.splent.refinement]` section in `pyproject.toml` (the previous file is backed up, and the result must parse as TOML before it is written).
 5. **Scaffolds** skeleton code.
    - `models.py`. Mixin classes (replaces the scaffold's default `db.Model`)
    - `services.py`. Replacement service classes (replaces the scaffold's default service/repository)
    - `__init__.py`. `refine_model()` and `refine_service()` calls wired up
+   - `hooks.py`. One stub per filled hook slot, plus its `register_template_hook(...)` call
    - `migrations/env.py`. Migration scope updated to include base feature tables
 6. **Updates the contract** of the refiner feature.
+7. **Adds the refiner to the active product** with [`feature:add`](/cli/feature/add) (a no-op if it is already there).
+
+If the refiner already has a `[tool.splent.refinement]` section, the wizard asks `Overwrite?` before doing anything.
+
+### Files it will not silently overwrite
+
+Before writing `models.py`, `services.py`, `repositories.py`, `__init__.py` or `hooks.py`, the wizard checks whether the file already holds code you wrote. It overwrites without asking when the file is absent, still carries a scaffold marker, or is **exactly what `feature:create` generated** (for any feature type). So running `feature:refine` right after `feature:create` asks nothing. Any other content triggers an `Overwrite it?` prompt that defaults to **No**, and a kept file is reported as `skipped:    <file> (kept)`.
+
+A `hooks.py` that already contains a top-level `register_template_hook(` call is left alone.
 
 ---
 
 ## Wizard flow
 
 ```
+  Updating editable feature contracts...
+
+  feature:refine
+  ────────────────────────────────────────────────────────
+
   Step 1: Which feature do you want to refine?
 
     1. auth
@@ -66,24 +87,43 @@ This command launches an interactive wizard that does the following.
 
   Select: 2
 
+  Refining: notes
+
   Step 2: What do you want to do?
 
   Models (extend with mixins)
-    1. Notes
-  Select: 1
-    mixin: Notes <- NotesTagsMixin
 
+  Available models to extend:
+    1. Notes
+    0. (none)
+
+  Select models to extend (space-separated numbers, or 0 for none) [0]: 1
+    mixin: Notes <- NotesTagsMixin
   Services (override with replacement)
+
+  Available services to override:
     1. NotesService
-  Select: 1
+    0. (none)
+
+  Select services to override (space-separated numbers, or 0 for none) [0]: 1
     override: NotesService -> NotesServiceWithTags
+  ...
 
   Step 3: Review
+  ────────────────────────────────────────────────────────
   [tool.splent.refinement]
   refines = "splent_feature_notes"
   ...
 
   Write to pyproject.toml and scaffold code? [Y/n]: y
+  pyproject.toml updated.
+  scaffolded: models.py <- NotesTagsMixin
+  scaffolded: services.py <- NotesServiceWithTags
+  scaffolded: __init__.py
+  updated:    migrations/env.py
+  contract updated.
+  ...
+
   done.
 ```
 
@@ -120,6 +160,25 @@ def init_feature(app):
     refine_model("Notes", NotesTagsMixin)
     refine_service(app, "NotesService", NotesServiceWithTags)
 ```
+
+### hooks.py
+
+For every hook slot you choose to fill, the wizard writes a stub that accepts whatever context the slot passes, and registers it.
+
+```python
+from splent_framework.hooks.template_hooks import register_template_hook
+from flask import render_template
+
+
+def notes_index_before_list(*args, **kwargs):
+    """Fill the notes.index.before_list slot."""
+    return render_template("hooks/notes_index_before_list.html")
+
+
+register_template_hook("notes.index.before_list", notes_index_before_list)
+```
+
+Slots pass their context (for example, a per-note slot passes the note), which is why the stub takes `*args, **kwargs`.
 
 ### migrations/env.py
 

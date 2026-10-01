@@ -31,13 +31,13 @@ splent product:shell
 Run a one-off command without an interactive shell.
 
 ```
-splent product:shell --cmd "flask db upgrade"
+splent product:shell --cmd "splent db:status"
 ```
 
 Open a shell in a specific service.
 
 ```
-splent product:shell --service db
+splent product:shell --service my_first_app_db
 ```
 
 ---
@@ -57,6 +57,8 @@ If neither `--dev` nor `--prod` is provided, `SPLENT_ENV` is used (defaults to `
 
 ## Description
 
-Identifies the main product container as the one with `/workspace` mounted and opens `bash` inside it (falls back to `sh` if `bash` is not available). Use `--service` to target a different container by its Docker Compose service name.
+Identifies the main product container as the one with `/workspace` mounted and opens `bash` inside it (falls back to `sh` if `bash` is not available). Use `--service` to target a different container of the product stack by its Docker Compose service name (for example `<product>_db`).
+
+The command looks in the product's own Compose project, `<product>_<env>`. A deployment started with [`product:deploy`](/cli/product/deploy) runs under `<product>_deploy`, which `--prod` does not reach; use `docker exec -it <product>_web_deploy bash` there.
 
 Use `--cmd` to run automation or one-off tasks without an interactive session.

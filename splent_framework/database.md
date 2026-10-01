@@ -172,15 +172,19 @@ See [db:migrate](/cli/database/migrate), [db:upgrade](/cli/database/upgrade), [d
 
 ## Startup script integration
 
-During Docker startup, migrations are handled by two scripts.
+During Docker startup, migrations are handled by three scripts.
 
 ### `02_2_db_create_splent_migrations.sh`
 
 Creates the `splent_migrations` table before any migrations run. It is idempotent (`CREATE TABLE IF NOT EXISTS`), so it is safe to run on every startup.
 
+### `03_initialize_migrations.sh`
+
+Records whether the database is **fresh** (no tables other than `splent_migrations`) before anything creates a table, then runs `splent db:upgrade`.
+
 ### `04_handle_migrations.sh`
 
-Checks each feature's `migrations/versions/` directory. If migration scripts exist but have not been applied yet (detected by comparing Alembic state with `splent_migrations`), it calls `splent db:upgrade`. Otherwise, it calls `splent db:migrate` to generate and apply new scripts.
+Runs `splent db:upgrade` to apply any pending migrations. When `03` found a fresh database and `RUN_DB_SEED=true` (the dev default), it then seeds it with `splent db:seed -y`, so a new product starts with its test data. An existing database is never re-seeded.
 
 After this script completes, all features with a `migrations/` directory have state `migrated` in `splent.manifest.json`.
 
@@ -210,7 +214,7 @@ Relevant environment variables are listed below.
 | `MARIADB_PASSWORD` | Database password |
 | `MARIADB_HOSTNAME` | Database host (e.g., `db` inside Docker) |
 | `MARIADB_DATABASE` | Main database name |
-| `MARIADB_DATABASE_TEST` | Test database name (used in `TestingConfig`) |
+| `MARIADB_TEST_DATABASE` | Test database name (used in `TestingConfig`) |
 
 ---
 

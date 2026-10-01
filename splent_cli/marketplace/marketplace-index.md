@@ -10,7 +10,7 @@ nav_order: 1
 # marketplace:index
 {: .no_toc }
 
-Build the marketplace index from feature contracts and the SPL catalog.
+Build the marketplace index from feature contracts and the SPL models.
 
 ---
 
@@ -22,16 +22,16 @@ splent marketplace:index [--org ORG]... [--repo ORG/REPO]... [--registry FILE] [
 
 | Option | Description |
 |--------|-------------|
-| `--org` | GitHub organisation to index. Repeatable. Defaults to `splent-io`. |
+| `--org` | Forge organisation to index. Repeatable. Defaults to `SPLENT_DEFAULT_ORG`, then `splent-io`. |
 | `--repo` | Extra `org/repo` to index explicitly (third-party features outside the orgs). Repeatable. |
 | `--registry` | Path to a `registry.toml` listing curated orgs/repos to index. |
-| `--local` | Index the editable features in the workspace instead of GitHub. No network needed. |
+| `--local` | Index the editable features in the workspace instead of the forge. No network needed for features. |
 | `--output` | Write the index to this path. Defaults to `.splent_cache/marketplace/index.json`. |
 | `--no-pypi` | Skip the PyPI publication check (faster). |
 
 ### Examples
 
-Index the default org from GitHub.
+Index the default org from the forge (git.splent.io unless `SPLENT_FORGE_HOST` says otherwise).
 
 ```
 splent marketplace:index
@@ -55,11 +55,17 @@ For every `splent_feature_*` repo reachable from the sources, the command
 resolves the **latest semver tag**, downloads `pyproject.toml` at that tag,
 and turns `[tool.splent.contract]` into an index entry. Repos without a
 released tag are reported and skipped. Releasing (`feature:release`) is
-what publishes a feature. Every SPL model the workspace knows is parsed
+what publishes a feature. The forge is the one the CLI is configured for
+(git.splent.io by default, see [Tokens](/cli/tokens-setup)); set
+`SPLENT_FORGE_TOKEN` (or the legacy `GITHUB_TOKEN`) to raise the API rate
+limit and reach private repos. A rate limit or a refused request aborts the
+build **before** anything is written, so a partial build never overwrites
+a good index. Every SPL model the workspace knows is parsed
 (mandatory/optional, alternative groups, constraints) so index consumers
 can reason about variability. That means the working copies at
-`splent_spl_*/`, the models in `.splent_cache/spls/` and the ones the
-products pin by DOI, which are downloaded on demand. A model that cannot
+`splent_spl_*/`, the models in `.splent_cache/spls/`, the ones the
+products pin by DOI and the one the CLI ships a pin for
+(`sample_splent_spl`), which are downloaded on demand. A model that cannot
 be fetched is indexed without one and warned about, never silently
 dropped and never a build failure. Finally it computes `used_by` (reverse
 dependencies) and **collisions** (features providing the same
@@ -78,7 +84,7 @@ reviewed pull request; the marketplace never accepts pushed data.
 
 ## Consumers
 
-`feature:search` and `feature:info` read the local index automatically.
+`marketplace:search` (alias `feature:search`) and `feature:info` read the local index automatically.
 Products of the marketplace web app serve the same file. Set
 `SPLENT_INDEX_URL` to make every workspace consume a published index
 without building it locally.

@@ -43,10 +43,13 @@ Some commands require **detached mode** (no product selected).
 | Command | Why detached |
 |---------|-------------|
 | `product:create` | Creating a new product |
-| `product:test --product <name>` | Batch testing across products |
 | `spl:create` | Creating a new SPL |
 | `spl:list` | Listing SPLs |
-| `spl:features`, `spl:deps`, `spl:configurations`, etc. | Querying SPL definitions |
+| `spl:features`, `spl:deps`, `spl:configurations`, `spl:fetch`, `spl:info`, `spl:publish`, etc. | Querying and maintaining SPL models |
+
+---
+
+[`product:test --product <name>`](/cli/product/test) works in both modes, so it is the way to test products other than the active one without deselecting.
 
 ---
 

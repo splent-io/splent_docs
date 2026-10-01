@@ -58,6 +58,10 @@ For each feature (or the specified one), this command does the following.
 
 Each feature uses an isolated Alembic version table named `alembic_<feature_name>`, so migrations never interfere with each other.
 
+Pinned (versioned, read-only) features are skipped: their migrations ship with the release, and only an editable feature can get new ones.
+
+Each feature reports one line: `✔ <feature>: up to date`, `📝 <feature>: new migration generated`, or, with `--empty`, `📝 <feature>: blank migration generated — edit upgrade()/downgrade() and run 'splent db:upgrade'`.
+
 Migration directories are resolved via the product's `features/` symlinks first, falling back to `importlib` for pip-installed features.
 
 {: .important }

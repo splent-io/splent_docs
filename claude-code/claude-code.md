@@ -53,7 +53,7 @@ the right skill automatically.
 ## Quick install
 
 ```text
-/plugin marketplace add diverso-lab/splent_claude
+/plugin marketplace add https://git.splent.io/splent-io/splent_claude.git
 /plugin install splent@diverso-lab
 ```
 

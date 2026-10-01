@@ -105,44 +105,55 @@ ls -l ~/.gitconfig
 
 ---
 
-## Configure forge access
+## Configure forge access (optional)
 
-Features are cloned from whichever forge the workspace points at, `git.splent.io`
-for splent and `github.com` by default. The CLI tries **SSH first** and falls back
-to **HTTPS with a token**. Set up at least one of the two.
+Features, the framework and the CLI live on [git.splent.io](https://git.splent.io),
+and every repository there is public. The CLI clones over **SSH** when your key
+is registered on the forge and falls back to **anonymous HTTPS** otherwise, so
+you can follow the whole installation and the first tutorials without an account.
 
-### Option A. SSH (recommended)
+You need forge access only to push your own repositories and release features
+(Tutorial 5). Set it up now or when you get there.
 
-Make sure `~/.ssh` exists and contains a key registered with your forge.
+### SSH key
+
+Make sure `~/.ssh` exists and contains a key registered with the forge.
 
 ```
 ls -ld ~/.ssh                 # must exist as a directory
 ssh-keygen -t ed25519 -C "your_email@example.com"   # if you have no key
-cat ~/.ssh/id_ed25519.pub     # add this to your forge → Settings → SSH keys
-ssh -T -p 2223 git@git.splent.io   # or: ssh -T git@github.com
+cat ~/.ssh/id_ed25519.pub     # add it on git.splent.io → Settings → SSH / GPG Keys
+ssh -T -p 2223 git@git.splent.io
 ```
+
+The forge answers SSH on port **2223**, not 22.
 
 > If `~/.ssh` does not exist on the host, Docker mounts an empty directory and
 > SSH clones will not work. The CLI will then fall back to HTTPS.
 {: .note}
 
-### Option B. HTTPS token
+### API token
 
-Set `GITHUB_USER` and `SPLENT_FORGE_TOKEN` in your workspace `.env`. Run
-`splent tokens:setup` for step-by-step instructions, then verify with
-`splent check:github`.
+Releasing also needs a forge token. Create one on git.splent.io under
+**Settings → Applications → Access Tokens** with the scopes `write:repository`
+and `write:organization`, and set `SPLENT_FORGE_TOKEN` in the workspace `.env`
+(the file `make setup` creates next to `splent_cli/`). Inside the container,
+`splent tokens:setup` walks you through it and `splent check:github` verifies it.
 
 ---
 
 ## Verify your environment
 
-From `splent_cli`, you can run the host pre-flight at any time.
+Once `splent_cli` is cloned (see the [installation guide]({% link getting-started.md %})),
+you can run the host pre-flight from `splent_cli` at any time.
 
 ```
 make preflight
 ```
 
 It checks that Docker is installed and running, that Compose v2 is available,
-and that `~/.gitconfig` / `~/.ssh` are in a sane state for the container.
+and that `~/.gitconfig` / `~/.ssh` are in a sane state for the container. On a
+new workspace it also reports that the workspace `.env` does not exist yet;
+`make setup` creates it.
 
 Once everything passes, continue with the {% include splent.html %} [installation guide]({% link getting-started.md %}).

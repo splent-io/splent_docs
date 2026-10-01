@@ -31,9 +31,9 @@ collections.
 ```json
 {
   "schema": 1,
-  "generated_at": "2026-07-26T15:58:56+00:00",
-  "generator": "splent marketplace:index",
-  "sources": ["..."],
+  "generated_at": "2026-09-30T12:01:52+00:00",
+  "generator": "splent_cli/1.23.0",
+  "sources": {"orgs": ["splent-io"], "repos": [], "workspace": false},
   "features": [ ... ],
   "spls": [ ... ],
   "collisions": [ ... ]
@@ -48,11 +48,11 @@ only the indexer can compute.
 
 | Group | Fields |
 |-------|--------|
-| Identity | `id`, `org`, `repo`, `short`, `version` (latest tag), `project_version`, `source` |
+| Identity | `id`, `org`, `repo`, `short`, `version` (latest tag), `project_version`, `source` (`"github"` for a contract read at a released tag on the forge, whichever host it is; `"workspace"` with `--local`) |
 | Presentation | `description`, `archetype`, `category`, `tags`, `env` |
 | Contract | `provides` (routes, blueprints, models, services, hooks, signals, commands, translations, docker), `requires` (features, features_optional, env_vars, signals), `extensible`, `docker`, `refinement` |
 | Tooling | `cli_version`, `requires_python`, `dependencies` |
-| Computed | `used_by` (reverse dependencies across the whole index), `pypi` (publication state), `github` |
+| Computed | `used_by` (reverse dependencies across the whole index), `pypi` (`published`, `latest`, `has_current`), `github` (the forge repository's `url`, `description`, `pushed_at`, `stars`, `private`; the key keeps its historical name whatever the forge) |
 
 ### `spls`
 
@@ -78,22 +78,29 @@ group. The web sheet and the configurator both surface this.
 
 The published index lives in
 [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index). It
-holds `registry.toml` (the curated source list) plus a GitHub Actions
-workflow. The repo contains no data, only the recipe.
+holds `registry.toml` (the curated source list), a Forgejo Actions
+workflow (`.forgejo/workflows/build-index.yml`) and the `index.json` that
+workflow commits back. Nothing in it is written by hand except the recipe.
 
 - **Cadence**. On every push, every 6 hours, and on demand
   (`workflow_dispatch`).
-- **Build**. Install the `splent` CLI, then run one command,
-  `splent marketplace:index --registry registry.toml --output
-  index.json`, committed back to the repository and served raw from it. There is no catalog
-  repository to clone.
-- **Auth**. The workflow's `SPLENT_FORGE_TOKEN` is only used to read
-  repositories at API rate limits; nothing is written back. No marketplace
-  login is involved, because indexing only reads.
+- **Build**. Install `splent_framework` and `splent_cli` from
+  `git.splent.io`, then run one command,
+  `splent marketplace:index --registry registry.toml --output index.json`,
+  and commit the result back to the repository, which serves it raw.
+- **Auth**. The contracts are read anonymously: the job blanks both
+  `SPLENT_FORGE_TOKEN` and `GITHUB_TOKEN`, because the token Forgejo
+  injects into a job is scoped to `splent_index` alone and would hide every
+  other repository. The only write is the commit of `index.json`. No
+  marketplace login is involved, because indexing only reads.
 - **UVL models**. The indexer resolves each model the same way the CLI
   does, from a working copy, then from `.splent_cache/spls/`, then by
-  downloading it from UVLHub by DOI. A model it cannot fetch is indexed
-  without one and warned about, never a build failure.
+  downloading it from UVLHub by DOI. The product lines it lists are every
+  name it can discover, including the pin the CLI ships for
+  `sample_splent_spl`; the job also clones the legacy `splent_catalog`
+  repository, whose directories still name the other published lines. A
+  model it cannot fetch is indexed without one and warned about, never a
+  build failure.
 
 The full option set (orgs, explicit repos, local mode) is documented at
 [`marketplace:index`](/cli/marketplace/index).
@@ -105,7 +112,7 @@ with graceful degradation always.
 
 | Consumer | Order |
 |----------|-------|
-| CLI (`feature:search` / `feature:info`) | Workspace cache (`.splent_cache/marketplace/index.json`) → `SPLENT_INDEX_URL` → live GitHub fallback |
+| CLI (`feature:search` / `feature:info`) | Workspace cache (`.splent_cache/marketplace/index.json`) → `SPLENT_INDEX_URL` → live query of the forge |
 | Marketplace web feature | In-memory TTL cache → workspace cache → `SPLENT_INDEX_URL` → last stale copy → empty index |
 | Configurator feature | `MarketplaceService` (soft dependency) → workspace cache → `SPLENT_INDEX_URL` (caching what it fetches) |
 

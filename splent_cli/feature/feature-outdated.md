@@ -10,7 +10,7 @@ nav_order: 4
 # feature:outdated
 {: .no_toc }
 
-Check if any pinned features have newer versions available on GitHub.
+Check if any pinned features have newer versions tagged on the git forge.
 
 ---
 
@@ -67,15 +67,15 @@ splent feature:outdated --upgrade
 
 ## Description
 
-Queries the GitHub tags API for each pinned feature and compares the current version against the latest available release using proper semver sorting.
+Queries the tags API of the configured forge (`git.splent.io` by default) for each pinned feature and compares the current version against the latest available release using proper semver sorting.
 
 Status values.
 
 | Status | Meaning |
 |--------|---------|
-| `⬆ update` | A newer version is available on GitHub. |
+| `⬆ update` | A newer version is tagged on the forge. |
 | `✔ latest` | The pinned version is already the latest. |
-| `? unreachable` | Could not reach the GitHub API for this feature. |
+| `? unreachable` | Could not read the tags of this feature from the forge (or it has none). |
 
 When `--upgrade` is passed, all outdated features are upgraded by delegating to `feature:upgrade --yes` for each one.
 
@@ -83,7 +83,8 @@ When `--upgrade` is passed, all outdated features are upgraded by delegating to 
 
 ## Notes
 
-- Set `SPLENT_FORGE_TOKEN` to avoid forge API rate limits (60 req/hr unauthenticated vs 5,000 authenticated).
+- Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate the forge API calls and avoid anonymous rate limits.
+- The progress line still reads *against GitHub* whatever the forge is; the tags come from the configured forge.
 - Only checks pinned features (with `@version`). Editable features are skipped.
 - To upgrade a single feature, use `feature:upgrade <feature>` directly.
 

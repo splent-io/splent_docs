@@ -36,7 +36,36 @@ splent_workspace/
 └── .splent_cache/                     ← pinned only, read-only
 ```
 
-Namespaces map to GitHub organisations, with `-` replaced by `_` on the filesystem.
+Namespaces map to organisations on the forge (`splent-io` on [git.splent.io](https://git.splent.io/splent-io) for the official features), with `-` and `.` replaced by `_` on the filesystem.
+
+### Other things under `.splent_cache/`
+
+`features/` is not the only subdirectory. Two more hold derived data that the
+CLI can always rebuild.
+
+```
+.splent_cache/
+├── features/                              ← pinned feature snapshots (above)
+├── spls/
+│   └── sample_splent_spl@v3/              ← an SPL model fetched from UVLHub
+│       ├── metadata.toml
+│       └── sample_splent_spl.uvl
+└── marketplace/
+    └── index.json                         ← written by marketplace:index
+```
+
+- **`spls/<name>@<version>/`** (or `<name>@<DOI slug>/` when the pin records
+  no version, for example `sample_splent_spl@10.5281_zenodo.20837624`) holds a
+  UVL model downloaded by DOI with [`spl:fetch`](/cli/spl/fetch), or on demand
+  when a product that pins it is derived. It is consulted after the working
+  copy `splent_spl_<name>/` and before UVLHub. Deleting it costs one download.
+  See [SPL commands](/cli/spl) for the resolution order.
+- **`marketplace/index.json`** is the local marketplace index, written by
+  [`marketplace:index`](/cli/marketplace/index) and read first by
+  `feature:search` and `feature:info`.
+
+The `cache:*` commands below manage `features/` only. They never touch
+`spls/` or `marketplace/`.
 
 ---
 

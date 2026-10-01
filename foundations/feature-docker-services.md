@@ -125,7 +125,12 @@ same name, so no command can address a stack another one started.
 In production there is no separate stack: `product:build` merges every
 feature's compose fragment into the product's own
 `docker-compose.deploy.yml`, and `product:deploy` runs that under
-`<product>_deploy`.
+`<product>_deploy`. `product:down --prod` stops that same project.
+
+Port checks know their own stacks. `product:derive` and `check:infra` look
+for running containers that already hold a declared host port, and leave out
+the containers of the product's own projects (its main stack and each
+feature stack), since those are exactly the containers meant to hold them.
 
 ### A network per product
 

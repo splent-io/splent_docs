@@ -24,7 +24,14 @@ Use {% include splent.html %}'s inspection tools to understand how features are 
 
 ## Prerequisites
 
-You completed [Tutorial 1](/tutorials/first-product) and have `my_first_app` running with auth, public, redis, session_redis, and profile.
+You completed [Tutorial 1](/tutorials/first-product). `my_first_app` is selected and has auth, public, theme, settings, redis, session_redis and profile.
+
+Tutorial 1 ended by stopping the product. Start it again, which takes seconds now that everything is built.
+
+```bash
+splent product:select my_first_app
+splent product:derive --dev
+```
 
 ---
 
@@ -37,18 +44,26 @@ splent feature:status
 This shows every feature and its current lifecycle state.
 
 ```
-  Feature                                          Mode      Progress   State
+  Feature status — my_first_app
+  ──────────────────────────────────────────────────────────────────
+  Feature                                         Mode      Progress   State
   ──────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.5.5             pinned    ●─●─●─●   active
-  splent_io/splent_feature_profile@v1.5.4          pinned    ●─●─●─●   active
-  splent_io/splent_feature_public@v1.5.3           pinned    ●─●─○─●   active
-  splent_io/splent_feature_redis@v1.5.4            pinned    ●─●─○─●   active
-  splent_io/splent_feature_session_redis@v1.0.5    pinned    ●─●─○─●   active
+  splent_io/splent_feature_auth@v1.16.1           pinned    ●─●─●─●   active
+  splent_io/splent_feature_profile@v1.5.7         pinned    ●─●─●─●   active
+  splent_io/splent_feature_public@v1.7.3          pinned    ●─●─○─●   active
+  splent_io/splent_feature_redis@v1.5.7           pinned    ●─●─○─●   active
+  splent_io/splent_feature_session_redis@v1.1.2   pinned    ●─●─○─●   active
+  splent_io/splent_feature_settings@v0.4.0        pinned    ●─●─●─●   active
+  splent_io/splent_feature_theme@v0.12.1          pinned    ●─●─○─●   active
+
+  ──────────────────────────────────────────────────────────────────────────────
+  Progress: declared → installed → migrated → active
+  Modes:    pinned = versioned release   editable = local development
 ```
 
-The lifecycle runs **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All five features are `active` because `product:derive` ran the full pipeline.
+The lifecycle runs **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All seven features are `active` because `product:derive` ran the full pipeline.
 
-Notice that `public`, `redis`, and `session_redis` show `○` for the migrated step. They have no database tables, so that step is skipped. The progress bar reflects this accurately.
+Notice that `public`, `redis`, `session_redis` and `theme` show `○` for the migrated step. They have no database tables, so that step is skipped. The progress bar reflects this accurately.
 
 ---
 
@@ -67,12 +82,14 @@ splent feature:order --short
   2    splent_feature_profile             splent_feature_auth
   3    splent_feature_redis               —
   4    splent_feature_session_redis       splent_feature_redis
-  5    splent_feature_public              —
+  5    splent_feature_settings            —
+  6    splent_feature_theme               splent_feature_settings
+  7    splent_feature_public              splent_feature_theme
 
   UVL: sample_splent_spl.uvl
 ```
 
-Load order matters because features depend on each other's models and hooks. The order comes from UVL constraints. `profile => auth` means profile always loads after auth, and `session_redis => redis` means the session backend loads after Redis is available. This guarantees that dependencies are satisfied before the features that need them.
+Load order matters because features depend on each other's models, templates and hooks. The order comes from the constraints in the SPL's UVL model. `profile => auth` means profile always loads after auth, `session_redis => redis` means the session backend loads after Redis is available, and `public => theme => settings` means the public pages load after the site shell they are drawn in. Database migrations run in the same order, so a feature's tables are always created after the tables they reference.
 
 ---
 
@@ -98,7 +115,7 @@ splent feature:impact auth
   Removing auth would break 1 feature(s).
 ```
 
-The analysis is scoped to the features **in this product** (`auth`, `public`, `redis`, `session_redis`, `profile`). Of those, only `profile` depends on `auth`, so removing `auth` would break one feature. Other features in the SPL that require `auth` (such as `admin`, `confirmemail` or `reset`) are not in this product, so they do not appear here.
+The analysis is scoped to the features **in this product**. Of those, only `profile` depends on `auth`, so removing `auth` would break one feature. Other features in the SPL that require `auth` (such as `admin`, `confirmemail` or `reset`) are not in this product, so they do not appear here.
 
 The command reads the UVL constraints and builds a bidirectional dependency graph. **Depends on** shows what the feature needs to work; **Depended on by** shows what would break if you removed it. Dependencies are labelled as *direct* (declared in the UVL) or *transitive* (propagated through the graph).
 
@@ -134,9 +151,49 @@ splent feature:xray
 
 This prints the full composition of your product.
 
-- **Product layout**. Which hooks are active in `base_template.html` and which features fill them
-- **Extension points**. What each feature declares as overridable (services, templates, models, hooks)
-- **Refinements**. What's been overridden by refinement features (none yet)
+- **Product layout**. Which hooks of `base_template.html` are filled, and by which features
+- **Features**. For each feature, the hooks it shares with other features
+- **Refinements**. What has been overridden by refinement features (none yet)
+
+```
+  Feature X-Ray — my_first_app
+
+  my_first_app (product layout)
+      template: base_template.html
+          hook: layout.sidebar.top  ← splent_feature_public
+          hook: layout.anonymous_sidebar  ← splent_feature_auth
+          hook: layout.authenticated_sidebar  ← splent_feature_auth, splent_feature_settings, splent_feature_theme
+          hook: layout.sidebar.authenticated.items  ← splent_feature_profile
+          hook: layout.navbar.anonymous  ← splent_feature_auth
+          hook: layout.navbar.authenticated  ← splent_feature_auth, splent_feature_profile
+          hook: layout.footer  ← splent_feature_auth
+          hook: layout.scripts  ← splent_feature_auth, splent_feature_profile
+                1 unused: layout.head.css
+
+  splent_feature_auth
+          hook: layout.authenticated_sidebar  ← splent_feature_settings, splent_feature_theme
+          hook: layout.navbar.authenticated  ← splent_feature_profile
+          hook: layout.scripts  ← splent_feature_profile
+
+  splent_feature_profile
+          hook: layout.navbar.authenticated  ← splent_feature_auth
+          hook: layout.scripts  ← splent_feature_auth
+
+  splent_feature_settings
+          hook: layout.authenticated_sidebar  ← splent_feature_auth, splent_feature_theme
+
+  splent_feature_theme
+          hook: layout.authenticated_sidebar  ← splent_feature_auth, splent_feature_settings
+          hook: layout.footer  ← splent_feature_auth
+          hook: layout.nav.end  ← splent_feature_auth
+          hook: layout.scripts  ← splent_feature_auth, splent_feature_profile
+
+  splent_feature_public, splent_feature_redis, splent_feature_session_redis — no active refinements
+
+  No refinements declared.
+```
+
+Add `--full` to also list every service, model, template and hook each feature declares as overridable.
 
 To validate that the composition is clean, run the same command with `--validate`.
 
@@ -149,10 +206,10 @@ The composition tree is printed first (as above), followed by a validation summa
 ```
   ── Validation ──
 
-  ✅ All 8 checks passed.  (2 shared hook(s), 2 unused layout hook(s))
+  ✅ All 8 checks passed.  (3 shared hook(s), 1 unused layout hook(s))
 ```
 
-The eight checks cover service, model, route, blueprint, command and signal collisions plus hook sharing and layout coverage. If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated`, used by both auth and profile) are OK. They're additive by design.
+The eight checks cover service, model, route, blueprint, command and signal collisions plus hook sharing and layout coverage. If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated`, used by both auth and profile) are OK. They are additive by design.
 
 ---
 
@@ -162,26 +219,72 @@ The eight checks cover service, model, route, blueprint, command and signal coll
 splent check:infra
 ```
 
-This validates Docker infrastructure without starting any containers, checking port conflicts between features, duplicate container names, and missing external networks. Useful when adding new features with Docker services.
+```
+  Infrastructure check
+
+  Ports
+  [OK] No port conflicts (4 ports declared)
+  [OK] No conflicts with running containers
+
+  Services
+  [OK] No service name collisions (6 services)
+  [OK] No container name collisions (5 named containers)
+
+  Isolation
+  [OK] 1 feature stack(s) isolate per product
+
+  Networks
+  [OK] Network 'my_first_app_network' exists
+
+  Build contexts
+  [OK] my_first_app/my_first_app_web: Dockerfile found
+
+  Health checks
+  [OK] 1 service(s) with health checks
+
+  Volumes
+  [OK] No volume name conflicts (1 volumes)
+
+  All 9 checks passed.
+```
+
+This validates the product's Docker setup without starting anything: port conflicts between the product and its features, ports already taken by containers of *other* products, duplicate service and container names, networks, build contexts, health checks and volumes. It is useful whenever you add a feature that brings Docker services of its own.
 
 ---
 
-## SPL validation
+## Product validation
 
 ```bash
 splent product:validate
 ```
 
-Checks your product's feature selection against the SPL constraints.
-- All mandatory features present
-- All dependency constraints satisfied (`profile => auth`)
-- No conflicting features selected
+```
+  Validating my_first_app...
+
+  1. Configuration  (UVL — splent product:validate --only config)
+     ✅ Feature selection is satisfiable (9 features)
+
+  2. Compatibility  (contracts — splent product:validate --only compat)
+     ✅ No collisions detected
+     ℹ️  4 informational note(s)
+
+  3. Dependencies  (imports — splent product:validate --only deps)
+     ✅ All imports respect UVL constraints (7 checks)
+
+  ✅ Product is valid.
+```
+
+It runs three independent checks, each of which you can run alone with `--only`.
+
+1. **Configuration**. The feature selection satisfies every constraint of the SPL (mandatory features present, `profile => auth`, exactly one session backend…). The count of 9 includes the SPL root and the `session_type` group
+2. **Compatibility**. The features' contracts do not collide (two features claiming the same route, model or service)
+3. **Dependencies**. Every import from one feature into another is backed by a UVL constraint, so no feature silently depends on something the model does not guarantee
 
 ---
 
 ## SPL queries
 
-These commands operate on the SPL itself (the feature model), not your product. They require **detached mode**.
+These commands operate on the SPL itself (the feature model), not on your product. They require **detached mode**.
 
 ```bash
 splent product:deselect
@@ -194,34 +297,46 @@ splent spl:features sample_splent_spl
 ```
 
 ```
-  - admin
-  - auth
-  - confirmemail
-  - mail
-  - mailhog
-  - nginx
-  - phpmyadmin
-  - profile
-  - public
-  - redis
-  - reset
-  - sample_splent_app  (root)
-  - session_filesystem
-  - session_redis
-  - session_type
+SPL features
+SPL      : sample_splent_spl
+UVL      : /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
+Features : 17
+
+- admin
+- auth
+- confirmemail
+- mail
+- mailhog
+- nginx
+- phpmyadmin
+- profile
+- public
+- redis
+- reset
+- sample_splent_app  (root)
+- session_filesystem
+- session_redis
+- session_type
+- settings
+- theme
 ```
 
-The `(root)` entry is the SPL itself. It's the top-level feature in the UVL hierarchy, not a real feature you install.
+The `(root)` entry is the SPL itself, the top-level feature of the UVL hierarchy, and `session_type` is the group of session backends. Neither is a feature you install.
 
-Check why a feature has dependencies.
+Check what a feature depends on.
 
 ```bash
 splent spl:deps profile sample_splent_spl
 ```
 
 ```
-  Dependencies of 'profile' (features it requires):
-  - auth
+SPL deps
+SPL      : sample_splent_spl
+UVL      : /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
+Features : 17
+
+Dependencies of 'profile' (features it requires):
+- auth
 ```
 
 See who depends on a feature (reverse lookup).
@@ -231,12 +346,19 @@ splent spl:deps auth sample_splent_spl --reverse
 ```
 
 ```
-  Reverse dependencies of 'auth' (features that require it):
-  - admin
-  - confirmemail
-  - profile
-  - reset
+SPL deps
+SPL      : sample_splent_spl
+UVL      : /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
+Features : 17
+
+Reverse dependencies of 'auth' (features that require it):
+- admin
+- confirmemail
+- profile
+- reset
 ```
+
+`spl:info sample_splent_spl` tells you where the model is read from, its DOI and version on UVLHub, and which products pin it.
 
 When you're done, re-select the product.
 
@@ -252,7 +374,14 @@ splent product:select my_first_app
 splent doctor --fast
 ```
 
-Runs 14 checks in sequence, covering version, environment, pyproject, features, dependencies, product, feature status, outdated, Docker, infrastructure, containers, database, GitHub, and PyPI. Some checks are skipped with `--fast`. Use it whenever something feels off.
+Runs every health check in four groups and ends with a summary.
+
+- **Environment**. `check:env` (versions, `.env`, credentials), `check:pyproject`, `check:docker`, `check:infra`
+- **Product**. `check:product` (environment variables, links, configuration overrides, blueprints), `check:features`, `feature:status`
+- **Services**. `product:containers` and `db:status`
+- **Credentials**. `check:github` (forge) and `check:pypi`
+
+`--fast` skips the database and credential checks, which need network access. The two credential warnings in `check:env` (forge and PyPI tokens not set) are expected until you release a feature in Tutorial 5. Use `doctor` whenever something feels off.
 
 ---
 
@@ -262,6 +391,7 @@ Runs 14 checks in sequence, covering version, environment, pyproject, features, 
 |------|---------|
 | `my_first_app/pyproject.toml` | Feature declarations, SPL reference and its DOI, layout hooks |
 | `.splent_cache/spls/` | UVL models downloaded on demand from UVLHub by DOI |
+| `splent_spl_<name>/` | A model you are editing yourself (wins over the cache) |
 | `my_first_app/splent.manifest.json` | Lifecycle state of every feature |
 | `.splent_cache/features/` | Read-only clones of pinned feature versions |
 | `my_first_app/features/splent_io/` | Symlinks to cached or editable features |
@@ -279,8 +409,8 @@ Runs 14 checks in sequence, covering version, environment, pyproject, features, 
 | `feature:xray` | Full composition map |
 | `feature:xray --validate` | Validate extensibility (collisions, hooks, refinements) |
 | `check:infra` | Docker port/container/network validation |
-| `product:validate` | Check configuration against SPL constraints |
-| `spl:features` / `spl:deps` | Query the SPL catalog |
+| `product:validate` | Check configuration, contracts and imports against the SPL |
+| `spl:features` / `spl:deps` / `spl:info` | Query the SPL model |
 | `doctor` | Comprehensive health check |
 
 ---

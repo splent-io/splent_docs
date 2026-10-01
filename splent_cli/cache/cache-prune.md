@@ -52,5 +52,12 @@ Performs a targeted cleanup. It identifies orphaned cache entries (same logic as
 
 Use `cache:prune` when you want to reclaim disk space from old versions or abandoned features without touching anything still in use.
 
+{: .note }
+`cache:prune` counts a feature as referenced only when a product lists it in
+`[tool.splent].features`. A feature that a product declares **only** in
+`features_dev` or `features_prod` is treated as an orphan and removed, unlike
+[`cache:orphans`](/cli/cache/orphans), which counts all three lists. Check the
+list it prints before confirming.
+
 {: .warning }
-Deleted cache entries cannot be recovered locally. Run `feature:clone` to restore them from GitHub.
+Deleted cache entries cannot be recovered locally. Run [`feature:clone`](/cli/feature/clone) (or [`product:resolve`](/cli/product/resolve) for everything a product declares) to download them again from the forge.

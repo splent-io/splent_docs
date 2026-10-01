@@ -10,8 +10,7 @@ nav_order: 7
 
 The SPLENT Marketplace is how features and product lines are discovered,
 composed and consumed across the ecosystem. It is a public catalog at
-[marketplace.splent.io](https://marketplace.splent.io) (deployment in
-progress), the same data behind [`feature:search`](/cli/feature/search) and
+[marketplace.splent.io](https://marketplace.splent.io), the same data behind [`feature:search`](/cli/feature/search) and
 [`feature:info`](/cli/feature/info) in the CLI, and a UVL configurator that
 turns a feature selection into the exact `splent` commands that build a
 product.
@@ -32,7 +31,8 @@ cache, never a second source of truth**.
   typed into the marketplace by hand.
 - **Publishing a feature is releasing it.**
   [`feature:release`](/cli/feature/release) bumps the version,
-  regenerates the contract, tags the repo and uploads to GitHub and PyPI.
+  regenerates the contract, tags the repo, publishes the release on the
+  forge (`git.splent.io` by default) and uploads to PyPI.
   The tag IS the publication. There is no upload form, no account, and no
   publish API for features.
 - **Publishing a variability model is the one exception, and it goes

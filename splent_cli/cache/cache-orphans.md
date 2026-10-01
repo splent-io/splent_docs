@@ -33,7 +33,7 @@ splent cache:orphans
 
 ## Description
 
-Scans every product directory in the workspace for `pyproject.toml` files and collects all feature references declared under `[tool.splent].features`. It then compares them against every entry in `.splent_cache/features/`.
+Scans every product directory in the workspace for `pyproject.toml` files and collects all feature references declared under `[tool.splent].features`, `features_dev` and `features_prod`. It then compares them against every entry in `.splent_cache/features/`.
 
 A cache entry is considered orphaned if no product references it, either as a versioned snapshot (`feature@version`) or as an editable entry (no version suffix).
 

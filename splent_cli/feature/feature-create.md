@@ -26,8 +26,13 @@ Scaffold a new feature at the workspace root.
 ## Usage
 
 ```
-splent feature:create <namespace>/<feature_name> [--type TYPE]
+splent feature:create <namespace>/<feature_name> [--type TYPE] [--docker]
 ```
+
+| Option | Description |
+|--------|-------------|
+| `--type` | `full` (default), `light`, `config` or `service`. See below. |
+| `--docker` | Also scaffold `docker/` for a feature that runs a server of its own. Independent of the type. |
 
 ---
 
@@ -58,6 +63,9 @@ splent feature:create splent-io/splent_feature_sidebar --type light
 
 # Backend service — no UI, has commands and signals
 splent feature:create splent-io/splent_feature_email_queue --type service
+
+# A service that runs a server of its own (e.g. a broker)
+splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 ```
 
 ---
@@ -155,6 +163,19 @@ splent_feature_email_queue/
 │       └── unit/test_services.py
 ```
 
+### With `--docker`
+
+Any type can add a Docker stack of its own. `--docker` adds three files next to `pyproject.toml`, always together.
+
+```
+docker/
+├── docker-compose.dev.yml
+├── docker-compose.prod.yml
+└── .env.example            ← the defaults product:env offsets per product
+```
+
+Every product that installs the feature gets its own instance of that stack. The command reminds you to replace every `CHANGEME` and then run [`check:infra`](/cli/check/infra). See [Feature Docker services](/foundations/feature-docker-services).
+
 ---
 
 ## What happens next
@@ -162,9 +183,7 @@ splent_feature_email_queue/
 The feature is created locally and is **not** automatically added to any product. Typical next steps.
 
 ```bash
-splent feature:add splent-io/splent_feature_billing    # Link to product
-splent product:resolve                                     # Create symlinks
-splent product:restart                                  # Load the feature
+splent feature:add splent-io/splent_feature_billing    # Link to product, symlink, pip install -e, reload
 ```
 
 ---

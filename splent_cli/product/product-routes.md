@@ -78,12 +78,12 @@ splent product:routes --group
     GET    /signup/
     POST   /signup/
 
-  splent_feature_notes  (4 routes)
+  splent_feature_notes  (3 routes)
     GET    /notes
     GET    /notes/create
     POST   /notes/create
 
-  splent_feature_public  (2 routes)
+  splent_feature_public  (1 routes)
     GET    /
 ```
 

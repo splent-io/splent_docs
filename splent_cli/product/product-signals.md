@@ -46,7 +46,7 @@ splent product:signals
 ```
 
 ```
-  sample_splent_app  --  1 signal(s)
+  sample_splent_app  —  1 signal(s)
 
   SIGNAL             EMITTED BY            LISTENERS
   ──────────────────────────────────────────────────────────────
@@ -58,7 +58,7 @@ splent product:signals
 If a feature defines a signal but no other feature connects to it, the output shows it with no listeners.
 
 ```
-  sample_splent_app  --  2 signal(s)
+  sample_splent_app  —  2 signal(s)
 
   SIGNAL             EMITTED BY            LISTENERS
   ──────────────────────────────────────────────────────────────

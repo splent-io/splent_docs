@@ -26,12 +26,12 @@ Inspect a feature's extension points, template hook registrations, and refinemen
 ## Usage
 
 ```
-splent feature:xray [FEATURE] [--services] [--templates] [--models] [--routes] [--hooks] [--commands] [--signals] [--validate]
+splent feature:xray [FEATURE] [--services | --templates | --models | --routes | --hooks | --commands | --signals] [--validate] [--full]
 ```
 
 When called without a `FEATURE` argument, inspects all features in the active product. When called with a feature name, inspects only that feature.
 
-When called without any filter flags, all sections are shown. Use flags to narrow the output.
+When called without any filter flag, all categories are shown. A filter flag narrows the output to one category; the filters share one setting, so only one of them applies (the last one given).
 
 ---
 
@@ -47,6 +47,7 @@ When called without any filter flags, all sections are shown. Use flags to narro
 | `--commands` | Show CLI commands contributed by the feature |
 | `--signals` | Show signals emitted by the feature |
 | `--validate` | Run validation checks to detect collisions and conflicts |
+| `--full` | Show every extensible point and every unused layout hook, not only the active ones |
 
 ---
 
@@ -64,62 +65,41 @@ splent feature:xray --validate                # Run all validation checks
 
 ---
 
-## Product layout hooks
+## Output
 
-When `--hooks` is active (or no flags are given), the output includes a **layout hook map** showing which feature fills each slot in the product's `base_template.html`.
-
-```
-  Product layout hooks
-  ────────────────────────────────────────────────────────────
-  Slot                              Feature
-  ────────────────────────────────────────────────────────────
-  layout.head                       splent_feature_public
-  layout.nav_start                  splent_feature_public
-  layout.nav_end                    splent_feature_auth
-  layout.anonymous_sidebar          splent_feature_auth
-  layout.authenticated_sidebar      splent_feature_auth
-                                    splent_feature_profile
-  layout.footer                     splent_feature_public
-  layout.scripts                    splent_feature_auth
-  layout.modals                     (empty)
-```
-
-Multiple features can contribute to the same slot. They are listed in load order.
-
----
-
-## Feature extension points
-
-For each feature, shows what it declares as extensible in `[tool.splent.contract.extensible]`.
+Before reading anything, the command refreshes the contracts of features whose source changed since their contract was written. Then it prints the product layout, one section per feature, and a summary.
 
 ```
-  Extension points — splent_feature_auth
-  ────────────────────────────────────────────────────────────
-  Type          Name                        Extensible
-  ────────────────────────────────────────────────────────────
-  service       AuthenticationService        yes
-  model         User                         yes (columns, relationships)
-  template      auth/login_form.html         yes
-  hook          layout.anonymous_sidebar     yes
+  Feature X-Ray — my_first_app
+
+  my_first_app (product layout)
+      template: base_template.html
+          hook: layout.anonymous_sidebar  ← splent_feature_auth
+          hook: layout.authenticated_sidebar  ← splent_feature_auth, splent_feature_profile
+                3 unused: layout.head, layout.scripts, layout.modals
+
+  splent_feature_notes (refined by splent_feature_notes_tags)
+       service: NotesService  ← overridden by splent_feature_notes_tags
+         model: Notes  ← extended by splent_feature_notes_tags
+
+  splent_feature_notes_tags (refines splent_feature_notes)
+       service: NotesService → NotesServiceWithTags
+         model: Notes + NotesTagsMixin
+
+  splent_feature_auth, splent_feature_profile, splent_feature_public — no active refinements
+
+  2 refinement(s) across 1 feature(s).
 ```
 
----
+### Product layout
 
-## Refinement map
+The layout slots are read from the product's `[tool.splent.layout]` (`base_template` and `hooks`). Each slot a feature fills is listed with the features that register it, in load order; the rest are summarised as unused (listed one by one with `--full`). The section is shown with no filter or with `--hooks`.
 
-Shows what has been overridden by refinement features.
+### Feature sections
 
-```
-  Refinement map
-  ────────────────────────────────────────────────────────────
-  Base feature        Type       Name                      Refined by
-  ────────────────────────────────────────────────────────────
-  auth                service    AuthenticationService      premium_auth
-  auth                template   auth/login_form.html       premium_auth
-  auth                hook       layout.anonymous_sidebar   premium_auth
-```
+For a feature that declares `[tool.splent.contract.extensible]`, the extensible points that are in use are listed: overridden or extended by a refinement, or (for hooks) filled by another feature. With `--full`, every extensible point is listed, idle ones marked `(extensible)`. A feature that declares no extensible points lists what its contract provides. A refiner lists what it overrides (`→`) or extends and adds (`+`). Features with nothing to show are collected on one line.
 
-This is the runtime view of the `RefinementRegistry`. It shows exactly what is overridden and by whom.
+This is the static view of what the `RefinementRegistry` applies at runtime, built from each feature's `[tool.splent.refinement]`.
 
 ---
 
@@ -133,42 +113,33 @@ splent feature:xray --validate
 
 ### Checks performed
 
-| # | Check | Severity | Description |
-|---|-------|----------|-------------|
-| 1 | **Services** | error | Detects service name collisions. Legitimate refinement overrides are recognized and reported as OK. |
-| 2 | **Models** | error | Detects model name collisions across features. |
-| 3 | **Routes** | error | Detects route path collisions across features. |
-| 4 | **Blueprints** | error | Detects blueprint name collisions across features. |
-| 5 | **Commands** | error | Detects CLI command name collisions across features. |
-| 6 | **Signals** | error | Detects signal name collisions (two features emitting the same signal). |
-| 7 | **Hooks** | info | Reports shared hook slots (multiple features contributing to the same slot). This is informational. Hooks are additive by design. |
-| 8 | **Layout hooks** | info | Reports unused hook slots declared in the product layout. |
-| 9 | **Refinement targets** | error | Validates that every refinement override targets a point declared as extensible by the base feature. |
+| # | Check | Result |
+|---|-------|--------|
+| 1 | **Services** | A service class in two features' contracts is an error, unless a refinement overrides it. |
+| 2 | **Models** | The same model class in two features is an error. |
+| 3 | **Routes** | The same route in two features is an error. |
+| 4 | **Blueprints** | The same blueprint name in two features is an error. |
+| 5 | **Commands** | A command listed twice **within one feature** is an error. Feature commands are namespaced (`feature:<name> <cmd>`), so the same name in two features never collides. |
+| 6 | **Signals** | The same signal provided by two features is an error. |
+| 7 | **Hooks** | Shared hook slots are counted as information. Hooks are additive by design. |
+| 8 | **Layout hooks** | Unused layout slots are counted as information. |
+| 9 | **Refinement targets** | Every override or extension must target a point the base feature declares extensible (and added routes need `routes = true`). One check per refinement entry. |
 
 ### Example output
 
 ```
   ── Validation ──
 
-  ✅ Services: no collisions (4 unique)
-  ✅ Models: no collisions (3 unique)
-  ✅ Routes: no collisions (8 unique)
-  ✅ Blueprints: no collisions (5 unique)
-  ✅ Commands: no collisions (2 unique)
-  ✅ Signals: no collisions (3 unique)
-  ℹ️  Hook 'layout.scripts' — 2 contributors: splent_feature_auth, splent_feature_public
-  ✅ Hooks: 1 shared slot(s) — additive, OK
-  ✅ Layout: 5/6 hooks active
-  ✅ premium_auth overrides auth/AuthenticationService — allowed
-
-  ✅ All 9 checks passed.
+  ✅ All 10 checks passed.  (1 shared hook(s), 3 unused layout hook(s))
 ```
+
+Each failure is printed as its own line (for example `  ❌ Model 'User' — collision: splent_feature_auth, splent_feature_admin`), followed by `  <n> issue(s) found, <m> passed.`
 
 ---
 
 ## Description
 
-`feature:xray` reads the feature contract (`[tool.splent.contract]` in `pyproject.toml`), including services, models, routes, hooks, commands, and signals, as well as the runtime `RefinementRegistry` to produce a complete picture of a feature's integration surface.
+`feature:xray` reads each feature's contract (`[tool.splent.contract]` in `pyproject.toml`), including services, models, routes, hooks, commands, and signals, and its `[tool.splent.refinement]` section, to produce a complete picture of the product's integration surface. The features are those of `[tool.splent].features` plus the list for `SPLENT_ENV` (default `dev`).
 
 It is useful for the following.
 

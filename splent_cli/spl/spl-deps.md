@@ -17,21 +17,25 @@ Show dependencies implied by UVL constraints for a given feature.
 ## Usage
 
 ```
-splent spl:deps <feature> [--reverse]
+splent spl:deps <feature> <spl_name> [--reverse]
 ```
+
+Requires **detached mode** (no product selected). `<feature>` is the name
+the feature has **in the model**, the short name used in constraints
+(`profile`, not `splent_feature_profile`).
 
 ### Examples
 
-Show what `splent_feature_profile` requires.
+Show what `profile` requires in the sample line.
 
 ```
-splent spl:deps splent_feature_profile
+splent spl:deps profile sample_splent_spl
 ```
 
-Show what features require `splent_feature_auth`.
+Show what features require `auth`.
 
 ```
-splent spl:deps splent_feature_auth --reverse
+splent spl:deps auth sample_splent_spl --reverse
 ```
 
 ---
@@ -40,10 +44,26 @@ splent spl:deps splent_feature_auth --reverse
 
 | Option | Description |
 |--------|-------------|
-| `--reverse` | Show reverse dependencies (which features depend on the given one). |
+| `--reverse` | Show reverse dependencies (which features require the given one). |
 
 ---
 
 ## Description
 
-Analyzes `A => B` implication constraints in the UVL model and traces the dependency closure for the specified feature.
+Reads the `A => B` implication constraints of the model and follows them
+transitively, so the answer is the full closure, not just the direct
+constraints.
+
+```
+$ splent spl:deps profile sample_splent_spl
+
+SPL deps
+SPL      : sample_splent_spl
+UVL      : /workspace/.splent_cache/spls/sample_splent_spl@<version>/sample_splent_spl.uvl
+Features : <n>
+
+Dependencies of 'profile' (features it requires):
+- auth
+```
+
+With nothing to report the list reads `- (none)`.

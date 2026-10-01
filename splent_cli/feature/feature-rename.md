@@ -47,6 +47,9 @@ This command does the following.
 
 The namespace defaults to `GITHUB_USER` if set, otherwise `splent-io`.
 
+{: .warning }
+The command only looks for the feature at `.splent_cache/features/<namespace>/<old_name>/`, the pre-workspace-root location. Editable features created by `feature:create` live at the workspace root (`<workspace>/<feature_name>/`) and are reported as not found.
+
 ---
 
 ## Restrictions

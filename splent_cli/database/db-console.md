@@ -26,9 +26,12 @@ splent db:console
 
 Reads the database credentials (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_DATABASE`) from the environment and opens a `mysql` interactive session directly. Useful for quick database inspection without needing to remember connection parameters.
 
+If any of the four variables is missing, it lists them and points you at `splent product:env --merge --dev` to load the product's `.env`. If `mysql` exits with an error, it tells you which host and user it tried and suggests `splent product:up`.
+
 ---
 
 ## Requirements
 
+- An active product (`SPLENT_APP`).
 - The database must be reachable.
 - `mysql` client must be available in the container (`mariadb-client` installed in the CLI image).

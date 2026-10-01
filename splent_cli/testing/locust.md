@@ -30,6 +30,29 @@ Load tests live in `tests/load/locustfile.py` inside each feature and are **not*
 
 ---
 
+## Running and stopping
+
+`splent locust` checks that the product's web container (`<product>_web`) is running and that `locust` is importable in it, then starts Locust **detached** inside it and returns.
+
+```
+Command: docker exec -d -e WORKING_DIR=/workspace <product>_web sh -c ...
+Locust is running at http://localhost:8089
+Stop it with: splent locust:stop
+```
+
+If a Locust process is already running in the container, it prints `Locust is already running in the product container.` and starts nothing.
+
+With a `<feature>` argument, the feature must have a locustfile in one of these places (relative to the workspace), or the command stops and lists them:
+
+- `features/*/<feature>/tests/load/locustfile.py`
+- `features/*/<feature>/tests/locustfile.py`
+- `features/*/<feature>/src/*/*/tests/load/locustfile.py`
+- `app/features/<feature>/tests/locustfile.py`
+
+`splent locust:stop` kills the Locust process in the web container and prints `Locust stopped.`. If the container is not running it prints `Container '<product>_web' is not running; nothing to stop.`
+
+---
+
 ## Description
 
 Locust tests simulate concurrent users hitting the application to measure performance under load. Each feature can define its own user behavior.

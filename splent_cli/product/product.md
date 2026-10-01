@@ -20,11 +20,10 @@ my_product/
 ├── src/my_product/         ← application source
 ├── docker/                 ← docker-compose files per environment
 ├── entrypoints/            ← entrypoint scripts (dev/prod)
-├── features/               ← symlinks to .splent_cache/features/
-└── uvl/                    ← optional UVL variability model
+└── features/               ← symlinks to the features it uses
 ```
 
-Features are not copied into the product. They are symlinked from `.splent_cache/features/` and installed as editable pip packages.
+Features are not copied into the product. Pinned features are symlinked from `.splent_cache/features/`, editable ones from the workspace root, and both are installed as editable pip packages. The UVL variability model is not stored in the product either: `[tool.splent].spl` names the SPL and `[tool.splent.spl_model]` pins its DOI on UVLHub (see [`spl:pin`](/cli/spl/pin)). Legacy products may still carry a `uvl/` directory.
 
 ---
 
@@ -35,13 +34,13 @@ Features are declared in `[tool.splent].features`.
 ```toml
 [tool.splent]
 features = [
-    "splent_feature_auth@v1.2.7",
-    "splent_feature_redis@v1.2.7",
-    "splent_feature_mail@v1.2.7",
+    "splent-io/splent_feature_auth@v1.2.7",
+    "splent-io/splent_feature_redis@v1.2.7",
+    "splent-io/splent_feature_mail@v1.2.7",
 ]
 ```
 
-Run `product:resolve` to clone any missing features and create their symlinks.
+Environment-specific features go in `features_dev` and `features_prod`. Run `product:resolve` to clone any missing features from the forge and create their symlinks.
 
 ---
 
@@ -50,7 +49,7 @@ Run `product:resolve` to clone any missing features and create their symlinks.
 ```
 product:select   →  set the active product
 product:deselect →  enter detached mode
-product:resolve     →  clone & link all declared features
+product:resolve  →  clone & link all declared features
 product:env      →  generate and merge .env files
 product:up       →  start Docker Compose services
 product:run      →  execute the entrypoint inside the container

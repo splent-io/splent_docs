@@ -45,9 +45,16 @@ make cli
 splent spl:list
 ```
 
-You will see at least one entry, **sample_splent_spl**.
+```
+  SPL models (1)
+
+  sample_splent_spl  not fetched  v4
+                     Sample SPLENT app, the product line the tutorials use
+```
 
 An **SPL** (Software Product Line) is a reusable feature model that defines which features exist, which are mandatory, which are optional, and how they depend on each other. Think of it as a blueprint for an entire family of applications.
+
+`sample_splent_spl` is the product line every tutorial uses. Its model is published on [UVLHub](https://www.uvlhub.io), and `not fetched` means it has not been downloaded yet. The next step downloads it.
 
 ---
 
@@ -57,11 +64,22 @@ An **SPL** (Software Product Line) is a reusable feature model that defines whic
 splent product:create my_first_app
 ```
 
-If more than one SPL exists in the catalog, the command prompts you to pick one (`Select SPL [1]:`); with a single SPL just press **Enter** to accept the default.
+The command lists the SPL models it knows and asks which one to derive from. Press **Enter** to accept `sample_splent_spl`.
+
+```
+  Available SPL models:
+    1. sample_splent_spl
+
+  Select SPL [1]:
+  No local model for 'sample_splent_spl', fetching it from UVLHub...
+  Downloading UVL from https://www.uvlhub.io/doi/10.5281/zenodo.<DOI>/files/raw/sample_splent_app.uvl/
+  UVL cached at /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
+✅ Product 'my_first_app' created successfully in /workspace/my_first_app
+```
 
 {% include splent.html %} generates a full project directory at `/workspace/my_first_app/` containing the following.
 
-- `pyproject.toml`. Project metadata and feature declarations
+- `pyproject.toml`. Project metadata, feature declarations and the SPL the product derives from (its DOI on UVLHub)
 - `src/`. The Flask application factory (`src/my_first_app/`)
 - `scripts/`. Numbered startup scripts (install deps, migrate DB, run server)
 - `docker/`. Dockerfiles and Compose files for dev and prod
@@ -96,29 +114,94 @@ From now on, every `splent` command targets this product.
 splent product:configure
 ```
 
-An interactive selector walks the SPL feature tree. Mandatory features are pre-selected and cannot be removed, namely `auth`, `public`, and the `session_type` group. `session_type` is an **alternative** group, so you must pick exactly one session backend.
+An interactive configurator walks the SPL feature tree. Mandatory features are selected for you and cannot be removed, namely `auth`, `public`, `theme` and `settings`. Then comes `session_type`, an **alternative** group, where you must pick exactly one session backend.
 
 - **session_redis**. Server-side session storage with Redis (requires redis)
 - **session_filesystem**. File-based session storage
 
-Then it prompts the optional features one by one (answer `y`/`N`).
+Then it asks about the optional features one by one (answer `y` or `N`).
 
-- **redis**. Redis cache backend
 - **mail**. Email sending infrastructure
 - **confirmemail**. Email verification (requires mail and auth)
 - **profile**. User profile management
 - **reset**. Password reset (requires mail and auth)
 - **admin**. Admin panel (requires auth)
-- **mailhog**. Local email testing server (dev only)
-- **phpmyadmin**. Database admin UI (dev only)
+- **mailhog**. Local email testing server (requires mail)
+- **phpmyadmin**. Database admin UI
 - **nginx**. Reverse proxy
 
 {: .important }
-> For this tutorial, at the `session_type` prompt pick **session_redis** (option 1). Picking it auto-selects **redis** (its dependency), so `redis` is never prompted as an optional. Among the optionals you only enable **profile** (answer `N` to the rest). Together with the mandatory `auth` and `public`, that gives you **auth, public, redis, session_redis, profile**.
+> For this tutorial, at the `session_type` prompt pick **session_redis** (option 1, the default). Picking it selects **redis** for you (its dependency), so `redis` is never asked about. Among the optional features enable only **profile** (answer `N` to the rest). Finally answer **`y`** to *Apply this configuration?*. Its default is `N`, so pressing Enter cancels.
 
-Watch what happens. When you pick `session_redis`, the configurator already knows it requires `redis` and auto-selects it, so `redis` then shows as *auto-selected by dependency*. The same happens with `profile => auth`. These constraints come from the UVL model in the SPL catalog. If you tried to select `confirmemail` without `mail`, the validator would reject it.
+```
+  SPL Configurator — sample_splent_spl
+  ───────────────────────────────────────────────────────
 
-After confirming, {% include splent.html %} writes the selection to `pyproject.toml` and validates the configuration against the SPL constraints.
+  Mandatory (auto-selected):
+    ✓ auth
+    ✓ public
+    ✓ settings
+    ✓ theme
+
+    session_type  (pick exactly one)
+      1) session_redis  (requires: redis)
+      2) session_filesystem
+      Select [1-2] [1]: 1
+        ↳ redis  (auto-selected)
+      → session_redis
+
+    ✓ redis  (auto-selected by dependency)
+    Optional features:
+
+    Include mail? [y/N]: N
+    Include confirmemail?  (requires: + mail) [y/N]: N
+    Include profile? [y/N]: y
+    Include reset?  (requires: + mail) [y/N]: N
+    Include admin? [y/N]: N
+    Include mailhog?  (requires: + mail) [y/N]: N
+    Include phpmyadmin? [y/N]: N
+    Include nginx? [y/N]: N
+
+  ─── Configuration ───
+
+    ✓ auth  (mandatory)
+    ✓ public  (mandatory)
+    ✓ redis
+    · mail
+    · confirmemail
+    ✓ profile
+    · reset
+    · admin
+    · mailhog
+    · phpmyadmin
+    · nginx
+    ✓ theme  (mandatory)
+    ✓ settings  (mandatory)
+    ✓ session_type  (mandatory)
+      ✓ session_redis
+      · session_filesystem
+
+  Validating configuration... satisfiable
+
+  Apply this configuration? (attach features to product) [y/N]: y
+
+    splent-io/splent_feature_auth@v1.16.1
+    splent-io/splent_feature_profile@v1.5.7
+    splent-io/splent_feature_public@v1.7.3
+    splent-io/splent_feature_redis@v1.5.7
+    splent-io/splent_feature_session_redis@v1.1.2
+    splent-io/splent_feature_settings@v0.4.0
+    splent-io/splent_feature_theme@v0.12.1
+
+  Configuration applied.
+
+  Next: download and link features with:
+     splent product:resolve
+```
+
+Watch what happens. When you pick `session_redis`, the configurator already knows it requires `redis` and selects it for you. Answering `y` to a feature that needs another one, such as `confirmemail`, likewise pulls in `mail` (the prompt announces it with `requires: + mail`). These constraints come from the UVL model of the SPL, and the configuration is checked against all of them before anything is written.
+
+Each feature is pinned to its latest released version. After you confirm, {% include splent.html %} writes the selection to `pyproject.toml`.
 
 ---
 
@@ -128,10 +211,25 @@ After confirming, {% include splent.html %} writes the selection to `pyproject.t
 splent product:resolve
 ```
 
-This creates the `features/` symlink directory inside the product and links each feature to its location (workspace root for editable, `.splent_cache/` for pinned). After this step, the product has all its dependencies resolved and ready for the build.
+```
+  product:resolve  my_first_app
+
+  Editable features (0)
+    (none)
+
+  Pinned features (7)
+⬇️ Cloning splent-io/splent_feature_auth@v1.16.1
+✅ Feature 'splent-io/splent_feature_auth@v1.16.1' cloned successfully (ssh://git@git.splent.io:2223/splent-io/splent_feature_auth.git).
+🔒 Cached (read-only) at: /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.16.1
+    ✓  auth           v1.16.1  cloned
+...
+  Synced 7 features.
+```
+
+This downloads each pinned feature into `.splent_cache/` and creates the `features/` directory inside the product, with one link per feature pointing at its location (the workspace root for an editable feature, `.splent_cache/` for a pinned one). After this step, the product has all its dependencies resolved and ready for the build.
 
 {: .note }
-> **Network step.** Pinned features are cloned from GitHub into `.splent_cache/` the first time they are resolved, so this can take a little while on the first run and needs network access. Already-cached versions resolve instantly.
+> **Network step.** Pinned features are cloned from [git.splent.io](https://git.splent.io) into `.splent_cache/` the first time they are resolved, over SSH if your key is registered there and over HTTPS otherwise. It needs network access and can take a little while on the first run. Already-cached versions resolve instantly.
 
 ---
 
@@ -142,49 +240,59 @@ splent product:derive --dev
 ```
 
 {: .warning }
-> **Heavy step. This can take several minutes.** `product:derive` builds the web and database Docker images, installs every feature, runs migrations and starts the server. On a first run (cold Docker cache, images to download) expect a long wait; later runs are much faster thanks to layer caching. If the terminal seems stuck mid-build, it is still working, so let it finish.
+> **Heavy step. This can take several minutes.** `product:derive` builds the web and database Docker images, pulls the services the product runs next to them (Redis, MariaDB and a Selenium grid for browser tests), installs every feature, runs migrations and starts the server. On a first run (cold Docker cache, images to download) expect a long wait; later runs are much faster thanks to layer caching. If the terminal seems stuck mid-build, it is still working, so let it finish.
 
-This is the main build command. It performs several steps.
+This is the main build command. It performs these steps.
 
-1. **Infrastructure check**. Validates Docker port and service declarations
-2. **Dependency resolution**. Resolves feature order from UVL constraints
-3. **Docker build**. Builds the web and database containers
-4. **Feature installation**. Clones pinned features into `.splent_cache/` and creates symlinks
-5. **Database setup**. Creates the database schema and runs migrations in UVL order
-6. **Server start**. Launches Flask with auto-reload enabled
+1. **Pre-flight**. Validates the feature selection against the UVL model, checks feature contracts for conflicts and checks that the product's ports are free
+2. **Resolve**. Makes sure every feature is downloaded and linked (Step 5)
+3. **Environment**. Generates the product's `.env` files and merges in the variables each feature declares
+4. **Containers**. Builds the images and starts the feature stacks (Redis) and the product containers (web, database, Selenium)
+5. **Application**. Inside the web container, installs the features, compiles their frontend assets, waits for the database, runs migrations in UVL order, **seeds the database** the first time, and starts Flask with auto-reload
+6. **Port**. Prints where the product is listening
 
-The terminal prints the URL when the server is ready (typically `http://localhost:5591`).
+When it finishes you see this.
 
----
+```
+  Product:  my_first_app
+  Env:      dev
+  Port:     5591 -> 5000
 
-## Step 7. Seed the database
+  URL: http://localhost:5591
 
-```bash
-splent db:seed -y
+  my_first_app (dev) derived successfully.
 ```
 
-This populates the database with initial data (test users, sample content) provided by each feature's seeders. Without this step, the database is empty and you cannot log in.
+The port is derived from the product name, so `my_first_app` is always on `5591`.
+
+{: .note }
+> If a derive is interrupted (for example, the network drops while images are downloading), run the same command again. It picks up where it left off.
 
 ---
 
-## Step 8. Open the browser
+## Step 7. Open the browser
 
-Navigate to the URL printed in the terminal. You will see the login page provided by `splent_feature_auth`. Log in with the seeded test user.
+Open [http://localhost:5591](http://localhost:5591). You land on the public home page, provided by `splent_feature_public` inside the site shell of `splent_feature_theme`. Click **Log in** (or go to `/login`, provided by `splent_feature_auth`) and sign in with the test user the derive seeded.
 
 - Email is `user1@example.com`
 - Password is `1234`
 
-The authentication system, public pages, session management, and profile editing are all working, composed from independent features.
+The authentication system, public pages, session management, and profile editing (`/profile/edit`) are all working, composed from independent features.
+
+{: .note }
+> The seed runs automatically the first time the database is created. To wipe the data and seed again at any point, run `splent db:seed --reset -y`.
 
 ---
 
-## Step 9. Stop the product
+## Step 8. Stop the product
 
 ```bash
 splent product:down --dev
 ```
 
-This stops all Docker containers for the product.
+This stops all Docker containers for the product. Your data stays in the database volume, so the next start picks up where you left it.
+
+To bring the product back later, run `splent product:derive --dev` again. With everything already built and cached, it takes seconds.
 
 ---
 

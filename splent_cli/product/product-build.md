@@ -13,7 +13,7 @@ nav_order: 1
 Build deployment artifacts (`.env.deploy.example` and `docker-compose.deploy.yml`) by merging the product and its features.
 
 {: .warning }
-> **Heavy command.** Unless you pass `--no-image`, this builds a multi-stage production Docker image (installs pinned features from PyPI, compiles frontend assets with Webpack). Expect several minutes on a first run.
+> **Heavy command.** Unless you pass `--no-image`, this builds a multi-stage production Docker image (installs pinned features from PyPI, or from their git tag on the forge when a version is not on PyPI, compiles frontend assets with Webpack). Expect several minutes on a first run.
 
 ---
 
@@ -41,9 +41,9 @@ Before generating any artifacts, `product:build` runs a 4-phase pre-flight seque
 | 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
 | 1 | **SAT** | The feature selection is satisfiable under the UVL variability model. | Always |
 | 2 | **Contracts** | No ERROR-level conflicts between the contracts of the declared features (route or blueprint name collisions). | Always |
-| 3 | **PyPI** | All prod features are versioned and published on PyPI. A feature declared **without** a version triggers a warning, because the production image installs it as a bare package name and pip serves whatever PyPI already has under that name, which is not your local checkout. If the name was never published that step fails; if it was, the image quietly ships a different version. | Build mode only |
+| 3 | **Feature readiness** | Every prod feature is versioned, and each version is on PyPI or tagged on the forge (the image then installs the git tag, and a warning names those features). A feature declared **without** a version fails this phase: the production image would install it as a bare package name, and pip serves whatever PyPI already has under that name, which is not your local checkout. | Build mode only |
 
-Phase 0 aborts early if it fails, and later phases are skipped. If any other phase fails, the build is also aborted. Use `--skip-preflight` (internal flag, used by `product:derive` to avoid double-checking) to bypass.
+Phase 0 aborts early if it fails, and later phases are skipped. If any other phase fails, the build is also aborted. A hidden `--skip-preflight` flag bypasses the whole pre-flight; `product:derive --prod` uses it because it has just run phases 0 to 2 itself.
 
 ---
 
@@ -52,17 +52,20 @@ Phase 0 aborts early if it fails, and later phases are skipped. If any other pha
 This command generates two deployment-oriented files inside the product `docker/` directory.
 
 1. `.env.deploy.example`  
-   Merges environment variables from these sources.
-   - the product (`.env.prod.example` preferred, otherwise `.env.example`)
-   - all feature docker directories (`.env.prod.example` preferred, otherwise `.env.example`)
+   Merges environment variables from these sources, lowest priority first.
+   - each declared feature's docker directory (`.env.prod.example` preferred, otherwise `.env.example`), then the configuration the feature declares in its own `pyproject.toml`
+   - the configuration the product declares for its features in its `pyproject.toml`
+   - the product (`docker/.env.prod.example` preferred, otherwise `docker/.env.example`)
 
-   When merging, later values override earlier ones (features can override product keys).
+   The product's own file is configuration and a feature's file is a default, so the product always wins, exactly as in `product:env --merge`.
 
    Additional processing.
    - **Removes `FEATURE_HOST_DIR` variables**. These reference host paths that do not exist in production (templates are baked into images or copied into `docker/features/`).
    - **Forces `SPLENT_ENV=prod`** in the output.
-   - **Resolves `__PRODUCT__`** placeholders to the actual product name.
-   - **Applies port offset** to feature port variables (same logic as `product:env --merge`).
+   - **Resolves `__PRODUCT__`** placeholders to the actual product name (`__PRODUCT___web` becomes `<product>_web_deploy`, the production web container).
+   - **Applies port offset** to feature port variables only (same logic as `product:env --merge`).
+   - **Sets `SPLENT_NETWORK`** to the product's own Docker network.
+   - Keeps the `# user-tunable` markers, so `product:deploy` knows which values belong to the operator.
 
 2. `docker-compose.deploy.yml`
    Merges Compose definitions from these sources.
@@ -86,6 +89,12 @@ Before merging compose files, `product:build` processes each feature's `docker/`
 
 The result is a single deploy-ready compose file and a single deploy-ready env template.
 
+### Docker image
+
+Unless `--no-image` is given, the command builds `docker/Dockerfile.<product>.prod` with the workspace as build context and tags it `<product>:<version>` (from `[project].version`) and `<product>:latest`. `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT` and `SPLENT_FORGE_API` are forwarded as build args when set, so features installed from their git tag come from the right forge. The forge token is never forwarded (build args are recorded in the image), so those repositories must be readable anonymously.
+
+Before merging, the command also warns about features declared without a version and asks whether to continue. With the pre-flight on, phase 3 has already refused them, so this prompt is only reached when the pre-flight is skipped (`product:derive --prod`).
+
 ---
 
 ## Output files
@@ -108,4 +117,4 @@ Generated files.
 
 - A product must be selected (`SPLENT_APP` set).
 - The product must include a `docker/` directory.
-- Features are read from `pyproject.toml` (not from filesystem glob). Only features declared in `[tool.splent].features` are included in the build.
+- Features are read from `pyproject.toml` (not from filesystem glob). Only features declared in `[tool.splent].features` and `[tool.splent].features_prod` are included in the build.

@@ -24,9 +24,11 @@ splent product:restart [--dev|--prod] [--full]
 
 | Option | Description |
 |--------|-------------|
-| `--dev` | Restart development server (default) |
+| `--dev` | Restart development server |
 | `--prod` | Restart production server |
 | `--full` | Re-run the full entrypoint (reinstall deps, migrations, etc.) |
+
+If neither `--dev` nor `--prod` is given, `SPLENT_ENV` is used (defaults to `dev`). The command works on the product's own Compose project, `<product>_<env>`.
 
 ---
 
@@ -42,17 +44,20 @@ splent product:restart [--dev|--prod] [--full]
        ⏳ nginx ✓
    ```
 4. Kills running Flask/watchmedo/gunicorn processes
-5. Loads the current `.env` file into the process environment
-6. Re-runs the start script (`05_0_start_app_dev.sh` or `05_1_start_app_prod.sh`)
+5. Loads the current `docker/.env` file into the process environment
+6. Re-runs the start script, `scripts/05_0_start_app_dev.sh`
+
+{: .note }
+> In prod mode the default path looks for `scripts/05_0_start_app_prod.sh`, which the product template does not generate (the production start script is `05_1_start_app_prod.sh`). Use `--prod --full` to restart a production container.
 
 Feature containers are restarted first so that services like Redis or Nginx pick up configuration changes before Flask starts. Updated `.env` variables are picked up automatically.
 
 ### With `--full`
 
 1. Finds the product's web container
-2. **Restarts feature Docker containers** in UVL dependency order (same as default)
+2. **Restarts feature Docker containers** in UVL dependency order (same as default). Symlinks are not re-resolved and no feature is reinstalled before this; the entrypoint does that
 3. Kills running Flask/watchmedo/gunicorn processes
-4. Loads the current `.env` file into the process environment
+4. Loads the current `docker/.env` file into the process environment
 5. Re-runs the full entrypoint (`entrypoint.dev.sh` or `entrypoint.prod.sh`)
 
 This reinstalls dependencies, applies pending migrations, and restarts Flask. Use when you need a full re-setup without tearing down containers.

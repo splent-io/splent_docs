@@ -66,14 +66,16 @@ When multiple options are combined, `--feature` takes priority and is applied wi
 |---|---|
 | (none) | Entire `.splent_cache/features/` |
 | `--namespace splent_io` | All entries under `splent_io/` |
-| `--feature splent_feature_auth` | All `splent_feature_auth*` entries across all namespaces |
-| `--namespace splent_io --feature splent_feature_auth` | All `splent_feature_auth*` entries under `splent_io/` |
+| `--feature splent_feature_auth` | `splent_feature_auth` and every `splent_feature_auth@<version>`, across all namespaces |
+| `--namespace splent_io --feature splent_feature_auth` | The same entries, only under `splent_io/` |
 
 ---
 
 ## Description
 
-Deletes the target cache entries and then scans all products for broken symlinks pointing to the deleted paths, removing them automatically.
+Asks for confirmation (unless `--yes`), deletes the target cache entries and then scans all products for broken symlinks pointing to the deleted paths, removing them automatically.
+
+Only feature entries are touched. Cached SPL models under `.splent_cache/spls/` are left alone.
 
 {: .warning }
 This operation is irreversible. Run `cache:status` or `cache:usage` first to confirm what will be removed. Use `cache:prune` instead if you only want to remove entries that are no longer referenced by any product.

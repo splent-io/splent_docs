@@ -94,7 +94,7 @@ register_template_hook("layout.navbar.anonymous", navbar_anonymous)
 
 ### Multiple features, same hook
 
-Hooks are **additive**. Both `auth` and `profile` can register for `layout.navbar.authenticated`. Both execute in feature load order (UVL-determined). The HTML is concatenated.
+Hooks are **additive**. Both `auth` and `profile` can register for `layout.navbar.authenticated`. Both execute sorted by their `order` argument (default `100`), and in feature load order (UVL-determined) among equal orders. The HTML is concatenated.
 
 ---
 

@@ -17,55 +17,70 @@ Interactive wizard to add missing UVL constraints based on code analysis.
 ## Usage
 
 ```
-splent spl:add-constraints
+splent spl:add-constraints <spl_name>
 ```
+
+Requires **detached mode** (no product selected).
 
 ---
 
 ## Description
 
-Cross-checks feature imports against existing UVL constraints and offers to add the missing ones interactively.
+Cross-checks feature imports against the model's existing constraints and
+offers to add the missing ones interactively.
 
-For each feature in the product, it does the following.
+Only the features **declared in the model** are scanned, and only those
+whose directory is at the workspace root (`<workspace>/splent_feature_<name>/`).
+For each of them, it does the following.
 
-1. Scans source code for imports of other `splent_feature_*` packages.
+1. Scans the Python sources for imports of other `splent_io.splent_feature_*`
+   packages declared in the same model.
 2. Compares detected dependencies against constraints already declared in the `.uvl` file.
-3. For each missing constraint (e.g. `profile => auth`), prompts the developer to add it.
+3. Classifies each missing one.
+   - **UNDECLARED**. `a` imports `b` and no constraint relates them. The
+     default action is `add`.
+   - **INVERTED**. The model says `b => a` while the code has `a` import
+     `b`. The default action is `skip`, and `invert` records it as a
+     refactoring to do in `a`.
+4. After the last prompt, lists the constraints to add and asks once
+   before writing them after the last existing constraint. The file is
+   backed up, written atomically and re-read; if a constraint did not land,
+   the original is restored.
 
-This ensures the UVL model stays in sync with the actual code dependencies without manual editing.
+This keeps the UVL model in sync with the actual code dependencies without manual editing.
 
 ---
 
 ## Example
 
 ```
-splent spl:add-constraints
+$ splent spl:add-constraints sample_splent_spl
 
-  Scanning feature imports...
+  Found 1 missing constraint(s):
 
-  splent_feature_profile imports splent_feature_auth
-    → constraint "profile => auth" not in UVL
-    Add it? [Y/n]: y
-    ✅ Added: profile => auth
+  ? UNDECLARED
+    profile imports auth, no UVL constraint exists
 
-  splent_feature_confirmemail imports splent_feature_auth
-    → constraint "confirmemail => auth" already exists
-    ✔ OK
+    Suggested constraint: profile => auth
 
-  1 constraint(s) added.
+    Action (add, skip, invert) [add]: add
+    Will add: profile => auth
+
+  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---
+
+  Adding 1 constraint(s) to /workspace/splent_spl_sample_splent/sample_splent_spl.uvl:
+    + profile => auth
+
+  Write to UVL file? [Y/n]: y
+  UVL updated: /workspace/splent_spl_sample_splent/sample_splent_spl.uvl
 ```
 
----
-
-## Requirements
-
-- A product must be selected (`SPLENT_APP` set).
-- A UVL file must exist for the product.
+With nothing missing it prints `All cross-feature imports have matching UVL constraints.`
 
 ---
 
 ## See also
 
-- [`product:validate`](/cli/product/validate). Validate UVL model syntax
+- [`spl:add-feature`](/cli/spl/add-feature). Add a feature with its constraints in one go
 - [`spl:deps`](/cli/spl/deps). Show dependency tree from UVL
 - [`product:validate` (phase 3)](/cli/product/validate). Validate code imports match UVL constraints

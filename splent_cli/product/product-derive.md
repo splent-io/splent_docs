@@ -41,7 +41,9 @@ splent product:derive --dev
 
 Before running the derivation pipeline, the command executes **pre-flight checks**. If any check fails, the pipeline is aborted. A product that is not configuration-valid is never derived.
 
-For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another product (dev or prod), the command reports which environment is blocking and suggests a fix (e.g., `Run 'splent product:down --prod' to stop...`).
+For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another container, the command lists the blocking containers, tags each as `dev` or `prod`, suggests a fix (e.g., `run 'splent product:down --prod' to stop the production deployment first`) and offers to stop and remove them. Declining aborts the derivation.
+
+In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts: Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `docker-compose.deploy.yml` (or `docker-compose.prod.yml` before the first build) are checked against every running container.
 
 ### Pre-flight checks
 
@@ -52,10 +54,10 @@ For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict c
 | 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
 | 1 | **SAT** | The product's feature selection is satisfiable under the UVL variability model (resolved from the working copy, the cache, or UVLHub by the DOI in `[tool.splent.spl_model]`, with legacy fallback). | Always |
 | 2 | **Contracts** | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | Always |
-| 3 | **PyPI** | All prod features are versioned and published on PyPI. | Build mode only |
+| 3 | **Feature readiness** | Every prod feature is versioned, and each version is on PyPI or tagged on the forge (the production image falls back to the git tag). | Build mode only |
 
 {: .note }
-`product:derive` does **not** run Phase 3 (PyPI availability) during its own pre-flight. That phase is only performed by `product:build` (which runs its own pre-flight with `build_mode=True`).
+`product:derive` does **not** run Phase 3 (feature readiness). That phase belongs to [`product:build`](/cli/product/build) run on its own; `product:derive --prod` invokes `product:build` with its pre-flight skipped, since the derive has just run phases 0 to 2.
 
 {: .warning }
 `product:derive` will **not** proceed if any pre-flight phase fails. Warnings and info findings do not block derivation.
@@ -80,10 +82,9 @@ If any pipeline step fails, the pipeline stops at that point.
 ```
   Deriving my_first_app (dev)
 
-  pyproject sanity checks passed
-  validate  UVL configuration is satisfiable
-  contract  no conflicts detected
-  ports     no conflicts detected
+  validate UVL configuration is satisfiable
+  contract no conflicts detected
+  ports    no conflicts detected
 
   sync     resolving feature symlinks...
   ...
@@ -105,7 +106,7 @@ If any pipeline step fails, the pipeline stops at that point.
 If a pre-flight check fails, the output looks like this.
 
 ```
-  validate Configuration is NOT satisfiable under the UVL constraints.
+  validate UVL configuration is NOT satisfiable
            run 'splent product:validate' to inspect
 
   Pre-flight checks failed. Fix the issues above before deriving.
@@ -118,13 +119,13 @@ If a pre-flight check fails, the output looks like this.
 - `SPLENT_APP` must be set.
 - Docker must be available.
 - The product must contain `pyproject.toml` and a `docker/` directory.
-- The UVL model file must be present in the SPL catalog (`splent spl:fetch`) or at the legacy per-product location.
+- The product's SPL model must be available: a working copy (`splent_spl_<name>/`), a cache entry (`.splent_cache/spls/`), or a DOI pinned in `[tool.splent.spl_model]`, from which the pre-flight downloads it from UVLHub (see [`spl:pin`](/cli/spl/pin)). The legacy `[tool.splent.uvl]` location still works.
 
 ---
 
 ## Notes
 
-- In `--prod` mode, the pipeline runs `product:build` (merge env + compose + build Docker image) followed by `product:deploy` (start production containers) instead of the dev-oriented steps. Pre-flight validation still runs, but the PyPI check is delegated to `product:build`'s own pre-flight.
+- In `--prod` mode, the pipeline runs `product:build` (merge env + compose + build Docker image) followed by `product:deploy` (start production containers) instead of the dev-oriented steps. Pre-flight phases 0 to 2 and the port check still run; the feature-readiness phase does not (run `product:build` on its own to get it).
 - Individual steps can always be run separately if you need finer control.
 - To inspect pre-flight results without running the pipeline use `splent product:validate` directly.
 

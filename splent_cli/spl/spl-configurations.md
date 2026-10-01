@@ -10,15 +10,17 @@ nav_order: 8
 # spl:configurations
 {: .no_toc }
 
-Print the number of valid configurations represented by the UVL model.
+Enumerate the valid feature selections of an SPL's UVL model.
 
 ---
 
 ## Usage
 
 ```
-splent spl:configurations [--workspace PATH] [--pyproject PATH] [--with-sat]
+splent spl:configurations <spl_name> [--count] [--with-sat]
 ```
+
+Requires **detached mode** (no product selected).
 
 ---
 
@@ -26,15 +28,25 @@ splent spl:configurations [--workspace PATH] [--pyproject PATH] [--with-sat]
 
 | Option | Description |
 |--------|-------------|
-| `--workspace` | Override the workspace path. |
-| `--pyproject` | Override the `pyproject.toml` path. |
-| `--with-sat` | Force the PySAT backend (slower but more compatible). |
+| `--count` | Only show the total and the core, dead and optional features, not the list. |
+| `--with-sat` | Force the PySAT backend (useful in some environments). |
 
 ---
 
 ## Description
 
-Uses a SAT solver to count the number of valid feature combinations allowed by the model. Useful for understanding the variability space of the product line.
+Uses flamapy to count the valid feature combinations the model allows, and
+prints them.
+
+- The header gives the model, its feature count and `N valid configuration(s)`.
+- **Core (always present)**, in green. Features every configuration has.
+- **Dead (never selectable)**, in red. Features no configuration can have,
+  which usually means a contradictory constraint.
+- **Optional**. Everything else.
+
+Then the configurations themselves, smallest first, each with its size as
+`base` (core only) or `+N` optional features. More than 50 asks before
+listing; more than 200 is never listed, use `--count` or add constraints.
 
 {: .note }
 Requires `flamapy` with PySAT support (`splent_cli[uvl]`). Install with `pip install splent_cli[uvl]`.

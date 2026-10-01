@@ -80,8 +80,10 @@ splent feature:test -k test_login
      functional
 1 passed in 1.22s
 
-✅ 3 passed.
+✅ Test runs (feature × level): 3 passed.
 ```
+
+The summary counts pytest runs, one per feature and level; the test counts are pytest's own lines above it.
 
 ---
 
@@ -160,14 +162,26 @@ The `PYTHONPATH` for every pytest session includes the `src/` directory of **all
 
 ## Requirements
 
-The command validates the testing environment before running.
+Tests run **where the product runs**. From the CLI container, `feature:test` re-runs itself inside the product's web container (`<product>_web`) with `docker exec`, passing the same arguments, and exits with that run's exit code. A feature's tests import the feature and its dependencies, and those are installed in the product image, not in the CLI's. If the web container is not running, the command stops:
+
+```
+  my_first_app_web is not running, so the tests would run against the CLI's own
+  environment, where the features' dependencies are not installed.
+
+  Start the product first:
+    splent product:up --dev
+```
+
+The development image installs `splent_framework[dev]`, which brings pytest, so nothing else needs installing.
+
+Inside the container, the command validates the testing environment before running.
 
 1. **Production check**. If `SPLENT_ENV=prod` is set in the product's `.env` file or in the running web container, the command refuses to run and exits with a clear error message suggesting to stop the production deployment first.
 2. **TESTING flag**. `TESTING` must be `True` in the Flask app configuration.
 3. **Test database**. `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent running against a production database.
 
 {: .warning }
-Run this command inside the development container where the test database is available, not on the host machine.
+Run this command from the CLI container (or inside the product's web container). The product must be up in development mode.
 
 ---
 

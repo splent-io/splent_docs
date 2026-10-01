@@ -37,7 +37,7 @@ splent product:logs --tail 100 --no-follow
 Follow logs from a specific service.
 
 ```
-splent product:logs --service web
+splent product:logs --service my_first_app_web
 ```
 
 ---
@@ -58,6 +58,9 @@ If neither `--dev` nor `--prod` is provided, `SPLENT_ENV` is used (defaults to `
 
 ## Description
 
-Wraps `docker compose logs` for the active product. By default it follows new output (equivalent to `docker compose logs -f`). Press `Ctrl+C` to stop.
+Wraps `docker compose logs` for the active product's own stack (Compose project `<product>_<env>`, file `docker-compose.<env>.yml` or `docker-compose.yml`). Feature stacks are not included; use `docker logs <container>` for those (see [`product:containers`](/cli/product/containers) for the names). By default it follows new output (equivalent to `docker compose logs -f`). Press `Ctrl+C` to stop.
 
-Use `--service` to limit output to one container when debugging a specific component.
+{: .note }
+`--prod` reads the `<product>_prod` project of `docker-compose.prod.yml`. A deployment started with [`product:deploy`](/cli/product/deploy) runs under the `<product>_deploy` project instead; read its logs with `docker logs <product>_web_deploy`.
+
+Use `--service` with a Compose service name (for example `<product>_web` or `<product>_db`) to limit output to one container when debugging a specific component.

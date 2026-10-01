@@ -26,9 +26,9 @@ make env-check
 |-------|----------|---------|
 | Duplicate variables | **fail** | The same key is defined more than once. The last one silently wins. |
 | Malformed lines | **fail** | A line that is neither blank, a `#comment`, nor `KEY=value`. |
-| Missing `.env` | **fail** | The workspace `.env` does not exist. |
+| Missing `.env` | **fail** | The workspace `.env` does not exist. (Inside the pre-flight this is only an info line, see [`make preflight`](/cli/manage/preflight).) |
 | Stale `SPLENT_HOST_PROJECT_DIR` | warn | The host path doesn't match the real workspace folder. |
-| Missing `WORKING_DIR` | warn | Should be `/workspace`. |
+| Missing or wrong `WORKING_DIR` | warn | Should be `/workspace`. |
 | Dangling `SPLENT_APP` | warn | Points to a product folder that doesn't exist. |
 | Drift vs `.env.example` | warn | Keys missing from, or unknown to, the template. |
 
@@ -39,13 +39,16 @@ Exit code is `1` if any **fail** is found, `0` otherwise (warnings included).
 ```
 🩺 SPLENT .env check  (/home/.../splent_workspace/.env)
 
-  [✖] Duplicate variable 'GITHUB_TOKEN' (lines 3,4) — last one silently wins.
+  [✖] Duplicate variable 'SPLENT_FORGE_TOKEN' (lines 18,19) — last one silently wins.
+      Remove the redundant line(s); keep a single definition per key.
   [✔] No malformed lines
   [⚠] SPLENT_HOST_PROJECT_DIR is stale (breaks product bind-mounts):
         in .env  : /old/path
         expected : /home/.../splent_workspace
       Repair it with: make fix-workdir
+  [✔] WORKING_DIR = /workspace
   [✔] SPLENT_APP unset (detached mode)
+  [✔] No drift versus .env.example
 
 ❌ .env has problems — resolve the items above.
 ```

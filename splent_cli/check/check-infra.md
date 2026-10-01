@@ -17,28 +17,52 @@ Validate Docker infrastructure declarations across all features and the product 
 splent check:infra
 ```
 
+Needs an active product. Every compose file (the product's and each
+declared feature's, for the current `SPLENT_ENV`) is read through the
+product's merged `.env`, so the ports and names checked are the ones
+Docker would really use.
+
 ## What it checks
 
 ### Ports
-- **Declaration conflicts**. Detects when multiple features or the product declare the same host port.
-- **Running containers**. Warns if any declared port is already in use by a running Docker container.
+- **Declaration conflicts**. Fails when two services declare the same host port.
+- **Running containers**. Warns if a declared port is already held by a
+  running container of **another** stack. The product's own containers,
+  and those of its feature stacks, are not conflicts: with the product up,
+  every declared port is held by exactly the container meant to hold it.
 
 ### Services
-- **Service name collisions**. Warns when multiple features define a service with the same name (last one wins during merge).
+- **Service name collisions**. Warns when multiple features define a service with the same name.
 - **Container name collisions**. Fails if multiple features use the same `container_name`.
 
+### Isolation
+Checks each feature's compose file against the one-stack-per-product
+rules, which never fail with one product and always fail the day a second
+product of the same line runs beside it.
+
+- `container_name` set (fail). Compose does not prefix it.
+- A host port published literally instead of through a `${..._HOST_PORT}`
+  variable (fail).
+- A port variable that does not end in `_HOST_PORT`, so
+  [`product:env`](/cli/product/env) will not offset it (warn), or one with
+  no default in `docker/.env.example` (fail), or no `docker/.env.example`
+  at all (fail).
+- A writable bind mount to a host path (warn), or a named volume not
+  declared under top-level `volumes:` (warn).
+- An external network pinned to one name instead of
+  `name: ${SPLENT_NETWORK:-splent_network}` (fail).
+
 ### Networks
-- **External network availability**. Verifies that all networks declared as `external: true` actually exist in Docker.
+- **External network availability**. Fails when a network declared `external: true` does not exist in Docker, and prints the `docker network create` command.
 
 ### Build contexts
-- **Dockerfile existence**. Verifies that every service with a `build:` directive points to a valid build context directory containing a `Dockerfile`.
-- **Context path resolution**. Checks that relative build context paths resolve correctly from the feature's `docker/` directory.
+- **Dockerfile existence**. Every service with a `build:` directive must point to a `Dockerfile` that exists.
 
 ### Health checks
-- **Health check coverage**. Warns when a service does not define a `healthcheck`. Services without health checks cannot participate in ordered startup via `depends_on: condition: service_healthy`.
+- **Health check coverage**. Fails when a service `depends_on` another with `condition: service_healthy` and that one defines no `healthcheck`.
 
 ### Volumes
-- **Volume name conflicts**. Detects when multiple features declare the same named volume with incompatible configurations (e.g., different drivers or driver options).
+- **Volume name conflicts**. Warns when multiple features declare the same named volume.
 
 ## Output
 
@@ -47,32 +71,37 @@ splent check:infra
 
   Ports
   [OK] No port conflicts (4 ports declared)
-  [WARN] Port 5269 already in use by running container: sample_splent_app_web
+  [OK] No conflicts with running containers
 
   Services
   [OK] No service name collisions (4 services)
-  [OK] No container name collisions (4 named containers)
+  [OK] No container name collisions (0 named containers)
+
+  Isolation
+  [OK] 3 feature stack(s) isolate per product
 
   Networks
   [OK] Network 'splent_network' exists
 
   Build contexts
-  [OK] All build contexts resolve to valid Dockerfiles (2 services)
+  [OK] my_first_app/web: Dockerfile found
 
   Health checks
-  [WARN] Service 'mailhog' has no healthcheck defined
-  [OK] 3 of 4 services define health checks
+  [OK] 2 service(s) with health checks
 
   Volumes
-  [OK] No volume name conflicts (2 named volumes)
+  [WARN] Volume 'redis_data' declared by multiple features: redis, session_redis
 
-  All passed with 2 warning(s) (8 checks OK).
+  All passed with 1 warning(s) (8 checks OK).
 ```
+
+Exit code is `1` when any check fails, warnings alone do not fail.
 
 ## Integration
 
-- Part of `splent doctor` (step 8).
-- Used as pre-flight check in `product:derive`.
+- Part of [`splent doctor`](/cli/doctor) (Environment section).
+- [`product:derive`](/cli/product/derive) runs its own port pre-flight
+  with the same rule about the product's own containers.
 - Can be run standalone at any time.
 
 ## See also

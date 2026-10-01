@@ -22,7 +22,7 @@ Execute the product entrypoint inside the main container.
 splent product:run --dev
 ```
 
-If no flag is provided, the default environment is **dev**.
+If no flag is provided, `SPLENT_ENV` is used, and **dev** when it is not set.
 
 ---
 
@@ -56,7 +56,7 @@ The command does the following.
 
 1. Detects the Docker Compose project for the selected product.
 2. Locates the container belonging to that project.
-3. Identifies the container that mounts `/workspace` (preferred).
+3. Identifies the container that mounts `/workspace` (preferred; otherwise the first container of the project).
 4. Executes the entrypoint inside that container using the following command.
 
 ```

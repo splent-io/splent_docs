@@ -38,11 +38,11 @@ plus every SPL model the workspace knows for variability.
   `index.json`. If the index is ever stale, wrong or lost, rebuild it.
   Nothing is edited in place.
 - **Third parties are curated, not uploaded.** External authors release
-  their feature on their own GitHub org, then get listed by adding their
+  their feature on their own forge organisation, then get listed by adding their
   org/repo to the registry file consumed by `marketplace:index --registry`
   (a reviewed pull request, the Homebrew-tap model). The indexer validates
   contracts at build time; authors never push data into the marketplace.
-- **CLI and web share the same index.** `feature:search` and `feature:info`
+- **CLI and web share the same index.** `marketplace:search` and `feature:info`
   read the same `index.json` the marketplace web app serves. Set
   `SPLENT_INDEX_URL` to consume a published index; without it, commands use
   the locally built copy in `.splent_cache/marketplace/index.json`.
@@ -62,11 +62,12 @@ same route/service/model and therefore can only coexist behind an
 
 | Command | Purpose |
 |---------|---------|
-| [`marketplace:index`](/cli/marketplace/index) | Build `index.json` from GitHub orgs, a registry file, or the workspace (`--local`). |
+| [`marketplace:index`](/cli/marketplace/index) | Build `index.json` from forge orgs, a registry file, or the workspace (`--local`). |
+| [`marketplace:search`](/cli/marketplace/search) | Search the index (query + filters by category/archetype/tag/provides/requires), or list a forge org live. |
 | [`login`](/cli/marketplace/login) | Authenticate against a marketplace and store the token per registry. |
 | [`whoami`](/cli/marketplace/whoami) | Identity, scopes, expiry, and which credential is in use. |
 | [`logout`](/cli/marketplace/logout) | Revoke the token on the server and remove it locally. |
-| [`feature:search`](/cli/feature/search) | Search the index (query + filters by category/archetype/tag/provides/requires). |
+| [`feature:search`](/cli/feature/search) | Older name of `marketplace:search`. |
 | [`feature:info`](/cli/feature/info) | Full contract card of a feature without cloning it. |
 | [`check:contracts`](/cli/check/contracts) | Verify contracts and SPL UVL constraints tell the same dependency story. |
 

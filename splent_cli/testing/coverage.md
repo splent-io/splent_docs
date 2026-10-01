@@ -46,5 +46,27 @@ splent coverage --html
 
 | Option | Description |
 |--------|-------------|
-| `MODULE_NAME` | Optional. Target a specific feature module. |
-| `--html` | Generate an HTML coverage report in `htmlcov/`. |
+| `MODULE_NAME` | Optional. Target a single module directory. |
+| `--html` | Also generate an HTML coverage report in `htmlcov/`. |
+
+---
+
+## Description
+
+Runs pytest with `pytest-cov` over the active product's modules directory,
+`<product>/src/<product>/modules/` (or `modules/<MODULE_NAME>/` when a module is
+named), skipping anything whose path matches `*selenium*`:
+
+```
+pytest --ignore-glob=*selenium* --cov=<path> <path> [--cov-report html]
+```
+
+A module that does not exist is reported (`Module '<name>' does not exist.`)
+and nothing runs. If pytest fails, the command prints
+`❌ Coverage run failed (tests may be failing).` and exits with code `1`.
+
+{: .warning }
+> `coverage` looks for a `modules/` directory inside the product package, a
+> layout that products composed from features do not have: their features
+> live under `<product>/features/`. To run feature tests, use
+> [`feature:test`](/cli/feature/test) or [`product:test`](/cli/product/test).

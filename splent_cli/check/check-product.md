@@ -45,7 +45,7 @@ splent check:product
 ## Example output
 
 ```
-  check:product -- my_first_app
+  check:product — my_first_app
 
   Env Vars
 

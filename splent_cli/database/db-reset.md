@@ -10,14 +10,14 @@ nav_order: 5
 # db:reset
 {: .no_toc }
 
-Drop all tables and re-apply migrations from scratch.
+Drop all tables (or just one feature's) and re-apply migrations from scratch.
 
 ---
 
 ## Usage
 
 ```
-splent db:reset [-y]
+splent db:reset [FEATURE_NAME] [-y]
 ```
 
 ### Examples
@@ -34,12 +34,19 @@ Skip the confirmation.
 splent db:reset -y
 ```
 
+Reset only one feature's tables (and the features that refine it).
+
+```
+splent db:reset notes
+```
+
 ---
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
+| `FEATURE_NAME` | Optional. Reset only this feature. Accepts the short name (`notes`) or the package name (`splent_feature_notes`). |
 | `-y`, `--yes` | Skip the confirmation prompt. |
 
 ---
@@ -55,6 +62,24 @@ Performs a **full database reset** in this order.
 
 {: .warning }
 > This command destroys all data in the database. Feature migration **files** are NOT deleted. Only the database is wiped and rebuilt.
+
+### Resetting a single feature
+
+With `FEATURE_NAME`, only that feature is reset, and every other feature's data is left untouched. Useful after changing a model or a refinement.
+
+1. Finds the tables whose model classes live in the feature's package, and the installed features that refine it (`[tool.splent.refinement].refines`).
+2. Shows what it will drop and asks for confirmation.
+3. Drops those tables.
+4. Deletes the `splent_migrations` rows and the `alembic_<feature>` version tables of the feature and its refiners.
+5. Re-applies the migrations of the feature and its refiners.
+
+```
+Reset feature: splent_feature_notes
+  tables to drop : notes
+  also re-applies: splent_feature_notes_tags (refiners)
+```
+
+A feature that owns no tables (for example a refinement, whose columns live in the base feature's table) is refused with a hint to reset the base feature instead. Uploads are not cleared in this mode.
 
 ---
 
