@@ -23,6 +23,7 @@ A hands-on guide to SPLENT, from your first product to advanced feature refineme
 | 5 | [Release and deploy](/tutorials/release-deploy) | 20 min | Publish to PyPI, pin a version, deploy to production |
 | 6 | [Extend with refinement (tags)](/tutorials/refinement) | 30 min | Override a service, extend a model, add routes (the refinement system) |
 | 7 | [Frontend refinement](/tutorials/frontend-refinement) | 20 min | Override templates, replace hooks, custom JS (frontend extensibility) |
+| 8 | [Build a feature with Claude Code](/tutorials/feature-with-claude-code) | 15 min | Describe a feature and let the SPLENT Claude Code plugin scaffold, code, wire and migrate it |
 
 {: .note }
 > **Prerequisites**. Complete [Getting started](/getting-started) before beginning. You should have the workspace set up and Docker running.
