@@ -381,7 +381,7 @@ Runs every health check in four groups and ends with a summary.
 - **Environment**. `check:env` (versions, `.env`, credentials), `check:pyproject`, `check:docker`, `check:infra`
 - **Product**. `check:product` (environment variables, links, configuration overrides, blueprints), `check:features`, `feature:status`
 - **Services**. `product:containers` and `db:status`
-- **Credentials**. `check:github` (forge) and `check:pypi`
+- **Credentials**. `check:forge` and `check:pypi`
 
 `--fast` skips the database and credential checks, which need network access. The two credential warnings in `check:env` (forge and PyPI tokens not set) are expected until you release a feature in Tutorial 5. Use `doctor` whenever something feels off.
 

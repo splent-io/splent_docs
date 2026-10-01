@@ -136,9 +136,10 @@ The forge answers SSH on port **2223**, not 22.
 
 Releasing also needs a forge token. Create one on git.splent.io under
 **Settings → Applications → Access Tokens** with the scopes `write:repository`
-and `write:organization`, and set `SPLENT_FORGE_TOKEN` in the workspace `.env`
-(the file `make setup` creates next to `splent_cli/`). Inside the container,
-`splent tokens:setup` walks you through it and `splent check:github` verifies it.
+and `write:organization`, and set `SPLENT_FORGE_USER` (your username) and
+`SPLENT_FORGE_TOKEN` in the workspace `.env` (the file `make setup` creates next
+to `splent_cli/`). Inside the container, `splent tokens:setup` walks you through
+it and `splent check:forge` verifies it.
 
 ---
 
