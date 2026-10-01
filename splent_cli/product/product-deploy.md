@@ -59,6 +59,22 @@ The rule is that **the template is the source of truth** for everything except `
 
 ---
 
+### The CLI while production is deployed
+
+While the product is deployed (`SPLENT_ENV=prod` in `docker/.env`), the CLI builds the **production** app: it reads `docker/.env.deploy` over `docker/.env`, so it has the production `SECRET_KEY` and reaches the production database. That is what lets a feature's own commands work on the deployment exactly as in development, for instance creating the first user of a database that starts empty:
+
+```
+splent feature:auth create-user admin@example.com --role admin
+```
+
+Commands that rewrite or invent data, [`db:seed`](/cli/database/seed), [`db:reset`](/cli/database/reset) and [`db:rollback`](/cli/database/rollback), refuse to run against production and say how to go back to development. Inside the production image itself, the entrypoint still seeds when `RUN_DB_SEED=true` is set in `.env.deploy`. If `.env.deploy` is missing while the product is marked as deployed, commands that build the app say so instead of failing with a traceback.
+
+### File ownership
+
+The CLI runs as root in its container. `.env.deploy`, `.env.deploy.example`, `docker-compose.deploy.yml` and the `docker/.env` a deploy marks as prod are written as the owner of the `docker/` directory, so they stay editable from the host.
+
+---
+
 ## Workflow
 
 Typical deployment flow.
@@ -66,6 +82,7 @@ Typical deployment flow.
 ```
 splent product:build
 splent product:deploy
+splent feature:auth create-user admin@example.com --role admin   # first deploy only
 ```
 
 ---

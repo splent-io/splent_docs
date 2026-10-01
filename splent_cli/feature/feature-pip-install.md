@@ -48,6 +48,9 @@ Two things about this are worth stating plainly rather than discovering.
 |-----------------|-------------|
 | `splent-io/splent_feature_auth@v1.5.3` | `pip install splent_feature_auth==1.5.3`, falling back to `git+https://<forge>/splent-io/splent_feature_auth.git@v1.5.3` |
 | `splent-io/splent_feature_auth` (no version) | `pip install splent_feature_auth` (whatever PyPI serves) |
+| `splent-io/splent_feature_notes@v1.0.0` with `splent_feature_notes = "splent-feature-notes-alice"` in `[tool.splent.distributions]` | `pip install splent-feature-notes-alice==1.0.0`, and the git fallback names the same distribution |
+
+A feature published on PyPI under a name of its own is installed by that name. [`feature:attach`](/cli/feature/attach) records it in `[tool.splent.distributions]`; the import package does not change.
 
 ---
 

@@ -108,6 +108,25 @@ no marketplace.
 The block is machine managed. Write it with [`spl:pin`](/cli/spl/pin)
 rather than by hand, and it is replaced wholesale rather than merged.
 
+### PyPI names that are not the feature's own
+
+A pinned feature is installed in the production image from PyPI by its
+name. When a version was released under a PyPI name of its own (its
+`[project].name`, for instance a personal release of
+`splent_feature_notes` published as `splent-feature-notes-alice`), the
+product records it, so the image installs the right distribution while
+everything else keeps calling the feature `splent_feature_notes`.
+
+```toml
+[tool.splent.distributions]
+splent_feature_notes = "splent-feature-notes-alice"
+```
+
+[`feature:attach`](/cli/feature/attach) writes the entry when the attached
+version's `[project].name` differs, and [`feature:detach`](/cli/feature/detach)
+and [`feature:remove`](/cli/feature/remove) remove it. A feature published
+under its own name has no entry.
+
 ### Feature groups
 
 Features are declared under `[tool.splent]`, not in `[project.optional-dependencies]`, because SPLENT feature entries use the `org/name@version` format which is not PEP 508 compliant.

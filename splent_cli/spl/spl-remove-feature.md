@@ -50,7 +50,10 @@ declaration is easy to find, the constraints naming it are further down.
    feature on either side. A `constraints` section left empty is removed,
    and so is any `optional`, `mandatory`, `alternative` or `or` group left
    with nothing under it, since UVL rejects both.
-5. Keeps the previous model as `<file>.uvl.bak`, writes atomically and
+5. Writes to the working copy, never to the cache. A model that so far
+   only exists in the cache is first copied to `splent_spl_<name>/`, as
+   [`spl:add-feature`](/cli/spl/add-feature#how-it-works) does.
+6. Keeps the previous model as `<file>.uvl.bak`, writes atomically and
    re-reads the result. If the feature is still there or the file no
    longer parses, the original is restored and the command exits non zero.
 

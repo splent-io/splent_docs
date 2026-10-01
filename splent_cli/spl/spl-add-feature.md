@@ -34,9 +34,7 @@ Requires **detached mode** (no product selected).
 
 1. Resolves the model like every `spl:*` command: the working copy
    `splent_spl_<name>/` if you have one, otherwise the cache, otherwise it
-   is downloaded from UVLHub into the cache first. Edit a model you author
-   in its working copy (see [`spl:create`](/cli/spl/create)); an edit to a
-   cached copy is lost the next time the cache is cleared.
+   is downloaded from UVLHub into the cache first.
 
 2. Looks for the feature at the workspace root, `<workspace>/<feature_package>/`,
    and stops if it is not there. A feature already declared in the model is
@@ -51,7 +49,14 @@ Requires **detached mode** (no product selected).
 
 4. Shows detected constraints and asks for confirmation.
 
-5. Writes to the UVL file.
+5. Writes to the UVL file of the **working copy**. The cache is never
+   edited: it is derived data, and a later download or a cleared cache
+   would silently undo the change. When the model so far only exists in the
+   cache, its `.uvl` and `metadata.toml` are first copied to
+   `splent_spl_<name>/` (with a `.gitignore` for the backups), the command
+   says so, and the edit goes to the copy. From then on the working copy
+   wins over the cache for every product of the line. Answering **No** at
+   the confirmation creates nothing.
    - Adds the feature declaration with `{org, package}` attributes to the
      **last `optional` group directly under the root**, after its last
      child. It never joins a `mandatory` group, so adding a feature never
@@ -92,7 +97,11 @@ $ splent spl:add-feature sample_splent_spl splent_feature_notes
 
   Add 'notes' to sample_splent_spl? [Y/n]: y
 
+  sample_splent_spl came from the cache (.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl), which is never edited.
+  Created your working copy at splent_spl_sample_splent/ and changed it there. It now wins over the cache for every product that uses this line.
+
   ✅ Feature 'notes' added to sample_splent_spl.
+     Model: splent_spl_sample_splent/sample_splent_spl.uvl
      Constraints: notes => auth
 ```
 

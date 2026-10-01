@@ -62,9 +62,14 @@ This command does the following.
 1. Checks that the feature version is in the local cache. If it is not, fetches it with [`feature:clone`](/cli/feature/clone) first (`<feature>@<version> is not in the cache yet, fetching it.`) and stops only if that fails.
 2. Auto-detects the environment scope from `[tool.splent.contract].env` in the feature's `pyproject.toml` (unless `--dev` or `--prod` is explicitly passed).
 3. Adds `<namespace>/<feature_name>@<version>` to the appropriate list (`features`, `features_dev`, or `features_prod`) in the product's `pyproject.toml`, keeping whichever namespace spelling (`splent-io` or `splent_io`) the product already uses. Any previous declaration of the feature, in any list, version or spelling, is replaced together with its symlink.
-4. Creates a versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
-5. Records the feature in `splent.manifest.json` with state **`declared`**.
-6. Reinstalls the feature via `pip install -e` in the web container and triggers Flask reload.
+4. Records the PyPI name of the version when it is not the feature's own. A feature released under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) (its `[project].name`, for instance `splent-feature-notes-alice`) is written to the product's `[tool.splent.distributions]`, which is how the production image knows what to install from PyPI. Nothing is written for a feature published under its own name. [`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) forget the entry.
+   ```toml
+   [tool.splent.distributions]
+   splent_feature_notes = "splent-feature-notes-alice"
+   ```
+5. Creates a versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
+6. Records the feature in `splent.manifest.json` with state **`declared`**.
+7. Reinstalls the feature via `pip install -e` in the web container and triggers Flask reload.
 
 The running application picks up the new feature automatically. No restart or `product:derive` needed.
 

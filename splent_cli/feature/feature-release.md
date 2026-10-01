@@ -26,17 +26,20 @@ Release a feature. Auto-infer its contract, bump version, tag, publish to the gi
 ## Usage
 
 ```
-splent feature:release <feature_name> [<version>] [--attach] [--skip-checks]
-                      [--no-github] [--no-pypi] [--allow-unfinished] [--wait]
+splent feature:release <feature_name> [<version> | --bump patch|minor|major]
+                      [--dry-run] [--attach] [--skip-checks]
+                      [--no-forge] [--no-pypi] [--allow-unfinished] [--wait]
 ```
 
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
 | `<version>` | Optional. Version to release (e.g. `v1.2.7`). If omitted, the semver wizard runs. |
-| `--attach` | After release, attach the new version to the active product. |
+| `--bump` | `patch`, `minor` or `major`. Bump the current version without the wizard, for scripts and CI. Not together with `<version>`. |
+| `--dry-run` | Rehearse the release and change nothing. See [Dry run](#dry-run). |
+| `--attach` | After release, attach the new version to the active product without asking. |
 | `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. It does **not** bypass the channel gate. |
-| `--no-github` | Publish to PyPI only. Nothing at all is pushed to the git forge for this version, so the commit and the tag stay on this machine and no cache snapshot is created. |
+| `--no-forge` | Publish to PyPI only. Nothing at all is pushed to the git forge for this version, so the commit and the tag stay on this machine and no cache snapshot is created. `--no-github`, its old name, still works and says it was renamed. |
 | `--no-pypi` | Publish to the git forge only. The feature will not exist on PyPI for this version, and a production build cannot install it. |
 | `--allow-unfinished` | Release even though the previous version never finished publishing. The older version stays broken. |
 | `--wait` | If this upload would create a **new** project on PyPI and the new-project budget is spent, wait for the window however long it takes instead of stopping. See [PyPI new-project limits](#pypi-new-project-limits). |
@@ -75,7 +78,7 @@ splent feature:release splent_feature_auth
   Releasing splent_io/splent_feature_auth v1.2.7
 
   Release gate (channels)
-  github   ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
+  forge    ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
   pypi     ready, credentials accepted, splent_feature_auth exists so this is a new version
 
   Pre-release checks (lint + tests)
@@ -85,7 +88,7 @@ splent feature:release splent_feature_auth
   checks   tests OK
 
   Re-checking the channels, right before publishing
-  github   ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
+  forge    ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
   pypi     ready, credentials accepted, splent_feature_auth exists so this is a new version
 
   version  1.2.7 written to pyproject.toml
@@ -97,7 +100,7 @@ splent feature:release splent_feature_auth
   push     origin/main updated
   tag      v1.2.7 created
   tag      v1.2.7 pushed to origin
-  github   release created https://git.splent.io/splent-io/splent_feature_auth/releases/tag/v1.2.7
+  forge    release created https://git.splent.io/splent-io/splent_feature_auth/releases/tag/v1.2.7
   compile  building frontend assets...
   compile  done
   snapshot cloning splent_feature_auth@v1.2.7...
@@ -108,11 +111,14 @@ splent feature:release splent_feature_auth
   Attach splent_feature_auth@v1.2.7 to my_first_app? [Y/n]:
 ```
 
-### With an explicit version
+### With an explicit version, or a bump
 
 ```
 splent feature:release splent_feature_auth v1.2.7
+splent feature:release splent_feature_auth --bump patch
 ```
+
+`--bump` reads the current version exactly as the wizard does and bumps it, without asking.
 
 ### Release and attach to the active product
 
@@ -141,7 +147,57 @@ Performs a full release pipeline.
 
 PyPI is published before anything is pushed, because a PyPI version can never be replaced or removed while an unpushed tag costs nothing. If step 9 fails after step 8 succeeded, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
 
-The cache snapshot is a clone of the tag from the forge, so with `--no-github` there is no tag on the remote and no snapshot is created. The command says so rather than failing.
+The cache snapshot is a clone of the tag from the repository it was pushed to, `origin`, so with `--no-forge` there is no tag on the remote and no snapshot is created. The command says so rather than failing.
+
+---
+
+## Dry run
+
+`--dry-run` rehearses the release: it goes through every step before the first irreversible one, then stops and prints what a real run would do and every reason it would be refused today. It needs no credentials, so anyone can run it.
+
+```
+splent feature:release splent-io/splent_feature_notes --dry-run --bump major
+```
+
+What it does, in the order a real release does it.
+
+1. **Version**. From `<version>`, `--bump`, or the wizard (which needs a terminal; without one, pass one of the other two).
+2. **Git**. Whether the feature is a git repository of its own, which `origin` it would push to, uncommitted changes the release commit would include, and a local tag that already exists for this version.
+3. **[Channel gate](/cli/release#the-channel-gate)**. The same read-only calls the real gate makes: who the forge token belongs to and whether it can push to the repository, whether PyPI accepts the credentials and this project name, the [new-project budget](#pypi-new-project-limits), and whether the previous release ever finished. When a credential is missing it also says what can be found out without it: whether the repository exists on the forge, and whether the PyPI name is free or already taken by someone.
+4. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` and the feature's tests, both run even if the first fails. Skip with `--skip-checks`.
+5. **Contract and package**. The version bump and the contract are written into a temporary copy of the feature and the package is built there. The wheel and sdist it lists are the files a real release would upload; their metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
+6. **The plan**. The version change, the commit, the PyPI project and files, the forge repository, the tag, the release, the snapshot and the attach.
+
+```
+  A real release would
+  version  0.0.1 -> 1.0.0 in [project].version of pyproject.toml
+  contract refreshed from the source in pyproject.toml
+  commit   "chore: release splent-io/splent_feature_notes to v1.0.0", locally
+  pypi     upload splent_feature_notes 1.0.0 to PyPI (splent_feature_notes-1.0.0-py3-none-any.whl, splent_feature_notes-1.0.0.tar.gz), permanent
+  forge    push main to https://git.splent.io/splent-io/splent_feature_notes
+  tag      create v1.0.0 and push it to origin
+  release  create the release v1.0.0 on git.splent.io
+  snapshot .splent_cache/features/splent_io/splent_feature_notes@v1.0.0 (read-only clone of the tag)
+  attach   ask whether to pin splent_feature_notes@v1.0.0 in my_first_app/pyproject.toml
+
+  Dry run. Nothing was changed: no file, no commit, no tag, nothing pushed or uploaded.
+  A real release would be refused right now:
+    - the feature is not a git repository
+    - forge: SPLENT_FORGE_TOKEN is not set
+    - pypi: PyPI credentials are not set
+```
+
+It exits 0 when a real release would go through (`Ready. The same command without --dry-run would release v1.0.0.`) and 1 otherwise. Nothing in the feature directory, its git repository, the product or any remote changes: git is only read (with `--no-optional-locks`, so not even its index is refreshed), and ruff, pytest and Python are told not to leave caches or bytecode behind.
+
+---
+
+## A PyPI name of your own
+
+The PyPI project is `[project].name` in the feature's `pyproject.toml`, which is normally the directory name. Releasing your own version of a feature whose name is already taken on PyPI, or one that should be published under your name, only needs a different `[project].name`, for instance `splent-feature-notes-alice`. Nothing else changes: the import package stays `splent_io.splent_feature_notes`, and products keep referring to the feature as `splent_feature_notes`.
+
+The release uploads under that name and the release page on the forge shows it in its install line. When the version is attached, [`feature:attach`](/cli/feature/attach) records the name in the product's `[tool.splent.distributions]`, which is where [`feature:pip-install`](/cli/feature/pip-install) and `product:build` look when they install the feature in a production image.
+
+The forge repository is whatever `origin` points at, so it can live in your own namespace; the release pushes there and the snapshot is cloned from there.
 
 ---
 
@@ -269,7 +325,7 @@ If `--attach` is used, the feature version is also linked to the active product 
 - The feature must be in editable (non-versioned) state at workspace root. Use `feature:unlock` first to convert a versioned snapshot.
 - The semver wizard takes the highest version among the forge's tags, the local clone's tags and `pyproject.toml`. If none of them knows a version, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`. If the forge cannot be asked and nothing local knows a version either, it refuses rather than guess.
 - The wizard offers patch, minor, major, and cancel. Choosing cancel aborts immediately. The wizard also ends with a `Proceed?` confirmation before doing anything irreversible.
-- Passing an explicit `<version>` skips the wizard entirely, useful in CI or when you know exactly what to release.
+- Passing an explicit `<version>`, or `--bump`, skips the wizard entirely, useful in CI or when you know exactly what to release.
 - Build artifacts (`__pycache__`, `dist/`, `build/`) are cleaned automatically before the PyPI build to prevent stale files or permission issues from causing build failures.
 
 ---

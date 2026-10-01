@@ -77,6 +77,7 @@ splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 ```
 splent_feature_billing/
 ├── pyproject.toml
+├── README.md               ← What the feature is; how to add, test and release it
 ├── MANIFEST.in
 ├── .gitignore
 ├── src/<namespace>/splent_feature_billing/
@@ -116,6 +117,7 @@ splent_feature_billing/
 ```
 splent_feature_sidebar/
 ├── pyproject.toml
+├── README.md
 ├── MANIFEST.in
 ├── .gitignore
 ├── src/<namespace>/splent_feature_sidebar/
@@ -135,6 +137,7 @@ splent_feature_sidebar/
 ```
 splent_feature_redis/
 ├── pyproject.toml
+├── README.md
 ├── MANIFEST.in
 ├── .gitignore
 ├── src/<namespace>/splent_feature_redis/
@@ -150,6 +153,7 @@ splent_feature_redis/
 ```
 splent_feature_email_queue/
 ├── pyproject.toml
+├── README.md
 ├── MANIFEST.in
 ├── .gitignore
 ├── src/<namespace>/splent_feature_email_queue/

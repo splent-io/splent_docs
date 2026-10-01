@@ -93,6 +93,7 @@ Migrations are applied in **dependency order** based on UVL constraints, ensurin
 
 - `SPLENT_APP` must be set.
 - The database must be reachable.
+- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`): the CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
 
 ## See also
 

@@ -90,6 +90,7 @@ splent feature:mail config
 
 - Requires a running Flask app context (the product must be configured).
 - Commands are only available when the feature is declared and loaded in the active product.
+- While the product is deployed to production, feature commands run against the production app and database (see [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed)). That is how `splent feature:auth create-user admin@example.com --role admin` creates the first user of a production database, which starts empty. It asks for the password twice without echo (or reads `AUTH_NEW_USER_PASSWORD`), and refuses an email that already has an account. `splent feature:auth list-users`, `set-password` and `set-role` manage the accounts.
 - The feature contract (`feature:contract --write`) auto-detects commands from `commands.py`.
 
 ---

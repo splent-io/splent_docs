@@ -26,7 +26,7 @@ bumping the version**.
 ## Usage
 
 ```
-splent release:resume <target> [--yes] [--no-pypi] [--no-github] [--wait]
+splent release:resume <target> [--yes] [--no-pypi] [--no-forge] [--wait]
 ```
 
 | Target | Resolves to |
@@ -47,7 +47,7 @@ splent release:resume <target> [--yes] [--no-pypi] [--no-github] [--wait]
 |--------|-------------|
 | `--yes` | Do not ask for confirmation before publishing what is missing. |
 | `--no-pypi` | Do not touch PyPI, even if something is missing there. |
-| `--no-github` | Do not touch the forge, even if something is missing there. |
+| `--no-forge` | Do not touch the forge, even if something is missing there. `--no-github`, the old name, still works. |
 | `--wait` | If PyPI's [new-project limit](/cli/release#pypi-new-project-limits) is spent, wait for it however long it takes instead of stopping. |
 
 ---
@@ -119,7 +119,7 @@ splent release:resume splent_feature_team
   The version is read from pyproject.toml and is never bumped here.
 
   Release gate (channels)
-  github   ready, v0.2.1 is tagged on splent-io/splent_feature_team, release missing
+  forge    ready, v0.2.1 is tagged on splent-io/splent_feature_team, release missing
   pypi     ready, credentials accepted, splent_feature_team exists so this is a new version
 
   Missing

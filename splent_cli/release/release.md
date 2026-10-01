@@ -42,9 +42,14 @@ the local tags and `pyproject.toml`) and offers patch, minor, major, or
 cancel.
 
 The forge is [git.splent.io](https://git.splent.io) unless
-`SPLENT_FORGE_HOST` says otherwise (`github.com` included). The channel
-and its flag keep the historical name `github` (`--no-github`,
-`channels = ["github"]`) whichever forge that is.
+`SPLENT_FORGE_HOST` says otherwise (`github.com` included). Its channel is
+called `forge` (`--no-forge`, `channels = ["forge"]`) whichever forge that
+is. It was called `github` while the features lived on GitHub, and the old
+names still work: `channels = ["github"]` is read as the forge, and
+`--no-github` is a hidden alias of `--no-forge` that says it was renamed.
+
+[`feature:release --dry-run`](/cli/feature/release#dry-run) rehearses a
+feature release without changing anything.
 
 Publishing a feature needs no account and no token beyond your own forge
 and PyPI credentials. There is nothing to log in to, and the tag is the
@@ -162,16 +167,16 @@ declares it once in its own `pyproject.toml`.
 
 ```toml
 [tool.splent.release]
-channels = ["github"]
+channels = ["forge"]
 ```
 
-Silence means the default, the forge (`github`) and PyPI. Anything present but unusable,
+Silence means the default, the forge and PyPI. `"github"`, the channel's old name, is read as `"forge"`. Anything present but unusable,
 a misspelled key or an unknown channel name, is an **error** rather than a
 fallback. Publishing to more channels than the author asked for is the
 unrecoverable direction.
 
-Every release command also takes `--no-github` and `--no-pypi` for a
-single run (`--no-github` turns the forge channel off, whichever forge
+Every release command also takes `--no-forge` and `--no-pypi` for a
+single run (`--no-forge` turns the forge channel off, whichever forge
 it is). Those are a different thing from a declaration, since they
 create an asymmetry nobody can see from the repository, so they are
 confirmed out loud before anything happens and refused when there is

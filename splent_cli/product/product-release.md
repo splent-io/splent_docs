@@ -26,7 +26,7 @@ Release a product. Bump version, create the Git tag, publish the release on the 
 
 ```
 splent product:release [<version>] [--product <name>] [--skip-checks]
-                      [--no-github] [--no-pypi] [--no-docker]
+                      [--no-forge] [--no-pypi] [--no-docker]
                       [--allow-unfinished] [--wait]
 ```
 
@@ -35,13 +35,13 @@ splent product:release [<version>] [--product <name>] [--skip-checks]
 | `<version>` | Optional. Version to release (e.g. `v1.2.1`). If omitted, the semver wizard runs. |
 | `--product` | Override `SPLENT_APP`. |
 | `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. It does **not** bypass the channel gate. |
-| `--no-github` | Publish to PyPI only. Nothing is pushed to the forge: the commit and the tag stay on this machine. |
+| `--no-forge` | Publish to PyPI only. Nothing is pushed to the forge: the commit and the tag stay on this machine. |
 | `--no-pypi` | Publish to the forge only. The product will not exist on PyPI for this version. |
 | `--no-docker` | Do not build or push the Docker image for this version (a warning says so). |
 | `--allow-unfinished` | Release even though the previous version never finished publishing. |
 | `--wait` | If PyPI's new-project limit is spent, wait for it however long it takes. See [PyPI new-project limits](#pypi-new-project-limits). |
 
-The flags `--no-github` and `--no-pypi` keep their historical names; "github" is the channel that pushes to whichever forge the workspace uses.
+`--no-forge` turns off the channel that pushes to whichever forge the workspace uses. It was called `--no-github`, and that name still works.
 
 A product publishes to **three** channels, and the Docker image is the last one, after the forge and PyPI are already irreversible. That makes it the channel most able to diverge, so the [channel gate](/cli/release#the-channel-gate) verifies Docker Hub with the others, before anything moves.
 
@@ -73,7 +73,7 @@ splent product:release
   Releasing my_first_app v1.0.4
 
   Release gate (channels)
-  github   ready, my-org/my_first_app accepts push, tag and release as drorganvidez
+  forge    ready, my-org/my_first_app accepts push, tag and release as drorganvidez
   pypi     ready, credentials accepted, my_first_app exists so this is a new version
   docker   ready, credentials accepted for my-org/my_first_app
 
@@ -83,7 +83,7 @@ splent product:release
   pypi     upload complete
   tag      v1.0.4 created
   tag      v1.0.4 pushed to origin
-  github   release created https://git.splent.io/my-org/my_first_app/releases/tag/v1.0.4
+  forge    release created https://git.splent.io/my-org/my_first_app/releases/tag/v1.0.4
   docker   logging into Docker Hub...
   docker   building image...
   docker   pushing images...

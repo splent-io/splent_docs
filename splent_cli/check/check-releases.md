@@ -63,9 +63,9 @@ a failure would otherwise hide the broken version behind the good one.
 Versions are compared on the number alone, so `v1.2.3` and `1.2.3` are the
 same release, and each channel keeps its own spelling in the output.
 
-A package that declares `channels = ["github"]` in
+A package that declares `channels = ["forge"]` (or the old `["github"]`) in
 `[tool.splent.release]` is only checked against the forge, and is reported as
-`github only by declaration`.
+`forge only by declaration`.
 
 The output says "GitHub" for the forge whichever host it is (the channel
 keeps its historical name). Tags and releases are read from the

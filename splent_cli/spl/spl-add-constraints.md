@@ -77,6 +77,8 @@ $ splent spl:add-constraints sample_splent_spl
 
 With nothing missing it prints `All cross-feature imports have matching UVL constraints.`
 
+The constraints are written to the working copy `splent_spl_<name>/`, never to the cache. When the model so far only exists in the cache, answering **Y** first copies it to the working copy, as [`spl:add-feature`](/cli/spl/add-feature#how-it-works) does, and `UVL updated:` names the copy.
+
 ---
 
 ## See also
