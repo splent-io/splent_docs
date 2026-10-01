@@ -30,6 +30,15 @@ You have completed [Tutorial 6, Extend with refinement](/tutorials/refinement). 
 (my_first_app) /workspace$
 ```
 
+Steps 1 and 2 edit `splent_feature_notes` itself, so it must be the editable copy at `/workspace/splent_feature_notes`, as it is when you skipped the release in Tutorial 5.
+
+{: .important }
+> If you released `splent_feature_notes` in Tutorial 5 and attached `v1.0.0`, the product now uses a read-only snapshot in `.splent_cache/`. Switch back to your editable copy first.
+> ```bash
+> splent feature:detach splent-io/splent_feature_notes v1.0.0
+> splent feature:add splent-io/splent_feature_notes
+> ```
+
 ---
 
 ## How inter-feature hooks work
