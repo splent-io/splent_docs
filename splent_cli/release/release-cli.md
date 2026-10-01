@@ -123,7 +123,7 @@ PyPI goes first because a PyPI version can never be replaced or removed, while a
 Verify credentials before releasing.
 
 ```bash
-splent check:github
+splent check:forge
 splent check:pypi
 ```
 

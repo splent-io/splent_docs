@@ -155,7 +155,7 @@ A product release must be reproducible. If any feature is editable (no version p
 Verify credentials before releasing.
 
 ```bash
-splent check:github
+splent check:forge
 splent check:pypi
 ```
 
