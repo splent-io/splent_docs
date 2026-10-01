@@ -9,7 +9,7 @@ permalink: /tutorials/frontend-refinement
 # Frontend refinement
 {: .no_toc }
 
-Use inter-feature template hooks to add tag UI to the notes feature, without touching a single file in the base feature.
+Use inter-feature template hooks to add tag UI to the notes feature. The base feature only gains generic extension points; everything about tags lives in the refinement.
 {: .fs-5 .fw-300 }
 
 ---
@@ -61,7 +61,8 @@ from splent_io.splent_feature_notes import notes_bp
 
 notes_service = service_proxy("NotesService")
 
-FORM_BASE_FIELDS = {"title", "content"}
+# Fields the route handles itself. csrf_token is the form's CSRF field.
+FORM_BASE_FIELDS = {"title", "content", "csrf_token"}
 
 
 @notes_bp.route("/notes/", methods=["GET"])
@@ -114,7 +115,7 @@ There are two changes from the original.
 
 1. **Service proxy**. `service_proxy("NotesService")` replaces the direct `NotesService()` import. It looks and works the same way (`notes_service.get_by_user(...)`) but resolves the service at request time instead of at module load. This means when `notes_tags` overrides the service with `NotesServiceWithTags`, the routes automatically use the refined version.
 
-2. **Extra form fields**. The `create` route collects any form field not in `FORM_BASE_FIELDS` and passes it as `**extra` to the service. This way, when a hook injects a `tags` input into the form, the value flows through to `NotesServiceWithTags.create()` (which knows how to normalize it) without the base route having to know about tags.
+2. **Extra form fields**. The `create` route collects any form field not in `FORM_BASE_FIELDS` and passes it as `**extra` to the service. `csrf_token` belongs in that set: it is in every form, and passed on to the model it would fail with `TypeError: 'csrf_token' is an invalid keyword argument for Notes`. This way, when a hook injects a `tags` input into the form, the value flows through to `NotesServiceWithTags.create()` (which knows how to normalize it) without the base route having to know about tags.
 
 {: .note }
 > Why not import `NotesService` directly? Because Python creates the instance when the module loads, before `notes_tags` has registered its override. The proxy delays resolution until request time, when all features are loaded. Same pattern Flask uses with `current_app`.
@@ -134,7 +135,7 @@ The base `splent_feature_notes` needs to declare where other features can inject
 {% endfor %}{% endraw %}
 ```
 
-And add this inside the note loop.
+Put it right above `{% raw %}{% if notes %}{% endraw %}`. Then add this inside the note loop, right after the `<p>` that shows `note.content`.
 
 ```html
 {% raw %}{% for hook in get_template_hooks("notes.index.note_extra") %}
@@ -147,13 +148,15 @@ And add this inside the note loop.
 
 Similarly, edit `notes/create.html` and add a hook slot for extra form fields.
 
-- **`notes.create.form_extra`**. Before the submit button (for additional inputs)
+- **`notes.create.form_extra`**. Before the buttons (for additional inputs)
 
 ```html
 {% raw %}{% for hook in get_template_hooks("notes.create.form_extra") %}
     {{ hook() | safe }}
 {% endfor %}{% endraw %}
 ```
+
+Put it inside the `<form>`, right above the **Cancel** link.
 
 The base feature's templates are still completely generic. They have no idea what will be injected. If no feature registers for these hooks, the slots render nothing.
 
@@ -167,31 +170,54 @@ Before Step 2, the notes feature's hook slots were not yet in its contract. Now 
 splent feature:contract splent_feature_notes --write
 ```
 
+```
+  Changes detected:
+      + extensible.hooks: notes.create.form_extra
+      + extensible.hooks: notes.index.before_list
+      + extensible.hooks: notes.index.note_extra
+
+  ✅ Contract written to pyproject.toml.
+```
+
 ### Option A. Use the refinement wizard
 
-If you haven't configured refinement yet (or want to reconfigure it), the wizard detects the new hook slots automatically.
+Run the wizard again. It detects the new hook slots.
 
 ```bash
 splent feature:refine splent_feature_notes_tags
 ```
 
-The wizard separates hooks into two categories.
+Since Tutorial 6 already configured the refinement, it first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**: it rewrites the `[tool.splent.refinement]` section, and keeps the code you wrote. Then give the same answers as in Tutorial 6 (`6` for notes, `1` for the `Notes` model, `1` for `NotesService`, **Enter** for templates) until it reaches the new question, the hook slots.
 
 ```
-  Step 2: What do you want to do?
-
   Hook slots (fill with register_template_hook)
+
+  Available hook slots to fill:
     1. notes.create.form_extra
     2. notes.index.before_list
     3. notes.index.note_extra
+    0. (none)
 
-  Select hook slots to fill (space-separated numbers, or 0 for none): 1 2 3
+  Select hook slots to fill (space-separated numbers, or 0 for none) [0]: 1 2 3
     fill: notes.create.form_extra
     fill: notes.index.before_list
     fill: notes.index.note_extra
 ```
 
-The wizard scaffolds `hooks.py` with stub functions and `register_template_hook` calls. You then fill in the actual implementation (see below).
+Press **Enter** for the hooks to override and for the routes question, and **Y** to write.
+
+```
+  kept:       models.py (NotesTagsMixin already there)
+  kept:       services.py (NotesServiceWithTags already there)
+  unchanged:  __init__.py
+  scaffolded: hooks.py <- 3 hook slot(s), with empty templates/hooks/*.html
+  updated:    migrations/env.py
+  contract updated.
+
+  notes_tags already in features.
+```
+
+The wizard scaffolds `hooks.py` with stub functions, their `register_template_hook` calls and an empty template for each. You then fill in the actual implementation (see below).
 
 ### Option B. Write hooks.py manually
 
@@ -243,7 +269,7 @@ register_template_hook("notes.create.form_extra", tags_form_field)
 
 ### Either way
 
-Whether you used the wizard or wrote it by hand, you end up with three hooks and three slots, all additive and all reversible. If you used the wizard, replace the stub functions with the implementations shown in Option B.
+Whether you used the wizard or wrote it by hand, you end up with three hooks and three slots, all additive and all reversible. If you used the wizard, replace the whole `hooks.py` with the code shown in Option B. The empty stub templates it created (`hooks/notes_*.html`) are then unused, and you can delete them.
 
 ---
 
@@ -261,7 +287,7 @@ Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templa
 </div>{% endraw %}
 ```
 
-Create `templates/hooks/note_tag_badges.html`.
+Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/note_tag_badges.html`.
 
 ```html
 {% raw %}<div class="mt-1">
@@ -271,7 +297,7 @@ Create `templates/hooks/note_tag_badges.html`.
 </div>{% endraw %}
 ```
 
-Create `templates/hooks/tags_form_field.html`.
+Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/tags_form_field.html`.
 
 ```html
 {% raw %}<div class="mb-3">
@@ -290,7 +316,12 @@ Create `templates/hooks/tags_form_field.html`.
 splent product:restart
 ```
 
-Open the browser (use `splent product:port` for the URL) and log in with `user1@example.com` / `1234`.
+```
+  restarting my_first_app (dev)
+  done.
+```
+
+Open [http://localhost:5591/login](http://localhost:5591/login) and log in with `user1@example.com` / `1234`.
 
 - Navigate to `/notes/create` and you should see a **Tags** field in the form
 - Create a note with tags `work, important`
@@ -307,27 +338,37 @@ All of this was injected by `notes_tags` into `notes` templates, without modifyi
 splent feature:xray --validate
 ```
 
-The xray shows the refinement (the service override and the model extension).
+You changed both features' sources, so it first offers to refresh both contracts. Press **Y**. The xray then shows the refinement (the service override and the model extension) and, under `splent_feature_notes`, the three slots you declared, each filled by `notes_tags`.
 
 ```
   splent_feature_notes (refined by splent_feature_notes_tags)
        service: NotesService  ← overridden by splent_feature_notes_tags
          model: Notes  ← extended by splent_feature_notes_tags
+          hook: layout.sidebar.authenticated.items  ← splent_feature_profile
+          hook: notes.create.form_extra  ← splent_feature_notes_tags
+          hook: notes.index.before_list  ← splent_feature_notes_tags
+          hook: notes.index.note_extra  ← splent_feature_notes_tags
 
   splent_feature_notes_tags (refines splent_feature_notes)
        service: NotesService → NotesServiceWithTags
          model: Notes + NotesTagsMixin
 
+  splent_feature_public, splent_feature_redis, splent_feature_session_redis — no active refinements
+
   2 refinement(s) across 1 feature(s).
+
+  ── Validation ──
+
+  ✅ All 10 checks passed.  (4 shared hook(s), 1 unused layout hook(s))
 ```
 
-The three inter-feature hooks you registered (`notes.index.before_list`, `notes.index.note_extra`, `notes.create.form_extra`) are live at render time (you saw them work in the browser above) even though the validation summary itemises the service and model refinement rather than each hook slot. Use `--full` to see all extensible points, including those with no active connections.
+Use `--full` to see all extensible points, including those with no active connections.
 
 ---
 
 ## Step 7. Test reversibility
 
-Remove the refinement feature.
+Remove the refinement feature. As in Tutorial 6, answer **No** (the default) when the rollback offers to delete the migration file.
 
 ```bash
 splent db:rollback splent_feature_notes_tags
@@ -345,7 +386,7 @@ splent db:upgrade
 splent product:restart
 ```
 
-Tags are back. Fully reversible.
+The tags field, the filter bar and the badges are back. The code is fully reversible; the data is not: the rollback dropped the `tags` column, so the tags you typed before are gone. Create a note with tags again and they show up as before.
 
 ---
 
@@ -382,7 +423,7 @@ Product-level hooks start with `layout.`. Feature-level hooks start with the fea
 
 ## Wrapping up
 
-Over seven tutorials you have gone from an empty workspace to a fully realized product.
+Over these tutorials you have gone from an empty workspace to a fully realized product.
 
 1. **Created a product** from an SPL catalog with interactive feature selection.
 2. **Explored the composition** with xray, doctor, and UVL queries.
@@ -390,6 +431,8 @@ Over seven tutorials you have gone from an empty workspace to a fully realized p
 4. **Tested it** at every level (unit, integration, and functional).
 5. **Released and deployed**. Published to PyPI, pinned a version, built a production image.
 6. **Extended with refinement**. Added tags to notes via model mixin and service override.
-7. **Customized the frontend**. Used inter-feature hooks to inject UI into the base feature's templates without modifying them.
+7. **Customized the frontend**. Used inter-feature hooks to inject UI into the base feature's templates, which only declare generic slots.
+
+[Tutorial 8](/tutorials/feature-with-claude-code) shows the same kind of feature built by describing it to Claude Code.
 
 Every change was modular, reversible, and formally validated. That is what SPLENT is for.
