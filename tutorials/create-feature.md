@@ -52,6 +52,7 @@ This generates a full feature scaffold at `/workspace/splent_feature_notes/`.
 ```
 splent_feature_notes/
 ├── pyproject.toml             # Package metadata + the feature contract
+├── README.md                  # What the feature is, how to use, test and release it
 └── src/
     └── splent_io/
         └── splent_feature_notes/
@@ -336,11 +337,17 @@ splent spl:add-feature sample_splent_spl splent_feature_notes
 
   Add 'notes' to sample_splent_spl? [Y/n]: y
 
+  sample_splent_spl came from the cache (.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl), which is never edited.
+  Created your working copy at splent_spl_sample_splent/ and changed it there. It now wins over the cache for every product that uses this line.
+
   ✅ Feature 'notes' added to sample_splent_spl.
+     Model: splent_spl_sample_splent/sample_splent_spl.uvl
      Constraints: notes => auth
 ```
 
 `spl:add-feature` scanned the source code of `splent_feature_notes`, found `db.ForeignKey("user.id")` in `models.py`, looked up which feature owns the `user` table (auth), and added the constraint `notes => auth` automatically.
+
+It did not edit the model in `.splent_cache/`. The cache only holds what was downloaded from UVLHub, and a later download, or clearing the cache, would silently undo a change made there. So the first time you change the model, the command copies it to a working copy of your own, `splent_spl_sample_splent/` at the workspace root, next to `splent_feature_notes/`, and changes that. From now on every command that reads `sample_splent_spl` reads your working copy.
 
 Verify the result.
 
@@ -357,7 +364,7 @@ splent spl:deps notes sample_splent_spl
 ```
 SPL deps
 SPL      : sample_splent_spl
-UVL      : /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
+UVL      : /workspace/splent_spl_sample_splent/sample_splent_spl.uvl
 Features : 18
 
 Dependencies of 'notes' (features it requires):
@@ -547,7 +554,7 @@ splent feature:contract splent_feature_notes
 | **Service** | Extends `BaseService` for business logic, delegates to repository |
 | **Routes** | Standard Flask routes on a `BaseBlueprint`, use `@login_required` from auth |
 | **Hooks** | `register_template_hook()` injects content into product layout extension points |
-| **UVL** | Features and constraints are declared in the SPL's `.uvl` file |
+| **UVL** | Features and constraints are declared in the SPL's `.uvl` file, edited in your working copy `splent_spl_<name>/`, never in the cache |
 | **Migration** | `db:migrate` generates, `db:upgrade` applies, UVL order ensures FK safety |
 
 ---

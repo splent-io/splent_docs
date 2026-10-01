@@ -383,7 +383,7 @@ Runs every health check in four groups and ends with a summary.
 - **Services**. `product:containers` and `db:status`
 - **Credentials**. `check:forge` and `check:pypi`
 
-`--fast` skips the database and credential checks, which need network access. The two credential warnings in `check:env` (forge and PyPI tokens not set) are expected until you release a feature in Tutorial 5. Use `doctor` whenever something feels off.
+`--fast` skips the database and credential checks, which need network access. The two credential warnings in `check:env` (forge and PyPI tokens not set) are expected unless you publish a feature for real, which Tutorial 5 makes optional. Use `doctor` whenever something feels off.
 
 ---
 

@@ -9,7 +9,7 @@ permalink: /tutorials/release-deploy
 # Release and deploy
 {: .no_toc }
 
-Publish `splent_feature_notes` to PyPI, pin a versioned release, and deploy your product to production.
+Rehearse the release of `splent_feature_notes` without publishing anything, then deploy your product to production and create its first user.
 {: .fs-5 .fw-300 }
 
 ---
@@ -32,92 +32,16 @@ You have completed [Tutorial 4, Testing](/tutorials/testing). You are inside the
 
 ---
 
-# Part 1. Release a feature
+# Part 1. Rehearse a release
 {: .no_toc }
 
-{: .warning }
-> **This part publishes real packages.** It requires an account on the git forge, [git.splent.io](https://git.splent.io), with a repository for the feature, and a PyPI account with an API token. Registration on git.splent.io is closed, so ask the SPLENT maintainers for an account. The package published to PyPI is **permanent**. It cannot be fully deleted. If you are just exploring SPLENT and do not want to publish anything, **skip to [Part 2, Deploy to production](#part-2-deploy-to-production)**.
+A release publishes a feature on two channels: the git forge ([git.splent.io](https://git.splent.io)) gets the commit, the tag and a release page, and PyPI gets the package. A PyPI version is **permanent**: it can never be replaced or deleted. So before anything goes out, you rehearse.
+
+`feature:release --dry-run` runs every step a real release runs before its first irreversible one: it works out the version, checks the channels, runs lint and the tests, writes the contract and builds the package. Then it stops and tells you what a real release would do and what would stop it today. It writes nothing, commits nothing and publishes nothing, so every reader can run it, with or without accounts.
 
 ---
 
-## Step 1. Verify credentials
-
-Before releasing, you need a forge token and a PyPI token. If you don't have them yet, run the setup command.
-
-```bash
-splent tokens:setup
-```
-
-It prints step-by-step instructions for both.
-
-```
-  SPLENT_FORGE_TOKEN
-  Used by: feature:release, feature:versions, feature:upgrade,
-           feature:search, check:forge
-
-  How to get it:
-    1. Go to git.splent.io → Settings → Applications
-       → Access Tokens
-    2. Generate new token
-    3. Enable scopes: write:repository and write:organization
-    4. Copy the token (shown only once)
-
-  Add to your .env:
-    SPLENT_FORGE_USER=<your git.splent.io username>
-    SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-  ...
-  TWINE_USERNAME + TWINE_PASSWORD
-  Used by: feature:release, check:pypi
-  ...
-  Add to your .env:
-    TWINE_USERNAME=__token__
-    TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-Put the four values in the workspace `.env` (`splent_workspace/.env`). The CLI reads that file on every run, so there is nothing to reload. Only a variable you exported in your shell yourself would take precedence over it.
-
-Once configured, verify they work.
-
-```bash
-splent check:forge
-```
-
-```
-git.splent.io Credentials Check
-
-[✔] SPLENT_FORGE_USER = <your user>
-[✔] SPLENT_FORGE_TOKEN = abcd********************************wxyz
-
-Contacting the git.splent.io API...
-[✔] Authenticated as <your user>
-[✔] Name: -
-
-Credentials for git.splent.io OK.
-```
-
-```bash
-splent check:pypi
-```
-
-```
-PyPI Credentials Check
-
-[✔] TWINE_USERNAME = __token__
-[✔] TWINE_PASSWORD = pypi****************************wxyz
-[✔] Token format looks correct (pypi-...)
-
-Contacting PyPI API...
-[✔] Credentials valid (PyPI returned 400, expected for an empty upload)
-
-PyPI credentials OK (PyPI).
-```
-
-{: .warning }
-> Both checks must pass before `feature:release` will work. (`check:forge` was called `check:github` while the features lived on GitHub, and that name still works.) If either fails, follow the instructions from `splent tokens:setup` to fix them.
-
----
-
-## Step 2. Write the feature contract
+## Step 1. Write the feature contract
 
 The contract is the machine-readable summary of what your feature provides and requires. It lives in `pyproject.toml` and is used by other features, the CLI, and the release pipeline.
 
@@ -136,138 +60,120 @@ Had the source changed since, it would write the new contract to `pyproject.toml
 The contract scanner reads your routes, models, hooks, services, and imports automatically. No manual bookkeeping required.
 
 {: .note }
-> This step is optional. `feature:release` automatically updates the contract before publishing. Running it manually lets you review the contract before the release.
+> This step is optional. A release updates the contract itself. Running it first lets you review the contract before the release.
 
 ---
 
-## Step 3. Commit and push to the forge
-
-`feature:release` needs a git repository with a clean working tree. If you have not initialized one yet, do it now.
+## Step 2. Rehearse the release
 
 ```bash
-cd /workspace/splent_feature_notes
-git init
-git add .
-git commit -m "Initial release of splent_feature_notes"
-git remote add origin ssh://git@git.splent.io:2223/splent-io/splent_feature_notes.git
-git push -u origin main
+splent feature:release splent-io/splent_feature_notes --dry-run --bump major
 ```
 
-{: .note }
-> Replace the remote URL with the repository you created for the feature on git.splent.io. The feature needs to be hosted on the forge for the release pipeline to tag it and create the release.
-
----
-
-## Step 4. Release the feature
-
-Back in the CLI container, run the release command.
-
-```bash
-splent feature:release splent-io/splent_feature_notes
-```
-
-The semver wizard reads the current version (the highest of the forge's tags, the local tags and the `version` in `pyproject.toml`, which the scaffold set to `0.0.1`) and offers bump options.
+`--bump major` answers the question the version wizard would ask. Leave it out and the wizard offers patch, minor and major interactively. The rehearsal starts by reading the current version: the highest of the forge's tags, the local tags and the `version` in `pyproject.toml`, which the scaffold set to `0.0.1`. The forge has no repository for your notes yet, and the wizard says so before falling back to what it has.
 
 ```
+  DRY RUN  nothing will be written, committed, tagged, pushed or uploaded.
+
   Reading the current version...
-  Current version: v0.0.1
+  warn: the git host would not list the tags of splent-io/splent_feature_notes (splent-io/splent_feature_notes does not exist or this token cannot see it).
+  Using the highest version this clone knows about, 0.0.1. It may be behind the remote.
+  Current version: 0.0.1
+  major bump: v1.0.0
 
-  Bump type:
-    [1] patch  v0.0.2   bug fixes, no new features
-    [2] minor  v0.1.0   new features, backward compatible
-    [3] major  v1.0.0   breaking changes
-    [4] cancel
-
-  Choice: 3
-
-  Will release as v1.0.0
-  Proceed? [y/N]: y
+  Rehearsing the release of splent-io/splent_feature_notes v1.0.0
 ```
 
-After confirmation, the full pipeline runs.
-
-Notice the gate at the top. Nothing is bumped, committed, tagged or
-uploaded until both channels have confirmed they would accept this exact
-version, so a bad token costs you a message rather than a burned version
-number. PyPI is then published **before** the tag is pushed, because a
-PyPI version can never be taken back while an unpushed tag costs nothing.
-If something still fails halfway, finish it with
-[`release:resume`](/cli/release/resume), which never bumps the version.
+Then it goes through the same gates as a real release, in the same order.
 
 ```
-  Releasing splent_io/splent_feature_notes v1.0.0
+  Git
+  git      not a git repository of its own
+           A release commits the version bump, tags it and pushes both. Initialise it with git init, commit, and add the forge repository as origin.
 
-  Release gate (channels)
-  github   ready, splent-io/splent_feature_notes accepts push, tag and release as you
-  pypi     ready, this upload would create splent_feature_notes and PyPI accepted
-           the project name and the credentials
+  Release gate (channels), read-only
+  forge    blocked, SPLENT_FORGE_TOKEN is not set
+           Without it a push, a tag and a release cannot be verified. Run 'splent tokens:setup' for instructions on obtaining tokens.
+           To publish to PyPI only, re-run with --no-forge (explicit, one channel).
+  pypi     blocked, PyPI credentials are not set
+           Missing TWINE_PASSWORD or PYPI_PASSWORD. Run 'splent tokens:setup' for instructions on obtaining tokens.
+           To publish to the forge only, re-run with --no-pypi (explicit, one channel).
+           splent-io/splent_feature_notes is not on git.splent.io, or not visible without a token. A real release needs it to exist and your token to push to it.
+           splent_feature_notes is free on PyPI. A first upload would create the project, permanently, under the account that uploads it.
 
-  contract updating from source code...
-  contract written to pyproject.toml
-  version  1.0.0 written to pyproject.toml
-  commit   changes committed
-  pypi     building package...
-  pypi     upload complete
-  tag      v1.0.0 created
-  tag      v1.0.0 pushed to origin
-  github   release created: https://git.splent.io/...
-  snapshot splent_feature_notes@v1.0.0 (read-only)
+  Pre-release checks (lint + tests)
+  checks   ruff (lint + format)...
+  checks   lint OK
+  checks   tests...
+  ...
+  ✅ Test runs (feature × level): 3 passed.
+  checks   tests OK
 
-  splent_io/splent_feature_notes v1.0.0 released.
-
-  Attach splent_feature_notes@v1.0.0 to my_first_app? [Y/n]: y
-  attach   linking to product...
-    reinstalling in web container...
-  done.
+  Contract and package (in a temporary copy)
+  contract up to date with the source
+  build    building the package in a temporary copy...
+  build    splent_feature_notes-1.0.0-py3-none-any.whl  (11.3 KiB)
+  build    splent_feature_notes-1.0.0.tar.gz  (8.0 KiB)
+  build    twine check passed, PyPI would accept the metadata
 ```
 
-At the end, the release asks whether to attach the new version to the active product. Press **Y** to pin the release in `pyproject.toml` (replacing the editable reference) and reinstall it in the web container automatically.
+- **Git**. A release commits the version bump, tags that commit and pushes both, so the feature has to be a git repository with the forge repository as `origin`. Yours is not one yet.
+- **Release gate**. The same checks a real release makes before it touches anything, all of them read-only: who the forge token belongs to and whether it can push to the repository, whether PyPI accepts the credentials and this name, and whether the previous release ever finished. Without credentials the gate cannot ask, so it is blocked, and the rehearsal adds what it can still find out without them: the repository is not on the forge and the PyPI name is free.
+- **Pre-release checks**. `ruff` and your test suite, exactly as a real release runs them. A release that fails here stops before anything is changed.
+- **Contract and package**. The version bump and the contract are written into a temporary copy of the feature, and the package is built there. The wheel and the sdist listed are the files a real release would upload. Your own `splent_feature_notes/` directory is not touched.
 
-You can also pass the version explicitly to skip the wizard, e.g. `splent feature:release splent-io/splent_feature_notes v1.0.0`
+It ends with the plan, and with what stands in the way.
 
----
+```
+  A real release would
+  version  0.0.1 -> 1.0.0 in [project].version of pyproject.toml
+  contract refreshed from the source in pyproject.toml
+  commit   "chore: release splent-io/splent_feature_notes to v1.0.0", locally
+  pypi     upload splent_feature_notes 1.0.0 to PyPI (splent_feature_notes-1.0.0-py3-none-any.whl, splent_feature_notes-1.0.0.tar.gz), permanent
+  forge    push main to https://git.splent.io/splent-io/splent_feature_notes
+  tag      create v1.0.0 and push it to origin
+  release  create the release v1.0.0 on git.splent.io
+  snapshot .splent_cache/features/splent_io/splent_feature_notes@v1.0.0 (read-only clone of the tag)
+  attach   ask whether to pin splent_feature_notes@v1.0.0 in my_first_app/pyproject.toml
 
-## Step 5. Pin a version manually (optional)
+  Dry run. Nothing was changed: no file, no commit, no tag, nothing pushed or uploaded.
+  A real release would be refused right now:
+    - the feature is not a git repository
+    - forge: SPLENT_FORGE_TOKEN is not set
+    - pypi: PyPI credentials are not set
+```
+
+That is the expected result for this tutorial. Everything that depends only on your code passed: lint, tests, contract and package. What is left is what a real publication needs and a rehearsal does not: a repository on the forge, and credentials for both channels. The command exits with status 1 whenever a real release would be refused, so a script can use it as a check.
+
+The order of a real release is the point of the plan. PyPI is published **before** anything is pushed, because a PyPI version can never be taken back while a tag that was never pushed costs nothing. If something fails halfway through a real release, [`release:resume`](/cli/release/resume) finishes it without bumping the version.
 
 {: .note }
-> If you pressed **Y** at the attach prompt in the previous step, the feature is already pinned. This step is only needed if you skipped the prompt or want to attach a different version later.
-
-Pin a released version manually with `feature:attach`.
-
-```bash
-splent feature:attach splent-io/splent_feature_notes v1.0.0
-```
-
-Your product's `pyproject.toml` now says `splent-io/splent_feature_notes@v1.0.0` instead of `splent-io/splent_feature_notes`. The feature is pinned. It will not change unless you explicitly upgrade.
-
----
-
-## Step 6. Resolve the product
-
-```bash
-splent product:resolve
-```
-
-This re-creates all symlinks. The notes symlink now points into `.splent_cache/` (read-only) instead of the workspace root (editable).
-
-```
-my_first_app/features/splent_io/
-  splent_feature_notes@v1.0.0  ->  ../../../.splent_cache/features/splent_io/splent_feature_notes@v1.0.0
-```
-
----
-
-## Step 7. Validate the product
-
-```bash
-splent product:validate
-```
-
-This checks that the feature selection satisfies the UVL model, that the feature contracts are compatible, and that imports respect the UVL dependencies. It ends with this line.
-
-```
-  ✅ Product is valid.
-```
+> **Optional. Publish for real, under your own name.**
+>
+> Everything above is all this tutorial needs, and the rest of it, and Tutorials 6 and 7, work on your editable copy of `splent_feature_notes`. Publish only if you want to try the real thing, and know that **a PyPI release is permanent**.
+>
+> A real release goes out under your own name, not SPLENT's.
+>
+> 1. **Accounts and tokens.** You need an account on the forge, [git.splent.io](https://git.splent.io). Registration there is closed, so ask the SPLENT maintainers for one. Create a repository `<you>/splent_feature_notes` in your own namespace. You also need a PyPI account with an API token. `splent tokens:setup` explains where to get both tokens; put `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN`, `TWINE_USERNAME` and `TWINE_PASSWORD` in the workspace `.env`, and check them with `splent check:forge` and `splent check:pypi`.
+> 2. **A PyPI name of your own.** PyPI names are global, and the first person to upload `splent_feature_notes` owns that name forever. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a name nobody else has, such as `splent-feature-notes-<you>`. Only the distribution name changes: the import package stays `splent_io.splent_feature_notes`, and the product keeps calling the feature `splent_feature_notes`.
+> 3. **The repository.** Put the feature under git and point `origin` at your repository.
+>    ```bash
+>    cd /workspace/splent_feature_notes
+>    git init -b main
+>    git add .
+>    git commit -m "splent_feature_notes"
+>    git remote add origin ssh://git@git.splent.io:2223/<you>/splent_feature_notes.git
+>    git push -u origin main
+>    cd /workspace
+>    ```
+> 4. **Rehearse again** with the same `--dry-run` command until it ends with `Ready. The same command without --dry-run would release v1.0.0.`
+> 5. **Release.** Run it without `--dry-run`, and answer **Y** when it asks to attach the new version to `my_first_app`.
+>    ```bash
+>    splent feature:release splent-io/splent_feature_notes --bump major
+>    ```
+>    The product now pins `splent-io/splent_feature_notes@v1.0.0`, served from a read-only snapshot in `.splent_cache/`, and records the PyPI name you chose under `[tool.splent.distributions]`, which is how the production image in Part 2 installs it from PyPI. Skip the warning box at the start of Part 2: your notes is released, so it stays in the product.
+>
+> To go back to your editable copy before Tutorial 6, run `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then `splent feature:add splent-io/splent_feature_notes`.
 
 ---
 
@@ -275,10 +181,10 @@ This checks that the feature selection satisfies the UVL model, that the feature
 {: .no_toc }
 
 {: .note }
-> This part does not require forge or PyPI accounts. You can run it even if you skipped Part 1.
+> This part does not require forge or PyPI accounts.
 
 {: .warning }
-> If you skipped Part 1, `splent_feature_notes` is not published on PyPI. The production build installs features from PyPI, so it would refuse to build with `splent_feature_notes` in the product. Remove it first.
+> The production image installs every feature from PyPI (or from its git tag), at the version the product pins. Your `splent_feature_notes` is an editable checkout that was rehearsed, not released, so the image has nothing to install it from. Remove it from the product first.
 > ```bash
 > splent feature:remove splent_feature_notes
 > ```
@@ -287,11 +193,11 @@ This checks that the feature selection satisfies the UVL model, that the feature
 >     uninstalling from web container...
 >   done.
 > ```
-> The product deploys with the remaining features (auth, public, theme, settings, redis, session_redis and profile). Its source stays in `/workspace/splent_feature_notes`, and [Tutorial 6](/tutorials/refinement) adds it back.
+> The product deploys with the remaining features (auth, public, theme, settings, redis, session_redis and profile). Its source stays in `/workspace/splent_feature_notes`, and [Tutorial 6](/tutorials/refinement) adds it back. If you published it for real in Part 1, skip this: it is pinned and stays in.
 
 ---
 
-## Step 8. Build the production image
+## Step 3. Build the production image
 
 ```bash
 splent product:build
@@ -300,14 +206,15 @@ splent product:build
 {: .warning }
 > **Heavy step. This can take several minutes.** `product:build` runs a multi-stage production Docker build. It installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
 
-This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and on PyPI), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The image installs the pinned features from PyPI (they ship their frontend bundles already compiled), compiles the assets of any editable feature with Webpack in production mode, and strips dev dependencies.
+This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The image installs the pinned features from PyPI, or from their git tag when PyPI does not serve that version (they ship their frontend bundles already compiled), compiles the assets of any editable feature with Webpack in production mode, and strips dev dependencies.
 
 ```
 🏗️  Building deployment artifacts for product: my_first_app
 
   validate UVL configuration is satisfiable
   contract no conflicts detected
-  features  all 7 feature(s) versioned and on PyPI
+  features  profile: not on PyPI, the image will install its git tag v1.5.7
+  features  all 7 feature(s) versioned and on PyPI or tagged
 📦 Generating .env.deploy.example...
 ✅ Created: /workspace/my_first_app/docker/.env.deploy.example
 
@@ -321,6 +228,8 @@ This runs pre-flight checks (UVL validation, contract consistency, every feature
 🎯 product:build completed successfully.
 ```
 
+The `profile` line is the git-tag fallback at work: that version of `splent_feature_profile` is tagged on the forge but not on PyPI, and the image installs the tag, which is the same code.
+
 The two generated files live in `my_first_app/docker/`.
 
 - **`.env.deploy.example`**. A template of the production environment variables (database credentials, Redis URL, etc.) with placeholder `<SET>` values. `product:deploy` uses it to create the real `.env.deploy` in the next step, prompting you for any missing values.
@@ -328,7 +237,7 @@ The two generated files live in `my_first_app/docker/`.
 
 ---
 
-## Step 9. Deploy
+## Step 4. Deploy
 
 Production publishes the same host ports as development (5591 for the app, plus the database and Redis ports), so stop the development containers first.
 
@@ -368,11 +277,34 @@ The command creates `.env.deploy` from the template, generates a random `SECRET_
   done.
 ```
 
-Open [http://localhost:5591](http://localhost:5591). The public home page is served by gunicorn from the production image, with the theme's stylesheet and the features' compiled bundles. The **Log in** page works too, but the production database starts empty: `.env.deploy` sets `RUN_DB_SEED=false`, so the test user the development seeders create does not exist here, and signing in as `user1@example.com` is refused.
+Open [http://localhost:5591](http://localhost:5591). The public home page is served by gunicorn from the production image, with the theme's stylesheet and the features' compiled bundles.
 
 ---
 
-## Step 10. Shut down production
+## Step 5. Create the first user
+
+The production database starts empty. `.env.deploy` sets `RUN_DB_SEED=false`, so the test users the development seeders create (`user1@example.com` among them) do not exist here, and nobody can sign in yet. Create the first account with the auth feature's own command.
+
+```bash
+splent feature:auth create-user admin@example.com --role admin
+```
+
+It asks for the password twice and does not echo it.
+
+```
+Password:
+Repeat for confirmation:
+  Created user admin@example.com with role admin.
+```
+
+While production is deployed, the CLI builds the production app and talks to the production database, with the settings in `.env.deploy`. That is why this one command, run exactly as you would in development, reaches the right database. Open [http://localhost:5591/login](http://localhost:5591/login) and sign in as `admin@example.com` with the password you chose. `splent feature:auth list-users` lists the accounts, and `splent feature:auth set-password` changes one.
+
+{: .note }
+> The command refuses an email that already has an account. In a script, set `AUTH_NEW_USER_PASSWORD` instead of answering the prompt, so the password stays out of the shell history. Commands that rewrite or invent data, such as `db:seed`, `db:reset` and `db:rollback`, refuse to run against production and tell you how to go back to development.
+
+---
+
+## Step 6. Shut down production
 
 When you are done verifying, shut it down.
 
@@ -385,9 +317,11 @@ splent product:down --prod
 🛑 Production deployment stopped.
 ```
 
+The production database lives in a Docker volume, so the account you created is still there the next time you deploy.
+
 ---
 
-## Step 11. Back to development
+## Step 7. Back to development
 
 Restart the dev environment.
 
@@ -405,9 +339,11 @@ splent product:run --dev
 | Concept | What it means |
 |---------|---------------|
 | **Feature contract** | Machine-readable summary of routes, models, hooks, services, and dependencies, inferred from source code |
-| **Release pipeline** | One command bumps, tags, publishes to PyPI, and snapshots to cache |
-| **Pinned vs editable** | Editable lives at workspace root (read-write); pinned lives in `.splent_cache/` (read-only) |
+| **Release rehearsal** | `feature:release --dry-run` runs the version, the channel gate, lint, tests and the build, then stops before anything irreversible |
+| **Release pipeline** | One command bumps, publishes to PyPI first, then tags and releases on the forge, and snapshots to cache |
+| **Your own PyPI name** | `[project].name` is the distribution name; the import package and the product's reference to the feature do not change |
 | **Production deployment** | Multi-stage Docker build, `.env.deploy`, and `product:deploy` |
+| **First user** | `splent feature:auth create-user` creates an account in the production database |
 | **Dev/prod isolation** | `--dev` and `--prod` flags keep environments fully separate |
 
 ---

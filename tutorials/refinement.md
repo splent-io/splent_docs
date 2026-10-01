@@ -24,17 +24,18 @@ Create `splent_feature_notes_tags`, a refinement feature that adds tags to notes
 
 ## Prerequisites
 
-You have completed [Tutorial 5, Release and deploy](/tutorials/release-deploy). You are inside the CLI container with `my_first_app` selected and `splent_feature_notes` in the product.
+You have completed [Tutorial 5, Release and deploy](/tutorials/release-deploy). You are inside the CLI container with `my_first_app` selected and running in development.
 
 ```
 (my_first_app) /workspace$
 ```
 
 {: .important }
-> If you removed `splent_feature_notes` during Tutorial 5 (to skip the release or to deploy without it), add it back before continuing.
+> Tutorial 5 removed `splent_feature_notes` from the product to deploy without it. Add it back before continuing. Its source and its database table are still there, so nothing else is needed.
 > ```bash
 > splent feature:add splent-io/splent_feature_notes
 > ```
+> If you published it for real in Tutorial 5 and attached `v1.0.0`, go back to your editable copy instead, since this tutorial and the next one change its code: `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then the `feature:add` above.
 
 ---
 
@@ -246,7 +247,9 @@ class NotesServiceWithTags:
     def get_all_tags(self, user_id):
         """Return a sorted list of unique tags across all notes for a user."""
         Notes = self.repository.model
-        stmt = select(Notes.tags).where(Notes.user_id == user_id).where(Notes.tags != "")
+        stmt = (
+            select(Notes.tags).where(Notes.user_id == user_id).where(Notes.tags != "")
+        )
         rows = db.session.scalars(stmt).all()
         tags = set()
         for row in rows:
@@ -419,7 +422,7 @@ splent product:deselect
 splent spl:add-feature sample_splent_spl splent_feature_notes_tags
 ```
 
-The command scans the source code, detects that `notes_tags` refines `notes`, and adds the constraint `notes_tags => notes` to the UVL file automatically.
+The command scans the source code, detects that `notes_tags` refines `notes`, and adds the constraint `notes_tags => notes` to the UVL file automatically. It writes to your working copy of the model, `splent_spl_sample_splent/`, which `spl:add-feature` created in [Tutorial 3](/tutorials/create-feature#step-7-integrate-into-the-spl).
 
 ```
   Detected dependencies:
@@ -428,6 +431,7 @@ The command scans the source code, detects that `notes_tags` refines `notes`, an
   Add 'notes_tags' to sample_splent_spl? [Y/n]: y
 
   ✅ Feature 'notes_tags' added to sample_splent_spl.
+     Model: splent_spl_sample_splent/sample_splent_spl.uvl
      Constraints: notes_tags => notes
 ```
 

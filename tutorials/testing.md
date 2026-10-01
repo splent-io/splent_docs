@@ -157,7 +157,6 @@ Unit tests mock the repository entirely. No database, no Flask app, no HTTP. The
 Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py`.
 
 ```python
-from splent_io.splent_feature_notes.models import Notes
 from splent_io.splent_feature_notes.repositories import NotesRepository
 
 
@@ -386,4 +385,4 @@ splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
 
 ## Next
 
-Continue with Tutorial 5, [Release and deploy](/tutorials/release-deploy), to publish your feature to PyPI and deploy a production build.
+Continue with Tutorial 5, [Release and deploy](/tutorials/release-deploy), to rehearse the release of your feature and deploy a production build.

@@ -30,10 +30,10 @@ You have completed [Tutorial 6, Extend with refinement](/tutorials/refinement). 
 (my_first_app) /workspace$
 ```
 
-Steps 1 and 2 edit `splent_feature_notes` itself, so it must be the editable copy at `/workspace/splent_feature_notes`, as it is when you skipped the release in Tutorial 5.
+Steps 1 and 2 edit `splent_feature_notes` itself, so it must be the editable copy at `/workspace/splent_feature_notes`, which it is unless you published it for real in Tutorial 5.
 
 {: .important }
-> If you released `splent_feature_notes` in Tutorial 5 and attached `v1.0.0`, the product now uses a read-only snapshot in `.splent_cache/`. Switch back to your editable copy first.
+> If you published `splent_feature_notes` in Tutorial 5 and still have `v1.0.0` attached, the product uses a read-only snapshot in `.splent_cache/`. Switch back to your editable copy first.
 > ```bash
 > splent feature:detach splent-io/splent_feature_notes v1.0.0
 > splent feature:add splent-io/splent_feature_notes
@@ -347,7 +347,7 @@ All of this was injected by `notes_tags` into `notes` templates, without modifyi
 splent feature:xray --validate
 ```
 
-You changed both features' sources, so it first offers to refresh both contracts. Press **Y**. The xray then shows the refinement (the service override and the model extension) and, under `splent_feature_notes`, the three slots you declared, each filled by `notes_tags`.
+You replaced `hooks.py` after the wizard last wrote the contract of `notes_tags`, so it first offers to refresh that contract (`notes` is already current, from Step 3). Press **Y**. The xray then shows the refinement (the service override and the model extension) and, under `splent_feature_notes`, the three slots you declared, each filled by `notes_tags`.
 
 ```
   splent_feature_notes (refined by splent_feature_notes_tags)
@@ -438,7 +438,7 @@ Over these tutorials you have gone from an empty workspace to a fully realized p
 2. **Explored the composition** with xray, doctor, and UVL queries.
 3. **Built a feature from scratch**, with model, service, routes, hooks, and UVL integration.
 4. **Tested it** at every level (unit, integration, and functional).
-5. **Released and deployed**. Published to PyPI, pinned a version, built a production image.
+5. **Rehearsed a release and deployed**. Ran the whole release pipeline without publishing, built a production image, deployed it and created its first user.
 6. **Extended with refinement**. Added tags to notes via model mixin and service override.
 7. **Customized the frontend**. Used inter-feature hooks to inject UI into the base feature's templates, which only declare generic slots.
 

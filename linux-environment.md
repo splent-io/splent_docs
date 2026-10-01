@@ -112,8 +112,10 @@ and every repository there is public. The CLI clones over **SSH** when your key
 is registered on the forge and falls back to **anonymous HTTPS** otherwise, so
 you can follow the whole installation and the first tutorials without an account.
 
-You need forge access only to push your own repositories and release features
-(Tutorial 5). Set it up now or when you get there.
+You need forge access only to push your own repositories and publish
+features for real, which Tutorial 5 makes optional (its rehearsal needs no
+account). Registration on git.splent.io is closed, so ask the SPLENT
+maintainers for an account if you want one.
 
 ### SSH key
 
