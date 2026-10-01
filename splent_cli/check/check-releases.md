@@ -137,5 +137,5 @@ the same value for this command.
 ## See also
 
 - [`release:resume`](/cli/release/resume). Finish what this reports
-- [`check:github`](/cli/check/github). Whether the token works at all
+- [`check:forge`](/cli/check/github). Whether the token works at all
 - [`check:pypi`](/cli/check/pypi). Whether the PyPI credentials work at all

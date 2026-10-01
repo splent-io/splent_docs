@@ -33,7 +33,7 @@ splent doctor --fast    # skip network and database checks
 
 | Option | Description |
 |--------|-------------|
-| `--fast` | Skip the slow checks (`check:github`, `check:pypi`, `db:status`) |
+| `--fast` | Skip the slow checks (`check:forge`, `check:pypi`, `db:status`) |
 
 ## Exit codes
 
@@ -80,7 +80,7 @@ check resolves its paths from them.
 
 | Command | What it checks |
 |---------|---------------|
-| [`check:github`](/cli/check/github) | Forge credentials and API access (git.splent.io by default) |
+| [`check:forge`](/cli/check/github) | Forge credentials and API access (git.splent.io by default) |
 | [`check:pypi`](/cli/check/pypi) | PyPI credentials and token format |
 
 ---
@@ -122,7 +122,7 @@ Abridged: each check prints its own full output where the `…` are.
 
   ── Credentials ──
 
-  check:github
+  check:forge
 
 git.splent.io Credentials Check
 

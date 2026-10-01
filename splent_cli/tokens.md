@@ -30,10 +30,10 @@ Prints instructions for obtaining and setting up the two credentials that SPLENT
 
 | Token | Used by |
 |-------|---------|
-| `GITHUB_USER` + the forge token (`SPLENT_FORGE_TOKEN`) | `feature:release`, `product:release`, `release:*`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:github`, and any clone of a private repository |
+| `SPLENT_FORGE_USER` + `SPLENT_FORGE_TOKEN` | `feature:release`, `product:release`, `release:*`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:forge`, and any clone of a private repository |
 | `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `product:release`, `release:*`, `check:pypi` |
 
-All tokens go in the **workspace `.env`** (loaded by the CLI container at startup).
+All tokens go in the **workspace `.env`**. The CLI reads that file on every run, so nothing needs reloading; only a variable exported in your shell takes precedence over it.
 
 ### What this command deliberately does not cover
 
@@ -57,9 +57,9 @@ it is `SPLENT_FORGE_TOKEN`. On `github.com` the CLI asks for `GITHUB_TOKEN`.
 Either way the CLI reads `SPLENT_FORGE_TOKEN` first and falls back to
 `GITHUB_TOKEN`, so an existing workspace keeps working while it migrates.
 
-`GITHUB_USER` keeps its historical name on every forge. It is your
-username there, and [`check:github`](/cli/check/github) compares it with
-the owner of the token.
+`SPLENT_FORGE_USER` is your username there (`GITHUB_USER` on github.com,
+and read as a fallback everywhere), and [`check:forge`](/cli/check/github)
+compares it with the owner of the token.
 
 ### git.splent.io (the default)
 
@@ -76,7 +76,7 @@ the CLI's defaults.
 **Add to your `.env`**.
 
 ```
-GITHUB_USER=your-username
+SPLENT_FORGE_USER=your-username
 SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
@@ -155,11 +155,10 @@ account-wide token, and is subject to PyPI's
 
 ## Verify
 
-Once the tokens are set, reload them with `source .env` and confirm they
-work.
+Once the tokens are set, confirm they work.
 
 ```
-splent check:github
+splent check:forge
 splent check:pypi
 ```
 
@@ -167,6 +166,6 @@ splent check:pypi
 
 ## See also
 
-- [`check:github`](/cli/check/github). Verify the forge token and connectivity
+- [`check:forge`](/cli/check/github). Verify the forge token and connectivity
 - [`check:pypi`](/cli/check/pypi). Verify PyPI credentials
 - [`feature:release`](/cli/feature/release). Requires both tokens
