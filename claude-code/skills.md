@@ -76,7 +76,8 @@ failing area.
 - Docker / infra → `check:docker`, `check:infra`
 - `feature:clone` git failures → the `.gitconfig`-is-a-directory trap, then
   the forge itself: features live on `git.splent.io` (SSH on port 2223),
-  and the token is `SPLENT_FORGE_TOKEN` (`check:github`, `tokens:setup`)
+  and the credentials are `SPLENT_FORGE_USER` / `SPLENT_FORGE_TOKEN`
+  (`check:forge`, `tokens:setup`)
 - SPL model not found → `spl:info`, `spl:fetch --force`, `spl:pin`, or
   `spl:migrate-catalog` for a workspace that still has a legacy
   `splent_catalog/`
