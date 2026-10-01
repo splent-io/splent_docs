@@ -212,13 +212,10 @@ Integration tests use the real test database. The `test_app` fixture creates all
 Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py`.
 
 ```python
-from flask import url_for
-
-
 def test_notes_index_requires_login(test_client):
-    response = test_client.get("/notes/", follow_redirects=True)
-    assert response.status_code == 200
-    assert b"Login" in response.data
+    response = test_client.get("/notes/")
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
 
 
 def test_notes_index_authenticated(logged_in_client):
@@ -244,6 +241,7 @@ def test_create_note_missing_title(logged_in_client):
         follow_redirects=True,
     )
     assert response.status_code == 200
+    assert b"Title is required." in response.data
 
 
 def test_delete_note(logged_in_client, sample_note):
@@ -252,6 +250,8 @@ def test_delete_note(logged_in_client, sample_note):
         follow_redirects=True,
     )
     assert response.status_code == 200
+    assert b"Note deleted." in response.data
+    assert b"Test Note" not in response.data
 ```
 
 Functional tests use Flask's test client to make real HTTP requests against the full application stack. Routes, templates, services, and the database are all exercised.
@@ -280,6 +280,30 @@ Or run all three levels at once (the default).
 splent feature:test notes
 ```
 
+Each level runs as its own pytest session, and a summary closes the run.
+
+```
+🧪 Running tests for notes [unit, integration, functional]...
+
+  ▶  splent_feature_notes
+     unit
+...
+splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
+...
+     integration
+...
+splent_io/splent_feature_notes/tests/integration/test_repositories.py .. [ 66%]
+.                                                                        [100%]
+...
+     functional
+...
+splent_io/splent_feature_notes/tests/functional/test_routes.py .....     [100%]
+
+============================== 5 passed in 3.85s ===============================
+
+✅ Test runs (feature × level): 3 passed.
+```
+
 Add `-v` for verbose output showing each test name and result.
 
 ```bash
@@ -300,7 +324,23 @@ splent feature:test notes -k test_create_note
 splent product:validate
 ```
 
-This verifies that the Python imports in `splent_feature_notes` are consistent with the UVL constraints. Since notes imports `User` from auth, and the UVL declares `notes => auth`, the check passes. If you imported from a feature without declaring the dependency in the UVL, this command would flag it.
+```
+  Validating my_first_app...
+
+  1. Configuration  (UVL — splent product:validate --only config)
+     ✅ Feature selection is satisfiable (10 features)
+
+  2. Compatibility  (contracts — splent product:validate --only compat)
+     ✅ No collisions detected
+     ℹ️  5 informational note(s)
+
+  3. Dependencies  (imports — splent product:validate --only deps)
+     ✅ All imports respect UVL constraints (8 checks)
+
+  ✅ Product is valid.
+```
+
+The third check verifies that the Python imports in `splent_feature_notes` are consistent with the UVL constraints. Since notes imports `User` from auth, and the UVL declares `notes => auth`, the check passes. If you imported from a feature without declaring the dependency in the UVL, this command would flag it.
 
 ---
 
@@ -312,7 +352,21 @@ With the product selected, run tests across all features at once.
 splent product:test --unit
 ```
 
-This runs unit tests across all features in the product (auth, public, redis, session_redis, profile, and notes) in a single pass.
+This runs the unit tests of every feature in the product that has some (auth, profile, session_redis, settings, theme and notes; public and redis ship none) in a single pass.
+
+```
+...
+  ▶  splent_feature_notes
+     unit
+...
+splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
+
+============================== 3 passed in 0.03s ===============================
+
+✅ Test runs (feature × level): 6 passed.
+
+✅ All 1 product(s) passed.
+```
 
 ---
 
