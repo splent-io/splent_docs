@@ -106,7 +106,8 @@ def run_step(ctx: Ctx, step: extract.Step) -> str | None:
     if res.code != want:
         return f"exit {res.code}, the docs expect {want}\n{tail}"
     for e in step.expects:
-        if miss := match.check(e.text, res.output, hook.get("prompts", ())):
+        want = hook["expect_fix"](ctx, e.text) if "expect_fix" in hook else e.text
+        if miss := match.check(want, res.output, hook.get("prompts", ())):
             return f"output differs from the docs block at {step.page}:{e.line}\n{miss}"
     if hook.get("after") and (err := hook["after"](ctx, res)):
         return err
@@ -138,7 +139,9 @@ def run_claude(ctx: Ctx, step: extract.Step) -> str | None:
     ctx.shell.host_cwd = saved
     if res.timed_out or res.code:
         return f"claude -p ended with exit {res.code}{' (timed out)' if res.timed_out else ''}"
-    ctx.note(f"Claude said: {res.output.strip().splitlines()[-1][:200] if res.output.strip() else '(nothing)'}")
+    # its summary opens the answer; the whole answer is in the section log
+    first = res.output.strip().splitlines()[0] if res.output.strip() else "(nothing)"
+    ctx.note(f"Claude: {first[:200]}")
     return None
 
 

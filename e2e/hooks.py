@@ -8,6 +8,8 @@ the commands themselves come from the docs. A hook can
   stdin    feed these answers to the block's prompts
   before   callable(ctx) run before the block; returns an error or None
   after    callable(ctx, result) run after it; returns an error or None
+  expect_fix  callable(ctx, text) -> text: adjust a docs output block
+           before comparing (only for values that differ by design)
 
 Section hooks (SECTION_BEFORE) run before a section's first step.
 """
@@ -261,6 +263,27 @@ def t8_built(ctx, res) -> str | None:
     return None
 
 
+def gs_versions_under_test(ctx, expected: str) -> str:
+    """`splent version` prints the versions being tested. Before a release
+    those are newer than the released ones the page shows, so the CLI and
+    Framework lines are compared against the clones' versions, and the
+    difference is noted (update the page after the release)."""
+    import re
+
+    for name, label in (("cli", "CLI"), ("framework", "Framework")):
+        pyproject = ctx.shell.workspace / f"splent_{name}" / "pyproject.toml"
+        m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject.read_text(), re.M)
+        if not m:
+            continue
+        rx = re.compile(rf"^(\s*{label}\s+)(\S+)", re.M)
+        shown = rx.search(expected)
+        if shown and shown.group(2) != m.group(1):
+            ctx.note(f"Getting Started shows {label} {shown.group(2)}, testing {m.group(1)}: "
+                     f"update the page after the release")
+            expected = rx.sub(lambda x: x.group(1) + m.group(1), expected, count=1)
+    return expected
+
+
 HOOKS: dict[str, dict] = {
     "gs-clone": {"after": gs_sources},
     "gs-setup": {
@@ -268,6 +291,7 @@ HOOKS: dict[str, dict] = {
         "why": "make setup = make docker-up + an interactive shell (needs a TTY)",
         "after": gs_wait_cli,
     },
+    "gs-version": {"expect_fix": gs_versions_under_test},
     "t1-derive": {"after": t1_browser},
     "t3-status-synced": {"after": t3_browser},
     # getpass without a TTY: the two prompts and its warning share a line
