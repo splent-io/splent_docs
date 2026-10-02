@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import shlex
+import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
@@ -43,6 +45,7 @@ class Ctx:
     sources: dict
     docs: Path
     with_claude: bool
+    claude_plugin: Path | None = None
     notes: list = field(default_factory=list)
     log_file: Path | None = None
 
@@ -78,6 +81,9 @@ def run_step(ctx: Ctx, step: extract.Step) -> str | None:
             return f"no runner hook applies snippet {step.id!r}"
         return hook["apply"](ctx, b.text)
 
+    if b.kind == "claude":
+        return run_claude(ctx, step)
+
     body = b.text
     if "sub" in hook:
         old, new = hook["sub"]
@@ -107,6 +113,35 @@ def run_step(ctx: Ctx, step: extract.Step) -> str | None:
     return None
 
 
+# Claude Code may drive the CLI and edit the workspace, nothing else.
+CLAUDE_TOOLS = [
+    "Skill", "Read", "Edit", "Write", "Glob", "Grep",
+    "Bash(docker exec splent_cli_container:*)", "Bash(docker exec -i splent_cli_container:*)",
+    "Bash(ls:*)", "Bash(cat:*)", "Bash(curl:*)", "Bash(grep:*)", "Bash(find:*)", "Bash(test:*)",
+]
+
+
+def run_claude(ctx: Ctx, step: extract.Step) -> str | None:
+    """Give the docs' prompt to Claude Code with the SPLENT plugin, from the
+    workspace, as a reader would type it. Its answer is free text, so the
+    steps after it check what it built."""
+    plugin = ctx.claude_plugin
+    if not plugin:
+        return "no SPLENT plugin to load (--claude-plugin, or let the runner clone it)"
+    prompt = step.block.text.strip()
+    cmd = ["claude", "-p", prompt, "--plugin-dir", str(plugin), "--allowedTools", *CLAUDE_TOOLS]
+    body = " ".join(shlex.quote(c) for c in cmd) + "\n"
+    timeout = int(step.block.attrs.get("data-timeout", "3600"))
+    saved = ctx.shell.host_cwd
+    ctx.shell.host_cwd = ctx.shell.workspace
+    res = ctx.shell.host(body, timeout=timeout)
+    ctx.shell.host_cwd = saved
+    if res.timed_out or res.code:
+        return f"claude -p ended with exit {res.code}{' (timed out)' if res.timed_out else ''}"
+    ctx.note(f"Claude said: {res.output.strip().splitlines()[-1][:200] if res.output.strip() else '(nothing)'}")
+    return None
+
+
 def run_section(ctx: Ctx, key: str, page: str) -> tuple[str, str]:
     ctx.log_file = ctx.root / "logs" / f"{key}.log"
     ctx.log_file.parent.mkdir(exist_ok=True)
@@ -122,6 +157,21 @@ def run_section(ctx: Ctx, key: str, page: str) -> tuple[str, str]:
             ctx.log(f"\n# FAILED: {err}")
             return "fail", f"{step.id} ({step.where}): {err}"
     return "pass", f"{len(steps)} steps in {(time.monotonic() - t0) / 60:.1f} min"
+
+
+PLUGIN_REPO = "https://git.splent.io/splent-io/splent_claude.git"
+
+
+def clone_plugin(root: Path) -> Path | None:
+    """The plugin from the forge, outside the workspace, as --plugin-dir
+    loads it (the user's Claude Code settings are not touched)."""
+    dest = root / ".e2e" / "splent_claude"
+    if not dest.exists():
+        r = subprocess.run(["git", "clone", "-q", PLUGIN_REPO, str(dest)], capture_output=True, text=True)
+        if r.returncode:
+            say(f"  could not clone {PLUGIN_REPO}: {r.stderr.strip()}")
+            return None
+    return dest
 
 
 def pick(frm: str, to: str, with_claude: bool) -> list[tuple[str, str, bool]]:
@@ -142,6 +192,8 @@ def main(argv=None) -> int:
     ap.add_argument("--from", dest="frm", default="GS", choices=[k for k, _ in SECTIONS])
     ap.add_argument("--to", default="T8", choices=[k for k, _ in SECTIONS])
     ap.add_argument("--with-claude", action="store_true", help="also run T8 (calls Claude, costs tokens)")
+    ap.add_argument("--claude-plugin", type=Path,
+                    help="splent_claude to load for T8 (default: clone main from the forge)")
     ap.add_argument("--keep", action="store_true", help="leave the environment up at the end")
     ap.add_argument("--keep-going", action="store_true", help="carry on after a failed section")
     ap.add_argument("--clean-conflicts", action="store_true",
@@ -172,6 +224,8 @@ def main(argv=None) -> int:
     ctx = Ctx(a.root, shell, sources, DOCS, a.with_claude)
     if resume:
         shell.host_cwd = shell.workspace
+    if a.with_claude:
+        ctx.claude_plugin = a.claude_plugin or clone_plugin(a.root)
 
     say(f"SPLENT docs e2e — {a.root}")
     results, failed = [], False

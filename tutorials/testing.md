@@ -92,6 +92,7 @@ def sample_note(test_client, test_app, auth_test_user):
         db.session.refresh(note)
         return note
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py"}
 
 The `from splent_framework.fixtures.fixtures import *` line imports shared fixtures provided by the framework, namely `test_app` (a configured Flask app with a test database) and `test_client` (a Flask test client). Every feature test file inherits these through `conftest.py`.
 
@@ -147,6 +148,7 @@ def test_delete_note():
     repo.delete.assert_called_once_with(1)
     assert result is True
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_services.py"}
 
 Unit tests mock the repository entirely. No database, no Flask app, no HTTP. They run in milliseconds.
 
@@ -201,6 +203,7 @@ def test_delete_note(test_app, auth_test_user):
         assert result is True
         assert repo.get_by_id(note_id) is None
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py"}
 
 Integration tests use the real test database. The `test_app` fixture creates all tables, and each test function runs in its own transaction that is rolled back automatically.
 
@@ -252,6 +255,7 @@ def test_delete_note(logged_in_client, sample_note):
     assert b"Note deleted." in response.data
     assert b"Test Note" not in response.data
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py"}
 
 Functional tests use Flask's test client to make real HTTP requests against the full application stack. Routes, templates, services, and the database are all exercised.
 
@@ -264,20 +268,24 @@ Run each level independently.
 ```bash
 splent feature:test notes --unit
 ```
+{: .e2e-cli data-e2e="t4-unit"}
 
 ```bash
 splent feature:test notes --integration
 ```
+{: .e2e-cli data-e2e="t4-integration"}
 
 ```bash
 splent feature:test notes --functional
 ```
+{: .e2e-cli data-e2e="t4-functional"}
 
 Or run all three levels at once (the default).
 
 ```bash
 splent feature:test notes
 ```
+{: .e2e-cli data-e2e="t4-all"}
 
 Each level runs as its own pytest session, and a summary closes the run.
 
@@ -302,18 +310,21 @@ splent_io/splent_feature_notes/tests/functional/test_routes.py .....     [100%]
 
 ✅ Test runs (feature × level): 3 passed.
 ```
+{: .e2e-expect}
 
 Add `-v` for verbose output showing each test name and result.
 
 ```bash
 splent feature:test notes -v
 ```
+{: .e2e-cli data-e2e="t4-verbose"}
 
 Use `-k` to filter by test name.
 
 ```bash
 splent feature:test notes -k test_create_note
 ```
+{: .e2e-cli data-e2e="t4-filter"}
 
 ---
 
@@ -322,6 +333,7 @@ splent feature:test notes -k test_create_note
 ```bash
 splent product:validate
 ```
+{: .e2e-cli data-e2e="t4-validate"}
 
 ```
   Validating my_first_app...
@@ -338,6 +350,7 @@ splent product:validate
 
   ✅ Product is valid.
 ```
+{: .e2e-expect}
 
 The third check verifies that the Python imports in `splent_feature_notes` are consistent with the UVL constraints. Since notes imports `User` from auth, and the UVL declares `notes => auth`, the check passes. If you imported from a feature without declaring the dependency in the UVL, this command would flag it.
 
@@ -350,6 +363,7 @@ With the product selected, run tests across all features at once.
 ```bash
 splent product:test --unit
 ```
+{: .e2e-cli data-e2e="t4-product-test"}
 
 This runs the unit tests of every feature in the product that has some (auth, profile, session_redis, settings, theme and notes; public and redis ship none) in a single pass.
 
@@ -366,6 +380,7 @@ splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
 
 ✅ All 1 product(s) passed.
 ```
+{: .e2e-expect}
 
 ---
 

@@ -32,6 +32,7 @@ Tutorial 1 ended by stopping the product. Start it again. Now that the images ar
 splent product:select my_first_app
 splent product:derive --dev
 ```
+{: .e2e-cli data-e2e="t2-start" data-timeout="1800"}
 
 ---
 
@@ -40,6 +41,7 @@ splent product:derive --dev
 ```bash
 splent feature:status
 ```
+{: .e2e-cli data-e2e="t2-status"}
 
 This shows every feature and its current lifecycle state.
 
@@ -62,6 +64,7 @@ This shows every feature and its current lifecycle state.
 
   Last updated: <timestamp>
 ```
+{: .e2e-expect}
 
 The lifecycle runs **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All seven features are `active` because `product:derive` ran the full pipeline.
 
@@ -74,6 +77,7 @@ Notice that `public`, `redis`, `session_redis` and `theme` show `○` for the mi
 ```bash
 splent feature:order --short
 ```
+{: .e2e-cli data-e2e="t2-order"}
 
 ```
   Feature load order — my_first_app
@@ -90,6 +94,7 @@ splent feature:order --short
 
   UVL: sample_splent_spl.uvl
 ```
+{: .e2e-expect}
 
 Load order matters because features depend on each other's models, templates and hooks. The order comes from the constraints in the SPL's UVL model. `profile => auth` means profile always loads after auth, `session_redis => redis` means the session backend loads after Redis is available, and `public => theme => settings` means the public pages load after the site shell they are drawn in. Database migrations run in the same order, so a feature's tables are always created after the tables they reference.
 
@@ -102,6 +107,7 @@ Once you know the load order, the natural next question is *what happens if I ad
 ```bash
 splent feature:impact auth
 ```
+{: .e2e-cli data-e2e="t2-impact-auth"}
 
 ```
   feature:impact — auth
@@ -116,6 +122,7 @@ splent feature:impact auth
 
   Removing auth would break 1 feature(s).
 ```
+{: .e2e-expect}
 
 The analysis is scoped to the features **in this product**. Of those, only `profile` depends on `auth`, so removing `auth` would break one feature. Other features in the SPL that require `auth` (such as `admin`, `confirmemail` or `reset`) are not in this product, so they do not appear here.
 
@@ -126,6 +133,7 @@ Try it with a leaf feature.
 ```bash
 splent feature:impact profile
 ```
+{: .e2e-cli data-e2e="t2-impact-profile"}
 
 ```
   feature:impact — profile
@@ -140,6 +148,7 @@ splent feature:impact profile
 
   Removing profile has no impact on other features.
 ```
+{: .e2e-expect}
 
 Profile depends on auth but nothing depends on profile, so it can be safely removed. This is useful before running `feature:remove` or when planning which features to include in a new product.
 
@@ -150,6 +159,7 @@ Profile depends on auth but nothing depends on profile, so it can be safely remo
 ```bash
 splent feature:xray
 ```
+{: .e2e-cli data-e2e="t2-xray"}
 
 This prints the full composition of your product.
 
@@ -194,6 +204,7 @@ This prints the full composition of your product.
 
   No refinements declared.
 ```
+{: .e2e-expect}
 
 Add `--full` to also list every service, model, template and hook each feature declares as overridable.
 
@@ -202,6 +213,7 @@ To validate that the composition is clean, run the same command with `--validate
 ```bash
 splent feature:xray --validate
 ```
+{: .e2e-cli data-e2e="t2-xray-validate"}
 
 The composition tree is printed first (as above), followed by a validation summary.
 
@@ -210,6 +222,7 @@ The composition tree is printed first (as above), followed by a validation summa
 
   ✅ All 8 checks passed.  (3 shared hook(s), 1 unused layout hook(s))
 ```
+{: .e2e-expect}
 
 The eight checks cover service, model, route, blueprint, command and signal collisions plus hook sharing and layout coverage. If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated`, used by both auth and profile) are OK. They are additive by design.
 
@@ -220,6 +233,7 @@ The eight checks cover service, model, route, blueprint, command and signal coll
 ```bash
 splent check:infra
 ```
+{: .e2e-cli data-e2e="t2-infra"}
 
 ```
   Infrastructure check
@@ -249,6 +263,7 @@ splent check:infra
 
   All 9 checks passed.
 ```
+{: .e2e-expect}
 
 This validates the product's Docker setup without starting anything: port conflicts between the product and its features, ports already taken by containers of *other* products, duplicate service and container names, networks, build contexts, health checks and volumes. It is useful whenever you add a feature that brings Docker services of its own.
 
@@ -259,6 +274,7 @@ This validates the product's Docker setup without starting anything: port confli
 ```bash
 splent product:validate
 ```
+{: .e2e-cli data-e2e="t2-validate"}
 
 ```
   Validating my_first_app...
@@ -275,6 +291,7 @@ splent product:validate
 
   ✅ Product is valid.
 ```
+{: .e2e-expect}
 
 It runs three independent checks, each of which you can run alone with `--only`.
 
@@ -291,12 +308,14 @@ These commands operate on the SPL itself (the feature model), not on your produc
 ```bash
 splent product:deselect
 ```
+{: .e2e-cli data-e2e="t2-deselect"}
 
 List all features defined in the SPL.
 
 ```bash
 splent spl:features sample_splent_spl
 ```
+{: .e2e-cli data-e2e="t2-spl-features"}
 
 ```
 SPL features
@@ -322,6 +341,7 @@ Features : 17
 - settings
 - theme
 ```
+{: .e2e-expect}
 
 The `(root)` entry is the SPL itself, the top-level feature of the UVL hierarchy, and `session_type` is the group of session backends. Neither is a feature you install.
 
@@ -330,6 +350,7 @@ Check what a feature depends on.
 ```bash
 splent spl:deps profile sample_splent_spl
 ```
+{: .e2e-cli data-e2e="t2-spl-deps"}
 
 ```
 SPL deps
@@ -340,12 +361,14 @@ Features : 17
 Dependencies of 'profile' (features it requires):
 - auth
 ```
+{: .e2e-expect}
 
 See who depends on a feature (reverse lookup).
 
 ```bash
 splent spl:deps auth sample_splent_spl --reverse
 ```
+{: .e2e-cli data-e2e="t2-spl-reverse"}
 
 ```
 SPL deps
@@ -359,6 +382,7 @@ Reverse dependencies of 'auth' (features that require it):
 - profile
 - reset
 ```
+{: .e2e-expect}
 
 `spl:info sample_splent_spl` tells you where the model is read from, its DOI and version on UVLHub, and which products pin it.
 
@@ -367,6 +391,7 @@ When you're done, re-select the product.
 ```bash
 splent product:select my_first_app
 ```
+{: .e2e-cli data-e2e="t2-reselect"}
 
 ---
 
@@ -375,6 +400,7 @@ splent product:select my_first_app
 ```bash
 splent doctor --fast
 ```
+{: .e2e-cli data-e2e="t2-doctor"}
 
 Runs every health check in four groups and ends with a summary.
 

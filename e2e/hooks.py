@@ -134,6 +134,133 @@ def t5_dev_again(ctx, _res) -> str | None:
     return web.Browser(DEV).login("user1@example.com", "1234")
 
 
+# -- Tutorial 6 --------------------------------------------------------------
+
+# Step 2 describes the wizard's answers in prose: notes (6), model 1,
+# service 1, Enter for templates, hooks and routes, then Y to write.
+T6_REFINE_ANSWERS = "6\n1\n1\n\n\n\nY\n"
+
+
+def t6_migration_edit(ctx, snippet: str) -> str | None:
+    """Step 6: replace upgrade()/downgrade() of the blank migration
+    `db:migrate --empty` generated (its revision id is random)."""
+    import re
+
+    versions = (ctx.shell.workspace / "splent_feature_notes_tags/src/splent_io"
+                / "splent_feature_notes_tags/migrations/versions")
+    files = sorted(versions.glob("*_add_tags_column_to_notes.py"))
+    if len(files) != 1:
+        return f"expected one *_add_tags_column_to_notes.py in {versions}, found {len(files)}"
+    text = files[0].read_text()
+    m = re.search(r"^def upgrade\(\).*", text, re.S | re.M)
+    if not m:
+        return f"{files[0].name} has no upgrade() to replace"
+    files[0].write_text(text[: m.start()] + snippet)
+    ctx.log(f"# runner: replaced upgrade()/downgrade() in {files[0].name}")
+    return None
+
+
+def t6_browser(ctx, _res) -> str | None:
+    """Step 9: /notes/ still works and /tag/work answers with no notes."""
+    if err := web.wait_up(DEV):
+        return err
+    b = web.Browser(DEV)
+    if err := b.login("user1@example.com", "1234"):
+        return err
+    status, _, _ = b.get("/notes/")
+    if status != 200:
+        return f"/notes/ with notes_tags: HTTP {status}"
+    status, html, _ = b.get("/tag/work")
+    if status != 200 or "No notes with this tag." not in html:
+        return f"/tag/work: HTTP {status}, 'No notes with this tag.' not shown"
+    return None
+
+
+# -- Tutorial 7 --------------------------------------------------------------
+
+NOTES_TPL = "splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes"
+
+
+def _insert(ctx, rel: str, snippet: str, anchor: str, after: bool):
+    """Put a slot snippet next to the line holding anchor, at its indent,
+    where Step 2 says to put it."""
+    path = ctx.shell.workspace / rel
+    lines = path.read_text().split("\n")
+    hits = [i for i, x in enumerate(lines) if anchor in x]
+    if len(hits) != 1:
+        return f"{rel}: expected one line with {anchor!r}, found {len(hits)}"
+    i = hits[0]
+    indent = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+    block = [indent + x if x.strip() else x for x in snippet.rstrip("\n").split("\n")]
+    at = i + 1 if after else i
+    lines[at:at] = block
+    path.write_text("\n".join(lines))
+    ctx.log(f"# runner: slot put {'after' if after else 'above'} {anchor!r} in {rel}")
+    return None
+
+
+def t7_before_list(ctx, snippet):  # "right above {% if notes %}"
+    return _insert(ctx, f"{NOTES_TPL}/index.html", snippet, "{% if notes %}", after=False)
+
+
+def t7_note_extra(ctx, snippet):  # "right after the <p> that shows note.content"
+    return _insert(ctx, f"{NOTES_TPL}/index.html", snippet, "note.content", after=True)
+
+
+def t7_form_extra(ctx, snippet):  # "inside the <form>, right above the Cancel link"
+    return _insert(ctx, f"{NOTES_TPL}/create.html", snippet, ">Cancel</a>", after=False)
+
+
+# Step 3, Option A: overwrite y, then Tutorial 6's answers (6, 1, 1, Enter
+# for templates), the hook slots 1 2 3 the docs show, Enter for hooks to
+# override and for routes, Y to write.
+T7_REFINE_ANSWERS = "y\n6\n1\n1\n\n1 2 3\n\n\nY\n"
+
+
+def _tags_ui(ctx, present: bool) -> str | None:
+    if err := web.wait_up(DEV):
+        return err
+    b = web.Browser(DEV)
+    if err := b.login("user1@example.com", "1234"):
+        return err
+    _, html, _ = b.get("/notes/create")
+    if ('name="tags"' in html) != present:
+        return f"/notes/create {'lacks' if present else 'still has'} the Tags field"
+    if not present:
+        return None
+    status, _, _ = b.form("/notes/create", {"title": "tagged", "content": "e2e", "tags": "work, important"})
+    if status not in (302, 303):
+        return f"creating a tagged note: HTTP {status}"
+    _, html, _ = b.get("/notes/")
+    if "Filter by tag:" not in html or 'badge bg-info text-dark">work<' not in html:
+        return "/notes/ shows no filter bar or no 'work' badge for the tagged note"
+    return None
+
+
+# -- Tutorial 8 --------------------------------------------------------------
+
+def t8_built(ctx, res) -> str | None:
+    """Step 3: routes under /bookmarks/, and the page behind the login with
+    a Bookmarks link next to Notes in the sidebar. Claude writes the code
+    afresh each time, so only what the docs promise is checked."""
+    if "/bookmarks/" not in res.output:
+        return "product:routes | grep bookmarks shows no /bookmarks/ route"
+    if err := web.wait_up(DEV):
+        return err
+    b = web.Browser(DEV)
+    status, _, loc = b.get("/bookmarks/")
+    if status not in (301, 302, 303) or "login" not in loc:
+        return f"/bookmarks/ without login: HTTP {status} {loc} (expected a redirect to the login)"
+    if err := b.login("user1@example.com", "1234"):
+        return err
+    status, html, _ = b.get("/bookmarks/")
+    if status != 200:
+        return f"/bookmarks/ after login: HTTP {status}"
+    if 'href="/bookmarks/"' not in html or 'href="/notes/"' not in html:
+        return "/bookmarks/ sidebar lacks the Bookmarks or the Notes link"
+    return None
+
+
 HOOKS: dict[str, dict] = {
     "gs-clone": {"after": gs_sources},
     "gs-setup": {
@@ -145,6 +272,20 @@ HOOKS: dict[str, dict] = {
     "t3-status-synced": {"after": t3_browser},
     "t5-create-user": {"stdin": f"{ADMIN_PASSWORD}\n{ADMIN_PASSWORD}\n", "after": t5_prod_login},
     "t5-back-to-dev": {"after": t5_dev_again},
+    "t6-refine": {"stdin": T6_REFINE_ANSWERS, "prompts": ["Select:"]},
+    "t6-migration-edit": {"apply": t6_migration_edit},
+    "t6-xray": {"after": t6_browser},
+    # Step 10's warning: answer No (Enter) when asked to delete the migration
+    "t6-rollback": {"stdin": "\n"},
+    "t7-slot-before-list": {"apply": t7_before_list},
+    "t7-slot-note-extra": {"apply": t7_note_extra},
+    "t7-slot-form-extra": {"apply": t7_form_extra},
+    "t7-refine": {"stdin": T7_REFINE_ANSWERS, "prompts": ["Select:"]},
+    "t7-restart": {"after": lambda ctx, _r: _tags_ui(ctx, True)},
+    "t7-xray": {"stdin": "Y\n"},  # Step 6: press Y to refresh the contract
+    "t7-remove": {"stdin": "\n", "after": lambda ctx, _r: _tags_ui(ctx, False)},
+    "t7-readd": {"after": lambda ctx, _r: _tags_ui(ctx, True)},
+    "t8-verify": {"stdin": "Y\n", "after": t8_built},  # Y: xray's contract refresh, if offered
 }
 
 SECTION_BEFORE = {

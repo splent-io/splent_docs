@@ -14,6 +14,8 @@ Classes:
   .e2e-expect  output the previous run step must show (ordered, see match.py)
   .e2e-file    write the block to data-path (relative to the workspace,
                /workspace in the CLI container)
+  .e2e-claude  a prompt for Claude Code, run headless (claude -p) from the
+               workspace with the SPLENT plugin loaded (--with-claude only)
   .e2e-snippet part of a file the docs ask to edit; the hook with its
                data-e2e id applies it (e.g. to a migration with a random name)
 
@@ -38,7 +40,7 @@ IAL = re.compile(r"^\{:\s*(.*?)\s*\}\s*$")
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 QUOTE = re.compile(r"^(>\s?)+")
 LIQUID_RAW = re.compile(r"\{%-?\s*(raw|endraw)\s*-?%\}")
-KINDS = ("host", "cli", "expect", "file", "snippet")
+KINDS = ("host", "cli", "expect", "file", "snippet", "claude")
 
 
 @dataclass
@@ -115,7 +117,7 @@ def steps(path: Path, page: str | None = None) -> list[Step]:
     out: list[Step] = []
     for b in blocks(path):
         if b.kind == "expect":
-            if not out or out[-1].block.kind in ("file", "snippet"):
+            if not out or out[-1].block.kind in ("file", "snippet", "claude"):
                 raise ValueError(
                     f"{page}:{b.line}: .e2e-expect with no run block before it"
                 )

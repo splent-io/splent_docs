@@ -35,17 +35,20 @@ First, deselect the product (feature creation happens at workspace level).
 ```bash
 splent product:deselect
 ```
+{: .e2e-cli data-e2e="t3-deselect"}
 
 Then create the feature.
 
 ```bash
 splent feature:create splent-io/splent_feature_notes
 ```
+{: .e2e-cli data-e2e="t3-create"}
 
 ```
   ✅ Feature 'splent-io/splent_feature_notes' created (full)
      /workspace/splent_feature_notes
 ```
+{: .e2e-expect}
 
 This generates a full feature scaffold at `/workspace/splent_feature_notes/`.
 
@@ -108,6 +111,7 @@ class Notes(db.Model):
     def __repr__(self):
         return f"<Notes {self.title}>"
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/models.py"}
 
 The foreign key `user.id` references the `User` model from `splent_feature_auth`. This cross-feature dependency is why UVL constraints matter. They guarantee auth is migrated before notes.
 
@@ -131,6 +135,7 @@ class NotesService(BaseService):
     def get_by_user(self, user_id):
         return self.repository.get_by_column("user_id", user_id)
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/services.py"}
 
 `BaseService` already provides `create()`, `get_by_id()`, `update()`, `delete()`, and `count()` out of the box. The only thing you add here is `get_by_user()`, a domain-specific query that the routes will use to show notes belonging to the logged-in user.
 
@@ -191,6 +196,7 @@ def delete(note_id):
     flash("Note deleted.", "success")
     return redirect(url_for("notes.index"))
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/routes.py"}
 
 ---
 
@@ -243,6 +249,7 @@ Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/
 {% block scripts %}
 {% endblock %}{% endraw %}
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/index.html"}
 
 Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/create.html`.
 
@@ -282,6 +289,7 @@ Create `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/
 {% block scripts %}
 {% endblock %}{% endraw %}
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/create.html"}
 
 Every `POST` form carries a `csrf_token` hidden field. The framework turns on CSRF protection for the whole app, so a form without it is rejected with **400 Bad Request**.
 
@@ -302,6 +310,7 @@ def notes_sidebar_item():
 
 register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/hooks.py"}
 
 Create the hook template at `splent_feature_notes/src/splent_io/splent_feature_notes/templates/hooks/sidebar_notes.html`.
 
@@ -312,6 +321,7 @@ Create the hook template at `splent_feature_notes/src/splent_io/splent_feature_n
     </a>
 </li>{% endraw %}
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/templates/hooks/sidebar_notes.html"}
 
 This registers a sidebar link that appears for authenticated users. The hook name `layout.sidebar.authenticated.items` is a product layout extension point. Any feature can register items into it.
 
@@ -326,6 +336,7 @@ SPL commands run in detached mode, which is where you still are since Step 1. Ad
 ```bash
 splent spl:add-feature sample_splent_spl splent_feature_notes
 ```
+{: .e2e-cli data-e2e="t3-spl-add"}
 
 ```
   Adding notes to sample_splent_spl
@@ -344,6 +355,7 @@ splent spl:add-feature sample_splent_spl splent_feature_notes
      Model: splent_spl_sample_splent/sample_splent_spl.uvl
      Constraints: notes => auth
 ```
+{: .e2e-expect}
 
 `spl:add-feature` scanned the source code of `splent_feature_notes`, found `db.ForeignKey("user.id")` in `models.py`, looked up which feature owns the `user` table (auth), and added the constraint `notes => auth` automatically.
 
@@ -354,12 +366,14 @@ Verify the result.
 ```bash
 splent spl:features sample_splent_spl
 ```
+{: .e2e-cli data-e2e="t3-spl-features"}
 
 `notes` now appears in the feature list. Check the dependency.
 
 ```bash
 splent spl:deps notes sample_splent_spl
 ```
+{: .e2e-cli data-e2e="t3-spl-deps"}
 
 ```
 SPL deps
@@ -370,12 +384,14 @@ Features : 18
 Dependencies of 'notes' (features it requires):
 - auth
 ```
+{: .e2e-expect}
 
 Re-select the product.
 
 ```bash
 splent product:select my_first_app
 ```
+{: .e2e-cli data-e2e="t3-select"}
 
 ---
 
@@ -384,12 +400,14 @@ splent product:select my_first_app
 ```bash
 splent feature:add splent-io/splent_feature_notes
 ```
+{: .e2e-cli data-e2e="t3-add"}
 
 ```
   notes added to features
     reinstalling in web container...
   done.
 ```
+{: .e2e-expect}
 
 This declares the feature in `pyproject.toml` and creates the symlink in `my_first_app/features/splent_io/`. Since the feature lives at workspace root (editable mode), the symlink points directly there.
 
@@ -400,6 +418,7 @@ This declares the feature in `pyproject.toml` and creates the symlink in `my_fir
 ```bash
 splent db:migrate splent_feature_notes
 ```
+{: .e2e-cli data-e2e="t3-migrate"}
 
 SPLENT auto-detects which tables belong to the feature by scanning the imported models. After Alembic's log lines you should see this output (the revision ID is random).
 
@@ -408,12 +427,14 @@ INFO  [alembic.autogenerate.compare.tables] Detected added table 'notes'
 Generating /workspace/my_first_app/features/splent_io/splent_feature_notes/src/splent_io/splent_feature_notes/migrations/versions/ee9262d3b6c0_splent_feature_notes.py ...  done
   📝 splent_feature_notes: new migration generated
 ```
+{: .e2e-expect}
 
 `db:migrate` only **generates** the migration file. It does not apply it yet. Check the status.
 
 ```bash
 splent db:status
 ```
+{: .e2e-cli data-e2e="t3-status"}
 
 ```
 📊 Migration Status
@@ -427,22 +448,26 @@ splent db:status
 
   1 feature(s) out of sync. Run 'splent db:upgrade' to apply pending migrations.
 ```
+{: .e2e-expect}
 
 Now **apply** the pending migration.
 
 ```bash
 splent db:upgrade
 ```
+{: .e2e-cli data-e2e="t3-upgrade"}
 
 Check the status again. It is now synced.
 
 ```bash
 splent db:status
 ```
+{: .e2e-cli data-e2e="t3-status-synced"}
 
 ```
   splent_feature_notes     ee9262d3b6c0    ee9262d3b6c0    ✔ synced
 ```
+{: .e2e-expect}
 
 The migration ran in UVL order. Auth's tables were already in place, so the `user.id` foreign key resolved correctly.
 
@@ -464,6 +489,7 @@ The login takes you to the public home page, drawn by the theme's site shell, wh
 ```bash
 splent feature:xray
 ```
+{: .e2e-cli data-e2e="t3-xray"}
 
 You will see a warning about a stale contract for `splent_feature_notes`.
 
@@ -473,12 +499,14 @@ You will see a warning about a stale contract for `splent_feature_notes`.
 
   Update stale contracts now? [Y/n]:
 ```
+{: .e2e-expect}
 
 This is normal. We added models, routes, and hooks after the initial scaffold, so the contract (which describes what the feature provides) is out of date. Press **Y** to update it automatically.
 
 ```
     ✔ splent_feature_notes contract updated.
 ```
+{: .e2e-expect}
 
 The x-ray that follows shows who fills each template hook. Notes now sits in the product layout's sidebar slot, next to profile.
 
@@ -492,6 +520,7 @@ The x-ray that follows shows who fills each template hook. Notes now sits in the
   splent_feature_notes
           hook: layout.sidebar.authenticated.items  ← splent_feature_profile
 ```
+{: .e2e-expect}
 
 ---
 
@@ -500,6 +529,7 @@ The x-ray that follows shows who fills each template hook. Notes now sits in the
 ```bash
 splent feature:contract splent_feature_notes
 ```
+{: .e2e-cli data-e2e="t3-contract"}
 
 ```
   feature:contract — splent_feature_notes
@@ -536,6 +566,7 @@ splent feature:contract splent_feature_notes
 
   ✅ Contract is already up to date.
 ```
+{: .e2e-expect}
 
 `requires.features = ["auth"]` was inferred from the `user.id` foreign key, the same dependency `spl:add-feature` found in Step 7. The contract is the formal interface of the feature, describing what it provides (routes, models, hooks, services), what it requires (other features, env vars, signals), and what it exposes as extensible for refinement features.
 
