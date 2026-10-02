@@ -213,8 +213,7 @@ This runs pre-flight checks (UVL validation, contract consistency, every feature
 
   validate UVL configuration is satisfiable
   contract no conflicts detected
-  features  profile: not on PyPI, the image will install its git tag v1.5.7
-  features  all 7 feature(s) versioned and on PyPI or tagged
+  features  all 7 feature(s) versioned and on PyPI
 📦 Generating .env.deploy.example...
 ✅ Created: /workspace/my_first_app/docker/.env.deploy.example
 
@@ -228,7 +227,7 @@ This runs pre-flight checks (UVL validation, contract consistency, every feature
 🎯 product:build completed successfully.
 ```
 
-The `profile` line is the git-tag fallback at work: that version of `splent_feature_profile` is tagged on the forge but not on PyPI, and the image installs the tag, which is the same code.
+Every pinned version here is on PyPI. When one is only tagged on the forge, a `features` line names it before the summary (`<feature>: not on PyPI, the image will install its git tag <version>`) and the image installs the tag, which is the same code.
 
 The two generated files live in `my_first_app/docker/`.
 
