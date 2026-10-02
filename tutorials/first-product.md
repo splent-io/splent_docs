@@ -44,6 +44,7 @@ make cli
 ```bash
 splent spl:list
 ```
+{: .e2e-cli data-e2e="t1-spl-list"}
 
 ```
   SPL models (1)
@@ -51,6 +52,7 @@ splent spl:list
   sample_splent_spl  not fetched  v4
                      Sample SPLENT app, the product line the tutorials use
 ```
+{: .e2e-expect}
 
 An **SPL** (Software Product Line) is a reusable feature model that defines which features exist, which are mandatory, which are optional, and how they depend on each other. Think of it as a blueprint for an entire family of applications.
 
@@ -63,6 +65,7 @@ An **SPL** (Software Product Line) is a reusable feature model that defines whic
 ```bash
 splent product:create my_first_app
 ```
+{: .e2e-cli data-e2e="t1-create"}
 
 The command lists the SPL models it knows and asks which one to derive from. Press **Enter** to accept `sample_splent_spl`.
 
@@ -76,6 +79,7 @@ The command lists the SPL models it knows and asks which one to derive from. Pre
   UVL cached at /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
 ✅ Product 'my_first_app' created successfully in /workspace/my_first_app
 ```
+{: .e2e-expect}
 
 {% include splent.html %} generates a full project directory at `/workspace/my_first_app/` containing the following.
 
@@ -97,6 +101,7 @@ The command lists the SPL models it knows and asks which one to derive from. Pre
 ```bash
 splent product:select my_first_app
 ```
+{: .e2e-cli data-e2e="t1-select"}
 
 The prompt changes to show the active product.
 
@@ -113,6 +118,7 @@ From now on, every `splent` command targets this product.
 ```bash
 splent product:configure
 ```
+{: .e2e-cli data-e2e="t1-configure"}
 
 An interactive configurator walks the SPL feature tree. Mandatory features are selected for you and cannot be removed, namely `auth`, `public`, `theme` and `settings`. Then comes `session_type`, an **alternative** group, where you must pick exactly one session backend.
 
@@ -198,6 +204,7 @@ Then it asks about the optional features one by one (answer `y` or `N`).
   Next: download and link features with:
      splent product:resolve
 ```
+{: .e2e-expect}
 
 Watch what happens. When you pick `session_redis`, the configurator already knows it requires `redis` and selects it for you. Answering `y` to a feature that needs another one, such as `confirmemail`, likewise pulls in `mail` (the prompt announces it with `requires: + mail`). These constraints come from the UVL model of the SPL, and the configuration is checked against all of them before anything is written.
 
@@ -210,6 +217,7 @@ Each feature is pinned to its latest released version. After you confirm, {% inc
 ```bash
 splent product:resolve
 ```
+{: .e2e-cli data-e2e="t1-resolve"}
 
 ```
   product:resolve  my_first_app
@@ -225,6 +233,7 @@ splent product:resolve
 ...
   Synced 7 features.
 ```
+{: .e2e-expect}
 
 This downloads each pinned feature into `.splent_cache/` and creates the `features/` directory inside the product, with one link per feature pointing at its location (the workspace root for an editable feature, `.splent_cache/` for a pinned one). After this step, the product has all its dependencies resolved and ready for the build.
 
@@ -238,6 +247,7 @@ This downloads each pinned feature into `.splent_cache/` and creates the `featur
 ```bash
 splent product:derive --dev
 ```
+{: .e2e-cli data-e2e="t1-derive" data-timeout="3600"}
 
 {: .warning }
 > **Heavy step. This can take several minutes.** `product:derive` builds the web and database Docker images, pulls the services the product runs next to them (Redis, MariaDB and a Selenium grid for browser tests), installs every feature, runs migrations and starts the server. On a first run (cold Docker cache, images to download) expect a long wait; later runs are much faster thanks to layer caching. If the terminal seems stuck mid-build, it is still working, so let it finish.
@@ -262,6 +272,7 @@ When it finishes you see this.
 
   my_first_app (dev) derived successfully.
 ```
+{: .e2e-expect}
 
 The port is derived from the product name, so `my_first_app` is always on `5591`.
 
@@ -289,6 +300,7 @@ The authentication system, public pages, session management, and profile editing
 ```bash
 splent product:down --dev
 ```
+{: .e2e-cli data-e2e="t1-down"}
 
 This stops all Docker containers for the product. Your data stays in the database volume, so the next start picks up where you left it.
 

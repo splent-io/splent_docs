@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -91,19 +92,34 @@ class Shell:
         return res
 
     def _run(self, cmd: list[str], stdin: str, timeout: int) -> Result:
+        """Run, streaming the output into the section log as it comes, so a
+        long step can be followed with tail -f."""
         t0 = time.monotonic()
-        try:
-            # stderr goes into the same stream so the order is the terminal's
-            p = subprocess.run(
-                cmd, input=stdin, text=True, stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT, timeout=timeout, errors="replace",
-            )
-            res = Result(p.returncode, p.stdout, time.monotonic() - t0)
-        except subprocess.TimeoutExpired as e:
-            out = e.stdout if isinstance(e.stdout, str) else (e.stdout or b"").decode(errors="replace")
-            res = Result(124, out, time.monotonic() - t0, timed_out=True)
-        self.log(f"$ exit {res.code} in {res.seconds:.0f}s\n{res.output}\n")
+        # stderr goes into the same stream so the order is the terminal's
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, errors="replace")
+        threading.Thread(target=self._feed, args=(p, stdin), daemon=True).start()
+        timer = threading.Timer(timeout, p.kill)
+        timer.start()
+        lines = []
+        for line in p.stdout:
+            lines.append(line)
+            self.log(line.rstrip("\n"))
+        p.wait()
+        timed_out = not timer.is_alive() and p.returncode < 0
+        timer.cancel()
+        res = Result(124 if timed_out else p.returncode, "".join(lines),
+                     time.monotonic() - t0, timed_out)
+        self.log(f"$ exit {res.code} in {res.seconds:.0f}s")
         return res
+
+    @staticmethod
+    def _feed(p: subprocess.Popen, stdin: str) -> None:
+        try:
+            p.stdin.write(stdin)
+            p.stdin.close()
+        except (BrokenPipeError, OSError):
+            pass
 
     def wait_cli(self, test: str, timeout: int = 900, every: int = 5) -> bool:
         """Poll until a CLI command succeeds (the container finishes

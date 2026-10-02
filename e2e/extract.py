@@ -1,6 +1,6 @@
 """Read the e2e steps out of a docs page.
 
-A fenced code block becomes a step when the line right after its closing
+A fenced code block (top level or inside a > quote) becomes a step when the line right after its closing
 fence is a kramdown IAL carrying one of the e2e classes:
 
     ```
@@ -12,7 +12,10 @@ Classes:
   .e2e-host    run the block with bash on the host
   .e2e-cli     run the block inside the CLI container, as `make cli` does
   .e2e-expect  output the previous run step must show (ordered, see match.py)
-  .e2e-file    write the block to data-path (relative to the CLI's cwd)
+  .e2e-file    write the block to data-path (relative to the workspace,
+               /workspace in the CLI container)
+  .e2e-snippet part of a file the docs ask to edit; the hook with its
+               data-e2e id applies it (e.g. to a migration with a random name)
 
 Attributes (all optional):
   data-e2e      step id, used in reports and by the runner's hooks
@@ -33,8 +36,9 @@ from pathlib import Path
 FENCE = re.compile(r"^(```+|~~~+)\s*([\w+-]*)\s*$")
 IAL = re.compile(r"^\{:\s*(.*?)\s*\}\s*$")
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
+QUOTE = re.compile(r"^(>\s?)+")
 LIQUID_RAW = re.compile(r"\{%-?\s*(raw|endraw)\s*-?%\}")
-KINDS = ("host", "cli", "expect", "file")
+KINDS = ("host", "cli", "expect", "file", "snippet")
 
 
 @dataclass
@@ -80,7 +84,9 @@ def _parse_ial(line: str) -> tuple[str | None, dict]:
 
 def blocks(path: Path) -> list[Block]:
     """Every e2e-marked fenced block of a page, in order."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    # Blocks inside a blockquote (a note or warning box) count too: kramdown
+    # reads the quote's content as markdown, IALs included.
+    lines = [QUOTE.sub("", x) for x in path.read_text(encoding="utf-8").splitlines()]
     out: list[Block] = []
     i = 0
     while i < len(lines):
@@ -109,7 +115,7 @@ def steps(path: Path, page: str | None = None) -> list[Step]:
     out: list[Step] = []
     for b in blocks(path):
         if b.kind == "expect":
-            if not out or out[-1].block.kind == "file":
+            if not out or out[-1].block.kind in ("file", "snippet"):
                 raise ValueError(
                     f"{page}:{b.line}: .e2e-expect with no run block before it"
                 )

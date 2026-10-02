@@ -27,7 +27,7 @@ VOLATILE = [
     # 1.2s, 340ms, 12 seconds, 0:01:02
     (re.compile(r"\b\d+(\.\d+)?\s?(ms|s|sec|secs|seconds?|minutes?|min)\b"), "<dur>"),
     # git shas, image ids, fingerprints: hex with at least one digit and letter
-    (re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,64}\b"), "<hex>"),
+    (re.compile(r"(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,64}(?![0-9A-Za-z])"), "<hex>"),
 ]
 RULE = re.compile(r"([─━═\-=_]){4,}")
 PLACEHOLDER = re.compile(r"<[a-z][a-z0-9 _./-]*>")
@@ -86,22 +86,34 @@ class Mismatch:
         )
 
 
-def expected_lines(block: str) -> list[str]:
+def _prompts(extra=()) -> list[re.Pattern]:
+    """The "]:" prompt plus any a hook names (e.g. "Select:")."""
+    return [PROMPT] + [re.compile(rf"^(.*?{re.escape(p)})\s*(.*)$") for p in extra]
+
+
+def _prompt(line: str, prompts) -> re.Match | None:
+    for rx in prompts:
+        if m := rx.match(line):
+            return m
+    return None
+
+
+def expected_lines(block: str, prompts=(PROMPT,)) -> list[str]:
     out = []
     for raw in block.splitlines():
         line = normalise(raw)
-        if m := PROMPT.match(line):
+        if m := _prompt(line, prompts):
             line = m.group(1)  # drop the typed answer
         if line and line not in ELISION:
             out.append(line)
     return out
 
 
-def output_lines(output: str) -> list[str]:
+def output_lines(output: str, prompts=(PROMPT,)) -> list[str]:
     out = []
     for raw in output.splitlines():
         line = normalise(raw)
-        while (m := PROMPT.match(line)) and m.group(2):
+        while (m := _prompt(line, prompts)) and m.group(2):
             out.append(m.group(1))
             line = m.group(2)
         if line:
@@ -109,10 +121,12 @@ def output_lines(output: str) -> list[str]:
     return out
 
 
-def check(expected_block: str, output: str) -> Mismatch | None:
-    """None when every docs line shows up in order, else the first miss."""
-    want = expected_lines(expected_block)
-    got = output_lines(output)
+def check(expected_block: str, output: str, prompts=()) -> Mismatch | None:
+    """None when every docs line shows up in order, else the first miss.
+    prompts: extra prompt endings besides "]:" (see _prompts)."""
+    rxs = _prompts(prompts)
+    want = expected_lines(expected_block, rxs)
+    got = output_lines(output, rxs)
     pos, after = 0, None
     for i, line in enumerate(want):
         rx = _pattern(line)

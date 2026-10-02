@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import os
 import sys
 import time
 from dataclasses import dataclass, field
@@ -69,11 +68,15 @@ def run_step(ctx: Ctx, step: extract.Step) -> str | None:
     if hook.get("before") and (err := hook["before"](ctx)):
         return err
     if b.kind == "file":
-        dest = ctx.shell.to_host(os.path.join(ctx.shell.cli_cwd, b.attrs["data-path"]))
+        dest = ctx.shell.workspace / b.attrs["data-path"]
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(b.text, encoding="utf-8")
         ctx.log(f"# wrote {dest}")
         return None
+    if b.kind == "snippet":
+        if "apply" not in hook:
+            return f"no runner hook applies snippet {step.id!r}"
+        return hook["apply"](ctx, b.text)
 
     body = b.text
     if "sub" in hook:
@@ -97,7 +100,7 @@ def run_step(ctx: Ctx, step: extract.Step) -> str | None:
     if res.code != want:
         return f"exit {res.code}, the docs expect {want}\n{tail}"
     for e in step.expects:
-        if miss := match.check(e.text, res.output):
+        if miss := match.check(e.text, res.output, hook.get("prompts", ())):
             return f"output differs from the docs block at {step.page}:{e.line}\n{miss}"
     if hook.get("after") and (err := hook["after"](ctx, res)):
         return err
