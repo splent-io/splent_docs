@@ -119,6 +119,7 @@ def delete(note_id):
     flash("Note deleted.", "success")
     return redirect(url_for("notes.index"))
 ```
+{: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/routes.py"}
 
 There are two changes from the original.
 
@@ -143,6 +144,7 @@ The base `splent_feature_notes` needs to declare where other features can inject
     {{ hook() | safe }}
 {% endfor %}{% endraw %}
 ```
+{: .e2e-snippet data-e2e="t7-slot-before-list"}
 
 Put it right above `{% raw %}{% if notes %}{% endraw %}`. Then add this inside the note loop, right after the `<p>` that shows `note.content`.
 
@@ -151,6 +153,7 @@ Put it right above `{% raw %}{% if notes %}{% endraw %}`. Then add this inside t
     {{ hook(note) | safe }}
 {% endfor %}{% endraw %}
 ```
+{: .e2e-snippet data-e2e="t7-slot-note-extra"}
 
 {: .note }
 > The `note_extra` hook passes `note` as an argument to the callback. This lets refiners access the note object to render context-specific content (like tag badges for that note).
@@ -164,6 +167,7 @@ Similarly, edit `notes/create.html` and add a hook slot for extra form fields.
     {{ hook() | safe }}
 {% endfor %}{% endraw %}
 ```
+{: .e2e-snippet data-e2e="t7-slot-form-extra"}
 
 Put it inside the `<form>`, right above the **Cancel** link.
 
@@ -178,6 +182,7 @@ Before Step 2, the notes feature's hook slots were not yet in its contract. Now 
 ```bash
 splent feature:contract splent_feature_notes --write
 ```
+{: .e2e-cli data-e2e="t7-contract"}
 
 ```
   Changes detected:
@@ -187,6 +192,7 @@ splent feature:contract splent_feature_notes --write
 
   ✅ Contract written to pyproject.toml.
 ```
+{: .e2e-expect}
 
 ### Option A. Use the refinement wizard
 
@@ -195,6 +201,7 @@ Run the wizard again. It detects the new hook slots.
 ```bash
 splent feature:refine splent_feature_notes_tags
 ```
+{: .e2e-cli data-e2e="t7-refine"}
 
 Since Tutorial 6 already configured the refinement, it first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**: it rewrites the `[tool.splent.refinement]` section, and keeps the code you wrote. Then give the same answers as in Tutorial 6 (`6` for notes, `1` for the `Notes` model, `1` for `NotesService`, **Enter** for templates) until it reaches the new question, the hook slots.
 
@@ -212,6 +219,7 @@ Since Tutorial 6 already configured the refinement, it first asks `Refinement al
     fill: notes.index.before_list
     fill: notes.index.note_extra
 ```
+{: .e2e-expect}
 
 Press **Enter** for the hooks to override and for the routes question, and **Y** to write.
 
@@ -225,6 +233,7 @@ Press **Enter** for the hooks to override and for the routes question, and **Y**
 
   notes_tags already in features.
 ```
+{: .e2e-expect}
 
 The wizard scaffolds `hooks.py` with stub functions, their `register_template_hook` calls and an empty template for each. You then fill in the actual implementation (see below).
 
@@ -275,6 +284,7 @@ register_template_hook("notes.index.before_list", tags_filter_bar)
 register_template_hook("notes.index.note_extra", note_tag_badges)
 register_template_hook("notes.create.form_extra", tags_form_field)
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py"}
 
 ### Either way
 
@@ -295,6 +305,7 @@ Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templa
     {% endfor %}
 </div>{% endraw %}
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/tag_filter_bar.html"}
 
 Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/note_tag_badges.html`.
 
@@ -305,6 +316,7 @@ Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templa
     {% endfor %}
 </div>{% endraw %}
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/note_tag_badges.html"}
 
 Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/tags_form_field.html`.
 
@@ -316,6 +328,7 @@ Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templa
     <small class="form-text text-muted">Separate tags with commas.</small>
 </div>{% endraw %}
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/hooks/tags_form_field.html"}
 
 ---
 
@@ -324,11 +337,13 @@ Create `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templa
 ```bash
 splent product:restart
 ```
+{: .e2e-cli data-e2e="t7-restart"}
 
 ```
   restarting my_first_app (dev)
   done.
 ```
+{: .e2e-expect}
 
 Open [http://localhost:5591/login](http://localhost:5591/login) and log in with `user1@example.com` / `1234`.
 
@@ -346,6 +361,7 @@ All of this was injected by `notes_tags` into `notes` templates, without modifyi
 ```bash
 splent feature:xray --validate
 ```
+{: .e2e-cli data-e2e="t7-xray"}
 
 You replaced `hooks.py` after the wizard last wrote the contract of `notes_tags`, so it first offers to refresh that contract (`notes` is already current, from Step 3). Press **Y**. The xray then shows the refinement (the service override and the model extension) and, under `splent_feature_notes`, the three slots you declared, each filled by `notes_tags`.
 
@@ -370,6 +386,7 @@ You replaced `hooks.py` after the wizard last wrote the contract of `notes_tags`
 
   ✅ All 10 checks passed.  (4 shared hook(s), 1 unused layout hook(s))
 ```
+{: .e2e-expect}
 
 Use `--full` to see all extensible points, including those with no active connections.
 
@@ -384,6 +401,7 @@ splent db:rollback splent_feature_notes_tags
 splent feature:remove splent_feature_notes_tags
 splent product:restart
 ```
+{: .e2e-cli data-e2e="t7-remove"}
 
 Open the browser. The notes feature works exactly as before. No tags field, no badges, no filter bar. The hook slots in the templates render nothing because no feature is registered for them. The `**extra` in the create route passes nothing because there are no extra form fields.
 
@@ -394,6 +412,7 @@ splent feature:add splent-io/splent_feature_notes_tags
 splent db:upgrade
 splent product:restart
 ```
+{: .e2e-cli data-e2e="t7-readd"}
 
 The tags field, the filter bar and the badges are back. The code is fully reversible; the data is not: the rollback dropped the `tags` column, so the tags you typed before are gone. Create a note with tags again and they show up as before.
 
