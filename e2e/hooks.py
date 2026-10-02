@@ -270,7 +270,9 @@ HOOKS: dict[str, dict] = {
     },
     "t1-derive": {"after": t1_browser},
     "t3-status-synced": {"after": t3_browser},
-    "t5-create-user": {"stdin": f"{ADMIN_PASSWORD}\n{ADMIN_PASSWORD}\n", "after": t5_prod_login},
+    # getpass without a TTY: the two prompts and its warning share a line
+    "t5-create-user": {"stdin": f"{ADMIN_PASSWORD}\n{ADMIN_PASSWORD}\n", "after": t5_prod_login,
+                       "prompts": ["Password:", "Repeat for confirmation:"]},
     "t5-back-to-dev": {"after": t5_dev_again},
     "t6-refine": {"stdin": T6_REFINE_ANSWERS, "prompts": ["Select:"]},
     "t6-migration-edit": {"apply": t6_migration_edit},

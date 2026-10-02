@@ -48,12 +48,14 @@ The contract is the machine-readable summary of what your feature provides and r
 ```bash
 splent feature:contract splent_feature_notes --write
 ```
+{: .e2e-cli data-e2e="t5-contract"}
 
 You will see the inferred contract, the same one as in [Tutorial 3, Step 12](/tutorials/create-feature#step-12-view-the-feature-contract). Because you already accepted the update `feature:xray` offered there, it ends with this line.
 
 ```
   ✅ Contract is already up to date.
 ```
+{: .e2e-expect}
 
 Had the source changed since, it would write the new contract to `pyproject.toml` instead.
 
@@ -69,6 +71,7 @@ The contract scanner reads your routes, models, hooks, services, and imports aut
 ```bash
 splent feature:release splent-io/splent_feature_notes --dry-run --bump major
 ```
+{: .e2e-cli data-e2e="t5-dry-run" data-exit="1"}
 
 `--bump major` answers the question the version wizard would ask. Leave it out and the wizard offers patch, minor and major interactively. The rehearsal starts by reading the current version: the highest of the forge's tags, the local tags and the `version` in `pyproject.toml`, which the scaffold set to `0.0.1`. The forge has no repository for your notes yet, and the wizard says so before falling back to what it has.
 
@@ -83,6 +86,7 @@ splent feature:release splent-io/splent_feature_notes --dry-run --bump major
 
   Rehearsing the release of splent-io/splent_feature_notes v1.0.0
 ```
+{: .e2e-expect}
 
 Then it goes through the same gates as a real release, in the same order.
 
@@ -116,6 +120,7 @@ Then it goes through the same gates as a real release, in the same order.
   build    splent_feature_notes-1.0.0.tar.gz  (8.0 KiB)
   build    twine check passed, PyPI would accept the metadata
 ```
+{: .e2e-expect}
 
 - **Git**. A release commits the version bump, tags that commit and pushes both, so the feature has to be a git repository with the forge repository as `origin`. Yours is not one yet.
 - **Release gate**. The same checks a real release makes before it touches anything, all of them read-only: who the forge token belongs to and whether it can push to the repository, whether PyPI accepts the credentials and this name, and whether the previous release ever finished. Without credentials the gate cannot ask, so it is blocked, and the rehearsal adds what it can still find out without them: the repository is not on the forge and the PyPI name is free.
@@ -142,6 +147,7 @@ It ends with the plan, and with what stands in the way.
     - forge: SPLENT_FORGE_TOKEN is not set
     - pypi: PyPI credentials are not set
 ```
+{: .e2e-expect}
 
 That is the expected result for this tutorial. Everything that depends only on your code passed: lint, tests, contract and package. What is left is what a real publication needs and a rehearsal does not: a repository on the forge, and credentials for both channels. The command exits with status 1 whenever a real release would be refused, so a script can use it as a check.
 
@@ -188,11 +194,13 @@ The order of a real release is the point of the plan. PyPI is published **before
 > ```bash
 > splent feature:remove splent_feature_notes
 > ```
+> {: .e2e-cli data-e2e="t5-remove"}
 > ```
 >   notes removed from features
 >     uninstalling from web container...
 >   done.
 > ```
+> {: .e2e-expect}
 > The product deploys with the remaining features (auth, public, theme, settings, redis, session_redis and profile). Its source stays in `/workspace/splent_feature_notes`, and [Tutorial 6](/tutorials/refinement) adds it back. If you published it for real in Part 1, skip this: it is pinned and stays in.
 
 ---
@@ -202,6 +210,7 @@ The order of a real release is the point of the plan. PyPI is published **before
 ```bash
 splent product:build
 ```
+{: .e2e-cli data-e2e="t5-build" data-timeout="3600"}
 
 {: .warning }
 > **Heavy step. This can take several minutes.** `product:build` runs a multi-stage production Docker build. It installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
@@ -226,6 +235,7 @@ This runs pre-flight checks (UVL validation, contract consistency, every feature
 
 🎯 product:build completed successfully.
 ```
+{: .e2e-expect}
 
 Every pinned version here is on PyPI. When one is only tagged on the forge, a `features` line names it before the summary (`<feature>: not on PyPI, the image will install its git tag <version>`) and the image installs the tag, which is the same code.
 
@@ -243,11 +253,13 @@ Production publishes the same host ports as development (5591 for the app, plus 
 ```bash
 splent product:down --dev
 ```
+{: .e2e-cli data-e2e="t5-down-dev"}
 
 ```
 ...
 🛑 Development environment stopped.
 ```
+{: .e2e-expect}
 
 {: .note }
 > If you forget, `product:deploy` lists the port conflicts and asks `Stop and remove the conflicting containers? [y/N]`. The default answer stops the deploy.
@@ -257,6 +269,7 @@ Now deploy.
 ```bash
 splent product:deploy
 ```
+{: .e2e-cli data-e2e="t5-deploy" data-timeout="1800"}
 
 The command creates `.env.deploy` from the template, generates a random `SECRET_KEY`, and asks for the database settings that are still unset. Each one comes with a suggestion (random passwords included), so pressing **Enter** four times is enough. Then it starts the production containers and waits for the app to answer.
 
@@ -275,6 +288,7 @@ The command creates `.env.deploy` from the template, generates a random `SECRET_
   URL: http://localhost:5591
   done.
 ```
+{: .e2e-expect}
 
 Open [http://localhost:5591](http://localhost:5591). The public home page is served by gunicorn from the production image, with the theme's stylesheet and the features' compiled bundles.
 
@@ -287,6 +301,7 @@ The production database starts empty. `.env.deploy` sets `RUN_DB_SEED=false`, so
 ```bash
 splent feature:auth create-user admin@example.com --role admin
 ```
+{: .e2e-cli data-e2e="t5-create-user"}
 
 It asks for the password twice and does not echo it.
 
@@ -295,6 +310,7 @@ Password:
 Repeat for confirmation:
   Created user admin@example.com with role admin.
 ```
+{: .e2e-expect}
 
 While production is deployed, the CLI builds the production app and talks to the production database, with the settings in `.env.deploy`. That is why this one command, run exactly as you would in development, reaches the right database. Open [http://localhost:5591/login](http://localhost:5591/login) and sign in as `admin@example.com` with the password you chose. `splent feature:auth list-users` lists the accounts, and `splent feature:auth set-password` changes one.
 
@@ -310,11 +326,13 @@ When you are done verifying, shut it down.
 ```bash
 splent product:down --prod
 ```
+{: .e2e-cli data-e2e="t5-down-prod"}
 
 ```
 ...
 🛑 Production deployment stopped.
 ```
+{: .e2e-expect}
 
 The production database lives in a Docker volume, so the account you created is still there the next time you deploy.
 
@@ -328,6 +346,7 @@ Restart the dev environment.
 splent product:up --dev
 splent product:run --dev
 ```
+{: .e2e-cli data-e2e="t5-back-to-dev" data-timeout="1800"}
 
 `product:run` ends with `entrypoint finished` once the web server answers. [http://localhost:5591](http://localhost:5591) is your development app again, with its seeded data and `user1@example.com` / `1234`.
 

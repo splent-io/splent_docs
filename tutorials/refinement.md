@@ -35,6 +35,7 @@ You have completed [Tutorial 5, Release and deploy](/tutorials/release-deploy). 
 > ```bash
 > splent feature:add splent-io/splent_feature_notes
 > ```
+> {: .e2e-cli data-e2e="t6-readd-notes"}
 > If you published it for real in Tutorial 5 and attached `v1.0.0`, go back to your editable copy instead, since this tutorial and the next one change its code: `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then the `feature:add` above.
 
 ---
@@ -55,6 +56,7 @@ Deselect the product first (scaffolding happens at workspace level), then create
 splent product:deselect
 splent feature:create splent-io/splent_feature_notes_tags
 ```
+{: .e2e-cli data-e2e="t6-create"}
 
 This creates the standard feature skeleton at `/workspace/splent_feature_notes_tags/`.
 
@@ -70,6 +72,7 @@ Re-select the product and run the refinement wizard.
 splent product:select my_first_app
 splent feature:refine splent_feature_notes_tags
 ```
+{: .e2e-cli data-e2e="t6-refine"}
 
 The wizard reads the contracts of all features in the product and presents their extensible points interactively.
 
@@ -91,6 +94,7 @@ The wizard reads the contracts of all features in the product and presents their
 
   Select: 6
 ```
+{: .e2e-expect}
 
 Select **notes** (`6`). Then the wizard asks what you want to extend or override, one kind at a time. Each question takes space-separated numbers, and `0` (the default) means none.
 
@@ -126,6 +130,7 @@ At the end, the wizard previews the generated TOML and asks for confirmation.
     reinstalling in web container...
   done.
 ```
+{: .e2e-expect}
 
 Press **Y**. The wizard writes the `[tool.splent.refinement]` section to `pyproject.toml`, scaffolds skeleton mixin and service classes in `models.py` and `services.py`, wires them up in `__init__.py`, and adds the feature to the product.
 
@@ -205,6 +210,7 @@ class NotesTagsMixin:
     def has_tag(self, tag):
         return tag.lower() in [t.lower() for t in self.get_tags_list()]
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/models.py"}
 
 The `tags` column and the two methods will be injected into the `Notes` class. Existing code that queries `Notes` continues to work, because tags is nullable and defaults to empty.
 
@@ -267,6 +273,7 @@ class NotesServiceWithTags:
             )
         return super().create(**kwargs)
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/services.py"}
 
 {: .note }
 > If you used the wizard in Step 2, `__init__.py` was already generated with the correct imports, `refine_model()`, and `refine_service()` calls. You do not need to edit it. If you configured the refinement manually, edit `__init__.py` to match the generated code below.
@@ -323,6 +330,7 @@ def by_tag(tag):
         all_tags=all_tags,
     )
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/routes.py"}
 
 Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/notes_tags/by_tag.html`.
 
@@ -368,6 +376,7 @@ Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_n
 {% block scripts %}
 {% endblock %}{% endraw %}
 ```
+{: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/templates/notes_tags/by_tag.html"}
 
 ---
 
@@ -380,11 +389,13 @@ First, generate an empty migration with the `--empty` flag. This is required bec
 ```bash
 splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
 ```
+{: .e2e-cli data-e2e="t6-migrate-empty"}
 
 ```
 Generating /workspace/my_first_app/features/splent_io/splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/migrations/versions/3e0010499811_add_tags_column_to_notes.py ...  done
   📝 splent_feature_notes_tags: blank migration generated — edit upgrade()/downgrade() and run 'splent db:upgrade'
 ```
+{: .e2e-expect}
 
 Then edit the generated file in `splent_feature_notes_tags/.../migrations/versions/` and replace the `upgrade()` and `downgrade()` functions.
 
@@ -396,6 +407,7 @@ def upgrade():
 def downgrade():
     op.drop_column("notes", "tags")
 ```
+{: .e2e-snippet data-e2e="t6-migration-edit"}
 
 {: .important }
 > The table name is `notes` (the base feature's table), not `notes_tags`. You are adding a column to an existing table, not creating a new one.
@@ -405,11 +417,13 @@ Apply it.
 ```bash
 splent db:upgrade
 ```
+{: .e2e-cli data-e2e="t6-upgrade"}
 
 ```
 INFO  [alembic.runtime.migration] Running upgrade  -> 3e0010499811, add tags column to notes
     splent_feature_notes_tags -> 3e0010499811
 ```
+{: .e2e-expect}
 
 ---
 
@@ -421,6 +435,7 @@ The SPL needs to know that `notes_tags` exists and depends on `notes`. Deselect 
 splent product:deselect
 splent spl:add-feature sample_splent_spl splent_feature_notes_tags
 ```
+{: .e2e-cli data-e2e="t6-spl-add"}
 
 The command scans the source code, detects that `notes_tags` refines `notes`, and adds the constraint `notes_tags => notes` to the UVL file automatically. It writes to your working copy of the model, `splent_spl_sample_splent/`, which `spl:add-feature` created in [Tutorial 3](/tutorials/create-feature#step-7-integrate-into-the-spl).
 
@@ -434,6 +449,7 @@ The command scans the source code, detects that `notes_tags` refines `notes`, an
      Model: splent_spl_sample_splent/sample_splent_spl.uvl
      Constraints: notes_tags => notes
 ```
+{: .e2e-expect}
 
 Re-select the product and validate.
 
@@ -441,6 +457,7 @@ Re-select the product and validate.
 splent product:select my_first_app
 splent product:validate
 ```
+{: .e2e-cli data-e2e="t6-validate"}
 
 ---
 
@@ -449,6 +466,7 @@ splent product:validate
 ```bash
 splent feature:xray --validate
 ```
+{: .e2e-cli data-e2e="t6-xray"}
 
 As in Tutorial 3, it first offers to refresh the contract of the feature you just wrote. Press **Y**.
 
@@ -459,6 +477,7 @@ As in Tutorial 3, it first offers to refresh the contract of the feature you jus
   Update stale contracts now? [Y/n]: Y
     ✔ splent_feature_notes_tags contract updated.
 ```
+{: .e2e-expect}
 
 Then it shows the refinement registry: which features refine which, what models are extended, and what services are overridden.
 
@@ -480,6 +499,7 @@ Then it shows the refinement registry: which features refine which, what models 
 
   ✅ All 10 checks passed.  (4 shared hook(s), 1 unused layout hook(s))
 ```
+{: .e2e-expect}
 
 ---
 
@@ -496,6 +516,7 @@ Refinements are fully reversible. Roll back the migration, then remove the featu
 ```bash
 splent db:rollback splent_feature_notes_tags
 ```
+{: .e2e-cli data-e2e="t6-rollback"}
 
 This drops the `tags` column from the `notes` table.
 
@@ -505,6 +526,7 @@ This drops the `tags` column from the `notes` table.
 ```bash
 splent feature:remove splent_feature_notes_tags
 ```
+{: .e2e-cli data-e2e="t6-remove"}
 
 This unlinks the feature from the product's `pyproject.toml` and removes the symlink.
 
@@ -513,6 +535,7 @@ Verify the cleanup is complete.
 ```bash
 splent product:validate
 ```
+{: .e2e-cli data-e2e="t6-validate-without"}
 
 The product is valid again without notes_tags. The `Notes` model has no `tags` column, and `NotesService` is back to its original implementation.
 
@@ -526,6 +549,7 @@ The next tutorial builds on `notes_tags`, so add it back.
 splent feature:add splent-io/splent_feature_notes_tags
 splent db:upgrade
 ```
+{: .e2e-cli data-e2e="t6-readd"}
 
 ---
 

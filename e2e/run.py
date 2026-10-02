@@ -142,7 +142,7 @@ def run_claude(ctx: Ctx, step: extract.Step) -> str | None:
     return None
 
 
-def run_section(ctx: Ctx, key: str, page: str) -> tuple[str, str]:
+def run_section(ctx: Ctx, key: str, page: str, from_step: str | None = None) -> tuple[str, str]:
     ctx.log_file = ctx.root / "logs" / f"{key}.log"
     ctx.log_file.parent.mkdir(exist_ok=True)
     steps = extract.steps(ctx.docs / page, page)
@@ -150,6 +150,11 @@ def run_section(ctx: Ctx, key: str, page: str) -> tuple[str, str]:
         return "fail", f"{page} has no e2e-marked blocks"
     if (before := SECTION_BEFORE.get(key)) and (err := before(ctx)):
         return "fail", err
+    if from_step:
+        ids = [st.id for st in steps]
+        if from_step not in ids:
+            return "fail", f"--from-step {from_step!r} is not a step of {page}: {', '.join(ids)}"
+        steps = steps[ids.index(from_step):]
     t0 = time.monotonic()
     for i, step in enumerate(steps, 1):
         say(f"  [{key} {i}/{len(steps)}] {step.id}")
@@ -190,6 +195,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cli", help="splent_cli to test: a local clone (its HEAD) or a forge ref")
     ap.add_argument("--framework", help="splent_framework to test, same forms as --cli")
     ap.add_argument("--from", dest="frm", default="GS", choices=[k for k, _ in SECTIONS])
+    ap.add_argument("--from-step", help="with --from: start that section at this step id")
     ap.add_argument("--to", default="T8", choices=[k for k, _ in SECTIONS])
     ap.add_argument("--with-claude", action="store_true", help="also run T8 (calls Claude, costs tokens)")
     ap.add_argument("--claude-plugin", type=Path,
@@ -237,7 +243,7 @@ def main(argv=None) -> int:
             results.append((key, "skip", "an earlier section failed"))
             continue
         say(f"{key}  {page}")
-        status, detail = run_section(ctx, key, page)
+        status, detail = run_section(ctx, key, page, a.from_step if key == a.frm else None)
         results.append((key, status, detail))
         failed |= status == "fail"
         say(f"{key}  {status.upper()}  {detail.splitlines()[0]}")
