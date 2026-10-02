@@ -1,0 +1,125 @@
+"""Compare what a command printed with what the docs show.
+
+Both sides are normalised the same way, then every non-empty line of the
+docs block must appear in the output, in the same order, though other lines
+may come in between (an ordered subsequence). A docs line can hold
+placeholders such as <hash> or <path>, which match any text.
+
+Normalising removes what changes from run to run and says nothing about
+the docs being right: colour codes, progress redraws, spacing, the width of
+rules, timestamps, durations, hashes and container ids. Version numbers,
+ports, counts and names are kept, because those are the drift this test
+exists to catch.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07|\x1b[()][A-Z0-9]")
+VOLATILE = [
+    # 2026-10-02 10:22:28, 2026-10-02T10:22:28.123Z
+    (re.compile(r"\d{4}-\d\d-\d\d[ T_]\d\d:\d\d(:\d\d)?(\.\d+)?Z?"), "<time>"),
+    (re.compile(r"\b\d{8}_\d{6}\b"), "<time>"),  # backup stamps
+    (re.compile(r"\b\d{4}-\d\d-\d\d\b"), "<date>"),
+    (re.compile(r"\b\d\d:\d\d:\d\d\b"), "<time>"),
+    # 1.2s, 340ms, 12 seconds, 0:01:02
+    (re.compile(r"\b\d+(\.\d+)?\s?(ms|s|sec|secs|seconds?|minutes?|min)\b"), "<dur>"),
+    # git shas, image ids, fingerprints: hex with at least one digit and letter
+    (re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,64}\b"), "<hex>"),
+]
+RULE = re.compile(r"([─━═\-=_]){4,}")
+PLACEHOLDER = re.compile(r"<[a-z][a-z0-9 _./-]*>")
+ELISION = {"...", "…", "[...]", "(...)"}
+# A prompt ends in "]:" ("Select [1-2] [1]:", "Include mail? [y/N]:"). The
+# docs show what the reader typed after it; piped output has no echo, so the
+# next line runs on after the prompt instead.
+PROMPT = re.compile(r"^(.*?\]:)\s*(.*)$")
+
+
+def answers(block: str) -> list[str]:
+    """What the docs show being typed at each prompt, in order."""
+    out = []
+    for raw in block.splitlines():
+        m = PROMPT.match(raw.strip())
+        if m:
+            out.append(m.group(2).strip())
+    return out
+
+
+def normalise(line: str) -> str:
+    line = ANSI.sub("", line)
+    # a progress bar redraws itself with \r; keep what is left on screen
+    line = line.rsplit("\r", 1)[-1]
+    for rx, repl in VOLATILE:
+        line = rx.sub(repl, line)
+    line = RULE.sub(lambda m: m.group(1) * 3, line)
+    return " ".join(line.split())
+
+
+def _pattern(expected: str) -> re.Pattern:
+    """A docs line as a regex: literal text, placeholders match anything."""
+    parts, pos = [], 0
+    for m in PLACEHOLDER.finditer(expected):
+        parts.append(re.escape(expected[pos : m.start()]))
+        parts.append(".+?" if m.group(0) != "<dur>" else r"(<dur>|\S+)")
+        pos = m.end()
+    parts.append(re.escape(expected[pos:]))
+    return re.compile("^" + "".join(parts) + "$")
+
+
+@dataclass
+class Mismatch:
+    expected: str  # the docs line that was not found
+    index: int  # its position in the docs block (0-based, non-empty lines)
+    after: str | None  # the last docs line that was found before it
+    near: list[str]  # output lines where it should have been
+
+    def __str__(self) -> str:
+        where = f"after {self.after!r}" if self.after else "at the start"
+        shown = "\n".join(f"      | {line}" for line in self.near) or "      | (no output)"
+        return (
+            f"    docs line not found {where}:\n"
+            f"      > {self.expected}\n"
+            f"    output from there on:\n{shown}"
+        )
+
+
+def expected_lines(block: str) -> list[str]:
+    out = []
+    for raw in block.splitlines():
+        line = normalise(raw)
+        if m := PROMPT.match(line):
+            line = m.group(1)  # drop the typed answer
+        if line and line not in ELISION:
+            out.append(line)
+    return out
+
+
+def output_lines(output: str) -> list[str]:
+    out = []
+    for raw in output.splitlines():
+        line = normalise(raw)
+        while (m := PROMPT.match(line)) and m.group(2):
+            out.append(m.group(1))
+            line = m.group(2)
+        if line:
+            out.append(line)
+    return out
+
+
+def check(expected_block: str, output: str) -> Mismatch | None:
+    """None when every docs line shows up in order, else the first miss."""
+    want = expected_lines(expected_block)
+    got = output_lines(output)
+    pos, after = 0, None
+    for i, line in enumerate(want):
+        rx = _pattern(line)
+        for k in range(pos, len(got)):
+            if got[k] == line or rx.match(got[k]):
+                pos, after = k + 1, line
+                break
+        else:
+            return Mismatch(line, i, after, got[pos : pos + 12])
+    return None

@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Walk Getting Started and the tutorials end to end, as a reader would.
+
+Run it before releasing the CLI or the framework. See e2e/README.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import os
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import docker  # noqa: E402
+import extract  # noqa: E402
+import match  # noqa: E402
+from hooks import HOOKS, SECTION_BEFORE  # noqa: E402
+from shell import Shell  # noqa: E402
+
+DOCS = Path(__file__).resolve().parent.parent
+SECTIONS = [
+    ("GS", "getting-started.md"),
+    ("T1", "tutorials/first-product.md"),
+    ("T2", "tutorials/exploring.md"),
+    ("T3", "tutorials/create-feature.md"),
+    ("T4", "tutorials/testing.md"),
+    ("T5", "tutorials/release-deploy.md"),
+    ("T6", "tutorials/refinement.md"),
+    ("T7", "tutorials/frontend-refinement.md"),
+    ("T8", "tutorials/feature-with-claude-code.md"),
+]
+NEEDS_CLAUDE = {"T8"}
+
+
+@dataclass
+class Ctx:
+    root: Path
+    shell: Shell
+    sources: dict
+    docs: Path
+    with_claude: bool
+    notes: list = field(default_factory=list)
+    log_file: Path | None = None
+
+    def log(self, text: str) -> None:
+        if self.log_file:
+            with self.log_file.open("a", encoding="utf-8") as f:
+                f.write(text if text.endswith("\n") else text + "\n")
+
+    def note(self, text: str) -> None:
+        self.notes.append(text)
+        say(f"    note: {text}")
+        self.log(f"# note: {text}")
+
+
+def say(text: str) -> None:
+    print(text, flush=True)
+
+
+def run_step(ctx: Ctx, step: extract.Step) -> str | None:
+    """Run one step. None when it passed, else what went wrong."""
+    b, hook = step.block, HOOKS.get(step.id, {})
+    ctx.log(f"\n## {step.id} ({step.where}, {b.kind})\n{b.text}")
+    if hook.get("before") and (err := hook["before"](ctx)):
+        return err
+    if b.kind == "file":
+        dest = ctx.shell.to_host(os.path.join(ctx.shell.cli_cwd, b.attrs["data-path"]))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(b.text, encoding="utf-8")
+        ctx.log(f"# wrote {dest}")
+        return None
+
+    body = b.text
+    if "sub" in hook:
+        old, new = hook["sub"]
+        if old not in body:
+            return f"runner hook expects {old!r} in this block; the docs changed"
+        body = body.replace(old, new)
+        ctx.log(f"# runner: {old!r} -> {new!r} ({hook.get('why', '')})")
+    want = int(b.attrs.get("data-exit", "0"))
+    # Prompts are answered with what the docs show the reader typing.
+    stdin = hook.get("stdin")
+    if stdin is None:
+        typed = [a for e in step.expects for a in match.answers(e.text)]
+        stdin = "".join(f"{a}\n" for a in typed)
+    kw = dict(stdin=stdin, timeout=int(b.attrs.get("data-timeout", "1800")),
+              strict=want == 0)
+    res = ctx.shell.host(body, **kw) if b.kind == "host" else ctx.shell.cli(body, **kw)
+    tail = "\n".join(f"      | {x}" for x in res.output.rstrip().splitlines()[-15:])
+    if res.timed_out:
+        return f"timed out after {kw['timeout']}s\n{tail}"
+    if res.code != want:
+        return f"exit {res.code}, the docs expect {want}\n{tail}"
+    for e in step.expects:
+        if miss := match.check(e.text, res.output):
+            return f"output differs from the docs block at {step.page}:{e.line}\n{miss}"
+    if hook.get("after") and (err := hook["after"](ctx, res)):
+        return err
+    return None
+
+
+def run_section(ctx: Ctx, key: str, page: str) -> tuple[str, str]:
+    ctx.log_file = ctx.root / "logs" / f"{key}.log"
+    ctx.log_file.parent.mkdir(exist_ok=True)
+    steps = extract.steps(ctx.docs / page, page)
+    if not steps:
+        return "fail", f"{page} has no e2e-marked blocks"
+    if (before := SECTION_BEFORE.get(key)) and (err := before(ctx)):
+        return "fail", err
+    t0 = time.monotonic()
+    for i, step in enumerate(steps, 1):
+        say(f"  [{key} {i}/{len(steps)}] {step.id}")
+        if err := run_step(ctx, step):
+            ctx.log(f"\n# FAILED: {err}")
+            return "fail", f"{step.id} ({step.where}): {err}"
+    return "pass", f"{len(steps)} steps in {(time.monotonic() - t0) / 60:.1f} min"
+
+
+def pick(frm: str, to: str, with_claude: bool) -> list[tuple[str, str, bool]]:
+    keys = [k for k, _ in SECTIONS]
+    lo, hi = keys.index(frm), keys.index(to)
+    return [(k, p, lo <= keys.index(k) <= hi and (with_claude or k not in NEEDS_CLAUDE))
+            for k, p in SECTIONS if lo <= keys.index(k) <= hi]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    stamp = dt.datetime.now().strftime("%Y%m%d_%H%M")
+    ap.add_argument("--root", type=Path,
+                    default=Path.home() / "Escritorio" / f"splent_e2e_{stamp}",
+                    help="new directory for the run (the workspace goes inside)")
+    ap.add_argument("--cli", help="splent_cli to test: a local clone (its HEAD) or a forge ref")
+    ap.add_argument("--framework", help="splent_framework to test, same forms as --cli")
+    ap.add_argument("--from", dest="frm", default="GS", choices=[k for k, _ in SECTIONS])
+    ap.add_argument("--to", default="T8", choices=[k for k, _ in SECTIONS])
+    ap.add_argument("--with-claude", action="store_true", help="also run T8 (calls Claude, costs tokens)")
+    ap.add_argument("--keep", action="store_true", help="leave the environment up at the end")
+    ap.add_argument("--keep-going", action="store_true", help="carry on after a failed section")
+    ap.add_argument("--clean-conflicts", action="store_true",
+                    help="remove an existing my_first_app / splent_cli_container first")
+    a = ap.parse_args(argv)
+
+    resume = a.frm != "GS"
+    if resume and not (a.root / docker.MARKER).exists():
+        ap.error("--from needs --root pointing at an earlier e2e run (kept with --keep)")
+    if not resume:
+        if a.root.exists() and any(a.root.iterdir()):
+            ap.error(f"{a.root} exists and is not empty; every run needs a new directory")
+        c, v, owner = docker.conflicts()
+        if c or v:
+            if owner or a.clean_conflicts:
+                docker.remove(c, v, log=lambda s: say(f"  {s}"))
+            else:
+                say("Another SPLENT workspace is using the tutorials' names:")
+                for n in c + v:
+                    say(f"  {n}")
+                say("Stop it, or pass --clean-conflicts to remove exactly these.")
+                return 2
+        a.root.mkdir(parents=True, exist_ok=True)
+        (a.root / docker.MARKER).write_text(f"e2e run started {dt.datetime.now():%F %T}\n")
+
+    shell = Shell(a.root, log=lambda s: ctx.log(s))
+    sources = {k: v for k, v in (("cli", a.cli), ("framework", a.framework)) if v}
+    ctx = Ctx(a.root, shell, sources, DOCS, a.with_claude)
+    if resume:
+        shell.host_cwd = shell.workspace
+
+    say(f"SPLENT docs e2e — {a.root}")
+    results, failed = [], False
+    for key, page, enabled in pick(a.frm, a.to, a.with_claude):
+        if not enabled:
+            results.append((key, "skip", "needs --with-claude"))
+            continue
+        if failed and not a.keep_going:
+            results.append((key, "skip", "an earlier section failed"))
+            continue
+        say(f"{key}  {page}")
+        status, detail = run_section(ctx, key, page)
+        results.append((key, status, detail))
+        failed |= status == "fail"
+        say(f"{key}  {status.upper()}  {detail.splitlines()[0]}")
+
+    say("\nSummary")
+    for key, status, detail in results:
+        say(f"  {key:3} {status.upper():4}  {detail}")
+    if ctx.notes:
+        say("Notes")
+        for n in ctx.notes:
+            say(f"  {n}")
+    say(f"Logs: {a.root / 'logs'}")
+    if a.keep:
+        say("Environment kept (--keep). Resume with --root and --from.")
+    else:
+        docker.teardown(log=lambda s: say(f"  {s}"))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

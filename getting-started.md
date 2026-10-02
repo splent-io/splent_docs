@@ -93,6 +93,7 @@ It should appear as a regular file, not a directory.
 mkdir splent_workspace
 cd splent_workspace
 ```
+{: .e2e-host data-e2e="gs-workspace"}
 
 ---
 
@@ -102,6 +103,7 @@ cd splent_workspace
 git clone https://git.splent.io/splent-io/splent_framework.git
 git clone https://git.splent.io/splent-io/splent_cli.git
 ```
+{: .e2e-host data-e2e="gs-clone"}
 
 > If you have SSH access, clone via SSH instead.
 > ```
@@ -138,6 +140,7 @@ not need to configure anything for that.
 cd splent_cli
 make setup
 ```
+{: .e2e-host data-e2e="gs-setup" data-timeout="2400"}
 
 This builds Docker containers and drops you into the CLI shell.
 
@@ -157,6 +160,7 @@ You are now inside the {% include splent.html %} environment. Every command from
 ```
 splent version
 ```
+{: .e2e-cli data-e2e="gs-version"}
 
 ```
 SPLENT workspace snapshot
@@ -168,10 +172,12 @@ SPLENT workspace snapshot
 ────────────────────────────────────────────────────────
   Fingerprint  <hash>
 ```
+{: .e2e-expect}
 
 ```
 splent spl:list
 ```
+{: .e2e-cli data-e2e="gs-spl-list"}
 
 ```
   SPL models (1)
@@ -179,6 +185,7 @@ splent spl:list
   sample_splent_spl  not fetched  v4
                      Sample SPLENT app, the product line the tutorials use
 ```
+{: .e2e-expect}
 
 `not fetched` is expected. The model is downloaded from UVLHub the first time a
 product uses it, in Tutorial 1.

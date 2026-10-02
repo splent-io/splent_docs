@@ -3,3 +3,4 @@ _site/
 # Local runtime leftovers, never documentation
 flask_session/
 pre_restore_*.sql
+__pycache__/
