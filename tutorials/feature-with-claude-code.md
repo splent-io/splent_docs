@@ -98,11 +98,15 @@ splent product:routes | grep bookmarks
 the notes routes you built by hand.
 
 ```
-  /notes/                             GET     splent_feature_notes       notes.index
-  /notes/<int:note_id>/delete         POST    splent_feature_notes       notes.delete
-  /notes/create                       GET     splent_feature_notes       notes.create
-  /notes/create                       POST    splent_feature_notes       notes.create
+  /notes/                              GET     splent_feature_notes       notes.index
+  /notes/<int:note_id>/delete          POST    splent_feature_notes       notes.delete
+  /notes/<subfolder>/<filename>        GET     splent_feature_notes       notes.assets
+  /notes/create                        GET     splent_feature_notes       notes.create
+  /notes/create                        POST    splent_feature_notes       notes.create
 ```
+
+The `assets` route is not one you wrote: a feature with an `assets/` folder,
+which the scaffold creates, serves its JavaScript and CSS from it under its prefix.
 
 Open [http://localhost:5591/login](http://localhost:5591/login), log in, and go
 to the new page (`/bookmarks/`, or whatever route Claude reported). Its sidebar

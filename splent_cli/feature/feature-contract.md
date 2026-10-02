@@ -132,6 +132,11 @@ The command accepts features in multiple formats.
   ✅ Contract is already up to date.
 ```
 
+With `--write`, an up-to-date contract is not rewritten, but the command records
+the check, so `feature:xray` does not offer to refresh it afterwards. That offer
+appears when a source file (`.py` or `.html` outside `tests/` and `migrations/`)
+is newer than `pyproject.toml`.
+
 When changes are detected, the output looks like this.
 
 ```
