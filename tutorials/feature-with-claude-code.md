@@ -39,6 +39,7 @@ You don't type CLI commands. In Claude Code, just say what the feature is.
 ```text
 add a bookmarks feature with a title and a URL, owned by the user
 ```
+{: .e2e-claude data-e2e="t8-describe" data-timeout="3600"}
 
 Claude recognises this as SPLENT feature work and runs the **feature** skill. It
 infers a name (`splent_feature_bookmarks`), an archetype (`full`, because it has a
@@ -93,6 +94,7 @@ splent feature:xray --validate                 # hooks/extension wiring OK
 splent product:validate                        # UVL satisfiable, contracts compatible, imports OK
 splent product:routes | grep bookmarks
 ```
+{: .e2e-cli data-e2e="t8-verify"}
 
 `product:routes` prints one line per route and method, in the same shape as
 the notes routes you built by hand.
