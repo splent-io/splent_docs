@@ -354,27 +354,16 @@ def test_the_exemptions_still_say_the_key_is_gone():
         ), f"{rel} mentions the old key without saying it is gone"
 
 
-#: The catalog repository was removed. Only the pages about its removal, and
-#: the migration command itself, may still send a reader to it.
-CATALOG_EXEMPT = {
-    "splent_cli/spl/spl-migrate-catalog.md",
-    "splent_cli/spl/spl-info.md",
-    "splent_cli/spl/spl-list.md",
-    "splent_cli/spl/spl-pin.md",
-    "splent_cli/spl/spl.md",
-    "foundations/sources-of-truth/uvl.md",
-}
-
-
-def test_splent_catalog_is_only_mentioned_as_history():
+def test_splent_catalog_is_not_mentioned():
+    """The catalog repository is retired. SPL lines live on the marketplace."""
     offenders = [
         page.rel
         for page in PAGES
-        if page.rel not in CATALOG_EXEMPT and "splent_catalog" in page.body
+        if "splent_catalog" in page.body or "migrate-catalog" in page.body
     ]
     assert not offenders, (
-        "splent_catalog no longer exists, so a page may only name it while "
-        "explaining the migration\n" + "\n".join(offenders)
+        "splent_catalog was retired in favour of the marketplace, so no page "
+        "may send a reader to it\n" + "\n".join(offenders)
     )
 
 

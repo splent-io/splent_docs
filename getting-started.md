@@ -120,8 +120,7 @@ splent_workspace/
   splent_cli/             # Command-line interface
 ```
 
-Two repositories, plus your products. There is no catalog repository to
-clone. A product records the DOI of the
+Two repositories, plus your products. A product records the DOI of the
 [variability model](/foundations/sources-of-truth/uvl) it derives from in
 its own `pyproject.toml`, and the CLI downloads it once from UVLHub into
 `.splent_cache/spls/`. The CLI already knows the sample product line the

@@ -22,7 +22,7 @@ permalink: /claude-code/installation
 - A SPLENT workspace, a folder containing `splent_cli`, `splent_framework`
   and your products (see [Getting started](../getting-started)). SPL models
   are working copies `splent_spl_<name>/` or cached under
-  `.splent_cache/spls/`; no catalog repository is needed.
+  `.splent_cache/spls/`, so nothing else needs cloning.
 - The SPLENT CLI container running (`make cli` / `make setup` from `splent_cli`).
   The skills call `splent` through `docker exec splent_cli_container splent …`.
 

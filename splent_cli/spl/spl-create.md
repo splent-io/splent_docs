@@ -51,7 +51,7 @@ the model out.
 | `<name>.uvl` | A minimal **valid** model, the root feature and nothing else. No empty `mandatory` or `optional` group, which UVL rejects. Tabs, consistent with [`spl:add-feature`](/cli/spl/add-feature) |
 | `.gitignore` | Ignores `*.uvl.bak` only |
 
-Unlike the old catalog, the model itself is **tracked** here. Only the
+The model itself is **tracked** here. Only the
 backups [`spl:add-feature`](/cli/spl/add-feature) leaves behind are noise.
 
 ---

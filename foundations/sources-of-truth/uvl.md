@@ -40,9 +40,7 @@ The UVL does not contain version numbers. Versions are managed exclusively in `p
 
 ## Location
 
-Three places hold a model, tried in this order. There is no catalog
-repository any more: a leftover `splent_catalog/` is only read as a last
-resort, for workspaces that have not been migrated yet.
+Three places hold a model, tried in this order.
 
 ```
 <workspace>/
@@ -77,8 +75,7 @@ anything) looks in the same places on disk, in the same order, through
 2. The cache, `.splent_cache/spls/<name>@<version>/`, then
    `<name>@<DOI slug>/`, then `<name>/`, and, when no version is pinned,
    any other cached `<name>@*` copy.
-3. **(Legacy)** `splent_catalog/<name>/`.
-4. **(Legacy)** `[tool.splent.uvl].file`, read from `<product>/uvl/<file>`.
+3. **(Legacy)** `[tool.splent.uvl].file`, read from `<product>/uvl/<file>`.
 
 If none is on disk the runtime does not fail: features are loaded in
 `pyproject.toml` order, which a pinned product already ships correct.
@@ -108,8 +105,8 @@ block is written by [`spl:pin`](/cli/spl/pin), and by
 `metadata.toml`.
 
 With the DOI travelling inside the product, deriving needs the product's
-own repository and UVLHub. It needs no catalog, no marketplace, and no
-other repository in the workspace.
+own repository and UVLHub. It needs no marketplace and no other
+repository in the workspace.
 
 Multiple products can derive from the same SPL, each pinning its own
 version. Constraints are properties of the feature model (the SPL), not of
@@ -117,15 +114,6 @@ individual products.
 
 {: .note }
 **Legacy support**. Products that still use `[tool.splent.uvl]` in their `pyproject.toml` (with the UVL file in `<product>/uvl/`) continue to work. The named SPL (`[tool.splent].spl`) is resolved first, and the legacy per-product location is only used when it is absent or cannot be found.
-
-{: .warning }
-> **Coming from a workspace with `splent_catalog/`?** Run
-> [`spl:migrate-catalog`](/cli/spl/migrate-catalog) once. It copies the
-> models into the cache and writes each product's DOI, and it never
-> deletes the catalog directory. Until it has run, products carry no pin,
-> so the model can only be read from the leftover catalog on this machine
-> and nothing can fetch it anywhere else. `spl:list`, `spl:info` and
-> `product:validate` all point at the command.
 
 ---
 

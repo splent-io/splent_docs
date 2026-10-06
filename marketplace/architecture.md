@@ -93,14 +93,14 @@ workflow commits back. Nothing in it is written by hand except the recipe.
   injects into a job is scoped to `splent_index` alone and would hide every
   other repository. The only write is the commit of `index.json`. No
   marketplace login is involved, because indexing only reads.
-- **UVL models**. The indexer resolves each model the same way the CLI
-  does, from a working copy, then from `.splent_cache/spls/`, then by
-  downloading it from UVLHub by DOI. The product lines it lists are every
-  name it can discover, including the pin the CLI ships for
-  `sample_splent_spl`; the job also clones the legacy `splent_catalog`
-  repository, whose directories still name the other published lines. A
-  model it cannot fetch is indexed without one and warned about, never a
-  build failure.
+- **SPL lines**. The product lines come from the marketplace itself, read
+  from its public `GET /api/v1/spls` (the job sets
+  `SPLENT_MARKETPLACE_URL` to `https://marketplace.splent.io`). Each line is
+  indexed at the DOI it publishes now, and its model is read by that DOI,
+  from `.splent_cache/spls/` or downloaded from UVLHub. If the marketplace
+  cannot be read, the build stops and the previous index stays. A model it
+  cannot fetch is indexed without one and warned about, never a build
+  failure.
 
 The full option set (orgs, explicit repos, local mode) is documented at
 [`marketplace:index`](/cli/marketplace/index).

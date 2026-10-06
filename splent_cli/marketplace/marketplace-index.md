@@ -25,7 +25,7 @@ splent marketplace:index [--org ORG]... [--repo ORG/REPO]... [--registry FILE] [
 | `--org` | Forge organisation to index. Repeatable. Defaults to `SPLENT_DEFAULT_ORG`, then `splent-io`. |
 | `--repo` | Extra `org/repo` to index explicitly (third-party features outside the orgs). Repeatable. |
 | `--registry` | Path to a `registry.toml` listing curated orgs/repos to index. |
-| `--local` | Index the editable features in the workspace instead of the forge. No network needed for features. |
+| `--local` | Index the editable features and the SPL models in the workspace instead of the forge and the marketplace. No network needed for features. |
 | `--output` | Write the index to this path. Defaults to `.splent_cache/marketplace/index.json`. |
 | `--no-pypi` | Skip the PyPI publication check (faster). |
 
@@ -60,15 +60,27 @@ what publishes a feature. The forge is the one the CLI is configured for
 `SPLENT_FORGE_TOKEN` (or the legacy `GITHUB_TOKEN`) to raise the API rate
 limit and reach private repos. A rate limit or a refused request aborts the
 build **before** anything is written, so a partial build never overwrites
-a good index. Every SPL model the workspace knows is parsed
-(mandatory/optional, alternative groups, constraints) so index consumers
-can reason about variability. That means the working copies at
-`splent_spl_*/`, the models in `.splent_cache/spls/`, the ones the
-products pin by DOI and the one the CLI ships a pin for
-(`sample_splent_spl`), which are downloaded on demand. A model that cannot
-be fetched is indexed without one and warned about, never silently
-dropped and never a build failure. Finally it computes `used_by` (reverse
-dependencies) and **collisions** (features providing the same
+a good index.
+
+The product lines come from the marketplace, which is where an SPL is
+published ([`spl:publish`](/cli/spl/publish)). The command reads every line
+from the marketplace's public `GET /api/v1/spls`, at `SPLENT_MARKETPLACE_URL`
+(`https://marketplace.splent.io` by default), and indexes each one at the
+DOI it publishes now. The model is read by that DOI, from
+`.splent_cache/spls/` or downloaded from UVLHub, so a working copy with
+unpublished edits never leaks into the index. If the marketplace cannot be
+read, the build stops before anything is written, as it does for the forge.
+
+With `--local`, every SPL model the workspace knows is indexed instead.
+That means the working copies at `splent_spl_*/`, the models in
+`.splent_cache/spls/`, the ones the products pin by DOI and the one the CLI
+ships a pin for (`sample_splent_spl`), which are downloaded on demand.
+
+Either way each model is parsed (mandatory/optional, alternative groups,
+constraints) so index consumers can reason about variability. A model that
+cannot be fetched is indexed without one and warned about, never silently
+dropped and never a build failure. Finally the command computes `used_by`
+(reverse dependencies) and **collisions** (features providing the same
 route/service/model).
 
 The registry file passed to `--registry` is plain TOML.

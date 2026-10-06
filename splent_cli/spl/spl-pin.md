@@ -48,9 +48,9 @@ The name is optional when the product already declares one under
 ## Why a product records a DOI
 
 A product declares only the **name** of its SPL, and a name cannot be
-turned into a download. Something has to map names to DOIs, and that
-something used to be `splent_catalog`, a fourth git repository every
-workspace and every deployment had to clone.
+turned into a download. Something has to map names to DOIs, and a central
+directory would be one more repository every workspace and every
+deployment had to reach.
 
 So the product records the DOI itself, next to the name.
 
@@ -110,5 +110,3 @@ of the product will not be able to resolve it.
 
 - [`spl:publish`](/cli/spl/publish). Mint the DOI in the first place
 - [`spl:outdated`](/cli/spl/outdated). Which products fell behind
-- [`spl:migrate-catalog`](/cli/spl/migrate-catalog). Fill these blocks in
-  from a legacy `splent_catalog`

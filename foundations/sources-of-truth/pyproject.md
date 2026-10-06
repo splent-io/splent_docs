@@ -94,8 +94,7 @@ file = "sample_splent_spl.uvl"
 `spl` names the product line. `[tool.splent.spl_model]` is what makes that
 name resolvable, since a name on its own cannot be turned into a download.
 With the DOI recorded here, any clone of this repository fetches the model
-from UVLHub with nothing else in the workspace, no catalog repository and
-no marketplace.
+from UVLHub with nothing else in the workspace and no marketplace.
 
 | Key | Meaning |
 |-----|---------|
@@ -153,8 +152,8 @@ Features present in both base and env-specific lists are deduplicated automatica
 | `db:upgrade` / `db:migrate` | `[tool.splent].features` + env-specific | Applies migrations in dependency order |
 | `db:seed` | `[tool.splent].features` + UVL | Runs seeders in topological order |
 | `feature:status` | `[tool.splent].features` + env-specific | Shows which features from pyproject are tracked in manifest |
-| `spl:*` / `product:validate` / `product:missing` / `product:auto-require` | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Resolves the UVL model from the working copy, the cache, then UVLHub by DOI (preferred), or from the legacy locations (`splent_catalog/`, then the per-product `uvl/` file) |
-| `splent_framework` (load order) | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Finds the model **on disk only** (working copy, cache, legacy catalog, legacy per-product file) to order features; never downloads |
+| `spl:*` / `product:validate` / `product:missing` / `product:auto-require` | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Resolves the UVL model from the working copy, the cache, then UVLHub by DOI (preferred), or from the legacy per-product `uvl/` file |
+| `splent_framework` (load order) | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Finds the model **on disk only** (working copy, cache, legacy per-product file) to order features; never downloads |
 | `doctor` | Multiple sections | Validates the full product configuration |
 
 {: .note }

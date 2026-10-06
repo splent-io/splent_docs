@@ -45,8 +45,7 @@ The DOI comes from whatever records it, most authoritative first.
 2. Any product in the workspace that pins the SPL under
    `[tool.splent.spl_model]` in its own `pyproject.toml`.
 3. A previous fetch, from the `metadata.toml` left in the cache.
-4. A leftover `splent_catalog/<name>/` entry in a legacy workspace.
-5. The pin the CLI ships for `sample_splent_spl`, so a fresh workspace can
+4. The pin the CLI ships for `sample_splent_spl`, so a fresh workspace can
    fetch the tutorials' line before any product exists:
 
    ```bash

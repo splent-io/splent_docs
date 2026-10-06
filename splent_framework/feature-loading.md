@@ -140,8 +140,7 @@ Reorders the raw feature list so that every dependency appears before the featur
 
 1. The working copy, `<workspace>/splent_spl_<name without _spl>/` (or `splent_spl_<name>/`).
 2. The cache, `<workspace>/.splent_cache/spls/<name>@<version or DOI slug>/`, keyed on the product's `[tool.splent].spl` and `[tool.splent.spl_model]` pin. A cached copy whose `metadata.toml` records a different DOI is skipped.
-3. **(Legacy)** `<workspace>/splent_catalog/<name>/`.
-4. **(Legacy)** `[tool.splent.uvl].file`, read from `<product>/uvl/<file>`.
+3. **(Legacy)** `[tool.splent.uvl].file`, read from `<product>/uvl/<file>`.
 
 See [UVL feature model](/foundations/sources-of-truth/uvl#location).
 

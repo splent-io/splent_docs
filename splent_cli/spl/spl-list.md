@@ -38,8 +38,6 @@ workspace can resolve.
   [Getting started](/getting-started) already lists it. The built-in pin
   is the least authoritative source: any product, working copy or cache
   entry that records something else for that name wins.
-- A leftover `splent_catalog/` in a legacy workspace, until
-  [`spl:migrate-catalog`](/cli/spl/migrate-catalog) has run.
 
 Each row gives the name, where that model would be read from right now,
 and the pinned version when one is known, with the description underneath.
@@ -63,12 +61,6 @@ download it. With no model known at all, the command prints
 | `cached` | Resolvable offline from `.splent_cache/spls/` |
 | `not fetched` | A DOI is recorded, so [`spl:fetch`](/cli/spl/fetch) will get it |
 | `no model` | Nothing on disk and no DOI. Nothing can resolve it |
-
-A workspace that predates the DOI pin has a `splent_catalog` holding every
-DOI and no product carrying one, so every row reads `no model`. That case
-is detected and counted (`N of these are still described only by
-splent_catalog.`), and the command names
-[`spl:migrate-catalog`](/cli/spl/migrate-catalog).
 
 ---
 

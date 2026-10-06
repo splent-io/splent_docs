@@ -78,9 +78,7 @@ failing area.
   the forge itself: features live on `git.splent.io` (SSH on port 2223),
   and the credentials are `SPLENT_FORGE_USER` / `SPLENT_FORGE_TOKEN`
   (`check:forge`, `tokens:setup`)
-- SPL model not found → `spl:info`, `spl:fetch --force`, `spl:pin`, or
-  `spl:migrate-catalog` for a workspace that still has a legacy
-  `splent_catalog/`
+- SPL model not found → `spl:info`, `spl:fetch --force` or `spl:pin`
 - missing features → `product:missing` → `product:auto-require`
 - UVL unsatisfiable → `product:validate`, `spl:deps <feature> <spl>`,
   `spl:configurations <spl>` (the `spl:*` commands run with no product

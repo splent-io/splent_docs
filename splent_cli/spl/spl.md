@@ -29,14 +29,12 @@ definitions, and for the UVL variability model each one carries.
 | [spl:publish](/cli/spl/publish) | Publish a model through the marketplace |
 | [spl:pin](/cli/spl/pin) | Record the model DOI in the active product |
 | [spl:outdated](/cli/spl/outdated) | Report products pinned to an older model |
-| [spl:migrate-catalog](/cli/spl/migrate-catalog) | One off, adopt a legacy `splent_catalog` |
 
 ---
 
 ## Where a model lives
 
-There is no catalog repository any more. Three places hold a model, and
-they are tried in this order.
+Three places hold a model, and they are tried in this order.
 
 1. **The working copy**, `splent_spl_<name>/`. Your own repository, the
    mirror image of `splent_feature_<name>/`. This is where a model is
@@ -63,10 +61,6 @@ for `sample_splent_spl`, the line every tutorial derives from. That is why
 anything, and why `splent spl:fetch sample_splent_spl` works right away.
 It is the least authoritative source there is: any product, working copy
 or cache entry that records something else for that name wins.
-
-A workspace that still holds a legacy `splent_catalog/` keeps working
-(the catalog is read as a last resort), but it should be adopted once with
-[`spl:migrate-catalog`](/cli/spl/migrate-catalog).
 
 ---
 
