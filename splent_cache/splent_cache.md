@@ -79,6 +79,8 @@ There are two transitions between modes.
 - **Pinned → editable**. `splent feature:unlock <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
 - **Editable → pinned**. `splent feature:release` + `splent feature:attach` (publishes, clones snapshot, locks)
 
+[Editable and pinned features](/foundations/editable-and-pinned) covers the two kinds in full, including every command that moves between them and the rules for production builds.
+
 ---
 
 ## Symlinks

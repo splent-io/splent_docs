@@ -140,6 +140,8 @@ When running with `--dev`, the effective feature list is `features + features_de
 When running with `--prod`, the effective feature list is `features + features_prod`.
 Features present in both base and env-specific lists are deduplicated automatically.
 
+An entry with a version (`@v1.17.0`) is a pinned feature and an entry without one is editable. Each list accepts both kinds, and [Editable and pinned features](/foundations/editable-and-pinned) explains the difference.
+
 ### Who reads this
 
 | Consumer | What it reads | Why |

@@ -115,6 +115,8 @@ Converts raw `pyproject.toml` entry strings into `FeatureRef` objects.
 
 The default namespace (`splent-io`) is used when no org is specified. Filesystem safety (`-` to `_`) is applied automatically to the org name.
 
+An entry with a version is a pinned feature, read from a snapshot in the cache, and an entry without one is an editable working copy at the workspace root. See [Editable and pinned features](/foundations/editable-and-pinned).
+
 ---
 
 ## Phase 2. Resolve (`FeatureLoadOrderResolver`)

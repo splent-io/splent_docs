@@ -26,8 +26,10 @@ In SPLENT, a **feature** is a self-contained, independently versioned Python pac
 
 | Type | Description |
 |------|-------------|
-| **Editable** | Full git clone at the workspace root, `<workspace>/<feature_name>/`. No version pin. Changes take effect immediately. Used during development. |
+| **Editable** | A git working copy at the workspace root, `<workspace>/<feature_name>/`. No version pin. Changes take effect immediately. Used during development. |
 | **Versioned snapshot** | Shallow clone at a specific tag in `.splent_cache/features/<namespace>/<feature_name>@<version>/`. Immutable. Used in stable and production products. |
+
+How each kind is declared, how to move a feature from one to the other, and which one production accepts are explained in [Editable and pinned features](/foundations/editable-and-pinned).
 
 ---
 

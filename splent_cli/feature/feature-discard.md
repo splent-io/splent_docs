@@ -10,7 +10,7 @@ nav_order: 10
 # feature:discard
 {: .no_toc }
 
-Delete the editable (non-versioned) copy of a feature from the local cache.
+Delete the editable copy of a feature, the working copy at the workspace root.
 
 ---
 
@@ -38,14 +38,11 @@ splent feature:discard notepad --namespace splent_io
 
 This command does the following.
 
-- Removes only the editable feature folder from `.splent_cache`.
-- Scans all products in the workspace to detect if any product depends on the feature in editable mode (no `@version`).
+- Removes only the working copy at `<workspace>/<feature_name>/`, where `feature:create`, `feature:unlock` and `feature:install --editable` put it.
+- Scans all products in the workspace to detect if any product declares the feature in editable mode (no `@version`).
 - If the feature is in use, asks for confirmation before deleting.
-- Keeps all versioned snapshots (`feature@version`) intact.
+- Keeps all versioned snapshots (`feature@version`) in `.splent_cache/` intact.
 
-This is intended to clean up local development copies safely.
-
-{: .warning }
-The command only looks for the editable copy at `.splent_cache/features/<namespace>/<feature_name>/`, the pre-workspace-root location. Editable features created by `feature:create`, `feature:unlock` or `feature:install --editable` live at the workspace root (`<workspace>/<feature_name>/`) and are reported as *No editable folder found*.
+This is intended to clean up local development copies safely. Discarding a working copy with unpushed commits loses them, so check `feature:git <feature> status` first. See [Editable and pinned features](/foundations/editable-and-pinned) for where each kind lives.
 
 ---

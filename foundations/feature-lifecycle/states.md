@@ -86,7 +86,7 @@ Reached by the following commands.
 
 Reversed by the following commands.
 - `splent feature:remove` (returns to *cached*)
-- `splent feature:detach` (returns to *cached*)
+- `splent feature:detach` (the snapshot returns to *cached*; the entry stays in `pyproject.toml` without its version, as an editable declaration)
 
 At this stage, `pyproject.toml` has the entry and `splent.manifest.json` records `state: declared`. No code is imported, no routes are active.
 

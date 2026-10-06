@@ -10,7 +10,7 @@ nav_order: 1
 # feature:pull
 {: .no_toc }
 
-Run `git pull` on editable features in the local cache.
+Run `git pull` on the editable features, the working copies at the workspace root.
 
 ---
 
@@ -55,12 +55,9 @@ Pulling 4 editable feature(s):
 
 ## Description
 
-Scans `.splent_cache/features/` for editable entries (directories without a `@version` suffix) and runs `git pull --ff-only` in each one. Versioned snapshots (e.g. `splent_feature_auth@v1.2.7`) are skipped. They are immutable by design.
+Finds the editable features at the workspace root (`<workspace>/splent_feature_*/`, where `feature:create`, `feature:unlock` and `feature:install --editable` put them) and runs `git pull --ff-only` in each one. Versioned snapshots in `.splent_cache/` are never touched. They are immutable by design.
 
-`<feature_name>` accepts both `namespace/feature_name` and plain `feature_name` formats. If the namespace is omitted, all editable entries matching the feature name are pulled regardless of namespace.
-
-{: .warning }
-Only `.splent_cache/features/` is scanned, the pre-workspace-root location of editable features. Editable features at the workspace root (`<workspace>/<feature_name>/`, where `feature:create`, `feature:unlock` and `feature:install --editable` put them) are not pulled; use [`feature:git`](/cli/feature/git) `<feature> pull` for those.
+`<feature_name>` accepts both `namespace/feature_name` and plain `feature_name` formats, with or without the `splent_feature_` prefix. If the namespace is omitted, all editable copies matching the feature name are pulled regardless of namespace. For any other git command, use [`feature:git`](/cli/feature/git).
 
 {: .note }
 If a feature has uncommitted local changes, `--ff-only` will refuse to pull and report an error. Commit or stash changes before pulling.
