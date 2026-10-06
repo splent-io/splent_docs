@@ -1,6 +1,7 @@
 ---
 layout: default
 title: whoami
+command: whoami
 parent: Marketplace
 grand_parent: SPLENT CLI
 permalink: /cli/marketplace/whoami

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: login
+command: login
 parent: Marketplace
 grand_parent: SPLENT CLI
 permalink: /cli/marketplace/login

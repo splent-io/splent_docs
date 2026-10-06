@@ -1,6 +1,7 @@
 ---
 layout: default
 title: logout
+command: logout
 parent: Marketplace
 grand_parent: SPLENT CLI
 permalink: /cli/marketplace/logout

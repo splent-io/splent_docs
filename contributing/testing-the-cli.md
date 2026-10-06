@@ -297,6 +297,14 @@ class TestHappyPath:
 
 ---
 
+## Documenting a new command
+
+Every command has a reference page under `splent_cli/` in the docs repository. Title the page with the command itself (`title: feature:foo`) and it appears in the [Command index](/cli/commands) with no further step, described by the page's first paragraph. When the title is prose, as in `Doctor` or `Load (Locust)`, name the command in the front matter with `command: doctor`, or with a list such as `command: [locust, "locust:stop"]` when one page covers several.
+
+The docs test `tests/test_command_index.py` reads the CLI sources next to the docs and fails when a command has no page, or when a page documents a command the CLI no longer has.
+
+---
+
 ## Watch out for string substring traps
 
 When asserting that a variable name does NOT appear in output, make sure your test variable names are not substrings of each other. For example, `"SET_VAR"` is a substring of `"UNSET_VAR"`, so `assert "SET_VAR" not in output` would fail even when `SET_VAR` itself is absent.

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: E2E (Selenium)
+command: selenium
 parent: Testing
 grand_parent: SPLENT CLI
 permalink: /cli/testing/selenium

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Load (Locust)
+command: [locust, "locust:stop"]
 parent: Testing
 grand_parent: SPLENT CLI
 permalink: /cli/testing/locust
@@ -10,7 +11,7 @@ nav_order: 4
 # Load tests (Locust)
 {: .no_toc }
 
-Performance and load testing using Locust.
+Start Locust load tests inside the product's web container, and stop them with `locust:stop`.
 
 ---
 

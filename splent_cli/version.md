@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Version
+command: version
 parent: SPLENT CLI
 permalink: /cli/version
 nav_order: 23

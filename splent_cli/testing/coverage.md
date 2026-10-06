@@ -1,6 +1,7 @@
 ---
 layout: default
 title: coverage
+command: coverage
 parent: Testing
 grand_parent: SPLENT CLI
 permalink: /cli/testing/coverage
