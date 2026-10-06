@@ -164,9 +164,9 @@ splent version
 ```
 SPLENT workspace snapshot
 ────────────────────────────────────────────────────────
-  CLI            1.25.1
-  Framework      1.15.1      ✔ compatible
-  Python         3.13.14
+  CLI            1.26.1
+  Framework      1.15.2      ✔ compatible
+  Python         3.13.16
   Product        (not selected)
 ────────────────────────────────────────────────────────
   Fingerprint  <hash>

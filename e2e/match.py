@@ -26,6 +26,9 @@ VOLATILE = [
     (re.compile(r"\b\d\d:\d\d:\d\d\b"), "<time>"),
     # 1.2s, 340ms, 12 seconds, 0:01:02
     (re.compile(r"\b\d+(\.\d+)?\s?(ms|s|sec|secs|seconds?|minutes?|min)\b"), "<dur>"),
+    # 7.9 KiB, 11.3 KiB, 2 MB: a built artifact's size moves with every
+    # template change and proves nothing about the step
+    (re.compile(r"\b\d+(\.\d+)?\s?(KiB|MiB|GiB|kB|KB|MB|GB|bytes?)\b"), "<size>"),
     # git shas, image ids, fingerprints: hex with at least one digit and letter
     (re.compile(r"(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,64}(?![0-9A-Za-z])"), "<hex>"),
 ]
@@ -63,7 +66,13 @@ def _pattern(expected: str) -> re.Pattern:
     parts, pos = [], 0
     for m in PLACEHOLDER.finditer(expected):
         parts.append(re.escape(expected[pos : m.start()]))
-        parts.append(".+?" if m.group(0) != "<dur>" else r"(<dur>|\S+)")
+        parts.append(
+            r"(<dur>|\S+)"
+            if m.group(0) == "<dur>"
+            else r"(<size>|\S+)"
+            if m.group(0) == "<size>"
+            else ".+?"
+        )
         pos = m.end()
     parts.append(re.escape(expected[pos:]))
     return re.compile("^" + "".join(parts) + "$")

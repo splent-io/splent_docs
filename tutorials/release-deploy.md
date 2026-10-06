@@ -116,8 +116,8 @@ Then it goes through the same gates as a real release, in the same order.
   Contract and package (in a temporary copy)
   contract up to date with the source
   build    building the package in a temporary copy...
-  build    splent_feature_notes-1.0.0-py3-none-any.whl  (11.3 KiB)
-  build    splent_feature_notes-1.0.0.tar.gz  (8.0 KiB)
+  build    splent_feature_notes-1.0.0-py3-none-any.whl  (<size>)
+  build    splent_feature_notes-1.0.0.tar.gz  (<size>)
   build    twine check passed, PyPI would accept the metadata
 ```
 {: .e2e-expect}
