@@ -12,6 +12,9 @@ nav_order: 1
 
 Build deployment artifacts (`.env.deploy.example` and `docker-compose.deploy.yml`) by merging the product and its features.
 
+{: .note }
+> [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from `product:deploy` and `product:release` and shows how the three fit together.
+
 {: .warning }
 > **Heavy command.** Unless you pass `--no-image`, this builds a multi-stage production Docker image (installs pinned features from PyPI, or from their git tag on the forge when a version is not on PyPI, compiles frontend assets with Webpack). Expect several minutes on a first run.
 

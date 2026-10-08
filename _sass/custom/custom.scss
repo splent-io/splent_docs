@@ -1414,3 +1414,34 @@ hr {
 html {
   scroll-behavior: smooth;
 }
+
+// ---------- Conceptual diagrams -----------------------------------------------
+// Pages draw their diagrams as inline SVG that reads the theme tokens above
+// (var(--fg), var(--brand), var(--accent-soft)...), so one drawing follows the
+// light and dark themes with no second copy. The figure keeps it readable at
+// any width and gives the caption the muted voice of a figure caption.
+.splent-figure {
+  margin: $sp-6 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 760px;
+    margin: 0 auto;
+    font-family: inherit;
+  }
+
+  figcaption {
+    max-width: 760px;
+    margin: $sp-3 auto 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--fg-muted);
+
+    code {
+      font-size: 0.8rem;
+    }
+  }
+}

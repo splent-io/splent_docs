@@ -63,7 +63,7 @@ For production, use the `--prod` flag.
 splent product:derive --prod
 ```
 
-This builds a multi-stage Docker image, merges feature infrastructure into a single deploy-ready compose file, and launches production containers, with health checks, pinned image versions, and credential prompts.
+This builds a multi-stage Docker image, merges feature infrastructure into a single deploy-ready compose file, and launches production containers, with health checks, pinned image versions, and credential prompts. It is [`product:build`](/cli/product/build) followed by [`product:deploy`](/cli/product/deploy). [Build, deploy and release](/foundations/build-deploy-release) tells the three production commands apart.
 
 ---
 

@@ -12,6 +12,9 @@ nav_order: 2
 
 Deploy the product using `docker-compose.deploy.yml` and `.env.deploy`.
 
+{: .note }
+> [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from `product:build` and `product:release` and shows how the three fit together.
+
 ---
 
 ## Usage

@@ -11,6 +11,8 @@ nav_order: 11
 
 These commands handle building, deploying, and releasing products. Use them to generate production Docker images, deploy with the production Compose file, and publish versioned releases to the forge (git.splent.io by default), PyPI, and Docker Hub.
 
+Build compiles, deploy runs, release publishes. [Build, deploy and release](/foundations/build-deploy-release) explains the three with diagrams before you reach the reference below.
+
 ---
 
 ## Command reference

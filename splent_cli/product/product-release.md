@@ -12,6 +12,9 @@ nav_order: 3
 
 Release a product. Bump version, create the Git tag, publish the release on the forge (git.splent.io by default), publish to PyPI, and push a Docker image to Docker Hub.
 
+{: .note }
+> [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from `product:build` and `product:deploy` and shows how the three fit together.
+
 ---
 
 ## Table of contents
@@ -116,7 +119,7 @@ splent product:release v1.0.4 --product other_app
 6. Bumps the version in `<product>/pyproject.toml`, stages and commits.
 7. Cleans build artifacts, builds, and **uploads the package to PyPI**.
 8. Pushes `main`, creates and pushes the Git tag (`v<version>`), creates the release on the forge.
-9. Builds and pushes Docker images to Docker Hub.
+9. Builds the production image, `docker/Dockerfile.<product>.prod` with the workspace as build context, the same build as [`product:build`](/cli/product/build), and pushes it to Docker Hub.
    - `<user>/<product>:<version>`
    - `<user>/<product>:latest`
 
