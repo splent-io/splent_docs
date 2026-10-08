@@ -33,7 +33,15 @@ Prints instructions for obtaining and setting up the two credentials that SPLENT
 | `SPLENT_FORGE_USER` + `SPLENT_FORGE_TOKEN` | `feature:release`, `product:release`, `release:*`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:forge`, and any clone of a private repository |
 | `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `product:release`, `release:*`, `check:pypi` |
 
-All tokens go in the **workspace `.env`**. The CLI reads that file on every run, so nothing needs reloading; only a variable exported in your shell takes precedence over it.
+All tokens go in the **workspace `.env`**. The command ends with `The CLI reads .env on every run, nothing to reload.` and `(A variable exported in your shell takes precedence over .env.)`. Both are true, and the second one is the catch inside the CLI container. See [Reloading after an edit](#reloading-after-an-edit).
+
+### Reloading after an edit
+
+The CLI loads `.env` with `load_dotenv()` on every run. A variable the file defines and the process environment does not is picked up at once. A variable the shell already exports keeps its shell value; the file never overrides it.
+
+When you enter the CLI container (`make cli`), its `.bashrc` exports every variable `.env` holds at that moment. So, inside the container, a value you change afterwards (by hand, with [`env:set`](/cli/env/set) or following these instructions) stays stale in that shell until you run `source .env` there or open a new shell with `make cli`. A key that was not in the file when you entered needs no reload. On the host nothing exports `.env` for you, so editing the file is enough unless you exported the variable yourself.
+
+[`env:show`](/cli/env/show) tells the two states apart. `loaded but differs` is a stale shell export; `not loaded` is a variable the shell never exported, which the CLI still reads from the file.
 
 ### What this command deliberately does not cover
 

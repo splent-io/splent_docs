@@ -9,7 +9,7 @@ nav_order: 1
 # Application initialization
 {: .no_toc }
 
-Every SPLENT product boots through a single function, `create_splent_app()`. It creates the Flask app, runs a fixed initialization pipeline, and returns a fully configured application, with no global state and no side effects outside the factory.
+Every SPLENT product boots through a single function, `create_splent_app()`. It creates the Flask app, runs a fixed initialization pipeline, and returns a fully configured application. The only state outside the factory is a handful of module-level registries that features fill while loading (template hooks, signals, nav items, assets, settings schemas, file access resolvers, search sources). `FeatureManager` clears the nav, asset, settings, file access and search registries before loading, so a product only sees what its own features registered.
 {: .fs-4 .fw-300 }
 
 ---
@@ -138,13 +138,18 @@ def handle_404(app, e):
     return render_template("errors/404.html"), 404
 ```
 
-The theme feature ships both templates, so a product does not need its own.
-`errors/404.html` renders inside the public shell with the product's skin, and
-its copy (title, message, button) is editable from the admin Appearance
-screen; `errors/500.html` is deliberately self-contained, because a 500 may
-mean the database or the theme context are down and the error page must not
-depend on either. A product that wants a different page shadows the template
-path in its own `templates/`.
+The theme feature ships both templates, but it wires only one of them. Its
+`init_feature` registers the 404 handler itself, after the framework has
+registered the product's, so a product with the theme gets `errors/404.html`
+with no code of its own. That page renders inside the public shell with the
+product's skin, and its copy (title, message, button) is editable from the
+admin Appearance screen. The 500 is different. The theme registers no handler
+for it, and the framework's default renders `500.html`, not the theme's
+`errors/500.html`. A product that wants the themed 500 declares `handle_500`
+in its `errors.py`, as in the example above. `errors/500.html` is deliberately
+self-contained, because a 500 may mean the database or the theme context are
+down and the error page must not depend on either. A product that wants a
+different page shadows the template path in its own `templates/`.
 
 ---
 
@@ -222,7 +227,7 @@ The pipeline is fixed and cannot be reordered. If you need to run custom logic, 
 
 By default, `create_splent_app()` initializes the feature manager with `strict=False`. This means the following.
 
-- A feature without `config.py`, `init_feature(app)` or a Blueprint still loads; those steps are skipped.
+- A feature without `config.py`, `init_feature(app)` or a Blueprint still loads; those steps are skipped (the missing Blueprint is logged as a warning).
 - The app still boots even if a feature is incomplete.
 - Missing conventional submodules (`routes`, `models`, `hooks`, `signals`) are never an error, in either mode. A submodule that exists but fails to import always raises `FeatureError`.
 

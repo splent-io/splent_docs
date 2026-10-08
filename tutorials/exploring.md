@@ -26,7 +26,7 @@ Use {% include splent.html %}'s inspection tools to understand how features are 
 
 You completed [Tutorial 1](/tutorials/first-product). `my_first_app` is selected and has auth, public, theme, settings, redis, session_redis and profile.
 
-Tutorial 1 ended by stopping the product. Start it again. Now that the images are built it takes well under a minute.
+Tutorial 1 ended by stopping the product. Start it again. Now that the images are built and the features are cached, it is much faster than the first run.
 
 ```bash
 splent product:select my_first_app
@@ -265,7 +265,7 @@ splent check:infra
 ```
 {: .e2e-expect}
 
-This validates the product's Docker setup without starting anything: port conflicts between the product and its features, ports already taken by containers of *other* products, duplicate service and container names, networks, build contexts, health checks and volumes. It is useful whenever you add a feature that brings Docker services of its own.
+This validates the product's Docker setup without starting anything. It checks port conflicts between the product and its features, ports already taken by containers of *other* products, duplicate service and container names, networks, build contexts, health checks and volumes. It is useful whenever you add a feature that brings Docker services of its own.
 
 ---
 
@@ -419,7 +419,7 @@ Runs every health check in four groups and ends with a summary.
 |------|---------|
 | `my_first_app/pyproject.toml` | Feature declarations, SPL reference and its DOI, layout hooks |
 | `.splent_cache/spls/` | UVL models downloaded on demand from UVLHub by DOI |
-| `splent_spl_<name>/` | A model you are editing yourself (wins over the cache) |
+| `splent_spl_sample_splent/` | Your working copy of `sample_splent_spl`, a model you are editing yourself (wins over the cache). The directory drops the `_spl` suffix of the model name |
 | `my_first_app/splent.manifest.json` | Lifecycle state of every feature |
 | `.splent_cache/features/` | Read-only clones of pinned feature versions |
 | `my_first_app/features/splent_io/` | Symlinks to cached or editable features |

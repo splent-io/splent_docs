@@ -45,7 +45,7 @@ The forge is [git.splent.io](https://git.splent.io) unless
 `SPLENT_FORGE_HOST` says otherwise (`github.com` included). Its channel is
 called `forge` (`--no-forge`, `channels = ["forge"]`) whichever forge that
 is. It was called `github` while the features lived on GitHub, and the old
-names still work: `channels = ["github"]` is read as the forge, and
+names still work. `channels = ["github"]` is read as the forge, and
 `--no-github` is a hidden alias of `--no-forge` that says it was renamed.
 
 [`feature:release --dry-run`](/cli/feature/release#dry-run) rehearses a
@@ -140,7 +140,7 @@ The PyPI probe names the project and version, so the upload form is
 validated for them and a project scoped token that is not scoped to this
 project is caught in advance. It posts an upload with no file, so it
 publishes nothing. That same missing file is why no probe can see the
-limit on **creating** a project: PyPI refuses a fileless upload before it
+limit on **creating** a project. PyPI refuses a fileless upload before it
 ever looks the project up. So when the upload would create the project the
 gate does not claim more than it knows. The line reads
 
@@ -228,7 +228,7 @@ Every successful creation is written to a ledger.
 ```
 
 It lives next to the [credential store](/cli/marketplace/login) for the
-same reason: the container home is recreated on every rebuild, the
+same reason. The container home is recreated on every rebuild, the
 workspace is not. Entries older than a day are dropped, and an unreadable
 file is reported and treated as empty. A real 429 is recorded in it too,
 so the next release knows PyPI said no until a given time.

@@ -30,7 +30,7 @@ You completed [Tutorial 2](/tutorials/exploring) and have `my_first_app` running
 
 ## Step 1. Scaffold the feature
 
-First, deselect the product (feature creation happens at workspace level).
+First, deselect the product. `feature:create` does not require it. It always scaffolds at the workspace root, with or without a product selected. The command that does refuse to run with a product selected is `spl:add-feature` in Step 7, and the tutorial stays detached until then.
 
 ```bash
 splent product:deselect
@@ -71,7 +71,7 @@ splent_feature_notes/
             ├── config.py          # Env vars read into app.config
             ├── signals.py         # Signals emitted / listened to
             ├── templates/         # Jinja2 templates
-            ├── assets/            # JS and CSS
+            ├── assets/            # JS (scripts.js and webpack.config.js)
             ├── translations/      # i18n catalogs
             ├── migrations/        # Alembic migrations
             │   └── env.py
@@ -585,7 +585,7 @@ splent feature:contract splent_feature_notes
 | **Service** | Extends `BaseService` for business logic, delegates to repository |
 | **Routes** | Standard Flask routes on a `BaseBlueprint`, use `@login_required` from auth |
 | **Hooks** | `register_template_hook()` injects content into product layout extension points |
-| **UVL** | Features and constraints are declared in the SPL's `.uvl` file, edited in your working copy `splent_spl_<name>/`, never in the cache |
+| **UVL** | Features and constraints are declared in the SPL's `.uvl` file, edited in your working copy (`splent_spl_sample_splent/` for `sample_splent_spl`, the directory drops the `_spl` suffix), never in the cache |
 | **Migration** | `db:migrate` generates, `db:upgrade` applies, UVL order ensures FK safety |
 
 ---

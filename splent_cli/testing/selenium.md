@@ -28,7 +28,9 @@ E2E tests live in `tests/e2e/` inside each feature and are **not** included in t
 > There is also a legacy `splent selenium [MODULE]` command. It runs
 > `python <product>/src/<product>/modules/*/tests/test_selenium.py` on the
 > machine itself and refuses to run inside the Docker CLI container (or
-> Vagrant). Use `feature:test --e2e` instead.
+> Vagrant). A product composed from features has no `modules/` directory;
+> there the command prints a message pointing to `splent feature:test --e2e`
+> and exits with code 1. Use `feature:test --e2e` instead.
 
 ---
 
@@ -72,7 +74,7 @@ Both modes support Chrome (the default) and Firefox. Select the browser with the
 
 The URL a test opens is resolved **by the browser**, not by the test process. With a grid, the browser runs inside a grid node container, where `localhost` is the node itself, not the application. Grid users must therefore point tests at a host the browser container can reach, such as the web or proxy container name.
 
-`get_host_for_selenium_testing()` handles this. When `SELENIUM_TARGET_URL` is set, it returns that value; otherwise it falls back to a default based on `WORKING_DIR`.
+`get_host_for_selenium_testing()` handles this. When `SELENIUM_TARGET_URL` is set, it returns that value. Otherwise it picks a default from `WORKING_DIR`. An unset value or `/vagrant/` gives `http://localhost:5000`, `/workspace/` gives `http://localhost`, and any other value raises `ValueError`.
 
 ---
 
@@ -93,4 +95,4 @@ The URL a test opens is resolved **by the browser**, not by the test process. Wi
 - With a grid, set `SELENIUM_GRID_URL` and `SELENIUM_TARGET_URL`. No local browser is needed.
 
 {: .note }
-> Products scaffolded by CLI 1.13.0 and later ship the grid out of the box. The compose file starts a Selenium hub with Chrome and Firefox nodes, and both variables come wired on the web service, pointing the driver at the hub and the browser at the web container. Scaffolded e2e tests run under Docker with no further setup.
+> Products scaffolded by CLI 1.13.0 and later ship the grid out of the box. The compose file starts a Selenium hub with Chrome and Firefox nodes, and both variables come wired on the web service, pointing the driver at the hub and the browser at the web container. The dev image installs `selenium` and `webdriver-manager`, so scaffolded e2e tests run under Docker with no further setup.

@@ -50,8 +50,8 @@ Reads the active product's `pyproject.toml` and displays features from three gro
 | Group | pyproject.toml key | When loaded |
 |-------|-------------------|-------------|
 | **All environments** | `[tool.splent].features` | Always |
-| **Dev only** | `[tool.splent].features_dev` | Only with `--dev` / `SPLENT_ENV=dev` |
-| **Prod only** | `[tool.splent].features_prod` | Only with `--prod` / `SPLENT_ENV=prod` |
+| **Dev only** | `[tool.splent].features_dev` | Only when the product runs in dev (`SPLENT_ENV=dev`, or `--dev` on `product:up`) |
+| **Prod only** | `[tool.splent].features_prod` | Only when the product runs in prod (`SPLENT_ENV=prod`, or `--prod` on `product:up`) |
 
 Empty groups are hidden from the output.
 

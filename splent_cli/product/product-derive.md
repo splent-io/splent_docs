@@ -14,7 +14,7 @@ Full SPL product derivation pipeline. Validates the product configuration, then 
 {: .fs-4 .fw-300 }
 
 {: .warning }
-> **Heavy command. Expect several minutes on a first run.** `product:derive` builds the web and database Docker images, installs every feature, runs migrations and starts the server. The first derivation (cold Docker cache, base images to download) is slow; subsequent runs reuse cached layers and are much faster.
+> **Heavy command. Expect several minutes on a first run.** `product:derive` builds the web Docker image, pulls the database image (`mariadb`, it is not built), installs every feature, runs migrations and starts the server. The first derivation (cold Docker cache, base images to download) is slow; subsequent runs reuse cached layers and are much faster.
 
 ---
 
@@ -43,7 +43,7 @@ Before running the derivation pipeline, the command executes **pre-flight checks
 
 For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another container, the command lists the blocking containers, tags each as `dev` or `prod`, suggests a fix (e.g., `run 'splent product:down --prod' to stop the production deployment first`) and offers to stop and remove them. Declining aborts the derivation.
 
-In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts: Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `docker-compose.deploy.yml` (or `docker-compose.prod.yml` before the first build) are checked against every running container.
+In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts. Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `docker-compose.deploy.yml` (or `docker-compose.prod.yml` before the first build) are checked against every running container.
 
 ### Pre-flight checks
 

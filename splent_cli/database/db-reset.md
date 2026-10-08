@@ -85,7 +85,7 @@ A feature that owns no tables (for example a refinement, whose columns live in t
 
 ## Migration order
 
-Migrations are applied in **dependency order** based on UVL constraints, ensuring that tables referenced by foreign keys are created first.
+Migrations are re-applied one feature after another in the UVL dependency order, the order [`feature:order`](/cli/feature/order) shows, so a feature migrates after the features it depends on (`auth` before `profile`). Unlike [`db:upgrade`](/cli/database/upgrade), `db:reset` has no retry pass. A feature whose migration fails is reported with `❌ <feature>: <error>` and the remaining features still run. See [db:upgrade](/cli/database/upgrade#description) for how the order is resolved and when a retry is needed.
 
 ---
 
@@ -93,11 +93,11 @@ Migrations are applied in **dependency order** based on UVL constraints, ensurin
 
 - `SPLENT_APP` must be set.
 - The database must be reachable.
-- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`): the CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
+- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`). The CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
 
 ## See also
 
-- [db:migrate](/cli/database/migrate). Generate and apply new migrations
+- [db:migrate](/cli/database/migrate). Generate new migration scripts
 - [db:upgrade](/cli/database/upgrade). Apply pending migrations
 - [db:status](/cli/database/status). Show current migration status
 - [db:seed](/cli/database/seed). Populate the database after reset

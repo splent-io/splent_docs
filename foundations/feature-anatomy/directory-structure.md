@@ -59,12 +59,11 @@ splent_feature_auth/
 │               ├── e2e/
 │               └── load/
 │
-└── docker/                     # Optional: Docker services
-    ├── docker-compose.yml
-    ├── docker-compose.dev.yml
-    ├── docker-compose.prod.yml
+└── docker/                     # Optional: a server of its own (feature:create --docker)
+    ├── docker-compose.dev.yml  # The stack in development
+    ├── docker-compose.prod.yml # The stack in production
     ├── Dockerfile.prod         # Optional: custom prod image
-    └── .env.example
+    └── .env.example            # Defaults, one per variable
 ```
 
 ---
@@ -86,8 +85,8 @@ splent_feature_nginx/
             └── default.prod.conf.template
 ```
 
-- `docker-compose.yml` is the minimum. Dev/prod overrides are optional.
-- `product:up` picks `docker-compose.{env}.yml` first, falls back to `docker-compose.yml`.
+- `feature:create --docker` generates `docker-compose.dev.yml`, `docker-compose.prod.yml` and `.env.example`. The two compose files are alternatives, one per environment, not layers over a base file.
+- `product:up` picks `docker-compose.{env}.yml`. A feature written with a single `docker-compose.yml` still works, since that file is the fallback when no environment-specific one exists.
 - `product:build` copies Dockerfiles and supporting files to `docker/features/` in the product.
 - Port variables use the `_HOST_PORT` suffix for automatic [port offset](/foundations/port-offset).
 

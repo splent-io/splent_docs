@@ -94,7 +94,7 @@ Your local code only ever reaches a container in development. A production build
 
 - `SPLENT_APP` must be set.
 - PyPI must be reachable, and the forge too for any feature that falls back to its git tag. A private repository needs `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) for the HTTPS clone.
-- Features must be released (via `feature:release`): published to PyPI, tagged on the forge, or both.
+- Features must be released (via `feature:release`), meaning published to PyPI, tagged on the forge, or both.
 
 ---
 

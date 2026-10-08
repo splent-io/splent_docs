@@ -8,7 +8,7 @@ nav_order: 21
 {: .no_toc }
 
 This guide explains how to prepare a native Linux machine to run {% include splent.html %}.
-The development environment relies on **Docker Engine**, **GNU Make**, and **access to the git forge (SSH or token)**.
+The development environment relies on **Docker Engine** and **GNU Make**. Access to the git forge (SSH key or token) is optional. Every repository is public and the CLI clones over HTTPS when SSH is not set up. You need it only to push and release your own features.
 {: .fs-4 .fw-300 }
 
 ---

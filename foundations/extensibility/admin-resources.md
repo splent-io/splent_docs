@@ -55,8 +55,11 @@ _resources: dict[str, AdminResource] = {}
 
 Call `register_admin_resource` from the feature's `init_feature(app)`, right where it registers its services. The owning content feature declares its admin surface once; the admin panel renders it.
 
+{: .note }
+> No shipped feature calls it today. `events`, `team`, `projects`, `tools` and `about` ship their own admin screens under `/admin/<type>` and a `layout.authenticated_sidebar` link instead, the WordPress-plugin pattern (see [Content features](/foundations/feature-anatomy/content-features#admin-screens-of-its-own)). The two registrations below show what the shipped models would look like through the registry. They are illustrative.
+
 ```python
-# splent_feature_events/__init__.py
+# A content feature's __init__.py (illustrative)
 from splent_framework.admin import register_admin_resource
 
 from splent_io.splent_feature_events.models import Event
@@ -94,7 +97,7 @@ def init_feature(app):
 Another feature, another model, another menu group.
 
 ```python
-# splent_feature_team/__init__.py
+# Another content feature's __init__.py (illustrative)
 def init_feature(app):
     register_service(app, "TeamService", TeamService)
 
@@ -216,7 +219,7 @@ def get_admin_groups() -> dict[str, list[AdminResource]]:
     return groups
 ```
 
-So `events` (group `"Programme"`) and `team` (group `"People"`) each get their own labelled section, with their models listed in `order` sequence. No feature ever edits the admin menu directly.
+So, with the registrations shown above, the resource in group `"Programme"` and the one in group `"People"` each get their own labelled section, with their models listed in `order` sequence. No feature ever edits the admin menu directly.
 
 `clear_admin_resources()` empties the registry and exists for test teardown.
 

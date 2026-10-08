@@ -23,7 +23,7 @@ A feature declares the variables it reads, and their defaults, in its own `pypro
 
 ## Why it exists
 
-A product's `docker/.env.example` is about infrastructure: where the database is, which port it listens on, what the app is called. Feature settings used to end up in there too, and that had two consequences.
+A product's `docker/.env.example` is about infrastructure, meaning where the database is, which port it listens on and what the app is called. Feature settings used to end up in there too, and that had two consequences.
 
 The product carried variables it had no opinion about. A wiki that was perfectly happy with `SEARCH_PATH=search` still had to state it, so reading the file told you nothing about what that product had actually decided.
 
@@ -50,7 +50,7 @@ SEARCH_NAV = true
 SEARCH_PLACEHOLDER = ""
 ```
 
-The value is the default, so the block doubles as the list of what the feature reads. Keep it in step with `config.py`: a default written here that disagrees with the `os.getenv` fallback is a setting whose behaviour depends on whether the merge has run.
+The value is the default, so the block doubles as the list of what the feature reads. Keep it in step with `config.py`. A default written here that disagrees with the `os.getenv` fallback is a setting whose behaviour depends on whether the merge has run.
 
 Declare the variable even when its default is empty. An empty default still tells a reader the knob exists, which is the difference between a setting and a secret.
 
@@ -141,7 +141,7 @@ Nine values is a number worth reading. A product that decides forty things about
 
 ## Editable from the admin
 
-Some settings are a deployment fact: a hostname, a port, a path tied to a volume, a credential. Others are an editorial decision that whoever runs the site revisits without wanting to ask a developer, like what the search box says or what a new academic year is called.
+Some settings are a deployment fact, such as a hostname, a port, a path tied to a volume or a credential. Others are an editorial decision that whoever runs the site revisits without wanting to ask a developer, like what the search box says or what a new academic year is called.
 
 A feature marks the second kind by declaring a schema, and the `settings` feature renders a panel for it automatically. There is no per-feature panel code.
 
@@ -166,7 +166,7 @@ register_settings(
 )
 ```
 
-`env` names the variable the field shadows. State it whenever the variable is not named after the feature: the theme's `site_name` field shadows `SITE_NAME`, not `THEME_SITE_NAME`. Left out, it is `<FEATURE>_<KEY>` uppercased.
+`env` names the variable the field shadows. State it whenever the variable is not named after the feature. The theme's `site_name` field shadows `SITE_NAME`, not `THEME_SITE_NAME`. Left out, it is `<FEATURE>_<KEY>` uppercased.
 
 ### Which value wins
 
@@ -204,7 +204,7 @@ The whole store is read once per request and memoised, so a schema with six fiel
 
 ### What not to make editable
 
-A URL segment, a path, a port, or anything read while the app is starting up. Routes are built from `SEARCH_PATH` at registration time, so a value typed into a panel would change nothing until a restart and would look broken in the meantime. Credentials never belong in a form either: a panel that can read a password back is a panel that shows it to whoever gets in.
+A URL segment, a path, a port, or anything read while the app is starting up. Routes are built from `SEARCH_PATH` at registration time, so a value typed into a panel would change nothing until a restart and would look broken in the meantime. Credentials never belong in a form either, because a panel that can read a password back is a panel that shows it to whoever gets in.
 
 ---
 
@@ -213,6 +213,6 @@ A URL segment, a path, a port, or anything read while the app is starting up. Ro
 {: .important }
 > Secrets, hostnames, ports, paths tied to a volume, and anything that differs between machines. `pyproject.toml` is committed; `docker/.env` is not.
 
-A URL segment is worth singling out, because getting it wrong is invisible until somebody clicks. `COURSES_PAGE_SEGMENT` decides the word pages are served under, and a wiki replacing an older one has to answer to whatever that one served: EGC's material links between its own pages 1,388 times, every link written as `/documento/`, and taking the feature's default of `/pagina/` turned every one of them into a 404 while the site itself looked perfectly healthy.
+A URL segment is worth singling out, because getting it wrong is invisible until somebody clicks. `COURSES_PAGE_SEGMENT` decides the word pages are served under, and a wiki replacing an older one has to answer to whatever that one served. EGC's material links between its own pages 1,388 times, every link written as `/documento/`, and taking the feature's default of `/pagina/` turned every one of them into a 404 while the site itself looked perfectly healthy.
 
 `ARCHIVE_DIR` is the example worth keeping in mind. In development it is a plain path and belongs in the product's `[tool.splent.config]`. In production it is also the mount target of a named volume declared in `docker-compose.prod.yml`, so it stays in `.env.prod.example` next to the volume it has to match, and wins there.

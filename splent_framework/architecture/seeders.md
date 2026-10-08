@@ -24,7 +24,7 @@ Seeders populate the database with initial or test data. One per feature, execut
 
 ## What they do
 
-When you need users, sample data, or configuration records in the database, you write a seeder. The CLI runs all seeders in the right order so dependencies are satisfied (auth before profile, notes before notes_tags).
+When you need users, sample data, or configuration records in the database, you write a seeder. The CLI runs all seeders in the right order so dependencies are satisfied (for instance auth before a feature whose rows reference users).
 
 ---
 
@@ -48,7 +48,7 @@ Implement `run()` with your seeding logic. Call `self.seed(data)` to bulk insert
 
 ---
 
-## Real example of a profile seeder
+## Example of a profile seeder (illustrative)
 
 Profile depends on auth, so users must exist first. The seeder can safely assume users are already seeded because execution order follows UVL constraints.
 
@@ -110,9 +110,9 @@ No manual priority attribute. The UVL constraints handle it.
 ## Convention
 
 - One `seeders.py` per feature
-- One seeder class per file
-- `db:seed` discovers it by finding the first class that extends `BaseSeeder`
-- Name it whatever you want (`AuthSeeder`, `NotesSeed`, etc.)
+- One or more seeder classes per file
+- `db:seed` instantiates every class in the module that extends `BaseSeeder` and runs each one
+- Name them whatever you want (`AuthSeeder`, `NotesSeed`, etc.)
 
 ---
 

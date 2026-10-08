@@ -59,6 +59,6 @@ If neither `--dev` nor `--prod` is provided, `SPLENT_ENV` is used (defaults to `
 
 Identifies the main product container as the one with `/workspace` mounted and opens `bash` inside it (falls back to `sh` if `bash` is not available). Use `--service` to target a different container of the product stack by its Docker Compose service name (for example `<product>_db`).
 
-The command looks in the product's own Compose project, `<product>_<env>`. A deployment started with [`product:deploy`](/cli/product/deploy) runs under `<product>_deploy`, which `--prod` does not reach; use `docker exec -it <product>_web_deploy bash` there.
+The command looks in the product's own Compose project, `<product>_<env>`. A deployment started with [`product:deploy`](/cli/product/deploy) runs under `<product>_deploy` and its web container mounts nothing, so that lookup cannot see it. With `--prod`, when no container of `<product>_prod` is found, the command falls back to the running `<product>_web_deploy` container, so `splent product:shell --prod` reaches the deployment. `--service` has no such fallback. It runs `docker compose exec` against `<product>_prod`, so for another container of the deployment use `docker exec -it <container> bash`.
 
 Use `--cmd` to run automation or one-off tasks without an interactive session.

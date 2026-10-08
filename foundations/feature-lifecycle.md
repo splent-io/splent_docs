@@ -12,7 +12,7 @@ nav_order: 1
 A feature is not just a Python module. It has an explicit lifecycle that spans configuration, installation, database evolution, and runtime activation.
 
 ```
-(absent) → [cached] → [declared] → [installed] → [migrated] → [active] ⇄ [disabled]
+(absent) → [cached] → [declared] → [installed] → [migrated] → [active]
 ```
 
 - [States](/foundations/feature-lifecycle/states). What each state means and how to reach it
@@ -28,5 +28,5 @@ State transitions are triggered by CLI commands, startup scripts, and the Flask 
 |-------|--------|--------|---------------------|
 | Configuration | declared | `pyproject.toml` + symlinks | `feature:add`, `feature:attach`, `product:resolve` |
 | Environment | installed | Python environment, pip | `00_install_features.sh` |
-| Persistence | migrated | Database schema (Alembic) | `db:upgrade`, `db:migrate` |
+| Persistence | migrated | Database schema (Alembic) | `db:upgrade`, `db:reset` |
 | Runtime | active, disabled | Flask app, blueprints | `FeatureManager.register_features()` |

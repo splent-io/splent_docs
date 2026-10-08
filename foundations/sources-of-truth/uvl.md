@@ -77,7 +77,7 @@ anything) looks in the same places on disk, in the same order, through
    any other cached `<name>@*` copy.
 3. **(Legacy)** `[tool.splent.uvl].file`, read from `<product>/uvl/<file>`.
 
-If none is on disk the runtime does not fail: features are loaded in
+If none is on disk the runtime does not fail. Features are loaded in
 `pyproject.toml` order, which a pinned product already ships correct.
 
 Products reference an SPL by name **and** by DOI in `pyproject.toml`,
@@ -92,7 +92,7 @@ mirror = "uvlhub.io"
 doi = "10.5281/zenodo.23076870"
 concept_doi = "10.5281/zenodo.18873371"
 version = "v4"
-file = "sample_splent_spl.uvl"
+file = "sample_splent_app.uvl"
 ```
 
 `doi` pins the exact bytes, the way `org/repo@version` pins a feature.
@@ -171,7 +171,7 @@ constraints
 
 ### Features block
 
-Each feature is declared under a `mandatory`, `optional` or `alternative` group below the product root. `session_type` is an abstract feature with no package of its own: its `alternative` group means a product picks exactly one session backend. The `{org, package}` attributes link the UVL name to its SPLENT package identity.
+Each feature is declared under a `mandatory`, `optional` or `alternative` group below the product root. `session_type` is an abstract feature with no package of its own, and its `alternative` group means a product picks exactly one session backend. The `{org, package}` attributes link the UVL name to its SPLENT package identity.
 
 ### Constraints block
 
@@ -211,7 +211,7 @@ This downloads the canonical model into `.splent_cache/spls/` using the DOI reco
 
 ### Creating from scratch
 
-For new SPLs, use `spl:create <name>` (available in detached mode) to scaffold `splent_spl_<core>/`. Edit the `.uvl` file, then publish it.
+For new SPLs, use `spl:create <name>` to scaffold `splent_spl_<core>/`. It runs only in detached mode, with no product selected (`splent product:deselect` first if one is). Edit the `.uvl` file, then publish it.
 
 ```bash
 splent login

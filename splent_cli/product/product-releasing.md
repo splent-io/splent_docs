@@ -24,4 +24,4 @@ Build compiles, deploy runs, release publishes. [Build, deploy and release](/fou
 | [`product:release`](/cli/product/release) | Bump version, tag, publish to the forge, PyPI and Docker Hub |
 
 {: .note }
-> `product:release` will refuse to proceed if any feature is in editable mode. All features must be pinned to a released version before releasing the product. Use `feature:release` followed by `feature:attach` to pin editable features first.
+> `product:release` will refuse to proceed if any feature is in editable mode, in any of the three lists (`features`, `features_dev`, `features_prod`). All features must be pinned to a released version before releasing the product. Use `feature:release` followed by `feature:attach` to pin editable features first.

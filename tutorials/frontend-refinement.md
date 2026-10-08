@@ -125,7 +125,7 @@ There are two changes from the original.
 
 1. **Service proxy**. `service_proxy("NotesService")` replaces the direct `NotesService()` import. It looks and works the same way (`notes_service.get_by_user(...)`) but resolves the service at request time instead of at module load. This means when `notes_tags` overrides the service with `NotesServiceWithTags`, the routes automatically use the refined version.
 
-2. **Extra form fields**. The `create` route collects any form field not in `FORM_BASE_FIELDS` and passes it as `**extra` to the service. `csrf_token` belongs in that set: it is in every form, and passed on to the model it would fail with `TypeError: 'csrf_token' is an invalid keyword argument for Notes`. This way, when a hook injects a `tags` input into the form, the value flows through to `NotesServiceWithTags.create()` (which knows how to normalize it) without the base route having to know about tags.
+2. **Extra form fields**. The `create` route collects any form field not in `FORM_BASE_FIELDS` and passes it as `**extra` to the service. `csrf_token` belongs in that set. It is in every form, and passed on to the model it would fail with `TypeError: 'csrf_token' is an invalid keyword argument for Notes`. This way, when a hook injects a `tags` input into the form, the value flows through to `NotesServiceWithTags.create()` (which knows how to normalize it) without the base route having to know about tags.
 
 {: .note }
 > Why not import `NotesService` directly? Because Python creates the instance when the module loads, before `notes_tags` has registered its override. The proxy delays resolution until request time, when all features are loaded. Same pattern Flask uses with `current_app`.
@@ -203,7 +203,7 @@ splent feature:refine splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t7-refine"}
 
-Since Tutorial 6 already configured the refinement, it first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**: it rewrites the `[tool.splent.refinement]` section, and keeps the code you wrote. Then give the same answers as in Tutorial 6 (`6` for notes, `1` for the `Notes` model, `1` for `NotesService`, **Enter** for templates) until it reaches the new question, the hook slots.
+Since Tutorial 6 already configured the refinement, it first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**. It rewrites the `[tool.splent.refinement]` section, and keeps the code you wrote. Then give the same answers as in Tutorial 6 (`6` for notes, `1` for the `Notes` model, `1` for `NotesService`, **Enter** for templates) until it reaches the new question, the hook slots.
 
 ```
   Hook slots (fill with register_template_hook)
@@ -414,7 +414,7 @@ splent product:restart
 ```
 {: .e2e-cli data-e2e="t7-readd"}
 
-The tags field, the filter bar and the badges are back. The code is fully reversible; the data is not: the rollback dropped the `tags` column, so the tags you typed before are gone. Create a note with tags again and they show up as before.
+The tags field, the filter bar and the badges are back. The code is fully reversible, the data is not. The rollback dropped the `tags` column, so the tags you typed before are gone. Create a note with tags again and they show up as before.
 
 ---
 

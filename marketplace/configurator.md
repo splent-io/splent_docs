@@ -53,12 +53,16 @@ A valid configuration ends in the exact command sequence, ready to copy.
 ```
 splent product:create my_app --spl marketplace_spl
 splent product:select my_app
-splent feature:add splent-io/splent_feature_theme
-splent feature:add splent-io/splent_feature_auth
+splent feature:install splent-io/splent_feature_theme
+splent feature:install splent-io/splent_feature_auth
 ...
 splent product:resolve
 splent product:derive --dev
 ```
+
+The block uses [`feature:install`](/cli/feature/install) rather than
+`feature:add`, because it clones each feature when it is not in the
+workspace yet. The recipe works from an empty workspace.
 
 Nothing is executed on your behalf and no account is involved. The
 configurator's only output is commands you run in your own workspace.

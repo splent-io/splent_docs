@@ -162,7 +162,7 @@ The `PYTHONPATH` for every pytest session includes the `src/` directory of **all
 
 ## Requirements
 
-Tests run **where the product runs**. From the CLI container, `feature:test` re-runs itself inside the product's web container (`<product>_web`) with `docker exec`, passing the same arguments, and exits with that run's exit code. A feature's tests import the feature and its dependencies, and those are installed in the product image, not in the CLI's. If the web container is not running, the command stops:
+Tests run **where the product runs**. From the CLI container, `feature:test` re-runs itself inside the product's web container (`<product>_web`) with `docker exec`, passing the same arguments, and exits with that run's exit code. A feature's tests import the feature and its dependencies, and those are installed in the product image, not in the CLI's. If the web container is not running, the command stops with this message.
 
 ```
   my_first_app_web is not running, so the tests would run against the CLI's own

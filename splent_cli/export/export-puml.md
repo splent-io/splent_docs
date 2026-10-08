@@ -35,7 +35,7 @@ By default, `export:puml` generates a **feature model** diagram. Use flags to se
 | _(none)_ | Feature model | Components with contracts (routes, models, services, hooks, env vars) + UVL constraints |
 | `--classes` | UML class diagram | SQLAlchemy models with attributes, types, PKs, unique, nullable, methods, FK relationships with cardinality |
 | `--deps` | Dependency graph | Clean feature nodes (colored by mandatory/optional) + `requires` arrows |
-| `--deployment` | Docker deployment | Containers, images, ports, volumes, networks, and dependencies |
+| `--deployment` | Docker deployment | Containers, images, ports, volumes and `depends_on` links, all drawn inside one `splent_network` cloud |
 
 ## Output options
 
@@ -47,6 +47,8 @@ By default, `export:puml` generates a **feature model** diagram. Use flags to se
 | `-o`, `--output PATH` | Custom output path (without extension) |
 
 Files are saved to `<product>/exports/puml/` by default.
+
+The command is not purely read-only. Before drawing, it checks every feature the product declares for a stale contract (a `[tool.splent.contract]` older than the feature's source). When it finds any, it lists them and asks `Update stale contracts now?`. Answering yes rewrites those features' `pyproject.toml`, the same as `feature:contract --write`; answering no draws from the contracts as they are. Resolving the UVL model can also download it into `.splent_cache/spls/` when only the DOI is known. Everything else it writes goes under `exports/puml/`.
 
 ## Examples
 
@@ -72,7 +74,7 @@ splent export:puml --classes -o docs/diagrams/models --pdf
 
 ## Feature model (default)
 
-Generates a component diagram showing all features declared in `pyproject.toml` with the following details.
+Generates a component diagram showing every feature of the UVL model, whether or not the product declares it in `pyproject.toml`, with the following details.
 
 - **Cardinality**. Mandatory or optional (from UVL)
 - **Contract details**. Routes, blueprints, models, services, hooks, docker, env vars (from `[tool.splent.contract]` in each feature's `pyproject.toml`)
@@ -142,7 +144,7 @@ The output is written to `exports/puml/<product>_deps.puml`.
 
 ## Deployment diagram (`--deployment`)
 
-Reads all `docker-compose.yml` files (product + features + CLI) and generates a deployment diagram showing the following.
+Reads the product's `docker/docker-compose.dev.yml` (or `docker-compose.yml`), the same file from the `docker/` directory of each feature in the UVL model that has one, and `splent_cli/docker/docker-compose.yml`, and generates a deployment diagram showing the following.
 
 - **Containers** with appropriate shapes.
   - `node` for application containers
@@ -169,7 +171,7 @@ If the product names no SPL, it falls back to the **legacy** `[tool.splent.uvl].
 
 ## Refinement mixins
 
-When generating class diagrams (`--classes`), features that declare `[tool.splent.refinement].extends.models` in their `pyproject.toml` are handled specially. Mixin classes (classes defined without explicit base classes) are detected and their attributes and methods are merged into the target model in the diagram. This means the class diagram reflects the fully composed model, not the raw source files.
+When generating class diagrams (`--classes`), features that list entries under `[tool.splent.refinement.extends]` `models` in their `pyproject.toml`, each naming a `target` model and a `mixin` class, are handled specially. The named mixin class is looked up in that feature's own `models.py` and its attributes and methods are merged into the target model in the diagram. Nothing is detected from the source; an entry without `target` or `mixin`, or whose mixin class is not found, is skipped. This means the class diagram reflects the fully composed model, not the raw source files.
 
 ---
 

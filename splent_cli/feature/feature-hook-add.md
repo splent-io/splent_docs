@@ -66,6 +66,7 @@ Replace the stub body with a `render_template(...)` call or any HTML string. The
 
 ## Requirements
 
+- A product must be selected (`SPLENT_APP` set).
 - The feature must be editable (no `@version` suffix). Versioned snapshots are immutable.
 - The slot name must not already be registered in `hooks.py`.
 - The function name must not already be used in `hooks.py`.

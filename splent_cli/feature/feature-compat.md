@@ -56,6 +56,12 @@ splent feature:compat splent_feature_auth splent_feature_profile --min-severity 
 
 ---
 
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).
+
+---
+
 ## See also
 
 - [`product:validate`](/cli/product/validate). Full product validation (SAT + contracts + dependencies)

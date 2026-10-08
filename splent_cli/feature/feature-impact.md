@@ -35,7 +35,7 @@ Accepts a short name (`auth`) or full package name (`splent_feature_auth`).
 
 The command reads the product's UVL constraints and builds a bidirectional dependency graph. Only features declared in the product take part.
 
-The UVL is the product's SPL model (`[tool.splent].spl`), found offline: the working copy `splent_spl_<name>/` first, then the cache `.splent_cache/spls/<name>@<version>/`. A product that still uses the legacy `[tool.splent.uvl].file` reads `<product>/uvl/<file>`. With no model on disk the command stops with `No UVL file found — cannot compute impact.`; run [`spl:fetch`](/cli/spl/fetch) first.
+The UVL is the product's SPL model (`[tool.splent].spl`), found offline, in the working copy `splent_spl_<name>/` first, then in the cache `.splent_cache/spls/<name>@<version>/`. A product that still uses the legacy `[tool.splent.uvl].file` reads `<product>/uvl/<file>`. With no model on disk the command stops with `No UVL file found — cannot compute impact.`; run [`spl:fetch`](/cli/spl/fetch) first.
 
 1. **Depends on**. Features this one requires to work (direct and transitive)
 2. **Depended on by**. Features that would break if this one were removed (direct and transitive)

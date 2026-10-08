@@ -23,7 +23,7 @@ my_product/
 └── features/               ← symlinks to the features it uses
 ```
 
-Features are not copied into the product. Pinned features are symlinked from `.splent_cache/features/`, editable ones from the workspace root, and both are installed as editable pip packages. The UVL variability model is not stored in the product either: `[tool.splent].spl` names the SPL and `[tool.splent.spl_model]` pins its DOI on UVLHub (see [`spl:pin`](/cli/spl/pin)). Legacy products may still carry a `uvl/` directory.
+Features are not copied into the product. Pinned features are symlinked from `.splent_cache/features/`, editable ones from the workspace root, and both are installed as editable pip packages. The UVL variability model is not stored in the product either. `[tool.splent].spl` names the SPL and `[tool.splent.spl_model]` pins its DOI on UVLHub (see [`spl:pin`](/cli/spl/pin)). Legacy products may still carry a `uvl/` directory.
 
 ---
 
@@ -62,7 +62,7 @@ product:down     →  stop all services
 
 ## Environments
 
-Most product commands accept `--dev` or `--prod`. If neither is provided, `SPLENT_ENV` is used (defaults to `dev`). Each environment maps to a separate Docker Compose file.
+Most product commands accept `--dev` or `--prod`. If neither is provided, `SPLENT_ENV` is used, and `dev` when it is not set either. Three commands do not fall back to `dev`: `product:env` and `product:derive` require `--dev` or `--prod`, and `product:up` requires one of them or `SPLENT_ENV`. Each environment maps to a separate Docker Compose file.
 
 ```
 docker/docker-compose.dev.yml

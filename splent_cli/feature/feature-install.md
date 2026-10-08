@@ -163,7 +163,7 @@ The UVL defines the variability model of the SPL, which features *can* coexist a
 ## Requirements
 
 - A product must be selected (`splent product:select`).
-- `SPLENT_APP` and `SPLENT_ENV` must be set.
+- `SPLENT_APP` must be set. `SPLENT_ENV` is optional and defaults to `dev`. It selects the environment (dev or prod) used for the dependency check, the env merge and the Docker services.
 - For pinned mode, the forge (`git.splent.io` by default) must be reachable, to fetch tags and clone, unless `--version` names a version already in the cache.
 - For editable mode, the repository must be accessible via SSH or HTTPS.
 

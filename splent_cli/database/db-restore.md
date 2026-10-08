@@ -29,14 +29,16 @@ splent db:restore FILENAME [--yes]
 Restore with confirmation prompt.
 
 ```
-splent db:restore dump_20250101_120000.sql
+splent db:restore dump_splentdb_20250101_120000.sql
 ```
 
 Restore without prompting (e.g. in CI).
 
 ```
-splent db:restore dump_20250101_120000.sql --yes
+splent db:restore dump_splentdb_20250101_120000.sql --yes
 ```
+
+`db:dump` names its files `dump_<database>_YYYYMMDD_HHMMSS.sql`, with `.gz` appended when compressed. Any `.sql` or `.sql.gz` file works here, whatever its name.
 
 ---
 
@@ -50,7 +52,7 @@ splent db:restore dump_20250101_120000.sql --yes
 
 ## Description
 
-Reads connection credentials from the workspace `.env` file (`MARIADB_HOSTNAME`, `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`) and imports the given SQL file into the active database.
+Reads the connection credentials (`MARIADB_HOSTNAME`, `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`) from the environment and imports the given SQL file into the active database. With a product selected, the CLI loads those variables from `<product>/docker/.env`, or from `<product>/docker/.env.deploy` while production is deployed. The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
 
 Unless `--yes` is passed, the command asks for confirmation before proceeding, since the operation overwrites all existing data.
 
@@ -75,6 +77,6 @@ This operation is destructive. All existing data in the target database will be 
 Pairs with `db:dump`.
 
 ```
-splent db:dump                             # export
-splent db:restore dump_20250101_120000.sql # import
+splent db:dump                                      # export
+splent db:restore dump_splentdb_20250101_120000.sql # import
 ```

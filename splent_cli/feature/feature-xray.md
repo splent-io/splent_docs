@@ -97,7 +97,7 @@ The layout slots are read from the product's `[tool.splent.layout]` (`base_templ
 
 ### Feature sections
 
-For a feature that declares `[tool.splent.contract.extensible]`, the extensible points that are in use are listed: overridden or extended by a refinement, or (for hooks) filled by another feature. With `--full`, every extensible point is listed, idle ones marked `(extensible)`. A feature that declares no extensible points lists what its contract provides. A refiner lists what it overrides (`→`) or extends and adds (`+`). Features with nothing to show are collected on one line.
+For a feature that declares `[tool.splent.contract.extensible]`, the extensible points that are in use are listed, meaning those overridden or extended by a refinement, or (for hooks) filled by another feature. With `--full`, every extensible point is listed, idle ones marked `(extensible)`. A feature that declares no extensible points lists what its contract provides. A refiner lists what it overrides (`→`) or extends and adds (`+`). Features with nothing to show are collected on one line.
 
 This is the static view of what the `RefinementRegistry` applies at runtime, built from each feature's `[tool.splent.refinement]`.
 

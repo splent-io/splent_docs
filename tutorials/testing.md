@@ -205,7 +205,7 @@ def test_delete_note(test_app, auth_test_user):
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py"}
 
-Integration tests use the real test database. The `test_app` fixture creates all tables, and each test function runs in its own transaction that is rolled back automatically.
+Integration tests use the real test database. The `test_app` fixture builds the app once per session. The `test_client` fixture, which `auth_test_user` depends on, drops and recreates every table before each test, so every test starts from an empty database. There is no transaction rollback. Whatever a test writes stays until the next test resets the tables.
 
 ---
 

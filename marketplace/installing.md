@@ -54,12 +54,15 @@ The CLI resolves the index **local-first**.
    `feature:search` falls back to listing the organisation's repositories
    live on the forge (`splent-io` on `git.splent.io` by default).
 
-Build the local copy yourself whenever you want, offline from the
-workspace or from the forge.
+Build the local copy yourself whenever you want. By default
+`marketplace:index` reads every feature contract at its latest tag on the
+forge and the product lines from the marketplace, so it needs the
+network. `--local` is the offline path. It indexes the editable features
+and the SPL models already in the workspace instead.
 
 ```
-splent marketplace:index --local
 splent marketplace:index
+splent marketplace:index --local
 ```
 
 See [`marketplace:index`](/cli/marketplace/index) for all sources and
@@ -71,17 +74,21 @@ options.
   the released tags, caches the chosen version under `.splent_cache/`, and
   registers it in the product (or clones it editable at the workspace
   root). PyPI is not involved.
-- **Production** installs from **PyPI**.
-  [`product:build`](/cli/product/build) builds the production image by
-  `pip install`-ing every pinned feature from PyPI, and its pre-flight
-  fails features that were never published there. Releasing to PyPI is
-  part of [`feature:release`](/cli/feature/release).
+- **Production** installs from **PyPI**, with the **git tag** as the
+  fallback. [`product:build`](/cli/product/build) builds the production
+  image by `pip install`-ing every pinned feature, from PyPI when the
+  release is there and from its tag on the forge otherwise. Its pre-flight
+  checks both channels. It fails only when a feature has no version, or
+  when a pinned version is on neither channel. A feature found only as a
+  tag is reported and the build goes on. Releasing to PyPI is part of
+  [`feature:release`](/cli/feature/release).
 
 ## Private features
 
 Features in private repositories on the forge work through the same flow. Set
-`GITHUB_USER` (your forge username) and `SPLENT_FORGE_TOKEN` in the
-workspace `.env` (`GITHUB_TOKEN` is still read as a fallback) so
+`SPLENT_FORGE_USER` (your forge username) and `SPLENT_FORGE_TOKEN` in the
+workspace `.env` (`GITHUB_USER` and `GITHUB_TOKEN` are still read as
+fallbacks) so
 `feature:install`, `feature:clone` and the live search can authenticate
 (a token also raises the API rate limit for public repos). See
 [Tokens setup](/cli/tokens-setup). A private feature will not appear in

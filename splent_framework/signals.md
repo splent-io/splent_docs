@@ -24,7 +24,10 @@ Signals provide event-driven pub/sub for inter-feature communication. A producer
 
 ## The problem of tight coupling between features
 
-When a user registers, the profile feature needs to create a `UserProfile`. Without signals, the auth feature has to know about profile and call it directly.
+When a user registers, a profile feature needs to create a `UserProfile`. Without signals, the auth feature has to know about profile and call it directly.
+
+{: .note }
+`splent_feature_profile` and `splent_feature_billing` are illustrative in this section. They are not shipped features; they stand for any feature that reacts to a registration. The `user-registered` signal itself is real, auth defines and emits it, and the shipped producer and consumer pair is shown further down.
 
 ### Without signals (the wrong way)
 
@@ -41,7 +44,7 @@ class AuthenticationService:
         db.session.add(user)
         db.session.commit()
 
-        # Auth knows about profile — tight coupling
+        # Auth knows about profile, tight coupling
         profile = UserProfile(user_id=user.id, name=name, surname=surname)
         db.session.add(profile)
         db.session.commit()
@@ -58,14 +61,14 @@ This creates three problems.
 ### With signals (the right way)
 
 ```python
-# splent_feature_auth/signals.py  — auth defines the signal
+# splent_feature_auth/signals.py. Auth defines the signal
 from splent_framework.signals.signal_utils import define_signal
 
 user_registered = define_signal("user-registered", "splent_feature_auth")
 ```
 
 ```python
-# splent_feature_auth/services.py  — auth emits it
+# splent_feature_auth/services.py. Auth emits it
 from splent_io.splent_feature_auth.signals import user_registered
 
 class AuthenticationService:
@@ -81,7 +84,7 @@ class AuthenticationService:
 ```
 
 ```python
-# splent_feature_profile/signals.py  — profile reacts
+# splent_feature_profile/signals.py. Profile reacts (illustrative)
 from splent_framework.signals.signal_utils import connect_signal
 
 @connect_signal("user-registered", "splent_feature_profile")
@@ -124,71 +127,90 @@ A producer feature defines a signal using `define_signal()` from `splent_framewo
 **File**. `splent_feature_auth/signals.py`
 
 ```python
+"""
+Signals emitted by the auth feature.
+
+Other features can listen to these signals to react to auth events
+without importing auth's internal modules.
+"""
+
 from splent_framework.signals.signal_utils import define_signal
 
 user_registered = define_signal("user-registered", "splent_feature_auth")
 ```
 
-`define_signal(name, provider)` returns a blinker `NamedSignal`. The producer emits the signal by calling `.send()` with keyword arguments.
+`define_signal(name, provider)` returns a blinker `NamedSignal`. The producer emits the signal by calling `.send()` with a sender and keyword arguments. In `AuthenticationService.create_user` (`services.py`), once the user is stored, auth sends the app as sender and passes on every form field it did not consume.
 
 ```python
 from splent_io.splent_feature_auth.signals import user_registered
 
-class AuthenticationService:
-    def register(self, email, password, name, surname):
-        user = User(email=email)
-        # ... save user ...
+# inside create_user(), after user = self.create(**user_data)
+from flask import current_app
 
-        user_registered.send(self, user=user, name=name, surname=surname)
+user_registered.send(current_app._get_current_object(), user=user, **kwargs)
+```
+
+`.send()` returns a list of `(receiver, return_value)` pairs, so a producer can also let listeners answer. That is what `splent_feature_comments` does with `comment-submitting` (`signals.py` and `routes.py`). Any listener may return `False` to veto the submission.
+
+```python
+from splent_framework.signals.signal_utils import define_signal
+
+comment_submitting = define_signal("comment-submitting", "splent_feature_comments")
+comment_created = define_signal("comment-created", "splent_feature_comments")
+```
+
+```python
+results = comment_submitting.send(
+    None, post_id=post_id, form=request.form, remoteip=request.remote_addr
+)
+if any(value is False for _, value in results):
+    # a listener vetoed the submission, so flash a message and redirect back
+    ...
 ```
 
 ---
 
 ## Connecting to a signal (consumer)
 
-A consumer feature listens to a signal using the `@connect_signal()` decorator. If the producer feature is not installed in the product, the handler is silently skipped and nothing crashes.
+A consumer feature listens to a signal using the `@connect_signal()` decorator. If the producer feature is not installed in the product, the handler never fires and nothing crashes.
 
-**File**. `splent_feature_profile/signals.py`
+No shipped feature listens to `user-registered` yet. The shipped consumer is anti-spam. `splent_feature_recaptcha` listens to `comment-submitting` and vetoes the submission when the captcha fails.
+
+**File**. `splent_feature_recaptcha/signals.py` (first handler, module docstring omitted)
 
 ```python
 from splent_framework.signals.signal_utils import connect_signal
-from splent_io.splent_feature_profile.models import UserProfile
-from splent_framework.db import db
 
 
-@connect_signal("user-registered", "splent_feature_profile")
-def on_user_registered(sender, user, **kwargs):
-    """Create a UserProfile when a new user registers."""
-    name = kwargs.get("name", "")
-    surname = kwargs.get("surname", "")
+@connect_signal("comment-submitting", "splent_feature_recaptcha")
+def validate_recaptcha(sender, form=None, remoteip=None, **kwargs):
+    from splent_io.splent_feature_recaptcha.services import RecaptchaService
 
-    if name and surname:
-        profile = UserProfile(user_id=user.id, name=name, surname=surname)
-        db.session.add(profile)
-        db.session.commit()
+    token = form.get("g-recaptcha-response") if form else None
+    return RecaptchaService().verify(token, remoteip)
 ```
 
-`connect_signal(signal_name, listener_feature)` takes the signal name and the listener's feature package name. The listener feature is recorded in the signal registry for introspection.
+`connect_signal(signal_name, listener_feature)` takes the signal name and the listener's feature package name. The listener feature is recorded in the signal registry for introspection. If the signal is not defined yet when the decorator runs (the producer loads later, or is not installed at all), the handler is parked in a pending list. `define_signal()` flushes that list when the producer finally defines the signal, so load order does not matter. If the producer is never installed, the handler simply never fires.
 
 ---
 
 ## The signals.py convention
 
-Every feature has a `signals.py` module at the root of its package. The framework auto-imports this module during feature loading, so signal definitions and connections are registered at startup without any manual wiring.
+A feature may ship a `signals.py` module at the root of its package. It is optional. When it exists, the framework auto-imports it during feature loading (together with `routes`, `models` and `hooks`), so signal definitions and connections are registered at startup without any manual wiring. A feature without one is skipped silently.
 
 ```
-splent_feature_auth/
-  src/splent_io/splent_feature_auth/
+splent_feature_comments/
+  src/splent_io/splent_feature_comments/
     __init__.py
-    signals.py          <-- defines "user-registered"
-    services.py
+    signals.py          <-- defines "comment-submitting" and "comment-created"
+    routes.py
     ...
 
-splent_feature_profile/
-  src/splent_io/splent_feature_profile/
+splent_feature_recaptcha/
+  src/splent_io/splent_feature_recaptcha/
     __init__.py
-    signals.py          <-- connects to "user-registered"
-    models.py
+    signals.py          <-- connects to "comment-submitting"
+    services.py
     ...
 ```
 
@@ -203,15 +225,17 @@ Signals are declared in a feature's `pyproject.toml` contract so that the CLI ca
 ### Provider declares `provides.signals`
 
 ```toml
+# splent_feature_comments/pyproject.toml
 [tool.splent.contract.provides]
-signals = ["user-registered"]
+signals = ["comment-created", "comment-submitting"]
 ```
 
 ### Consumer declares `requires.signals`
 
 ```toml
+# splent_feature_recaptcha/pyproject.toml
 [tool.splent.contract.requires]
-signals = ["user-registered"]
+signals = ["comment-submitting", "contact-submitting"]
 ```
 
 The `feature:contract` command reads these declarations and reports mismatches. If a product includes a feature that requires a signal but no installed feature provides it, the contract check flags the missing dependency.
@@ -227,11 +251,13 @@ splent product:signals
 ```
 
 ```
-  sample_splent_app  --  1 signal(s)
+  sample_splent_app  --  3 signal(s)
 
-  SIGNAL             EMITTED BY            LISTENERS
-  ──────────────────────────────────────────────────────────────
-  user-registered    splent_feature_auth   splent_feature_profile
+  SIGNAL              EMITTED BY               LISTENERS
+  ────────────────────────────────────────────────────────────────────
+  comment-created     splent_feature_comments  (none)
+  comment-submitting  splent_feature_comments  splent_feature_recaptcha
+  user-registered     splent_feature_auth      (none)
 ```
 
 See [`product:signals`](/cli/product/signals) for full usage.
@@ -269,7 +295,7 @@ The registry is a module-level dict that tracks every defined signal, its provid
 | `clear_registry()` | Reset all registrations (used in test teardown) |
 
 {: .note }
-The registry is populated at import time during feature loading. Signal definitions must run before signal connections, which is guaranteed by the topological feature load order (producers load before consumers when UVL constraints are set correctly).
+The registry is populated at import time during feature loading. Definitions and connections may run in any order. A connection made before its signal exists is kept in a pending list inside `signal_utils` and attached by `define_signal()` when the producer loads. One caveat for introspection. `register_listener` only records the listener when the signal is already in the registry, so `product:signals` does not list a consumer that loaded before its producer, even though its handler fires.
 
 ---
 

@@ -30,6 +30,15 @@ it is loaded and whether it matches the file. Sensitive values (names
 containing `TOKEN`, `SECRET`, `PASSWORD` or `KEY`) are masked, keeping the
 first six and last four characters, or fully when short.
 
+The two warnings mean different things. `loaded but differs` is a value the
+shell exported before `.env` changed; the CLI keeps using the shell value,
+because `.env` never overrides a variable the shell already holds, so run
+`source .env` (the tip the command prints) or open a new shell. `not loaded`
+is a variable the shell never exported; the CLI still reads it from `.env`
+on every run, so nothing is wrong unless a script of your own needs it
+exported. Inside the CLI container the shell exports `.env` once, when you
+enter it. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edit).
+
 ### Example output
 
 ```

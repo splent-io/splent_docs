@@ -79,6 +79,12 @@ After pinning, run `splent product:resolve` to update symlinks.
 
 ---
 
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).
+
+---
+
 ## Pairs well with
 
 - `feature:release`. Release features before pinning.

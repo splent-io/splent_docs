@@ -46,13 +46,14 @@ The DOI comes from whatever records it, most authoritative first.
    `[tool.splent.spl_model]` in its own `pyproject.toml`.
 3. A previous fetch, from the `metadata.toml` left in the cache.
 4. The pin the CLI ships for `sample_splent_spl`, so a fresh workspace can
-   fetch the tutorials' line before any product exists:
+   fetch the tutorials' line before any product exists.
 
    ```bash
    splent spl:fetch sample_splent_spl
    ```
 
-The file lands under `.splent_cache/spls/<name>@<version or DOI>/`, next
+The file lands under `.splent_cache/spls/<name>@<version or DOI>/` (plain
+`<name>/` only when the pin records neither), next
 to a `metadata.toml` describing the pin, and nowhere else. A working copy you are editing is never overwritten, and
 deleting the cache costs one download. When you do have a working copy the
 command says so, because that copy is what wins when the model is read.

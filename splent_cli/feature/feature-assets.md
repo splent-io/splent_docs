@@ -114,7 +114,8 @@ below).
 | Features | ~100 | middle |
 | Skins | ~200 | last (highest priority) |
 
-A skin therefore ships its `skin.css` via `register_asset(..., order=200)` so it
+A skin therefore ships its stylesheet, `skin_<name>.css` (for instance
+`skin_arcade.css`), via `register_asset(..., order=200)` so it
 loads after every feature's CSS and can override it. Features stick to the
 default `100`; the theme's own base CSS sits near `0`.
 
@@ -141,8 +142,8 @@ Because the URLs are already ordered and deduped, the template just iterates.
 
 ## Cleared per app
 
-Like the nav registry, the asset registry is cleared per app at feature-load.
-the framework's `FeatureManager` calls `clear_assets()` in `register_features()`
+Like the nav registry, the asset registry is cleared per app at feature load.
+The framework's `FeatureManager` calls `clear_assets()` in `register_features()`
 before loading each product's features. The registry therefore only ever holds
 the assets of **this** product's installed features, so a product only emits
 the CSS/JS it actually uses.

@@ -32,9 +32,10 @@ search box and two filters.
 | **Archetype** | `full`, `light`, `service`, `config` | Derived by source analysis when the contract is generated |
 | **Category** | e.g. `content`, `infrastructure`, `integration` | The `category` field authors set once in the contract (preserved across regeneration) |
 
-The free-text search matches name, repo, description and tags. The same
-query semantics are available offline in the CLI via
-[`feature:search`](/cli/feature/search).
+The free-text search matches name, repo, description and tags.
+[`feature:search`](/cli/feature/search) in the CLI runs the same kind of
+substring match offline, and also looks at the services and models a
+feature provides.
 
 ### Better search, automatically
 

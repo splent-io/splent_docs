@@ -37,7 +37,7 @@ If neither `--dev` nor `--prod` is given, `SPLENT_ENV` is used (defaults to `dev
 ### Default (no flags)
 
 1. Finds the product's web container
-2. Resolves symlinks and detects feature changes (new, removed, mode switches). Installs any changed features via `pip`.
+2. Re-resolves the feature symlinks (`product:resolve` without `--force`), then compares the features declared in `pyproject.toml` with `pip list` inside the container and installs with `pip install -e` every declared feature that is not installed yet (an editable one from `/workspace/<feature>`, a pinned one from its symlink under `features/`). Nothing is uninstalled, and a feature that is installed but switched mode (editable to pinned or back) is not reinstalled; use `--full` for that. If any install fails, the restart is aborted.
 3. **Restarts feature Docker containers** (nginx, redis, etc.) in UVL dependency order. Progress is shown per feature.
    ```
        ⏳ redis ✓
@@ -45,10 +45,7 @@ If neither `--dev` nor `--prod` is given, `SPLENT_ENV` is used (defaults to `dev
    ```
 4. Kills running Flask/watchmedo/gunicorn processes
 5. Loads the current `docker/.env` file into the process environment
-6. Re-runs the start script, `scripts/05_0_start_app_dev.sh`
-
-{: .note }
-> In prod mode the default path looks for `scripts/05_0_start_app_prod.sh`, which the product template does not generate (the production start script is `05_1_start_app_prod.sh`). Use `--prod --full` to restart a production container.
+6. Re-runs the start script, `scripts/05_0_start_app_dev.sh` in dev. With `--prod`, it restarts the production container's app with `scripts/05_1_start_app_prod.sh`.
 
 Feature containers are restarted first so that services like Redis or Nginx pick up configuration changes before Flask starts. Updated `.env` variables are picked up automatically.
 

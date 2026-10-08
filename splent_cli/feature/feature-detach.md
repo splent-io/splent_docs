@@ -85,7 +85,7 @@ Roll back the feature's migrations before detaching to avoid leaving orphaned ta
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
 - `pyproject.toml` must exist in the product root.
-- The feature version must be currently linked in the product.
+- The version is not checked against what is linked. The pin is dropped wherever `pyproject.toml` has it, the symlink and the manifest entry are removed if present, and `removed from pyproject.toml` is reported either way.
 
 ---
 

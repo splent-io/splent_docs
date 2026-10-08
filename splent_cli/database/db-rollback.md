@@ -40,7 +40,7 @@ splent db:rollback splent_feature_auth --cascade
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `--steps N` | `1` | Number of migrations to roll back |
+| `--steps N` | `1` | Number of migrations to roll back. Applies to the target feature and to each dependent rolled back with it |
 | `--cascade` | off | Also rollback dependent features without asking |
 
 ---
@@ -59,7 +59,9 @@ $ splent db:rollback splent_feature_auth
   Roll back dependents first, then this feature? [y/N]:
 ```
 
-If you confirm, it rolls back the dependents in reverse UVL order first, then the target feature. This prevents FK constraint violations (e.g., dropping `user` table while `note` table still has a FK to it).
+If you confirm, it rolls back the dependents first, then the target feature. This prevents FK constraint violations (e.g., dropping `user` table while `note` table still has a FK to it).
+
+Only direct dependents count, the features whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`); a feature that depends on `notes` is not rolled back with `auth`. Each dependent is rolled back the same `--steps` number of migrations as the target. They are processed in the reverse of the order their constraints appear in the UVL file, not in a topological order.
 
 ---
 
@@ -107,7 +109,7 @@ This is useful when you want to regenerate migrations from scratch with `db:migr
 
 - `SPLENT_APP` must be set.
 - The database must be reachable.
-- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`): the CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
+- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`). The CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
 
 ---
 

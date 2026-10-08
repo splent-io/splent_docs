@@ -61,3 +61,9 @@ Finds the editable features at the workspace root (`<workspace>/splent_feature_*
 
 {: .note }
 If a feature has uncommitted local changes, `--ff-only` will refuse to pull and report an error. Commit or stash changes before pulling.
+
+---
+
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).

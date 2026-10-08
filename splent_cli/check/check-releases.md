@@ -54,7 +54,7 @@ report silently incomplete for exactly the packages
 |--------|---------|
 | Tagged but not on PyPI | A git tag exists that the package never reached PyPI under |
 | On PyPI with no tag | A published version whose source nobody can find |
-| Tagged with no GitHub release | The tag is there and the release on the forge was never created |
+| Tagged with no release on the forge | The tag is there and the release on the forge was never created |
 
 The third one is answered for **every** tag from one listing of the
 releases, not sampled from the newest tag. A feature released again after
@@ -67,9 +67,9 @@ A package that declares `channels = ["forge"]` (or the old `["github"]`) in
 `[tool.splent.release]` is only checked against the forge, and is reported as
 `forge only by declaration`.
 
-The output says "GitHub" for the forge whichever host it is (the channel
-keeps its historical name). Tags and releases are read from the
-configured forge, [git.splent.io](https://git.splent.io) by default.
+The output says "the forge" for the git side whichever host it is. Tags
+and releases are read from the configured forge,
+[git.splent.io](https://git.splent.io) by default.
 
 ---
 
@@ -99,7 +99,7 @@ splent check:releases
   [OK] splent_feature_auth: 12 version(s) on both channels
   [X]  splent_feature_team
        1 tag(s) not on PyPI: v0.2.1
-  [!]  splent_feature_media: GitHub is rate limiting this token
+  [!]  splent_feature_media: the forge is rate limiting this token
   [.]  splent_feature_notes: never released
 
   ------------------------------------------------------------------
@@ -110,7 +110,7 @@ splent check:releases
     splent release:resume splent_feature_team
 
   1 package(s) could NOT be checked, so this report does not cover them
-    splent_feature_media  GitHub is rate limiting this token
+    splent_feature_media  the forge is rate limiting this token
   Not knowing is not the same as being in sync. Fix the access and run this again.
 ```
 
@@ -121,16 +121,17 @@ Exit status is non zero when anything diverged or could not be checked.
 ## Environment
 
 A token is not required, but without one the forge rate limits the
-listing quickly and private repositories are invisible. This command reads
-the token from `GITHUB_TOKEN` only, not from `SPLENT_FORGE_TOKEN`, and
-without it prints at the end of every run
+listing quickly and private repositories are invisible. The command reads
+the token the way every forge command does, `SPLENT_FORGE_TOKEN` first and
+`GITHUB_TOKEN` as a fallback, the same resolution as
+[`check:forge`](/cli/check/github). Without a token it prints at the end of
+every run
 
 ```
-  Set GITHUB_TOKEN to avoid rate limits on this command.
+  Set SPLENT_FORGE_TOKEN to avoid rate limits on this command.
 ```
 
-On a workspace that only sets `SPLENT_FORGE_TOKEN`, set `GITHUB_TOKEN` to
-the same value for this command.
+naming `GITHUB_TOKEN` instead when `SPLENT_FORGE_HOST=github.com`.
 
 ---
 

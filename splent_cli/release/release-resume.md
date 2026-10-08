@@ -124,7 +124,7 @@ splent release:resume splent_feature_team
 
   Missing
     - build and upload splent_feature_team 0.2.1 to PyPI
-    - create the GitHub release for v0.2.1
+    - create the release for v0.2.1 on the forge
 
   Publish what is missing? [Y/n]
 ```

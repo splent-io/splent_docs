@@ -33,10 +33,12 @@ Turns a plain-language request into a working, tested, wired-up feature. It does
    templates, layout hooks, seeders.
 4. Writes tests at the unit / integration / functional levels using the
    framework fixtures.
-5. Adds the feature to the SPL (`spl:add-feature`, run with no product
-   selected, which auto-detects `=>` dependency constraints and edits the
-   working copy `splent_spl_<name>/` when there is one, otherwise the cached
-   model), installs it into the product (`feature:add`), infers the contract
+5. Adds the feature to the SPL (`spl:add-feature`, which the CLI only
+   accepts with no product selected, so the skill runs `product:deselect`
+   first; it auto-detects `=>` dependency constraints and edits the
+   working copy `splent_spl_<name>/`, creating it from the cached model
+   when there is none), installs it into the product (`feature:add`),
+   infers the contract
    (`feature:contract`) once the product is selected, runs migrations
    (`db:migrate` + `db:upgrade`), and verifies (`feature:test`,
    `feature:xray --validate`, `product:validate`).
@@ -75,14 +77,15 @@ failing area.
 
 - Docker / infra → `check:docker`, `check:infra`
 - `feature:clone` git failures → the `.gitconfig`-is-a-directory trap, then
-  the forge itself: features live on `git.splent.io` (SSH on port 2223),
-  and the credentials are `SPLENT_FORGE_USER` / `SPLENT_FORGE_TOKEN`
+  the forge itself, where features live on `git.splent.io` (SSH on port
+  2223) and the credentials are `SPLENT_FORGE_USER` / `SPLENT_FORGE_TOKEN`
   (`check:forge`, `tokens:setup`)
 - SPL model not found → `spl:info`, `spl:fetch --force` or `spl:pin`
 - missing features → `product:missing` → `product:auto-require`
 - UVL unsatisfiable → `product:validate`, `spl:deps <feature> <spl>`,
-  `spl:configurations <spl>` (the `spl:*` commands run with no product
-  selected)
+  `spl:configurations <spl>` (the CLI refuses the `spl:*` commands,
+  `spl:pin` apart, while a product is selected, so the skill runs
+  `product:deselect` first)
 - migrations → `db:status`, `db:migrate`, `db:rollback`, `db:reset`
 - env / config → `env:list`, `product:env --generate --merge`
 - `SESSION_TYPE: null` → add a session feature

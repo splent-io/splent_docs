@@ -97,6 +97,10 @@ reviewed pull request; the marketplace never accepts pushed data.
 ## Consumers
 
 `marketplace:search` (alias `feature:search`) and `feature:info` read the local index automatically.
-Products of the marketplace web app serve the same file. Set
-`SPLENT_INDEX_URL` to make every workspace consume a published index
-without building it locally.
+The marketplace web app serves the same file, and the published build lives at
+`https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json`.
+Set `SPLENT_INDEX_URL` to that URL to consume it without building locally.
+The local copy in `.splent_cache/marketplace/index.json` wins whenever it
+exists; the URL is fetched only when there is no copy or the consumer is run
+with `--refresh`, and each fetch replaces the copy. See
+[Marketplace](/cli/marketplace#the-model).

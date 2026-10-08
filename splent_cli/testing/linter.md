@@ -8,10 +8,10 @@ permalink: /cli/testing/linter
 nav_order: 3
 ---
 
-# linter
+# lint
 {: .no_toc }
 
-Run Ruff to lint and optionally auto-fix and reformat the project.
+Run Ruff to lint and optionally auto-fix and reformat the project. The command is `splent lint`.
 
 ---
 

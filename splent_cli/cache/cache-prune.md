@@ -53,10 +53,11 @@ Performs a targeted cleanup. It identifies orphaned cache entries (same logic as
 Use `cache:prune` when you want to reclaim disk space from old versions or abandoned features without touching anything still in use.
 
 {: .note }
-`cache:prune` counts a feature as referenced only when a product lists it in
-`[tool.splent].features`. A feature that a product declares **only** in
-`features_dev` or `features_prod` is treated as an orphan and removed, unlike
-[`cache:orphans`](/cli/cache/orphans), which counts all three lists. Check the
+`cache:prune`, [`cache:orphans`](/cli/cache/orphans), `cache:usage` and
+`cache:outdated` share one reader for the product references. It parses each
+product's `pyproject.toml` with `tomllib` and counts a feature as referenced
+when any of `[tool.splent].features`, `features_dev` or `features_prod`
+lists it, so the four commands always agree on what is an orphan. Check the
 list it prints before confirming.
 
 {: .warning }

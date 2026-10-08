@@ -64,7 +64,9 @@ docker exec
 ```
 
 
-If no container is running, the entrypoint is executed **locally**.
+In dev, after the entrypoint returns, the command waits for the web server to answer HTTP on port 5000 inside the container, polling once per second for up to 120 seconds. The dev entrypoint starts Flask in the background and returns at once, and the first start imports every feature, hence the generous limit. Any HTTP status counts as an answer, a 500 included. While waiting it prints `waiting for the web server to answer...`. If the server has not answered when the limit is reached, the command prints `The web server did not answer within 120s. Last lines of /var/log/entrypoint.log:` followed by the last 20 lines of that file, because Flask writes there and not to the container's stdout, so `product:logs` would not show the cause.
+
+If no container is running, the entrypoint is executed **locally** (`No containers found, running locally (<env>)`).
 
 ---
 

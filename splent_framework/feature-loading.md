@@ -134,7 +134,7 @@ Reorders the raw feature list so that every dependency appears before the featur
 3. Run **stable Kahn's topological sort**.
    - Use a min-heap seeded with all zero-in-degree nodes to preserve original order for independent features
    - Detect cycles and raise `FeatureError` if found
-4. Return the reordered `FeatureRef` list
+4. Return the raw entry strings, reordered. `FeatureManager` parses each one into a `FeatureRef` just before loading it
 
 ### Where the UVL comes from
 
@@ -207,7 +207,7 @@ Returns `(src_root, org_ns_dir, pkg_dir)`. Raises `FeatureError` if the layout i
 
 ## Phase 4. Import (`FeatureImporter`)
 
-1. **Resolve symlink** (`FeatureLinkResolver`). Looks for the feature directory under the product's `features/<org_safe>/` directory. Tries `<name>@<version>` first, falls back to `<name>`, then any prefix match.
+1. **Resolve symlink** (`FeatureLinkResolver`). Looks for the feature directory under the product's `features/<org_safe>/` directory. With a version it expects `<name>@<version>`; without one, `<name>`. When that path does not exist it takes the first `<name>@*` entry in sorted order, logging a warning if that is a different version. A pinned entry never falls back to the bare `<name>`. When nothing matches at all, or the layout check of phase 3 fails, `FeatureLoader` does not stop. It assumes the feature is pip-installed, as in a deployed image, skips the `sys.path` step and goes straight to the import, which works because pip already placed the package in `site-packages`.
 2. **Add to sys.path**. Inserts `src_root` into `sys.path` so that `import splent_io.splent_feature_auth` works.
 3. **Import the package**. Imports the feature root package via `importlib.import_module(ref.import_name())`.
 4. **Import submodules**. Attempts to import conventional submodules in order (`routes`, `models`, `hooks`, `signals`). A submodule that does not exist is skipped, in either mode. A submodule that exists but fails to import (for example `routes.py` importing a package nobody installed) raises `FeatureError` naming the missing module.
@@ -301,12 +301,10 @@ These are the hooks the framework calls during feature loading. Define them in y
 ### `__init__.py`
 
 ```python
-from splent_framework.blueprints.base_blueprint import BaseBlueprint
+from splent_framework.blueprints.base_blueprint import create_blueprint
 
-# Required: at least one Blueprint
-splent_feature_auth_bp = BaseBlueprint(
-    "splent_feature_auth", __name__, template_folder="templates"
-)
+# Expected: at least one Blueprint (a warning without it, an error with strict=True)
+auth_bp = create_blueprint(__name__)
 
 # Optional: one-time setup
 def init_feature(app):
@@ -319,6 +317,8 @@ def inject_context_vars(app):
         "auth_enabled": True,
     }
 ```
+
+`create_blueprint(__name__)` names the blueprint after the feature (`splent_io.splent_feature_auth` becomes `auth`), which is the name every `url_for("auth.login")` call, the `auth.assets` route and the refiner template overrides rely on. Constructing `BaseBlueprint("splent_feature_auth", __name__)` by hand gives it another name and breaks all three.
 
 ### `config.py`
 
@@ -353,7 +353,7 @@ All errors during feature loading raise `FeatureError` (importable from `splent_
 from splent_framework.managers.feature_loader import FeatureError
 ```
 
-In `strict=False` mode, `FeatureError` is raised only for hard failures (missing symlink, broken structure, an import error, an exception inside `inject_config` or `init_feature`, a refinement that fails validation). A missing `config.py`, `init_feature` or Blueprint is skipped.
+In `strict=False` mode, `FeatureError` is raised only for hard failures (a feature that is neither linked under `features/` nor importable as a pip-installed package, an import error, an exception inside `inject_config` or `init_feature`, a refinement that fails validation). A missing `config.py` or `init_feature` is skipped, and a feature with no Blueprint loads with a warning in the log.
 
 In `strict=True` mode, a missing `config.py`, `inject_config(app)`, `init_feature(app)`, a feature with no Blueprint, or a Blueprint name collision also raises `FeatureError`. A missing conventional submodule (`routes`, `models`, `hooks`, `signals`) is never an error.
 

@@ -156,7 +156,7 @@ Returns the full `splent.manifest.json`.
 
 ## Integrity check
 
-Use `--integrity` to verify that the manifest reflects the actual state of the system. The check is printed below the status table. Each feature is checked for:
+Use `--integrity` to verify that the manifest reflects the actual state of the system. The check is printed below the status table. Each feature is checked on three points.
 
 - **Symlink**. `<product>/features/<namespace>/<name>[@version]` exists and resolves.
 - **pip**. The package is installed (`pip show`), checked when the manifest says `installed` or later. For a `declared` feature, being installed already is reported as the manifest being behind.

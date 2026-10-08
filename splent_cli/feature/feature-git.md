@@ -57,7 +57,7 @@ Resolves the feature's root directory and executes `git <git_args>` inside it. T
 
 Resolution order.
 
-1. Symlinks in `{product}/features/{namespace}/`, resolved to their target: the workspace root for an editable feature, the cache entry for a pinned one.
+1. Symlinks in `{product}/features/{namespace}/`, resolved to their target, which is the workspace root for an editable feature and the cache entry for a pinned one.
 2. `.splent_cache/features/{namespace}/{name}[@version]/` directly.
 3. The directory `/workspace/{name}/` at the workspace root.
 

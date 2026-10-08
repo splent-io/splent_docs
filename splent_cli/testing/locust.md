@@ -23,7 +23,7 @@ splent locust <feature>
 splent locust:stop
 ```
 
-`splent locust` (CLI 1.13.0 and later) runs Locust inside the product's web container, which already has `splent_framework` and every installed feature importable, so no extra image is built. With no argument, the framework bootstrap discovers every feature's locustfile; naming a feature narrows discovery to that feature through `SPLENT_LOCUSTFILES`. The web interface is served on port 8089, which products scaffolded by 1.13.0 publish; for an older product add `"8089:8089"` to the web service's ports and recreate the container.
+`splent locust` (CLI 1.13.0 and later) runs Locust inside the product's web container, which already has `splent_framework` and every installed feature importable, so no extra image is built. With no argument, the framework bootstrap discovers every feature's locustfile; naming a feature narrows discovery to that feature through `SPLENT_LOCUSTFILES`. Inside the container the web interface listens on port 8089. The host port is the one the product's `docker/docker-compose.dev.yml` maps to 8089. `product:create` sets it to 8089 plus the product's port offset, the same offset it applies to the web and database ports, so several products can run Locust at the same time. For an older product that does not publish 8089, add `"<host port>:8089"` to the web service's ports and recreate the container.
 
 Two prerequisites, both reported with actionable errors when missing. The product must be up (`splent product:up`), and `locust` must be installed in the web image. New products declare it in the dev extras; for an older product add `"locust"` to `[project.optional-dependencies].dev` and rebuild, or install it once with `docker exec <product>_web pip install locust`.
 
@@ -37,18 +37,20 @@ Load tests live in `tests/load/locustfile.py` inside each feature and are **not*
 
 ```
 Command: docker exec -d -e WORKING_DIR=/workspace <product>_web sh -c ...
-Locust is running at http://localhost:8089
+Locust is running at http://localhost:<port>
 Stop it with: splent locust:stop
 ```
 
+`<port>` is the host port the product's compose file maps to 8089.
+
 If a Locust process is already running in the container, it prints `Locust is already running in the product container.` and starts nothing.
 
-With a `<feature>` argument, the feature must have a locustfile in one of these places (relative to the workspace), or the command stops and lists them:
+With a `<feature>` argument, the feature must have a locustfile in one of these places inside the selected product's `features/` directory, or the command stops and lists them. The feature entry may carry a `@version` suffix; the patterns match it either way.
 
-- `features/*/<feature>/tests/load/locustfile.py`
-- `features/*/<feature>/tests/locustfile.py`
-- `features/*/<feature>/src/*/*/tests/load/locustfile.py`
-- `app/features/<feature>/tests/locustfile.py`
+- `<product>/features/<namespace>/<feature>[@version]/tests/load/locustfile.py`
+- `<product>/features/<namespace>/<feature>[@version]/tests/locustfile.py`
+- `<product>/features/<namespace>/<feature>[@version]/src/*/*/tests/load/locustfile.py`
+- `<product>/app/features/<feature>/tests/locustfile.py`, for a product that keeps its features inside the application package
 
 `splent locust:stop` kills the Locust process in the web container and prints `Locust stopped.`. If the container is not running it prints `Container '<product>_web' is not running; nothing to stop.`
 
@@ -81,7 +83,7 @@ To run every feature's load tests in a single Locust session, the framework ship
 Discovery covers the layouts SPLENT products actually use.
 
 - `app/features/<feature>/tests/locustfile.py`. A product that keeps its features inside the application package.
-- `features/<namespace>/<feature>/`. A product composed from installed feature packages, including `tests/load/locustfile.py`. These entries are symlinks into the workspace or the feature cache, and discovery follows them.
+- `features/<namespace>/<feature>[@version]/`. A product composed from installed feature packages. The bootstrap walks this directory and picks up every `locustfile.py` it holds, typically `tests/load/locustfile.py`. These entries are symlinks into the workspace or the feature cache, and discovery follows them.
 
 Paths are resolved relative to `WORKING_DIR`, deduplicated, and sorted. Each locustfile is imported under a module name derived from its feature, so user classes from two features cannot shadow each other.
 
@@ -102,4 +104,4 @@ SPLENT_LOCUSTFILES="load_tests/*.py,extra/locustfile.py" locust -f <path-to>/loc
 
 - The product must be running (`splent product:up`).
 - Locust must be installed in the product web image (dev extras in 1.13.0+ products).
-- Once running, the Locust web UI is available at `http://localhost:8089`. Stop it with `splent locust:stop`.
+- Once running, the Locust web UI is available on the host port the product's compose file maps to 8089 (8089 plus the product's port offset). The command prints the URL. Stop it with `splent locust:stop`.

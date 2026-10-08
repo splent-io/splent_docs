@@ -73,4 +73,10 @@ Re-renders the current scaffold templates and compares them against what is on d
 
 - Features generated before `cli_version` tracking show `(generated with unknown CLI version)`.
 - This command is read-only. To apply changes, use `feature:sync-template`.
-- Looks only in `.splent_cache/features/<namespace>/`: a legacy editable copy there first, otherwise a versioned snapshot. An editable feature at the workspace root is not inspected; if the feature also has a snapshot in the cache, that snapshot is what gets reported.
+- Looks only in `.splent_cache/features/<namespace>/`, at a legacy editable copy there first, otherwise at a versioned snapshot. An editable feature at the workspace root is not inspected; if the feature also has a snapshot in the cache, that snapshot is what gets reported.
+
+---
+
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).

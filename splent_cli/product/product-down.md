@@ -30,7 +30,7 @@ splent product:down [--dev | --prod] [--v]
 | `--prod` | Stop the production deployment (`docker-compose.deploy.yml`). |
 | `--v` | Remove volumes for the product and all its features (asks for confirmation). The flag is spelled with two dashes. |
 
-If neither `--dev` nor `--prod` is provided, the command auto-detects which environment is currently running: if the deployment project has running containers it stops the deployment, otherwise the development environment.
+If neither `--dev` nor `--prod` is provided, the command auto-detects which environment is currently running. If the deployment project has running containers it stops the deployment, otherwise the development environment.
 
 ---
 

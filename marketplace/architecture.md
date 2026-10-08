@@ -31,14 +31,25 @@ collections.
 ```json
 {
   "schema": 1,
-  "generated_at": "2026-09-30T12:01:52+00:00",
-  "generator": "splent_cli/1.23.0",
-  "sources": {"orgs": ["splent-io"], "repos": [], "workspace": false},
+  "generated_at": "2026-10-06T18:01:58+00:00",
+  "generator": "splent_cli/1.26.1",
+  "sources": {
+    "orgs": ["splent-io"],
+    "repos": [],
+    "workspace": false,
+    "marketplace": "https://marketplace.splent.io"
+  },
   "features": [ ... ],
   "spls": [ ... ],
   "collisions": [ ... ]
 }
 ```
+
+`sources` records what the build read. `orgs` and `repos` are the forge
+sources, `workspace` is true for a `--local` build, and `marketplace` is
+the marketplace the SPL lines came from (`null` with `--local`). The
+`marketplace` key is written by CLI 1.26 and later, so an index built by
+an older CLI does not carry it.
 
 ### `features`
 
@@ -82,13 +93,21 @@ holds `registry.toml` (the curated source list), a Forgejo Actions
 workflow (`.forgejo/workflows/build-index.yml`) and the `index.json` that
 workflow commits back. Nothing in it is written by hand except the recipe.
 
-- **Cadence**. On every push, every 6 hours, and on demand
-  (`workflow_dispatch`).
+- **Cadence**. On a push to `main`, except the commit of `index.json`
+  the job makes itself, so a build never retriggers the build. Every 6
+  hours. And on demand, through `workflow_dispatch`.
+- **Rebuild requests**. `feature:release`, `release:resume` and
+  `spl:publish` send that `workflow_dispatch` as their last step, so a
+  new version reaches the published index within a couple of minutes.
+  The request is best effort. It needs `SPLENT_FORGE_TOKEN` with write
+  access to `splent_index`, and when the token is missing or the forge
+  refuses, the command reports it and finishes anyway, because the
+  release is already done. The 6-hour schedule is the safety net.
 - **Build**. Install `splent_framework` and `splent_cli` from
   `git.splent.io`, then run one command,
   `splent marketplace:index --registry registry.toml --output index.json`,
   and commit the result back to the repository, which serves it raw.
-- **Auth**. The contracts are read anonymously: the job blanks both
+- **Auth**. The contracts are read anonymously. The job blanks both
   `SPLENT_FORGE_TOKEN` and `GITHUB_TOKEN`, because the token Forgejo
   injects into a job is scoped to `splent_index` alone and would hide every
   other repository. The only write is the commit of `index.json`. No
@@ -107,19 +126,30 @@ The full option set (orgs, explicit repos, local mode) is documented at
 
 ## Local-first resolution
 
-Every consumer resolves the index the same way, freshest copy first
-with graceful degradation always.
+Every consumer degrades gracefully, but they do not rank the sources
+the same way. The CLI and the configurator are local-first. The web
+catalog takes the newer index.
 
 | Consumer | Order |
 |----------|-------|
-| CLI (`feature:search` / `feature:info`) | Workspace cache (`.splent_cache/marketplace/index.json`) → `SPLENT_INDEX_URL` → live query of the forge |
-| Marketplace web feature | In-memory TTL cache → workspace cache → `SPLENT_INDEX_URL` → last stale copy → empty index |
-| Configurator feature | `MarketplaceService` (soft dependency) → workspace cache → `SPLENT_INDEX_URL` (caching what it fetches) |
+| CLI (`feature:search` / `feature:info`) | Workspace cache (`.splent_cache/marketplace/index.json`) → `SPLENT_INDEX_URL`, fetched when there is no cache or with `--refresh` → live query of the forge |
+| Marketplace web feature | In-memory TTL cache (60 seconds, `SPLENT_INDEX_TTL_SECONDS`) → the newer of the workspace cache and `SPLENT_INDEX_URL` (the published index by default), by `generated_at` → last stale copy → empty index |
+| Configurator feature | `MarketplaceService` (soft dependency, so the web rule when the marketplace feature is installed) → workspace cache → `SPLENT_INDEX_URL` (caching what it fetches) |
 
-The workspace cache wins on purpose. A development checkout's freshly
-built `--local` index may describe features and SPLs that are not
-published yet, while production containers have no workspace cache and
-read the published index.
+For the CLI and the configurator the workspace cache wins whenever it
+exists. A development checkout's freshly built `--local` index may
+describe features and SPLs that are not published yet, and production
+containers have no workspace cache, so they read the published index.
+
+The web catalog compares the two copies and serves the one generated
+later. Ties go to the published copy, and a copy with no `generated_at`
+loses to one that has it. The old local-first rule broke on a server
+that runs from a workspace. It looked like a checkout and served a local
+copy that never expired, so a freshly published feature or line never
+appeared. Comparing `generated_at` keeps both cases right with nothing
+to configure. A developer who just ran `marketplace:index` sees their
+own build because it is newer, and a server whose copy is older than the
+published one follows the published one.
 
 ## Dependency kinds
 {: #dependency-kinds }

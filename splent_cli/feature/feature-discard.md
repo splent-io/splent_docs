@@ -46,3 +46,9 @@ This command does the following.
 This is intended to clean up local development copies safely. Discarding a working copy with unpushed commits loses them, so check `feature:git <feature> status` first. See [Editable and pinned features](/foundations/editable-and-pinned) for where each kind lives.
 
 ---
+
+---
+
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).

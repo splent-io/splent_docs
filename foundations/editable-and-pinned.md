@@ -138,7 +138,7 @@ A change forced into a snapshot would not travel anyway. `product:resolve --forc
 | Command | From | To | What it does |
 |---------|------|----|--------------|
 | [`feature:add`](/cli/feature/add) | Not declared, or pinned | Editable | Declares `<namespace>/<name>`, links the working copy at the workspace root and reinstalls the feature in the running web container. The working copy must already exist. A pinned declaration of the same feature is replaced, so this is also the quick way back to a working copy you already have. |
-| [`feature:attach`](/cli/feature/attach) | Not declared, editable, or another version | Pinned | Declares `<namespace>/<name>@<version>`, fetching that version into the cache first when it is not there, links the snapshot and reinstalls. An editable declaration is replaced, and the working copy stays where it is. |
+| [`feature:attach`](/cli/feature/attach) | Not declared, editable, or another version | Pinned | Declares `<namespace>/<name>@<version>`, fetching that version into the cache first when it is not there, links the snapshot and reinstalls. A version whose tag does not exist on the forge is refused; nothing is cloned under that name. An editable declaration is replaced, and the working copy stays where it is. |
 | [`feature:unlock`](/cli/feature/unlock) | Pinned | Editable | Copies the snapshot to the workspace root when no working copy exists there yet, makes it writable, points `origin` at the forge, switches to `main` and pulls. Then it drops the `@version` from the entry, swaps the symlink and reinstalls. The snapshot stays in the cache. |
 | [`feature:release`](/cli/feature/release) | Editable | Pinned, once attached | Cuts a new version from the working copy (tag on the forge, package on PyPI), clones the tag into the cache as a read-only snapshot, then attaches it. It asks first, or attaches straight away with `--attach`. It refuses a reference that already carries a version. |
 | [`feature:pin`](/cli/feature/pin) | Editable | Pinned | Rewrites every editable entry, in all three lists, to the highest version already in the cache. It does not ask the forge, and it leaves the symlinks to `product:resolve`. |
@@ -195,9 +195,9 @@ Development accepts both kinds, mixed freely. Production accepts only pinned fea
 | [`product:build`](/cli/product/build) | Fails the [pre-flight](/cli/product/build#pre-flight-checks) for any entry in `features` or `features_prod` | Each version must be on PyPI or tagged on the forge |
 | [`product:derive --prod`](/cli/product/derive) | Skips that pre-flight phase, so `product:build` warns instead and asks whether to continue, defaulting to no | Accepted |
 | [`product:deploy`](/cli/product/deploy) | No check of its own. It deploys what `product:build` produced | Same |
-| [`product:release`](/cli/product/release) | Refuses to start while any entry in `features` has no version | Required |
+| [`product:release`](/cli/product/release) | Refuses to start while any entry in `features`, `features_dev` or `features_prod` has no version | Required |
 
-`features_dev` is never read by the production commands, so an editable feature declared only there does not block a build or a release.
+`features_dev` is never read by `product:build`, so an editable feature declared only there does not block a build. `product:release` reads all three lists, because a release names a state of the repository and an editable entry anywhere in it is not reproducible.
 
 ---
 

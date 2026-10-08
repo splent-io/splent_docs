@@ -43,9 +43,10 @@ Three places hold a model, and they are tried in this order.
 2. **The cache**, `.splent_cache/spls/<name>@<version or DOI>/`. Derived
    data, mirroring `.splent_cache/features/<org>/<feature>@<version>`.
    Deleting it costs one download and nothing else. The leaf is keyed on
-   the version when the pin records one and on the DOI otherwise, never on
-   the name alone, so two products pinning two versions never share a
-   directory.
+   the version when the pin records one, on the DOI when it records only
+   that, and on the bare name (`.splent_cache/spls/<name>/`) only when
+   neither is known. Two products pinning two versions therefore never
+   share a directory.
 3. **UVLHub, by DOI.** Whatever comes down is written into the cache, so
    the next resolution and every one after it works offline.
 
@@ -59,7 +60,7 @@ A fresh workspace has no product yet, so the CLI ships one pin of its own,
 for `sample_splent_spl`, the line every tutorial derives from. That is why
 [`spl:list`](/cli/spl/list) shows it as `not fetched` before you have done
 anything, and why `splent spl:fetch sample_splent_spl` works right away.
-It is the least authoritative source there is: any product, working copy
+It is the least authoritative source there is. Any product, working copy
 or cache entry that records something else for that name wins.
 
 ---

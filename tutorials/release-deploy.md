@@ -35,9 +35,9 @@ You have completed [Tutorial 4, Testing](/tutorials/testing). You are inside the
 # Part 1. Rehearse a release
 {: .no_toc }
 
-A release publishes a feature on two channels: the git forge ([git.splent.io](https://git.splent.io)) gets the commit, the tag and a release page, and PyPI gets the package. A PyPI version is **permanent**: it can never be replaced or deleted. So before anything goes out, you rehearse.
+A release publishes a feature on two channels. The git forge ([git.splent.io](https://git.splent.io)) gets the commit, the tag and a release page, and PyPI gets the package. A PyPI version is **permanent** and can never be replaced or deleted. So before anything goes out, you rehearse.
 
-`feature:release --dry-run` runs every step a real release runs before its first irreversible one: it works out the version, checks the channels, runs lint and the tests, writes the contract and builds the package. Then it stops and tells you what a real release would do and what would stop it today. It writes nothing, commits nothing and publishes nothing, so every reader can run it, with or without accounts.
+`feature:release --dry-run` runs every step a real release runs before its first irreversible one. It works out the version, checks the channels, runs lint and the tests, writes the contract and builds the package. Then it stops and tells you what a real release would do and what would stop it today. It writes nothing, commits nothing and publishes nothing, so every reader can run it, with or without accounts.
 
 ---
 
@@ -73,7 +73,7 @@ splent feature:release splent-io/splent_feature_notes --dry-run --bump major
 ```
 {: .e2e-cli data-e2e="t5-dry-run" data-exit="1"}
 
-`--bump major` answers the question the version wizard would ask. Leave it out and the wizard offers patch, minor and major interactively. The rehearsal starts by reading the current version: the highest of the forge's tags, the local tags and the `version` in `pyproject.toml`, which the scaffold set to `0.0.1`. The forge has no repository for your notes yet, and the wizard says so before falling back to what it has.
+`--bump major` answers the question the version wizard would ask. Leave it out and the wizard offers patch, minor and major interactively. The rehearsal starts by reading the current version, the highest of the forge's tags, the local tags and the `version` in `pyproject.toml`, which the scaffold set to `0.0.1`. The forge has no repository for your notes yet, and the wizard says so before falling back to what it has.
 
 ```
   DRY RUN  nothing will be written, committed, tagged, pushed or uploaded.
@@ -123,7 +123,7 @@ Then it goes through the same gates as a real release, in the same order.
 {: .e2e-expect}
 
 - **Git**. A release commits the version bump, tags that commit and pushes both, so the feature has to be a git repository with the forge repository as `origin`. Yours is not one yet.
-- **Release gate**. The same checks a real release makes before it touches anything, all of them read-only: who the forge token belongs to and whether it can push to the repository, whether PyPI accepts the credentials and this name, and whether the previous release ever finished. Without credentials the gate cannot ask, so it is blocked, and the rehearsal adds what it can still find out without them: the repository is not on the forge and the PyPI name is free.
+- **Release gate**. The same checks a real release makes before it touches anything, all of them read-only. They ask who the forge token belongs to and whether it can push to the repository, whether PyPI accepts the credentials and this name, and whether the previous release ever finished. Without credentials the gate cannot ask, so it is blocked, and the rehearsal adds what it can still find out without them. In this case, the repository is not on the forge and the PyPI name is free.
 - **Pre-release checks**. `ruff` and your test suite, exactly as a real release runs them. A release that fails here stops before anything is changed.
 - **Contract and package**. The version bump and the contract are written into a temporary copy of the feature, and the package is built there. The wheel and the sdist listed are the files a real release would upload. Your own `splent_feature_notes/` directory is not touched.
 
@@ -149,7 +149,7 @@ It ends with the plan, and with what stands in the way.
 ```
 {: .e2e-expect}
 
-That is the expected result for this tutorial. Everything that depends only on your code passed: lint, tests, contract and package. What is left is what a real publication needs and a rehearsal does not: a repository on the forge, and credentials for both channels. The command exits with status 1 whenever a real release would be refused, so a script can use it as a check.
+That is the expected result for this tutorial. Everything that depends only on your code passed, namely lint, tests, contract and package. What is left is what a real publication needs and a rehearsal does not. That means a repository on the forge, and credentials for both channels. The command exits with status 1 whenever a real release would be refused, so a script can use it as a check.
 
 The order of a real release is the point of the plan. PyPI is published **before** anything is pushed, because a PyPI version can never be taken back while a tag that was never pushed costs nothing. If something fails halfway through a real release, [`release:resume`](/cli/release/resume) finishes it without bumping the version.
 
@@ -161,7 +161,7 @@ The order of a real release is the point of the plan. PyPI is published **before
 > A real release goes out under your own name, not SPLENT's.
 >
 > 1. **Accounts and tokens.** You need an account on the forge, [git.splent.io](https://git.splent.io). Registration there is closed, so ask the SPLENT maintainers for one. Create a repository `<you>/splent_feature_notes` in your own namespace. You also need a PyPI account with an API token. `splent tokens:setup` explains where to get both tokens; put `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN`, `TWINE_USERNAME` and `TWINE_PASSWORD` in the workspace `.env`, and check them with `splent check:forge` and `splent check:pypi`.
-> 2. **A PyPI name of your own.** PyPI names are global, and the first person to upload `splent_feature_notes` owns that name forever. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a name nobody else has, such as `splent-feature-notes-<you>`. Only the distribution name changes: the import package stays `splent_io.splent_feature_notes`, and the product keeps calling the feature `splent_feature_notes`.
+> 2. **A PyPI name of your own.** PyPI names are global, and the first person to upload `splent_feature_notes` owns that name forever. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a name nobody else has, such as `splent-feature-notes-<you>`. Only the distribution name changes. The import package stays `splent_io.splent_feature_notes`, and the product keeps calling the feature `splent_feature_notes`.
 > 3. **The repository.** Put the feature under git and point `origin` at your repository.
 >    ```bash
 >    cd /workspace/splent_feature_notes
@@ -177,7 +177,7 @@ The order of a real release is the point of the plan. PyPI is published **before
 >    ```bash
 >    splent feature:release splent-io/splent_feature_notes --bump major
 >    ```
->    The product now pins `splent-io/splent_feature_notes@v1.0.0`, served from a read-only snapshot in `.splent_cache/`, and records the PyPI name you chose under `[tool.splent.distributions]`, which is how the production image in Part 2 installs it from PyPI. Skip the warning box at the start of Part 2: your notes is released, so it stays in the product.
+>    The product now pins `splent-io/splent_feature_notes@v1.0.0`, served from a read-only snapshot in `.splent_cache/`, and records the PyPI name you chose under `[tool.splent.distributions]`, which is how the production image in Part 2 installs it from PyPI. Skip the warning box at the start of Part 2, since your notes is released and stays in the product.
 >
 > To go back to your editable copy before Tutorial 6, run `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then `splent feature:add splent-io/splent_feature_notes`.
 
@@ -201,7 +201,7 @@ The order of a real release is the point of the plan. PyPI is published **before
 >   done.
 > ```
 > {: .e2e-expect}
-> The product deploys with the remaining features (auth, public, theme, settings, redis, session_redis and profile). Its source stays in `/workspace/splent_feature_notes`, and [Tutorial 6](/tutorials/refinement) adds it back. If you published it for real in Part 1, skip this: it is pinned and stays in.
+> The product deploys with the remaining features (auth, public, theme, settings, redis, session_redis and profile). Its source stays in `/workspace/splent_feature_notes`, and [Tutorial 6](/tutorials/refinement) adds it back. If you published it for real in Part 1, skip this, since it is pinned and stays in.
 
 ---
 
@@ -215,7 +215,7 @@ splent product:build
 {: .warning }
 > **Heavy step. This can take several minutes.** `product:build` runs a multi-stage production Docker build. It installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
 
-This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The image installs the pinned features from PyPI, or from their git tag when PyPI does not serve that version (they ship their frontend bundles already compiled), compiles the assets of any editable feature with Webpack in production mode, and strips dev dependencies.
+This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The image installs the pinned features from PyPI, or from their git tag when PyPI does not serve that version. Released features ship their frontend bundles already compiled, so the Webpack step inside the image installs the product's npm dependencies and then skips every pinned feature. It would only compile unpinned features, and the pre-flight check made sure there are none. Finally the image strips dev dependencies.
 
 ```
 🏗️  Building deployment artifacts for product: my_first_app

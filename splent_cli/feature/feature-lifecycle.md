@@ -26,7 +26,7 @@ These commands cover the full lifecycle of a feature, creating new ones, acquiri
 | [`feature:detach`](/cli/feature/detach) | Unpin a versioned feature from the active product |
 | [`feature:unlock`](/cli/feature/unlock) | Convert a versioned snapshot to an editable clone |
 | [`feature:delete`](/cli/feature/delete) | Delete a versioned snapshot from the cache |
-| [`feature:discard`](/cli/feature/discard) | Discard an editable clone from the cache |
+| [`feature:discard`](/cli/feature/discard) | Delete the editable copy of a feature from the workspace root (snapshots in the cache are kept) |
 
 ### Environment-specific features
 

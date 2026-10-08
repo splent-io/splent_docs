@@ -164,7 +164,7 @@ The exact tree, and the order of the questions, follow the UVL model the product
 
 When applying the configuration, the command resolves a version for each selected feature.
 
-1. **Cache first**. Looks in `.splent_cache/features/<org>/` for `<package>@<version>` directories and takes the last one in reverse name order
+1. **Cache first**. Looks in `.splent_cache/features/<org>/` for `<package>@<version>` directories and takes the first one in reverse name order, that is, the lexicographically greatest directory name. This is a string comparison, not a semver one, so `v1.9.0` wins over `v1.10.0`
 2. **PyPI fallback**. Queries `pip index versions <package>` if not cached
 3. **Unversioned**. If no version is found, a warning is printed and the feature is written without a version, which `product:build` rejects. Cache or publish the feature, then re-run
 

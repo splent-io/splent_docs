@@ -10,7 +10,7 @@ nav_order: 10
 {: .no_toc }
 
 Every feature that stores written material renders it through one function.
-Not for tidiness: the step that cuts a stored body down to an allowlist is a
+Not for tidiness. The step that cuts a stored body down to an allowlist is a
 security decision, and a second copy of it is a second thing to remember the
 day the first one is wrong.
 
@@ -37,7 +37,7 @@ def page(slug):
 ```
 
 The return value is `Markup`, so a template renders it with `{% raw %}{{ body_html }}{% endraw %}`
-and no filter. Never mark a stored body safe any other way: `| safe` on raw
+and no filter. Never mark a stored body safe any other way, because `| safe` on raw
 `body_md` runs whatever it happens to contain.
 
 ---
@@ -57,19 +57,19 @@ being trusted because the framework produced them.
 ### The dialect
 
 GitHub-flavoured markdown, because that is what written material tends to
-be: tables, strikethrough and bare URLs already appear in it, and a stricter
+be. Tables, strikethrough and bare URLs already appear in it, and a stricter
 CommonMark reader shows them as literal text. Raw HTML is enabled for the
 same reason, since bodies migrated from another wiki contain it, and is
 cleaned afterwards rather than dropped, which would silently lose content.
 
-Four plugins, the ones written material actually uses: heading anchors, so a
+Four plugins, the ones written material actually uses. Heading anchors, so a
 long page can be linked to by section; definition lists; footnotes; task
 lists.
 
 ### The allowlist
 
 Built from nh3's own list rather than written out here, so the day an element
-turns out to be dangerous the library takes it away too. On top of that:
+turns out to be dangerous the library takes it away too. On top of that, the following apply.
 
 - `id` and `class` are allowed on anything. They carry the heading anchors,
   the plugins' markup, the highlighter's token names and whatever a migrated
@@ -83,12 +83,12 @@ turns out to be dangerous the library takes it away too. On top of that:
 ## Code highlighting
 
 Server side, at render time, by Pygments. Nothing is vendored and no
-JavaScript is loaded: the markup already goes through this pipeline, so
+JavaScript is loaded. The markup already goes through this pipeline, so
 there is no moment where the code is on screen uncoloured, and a page still
 works with JavaScript off, when printed, and when pasted somewhere else.
 
 A fenced block keeps the class markdown-it gives it, so the markup still says
-what the block is:
+what the block is.
 
 ```html
 <pre><code class="language-bash">vagrant init ubuntu/trusty32 <span class="tok-c1">#comentario</span>
@@ -98,7 +98,7 @@ what the block is:
 ### What it never does
 
 **Raise.** A language nobody has a lexer for is the ordinary case, not an
-error: a body is written by a person and may say `console`, or `Bash`, or a
+error. A body is written by a person and may say `console`, or `Bash`, or a
 typo. The block renders plainly and still reaches the reader.
 
 **Colour terminal output.** Blocks tagged `text`, `txt` or `plaintext` are
@@ -119,7 +119,7 @@ classes the wiki it came from used.
 
 `splent_feature_theme` maps those classes to eight custom properties, tuned
 for a pale code panel. A skin whose panel is dark overrides the eight in one
-block and inherits every rule:
+block and inherits every rule.
 
 ```css
 .cms-public {
@@ -135,7 +135,7 @@ block and inherits every rule:
 ```
 
 What a skin decides is the palette, not which token gets which colour. Check
-the contrast against the panel it will sit on: 4.5:1 is the threshold, and a
+the contrast against the panel it will sit on. 4.5:1 is the threshold, and a
 palette that reads on white is unreadable on near-black.
 
 Only what carries meaning is coloured. Punctuation and plain names inherit,

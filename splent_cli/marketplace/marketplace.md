@@ -17,7 +17,9 @@ The SPLENT marketplace is built on one rule. **The index is a regenerable
 cache, never a second source of truth**. Everything the marketplace knows
 about a feature derives from the feature's own `pyproject.toml` (the
 auto-generated `[tool.splent.contract]`), read at its latest released tag,
-plus every SPL model the workspace knows for variability.
+plus every SPL line the marketplace publishes, read at the DOI it publishes,
+for variability. With `--local` the index is built from the workspace
+instead, its editable features and every SPL model it knows.
 
 ## The model
 
@@ -43,9 +45,15 @@ plus every SPL model the workspace knows for variability.
   (a reviewed pull request, the Homebrew-tap model). The indexer validates
   contracts at build time; authors never push data into the marketplace.
 - **CLI and web share the same index.** `marketplace:search` and `feature:info`
-  read the same `index.json` the marketplace web app serves. Set
-  `SPLENT_INDEX_URL` to consume a published index; without it, commands use
-  the locally built copy in `.splent_cache/marketplace/index.json`.
+  read the same `index.json` the marketplace web app serves. Both use the
+  local copy in `.splent_cache/marketplace/index.json` whenever it exists,
+  whether `marketplace:index` built it or an earlier fetch saved it.
+  `SPLENT_INDEX_URL` is consulted only when that copy is missing or
+  `--refresh` is passed, and a successful fetch is saved as the new copy.
+  The published build lives at
+  `https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json`.
+  A workspace that never builds its own index sets `SPLENT_INDEX_URL` to
+  that URL and runs `marketplace:search --refresh` to pick up a newer build.
 
 ## What the index contains
 
@@ -79,7 +87,7 @@ namespaced `marketplace:` commands they belong with.
 
 | Variable | Effect |
 |----------|--------|
-| `SPLENT_MARKETPLACE_URL` | The registry to talk to. Defaults to `https://marketplace.splent.io`. Every command also takes `--registry URL`. |
+| `SPLENT_MARKETPLACE_URL` | The registry to talk to. Defaults to `https://marketplace.splent.io`. `login`, `whoami` and `logout` also take `--registry URL`. The `--registry` option of `marketplace:index` is a different thing, the path of a `registry.toml`. |
 | `SPLENT_MARKETPLACE_TOKEN` | A token from the environment. Wins over the stored one, which is what CI expects. |
 | `SPLENT_CREDENTIALS` | Path of the credential store. Defaults to `<WORKING_DIR>/.splent/credentials.json`. |
 

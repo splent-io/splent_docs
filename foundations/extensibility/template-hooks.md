@@ -44,6 +44,7 @@ The hooks are listed in the product's `pyproject.toml`.
 base_template = "base_template.html"
 hooks = [
     "layout.head.css",
+    "layout.sidebar.top",
     "layout.anonymous_sidebar",
     "layout.authenticated_sidebar",
     "layout.sidebar.authenticated.items",
@@ -54,11 +55,12 @@ hooks = [
 ]
 ```
 
-### The 8 standard hooks
+### The 9 standard hooks
 
 | Hook | Location in layout | Typical use |
 |------|--------------------|-------------|
 | `layout.head.css` | `<head>` | Feature-specific CSS |
+| `layout.sidebar.top` | Sidebar, above the first section | Home link (the `public` feature registers it) |
 | `layout.anonymous_sidebar` | Sidebar (logged out) | Login/signup links |
 | `layout.authenticated_sidebar` | Sidebar (logged in) | Logout link |
 | `layout.sidebar.authenticated.items` | Sidebar (logged in, below main items) | Edit profile, settings |

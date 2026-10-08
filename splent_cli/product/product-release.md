@@ -80,10 +80,24 @@ splent product:release
   pypi     ready, credentials accepted, my_first_app exists so this is a new version
   docker   ready, credentials accepted for my-org/my_first_app
 
+  Pre-release checks (lint + tests)
+  checks   ruff (lint + format)...
+  checks   lint OK
+  checks   tests...
+  ...
+  checks   tests OK
+
+  Re-checking the channels, right before publishing
+  forge    ready, my-org/my_first_app accepts push, tag and release as drorganvidez
+  pypi     ready, credentials accepted, my_first_app exists so this is a new version
+  docker   ready, credentials accepted for my-org/my_first_app
+
   version  1.0.4 written to pyproject.toml
   commit   changes committed locally
   pypi     building package...
+  pypi     uploading...
   pypi     upload complete
+  push     origin/main updated
   tag      v1.0.4 created
   tag      v1.0.4 pushed to origin
   forge    release created https://git.splent.io/my-org/my_first_app/releases/tag/v1.0.4
@@ -92,8 +106,11 @@ splent product:release
   docker   pushing images...
   docker   push complete
 
+  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
   my_first_app v1.0.4 released.
 ```
+
+The `...` line stands for the output of `product:test`, which runs in between. The Docker image lines come from the Docker Hub channel and the `index` line from the marketplace index refresh, best effort, after the release is already done.
 
 Explicit version.
 
@@ -111,8 +128,8 @@ splent product:release v1.0.4 --product other_app
 
 ## Pipeline
 
-1. Validates environment credentials (forge, PyPI and Docker Hub).
-2. **Guards. All features must be pinned** (no editable features allowed).
+1. **Guards. All features must be pinned** (no editable features allowed, in any of `features`, `features_dev` and `features_prod`). This runs before anything else, so a product with an editable feature is refused before credentials are even looked at.
+2. Validates that the credentials are present (PyPI, Docker Hub). A missing forge token only warns here; the channel gate refuses the forge channel without it.
 3. **[Channel gate](/cli/release#the-channel-gate)**, pass one, across all three channels. When the upload would create a new PyPI project, the new-project budget is checked here too, so a release that has to stop does so before the test run.
 4. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + [`product:test`](/cli/product/test). Aborts with no changes if either fails. Skip with `--skip-checks`.
 5. **Channel gate**, pass two, and the new-project budget again. The binding one.
@@ -131,7 +148,7 @@ The first release of a product creates its project on PyPI, and PyPI rate limits
 
 ### Feature pinning guard
 
-A product release must be reproducible. If any feature is editable (no version pinned), the command refuses to proceed and lists the offending features.
+A product release must be reproducible. If any feature is editable (no version pinned) in `features`, `features_dev` or `features_prod`, the command refuses to proceed and lists the offending features. This is the first check of the pipeline, before the credentials and the channel gate.
 
 ```
   Cannot release: the following features are editable (no version pinned):
@@ -149,11 +166,11 @@ A product release must be reproducible. If any feature is editable (no version p
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `TWINE_USERNAME` / `PYPI_USERNAME` | Yes | PyPI authentication |
-| `TWINE_PASSWORD` / `PYPI_PASSWORD` | Yes | PyPI API token |
-| `DOCKERHUB_USERNAME` | Yes | Docker Hub authentication |
-| `DOCKERHUB_PASSWORD` | Yes | Docker Hub password |
-| `SPLENT_FORGE_TOKEN` | Yes | Forge token (`GITHUB_TOKEN` is read as a fallback). The channel gate refuses to start without it. Also what keeps the semver wizard off the anonymous rate limit |
+| `TWINE_USERNAME` / `PYPI_USERNAME` | Unless `--no-pypi` | PyPI authentication |
+| `TWINE_PASSWORD` / `PYPI_PASSWORD` | Unless `--no-pypi` | PyPI API token |
+| `DOCKERHUB_USERNAME` | Unless `--no-docker` | Docker Hub authentication |
+| `DOCKERHUB_PASSWORD` | Unless `--no-docker` | Docker Hub password |
+| `SPLENT_FORGE_TOKEN` | Unless `--no-forge` | Forge token (`GITHUB_TOKEN` is read as a fallback). Without it the channel gate refuses the forge channel, because a push, a tag and a release cannot be verified. Also what keeps the semver wizard off the anonymous rate limit |
 
 Verify credentials before releasing.
 

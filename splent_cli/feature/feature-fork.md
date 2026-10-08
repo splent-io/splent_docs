@@ -38,7 +38,7 @@ splent feature:fork splent_feature_notes --version v1.2.7
 
 This command does the following.
 
-1. Forks `splent-io/<repo_name>` (the upstream organisation can be changed with `SPLENT_DEFAULT_ORG`) into the `GITHUB_USER` account on the configured forge (`git.splent.io` by default), through the forge API.
+1. Forks `splent-io/<repo_name>` (the upstream organisation can be changed with `SPLENT_DEFAULT_ORG`) into the `SPLENT_FORGE_USER` account (`GITHUB_USER` is read as a fallback) on the configured forge (`git.splent.io` by default), through the forge API.
 2. Waits until the fork is ready (up to five checks, three seconds apart).
 3. Clones the fork into the local `.splent_cache` with [`feature:clone`](/cli/feature/clone), then makes the cached copy writable, since a fork is meant to be edited.
 
@@ -51,7 +51,7 @@ This command does the following.
 Environment variables.
 
 - `SPLENT_FORGE_TOKEN` (`GITHUB_TOKEN` is read as a fallback)
-- `GITHUB_USER`, the forge account that receives the fork
+- `SPLENT_FORGE_USER`, the forge account that receives the fork (`GITHUB_USER` is read as a fallback)
 
 The token must have permission to create repositories (forks) in that account.
 

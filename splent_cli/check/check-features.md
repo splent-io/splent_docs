@@ -44,7 +44,7 @@ splent check:features
   [⚠] Uncommitted changes
 ```
 
-Also part of [`splent doctor`](/cli/doctor) (phase 4).
+Also part of [`splent doctor`](/cli/doctor), in its Product section.
 
 ## See also
 

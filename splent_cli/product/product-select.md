@@ -35,9 +35,9 @@ This command sets the active product used by the SPLENT CLI.
 
 It updates the workspace `.env` file with these variables.
 
-``
+```
 SPLENT_APP=<product_name>
-``
+```
 
 
 Once selected, all commands that operate on a product (features, environment, containers, etc.) will use this product by default.
@@ -48,7 +48,7 @@ Once selected, all commands that operate on a product (features, environment, co
 
 `--shell`
 
-Instead of modifying the environment directly, prints the shell commands needed to export the variables. This is useful when integrating with shell prompts or scripts.
+Also prints the shell command that exports the variable (`export SPLENT_APP=<product_name>`), so a script or shell prompt can `eval` it. The workspace `.env` file is updated in both cases; `--shell` does not skip that write.
 
 For example.
 

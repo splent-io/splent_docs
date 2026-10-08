@@ -88,7 +88,7 @@ check resolves its paths from them.
 
 ## Example output
 
-Abridged: each check prints its own full output where the `…` are.
+Abridged. Each check prints its own full output where the `…` are.
 
 ```
   SPLENT Doctor
@@ -104,7 +104,7 @@ Abridged: each check prints its own full output where the `…` are.
   [✔] SPLENT_ENV = dev
   [✔] CLI 1.26.1 / Framework 1.15.2 — compatible
   [✔] SPLENT_FORGE_TOKEN set (git.splent.io)
-  [✔] PyPI token set
+  [✔] PyPI token set (TWINE_PASSWORD)
 
   check:pyproject
   …
@@ -127,7 +127,7 @@ Abridged: each check prints its own full output where the `…` are.
 
 git.splent.io Credentials Check
 
-[✔] GITHUB_USER = splent-dev
+[✔] SPLENT_FORGE_USER = splent-dev
 …
 Credentials for git.splent.io OK.
 

@@ -14,7 +14,7 @@ The local feature cache stores **pinned (versioned) features** as read-only snap
 
 ## What is the cache
 
-The cache is a directory at `.splent_cache/features/` inside the workspace. It holds **only versioned snapshots**, shallow clones of specific git tags. The cache is **read-only** (filesystem-enforced) and developers should never edit files there directly.
+The cache is a directory at `.splent_cache/features/` inside the workspace. It holds **only versioned snapshots**, shallow clones of specific git tags. The cache is **read-only** (filesystem-enforced) and developers should never edit files there directly. Older workspaces may still hold entries with no version suffix. Those are legacy, nothing writes them any more, and `cache:status` reports them as `editable (cache)`.
 
 ```
 .splent_cache/features/
@@ -47,7 +47,7 @@ CLI can always rebuild.
 .splent_cache/
 ├── features/                              ← pinned feature snapshots (above)
 ├── spls/
-│   └── sample_splent_spl@v3/              ← an SPL model fetched from UVLHub
+│   └── sample_splent_spl@v4/              ← an SPL model fetched from UVLHub
 │       ├── metadata.toml
 │       └── sample_splent_spl.uvl
 └── marketplace/

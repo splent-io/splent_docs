@@ -14,8 +14,8 @@ Walk the tutorials end to end before releasing the CLI or the framework.
 
 ---
 
-Unit tests check commands one at a time. A reader runs them in sequence:
-Getting Started, then the tutorials, in a new workspace. That path breaks
+Unit tests check commands one at a time. A reader runs them in sequence,
+Getting Started first and then the tutorials, in a new workspace. That path breaks
 in ways unit tests do not see, such as an undeclared dependency, a new
 prompt, a changed message or a step that only fails after the one before
 it. The docs repository has a test that takes that path.
@@ -38,7 +38,7 @@ a full log of every section.
    `--with-claude` runs it, which calls Claude and costs tokens.
 3. **Release only on a clean pass.** When a section fails, fix the code, or
    fix the page if the code is right and the docs are out of date. Then run
-   that section again: `--keep` leaves the environment up, and
+   that section again. `--keep` leaves the environment up, and
    `--root <run dir> --from <section>` resumes there (add `--from-step`
    to start inside the section).
 4. **Update the version lines after the release.** The run notes when

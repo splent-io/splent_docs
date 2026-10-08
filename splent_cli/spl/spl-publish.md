@@ -91,19 +91,27 @@ Best first, and the first hit wins.
 
 1. The working copy, `splent_spl_<name>/<spl>.uvl`. This is what you edit,
    so this is what gets published.
-2. The cache, `.splent_cache/spls/<spl>@<version or DOI>/<spl>.uvl`.
+2. The cache, `.splent_cache/spls/<spl>@<version or DOI>/<spl>.uvl` (plain
+   `<spl>/` when the pin records neither).
    Republishing something you only ever consumed is unusual but not wrong,
    and it is what lets a machine that never authored the model push a fix.
 
 When neither exists the command lists every path it looked in and stops.
 
+Only `spl:publish` requires the file to be named exactly `<spl>.uvl`. The
+resolution every other `spl:*` command and product derivation use accepts
+any `*.uvl` in the working copy, so a model kept under the name UVLHub
+knows it by resolves fine everywhere else and must be renamed to publish.
+
 ---
 
 ## What it writes locally
 
-Only the working copy's `metadata.toml`, and only under `[spl.uvl]`.
+Only the working copy's `metadata.toml`, only under `[spl.uvl]`, and only
+when the marketplace reports the name of the file it stored. When the
+answer carries no file name, nothing local is written.
 
-- `doi` and `file` always, `file` being the name the server reports, which
+- `doi` and `file`, `file` being the name the server reports, which
   is not always the local one.
 - `concept_doi` and `version` when the marketplace reports them. Empty
   values are skipped rather than written blank, so a server that says
@@ -118,8 +126,9 @@ The cache is never written to. A DOI recorded there would be lost the
 moment the cache is cleared.
 
 If there is no working copy, nothing local records the DOI, and the
-command says so. Products that derive from the line need it in their own
-`pyproject.toml` under `[tool.splent.spl_model]`.
+command says so whenever the marketplace reported a file name. Products
+that derive from the line need it in their own `pyproject.toml` under
+`[tool.splent.spl_model]`.
 
 ---
 
@@ -149,7 +158,7 @@ with `SPLENT_INDEX_REPO`, `SPLENT_INDEX_WORKFLOW` and `SPLENT_INDEX_REF`),
 so the new model shows in the marketplace within minutes instead of at the
 next scheduled build. It needs `SPLENT_FORGE_TOKEN` (or the legacy
 `GITHUB_TOKEN`) with write access to the index repository. It is best
-effort: without a token, or when the forge refuses, a yellow `index` line
+effort. Without a token, or when the forge refuses, a yellow `index` line
 says the index will catch up on its own schedule, and the publication
 still succeeds.
 

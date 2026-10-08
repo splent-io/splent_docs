@@ -111,10 +111,10 @@ class AboutSeeder(BaseSeeder):
 
 `replaces` names feature seeder modules the product takes over. Those feature
 seeders are skipped entirely, so a product can own a feature's content without
-forking the feature:
+forking the feature.
 
 ```
-  ↷ about: seeder replaced by the product
+  ↷ splent_feature_about: seeder replaced by the product
 ✔ AboutSeeder completed.
 ```
 
@@ -122,13 +122,7 @@ A product without `seeders.py` behaves exactly as before.
 
 ### Duplicate data
 
-If the database already contains seeded data and you run `db:seed` without `--reset`, seeders will fail on duplicate entries.
-
-```
-❌ AuthSeeder: duplicate data detected.
-   The database already contains seeded data.
-   Run: splent db:seed --reset
-```
+If the database already contains seeded data and you run `db:seed` without `--reset`, the first seeder that inserts a duplicate row stops the run. `self.seed()` raises `SeederError` around the database's `IntegrityError`, and `db:seed` reports that seeder as having found duplicate data, says the database already contains seeded data, and ends with the hint `Run: splent db:seed --reset`.
 
 Use `--reset` to clear all data before re-seeding. This only deletes row data. Tables, migrations, and schema stay intact.
 
@@ -177,7 +171,7 @@ Use `db:seed --reset` for day-to-day development. Use `db:reset` only when the s
 - `SPLENT_APP` must be set.
 - The database must be reachable.
 - Features must be installed (`splent product:resolve`).
-- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`): the CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
+- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`). The CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
 
 ---
 

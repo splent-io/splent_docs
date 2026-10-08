@@ -26,13 +26,13 @@ SPLENT extends Flask's Jinja2 engine with two mechanisms. **Context processors**
 
 **File**. `managers/jinja_manager.py`
 
-Initialized in `create_splent_app()` as step 7 of the pipeline, after all managers but before features.
+Initialized in `create_splent_app()` as step 8 of the pipeline, after the locale manager and before features. Sessions and CSRF come after the features.
 
 ### What it does
 
 1. **Registers a context processor**. Merges the base context dict with every feature's `inject_context_vars()` return value. The result is available in every Jinja template without passing anything to `render_template`.
 
-2. **Registers Jinja globals**. Exposes `get_template_hooks(name)` as a global function callable from any template.
+2. **Registers Jinja globals**. Exposes `get_template_hooks(name)`, `render_template_hooks(name)`, `get_assets(kind)`, `localized(raw, default)`, `feature_setting(feature, key)`, `feature_settings(feature)` and `has_endpoint(name)` as global functions callable from any template. See the [summary table](#summary-of-variables-available-in-every-template) below.
 
 ### Context processor pipeline
 
@@ -71,7 +71,7 @@ The dict returned here becomes available in every Jinja template in the applicat
 If two features return the same key, the last feature in the topological load order wins. Prefix your keys with the feature name to avoid collisions.
 
 ```python
-# Risky — "enabled" is too generic
+# Risky. "enabled" is too generic
 return {"enabled": True}
 
 # Safe
@@ -82,7 +82,7 @@ return {"notes_enabled": True}
 
 {% raw %}
 ```html
-<!-- No argument needed in render_template — available automatically -->
+<!-- No argument needed in render_template, available automatically -->
 {% if auth_enabled %}
   <a href="{{ url_for('splent_feature_auth.login') }}">Login</a>
 {% endif %}
@@ -161,13 +161,13 @@ def custom_nav_item():
 <!-- base.html or any layout -->
 <ul class="nav">
   {% for item in get_template_hooks("nav_items") %}
-    {{ item | safe }}
+    {{ item() | safe }}
   {% endfor %}
 </ul>
 ```
 {% endraw %}
 
-`get_template_hooks(name)` is injected as a Jinja global by `JinjaManager`. It returns the list of return values from all functions registered under `name`, in registration order (which follows the topological feature load order).
+`get_template_hooks(name)` is injected as a Jinja global by `JinjaManager`. It returns the callbacks registered under `name`, sorted by their `order` (ties keep registration order, which follows the topological feature load order). The template calls each one and marks the result safe. `render_template_hooks(name)` does both steps in one go and returns the joined output as `Markup`, which is empty when no callback rendered anything.
 
 ---
 
@@ -226,28 +226,39 @@ The auth feature's login template renders a hook slot.
 ```
 {% endraw %}
 
-**Example of reset hooking into auth's slot**
+**Example of signup hooking into auth's slot**
 
-The reset feature registers a "Forgot your password?" link into that slot.
+The signup feature registers a "Sign up" link into that slot, and into the anonymous navbar and sidebar. Here is its `hooks.py` (module docstring omitted).
 
 ```python
-# splent_feature_reset/hooks.py
+# splent_feature_signup/hooks.py
 from splent_framework.hooks.template_hooks import register_template_hook
 from flask import render_template
 
-def inject_reset_link():
-    return render_template("hooks/reset_link.html")
 
-register_template_hook("auth.login.form_footer", inject_reset_link)
-register_template_hook("auth.signup.form_footer", inject_reset_link)
+def signup_login_footer():
+    return render_template("hooks/login_footer.html")
+
+
+def signup_navbar():
+    return render_template("hooks/navbar_signup.html")
+
+
+def signup_sidebar():
+    return render_template("hooks/sidebar_signup.html")
+
+
+register_template_hook("auth.login.form_footer", signup_login_footer)
+register_template_hook("layout.navbar.anonymous", signup_navbar)
+register_template_hook("layout.anonymous_sidebar", signup_sidebar)
 ```
 
-If `splent_feature_reset` is not installed, the hook slot renders nothing, and auth works normally without the link. If reset is installed, the link appears automatically.
+If `splent_feature_signup` is not installed, the hook slot renders nothing, and auth works normally without the link. There is simply no public registration, and the admin grants access. If signup is installed, the link appears automatically.
 
 This pattern works for three reasons.
-- Auth does not import or reference reset in any way.
-- Reset depends on auth (declared in the UVL), so it loads after auth and its hooks register into auth's slots.
-- Removing reset from the product removes the link with no code changes.
+- Auth does not import or reference signup in any way.
+- Signup depends on auth (declared in the UVL), so it loads after auth and its hooks register into auth's slots.
+- Removing signup from the product removes the link with no code changes.
 
 **Naming convention**. Feature-defined hook slots use the pattern `<feature_name>.<template>.<slot>` (e.g., `auth.login.form_footer`). This avoids collisions with the `layout.*` namespace used by the product.
 
@@ -281,10 +292,10 @@ Previously, features loaded scripts by hardcoding asset references in their own 
 
 {% raw %}
 ```html
-<!-- feature template — creates coupling -->
+<!-- feature template, creates coupling -->
 {% block scripts %}
-  <script src="{{ url_for('auth.assets', filename='dist/auth.bundle.js') }}"></script>
-  <script src="{{ url_for('profile.assets', filename='dist/profile.bundle.js') }}"></script>
+  <script src="{{ url_for('auth.assets', subfolder='dist', filename='auth.bundle.js') }}"></script>
+  <script src="{{ url_for('profile.assets', subfolder='dist', filename='profile.bundle.js') }}"></script>
 {% endblock %}
 ```
 {% endraw %}
@@ -329,7 +340,13 @@ By default, every SPLENT template has access to the following.
 | Variable | Type | Source |
 |----------|------|--------|
 | `SPLENT_APP` | `str` | Base context in `create_splent_app()` |
-| `get_template_hooks(name)` | `function` | `JinjaManager` global |
+| `get_template_hooks(name)` | `function` | `JinjaManager` global. The callbacks of a slot, sorted by `order` |
+| `render_template_hooks(name)` | `function` | `JinjaManager` global. The joined output of a slot as `Markup` |
+| `get_assets(kind)` | `function` | `JinjaManager` global. Resolved URLs of the registered `"css"` or `"js"` assets, ordered and deduplicated |
+| `localized(raw, default="")` | `function` | `JinjaManager` global. A product-supplied string resolved against the active locale |
+| `feature_setting(feature, key)`, `feature_settings(feature)` | `function` | `JinjaManager` global. Admin-editable settings, panel value first, then the environment |
+| `has_endpoint(name)` | `function` | `JinjaManager` global. Whether an endpoint exists in this product |
+| `html_lang`, `current_locale`, `supported_locales` | `str`, `str`, `list` | `LocaleManager` context processor |
 | Everything returned by each feature's `inject_context_vars(app)` | varies | Feature context processors |
 | Standard Flask globals | varies | `request`, `session`, `g`, `url_for`, `config`, ... |
 

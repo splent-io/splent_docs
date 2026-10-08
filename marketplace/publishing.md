@@ -85,8 +85,14 @@ orgs  = ["splent-io"]
 repos = ["your-org/splent_feature_billing"]
 ```
 
-Once merged, CI rebuilds `index.json` (on every push, every 6 hours, and
-on demand). The build runs
+Once merged, CI rebuilds `index.json`. The workflow runs on a push to
+`main` (the commit of `index.json` itself does not count), every 6 hours,
+and on demand. Every later `feature:release`, `release:resume` and
+`spl:publish` asks for that on-demand rebuild as its last step, so a new
+version shows up within a couple of minutes. The request is best effort.
+It needs `SPLENT_FORGE_TOKEN` with write access to `splent_index`, and
+when it cannot be sent the command says so and the 6-hour schedule picks
+the change up. The build runs
 [`marketplace:index`](/cli/marketplace/index), which validates at index
 time. It resolves your latest semver tag, parses the contract there, and
 skips (and reports) repos with no released tag or a broken contract. You

@@ -36,7 +36,7 @@ workspace can resolve.
 - The models the CLI ships a pin for. Today that is `sample_splent_spl`,
   the line every tutorial derives from, so a workspace fresh from
   [Getting started](/getting-started) already lists it. The built-in pin
-  is the least authoritative source: any product, working copy or cache
+  is the least authoritative source. Any product, working copy or cache
   entry that records something else for that name wins.
 
 Each row gives the name, where that model would be read from right now,
@@ -49,11 +49,11 @@ and the pinned version when one is known, with the description underneath.
                      Sample SPLENT app, the product line the tutorials use
 ```
 
-That is a fresh workspace: nothing is on disk yet, but the built-in pin
+That is a fresh workspace. Nothing is on disk yet, but the built-in pin
 records a DOI, so [`spl:fetch sample_splent_spl`](/cli/spl/fetch) can
-download it. With no model known at all, the command prints
-`No SPL models known to this workspace.` and suggests
-`splent spl:create <name>`.
+download it. The code has a `No SPL models known to this workspace.`
+message for an empty list, but that built-in pin always counts as a known
+model, so in practice the list is never empty.
 
 | State | Meaning |
 |-------|---------|

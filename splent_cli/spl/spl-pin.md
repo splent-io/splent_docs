@@ -82,9 +82,10 @@ The block is machine managed. It is replaced wholesale when it is already
 there, appended at the end of the file when it is not, and never inserted
 into the middle of `[tool.splent]`, because opening a sub-table there
 would silently reparent every key that follows it. The file is written
-atomically and re-parsed to confirm the DOI landed. A `file` key is added when the model's
-file name on UVLHub is not `<name>.uvl` (v3 of the sample line published
-`sample_splent_app.uvl`).
+atomically and re-parsed to confirm the DOI landed. A `file` key is
+written whenever the pin being recorded carries one, the model's file name
+on UVLHub, which is not always `<name>.uvl` (v3 of the sample line
+published `sample_splent_app.uvl`).
 
 ---
 

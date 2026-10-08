@@ -108,7 +108,7 @@ The command reads actual file contents (not metadata) to determine the real arch
 
 ## What gets removed
 
-A file or directory the detected archetype does not use is removed as **not needed**, whatever it contains. One the archetype does use is removed only when it is an empty stub:
+A file or directory the detected archetype does not use is removed as **not needed**, whatever it contains. One the archetype does use is removed only when it is an empty stub.
 
 | File/Directory | Removed when |
 |---------------|-------------|
@@ -129,7 +129,7 @@ A file or directory the detected archetype does not use is removed as **not need
 | `tests/integration/`, `tests/e2e/`, `tests/load/` | The archetype is not `full` |
 | `tests/functional/` | The archetype is `config` or `service` |
 
-Only the package directory `src/<namespace>/<feature>/` is examined. Never removed: `__init__.py`, `tests/conftest.py`, `tests/unit/`, and everything outside the package (`pyproject.toml`, `.gitignore`, `MANIFEST.in`, `docker/`).
+Only the package directory `src/<namespace>/<feature>/` is examined. `__init__.py`, `tests/conftest.py`, `tests/unit/` and everything outside the package (`pyproject.toml`, `.gitignore`, `MANIFEST.in`, `docker/`) are never removed.
 
 ---
 
@@ -138,6 +138,12 @@ Only the package directory `src/<namespace>/<feature>/` is examined. Never remov
 - After scaffolding a `full` feature and realizing you don't need most of it
 - When auditing features for unnecessary files
 - Before a release to reduce package size
+
+---
+
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).
 
 ---
 

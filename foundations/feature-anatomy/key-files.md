@@ -45,16 +45,20 @@ def inject_context_vars(app):
 
 ## `config.py`
 
-Injects environment variables into `app.config`. This is how the framework tracks env vars and how refinement features (like mailhog overriding mail's SMTP) work.
+Injects environment variables into `app.config`. This is how the framework tracks env vars, and how a product changes what a feature reads by setting the variable instead of editing the feature. `splent_feature_mail` does it like this.
 
 ```python
 import os
 
+
 def inject_config(app):
-    app.config.update({
-        "MAIL_SERVER": os.getenv("MAIL_SERVER", "smtp.example.com"),
-        "MAIL_PORT": int(os.getenv("MAIL_PORT", "587")),
-    })
+    # setdefault: respect anything the product/.env already set; only fill gaps.
+    app.config.setdefault("MAIL_HOST", os.getenv("MAIL_HOST", "localhost"))
+    app.config.setdefault("MAIL_PORT", int(os.getenv("MAIL_PORT", "1025")))
+    app.config.setdefault("MAIL_USE_TLS", os.getenv("MAIL_USE_TLS", "0") == "1")
+    app.config.setdefault("MAIL_USERNAME", os.getenv("MAIL_USERNAME", ""))
+    app.config.setdefault("MAIL_PASSWORD", os.getenv("MAIL_PASSWORD", ""))
+    app.config.setdefault("MAIL_FROM", os.getenv("MAIL_FROM", "no-reply@localhost"))
 ```
 
 {: .important }

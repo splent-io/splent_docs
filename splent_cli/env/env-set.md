@@ -18,14 +18,13 @@ Set a few workspace `.env` variables interactively.
 
 ```
 splent env:set --wizard
-splent env:set mode
-splent env:set github
+splent env:set forge
 splent env:set pypi
 ```
 
 ### Examples
 
-Run the interactive wizard, a menu over the three subcommands.
+Run the interactive wizard, a menu over the two subcommands.
 
 ```
 splent env:set --wizard
@@ -34,7 +33,7 @@ splent env:set --wizard
 Set only the forge credentials.
 
 ```
-splent env:set github
+splent env:set forge
 ```
 
 ---
@@ -43,7 +42,7 @@ splent env:set github
 
 | Option | Description |
 |--------|-------------|
-| `--wizard` | Run the interactive menu (mode, forge credentials, PyPI token, exit) until you choose Exit. |
+| `--wizard` | Run the interactive menu (forge credentials, PyPI token, exit) until you choose Exit. |
 
 ---
 
@@ -51,23 +50,18 @@ splent env:set github
 
 | Subcommand | Prompts for | Writes |
 |------------|-------------|--------|
-| `mode` | `dev` or `prod` | `SPLENT_MODE` |
-| `github` | Username and access token (hidden) | `GITHUB_USER`, `GITHUB_TOKEN` |
-| `pypi` | PyPI token (hidden) | `PYPI_USERNAME=__token__`, `PYPI_TOKEN` |
+| `forge` | Username and access token (hidden) for the forge the workspace uses | `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN` (`GITHUB_USER` and `GITHUB_TOKEN` when `SPLENT_FORGE_HOST=github.com`) |
+| `pypi` | PyPI token (hidden) | `TWINE_USERNAME=__token__`, `TWINE_PASSWORD` |
 
-{: .warning }
-> These subcommands predate the current variable names and write what is
-> in the table, nothing else.
->
-> - `mode` writes `SPLENT_MODE`. The rest of the CLI reads `SPLENT_ENV`,
->   so select the environment with [`product:env`](/cli/product/env) or
->   edit `SPLENT_ENV` in `.env`.
-> - `github` writes the token as `GITHUB_TOKEN`, which the CLI reads only
->   when `SPLENT_FORGE_TOKEN` is unset. If `.env` already has a
->   `SPLENT_FORGE_TOKEN`, that one keeps winning.
-> - `pypi` writes `PYPI_TOKEN`, which the release pipeline does not read.
->   It reads `TWINE_PASSWORD` or `PYPI_PASSWORD`. Set one of those in `.env`
->   instead, see [`tokens:setup`](/cli/tokens-setup).
+`github` is a hidden alias of `forge`, kept for scripts that used the old name. The variables written are the ones the rest of the CLI reads. `feature:release`, `product:release`, `check:pypi` and `check:env` all resolve the PyPI token from `TWINE_PASSWORD` (or `PYPI_PASSWORD`), and the forge commands read `SPLENT_FORGE_TOKEN` first. See [`tokens:setup`](/cli/tokens-setup) for how to obtain each token.
+
+{: .note }
+> The product environment (dev or prod) is not set here. `product:up` and
+> `product:deploy` write `SPLENT_ENV` into the product's `docker/.env`
+> themselves. See [`product:env`](/cli/product/env).
+
+Without a subcommand or `--wizard`, `splent env:set` does nothing and prints
+nothing. Run `splent env:set --help` to see the subcommands.
 
 ---
 
@@ -75,5 +69,11 @@ splent env:set github
 
 Reads the current `.env`, prompts for the values, and writes the file back
 in the workspace root. Rewriting the file keeps every `KEY=value` line but
-drops comments and blank lines. Run `source .env` afterwards (the command
-reminds you) so the current shell sees the new values.
+drops comments and blank lines.
+
+The command reminds you to run `source .env` afterwards. Inside the CLI
+container that step matters. The shell exported the previous values when you
+entered it, and the CLI never lets `.env` override a variable the shell
+already holds, so a changed token stays stale in that shell until you source
+the file or open a new shell. A variable that was not in `.env` before needs
+no reload. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edit).

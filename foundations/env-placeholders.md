@@ -13,7 +13,7 @@ Features can use placeholders in their `.env` files that get resolved automatica
 {: .fs-4 .fw-300 }
 
 {: .note }
-> Placeholders are for values a feature cannot know until a product uses it, like a container name. For plain settings and their defaults, see [feature settings](/foundations/feature-settings): a feature declares those in its `pyproject.toml`, whether or not it ships a `docker/` directory.
+> Placeholders are for values a feature cannot know until a product uses it, like a container name. For plain settings and their defaults, see [feature settings](/foundations/feature-settings). A feature declares those in its `pyproject.toml`, whether or not it ships a `docker/` directory.
 
 <details open markdown="block">
   <summary>Table of contents</summary>
@@ -49,6 +49,7 @@ NGINX_UPSTREAM_HOST=my_first_app_web
 - It applies to **values only**, not keys.
 - It works in combination with [port offset](/foundations/port-offset). Ports are adjusted first, then placeholders are resolved.
 - If the product `.env` already defines the variable, the feature value (and its placeholder) is ignored. Product values always take precedence.
+- In production (`product:build`) the replacement happens too, with one difference. The dev web container is `<product>_web` and the production one is `<product>_web_deploy`, so `__PRODUCT___web` becomes `<product>_web_deploy` and any other `__PRODUCT__` becomes the product name.
 
 ### Merge output
 
@@ -89,7 +90,7 @@ NGINX_FEATURE_HOST_DIR=/Users/dev/splent_workspace/splent_feature_nginx
 NGINX_FEATURE_HOST_DIR=/Users/dev/splent_workspace/.splent_cache/features/splent_io/splent_feature_nginx@v1.0.0
 ```
 
-Then the variable is used in `docker-compose.yml`.
+Then the variable is used in the feature's `docker-compose.dev.yml`.
 
 ```yaml
 volumes:
@@ -105,7 +106,7 @@ volumes:
 ### Dev vs Prod
 
 - **Dev** (`product:env --merge`). Resolved to the host-side feature path. Used for bind mounts so you can edit config templates live.
-- **Prod** (`product:build`). Variables containing `FEATURE_HOST_DIR` are **removed** from `.env.deploy.example`. In production, config files are baked into Docker images (via `Dockerfile.prod`), so bind mounts and host paths are not needed.
+- **Prod** (`product:build`). Variables containing `FEATURE_HOST_DIR` are **removed** from `.env.deploy.example`. The bind mounts that used them do not disappear. `product:build` copies the feature's supporting files into the product's `docker/features/<service>/` and rewrites each mount to `${SPLENT_HOST_DOCKER_DIR:-.}/features/<service>/<path>`, so the versioned artifact never carries the absolute path of the machine that built it. With the variable unset, Compose resolves `.` against the compose file, which is right on any host that runs Compose natively. Only `product:deploy` run from inside the CLI container sets `SPLENT_HOST_DOCKER_DIR`, because there the compose file lives under `/workspace/` while the daemon mounts host paths. A feature that ships a `Dockerfile.prod` can bake its files into the image instead and mount nothing.
 
 ---
 

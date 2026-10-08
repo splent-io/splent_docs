@@ -36,4 +36,4 @@ splent check:pyproject
 
 Only failures make the command exit non zero.
 
-Also part of [`splent doctor`](/cli/doctor) (phase 3).
+Also part of [`splent doctor`](/cli/doctor), in its Environment section.

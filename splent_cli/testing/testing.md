@@ -21,9 +21,11 @@ Features follow a layered test structure. Each level tests at a different scope.
 | **Integration** | `tests/integration/` | Real test database | `splent feature:test --integration` |
 | **Functional** | `tests/functional/` | Flask test client + DB | `splent feature:test --functional` |
 | **E2E** | `tests/e2e/` | Selenium + running server | `splent feature:test --e2e` |
-| **Load** | `tests/load/` | Locust + running server | `splent feature:test --load` |
+| **Load** | `tests/load/` | Running server | `splent feature:test --load` |
 
 By default (no flags), `feature:test` runs **unit + integration + functional**. E2E and load tests require explicit flags since they need external services.
+
+`feature:test --load` runs pytest over each feature's `tests/load/` directory, like every other level. It does not start Locust. The Locust session that reads each feature's `locustfile.py` is started with [`splent locust`](/cli/testing/locust).
 
 ## Quick reference
 

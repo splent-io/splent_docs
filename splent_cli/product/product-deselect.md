@@ -22,6 +22,16 @@ splent product:deselect
 
 The prompt changes from `(sample_splent_app) /workspace$` to `(detached) /workspace$`.
 
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--shell` | Print `unset SPLENT_APP` instead of the human-readable messages, so a script or shell prompt can `eval` the output. The workspace `.env` file is updated in both cases. |
+
+```
+eval "$(splent product:deselect --shell)"
+```
+
 ---
 
 ## How it works
@@ -29,7 +39,7 @@ The prompt changes from `(sample_splent_app) /workspace$` to `(detached) /worksp
 1. Removes `SPLENT_APP=...` from the workspace `.env` file.
 2. The prompt updates automatically (via `PROMPT_COMMAND`).
 
-If already in detached mode, the command does nothing (idempotent).
+If already in detached mode, the command changes nothing (idempotent). It prints `Already in detached mode.`, or `unset SPLENT_APP` with `--shell`.
 
 {: .note }
 > After deselecting, run `unset SPLENT_APP` in your shell to clear the variable from the current session.

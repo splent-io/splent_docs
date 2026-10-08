@@ -82,7 +82,7 @@ the feature's default by `zlib.crc32(<product>) % 1000`. See
 [Port offset]({{ site.baseurl }}/foundations/port-offset). A literal number
 defeats that and the second product dies with *port is already allocated*.
 
-The container side stays fixed: nothing outside the network reaches it.
+The container side stays fixed, since nothing outside the network reaches it.
 
 The variable **must** have a default in `docker/.env.example`. Compose does
 not treat an unset variable in a port mapping as an error; it publishes on a
@@ -111,18 +111,25 @@ feature ships configuration files.
 ### A project name per product
 
 `product:up` runs each feature's stack as a Compose project named after the
-product, the feature and the pinned version:
+product and the feature.
 
 ```
-egc_wiki_splent_io_splent_feature_elasticsearch_v0_1_0_dev
+egc_wiki_splent_io_splent_feature_elasticsearch_dev
 ```
 
-The version is in there so a product moving to a new feature version gets a
-new stack rather than reusing the old one. `product:down`, `product:restart`,
-`product:clean`, `product:containers` and `feature:install` all derive the
-same name, so no command can address a stack another one started.
+The pinned version is deliberately not part of the name. It was at first, and
+Compose derives volume names from the project name, so every bump of a feature
+started a fresh stack with an empty volume and left the old data stranded under
+the previous name. Releasing elasticsearch v0.1.1, whose only change was a
+comment, wiped a search index of 1246 documents. A version that genuinely
+cannot reuse its predecessor's volume, such as a major engine upgrade with an
+incompatible on-disk format, is a migration the feature has to describe, not
+something a patch release should cause by accident. `product:down`,
+`product:restart`, `product:clean`, `product:containers` and `feature:install`
+all derive the same name, so no command can address a stack another one
+started.
 
-In production there is no separate stack: `product:build` merges every
+In production there is no separate stack. `product:build` merges every
 feature's compose fragment into the product's own
 `docker-compose.deploy.yml`, and `product:deploy` runs that under
 `<product>_deploy`. `product:down --prod` stops that same project.
@@ -140,7 +147,7 @@ under a DNS alias equal to its service name, so on one shared network two
 products running the same feature publish the same alias, and Docker's
 resolver answers with both addresses in arbitrary order.
 
-Measured on two wikis of one line, from one product's web container:
+This was measured on two wikis of one line, from one product's web container.
 
 ```
 $ for i in 1 2 3 4 5 6; do getent ahostsv4 splent_feature_elasticsearch; done
@@ -153,7 +160,7 @@ $ for i in 1 2 3 4 5 6; do getent ahostsv4 splent_feature_elasticsearch; done
 ```
 
 Two lookups in six went to the wrong node, which has none of this product's
-indices. So each product gets a network of its own, named after it:
+indices. So each product gets a network of its own, named after it.
 
 ```yaml
 networks:
@@ -168,7 +175,7 @@ changes is the network it resolves to. `product:env --merge` writes
 `product:up` creates the network before the first container starts. The
 fallback keeps a product written before this rule working unchanged.
 
-It also ends an access nobody intended: every product's database used to sit
+It also ends an access nobody intended. Every product's database used to sit
 on the shared network under a name any other product's code could resolve.
 
 ### The env file it reads
@@ -176,7 +183,7 @@ on the shared network under a name any other product's code could resolve.
 A feature's compose file sits in the feature's directory, so Compose would
 read the **feature's** `.env` and never see the product's values. Every
 command therefore passes `--env-file` explicitly, pointing at the merged file
-for the environment in play: `docker/.env` in development,
+for the environment in play, `docker/.env` in development and
 `docker/.env.deploy` in production.
 
 ---
@@ -216,10 +223,11 @@ answer rather than an error.
 The first `product:up` afterwards creates a **new, empty** volume, because the
 volume name now carries the product's name. The old shared volume is left
 untouched; nothing deletes it. For a feature holding a cache or an index, such
-as elasticsearch, rebuild it rather than migrate it:
+as elasticsearch, rebuild it rather than migrate it. The `search` feature
+ships the command.
 
 ```bash
-splent search reindex
+splent feature:search reindex
 ```
 
 Containers left running under the old shared project keep the ports and the

@@ -34,7 +34,7 @@ At startup, `FeatureManager` reads `[tool.splent.contract.extensible]` from ever
 | Extended model is declared extensible | `"<refiner>: extends model 'X' from auth, but auth does not declare it as extensible."` |
 | Added routes target a base with `routes = true` | `"<refiner>: adds routes to blueprint 'x_bp' from auth, but auth does not declare routes as extensible."` |
 
-Model extensions are **additive**, unlike overrides: several refiners may each add their own columns to the same extensible model, and a column that already exists is skipped rather than reported.
+Model extensions are **additive**, unlike overrides. Several refiners may each add their own columns to the same extensible model, and a column that already exists is skipped rather than reported.
 
 If any rule fails, the app refuses to start with a `FeatureError` that begins `Refinement validation failed:` and lists every error.
 

@@ -8,7 +8,7 @@ nav_order: 20
 {: .no_toc }
 
 This guide explains how to prepare a Windows machine to run {% include splent.html %}.  
-The development environment relies on **WSL** and **Docker Desktop**. SSH access to the git forge ([git.splent.io](https://git.splent.io), port 2223) is optional: every repository is public and the CLI clones over HTTPS when SSH is not set up. You need it only to push and release your own features.
+The development environment relies on **WSL** and **Docker Desktop**. SSH access to the git forge ([git.splent.io](https://git.splent.io), port 2223) is optional. Every repository is public and the CLI clones over HTTPS when SSH is not set up. You need it only to push and release your own features.
 {: .fs-4 .fw-300 }
 
 ---

@@ -32,7 +32,7 @@ Requires **detached mode** (no product selected).
 
 ## How it works
 
-1. Resolves the model like every `spl:*` command: the working copy
+1. Resolves the model like every `spl:*` command. The working copy
    `splent_spl_<name>/` if you have one, otherwise the cache, otherwise it
    is downloaded from UVLHub into the cache first.
 
@@ -50,7 +50,7 @@ Requires **detached mode** (no product selected).
 4. Shows detected constraints and asks for confirmation.
 
 5. Writes to the UVL file of the **working copy**. The cache is never
-   edited: it is derived data, and a later download or a cleared cache
+   edited, since it is derived data and a later download or a cleared cache
    would silently undo the change. When the model so far only exists in the
    cache, its `.uvl` and `metadata.toml` are first copied to
    `splent_spl_<name>/` (with a `.gitignore` for the backups), the command
@@ -62,7 +62,9 @@ Requires **detached mode** (no product selected).
      child. It never joins a `mandatory` group, so adding a feature never
      makes it compulsory for every product of the line. When the root has
      no `optional` group, a new one is opened at the end of the features
-     block.
+     block. The group is matched by the exact tab indentation `spl:create`
+     writes (two tabs, children at three), so a model re-indented with
+     spaces gets a new `optional` group appended instead.
    - Adds detected constraints (e.g., `notes => auth`), creating the
      `constraints` section only when there is at least one to add
    - Keeps the previous model as `<file>.uvl.bak`, writes atomically, and
@@ -71,7 +73,7 @@ Requires **detached mode** (no product selected).
      add the feature by hand
 
 In the sample line, whose last root group is the mandatory `session_type`,
-the new feature lands in the `optional` group before it:
+the new feature lands in the `optional` group before it.
 
 ```
 		optional

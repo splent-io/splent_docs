@@ -43,8 +43,9 @@ bootstrap a `.env` on a fresh clone without starting Docker.
 
 {: .note }
 `env-prepare` does **not** fill in your `SPLENT_FORGE_TOKEN` / `TWINE_PASSWORD`. Those
-are secrets. Open `../.env` and add them by hand (or with
-[`splent env:set`](/cli/env/set) from inside the container).
+are secrets. Open `../.env` and add them by hand, or run
+[`splent env:set forge`](/cli/env/set) and `splent env:set pypi` from inside
+the container, which write exactly those variables.
 
 ## Related
 

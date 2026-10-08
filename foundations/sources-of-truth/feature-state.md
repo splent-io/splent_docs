@@ -140,7 +140,7 @@ For the full lifecycle diagram and detailed state descriptions, see [Feature lif
 | Consumer | What it reads | Why |
 |----------|--------------|-----|
 | `feature:status` | Full manifest | Displays lifecycle progress table |
-| Startup scripts (`00_install_features.sh`, `04_handle_migrations.sh`) | `state` per feature | Decides which features need installation or migration |
+| Startup scripts (`00_install_features.sh`, `04_handle_migrations.sh`) | Nothing (write only) | `00_install_features.sh` decides with `pip show` and the feature's path, then records `installed`. `04_handle_migrations.sh` runs `splent db:upgrade`, which records `migrated` |
 | `splent_framework` (FeatureManager) | Nothing (writes only) | Advances each feature to `active` after it loads, when the CLI is installed |
 | `doctor` | Full manifest | Cross-references against `pyproject.toml` for consistency |
 

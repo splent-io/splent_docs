@@ -24,7 +24,7 @@ A content feature is a real domain feature that owns its own model and table (ev
 
 ## What is a content feature?
 
-A **content feature** is a `full` archetype (see [Archetypes](/foundations/feature-anatomy/archetypes)) whose job is to own one **content type** and surface it on the public site. It bundles everything for that type, including a model and table, a repository and service, public routes that render themed templates, an admin resource for back-office CRUD, and a seeder.
+A **content feature** is a `full` archetype (see [Archetypes](/foundations/feature-anatomy/archetypes)) whose job is to own one **content type** and surface it on the public site. It bundles everything for that type, including a model and table, a repository and service, public routes that render themed templates, admin screens of its own for back-office CRUD, and a seeder.
 
 The canonical example is `splent_feature_events`. The rest of this page walks through it file by file.
 
@@ -172,7 +172,7 @@ The typical pair of routes is a **list** (`/events`) and a **detail** (`/events/
 
 ## Templates extend the theme
 
-Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %}, the base layout provided by the **`theme`** feature. This is why a content feature *requires* `theme` (see the contract below). It relies on the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper, and the `_()` translation helper.
+Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %}, the base layout provided by the **`theme`** feature. Nothing in the contract records that pairing, because template inheritance is not something the contract generator sees (see the contract below). The templates rely on the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper, and the `_()` translation helper.
 
 Here is `templates/events/list.html`.
 
@@ -229,58 +229,94 @@ Because the page styling comes from the theme, the **same content feature looks 
 
 ---
 
-## Registering the admin resource
+## Admin screens of its own
 
-Public routes are read-only. Editors manage content through the admin panel (the wp-admin-style back-office). A content feature surfaces its model there by calling `register_admin_resource` in `init_feature`.
+Public routes are read-only. Editors manage content through the admin panel (the wp-admin-style back-office). The shipped content features (`events`, `team`, `projects`, `tools`, `about`) do not use the generic [admin resource registry](/foundations/extensibility/admin-resources). Each ships its own admin screens under `/admin/<type>`, the WordPress-plugin pattern, and adds a link to them through the `layout.authenticated_sidebar` hook. The registry stays available for a feature that would rather have the `admin` feature render its screens, but no shipped feature calls `register_admin_resource` today.
 
-Here is `__init__.py`.
+Here is `__init__.py`, trimmed to what every content feature has.
 
 ```python
-from splent_framework.admin import register_admin_resource
 from splent_framework.blueprints.base_blueprint import create_blueprint
+from splent_framework.nav.nav_registry import register_nav_item
 from splent_framework.services.service_locator import register_service
 
-from splent_io.splent_feature_events.models import Event
 from splent_io.splent_feature_events.services import EventsService
 
 events_bp = create_blueprint(__name__)
 
 
 def init_feature(app):
-    register_service(app, "EventsService", EventsService)
+    from splent_framework.assets.asset_registry import register_asset
 
-    # Surface Event in the admin panel (the wp-admin-style back-office).
-    register_admin_resource(
-        Event,
-        name="event",
-        label="Event",
-        label_plural="Events",
-        icon="calendar",
-        group="Programme",
-        order=10,
-        list_columns=["title", "kind", "room", "starts_at"],
-        field_widgets={
-            "summary": "textarea",
-            "description": "richtext",
-            "image": "image",
-            "link": "url",
-            "kind": "select",
-            "slug": "slug",
-            "starts_at": "datetime",
-            "ends_at": "datetime",
-            "published": "bool",
-        },
-        feature="events",
+    # Events are managed through their OWN custom admin screens (routes.py
+    # and hooks.py), the WordPress-plugin pattern, instead of the generic
+    # admin resource, so it does not call register_admin_resource.
+    register_service(app, "EventsService", EventsService)
+    label = app.config.get("EVENTS_NAV_LABEL", "") or "Events"
+    register_nav_item(key="events", label=label, href="/events", order=10)
+    # Public event-detail stylesheet (token-driven; styled by the active skin).
+    register_asset(
+        "css", "events.assets", order=100, subfolder="css", filename="events.css"
     )
 ```
 
-The registration controls the following.
+`init_feature` binds the service into the locator with `register_service(app, "EventsService", EventsService)`, which is what makes `service_proxy("EventsService")` resolve, and registers the public nav entry and the feature's stylesheet. The real file also calls `register_settings` to expose two editorial settings in the admin panel (see [Feature settings](/foundations/feature-settings)).
 
-- **`name` / `label` / `label_plural` / `icon` / `group` / `order`**. How the resource appears in the admin navigation.
-- **`list_columns`**. The columns shown in the admin list view.
-- **`field_widgets`**. Which editor widget renders each field (`richtext` for HTML, `slug`, `datetime`, `bool`, `image`, …) so editors get the right input per column.
+The admin screens are plain routes in `routes.py`, behind `@login_required`, rendering templates under `templates/events/admin/` that extend `base_template.html`, the product's admin shell. The list screen and the create screen look like this.
 
-`init_feature` is also where the service is bound into the locator with `register_service(app, "EventsService", EventsService)`, which is what makes `service_proxy("EventsService")` resolve.
+```python
+@events_bp.route("/admin/events", methods=["GET"])
+@login_required
+def admin_index():
+    return render_template(
+        "events/admin/list.html",
+        groups=_ordered_groups(),
+        known_groups=_known_groups(),
+    )
+
+
+@events_bp.route("/admin/events/new", methods=["GET", "POST"])
+@login_required
+def admin_new():
+    if request.method == "POST":
+        data = _form_to_data(request.form)
+        if not data["title"]:
+            flash("Title is required.", "danger")
+            return redirect(url_for("events.admin_new"))
+        data["slug"] = _unique_slug(data["title"])
+        db.session.add(Event(**data))
+        db.session.commit()
+        flash(f"Added {data['title']}.", "success")
+        return redirect(url_for("events.admin_index"))
+    return render_template(
+        "events/admin/form.html", event=None, known_groups=_known_groups()
+    )
+```
+
+`/admin/events/<int:event_id>/edit`, `/admin/events/<int:event_id>/move` and `/admin/events/<int:event_id>/delete` complete the set. `_form_to_data` builds the saved data by iterating `Event.__table__.columns`, so a column a refiner adds to the model is persisted by the same route with no change here. That is how [editions](/foundations/extensibility/refinement#shipped-example-of-editions-refining-events) gets its edition selector saved.
+
+The link in the admin sidebar comes from `hooks.py`.
+
+```python
+def events_admin_link():
+    """Sidebar entry for the Events management screen (the WP-plugin pattern)."""
+    active = (
+        "active"
+        if request.endpoint and request.endpoint.startswith("events.admin")
+        else ""
+    )
+    return (
+        f'<li class="sidebar-item {active}">'
+        f'<a class="sidebar-link" href="{url_for("events.admin_index")}">'
+        '<i class="align-middle" data-feather="calendar"></i> '
+        '<span class="align-middle">Events</span>'
+        "</a>"
+        "</li>"
+    )
+
+
+register_template_hook("layout.authenticated_sidebar", events_admin_link)
+```
 
 ---
 
@@ -323,35 +359,44 @@ class EventsSeeder(BaseSeeder):
 
 ## The pyproject contract
 
-The feature contract in `pyproject.toml` is what makes a content feature composable and validated by `feature:check` and `product:derive`. A content feature **provides** its routes, blueprint and model, and **requires** the `theme` feature it renders against.
+The feature contract in `pyproject.toml` is what makes a content feature composable. `check:contracts`, `product:validate` and the pre-flight of `product:derive` validate it. The contract is generated from the source by `splent feature:contract --write`, so it records what the code does rather than what the author remembers. This is the contract of `events`.
 
 ```toml
 [tool.splent.contract]
-description = "Events — talks, workshops, competitions and ceremonies (public list/detail + admin CRUD)"
+description = "Events (talks, workshops, competitions and ceremonies) with public list/detail and admin CRUD"
+archetype = "full"
 
 [tool.splent.contract.provides]
-routes = ["/events", "/events/<slug>"]
-blueprints = ["events_bp"]
-models = ["Event"]
-commands = []
+routes     = ["/admin/events", "/admin/events/<int:event_id>/delete", "/admin/events/<int:event_id>/edit", "/admin/events/<int:event_id>/move", "/admin/events/new", "/events", "/events/<slug>"]
+blueprints = []
+models     = ["Event"]
+commands   = ["hello"]
+hooks      = ["home.section", "layout.authenticated_sidebar"]
+services   = ["EventsService"]
+signals    = []
+translations = ["en", "es"]
+docker     = []
 
 [tool.splent.contract.requires]
-features = ["theme"]
-env_vars = []
+features = ["media"]
+features_optional = ["team"]
+env_vars = ["EVENTS_NAV_LABEL", "EVENTS_SHOW_PAST"]
+signals  = []
 
 [tool.splent.contract.extensible]
-services = []
-templates = ["events/list.html", "events/detail.html"]
-models = []
-hooks = []
-routes = false
+services  = ["EventsService"]
+templates = ["events/admin/form.html", "events/admin/list.html", "events/detail.html", "events/hooks/home_section.html", "events/index.html", "events/list.html"]
+models    = ["Event"]
+hooks     = ["home.section", "layout.authenticated_sidebar"]
+routes    = false
 ```
 
 Some key points are worth noting.
 
-- **`provides.routes`** and **`provides.models`** declare the public surface and the `Event` table the feature introduces.
-- **`requires.features = ["theme"]`** is the formal version of "templates extend `public_base.html`." Deriving a product that selects `events` without `theme` fails validation.
-- **`extensible.templates`** lists the templates other features may refine, so a product can override the look of `events/list.html` without forking the feature.
+- **`provides.routes`** and **`provides.models`** declare the public and admin surface and the `Event` table the feature introduces.
+- **`requires.features = ["media"]`** is inferred from the seeder, which imports `MediaService` to store the seed posters. **`features_optional = ["team"]`** comes from a `service_proxy("TeamService")` call wrapped in `try`, the idiom for a feature that is used when installed and ignored when not. Here it resolves a speaker to a team member.
+- **Extending `public_base.html` is not a dependency the generator can see.** It reads imports and `service_proxy` calls, not template inheritance, so nothing here names the `theme` feature that ships the base layout. A dependency that must be enforced and that static analysis cannot find goes in `requires.features_manual`, which survives regeneration (`team` declares `media` there).
+- **`extensible.templates`** lists the templates other features may refine. `editions` overrides `events/list.html`, `events/detail.html` and the two admin templates this way, without forking the feature.
 
 ---
 
@@ -362,11 +407,11 @@ To build a new content feature (say, `team`), copy the events shape.
 1. **Model**. A typed `Team` model with its own `__tablename__`, a unique indexed `slug`, `published` and `order`.
 2. **Repository**. Extends `BaseRepository`; **start the file with `from __future__ import annotations`**; add `list_published()` / `get_by_slug()`.
 3. **Service**. Extends `BaseService`, delegates to the repository.
-4. **Routes**. Public `index` + `detail`, resolved via `service_proxy`, rendering templates.
-5. **Templates**. Under `templates/team/`, extending `public_base.html`.
-6. **`init_feature`**. Calls `register_service(...)` and `register_admin_resource(Team, ...)`.
+4. **Routes**. Public `index` + `detail`, resolved via `service_proxy`, rendering templates. Admin `list`, `new`, `edit` and `delete` under `/admin/team`, behind `@login_required`.
+5. **Templates**. Public ones under `templates/team/`, extending `public_base.html`. Admin ones under `templates/team/admin/`, extending `base_template.html`.
+6. **`init_feature`** and **`hooks.py`**. Call `register_service(...)` and `register_nav_item(...)`, and register a `layout.authenticated_sidebar` hook for the admin link.
 7. **Seeder**. A `BaseSeeder` with a few real records.
-8. **Contract**. `provides` the routes/blueprint/model, `requires = ["theme"]`.
+8. **Contract**. Run `splent feature:contract --write` and read what it inferred. Put in `requires.features_manual` anything static analysis cannot see.
 
 ---
 

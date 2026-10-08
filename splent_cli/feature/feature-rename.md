@@ -45,7 +45,7 @@ This command does the following.
   - the symlink in `<product>/features/<namespace>/`
   - the feature entry inside the product `pyproject.toml`
 
-The namespace defaults to `GITHUB_USER` if set, otherwise `splent-io`.
+The namespace defaults to `SPLENT_FORGE_USER` if set (`GITHUB_USER` is read as a fallback), otherwise `splent-io`.
 
 {: .warning }
 The command only looks for the feature at `.splent_cache/features/<namespace>/<old_name>/`, the pre-workspace-root location. Editable features created by `feature:create` live at the workspace root (`<workspace>/<feature_name>/`) and are reported as not found.
@@ -63,5 +63,6 @@ This command only works for local features.
 
 ## Requirements
 
+- A product must be selected (`SPLENT_APP` set).
 - The feature must exist in `.splent_cache` under the selected namespace.
-- Updating product references requires an active product (`SPLENT_APP` set) and a readable 
+- Updating the product's symlink and feature entry requires a readable `pyproject.toml` in the product. If it is missing or cannot be read, the feature is renamed anyway and the product references are left untouched. 

@@ -26,8 +26,10 @@ tests, wires it into the SPL and product, migrates, and verifies.
 
 - The Claude Code plugin installed. See
   [Claude Code → Installation](../claude-code/installation).
-- A product to build into (e.g. `my_first_app` from
-  [Tutorial 1](./first-product)) with the SPLENT CLI container running.
+- A product to build into. Use `my_first_app` as [Tutorial 3](./create-feature)
+  leaves it, or as [Tutorial 7](./frontend-refinement) leaves it if you went on,
+  with the SPLENT CLI container running. Tutorial 1 alone is not enough, since
+  the product needs `splent_feature_notes` installed.
 - A feature name that is still free. `my_first_app` already has
   `splent_feature_notes` from Tutorial 3, which is why this tutorial builds
   bookmarks instead of notes.
@@ -52,7 +54,7 @@ it starts.
 The skill drives the CLI end-to-end, writing real code at each step.
 
 ```bash
-# scaffold the package (feature creation is workspace-level)
+# scaffold the package at the workspace root (spl:* below needs the product deselected)
 splent product:deselect
 splent feature:create splent-io/splent_feature_bookmarks --type full
 
@@ -107,7 +109,7 @@ the notes routes you built by hand.
   /notes/create                        POST    splent_feature_notes       notes.create
 ```
 
-The `assets` route is not one you wrote: a feature with an `assets/` folder,
+The `assets` route is not one you wrote. A feature with an `assets/` folder,
 which the scaffold creates, serves its JavaScript and CSS from it under its prefix.
 
 Open [http://localhost:5591/login](http://localhost:5591/login), log in, and go

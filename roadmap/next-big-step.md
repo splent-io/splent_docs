@@ -1,6 +1,33 @@
+---
+layout: default
+title: Roadmap
+permalink: /roadmap
+nav_order: 11
+---
+
 # Next big step for SPLENT
 
 > Internal roadmap analysis, March 2026
+
+## Status as of 2026-10-08
+
+The analysis below is kept as it was written in March 2026. Three things
+have moved since.
+
+- **Option C shipped.** The visual configurator exists as
+  `splent_feature_configurator`, installed in `splent_marketplace_app`
+  next to the marketplace feature. It validates a selection against the
+  parsed UVL model and emits the `splent` commands that build the product.
+  See [the configurator](/marketplace/configurator). Remote derivation is
+  not built. The configurator only produces commands you run yourself.
+- **`spl:configurations` exists.** It enumerates every valid feature
+  selection of a line with Flamapy, which is the sampling half of Option
+  A. The derive-and-test loop over those configurations is still open.
+- **`feature:impact` is taken.** The CLI already has a command with that
+  name and it does something else. It reads the selected product's UVL
+  constraints and shows what a feature depends on, what depends on it,
+  and what would break if it were removed. The cross-product analysis
+  proposed in Option B needs another name.
 
 ---
 
@@ -28,15 +55,15 @@ splent product:test-matrix
 4. Report which configurations pass, which fail, and which feature is responsible.
 
 ```
-  Configuration matrix — sample_splent_app
+  Configuration matrix for sample_splent_app
 
   #   Features                                    Unit  Integ  Func
-  ──────────────────────────────────────────────────────────────────
-  1   auth, public, redis                          ✅    ✅     ✅
-  2   auth, public, redis, profile                 ✅    ✅     ✅
-  3   auth, public, redis, mail, confirmemail      ✅    ✅     ⚠️
-  4   auth, public, redis, mail, reset             ✅    ✅     ✅
-  5   auth, public, mail, profile, reset           ✅    ❌     —
+  ------------------------------------------------------------------
+  1   auth, public, redis                          pass  pass   pass
+  2   auth, public, redis, profile                 pass  pass   pass
+  3   auth, public, redis, mail, confirmemail      pass  pass   warn
+  4   auth, public, redis, mail, reset             pass  pass   pass
+  5   auth, public, mail, profile, reset           pass  FAIL   skip
       └─ integration: test_reset_email_flow FAILED (redis required)
 
   5 configurations tested, 1 failure.
@@ -69,13 +96,13 @@ splent feature:impact splent_feature_auth
 3. Report the impact of the change.
 
 ```
-  Impact analysis — splent_feature_auth (v1.2.7 → v1.2.8)
+  Impact analysis for splent_feature_auth (v1.2.7 to v1.2.8)
 
-  Product                  UVL    Contracts  Tests   Verdict
-  ──────────────────────────────────────────────────────────
-  sample_splent_app        ✅     ✅          ✅      safe
-  enterprise_app           ✅     ⚠️ route    —       review
-  research_portal          ✅     ✅          ❌      broken
+  Product                  UVL    Contracts   Tests   Verdict
+  ----------------------------------------------------------
+  sample_splent_app        pass   pass        pass    safe
+  enterprise_app           pass   warn route  skip    review
+  research_portal          pass   pass        FAIL    broken
     └─ test_login_redirect: expected 302, got 404 (route changed)
 
   1 safe, 1 needs review, 1 broken.

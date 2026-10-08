@@ -55,9 +55,13 @@ Namespaces use `_` on the filesystem and `-` on the git forge (`splent_io` ↔ `
 ## Lifecycle
 
 ```
-feature:create / feature:clone / feature:fork
+feature:clone / feature:fork
     ↓
   [cached]  — exists in .splent_cache, not linked to any product
+
+feature:create
+    ↓
+  editable copy at the workspace root, not linked to any product
 
 feature:add / feature:attach
     ↓

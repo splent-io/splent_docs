@@ -39,7 +39,7 @@ splent feature:info media --json
 The full contract card, with description, archetype, category/tags, everything
 the feature **provides** (models, services, routes, hooks, signals,
 commands, translations, docker services), everything it **requires**
-(features, marked ✔/✗ against the active product, env vars, signals),
+(features, each marked as present or missing in the active product, env vars, signals),
 its transitive dependency closure, which features **use it** (reverse
 dependencies), refinements, PyPI publication state and the repo URL.
 
@@ -54,8 +54,8 @@ already installed and prints the exact `feature:install` command if not.
    feature, the command reads the feature's `pyproject.toml` straight from
    the forge (`git.splent.io` by default) at its latest released tag. A bare
    name is looked up under `splent-io` (override with `SPLENT_DEFAULT_ORG`).
-   The card then shows `source: github (live)`, a historical label, whatever
-   the forge.
+   The card then shows `source: git.splent.io (live)`, naming the forge host
+   it asked.
 
 Either way the information is the real `[tool.splent.contract]`, never a
 copy maintained by hand.

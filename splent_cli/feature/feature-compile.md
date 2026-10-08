@@ -54,7 +54,7 @@ splent feature:compile --prod
 |--------|-------------|
 | `<feature_name>` | Optional. Compile only this feature's assets. If omitted, compiles all features declared in `pyproject.toml`. |
 | `--watch` | Enable watch mode. Recompiles on file changes (development only). |
-| `--dev` | Force development environment. |
+| `--dev` | Run the bundler in the product's development container (the default when `SPLENT_ENV` is unset). Does not change the webpack mode. |
 | `--prod` | Force production environment (minified output, no source maps). |
 
 ---
@@ -65,14 +65,14 @@ This command runs the feature's asset bundler inside the active product's contai
 
 For each feature it does the following.
 
-1. Locates the feature's build config file (`assets/js/webpack.config.js`) at the workspace root. Pinned (versioned) features are silently skipped since their assets are pre-built.
+1. Locates the feature's build config file (`assets/js/webpack.config.js`) at the workspace root. Pinned (versioned) features are skipped with `<feature> is pinned (<version>), skipping.`, since their assets are pre-built.
 2. Finds the running product container (the one with `/workspace` mounted).
 3. Executes the bundler inside that container via `docker exec`.
 
 {: .note }
 Pinned features (those with a version suffix like `@v1.2.7`) are skipped with a message, since their compiled assets are already included in the release. Only editable features at the workspace root are compiled.
 
-The production/development mode is inferred from `FLASK_ENV` unless overridden with `--dev` / `--prod`.
+The webpack mode follows `FLASK_ENV`. It is `production` when `FLASK_ENV=production` or `--prod` is passed, and `development` otherwise. `--dev` and `--prod` also choose which product container runs the bundler, the dev or the prod compose project (without a flag, `SPLENT_ENV`, default `dev`). `--dev` on its own never changes the mode.
 
 ---
 

@@ -30,9 +30,9 @@ Configuration is applied in this order. Later layers override earlier ones.
 |-------|-------|--------|---------|
 | 1 | **Framework defaults** | `splent_framework.configuration.default_config` | `SECRET_KEY`, `SQLALCHEMY_TRACK_MODIFICATIONS` |
 | 2 | **Product config** | `<product>/src/<product>/config.py` | Database name, custom flags |
-| 3 | **Feature config** | `<feature>/config.py` → `inject_config(app)` | `REDIS_URL`, `MAIL_SERVER`, `SESSION_TYPE` |
+| 3 | **Feature config** | `<feature>/config.py` → `inject_config(app)` | `REDIS_URL`, `MAIL_HOST`, `SESSION_TYPE` |
 
-Every key set at any layer is recorded in `app.extensions["splent_config_trace"]` with its value and source. Use [`product:config`](#inspecting-the-resolved-configuration) to view the trace.
+Every key set by the product config or by a feature is recorded in `app.extensions["splent_config_trace"]` with its value and source. The framework defaults have no trace entry of their own. `ConfigManager` loads one config class, the product's or the framework's own when the product has no `config.py`, and traces every key of that class as `product (<SPLENT_APP>)`. Use [`product:config`](#inspecting-the-resolved-configuration) to view the trace.
 
 ---
 
@@ -228,45 +228,39 @@ def inject_config(app):
     })
 ```
 
-**splent_feature_mail** injects SMTP settings from env vars.
+**splent_feature_mail** injects SMTP settings from env vars with `setdefault`, so anything the product or its `.env` already set is respected and only the gaps are filled. The defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works out of the box. Here is its `config.py`.
 
 ```python
+"""mail feature configuration.
+
+Injects SMTP/email environment variables into Flask app.config so the
+MailService can send mail through any SMTP server. Defaults target MailHog
+(host=localhost, port=1025, no TLS/auth) so development works out of the box;
+set real values in the product's .env for production.
+
+To regenerate from source code: splent feature:inject-config splent_feature_mail
+"""
+
 import os
 
-def inject_config(app):
-    app.config.update({
-        "MAIL_SERVER": os.getenv("MAIL_SERVER", "smtp.example.com"),
-        "MAIL_PORT": int(os.getenv("MAIL_PORT", "587")),
-        "MAIL_USE_TLS": os.getenv("MAIL_USE_TLS", "True").lower() == "true",
-        "MAIL_USE_SSL": os.getenv("MAIL_USE_SSL", "False").lower() == "true",
-        "MAIL_USERNAME": os.getenv("MAIL_USERNAME", ""),
-        "MAIL_PASSWORD": os.getenv("MAIL_PASSWORD", ""),
-        "MAIL_DEFAULT_SENDER": os.getenv("MAIL_DEFAULT_SENDER", os.getenv("MAIL_USERNAME", "noreply@example.com")),
-    })
-```
-
-**splent_feature_mailhog** overrides mail's SMTP settings for local development. It loads **after** mail because the UVL declares `mailhog => mail`.
-
-```python
-import os
 
 def inject_config(app):
-    app.config.update({
-        "MAIL_SERVER": os.getenv("MAILHOG_HOST", "splent_feature_mailhog"),
-        "MAIL_PORT": int(os.getenv("MAILHOG_SMTP_PORT", "1025")),
-        "MAIL_USE_TLS": False,
-        "MAIL_USE_SSL": False,
-        "MAIL_USERNAME": "",
-        "MAIL_PASSWORD": "",
-        "MAIL_DEFAULT_SENDER": os.getenv("MAIL_DEFAULT_SENDER", "dev@splent.local"),
-    })
+    # setdefault: respect anything the product/.env already set; only fill gaps.
+    app.config.setdefault("MAIL_HOST", os.getenv("MAIL_HOST", "localhost"))
+    app.config.setdefault("MAIL_PORT", int(os.getenv("MAIL_PORT", "1025")))
+    app.config.setdefault("MAIL_USE_TLS", os.getenv("MAIL_USE_TLS", "0") == "1")
+    app.config.setdefault("MAIL_USERNAME", os.getenv("MAIL_USERNAME", ""))
+    app.config.setdefault("MAIL_PASSWORD", os.getenv("MAIL_PASSWORD", ""))
+    app.config.setdefault("MAIL_FROM", os.getenv("MAIL_FROM", "no-reply@localhost"))
 ```
+
+There is no separate MailHog feature. Because mail already points at MailHog and only fills gaps, a product that needs a real SMTP server sets `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in its `.env` and nothing else changes.
 
 ### Key rules for feature config
 
 1. **Always read from env vars.** Use `os.getenv()` with sensible defaults. Never hardcode secrets or host-specific values.
 2. **Use `app.config.get()` to read values set by other features.** This is how `session_redis` reads `REDIS_URL` from `redis`.
-3. **Feature load order determines override order.** UVL constraints control which feature loads first. If `mailhog => mail`, then mailhog's `inject_config` runs after mail's and overwrites the same keys.
+3. **Feature load order determines override order.** UVL constraints control which feature loads first. If the UVL declares that `session_redis` requires `redis`, then redis's `inject_config` runs first and session_redis can read `REDIS_URL` from `app.config`. A feature that writes a key with `app.config.update()` overwrites whatever an earlier layer set; one that uses `setdefault()`, like mail, only fills gaps.
 4. **Do not set `SESSION_TYPE` from a product config.** Session configuration is the responsibility of a session feature.
 
 ### Auto-generating config.py
@@ -298,7 +292,7 @@ Each key shows its current value and which layer set it. Flask's own keys (inclu
 
   KEY                      VALUE                     SOURCE
   ──────────────────────────────────────────────────────────────────────────────
-  MAIL_SERVER              'splent_feature_mailhog'  feature (splent_feature_mailhog)
+  MAIL_HOST                'localhost'               feature (splent_feature_mail)
   REDIS_URL                'redis://redis:6379'      feature (splent_feature_redis)
   SESSION_TYPE             'redis'                   feature (splent_feature_session_redis)
   SQLALCHEMY_DATABASE_URI  'mysql+pymysql://…'       product (my_first_app)
@@ -309,7 +303,7 @@ If a feature overwrites a key an earlier layer set, a warning is displayed.
 
 ```
   ⚠  Overwritten keys:
-     MAIL_SERVER: 'smtp.example.com' (splent_io.splent_feature_mail) → 'splent_feature_mailhog' (feature (splent_feature_mailhog))
+     REDIS_URL: 'redis://localhost:6379' (product (my_first_app)) → 'redis://redis:6379' (feature (splent_feature_redis))
 ```
 
 Filter by feature or key name.
@@ -344,7 +338,7 @@ The framework and features read configuration from environment variables defined
 
 | Variable | Default | Used by |
 |----------|---------|---------|
-| `SPLENT_APP` | (none) | ConfigManager (selects product) |
+| `SPLENT_APP` | (none, required) | `ConfigManager` (imports `<SPLENT_APP>.config`, or the framework defaults when that module is missing) and `FeatureManager` (refuses to load features without it) |
 | `SPLENT_ENV` | (none, `DevelopmentConfig`) | Determines which config class to load when `create_app()` is called without a name: `prod` → `ProductionConfig`, `test` → `TestingConfig`, anything else → `DevelopmentConfig` (`FLASK_ENV` is read when it is unset). Not in workspace `.env`; injected by `product:env --merge` (dev) or `product:build`/`product:deploy` (prod). `product:containers` auto-detects from the running web container. |
 | `SECRET_KEY` | dev fallback | `Config` base class |
 | `MARIADB_USER` | `default_user` | Database URI builder |
@@ -358,7 +352,7 @@ The framework and features read configuration from environment variables defined
 | `BABEL_NEGOTIATE_FROM_HEADER` | off | `Config` base class (`1`/`true`/`yes`/`on` lets the browser's `Accept-Language` pick the language) |
 | `SPLENT_TRUSTED_PROXIES` | `0` | `ProxyManager` (number of reverse proxies in front of the app) |
 | `REDIS_URL` | `redis://redis:6379` | `splent_feature_redis` |
-| `MAIL_SERVER` | `smtp.example.com` | `splent_feature_mail` |
+| `MAIL_HOST` | `localhost` | `splent_feature_mail` (with `MAIL_PORT` `1025`, `MAIL_USE_TLS` `0`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` `no-reply@localhost`) |
 
 {: .important }
 > The `.env` file is git-ignored and generated from `.env.example`. Never commit credentials. See [Environment files](/foundations/sources-of-truth/env-files) for the full variable reference.

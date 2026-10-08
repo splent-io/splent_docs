@@ -134,7 +134,7 @@ Each field is a dict `{key, type, default, label, help?, options?, env?}`.
 A feature reads its current, typed settings with `get_config(feature)`. It
 returns a dict keyed by the **short** field key (not the namespaced key), with
 each value already cast to its type. Each value comes from the first of these
-that has one:
+that has one.
 
 1. the stored setting, what an administrator saved in the panel;
 2. `app.config[<env key>]`, the variable the product set in its environment

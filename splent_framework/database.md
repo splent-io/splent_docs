@@ -51,7 +51,7 @@ class User(db.Model):
 Because all features share the same `db` instance, cross-feature relationships work normally.
 
 ```python
-# splent_feature_profile / models.py
+# models.py of an illustrative profile feature (not shipped)
 from splent_framework.db import db
 from splent_io.splent_feature_auth.models import User
 
@@ -68,7 +68,7 @@ Import order matters. If `splent_feature_profile` references `User`, then `splen
 
 ### Session management
 
-`db.session` is a scoped session, automatically committed or rolled back per request. Use `db.session.commit()` and `db.session.rollback()` explicitly only in service or repository layer code.
+`db.session` is a scoped session. Nothing commits it for you. Flask-SQLAlchemy only calls `session.remove()` when the application context ends, so whatever was not committed by then is discarded. Call `db.session.commit()` and `db.session.rollback()` explicitly, and keep those calls in service or repository layer code. `BaseRepository` already commits on `create`, `update` and `delete`.
 
 ---
 
@@ -98,7 +98,8 @@ Most interaction with `MigrationManager` happens through the CLI (`db:migrate`, 
 | `get_all_feature_migration_dirs()` | Static. Return paths for all features that have a `migrations/` directory. |
 | `get_current_feature_revision(feature_name, engine)` | Query the current Alembic revision for a feature from its version table. |
 | `update_feature_status(app, feature_name, revision)` | Upsert a row in `splent_migrations` for a given feature. |
-| `get_all_status(app)` | Return all rows from `splent_migrations` as a dict. |
+| `get_all_status(app)` | Return all rows from `splent_migrations` as a list of `(feature, last_migration)` tuples, ordered by feature. |
+| `delete_feature_status(app, feature_name)` | Remove a feature's row from `splent_migrations`. |
 
 ---
 
@@ -150,8 +151,7 @@ Here are example rows after a full migration.
 | feature | last_migration |
 |---------|---------------|
 | splent_feature_auth | abc123def456 |
-| splent_feature_redis | (none) |
-| splent_feature_mail | 789xyz123abc |
+| splent_feature_events | 789xyz123abc |
 
 Features without a `migrations/` directory (e.g., `splent_feature_redis`) never appear here.
 
@@ -161,7 +161,7 @@ Features without a `migrations/` directory (e.g., `splent_feature_redis`) never 
 
 | CLI command | What it runs | State transition |
 |-------------|-------------|-----------------|
-| `splent db:migrate` | `alembic revision --autogenerate` + `alembic upgrade head` | `installed` → `migrated` |
+| `splent db:migrate` | `alembic revision --autogenerate` only. An empty script is discarded; `--empty` keeps a blank one for hand editing. Nothing is applied | (none) |
 | `splent db:upgrade` | `alembic upgrade head` (no script generation) | `installed` → `migrated` |
 | `splent db:rollback <feature_name>` | `alembic downgrade -N` | `migrated` → `installed` |
 | `splent db:status` | Read `splent_migrations` | (none) |
@@ -192,10 +192,15 @@ After this script completes, all features with a `migrations/` directory have st
 
 ## Configuration
 
-The database connection is configured in the product's `config.py`.
+The framework's `DevelopmentConfig`, `TestingConfig` and `ProductionConfig` already build `SQLALCHEMY_DATABASE_URI` from the `MARIADB_*` variables, so a product normally inherits it. A product that needs a different URI overrides it in its `config.py` after calling `super().__init__()`, as shown on the [Configuration](/framework/configuration) page.
 
 ```python
-class DevelopmentConfig(BaseConfig):
+import os
+
+from splent_framework.configuration.default_config import DevelopmentConfig as BaseDev
+
+
+class DevelopmentConfig(BaseDev):
     def __init__(self):
         super().__init__()
         self.SQLALCHEMY_DATABASE_URI = (

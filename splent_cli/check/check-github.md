@@ -25,7 +25,7 @@ splent check:forge
 ## Description
 
 {: .note }
-It checks whatever forge the workspace points at: [git.splent.io](https://git.splent.io)
+It checks whatever forge the workspace points at, [git.splent.io](https://git.splent.io)
 by default, or the host in `SPLENT_FORGE_HOST` (`github.com` included). Its
 old name, `check:github`, still works as a hidden alias.
 

@@ -28,9 +28,9 @@ A refinement feature declares `[tool.splent.refinement]` in its `pyproject.toml`
 
 ---
 
-## Real example of notes_tags refining notes
+## Illustrative example of notes_tags refining notes
 
-`splent_feature_notes_tags` adds a `tags` column to `Notes` and overrides `NotesService`.
+`notes_tags` is not a shipped feature. It is the smallest shape a refinement can take, a `tags` column added to `Notes` and `NotesService` overridden. For a refinement you can open in the workspace, see [editions refining events](#shipped-example-of-editions-refining-events) below.
 
 ```toml
 # splent_feature_notes_tags/pyproject.toml
@@ -81,7 +81,9 @@ Routes using `service_proxy("NotesService")` automatically get the merged class.
 
 ---
 
-## Complete example of auth_2fa refining auth
+## Illustrative example of auth_2fa refining auth
+
+`auth_2fa` is not shipped either. It shows every kind of override at once.
 
 ```toml
 # splent_feature_auth_2fa/pyproject.toml
@@ -116,7 +118,7 @@ Place the replacement at the same path.
 splent_feature_auth_2fa/templates/auth/login_form.html
 ```
 
-Flask searches blueprints in reverse registration order. The refiner registers after the base, so its template wins.
+Flask searches blueprint template folders in registration order, so the first blueprint registered wins, and a refiner registers after its base. Left to Flask, the base template would win. The framework therefore prepends each refiner's template folder to the app's Jinja loader (`FeatureManager._apply_template_overrides`), which is what makes the override resolve first.
 
 ### Extend model
 
@@ -177,7 +179,7 @@ templates = [
 ]
 ```
 
-Three details worth copying:
+Three details are worth copying.
 
 - **The mixin adds a nullable FK** (`edition_id`, ON DELETE SET NULL). A
   product with events and no editions never sees the column; a product

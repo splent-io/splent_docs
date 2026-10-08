@@ -83,7 +83,7 @@ This command does the following.
 - Applies what the features declare under `[tool.splent.config]` in their `pyproject.toml`, then what the product declares under its own `[tool.splent.config]`
 - **Resolves `__PRODUCT__`** placeholders in the merged output to the actual product name
 
-Precedence, weakest first: feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]`, product `.env.<env>.example`. A key stated in the product's own env template is never overridden (except `SPLENT_ENV`).
+Precedence, weakest first: feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]`, product `.env.<env>.example`. A key stated in the product's own env template is never overridden, with two exceptions the CLI always sets itself: `SPLENT_ENV` (the target environment) and `SPLENT_NETWORK` (the product's own Docker network, derived from the product name).
 
 ### Values with spaces are quoted
 

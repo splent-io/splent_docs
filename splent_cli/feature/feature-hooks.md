@@ -61,6 +61,12 @@ Reads `src/<namespace>/<feature_name>/hooks.py` and parses all `register_templat
 
 ---
 
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).
+
+---
+
 ## See also
 
 - [`feature:hook:add`](/cli/feature/hook-add). Add a new hook registration

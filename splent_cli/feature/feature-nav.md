@@ -91,7 +91,7 @@ create a duplicate entry; the last registration wins.
 An entry stays a link (it works with the keyboard and without JavaScript);
 its children open under it on hover, focus or the caret button, and simply
 follow it in the stacked mobile menu. The theme resolves a callable through
-`resolve_children(item)`, which never raises: a lookup that fails (no
+`resolve_children(item)`, which never raises. A lookup that fails (no
 database yet) renders a plain link. A child may carry `"current": true` to
 be highlighted.
 
@@ -115,7 +115,7 @@ Companion functions.
 - `resolve_children(item)`. The rendered sub-entries of an item (see above).
 - `clear_nav_items()`. Empties the registry.
 
-You rarely call these two yourself. The framework's `FeatureManager` calls
+You rarely call `clear_nav_items()` or `get_nav_items()` yourself. The framework's `FeatureManager` calls
 `clear_nav_items()` before loading features in
 `register_features()`, so the registry only ever holds the entries for **this**
 product's installed features; the theme calls `get_nav_items()` at render time.

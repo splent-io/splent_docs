@@ -85,8 +85,8 @@ needs the container or the `.env` itself.
 | `WORKING_DIR` | template | Workspace path **inside** the container, always `/workspace`. |
 | `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | Real **host** path of the workspace. Used so product containers (docker-in-docker) bind-mount the correct host folder. |
 | `SPLENT_APP` | `splent product:select` | The active product. Absent = *detached mode*. |
-| `SPLENT_ENV` | `splent env:set` | Target environment (`dev` / `prod`). Optional, defaults to `dev`. |
-| `GITHUB_USER` / `SPLENT_FORGE_TOKEN` | you | Credentials for cloning/releasing features over HTTPS. `SPLENT_FORGE_TOKEN` falls back to `GITHUB_TOKEN` when unset. |
+| `SPLENT_ENV` | `splent product:up` / `splent product:deploy` | Target environment (`dev` / `prod`). Those commands write it into the product's `docker/.env`, which the CLI loads whenever a product is selected. Optional here, defaults to `dev`. |
+| `SPLENT_FORGE_USER` / `SPLENT_FORGE_TOKEN` | you, or `splent env:set forge` | Credentials for cloning/releasing features over HTTPS. `SPLENT_FORGE_TOKEN` falls back to `GITHUB_TOKEN`, and `SPLENT_FORGE_USER` to `GITHUB_USER`, when unset. |
 | `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API` | you (optional) | Which git forge hosts the features. Empty means `git.splent.io` (SSH on port 2223). Set them to use another Forgejo, Gitea or `github.com`. |
 | `TWINE_USERNAME` / `TWINE_PASSWORD` | you | PyPI credentials for publishing. |
 
@@ -125,7 +125,7 @@ Every lifecycle target runs `scripts/preflight_cli.sh` first. It makes the follo
 
 A **hard** problem (duplicate/malformed keys) stops the run; a
 **recoverable** one (stale host path, dangling product) only warns and points
-you at the repair command. A **missing** `.env` is not a problem here: on a new
+you at the repair command. A **missing** `.env` is not a problem here. On a new
 workspace the pre-flight prints
 `• .env not created yet (make setup creates it from .env.example)` and carries
 on, because `make setup` creates it right after. (Run on its own,
@@ -214,7 +214,7 @@ make setup-rebuild
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `Container is bound to another workspace` | `.env` host path is stale | [`make fix-workdir`](/cli/manage/fix-workdir) |
+| `Container is bound to another workspace` | the container was created from another checkout, so its `/workspace` mount points at a different folder | [`make docker-up`](/cli/manage/docker-up), which recreates it bound to this workspace |
 | Prompt shows `(name?)` in yellow | `SPLENT_APP` points to a missing folder | [`make fix-app`](/cli/manage/fix-app) |
 | `Duplicate variable …` | a key is defined twice in `.env` | edit `.env`, keep one line, re-run [`make env-check`](/cli/manage/env-check) |
 | `.env not found` | the workspace `.env` was never created | [`make env-prepare`](/cli/manage/env-prepare) |

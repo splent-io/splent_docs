@@ -53,7 +53,7 @@ splent product:derive --dev
 `product:derive` runs a full pipeline.
 
 1. **Validates** the feature selection against the UVL model (satisfiability) and feature contracts (no route or model collisions).
-2. **Syncs** all declared features from the cache or PyPI.
+2. **Syncs** all declared features. Pinned versions are cloned from the git forge into the cache the first time, and editable ones are linked from the workspace. PyPI is only used when building the production image.
 3. **Generates** environment files and merges Docker Compose definitions from all features.
 4. **Starts** containers, applies database migrations in dependency order, and launches the application.
 

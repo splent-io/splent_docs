@@ -81,7 +81,7 @@ A version that is not cached yet is cloned from the forge automatically, so atta
 
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
-- The feature must be in the cache already, or tagged at the specified version on the forge so it can be cloned.
+- The feature must be in the cache already, or tagged at the specified version on the forge so it can be cloned. When the tag does not exist on the forge, the command refuses before writing anything and suggests `splent feature:versions <feature>` to see which versions exist.
 
 ---
 

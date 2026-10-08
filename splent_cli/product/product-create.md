@@ -38,7 +38,7 @@ splent product:create <product_name> [--spl <name>] [--spl-doi <doi>] [--force]
 | `--force` | Overwrite the product if it already exists (the existing directory is deleted first). |
 | `--features-file <path>` | Accepted for compatibility; currently not used. |
 
-The command runs in detached mode only: deselect the active product first (`splent product:deselect`).
+The command runs in detached mode only. Deselect the active product first (`splent product:deselect`).
 
 ---
 
@@ -49,7 +49,7 @@ splent product:create sample_splent_app
 ```
 
 {: .important }
-The product name must be unique inside the workspace and must be a valid Python identifier (lowercase, underscores).
+The product name must be unique inside the workspace and must be a lowercase Python identifier (letters, digits and underscores, not starting with a digit). The command checks it and refuses any other name, because the name becomes the Python package under `src/`.
 
 {: .warning }
 Ports are derived from `crc32(<product_name>) % 1000` (web `5000+offset`, database `33060+offset`, Locust `8089+offset`). If one of them collides with a port in another product's `docker/docker-compose.dev.yml`, a warning is displayed. Review the generated Docker files and adjust ports if needed.
@@ -62,7 +62,7 @@ Generates a fully scaffolded product from official Jinja templates. No manual se
 
 The generated Compose files attach to an external network declared as `splent_network`, whose real name is `${SPLENT_NETWORK:-splent_network}`. The merged product `.env` sets `SPLENT_NETWORK` to a network of the product's own, so two products never share one.
 
-During creation, the command prompts you to select one of the SPL models the workspace knows (working copies, cache entries, and the sample line `sample_splent_spl`, whose DOI ships with the CLI). If the model is not on disk it is fetched from UVLHub, and the pin (mirror, DOI, concept DOI, version and file name) is recorded in the new product under `[tool.splent.spl_model]` so any clone can resolve it. If the download fails, the product is still created and a warning tells you to fetch the model before deriving. If no DOI is known, the command says so and suggests `spl:publish` followed by `spl:pin`. Pass `--spl <name> --spl-doi <doi>` to name a model this workspace has never seen.
+During creation, the command prompts you to select one of the SPL models the workspace knows (working copies, cache entries, the models other products in the workspace pin in their `pyproject.toml`, and the sample line `sample_splent_spl`, whose DOI ships with the CLI). If the model is not on disk it is fetched from UVLHub, and the pin (mirror, DOI, concept DOI, version and file name) is recorded in the new product under `[tool.splent.spl_model]` so any clone can resolve it. If the download fails, the product is still created and a warning tells you to fetch the model before deriving. If no DOI is known, the command says so and suggests `spl:publish` followed by `spl:pin`. Pass `--spl <name> --spl-doi <doi>` to name a model this workspace has never seen.
 
 After creation, the product has **no features**. Configure them with `product:configure`, or add them individually with `feature:attach` or `feature:add`.
 
@@ -154,7 +154,7 @@ The startup pipeline runs in numbered order.
 | `02_2_db_create_splent_migrations.sh` | Create the `splent_migrations` tracking table |
 | `03_initialize_migrations.sh` | Record whether the database is fresh (no tables besides `splent_migrations`), then run `splent db:upgrade` |
 | `04_handle_migrations.sh` | Run `splent db:upgrade` (state becomes `migrated`); on a fresh database with `RUN_DB_SEED=true`, run `splent db:seed -y` |
-| `05_0_start_app_dev.sh` | Start Flask dev server (state becomes `active`) |
+| `05_0_start_app_dev.sh` | Start Flask dev server. The features reach the `active` state when the framework loads them at Flask startup, not in this script |
 | `05_1_start_app_prod.sh` | Start the production server |
 
 The dev entrypoint runs `00` to `05_0`; the prod entrypoint skips `00`, `01` and `02_1` and ends with `05_1`.

@@ -24,7 +24,7 @@ splent db:status
 
 ## Description
 
-Compares the `splent_migrations` table (applied revisions) against the migration files on disk (latest revisions) for all declared features and any features still tracked in the database.
+Compares the `splent_migrations` table (the applied revision of each feature) against the migration files on disk (the head revision under each feature's `migrations/versions/`) for all declared features and any features still tracked in the database. `⚠ pending` means the applied revision differs from that head.
 
 ### Example output
 

@@ -98,15 +98,13 @@ If you don't specify `template_folder`, the blueprint resolves it to `<package_d
 
 ### Asset routes
 
-Three routes are registered automatically.
+If the package has an `assets/` directory, one route is registered automatically, with endpoint `assets`, so a template links a file with `url_for("notes.assets", subfolder="css", filename="notes.css")`.
 
 | Route | Serves from |
 |-------|-------------|
-| `/<name>/js/<filename>` | `assets/js/` |
-| `/<name>/css/<filename>` | `assets/css/` |
-| `/<name>/dist/<filename>` | `assets/dist/` |
+| `/<name>/<subfolder>/<filename>` | `assets/<subfolder>/`, where `subfolder` is `js`, `css`, `dist` or `vendor` |
 
-Assets are served with path traversal protection.
+Any other subfolder answers 404. Assets are served with path traversal protection. For an editable feature, a compiled file missing next to the imported package is also looked up in the feature's `assets/` at the workspace root.
 
 ### Package resolution
 

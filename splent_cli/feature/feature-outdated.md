@@ -45,7 +45,7 @@ splent feature:outdated --upgrade
 ```
   feature:outdated
 
-  Checking 6 pinned feature(s) against GitHub...
+  Checking 6 pinned feature(s) against the forge...
 
   Feature       Current       Latest        Status
   ------------  ------------  ------------  ------------
@@ -84,9 +84,14 @@ When `--upgrade` is passed, all outdated features are upgraded by delegating to 
 ## Notes
 
 - Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate the forge API calls and avoid anonymous rate limits.
-- The progress line still reads *against GitHub* whatever the forge is; the tags come from the configured forge.
 - Only checks pinned features (with `@version`). Editable features are skipped.
 - To upgrade a single feature, use `feature:upgrade <feature>` directly.
+
+---
+
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).
 
 ---
 

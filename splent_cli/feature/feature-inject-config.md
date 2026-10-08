@@ -125,6 +125,7 @@ With `config.py`, the framework's `FeatureIntegrator` calls `inject_config(app)`
 
 ## Requirements
 
+- A product must be selected (`SPLENT_APP` set).
 - The feature must be editable (at workspace root, not pinned in cache).
 
 ## See also

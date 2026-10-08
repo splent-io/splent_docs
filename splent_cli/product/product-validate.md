@@ -88,7 +88,7 @@ splent product:validate --only deps     # Only import constraints
 
 - After adding or removing features from a product
 - Before running `product:derive` or `product:build` (both run the configuration and compatibility phases as pre-flight)
-- In CI/CD pipelines to catch configuration issues early
+- In CI/CD pipelines to catch configuration issues early. The command exits with code 2 when any phase fails (`Product validation failed.`) and with 0 when the product is valid, so a pipeline can gate on it
 
 ---
 

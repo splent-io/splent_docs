@@ -55,7 +55,7 @@ In production mode, the command behaves the same. It selects the compose file fo
 
 This command does the following.
 
-1. Loads `/workspace/.env` to determine the active product (`SPLENT_APP`).
+1. Reads the active product from the `SPLENT_APP` environment variable (set by `product:select`).
 2. Loads the product env file, `<product>/docker/.env`.
 3. Resolves the environment in this order.
    - `--env`
@@ -72,6 +72,6 @@ This command does the following.
 
 ## Requirements
 
-- `/workspace/.env` must exist and include `SPLENT_APP`.
+- A product must be selected (`SPLENT_APP` set).
 - `<product>/docker/.env` must exist.
 - The product must be running (a container must exist with published ports).

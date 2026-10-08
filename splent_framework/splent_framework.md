@@ -23,9 +23,11 @@ The framework is organised around a **manager pattern**. Each subsystem is owned
 
 ```
 splent_framework/
+├── app_factory.py                 create_splent_app, _PIPELINE
+├── db.py                          SQLAlchemy singleton (db)
 ├── managers/
-│   ├── config_manager.py          ConfigManager
-│   ├── migration_manager.py       MigrationManager (+ db alias)
+│   ├── config_manager.py          ConfigManager, resolve_config_name
+│   ├── migration_manager.py       MigrationManager
 │   ├── feature_manager.py         FeatureManager
 │   ├── feature_loader.py          FeatureLoader + collaborators
 │   ├── feature_order.py           FeatureLoadOrderResolver
@@ -39,31 +41,72 @@ splent_framework/
 │   ├── csrf_manager.py            CSRFManager
 │   └── task_queue_manager.py      TaskQueueManager
 ├── blueprints/
-│   └── base_blueprint.py          BaseBlueprint
+│   └── base_blueprint.py          create_blueprint, BaseBlueprint
 ├── repositories/
 │   └── BaseRepository.py          BaseRepository[T]
 ├── services/
-│   └── BaseService.py             BaseService
+│   ├── BaseService.py             BaseService
+│   ├── service_locator.py         register_service, get_service_class, service_proxy
+│   └── file_access.py             register_file_access_resolver, send_protected_file
 ├── seeders/
-│   └── BaseSeeder.py              BaseSeeder
+│   └── BaseSeeder.py              BaseSeeder, SeederError
 ├── resources/
-│   └── generic_resource.py        GenericResource
+│   └── generic_resource.py        GenericResource, create_resource
 ├── serialisers/
 │   └── serializer.py              Serializer
 ├── hooks/
 │   └── template_hooks.py          Template hook registry
+├── signals/
+│   ├── registry.py                Signal registry (register_signal, get_registry)
+│   └── signal_utils.py            define_signal, connect_signal
+├── refinement/
+│   ├── parser.py                  parse_extensible, parse_refinement
+│   ├── validator.py               validate_refinements
+│   ├── registry.py                RefinementRegistry, RefinementEntry
+│   └── model_extender.py          apply_model_mixin
+├── admin/
+│   └── registry.py                register_admin_resource, AdminResource
+├── settings/
+│   └── settings_schema.py         register_settings, get_config, setting_value
+├── nav/
+│   └── nav_registry.py            register_nav_item, get_nav_items
+├── search/
+│   └── search_registry.py         register_search_source, get_search_sources
+├── assets/
+│   └── asset_registry.py          register_asset, get_assets
+├── i18n/
+│   └── text.py                    localized, parse_localized
 ├── context/
 │   └── context_manager.py         Jinja context builder
+├── decorators/
+│   └── decorators.py              role_required, pass_or_abort
+├── markdown/
+│   └── render.py                  render_markdown
+├── migrations/
+│   └── feature_env.py             run_feature_migrations (called from every feature's env.py)
 ├── utils/
 │   ├── path_utils.py              PathUtils
 │   ├── pyproject_reader.py        PyprojectReader
 │   ├── feature_utils.py           get_features_from_pyproject
+│   ├── form_helpers.py            form_success, form_error
+│   ├── app_loader.py              get_create_app_in_testing_mode
+│   ├── text.py                    slugify
 │   └── uvl_resolver.py            resolve_product_uvl (finds the SPL model on disk)
 ├── configuration/
-│   └── default_config.py          Config / DevelopmentConfig / ...
+│   ├── default_config.py          Config / DevelopmentConfig / ...
+│   └── configuration.py           uploads_folder_name, get_app_version, is_production
+├── environment/
+│   └── host.py                    get_host_for_testing and friends
 ├── fixtures/
 │   └── fixtures.py                pytest fixtures
-└── db.py                          SQLAlchemy singleton
+├── helpers/
+│   └── test_helpers_auth.py       login, logout test helpers
+├── bootstraps/
+│   └── locustfile_bootstrap.py    discover_locustfiles, load_locustfiles
+├── locust/
+│   └── common.py                  get_csrf_token
+└── selenium/
+    └── common.py                  initialize_driver, close_driver
 ```
 
 ---
@@ -111,7 +154,7 @@ A feature loaded by `FeatureManager` must expose certain hooks in its `__init__.
 
 | Hook | Required | Purpose |
 |------|----------|---------|
-| `<bp_name> = BaseBlueprint(...)` | Yes | Blueprint the framework registers with Flask |
+| `<name>_bp = create_blueprint(__name__)` | Expected | Blueprint the framework registers with Flask. Without one the feature loads with a warning; with `strict=True` it is an error |
 | `init_feature(app)` | No | One-time setup (register extensions, configure services) |
 | `inject_context_vars(app)` | No | Return a dict injected into every Jinja template as globals |
 
@@ -160,7 +203,7 @@ One more hook lives in `config.py` (optional, at the feature root).
 | Page | What it covers |
 |------|---------------|
 | [Application initialization](/framework/application-initialization) | `create_app()` factory, manager wiring, initialization order |
-| [Configuration](/framework/configuration) | Config hierarchy (framework defaults → product → feature → service) |
+| [Configuration](/framework/configuration) | Config hierarchy (framework defaults → product → feature) |
 | [Feature loading](/framework/feature-loading) | `FeatureManager`, `FeatureLoader`, `FeatureLoadOrderResolver`, `FeatureRef` |
 | [Architecture layers](/framework/architecture-layers) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |

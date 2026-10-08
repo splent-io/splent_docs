@@ -75,7 +75,7 @@ splent env:list --keys-only
     ✔ DB_NAME       sample_splent_app
     ✔ DB_PASSWORD   ********
 
-  Other
+  Redis
     ✔ REDIS_URL   redis://redis:6379/0
 
   10 variable(s) in /workspace/.env  (sensitive values masked)
@@ -91,7 +91,7 @@ Each line shows a one-character indicator.
 |--------|---------|
 | `✔` | Variable is set in the current environment and matches the `.env` value. |
 | `≠` | Variable is set in the current environment but its value differs from `.env`. |
-| `·` | Variable is defined in `.env` but not set in the current environment. |
+| `·` | Variable is defined in `.env` but not set in the current environment. The CLI still reads it from the file. |
 
 ---
 
@@ -100,6 +100,8 @@ Each line shows a one-character indicator.
 Reads the workspace `.env` (`$WORKING_DIR/.env`, `/workspace/.env` in the CLI container) and groups variables by well-known prefix categories (SPLENT_, GITHUB_, PYPI_, DB_, REDIS_, MAIL_, AWS_, CELERY_). The `SPLENT_FORGE_*` variables therefore appear under SPLENT. Variables that do not match any category are listed under **Other**.
 
 Sensitive keys (those containing `TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `PWD`, or `PASS` in their name) are masked by default (the first four and last two characters are kept for values longer than ten characters). Use `--no-mask` to reveal the actual values.
+
+The indicators compare the file with the process environment. Inside the CLI container the shell exports every variable `.env` held when you entered it, so `≠` marks a value edited since then, which the CLI keeps reading from the shell until you run `source .env`, and `·` usually marks a variable added since then, which the CLI reads from the file without any reload. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edit).
 
 ---
 

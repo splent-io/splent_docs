@@ -47,7 +47,7 @@ blind. `feature:install` and the marketplace only see the contract, while
   to fix it.
 - **Error**. A contract dependency on a feature that is not in the model
   at all, so the SPL cannot offer the feature safely.
-- **Error**. A feature the model offers that does not exist anywhere: not
+- **Error**. A feature the model offers that does not exist anywhere, not
   in the workspace, not in the cache and not on the forge
   ([git.splent.io](https://git.splent.io) by default). `product:configure`
   would offer it and derive would fail on it. When the forge cannot be

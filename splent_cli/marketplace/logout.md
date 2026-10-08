@@ -62,12 +62,10 @@ A token coming from `SPLENT_MARKETPLACE_TOKEN` does not belong to the CLI,
 so it is reported rather than revoked.
 
 ```
-  A token is still coming from SPLENT_MARKETPLACE_TOKEN.
-  Unset it to finish logging out.
+  A token is still coming from SPLENT_MARKETPLACE_TOKEN. Unset it to finish logging out.
 ```
 
-That line appears whether or not anything was stored, because until the
-variable is unset the next command is still authenticated.
+When nothing was stored for the registry the line reads `A token is coming from SPLENT_MARKETPLACE_TOKEN. Unset it to finish logging out.`, without `still`. Either way, until the variable is unset the next command is still authenticated.
 
 ---
 

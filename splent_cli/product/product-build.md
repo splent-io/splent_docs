@@ -76,7 +76,7 @@ This command generates two deployment-oriented files inside the product `docker/
    - all feature docker directories (`docker-compose.prod.yml` preferred, otherwise `docker-compose.yml`)
 
    When merging, the following rules apply.
-   - `services`. Product overrides same-named feature services. **A warning is shown when a feature service name collides with an existing one.**
+   - `services`. Features are merged on top of the product, so a feature service replaces a same-named product service (or one from an earlier feature). **A warning names the feature that overrides the service** (`Service '<name>' overridden by: <feature>`).
    - `networks` and `volumes`. Dictionaries are merged
    - **Port conflicts**. The command warns if two services expose the same host port in the merged compose file.
 
@@ -86,7 +86,7 @@ Before merging compose files, `product:build` processes each feature's `docker/`
 
 1. **Copies Dockerfiles**. For features with `build:` directives, the Dockerfile (and any supporting files in the feature's `docker/` directory, excluding compose and `.env` files) is copied to `<product>/docker/features/<service>/`.
 2. **Copies supporting assets**. For all features with a `docker/` directory (even those without a custom Dockerfile), supporting files such as config templates and scripts are copied to `docker/features/<service>/`. This ensures files needed by bind mounts (e.g., nginx templates) are available in the deploy artifact.
-3. **Rewrites bind mounts**. Volume mounts that reference `${*FEATURE_HOST_DIR}` are rewritten to use host-side absolute paths pointing to the product's `docker/features/` directory.
+3. **Rewrites bind mounts**. Volume mounts that reference `${*FEATURE_HOST_DIR}` are rewritten to `${SPLENT_HOST_DOCKER_DIR:-.}/features/<service>/<path>`, the copy made in step 2. The artifact never carries an absolute path of the machine that built it, because it is versioned and cloned onto other hosts. With the variable unset, Compose resolves `.` against the compose file, which is right on any host that runs Compose natively. The CLI sets `SPLENT_HOST_DOCKER_DIR` only when it runs the deploy compose from inside its own container (`product:deploy` and `product:down`), because there the compose file lives under `/workspace/` while the Docker daemon mounts host paths.
 4. **Rewrites `build:` directives**. The build context is updated to point to the copied location in `docker/features/`.
 5. **Injects `.env.deploy` volume mount**. The web service (`{product}_web`) receives a read-only bind mount for `.env.deploy` so the entrypoint can sync deploy variables.
 

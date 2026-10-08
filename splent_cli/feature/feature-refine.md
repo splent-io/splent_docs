@@ -180,6 +180,8 @@ register_template_hook("notes.index.before_list", notes_index_before_list)
 
 Slots pass their context (for example, a per-note slot passes the note), which is why the stub takes `*args, **kwargs`.
 
+Each stub renders `templates/hooks/<slot>.html`, with the dots of the slot name replaced by underscores, so the wizard also creates that file when it does not exist. It holds only a comment naming the slot. Without it, every page that opens the slot would fail with `TemplateNotFound`. Put the slot's markup there.
+
 ### migrations/env.py
 
 The wizard updates `FEATURE_TABLES` to include the base feature's table, so `db:migrate` detects `add_column` operations automatically.
@@ -206,7 +208,7 @@ If the refiner name starts with the base feature name (e.g. `notes_tags` starts 
 ## Requirements
 
 - A product must be selected (`SPLENT_APP` set).
-- The refiner feature must exist at workspace root (editable).
+- The refiner feature is looked up at the workspace root first, then through the product's `features/<namespace>/` symlinks. A symlink that points at a versioned snapshot resolves to the read-only copy in `.splent_cache`, and the wizard would write into it, so refine an editable copy (run `feature:unlock` first).
 - The base feature must have `[tool.splent.contract.extensible]` with at least one extension point.
 
 ---

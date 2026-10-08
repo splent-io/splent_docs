@@ -23,7 +23,7 @@ splent feature:unlock [<feature_name>] [--all] [--force]
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<feature_name>` | Feature to convert, by its package name (`splent_feature_auth` or `splent-io/splent_feature_auth`). Looked up in `features`, `features_dev` and `features_prod`. |
-| `--all` | Convert every versioned feature declared in `pyproject.toml`. |
+| `--all` | Convert every versioned feature declared in `pyproject.toml`. When at least one is converted, runs `product:resolve` and `product:restart` afterwards. |
 | `--force` | Accepted, but currently has no effect (see below). |
 
 ---
@@ -71,9 +71,11 @@ If the Git step fails, a copy made by this run is removed again, so a feature is
 
 Features that are already editable (no `@version`) are reported as `already editable` and skipped.
 
+With `--all`, once at least one feature has been converted, the command also runs [`product:resolve`](/cli/product/resolve) and [`product:restart`](/cli/product/restart), so the product's symlinks are re-resolved and Flask restarts with the new paths. A single-feature run does neither; the `pip install -e` in step 6 is enough for it.
+
 ### `--force`
 
-The lifecycle table lists `feature:unlock` as blocked for `migrated` and `active` features, but the command does not consult it yet: unlock runs whatever the feature's state, and `--force` changes nothing.
+The lifecycle table lists `feature:unlock` as blocked for `migrated` and `active` features, but the command does not consult it yet. Unlock runs whatever the feature's state, and `--force` changes nothing.
 
 ---
 

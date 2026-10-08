@@ -34,11 +34,13 @@ this command answers only to `marketplace:search`.
 | `--tag` | Filter by contract tag. |
 | `--provides` | Filter by a provided route/service/model/hook/signal (exact name). |
 | `--requires` | Filter by required feature short name (e.g. `auth`). |
-| `--refresh` | Re-fetch the index from `SPLENT_INDEX_URL`. |
+| `--refresh` | Re-fetch the index from `SPLENT_INDEX_URL` and replace the local copy. Without it, the copy in `.splent_cache/marketplace/index.json` is used whenever it exists, and the URL only when there is none. See [Marketplace](/cli/marketplace#the-model). |
 | `--org` | Live mode. List this forge organisation instead of reading the index. |
 | `--all` | Live mode. Show all repos, not just the ones with `feature` in the name. |
 
 All filters are combined (AND).
+
+In live mode (`--org` or `--all`, or when no index is available at all) the command lists the organisation's repositories and matches `QUERY` against the repository name only. `--category`, `--archetype`, `--tag`, `--provides` and `--requires` are ignored there. Without `--all`, only repositories with `feature` in the name are listed.
 
 ### Examples
 

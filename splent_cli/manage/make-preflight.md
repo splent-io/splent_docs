@@ -37,7 +37,7 @@ Exit code is `1` if a hard problem is found, `0` otherwise.
 {: .note }
 > A workspace `.env` that does not exist yet is **not** a failure here. Before
 > the first `make setup` there is no `.env`, so the pre-flight prints an info
-> line and passes:
+> line and passes.
 >
 > ```
 >   • .env not created yet (make setup creates it from .env.example)

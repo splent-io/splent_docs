@@ -37,7 +37,7 @@ splent check:product
 |-------|-------------|
 | **Env vars** | Validates that every env var declared in feature contracts is available, either in `docker/.env` or injected at runtime by a feature's `inject_config`. Variables satisfied by refinement features (e.g. mailhog overriding mail's SMTP vars) are not flagged. |
 | **Symlinks** | Verifies that all feature symlinks in `{product}/features/` resolve to valid targets. |
-| **Config overwrites** | Shows when a feature's config key is overwritten by another feature (e.g. mailhog overriding mail's `MAIL_SERVER`). |
+| **Config overwrites** | Shows when a feature's config key is overwritten by another feature (e.g. mailhog overriding mail's `MAIL_HOST`). |
 | **Blueprints** | Lists all feature blueprints registered in the Flask app. |
 
 ---
@@ -56,7 +56,7 @@ splent check:product
   MAIL_DEFAULT_SENDER             mail, mailhog              docker/.env     ✔
   MAIL_PASSWORD                   mail                       inject_config   ✔
   MAIL_PORT                       mail                       inject_config   ✔
-  MAIL_SERVER                     mail                       inject_config   ✔
+  MAIL_HOST                       mail                       inject_config   ✔
   REDIS_URL                       redis, session_redis       docker/.env     ✔
 
   Symlinks
@@ -73,7 +73,7 @@ splent check:product
   Key                        Set by                     Overwritten by
   -------------------------  -------------------------  -------------------------
   MAIL_PORT                  mail                       mailhog
-  MAIL_SERVER                mail                       mailhog
+  MAIL_HOST                  mail                       mailhog
   MAIL_USE_TLS               mail                       mailhog
 
   Blueprints
@@ -94,11 +94,19 @@ splent check:product
 |--------|---------|
 | `docker/.env` | Variable is set in the product's `docker/.env` file. |
 | `inject_config` | Variable is injected into `app.config` by a feature's `config.py` at runtime. |
-| `--` | Variable is not found anywhere. Action required. |
+| `—` | Variable is not found anywhere (status `✖ missing`). Action required. |
 
 When multiple features require the same variable (e.g. `REDIS_URL` used by both `redis` and `session_redis`), they are grouped into a single row.
 
 Variables overwritten by refinement features (visible in the Config Overwrites table) are considered satisfied and not flagged as missing.
+
+### Symlink statuses
+
+| Status | Meaning |
+|--------|---------|
+| `✔` | The link under `{product}/features/` resolves. |
+| `✖ broken` | The link exists but its target is gone. Counted as a failure. |
+| `— not linked` | The feature is declared but has no link yet. `splent product:resolve` creates it. |
 
 ---
 

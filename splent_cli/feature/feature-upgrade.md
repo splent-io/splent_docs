@@ -48,7 +48,7 @@ splent feature:upgrade --yes
 ### Example output
 
 ```
-  Checking latest versions on GitHub...
+  Checking latest versions on the forge...
 
   Features to upgrade (2):
 
@@ -85,8 +85,7 @@ After upgrading, run `splent product:resolve` to reinstall pip dependencies with
 
 ## Notes
 
-- This command authenticates with `GITHUB_TOKEN` only (it does not read `SPLENT_FORGE_TOKEN`); without it the tags are read anonymously, and it ends with `💡 Set GITHUB_TOKEN to avoid rate limits.`
-- The progress line still reads *Checking latest versions on GitHub...* whatever the forge is.
+- This command authenticates with `SPLENT_FORGE_TOKEN` (`GITHUB_TOKEN` is read as a fallback); without a token the tags are read anonymously, and it ends with `💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.`
 - To check what versions are available without upgrading, use `feature:outdated`.
 - To upgrade all outdated features at once, use `feature:outdated --upgrade`.
 - To pin a specific version (not the latest), use `feature:attach` instead.

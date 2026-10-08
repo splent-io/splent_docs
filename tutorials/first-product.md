@@ -208,7 +208,7 @@ Then it asks about the optional features one by one (answer `y` or `N`).
 
 Watch what happens. When you pick `session_redis`, the configurator already knows it requires `redis` and selects it for you. Answering `y` to a feature that needs another one, such as `confirmemail`, likewise pulls in `mail` (the prompt announces it with `requires: + mail`). These constraints come from the UVL model of the SPL, and the configuration is checked against all of them before anything is written.
 
-Each feature is pinned to its latest released version. After you confirm, {% include splent.html %} writes the selection to `pyproject.toml`.
+Each feature is pinned to the newest version already in your cache (`.splent_cache/features/`). Only when the cache has no copy of a feature does the configurator ask PyPI for its latest release. After you confirm, {% include splent.html %} writes the selection to `pyproject.toml`.
 
 ---
 
@@ -304,7 +304,7 @@ splent product:down --dev
 
 This stops all Docker containers for the product. Your data stays in the database volume, so the next start picks up where you left it.
 
-To bring the product back later, run `splent product:derive --dev` again. With the images already built and the features cached, it takes well under a minute.
+To bring the product back later, run `splent product:derive --dev` again. With the images already built and the features cached, it is much faster than the first run.
 
 ---
 

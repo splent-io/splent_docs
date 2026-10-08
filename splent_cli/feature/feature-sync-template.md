@@ -82,7 +82,13 @@ Re-renders the current scaffold templates and overwrites only the files that hav
 - `pyproject.toml`. Use `feature:contract` to update the contract sections
 
 {: .warning }
-Like [`feature:drift`](/cli/feature/drift), the command looks only in `.splent_cache/features/<namespace>/`: a legacy editable copy there first, otherwise a versioned snapshot. An editable feature at the workspace root is not updated.
+Like [`feature:drift`](/cli/feature/drift), the command looks only in `.splent_cache/features/<namespace>/`, at a legacy editable copy there first, otherwise at a versioned snapshot. An editable feature at the workspace root is not updated.
+
+---
+
+## Requirements
+
+- A product must be selected (`SPLENT_APP` set).
 
 ---
 

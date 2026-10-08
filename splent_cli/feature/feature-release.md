@@ -153,7 +153,7 @@ The cache snapshot is a clone of the tag from the repository it was pushed to, `
 
 ## Dry run
 
-`--dry-run` rehearses the release: it goes through every step before the first irreversible one, then stops and prints what a real run would do and every reason it would be refused today. It needs no credentials, so anyone can run it.
+`--dry-run` rehearses the release. It goes through every step before the first irreversible one, then stops and prints what a real run would do and every reason it would be refused today. It needs no credentials, so anyone can run it.
 
 ```
 splent feature:release splent-io/splent_feature_notes --dry-run --bump major
@@ -163,7 +163,7 @@ What it does, in the order a real release does it.
 
 1. **Version**. From `<version>`, `--bump`, or the wizard (which needs a terminal; without one, pass one of the other two).
 2. **Git**. Whether the feature is a git repository of its own, which `origin` it would push to, uncommitted changes the release commit would include, and a local tag that already exists for this version.
-3. **[Channel gate](/cli/release#the-channel-gate)**. The same read-only calls the real gate makes: who the forge token belongs to and whether it can push to the repository, whether PyPI accepts the credentials and this project name, the [new-project budget](#pypi-new-project-limits), and whether the previous release ever finished. When a credential is missing it also says what can be found out without it: whether the repository exists on the forge, and whether the PyPI name is free or already taken by someone.
+3. **[Channel gate](/cli/release#the-channel-gate)**. The same read-only calls the real gate makes. It finds out who the forge token belongs to and whether it can push to the repository, whether PyPI accepts the credentials and this project name, the [new-project budget](#pypi-new-project-limits), and whether the previous release ever finished. When a credential is missing it also says what can be found out without it, which is whether the repository exists on the forge, and whether the PyPI name is free or already taken by someone.
 4. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` and the feature's tests, both run even if the first fails. Skip with `--skip-checks`.
 5. **Contract and package**. The version bump and the contract are written into a temporary copy of the feature and the package is built there. The wheel and sdist it lists are the files a real release would upload; their metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
 6. **The plan**. The version change, the commit, the PyPI project and files, the forge repository, the tag, the release, the snapshot and the attach.
@@ -187,13 +187,13 @@ What it does, in the order a real release does it.
     - pypi: PyPI credentials are not set
 ```
 
-It exits 0 when a real release would go through (`Ready. The same command without --dry-run would release v1.0.0.`) and 1 otherwise. Nothing in the feature directory, its git repository, the product or any remote changes: git is only read (with `--no-optional-locks`, so not even its index is refreshed), and ruff, pytest and Python are told not to leave caches or bytecode behind.
+It exits 0 when a real release would go through (`Ready. The same command without --dry-run would release v1.0.0.`) and 1 otherwise. Nothing in the feature directory, its git repository, the product or any remote changes. Git is only read (with `--no-optional-locks`, so not even its index is refreshed), and ruff, pytest and Python are told not to leave caches or bytecode behind.
 
 ---
 
 ## A PyPI name of your own
 
-The PyPI project is `[project].name` in the feature's `pyproject.toml`, which is normally the directory name. Releasing your own version of a feature whose name is already taken on PyPI, or one that should be published under your name, only needs a different `[project].name`, for instance `splent-feature-notes-alice`. Nothing else changes: the import package stays `splent_io.splent_feature_notes`, and products keep referring to the feature as `splent_feature_notes`.
+The PyPI project is `[project].name` in the feature's `pyproject.toml`, which is normally the directory name. Releasing your own version of a feature whose name is already taken on PyPI, or one that should be published under your name, only needs a different `[project].name`, for instance `splent-feature-notes-alice`. Nothing else changes. The import package stays `splent_io.splent_feature_notes`, and products keep referring to the feature as `splent_feature_notes`.
 
 The release uploads under that name and the release page on the forge shows it in its install line. When the version is attached, [`feature:attach`](/cli/feature/attach) records the name in the product's `[tool.splent.distributions]`, which is where [`feature:pip-install`](/cli/feature/pip-install) and `product:build` look when they install the feature in a production image.
 
@@ -203,7 +203,7 @@ The forge repository is whatever `origin` points at, so it can live in your own 
 
 ## Automatic contract inference
 
-Before any versioning step, `feature:release` delegates to [`feature:contract --write`](/cli/feature/contract) to scan the feature's source code and rewrite `[tool.splent.contract]` in `pyproject.toml`. Both commands use the same `update_contract()` function, ensuring consistent inference whether done during development or at release time.
+Right after the new version is written to `pyproject.toml`, and before the release commit (steps 5 to 7 above), `feature:release` delegates to [`feature:contract --write`](/cli/feature/contract) to scan the feature's source code and rewrite `[tool.splent.contract]` in `pyproject.toml`. Both commands use the same `update_contract()` function, ensuring consistent inference whether done during development or at release time.
 
 ```toml
 # ── Feature Contract (auto-generated) ────────────────────────────────────────
@@ -224,7 +224,7 @@ docker     = []
 
 [tool.splent.contract.requires]
 features = []
-env_vars = ["MAIL_SERVER", "SECRET_KEY"]
+env_vars = ["MAIL_HOST", "SECRET_KEY"]
 signals  = ["profile_updated"]
 
 [tool.splent.contract.extensible]
@@ -240,19 +240,22 @@ routes    = false
 | Field | Source file | What is detected |
 |-------|-------------|-----------------|
 | `provides.routes` | `routes.py` | `@<bp>.route(...)` decorator paths |
-| `provides.blueprints` | `__init__.py` | `BaseBlueprint` / `Blueprint` variable names |
+| `provides.blueprints` | `__init__.py` | Variables assigned a `BaseBlueprint(...)`, `Blueprint(...)` or `create_blueprint(...)` call |
 | `provides.models` | `models.py` | `class <Name>(db.Model)` definitions |
 | `provides.commands` | `commands.py` | `@click.command("name")` decorators in `commands.py` |
 | `provides.hooks` | `hooks.py` | `register_template_hook("slot", func)` slot names |
-| `provides.services` | `services.py` | `class <Name>(BaseService)` definitions |
-| `provides.docker` | feature root | `docker-compose*.yml` / `docker-compose*.yaml` files |
+| `provides.services` | `services.py`, `__init__.py` | `class <Name>(BaseService)` definitions, plus every name registered with `register_service(app, "<Name>", ...)` |
+| `provides.docker` | `docker/` | `docker-compose*.yml` / `docker-compose*.yaml` files in the feature's `docker/` directory |
 | `provides.signals` | `signals.py` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | `translations/` | Locale directories in `translations/` |
-| `requires.features` | all `.py` files | Imports of other `splent_feature_*` packages |
+| `requires.features` | all `.py` files, `models.py` | Imports of other `splent_feature_*` packages; `service_proxy("<Service>")` calls, resolved to the feature that registers the service; `ForeignKey("<table>.<column>")` targets, resolved to the feature that owns the table |
+| `requires.features_optional` | all `.py` files | `service_proxy("<Service>")` calls inside a `try:` block, resolved the same way (a soft dependency) |
 | `requires.env_vars` | all `.py` files | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.signals` | `signals.py` | `connect_signal()` calls in `signals.py` |
 
-Preserved across releases: `description`, `category`, `tags`, `env`, `requires.features_manual` and `provides.routes_manual`, and any section a maintainer wrote below the contract (such as `[tool.splent.config]`). Everything else is regenerated from source.
+A `service_proxy` or `ForeignKey` target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service or table. A name two features provide is dropped rather than guessed.
+
+Preserved across releases are `description`, `category`, `tags`, `env`, `requires.features_manual` and `provides.routes_manual`, and any section a maintainer wrote below the contract (such as `[tool.splent.config]`). Everything else is regenerated from source.
 
 {: .important }
 Run `splent feature:release` after every meaningful change to keep the contract accurate. Other products and `product:validate` rely on this data.
@@ -271,7 +274,7 @@ short of PyPI's limit.
 When the budget is spent the release waits with a countdown if the window
 reopens within 65 minutes, which always covers the hourly limit. A longer wait
 (the per-day limit of a PyPI organization, see `SPLENT_PYPI_ORGANIZATION`)
-stops the release **before anything is changed** and says when to come back:
+stops the release **before anything is changed** and says when to come back.
 
 ```
   pypi     splent_feature_tags would be a NEW project on PyPI, and 8 new projects were created in the PyPI organization splent-io in the last day, and SPLENT stops at 8 (PyPI allows 10 per day).
@@ -326,7 +329,7 @@ If `--attach` is used, the feature version is also linked to the active product 
 - The semver wizard takes the highest version among the forge's tags, the local clone's tags and `pyproject.toml`. If none of them knows a version, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`. If the forge cannot be asked and nothing local knows a version either, it refuses rather than guess.
 - The wizard offers patch, minor, major, and cancel. Choosing cancel aborts immediately. The wizard also ends with a `Proceed?` confirmation before doing anything irreversible.
 - Passing an explicit `<version>`, or `--bump`, skips the wizard entirely, useful in CI or when you know exactly what to release.
-- Build artifacts (`__pycache__`, `dist/`, `build/`) are cleaned automatically before the PyPI build to prevent stale files or permission issues from causing build failures.
+- `dist/` is removed before the PyPI build, so a wheel or sdist left by a previous build is never uploaded. `build/` and `__pycache__` are left alone.
 
 ---
 

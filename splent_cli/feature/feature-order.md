@@ -200,7 +200,7 @@ splent feature:order --json
 
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
-- The product's SPL model must be on disk for constraint resolution: the working copy `splent_spl_<name>/` or the cache `.splent_cache/spls/<name>@<version>/` (run [`spl:fetch`](/cli/spl/fetch) if it is missing), or, for a legacy product, `<product>/uvl/<file>` from `[tool.splent.uvl].file`. Without it the order falls back to `pyproject.toml` (`No UVL found — preserving pyproject.toml order`), and `--reverse` stops with an error.
+- The product's SPL model must be on disk for constraint resolution, either the working copy `splent_spl_<name>/` or the cache `.splent_cache/spls/<name>@<version>/` (run [`spl:fetch`](/cli/spl/fetch) if it is missing), or, for a legacy product, `<product>/uvl/<file>` from `[tool.splent.uvl].file`. Without it the order falls back to `pyproject.toml` (`No UVL found — preserving pyproject.toml order`), and `--reverse` stops with an error.
 - Only `[tool.splent].features` is ordered; `features_dev` and `features_prod` are not listed.
 
 ---

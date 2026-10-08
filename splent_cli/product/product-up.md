@@ -59,7 +59,7 @@ This command does the following.
 - Launches the product Docker Compose stack last from this directory.
   - `<workspace>/<product>/docker/`
 
-Each stack is started with `docker compose up -d` under a compose project name of its own. For the product's own stack that name comes from the product and the environment; for a feature's stack it also carries the product, so two products of one line each get their own containers and their own volumes rather than sharing one set. The feature stack is handed the product's merged env file and joins the product's network, both created here if they do not exist yet. See [Features that run a server]({{ site.baseurl }}/foundations/feature-docker-services).
+Each stack is started with `docker compose up -d` under a compose project name of its own. For the product's own stack that name comes from the product and the environment; for a feature's stack it also carries the product, so two products of one line each get their own containers and their own volumes rather than sharing one set. The feature stack is handed the product's merged env file (`docker/.env` in dev, `docker/.env.deploy` in prod) and joins the product's network. The network is created here if it does not exist yet. The env file is not. When it is missing, the command prints a warning before starting anything and the feature stacks start without the product's values, so host ports fall back to whatever is free. Run `splent product:env --merge` (or `--merge --prod`) first. See [Features that run a server]({{ site.baseurl }}/foundations/feature-docker-services).
 
 If a service does not define a health check, it is considered ready immediately after container creation.
 
@@ -79,4 +79,4 @@ A `✓` means the service started (and is healthy, if it declares a health check
 
 - A product must be selected (`SPLENT_APP` set).
 - The product must contain `pyproject.toml`.
-- Each component (feature/product) must provide a Docker Compose file under its `docker/` directory.
+- The product must provide a Docker Compose file under its `docker/` directory. A feature only needs one when it brings a container of its own; features without a compose file are skipped.

@@ -36,7 +36,7 @@ You have completed [Tutorial 5, Release and deploy](/tutorials/release-deploy). 
 > splent feature:add splent-io/splent_feature_notes
 > ```
 > {: .e2e-cli data-e2e="t6-readd-notes"}
-> If you published it for real in Tutorial 5 and attached `v1.0.0`, go back to your editable copy instead, since this tutorial and the next one change its code: `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then the `feature:add` above.
+> If you published it for real in Tutorial 5 and attached `v1.0.0`, go back to your editable copy instead, since this tutorial and the next one change its code. Run `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then the `feature:add` above.
 
 ---
 
@@ -50,7 +50,7 @@ SPLENT's refinement system solves this. A refinement feature declares what it ov
 
 ## Step 1. Scaffold the refinement feature
 
-Deselect the product first (scaffolding happens at workspace level), then create the feature.
+Deselect the product first, then create the feature. `feature:create` does not need the product deselected, since it always scaffolds at the workspace root. The command that does refuse to run with a product selected is `spl:add-feature`, which comes in Step 7.
 
 ```bash
 splent product:deselect
@@ -479,7 +479,7 @@ As in Tutorial 3, it first offers to refresh the contract of the feature you jus
 ```
 {: .e2e-expect}
 
-Then it shows the refinement registry: which features refine which, what models are extended, and what services are overridden.
+Then it shows the refinement registry, which lists which features refine which, what models are extended, and what services are overridden.
 
 ```
   splent_feature_notes (refined by splent_feature_notes_tags)
@@ -505,7 +505,7 @@ Then it shows the refinement registry: which features refine which, what models 
 
 ## Step 9. Verify in the browser
 
-Open [http://localhost:5591/notes/](http://localhost:5591/notes/) (`splent product:port` prints the URL). The product works as before: your notes are listed and you can still create and delete them, now through `NotesServiceWithTags`. [http://localhost:5591/tag/work](http://localhost:5591/tag/work), the new route, answers `No notes with this tag.`, since no note has tags yet. The refinement added a `tags` column to the database and a `NotesServiceWithTags` service with tag-based queries, but the UI has not changed yet. That is the topic of Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement).
+Open [http://localhost:5591/notes/](http://localhost:5591/notes/) (`splent product:port` prints the URL). The product works as before. Your notes are listed and you can still create and delete them, now through `NotesServiceWithTags`. [http://localhost:5591/tag/work](http://localhost:5591/tag/work), the new route, answers `No notes with this tag.`, since no note has tags yet. The refinement added a `tags` column to the database and a `NotesServiceWithTags` service with tag-based queries, but the UI has not changed yet. That is the topic of Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement).
 
 ---
 

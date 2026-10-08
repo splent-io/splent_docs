@@ -25,22 +25,22 @@ Each feature passes through a series of states from creation to runtime. Each st
 ## State machine
 
 ```
-                  feature:create
-                  feature:clone
-                  feature:fork
-     (absent) ──────────────────→ [cached]
+                  feature:create (working copy at the workspace root)
+                  feature:clone, feature:fork (snapshot in the cache)
+     (absent) ──────────────────→ [cached] ──────────────────→ (absent)
+                                   │  ▲      feature:discard (working copy)
+                  feature:add      │  │      feature:delete (cache snapshot)
+                  feature:attach   │  │
+                                   ▼  │ feature:remove
+                                 [declared]
                                       │
-                  feature:add         │        feature:discard
-                  feature:attach      ▼        feature:delete
-                                 [declared] ─────────────────→ (absent)
-                                      │  ▲
-               product:resolve /         │  │ feature:remove
-               pip install            │  │ feature:detach
-                                      ▼  │
+               product:resolve /      │
+               pip install            │
+                                      ▼
                                  [installed]
                                       │  ▲
                    splent db:upgrade  │  │ splent db:rollback
-                   splent db:migrate  │  │
+                   splent db:reset    │  │
                                       ▼  │
                                  [migrated]
                                       │
@@ -49,11 +49,11 @@ Each feature passes through a series of states from creation to runtime. Each st
                   .register_features) │
                                       ▼
                                   [active]
-                                      │  ▲
-                      feature:disable │  │ feature:enable
-                                      ▼  │
-                                 [disabled]
+                                      ·
+                                 [disabled]   reserved, nothing sets it
 ```
+
+`feature:discard` and `feature:delete` remove files, the working copy and a cache snapshot respectively. Neither touches a product's `pyproject.toml`. Undeclaring is `feature:remove`. `feature:detach` keeps the declaration and drops its version, so the entry becomes editable.
 
 ---
 
@@ -65,12 +65,16 @@ The feature does not exist in the workspace. No cache entry, no product referenc
 
 ## cached
 
-The feature exists in `.splent_cache/features/<namespace>/<name>/` but has not been linked to any product.
+The feature's code is on disk but no product declares it. An editable working copy lives at the workspace root (`<workspace>/<name>/`); a versioned snapshot lives in `.splent_cache/features/<namespace>/<name>@<version>/`.
 
 Reached by the following commands.
-- `splent feature:create <ns>/<name>`
-- `splent feature:clone <ns>/<name>`
-- `splent feature:fork <ns>/<name>`
+- `splent feature:create <ns>/<name>` (working copy at the workspace root)
+- `splent feature:clone <ns>/<name>@<version>` (snapshot in the cache)
+- `splent feature:fork <name>` (snapshot in the cache, made writable)
+
+Left by the following commands, which delete files and nothing else.
+- `splent feature:discard <name>` (the working copy)
+- `splent feature:delete <ns>/<name> <version>` (one cache snapshot)
 
 ---
 
@@ -110,15 +114,16 @@ The feature's database schema is applied. All its models have corresponding tabl
 
 Reached by the following.
 - `splent db:upgrade`
-- `splent db:migrate`
-- The `03_initialize_migrations.sh` and `04_handle_migrations.sh` startup scripts
-
-Reversed by the following commands.
-- `splent db:rollback` (returns to *installed*)
 - `splent db:reset` (drops all tables and re-applies)
+- The `04_handle_migrations.sh` startup script, which runs `splent db:upgrade`
+
+`splent db:migrate` does not reach it. It only generates a revision file; the state changes when the revision is applied.
+
+Reversed by the following command.
+- `splent db:rollback` (returns to *installed*)
 
 {: .warning }
-Removing a *migrated* feature requires `splent db:rollback <feature>` first. The CLI blocks `feature:remove`, `feature:detach`, `feature:unlock`, and `feature:upgrade` on migrated features unless `--force` is used.
+Removing a *migrated* feature requires `splent db:rollback <feature> --steps 999` first. `feature:remove` refuses in that state, and `feature:detach` and `feature:upgrade` refuse in *migrated* and *active*. `feature:remove` and `feature:detach` accept `--force`; `feature:upgrade` does not. See [State guards](/foundations/feature-lifecycle/state-guards).
 
 ---
 
@@ -137,7 +142,7 @@ This is the only state observable by end users.
 Installed (and possibly migrated) but **not** activated at runtime. Intended for gradual rollout, feature flags, or experimental functionality.
 
 {: .warning }
-`disabled` is a reserved state today. The manifest accepts it, but no command sets it, and `FeatureManager` does not read the manifest: a feature declared in `pyproject.toml` is loaded whatever its recorded state. To keep a feature out of a product, remove it from `pyproject.toml` (or put it in `features_dev` / `features_prod`).
+`disabled` is a reserved state today. The manifest accepts it, but no command sets it, and `FeatureManager` does not read the manifest, so a feature declared in `pyproject.toml` is loaded whatever its recorded state. To keep a feature out of a product, remove it from `pyproject.toml` (or put it in `features_dev` / `features_prod`).
 
 ---
 

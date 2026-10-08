@@ -93,14 +93,33 @@ _CSS_VAR = {
 ### Overriding tokens via `THEME_TOKENS`
 
 A product (or a skin feature) sets `THEME_TOKENS` in `app.config`. `get_tokens`
-merges those overrides over the defaults. Only non-`None` values win.
+merges those overrides over the defaults, then lets the admin Appearance editor
+have the last word. The `brand_*` settings stored there (`brand_primary`,
+`brand_accent`, `brand_bg`, `brand_surface`, `brand_text`, `brand_heading`)
+win over `THEME_TOKENS`. Only non-`None` values win from `THEME_TOKENS`, and
+only non-empty ones from the panel.
 
 ```python
 def get_tokens(app) -> dict:
-    """Merge product/skin overrides (app.config['THEME_TOKENS']) over defaults."""
+    """Merge runtime settings over product/skin overrides over defaults.
+
+    Order (highest wins): admin Appearance settings (``brand_*``) >
+    ``app.config['THEME_TOKENS']`` (product/skin) > DEFAULT_TOKENS.
+    """
     tokens = dict(DEFAULT_TOKENS)
     overrides = (app.config.get("THEME_TOKENS") if app is not None else None) or {}
     tokens.update({k: v for k, v in overrides.items() if v is not None})
+    # Runtime overrides from the settings store (admin-editable Appearance).
+    try:
+        from splent_framework.services.service_locator import service_proxy
+
+        svc = service_proxy("SettingsService")
+        for tk in ("primary", "accent", "bg", "surface", "text", "heading"):
+            v = svc.get(f"brand_{tk}", None)
+            if v:
+                tokens[tk] = v
+    except Exception:
+        pass
     return tokens
 ```
 
@@ -112,8 +131,11 @@ def tokens_to_css(tokens: dict) -> str:
     return ":root {\n" + "\n".join(lines) + "\n}"
 ```
 
-The public shell emits that block inline in `<head>`, then loads the base
-stylesheet (which references the vars) and, if present, the brand font.
+The public shell loads the brand font if present, emits that block inline in
+`<head>`, and then every stylesheet declared through the asset registry, in
+order. The base stylesheet (which references the vars) is one of them. The
+theme registers it at order 0 from its `init_feature`, feature stylesheets sit
+around 100 and skins at 200, so the cascade is deterministic.
 
 {% raw %}
 ```jinja
@@ -122,9 +144,21 @@ stylesheet (which references the vars) and, if present, the brand font.
 <link rel="stylesheet" href="{{ theme_tokens.font_url }}">
 {% endif %}
 <style id="brand-tokens">{{ theme_tokens_css | safe }}</style>
-<link rel="stylesheet" href="{{ url_for('theme.assets', subfolder='css', filename='public.css') }}">
+{# Feature stylesheets, declared via register_asset(); emitted in a
+   deterministic, deduplicated order (theme base ~0, features ~100, skins ~200). #}
+{% for href in get_assets('css') %}<link rel="stylesheet" href="{{ href }}">
+{% endfor %}
 ```
 {% endraw %}
+
+```python
+def init_feature(app):
+    from splent_framework.assets.asset_registry import register_asset
+
+    register_asset(
+        "css", "theme.assets", order=0, subfolder="css", filename="public.css"
+    )
+```
 
 `public.css` is **brand-agnostic**. Every colour, font, and radius is read from
 a `--brand-*` var, never a literal.
@@ -144,17 +178,23 @@ body.cms-public {
 > **Reskinning a product means changing tokens, not rewriting CSS.** This is
 > what replaces the old "one css and that's it" approach.
 
-The tokens, their CSS, the block renderer, and the site config are all exposed
-to templates by `inject_context_vars`.
+The tokens, their CSS, the block renderer, the automatic breadcrumb trail and
+the site config are all exposed to templates by `inject_context_vars`.
 
 ```python
 return {
     "theme_tokens": tokens,
     "theme_tokens_css": tokens_to_css(tokens),
     "render_block": _make_render_block(),
+    "auto_breadcrumb": auto_breadcrumb,
     "site": site,
 }
 ```
+
+`auto_breadcrumb(page_title, mode)` returns the trail derived from the current
+URL, the page title and the composed nav, or `None` when the `site_breadcrumbs`
+mode hides it on that page. The shell calls it only when the page passed no
+explicit `breadcrumb`, which always wins.
 
 ---
 
@@ -206,19 +246,21 @@ registered for each slot.
 
 The slots provided by `public_base.html` are listed below.
 
-| Slot              | Location                          |
-| ----------------- | --------------------------------- |
-| `layout.head`     | end of `<head>` (styles, meta)    |
-| `layout.nav`      | inside the main `<nav>`           |
-| `layout.hero`     | before the `hero` block           |
-| `layout.footer`   | inside the footer social list     |
-| `layout.scripts`  | end of `<body>`                   |
+| Slot                | Location                                                        |
+| ------------------- | --------------------------------------------------------------- |
+| `layout.head`       | end of `<head>` (styles, meta), after the registered stylesheets |
+| `layout.body_start` | right after `<body>` opens                                      |
+| `layout.nav`        | inside the main `<nav>`, after the feature entries              |
+| `layout.nav.end`    | far right of the `<nav>`, after the language switcher (the account control lives here) |
+| `layout.hero`       | before the `hero` block                                         |
+| `layout.footer`     | inside the footer social list                                   |
+| `layout.scripts`    | end of `<body>`, after the registered scripts                   |
 
 Each slot also coexists with a Jinja {% raw %}`{% block %}`{% endraw %} (`head`, `hero`, `content`,
 `scripts`) for page-level overrides.
 
 The home page (`splent_feature_public`) opens two more slots of its own, so
-content features compose the landing instead of the product hardcoding it:
+content features compose the landing instead of the product hardcoding it.
 
 | Slot           | Behaviour | Who fills it |
 | -------------- | --------- | ------------ |
@@ -228,7 +270,7 @@ content features compose the landing instead of the product hardcoding it:
 The fallback shape uses `render_template_hooks(name)`, a Jinja global that
 returns the joined output of a slot as one `Markup` string. An empty result
 means nobody contributed (or every hook declined for this page), which is
-what lets a template keep a built-in fallback:
+what lets a template keep a built-in fallback.
 
 {% raw %}
 ```jinja
@@ -242,16 +284,19 @@ for the home) and return `""` elsewhere.
 
 ---
 
-## 5. Skins as light features (tokens + `skin.css` via `layout.head`)
+## 5. Skins as light features (tokens + `skin.css` via the asset registry)
 
 A **skin** is a deliberately light feature. It does not add domain logic,
-models, or routes. It only (a) sets `THEME_TOKENS` and (b) injects its own
-stylesheet through the `layout.head` hook. `splent_feature_skin_arcade` is the
-reference example.
-
-It sets the palette and fonts as tokens in `init_feature`.
+models, or routes. It only (a) sets `THEME_TOKENS` and (b) registers its own
+stylesheet through the asset registry, at order 200 so it cascades last.
+`splent_feature_skin_arcade` is the reference example. Here is its `__init__.py`.
 
 ```python
+from splent_framework.blueprints.base_blueprint import create_blueprint
+
+skin_arcade_bp = create_blueprint(__name__)
+
+# Design tokens (the real innosoftdays.com palette/fonts, cleaned up).
 ARCADE_TOKENS = {
     "primary": "#1E63BD",
     "primary_contrast": "#FFFFFF",
@@ -267,56 +312,62 @@ ARCADE_TOKENS = {
     "font_body": "'Roboto', system-ui, sans-serif",
     "font_heading": "'Pixelify Sans', system-ui, cursive",
     "font_display": "'Pixelify Sans', system-ui, cursive",
-    "font_url": "https://fonts.googleapis.com/css2?family=Pixelify+Sans:...&family=Roboto:...&display=swap",
+    "font_url": "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap",
 }
 
 
 def init_feature(app):
-    # A skin sets the theme tokens; skin.css (via the layout.head hook) adds the
-    # concrete look on top of the theme's brand-agnostic base stylesheet.
+    # A skin sets the theme tokens and registers its stylesheet (order 200, so it
+    # cascades last) on top of the theme's brand-agnostic base public.css.
+    from splent_framework.assets.asset_registry import register_asset
+
     app.config["THEME_TOKENS"] = ARCADE_TOKENS
-```
-
-And it layers its concrete stylesheet on top of the base `public.css` by
-registering a `layout.head` hook (`hooks.py`).
-
-```python
-from splent_framework.hooks.template_hooks import register_template_hook
-
-
-def arcade_styles():
-    return (
-        '<link rel="stylesheet" href="'
-        + url_for("skin_arcade.assets", subfolder="css", filename="skin_arcade.css")
-        + '">'
+    register_asset(
+        "css",
+        "skin_arcade.assets",
+        order=200,
+        subfolder="css",
+        filename="skin_arcade.css",
     )
 
 
-register_template_hook("layout.head", arcade_styles)
+def inject_context_vars(app):
+    return {}
 ```
 
-Because the hook is appended *after* `public.css` in the `<head>`, `skin.css`
-can override or extend the base look while still inheriting all the `--brand-*`
-vars the tokens set. Installing or removing a skin feature changes the entire
-public aesthetic with no edits to the theme or to product templates.
+Its `hooks.py` registers nothing. Because `get_assets('css')` sorts stylesheets
+by `order`, `skin_arcade.css` is emitted after `public.css` (order 0) and after
+every feature stylesheet (around 100), so it can override or extend the base
+look while still inheriting all the `--brand-*` vars the tokens set. The file
+itself lives under the feature's `assets/css/` and is served by the blueprint's
+asset route. Installing or removing a skin feature changes the entire public
+aesthetic with no edits to the theme or to product templates.
 
 ---
 
 ## 6. Product-level config (`SITE_*` → `site.*`)
 
 The theme never hardcodes a product's identity. Instead, `inject_context_vars`
-reads **product-level config** from `app.config['SITE_*']` and exposes it as a
-single `site` object in templates.
+builds a single `site` object for templates. The name, tagline and logo come
+from the admin Appearance editor first, then from `app.config['SITE_*']`,
+which the theme's own `config.py` fills from the `.env` (`SITE_NAME`,
+`SITE_TAGLINE`, `SITE_BRAND_MODE`, `SITE_LOGO_SIZE`, `SITE_BREADCRUMBS`). The
+main nav is composed from the installed features and the admin Menus editor
+(see below). Everything else is read from `app.config['SITE_*']`.
 
 ```python
 site = {
-    "name": app.config.get("SITE_NAME") or os.getenv("SPLENT_APP") or "Site",
-    "tagline": app.config.get("SITE_TAGLINE", ""),
-    "nav": app.config.get("SITE_NAV", []),
+    "name": _s(
+        "site_name",
+        app.config.get("SITE_NAME") or os.getenv("SPLENT_APP") or "Site",
+    ),
+    "tagline": _s("site_tagline", app.config.get("SITE_TAGLINE", "")),
+    "nav": nav,
+    "footer_nav": footer_nav,
     "social": app.config.get("SITE_SOCIAL", []),
     "event": app.config.get("SITE_EVENT", {}),
     "sponsors": app.config.get("SITE_SPONSORS", []),
-    "logo": app.config.get("SITE_LOGO", ""),
+    "logo": _s("site_logo", app.config.get("SITE_LOGO", "")),
     "gallery": app.config.get("SITE_GALLERY", []),
     "hero_eyebrow": app.config.get("SITE_HERO_EYEBROW", ""),
     "hero_actions": app.config.get("SITE_HERO_ACTIONS", []),
@@ -328,19 +379,43 @@ site = {
 }
 ```
 
+`_s(key, default)` reads a runtime setting from the admin Appearance editor and
+falls back to `default` when it is unset. `nav` and `footer_nav` come from
+`compose_nav(app, _translate)` and `compose_footer_nav(app, _translate)` in the
+theme's `nav.py`.
+
 | Config key             | `site.*`           | Used for                              |
 | ---------------------- | ------------------ | ------------------------------------- |
-| `SITE_NAME`            | `site.name`        | brand name, title, footer             |
-| `SITE_TAGLINE`         | `site.tagline`     | meta description, hero subtitle       |
-| `SITE_NAV`             | `site.nav`         | header nav links                      |
+| `SITE_NAME`            | `site.name`        | brand name, title, footer (the Appearance setting `site_name` wins) |
+| `SITE_TAGLINE`         | `site.tagline`     | meta description, hero subtitle (the Appearance setting `site_tagline` wins) |
+| `SITE_NAV`             | `site.nav`         | header nav links, legacy fallback only (see below) |
 | `SITE_SOCIAL`          | `site.social`      | footer social links                   |
-| `SITE_LOGO`            | `site.logo`        | brand logo `<img>`                    |
+| `SITE_LOGO`            | `site.logo`        | brand logo `<img>` (the Appearance setting `site_logo` wins) |
 | `SITE_EVENT`           | `site.event`       | countdown + event eyebrow (fallback; the `editions` feature owns this through `home.hero`) |
 | `SITE_SPONSORS`        | `site.sponsors`    | sponsor logo wall (fallback; the `partners` feature owns this through `home.section`) |
 | `SITE_HIGHLIGHTS`      | `site.highlights`  | feature/highlight grid                |
 | `SITE_HERO_ACTIONS`    | `site.hero_actions`| hero call-to-action buttons           |
 | `SITE_GALLERY`         | `site.gallery`     | image gallery (fallback; the `media` feature owns this through `home.section`, see `MEDIA_HOME_COUNT`) |
 | `SITE_CTA`             | `site.cta`         | bottom call-to-action banner          |
+
+`site.footer_nav` has no config key. It is the row of links the admin Menus
+editor stores under the `site_footer_nav` setting, custom links only, and the
+shell draws it before the social list when it is not empty.
+
+### The main nav
+
+`site.nav` is not read from config. Each content feature declares its entry in
+`init_feature` with `register_nav_item(key, label, href, order)` from
+`splent_framework.nav.nav_registry`, so the menu tracks the product's
+derivation. Install a feature and its entry appears; remove it and the entry
+goes. The admin Menus editor stores an override under the `site_nav` setting
+that reorders, hides or relabels those entries and adds custom links.
+`compose_nav` reconciles the two at render time. The override drives order,
+visibility and labels, entries of features no longer installed are dropped,
+and newly installed ones are appended. Without an override the registered
+entries render by `order`. `SITE_NAV` in `app.config` is used only when no
+feature registered an entry and no override exists. Labels go through gettext,
+so they follow the active locale.
 
 The shell consumes `site.*` directly for brand, nav, and footer.
 
@@ -389,7 +464,7 @@ The shell renders a switcher only when more than one locale is supported.
 ## 7. The home is composed by features (and reusable across products)
 
 The home template in `splent_feature_public` (`templates/public/index.html`)
-is generic and knows no content feature. Two things fill it:
+is generic and knows no content feature. Two things fill it.
 
 1. **Content features**, through the `home.hero` and `home.section` slots
    (section 4). Install `events` and the next events appear; install
@@ -405,7 +480,7 @@ is generic and knows no content feature. Two things fill it:
    a feature contributes the equivalent section.
 
 Each config-driven section is guarded with an {% raw %}`{% if %}`{% endraw %}, and the shell hero
-is drawn only when no feature rendered `home.hero`:
+is drawn only when no feature rendered `home.hero`.
 
 {% raw %}
 ```jinja
@@ -460,7 +535,7 @@ calls `refresh()` then `next()`, which is what the media feature's gallery
 does. A grid may set its own pace with `data-slideshow-ms`.
 
 Highlights and the CTA banner follow the same pattern, presenting the section
-only when its config exists, and the feature sections render in between:
+only when its config exists, and the feature sections render in between.
 
 {% raw %}
 ```jinja
@@ -490,7 +565,7 @@ only when its config exists, and the feature sections render in between:
     <div class="container">
         <h2>{{ site.cta.title }}</h2>
         {% if site.cta.text %}<p>{{ site.cta.text }}</p>{% endif %}
-        <a class="btn btn-primary" href="{{ site.cta.href | default('#') }}">{{ site.cta.button | default('Saber más') }}</a>
+        <a class="btn btn-primary" href="{{ site.cta.href | default('#') }}">{{ site.cta.button | default(_('Learn more')) }}</a>
     </div>
 </section>
 {% endif %}
@@ -513,8 +588,8 @@ active skin. No template forks, no per-product CSS.
 2. **A product** sets its identity through `SITE_*` config (and optionally
    `THEME_TOKENS`), turning the shell into *its* website.
 3. **A skin feature** (e.g. `splent_feature_skin_arcade`) overrides the palette
-   and fonts via `THEME_TOKENS` and layers `skin.css` through the `layout.head`
-   hook, a complete reskin with no template edits.
+   and fonts via `THEME_TOKENS` and registers `skin.css` through the asset
+   registry at order 200, a complete reskin with no template edits.
 4. **`splent_feature_public`** ships a home that any product can reuse
    unchanged: content features fill its `home.hero` and `home.section` slots
    and the product's `SITE_*` config supplies the brand copy.

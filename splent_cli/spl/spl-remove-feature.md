@@ -36,10 +36,10 @@ Requires **detached mode** (no product selected).
 ## How it works
 
 The counterpart of [`spl:add-feature`](/cli/spl/add-feature). Editing the
-`.uvl` by hand is how a model and its constraints drift apart: the
+`.uvl` by hand is how a model and its constraints drift apart. The
 declaration is easy to find, the constraints naming it are further down.
 
-1. Resolves the model like every `spl:*` command: working copy, then cache,
+1. Resolves the model like every `spl:*` command. Working copy, then cache,
    then UVLHub.
 2. Looks the feature up by short name or package. When it is not declared,
    the command lists the features that are and exits non zero.
@@ -54,8 +54,13 @@ declaration is easy to find, the constraints naming it are further down.
    only exists in the cache is first copied to `splent_spl_<name>/`, as
    [`spl:add-feature`](/cli/spl/add-feature#how-it-works) does.
 6. Keeps the previous model as `<file>.uvl.bak`, writes atomically and
-   re-reads the result. If the feature is still there or the file no
-   longer parses, the original is restored and the command exits non zero.
+   re-reads the result with the same declaration pattern `spl:add-feature`
+   parses with, so the two commands agree on what counts as declared. If
+   the feature is still there or the file no longer parses, the original
+   is restored and the command exits non zero.
+
+Unlike `spl:add-feature`, nothing is asked. Once the checks pass the
+removal happens; the dependency refusal in step 3 is the only guard.
 
 ---
 
@@ -68,7 +73,7 @@ $ splent spl:remove-feature sample_splent_spl mailhog
      dropped constraint: mailhog => mail
 ```
 
-Refused while something depends on the feature:
+Refused while something depends on the feature.
 
 ```
 $ splent spl:remove-feature sample_splent_spl mail

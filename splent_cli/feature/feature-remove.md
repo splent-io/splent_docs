@@ -91,7 +91,7 @@ Roll back the feature's migrations before removing it to avoid leaving orphaned 
 
 | Option | Description |
 |--------|-------------|
-| `--namespace`, `-n` | Override the feature namespace. Defaults to the one in the argument, otherwise `splent-io` (the help text mentions `GITHUB_USER`, which this command does not read). |
+| `--namespace`, `-n` | Override the feature namespace. Defaults to the one in the argument, otherwise `splent-io`. |
 | `--dev` | Only remove from `features_dev`. |
 | `--prod` | Only remove from `features_prod`. |
 | `--force` | Skip both the dependency guard and the migration state guard. Use with care. |

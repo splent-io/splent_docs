@@ -37,7 +37,7 @@ With org and version.
 splent feature:contract splent-io/splent_feature_auth@v1.2.7
 ```
 
-Without version (auto-detects the latest cached version).
+Without version (falls back to the last `splent_feature_auth@*` directory in the cache, in name order, which is not always the highest semver).
 
 ```
 splent feature:contract splent_feature_auth
@@ -154,17 +154,20 @@ When changes are detected, the output looks like this.
 | Field | Source |
 |-------|--------|
 | `provides.routes` | `@<bp>.route(...)` decorators in `routes.py` |
-| `provides.blueprints` | Blueprint variable names in `__init__.py` |
+| `provides.blueprints` | Variables assigned a `BaseBlueprint(...)`, `Blueprint(...)` or `create_blueprint(...)` call in `__init__.py` |
 | `provides.models` | `class <Name>(db.Model)` in `models.py` |
 | `provides.commands` | `@click.command("name")` decorators in `commands.py` |
 | `provides.hooks` | `register_template_hook("slot", func)` calls in `hooks.py` |
-| `provides.services` | `class <Name>(BaseService)` definitions in `services.py` |
-| `provides.docker` | `docker-compose*.yml` files at the feature root |
+| `provides.services` | `class <Name>(BaseService)` definitions in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py` |
+| `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` directory |
 | `provides.signals` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | Locale directories in `translations/` |
-| `requires.features` | `import` / `from` statements referencing other `splent_feature_*` packages (comments and docstrings are ignored) |
+| `requires.features` | `import` / `from` statements referencing other `splent_feature_*` packages (comments and docstrings are ignored); `service_proxy("<Service>")` calls, resolved to the feature that registers that service; `ForeignKey("<table>.<column>")` targets in `models.py`, resolved to the feature whose model owns that table |
+| `requires.features_optional` | `service_proxy("<Service>")` calls inside a `try:` block, resolved the same way. The feature tolerates the service being absent, so the dependency is soft |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.signals` | `connect_signal()` calls in `signals.py` |
+
+A `service_proxy` or `ForeignKey` target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service or table. A name two features provide is dropped rather than guessed.
 
 ---
 
@@ -182,6 +185,7 @@ When changes are detected, the output looks like this.
 
 ## Requirements
 
+- A product must be selected (`SPLENT_APP` set).
 - The feature must exist at the workspace root (editable) or in `.splent_cache/features/` (cloned or synced). Otherwise the command stops and suggests `splent feature:clone`.
 
 ---

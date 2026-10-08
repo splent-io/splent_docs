@@ -28,7 +28,7 @@ Docker would really use.
 - **Declaration conflicts**. Fails when two services declare the same host port.
 - **Running containers**. Warns if a declared port is already held by a
   running container of **another** stack. The product's own containers,
-  and those of its feature stacks, are not conflicts: with the product up,
+  and those of its feature stacks, are not conflicts. With the product up,
   every declared port is held by exactly the container meant to hold it.
 
 ### Services

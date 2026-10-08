@@ -71,6 +71,7 @@ Without `--with-function`, the callback function remains in `hooks.py`, useful i
 
 ## Requirements
 
+- A product must be selected (`SPLENT_APP` set).
 - The feature must be editable (no `@version` suffix).
 - The slot must be registered in `hooks.py`.
 
