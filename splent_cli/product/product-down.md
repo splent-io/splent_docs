@@ -27,10 +27,10 @@ splent product:down [--dev | --prod] [--v]
 | Option | Description |
 |--------|-------------|
 | `--dev` | Stop the development environment (uses `docker-compose.dev.yml` or `docker-compose.yml`). |
-| `--prod` | Stop the production deployment (`docker-compose.deploy.yml`). |
+| `--prod` | Stop production. That is the deployment (`docker-compose.deploy.yml`, project `<product>_deploy`) and the stacks `product:up --prod` started (project `<product>_prod` and the features' `_prod` stacks). |
 | `--v` | Remove volumes for the product and all its features (asks for confirmation). The flag is spelled with two dashes. |
 
-If neither `--dev` nor `--prod` is provided, the command auto-detects which environment is currently running. If the deployment project has running containers it stops the deployment, otherwise the development environment.
+If neither `--dev` nor `--prod` is provided, the command auto-detects which environment is running. If the deployment project `<product>_deploy` or the `product:up --prod` project `<product>_prod` has running containers, it stops production, otherwise the development environment.
 
 ---
 
@@ -38,11 +38,13 @@ If neither `--dev` nor `--prod` is provided, the command auto-detects which envi
 
 This command does the following.
 
-- Stops the product Docker Compose stack first (project `<product>_dev`).
-- Then stops all declared feature stacks, each under its per-product project, so another product's containers are never touched.
-- Uses `docker compose down` for each component.
-- `--prod` stops the deployment under the same Compose project and env file that [`product:deploy`](/cli/product/deploy) started it with: `docker compose -p <product>_deploy --env-file docker/.env.deploy -f docker/docker-compose.deploy.yml down` (the `--env-file` is passed only when `.env.deploy` exists).
-- If `--v` is provided, also removes volumes (`docker compose down -v`) after confirmation.
+- In development, stops the product Docker Compose stack first (project `<product>_dev`).
+- Then stops every feature stack of the environment (`features` plus `features_dev`), each under its per-product project, so another product's containers are never touched.
+- Uses `docker compose down` for each component, with the product's merged env file (`docker/.env` in dev) when it exists.
+- `--prod` first stops the deployment with `docker compose -p <product>_deploy --env-file docker/.env.deploy -f docker/docker-compose.deploy.yml down` (the `--env-file` only when `.env.deploy` exists). This is the same Compose project and env file that [`product:deploy`](/cli/product/deploy) started it with. It then stops the stacks `product:up --prod` started. That is `<product>_prod` from `docker/docker-compose.prod.yml` (or `docker/docker-compose.yml`), and every feature in `features` plus `features_prod` under `<product>_<org>_<feature>_prod`, all with `--env-file docker/.env.deploy` when that file exists. When the product has neither compose file it prints `No production stack found for <product>: neither docker-compose.deploy.yml nor docker-compose.prod.yml exists.` and stops nothing.
+- If `--v` is provided, also removes volumes (`docker compose down -v`) after confirmation. In production `--v` asks `Remove the volumes of the PRODUCTION deployment <product>_deploy and <product>_prod (database, uploads)?` (only the projects that exist are named). In development it asks `Remove the volumes of the development stack <product>_dev and its feature stacks (database, uploads)?`. When production was auto-detected, it first prints `Production is running (<project>), so this stops production. Use --dev to stop development instead.`
+
+If a `docker compose down` fails, the command prints `<name>: 'docker compose down' failed (exit N).` and keeps stopping the remaining stacks. It then prints `N stack(s) did not stop: <names>.` and exits 1.
 
 ---
 
@@ -60,4 +62,5 @@ splent product:down             # Auto-detect and stop whichever is running
 ## Requirements
 
 - A product must be selected (`SPLENT_APP` set).
-- The product must contain `pyproject.toml` (to find the feature stacks in `--dev` mode).
+- Docker installed and its daemon running (checked before anything is stopped).
+- The product must contain `pyproject.toml` to find the feature stacks. Without it the command prints `⚠️ pyproject.toml not found.` and stops only the product's own stack.

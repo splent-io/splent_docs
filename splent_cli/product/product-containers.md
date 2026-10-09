@@ -70,11 +70,13 @@ my_first_app  [dev]
 | `--dev` | Use the development Docker Compose file. |
 | `--prod` | Use the production Docker Compose file. |
 
-If neither flag is provided, the command reads `SPLENT_ENV` from the running development web container (`docker exec {product}_web printenv SPLENT_ENV`) and falls back to `dev` when that container is not running or the value is not `dev`/`prod`. A deployment started with [`product:deploy`](/cli/product/deploy) runs its web container as `{product}_web_deploy`, which this probe does not look at, so pass `--prod` to list a deployment.
+If neither flag is provided, the command reads `SPLENT_ENV` from the running development web container (`docker exec {product}_web printenv SPLENT_ENV`). The value is normalised like elsewhere, so `production` counts as `prod`. It falls back to `dev` when that container is not running, does not answer within 3 seconds, or the value is not `dev`/`prod`. A deployment started with [`product:deploy`](/cli/product/deploy) runs its web container as `{product}_web_deploy`, which this probe does not look at, so pass `--prod` to list a deployment.
 
 ---
 
 ## Description
+
+Docker must be installed and running; this is checked first. Each `docker compose ps` is limited to 30 seconds. When docker does not answer, the command exits 1 with `docker did not answer within 30s ('docker compose ps' for <project>). Is the Docker daemon stuck?`, and when the docker binary is missing it prints `docker not found. Install Docker and make sure it is on your PATH.` When nothing is running, it prints `No containers found for <product> (<env>). Is it up?`
 
 Container discovery depends on the environment.
 

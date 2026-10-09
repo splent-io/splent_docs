@@ -111,7 +111,18 @@ $ splent product:test --product sample_splent_app --unit
 
 ## Production safety
 
-Like `feature:test`, this command checks whether a production deployment is active before running. If `SPLENT_ENV=prod` is detected in the product's `.env` file or in the running web container, the command refuses to run and exits with a clear error message.
+Like `feature:test`, this command checks whether a production deployment is active before running. The check runs for every product of the run (each `--product`, or the active product by default) before any tests are launched. A product counts as in production when `SPLENT_ENV=prod` is found in its `docker/.env` or in its running web container (`<product>_web`). One such product stops the whole run.
+
+```
+❌ Cannot run tests in production.
+   A production deployment is active for app_b.
+
+   Stop the deployment and start dev:
+     splent product:deploy --down
+     splent product:derive --dev
+```
+
+Only the products being tested matter. An active product in prod does not block testing a different product.
 
 ---
 
