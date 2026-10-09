@@ -164,7 +164,7 @@ Features without a `migrations/` directory (e.g., `splent_feature_redis`) never 
 
 | CLI command | What it runs | State transition |
 |-------------|-------------|-----------------|
-| `splent db:migrate` | `alembic revision --autogenerate` only. An empty script is discarded; `--empty` keeps a blank one for hand editing. Nothing is applied | (none) |
+| `splent db:migrate` | `alembic revision --autogenerate` only. An empty script is discarded; `--empty` keeps a blank one for data migrations or changes autogenerate cannot detect. Nothing is applied | (none) |
 | `splent db:upgrade` | `alembic upgrade head` (no script generation) | `installed` → `migrated` |
 | `splent db:rollback <feature_name>` | `alembic downgrade -N` | `migrated` → `installed` when the feature reaches base. A partial rollback stays `migrated` |
 | `splent db:status` | Read `splent_migrations` | (none) |

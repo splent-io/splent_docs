@@ -27,7 +27,7 @@ splent db:migrate [FEATURE] [-m MESSAGE]
 | Option | Description |
 |--------|-------------|
 | `-m` | Migration message (defaults to feature name). |
-| `--empty` | Generate a **blank** migration (no autogenerate) and keep it for manual editing. Requires a `FEATURE` argument. Use it for refinement features that add columns to a base feature's table. Alembic cannot autodetect runtime-injected mixins, so the empty migration would otherwise be removed. |
+| `--empty` | Generate a blank migration and keep it for manual editing (data migrations or hand-written changes). Requires a `FEATURE` argument. |
 
 ### Examples
 
@@ -43,10 +43,10 @@ Migrate a single feature with a descriptive message.
 splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 ```
 
-Create a blank migration to edit by hand (refinement features).
+Create a blank migration to edit by hand (a data migration).
 
 ```
-splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
+splent db:migrate splent_feature_notes --empty -m "backfill note titles"
 ```
 
 ---
@@ -77,26 +77,16 @@ Migration directories are resolved via the product's `features/` symlinks first,
 
 Refinement features add columns to a base feature's table through a mixin that is injected **at runtime** (`refine_model`). At startup the mixin columns become part of the base model, so autogenerate does see them. The framework tags every injected column with the refiner that added it. The base feature's autogenerate leaves out those columns and their indexes, unique constraints and foreign keys, both when it alters an existing table and when it creates the table from scratch. Running `db:migrate` on the base therefore never adds a refiner column, and never drops one that is already in the database. Those columns belong to the refiner's own migrations.
 
-For these features, generate a **blank** migration with `--empty` and write the `upgrade()`/`downgrade()` by hand.
+Run on a refiner, `db:migrate` generates only the columns its mixins inject into the base table, with their indexes and foreign keys, plus the refiner's own tables. It never creates the base table and never adds or drops the base's own columns. The base table has to exist in the database, so run `db:upgrade` for the base feature first.
 
 ```
-splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
+splent db:upgrade splent_feature_notes
+splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 ```
 
-Then edit the generated file in `migrations/versions/`, targeting the **base feature's** table (e.g. `notes`, not `notes_tags`).
+Review the generated file in `migrations/versions/` before applying it with `db:upgrade`. See [Tutorial 6 (Extend with refinement)](/tutorials/refinement) for the full walkthrough.
 
-```python
-def upgrade():
-    op.add_column("notes", sa.Column("tags", sa.String(500), nullable=True))
-
-
-def downgrade():
-    op.drop_column("notes", "tags")
-```
-
-Apply it with `db:upgrade`. See [Tutorial 6 (Extend with refinement)](/tutorials/refinement) for the full walkthrough.
-
-If the refiner lists the base table in `FEATURE_TABLES`, as `feature:refine` does, `db:migrate` on the refiner generates the `add_column` for its own columns. Review the file, because it also picks up any column of the base table that is not in the database yet.
+If you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration. Autogenerate no longer sees it as the refiner's column, so the refiner's `db:migrate` leaves it alone, while the base feature's `db:migrate` would drop it. Review the base feature's next migration and take that drop out of it.
 
 ---
 

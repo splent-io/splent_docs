@@ -29,4 +29,4 @@ Day-to-day commands for working on features. These cover source control operatio
 | [`feature:sync-template`](/cli/feature/sync-template) | Apply template updates to SPLENT-owned feature scaffold files |
 
 {: .note }
-> Use `feature:status --integrity` to verify that symlinks, pip packages, and migrations are in sync with the manifest. Add `--fix` to auto-correct detected issues.
+> Use `feature:status --integrity` to verify that symlinks, pip packages and migrations are in sync with the manifest. The pip check reads the product's running web container. Add `--fix` to auto-correct detected issues.

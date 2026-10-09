@@ -146,16 +146,17 @@ Anything else (a plain constant, a nested class, a bare `Mapped[...]` annotation
 
 ### Migrations for extended models
 
-The refiner owns its own migrations with **manual `ALTER TABLE`** operations.
+The refiner owns the migrations of the columns it injects. Migrate the base feature first (`db:upgrade`), then run `db:migrate` on the refiner. It generates the `add_column`, index and foreign key of each injected column. Review the generated file before applying it.
 
-```python
-# migrations/versions/001_add_totp.py
-def upgrade():
-    op.add_column("user", sa.Column("totp_secret", sa.String(32), nullable=True))
-    op.add_column("user", sa.Column("totp_enabled", sa.Boolean, default=False))
+```
+splent db:upgrade splent_feature_auth
+splent db:migrate splent_feature_auth_2fa
 ```
 
-An empty `FEATURE_TABLES = set()` in `env.py` means auto-detect, so the feature migrates the tables of the models in its own package (`<org>.<feature>`, matched exactly, so `splent_feature_auth` does not claim the tables of `splent_feature_auth_2fa`). The columns a mixin adds to the base table are tagged with the refiner, so the base feature's autogenerate never includes them, not even in the `create_table` of a fresh database.
+`FEATURE_TABLES = set()` covers the tables of the feature's own models and, for a refiner, the columns its mixins inject into the base table, with their indexes and foreign keys. The refiner never creates or drops the base table and never touches the base table's own columns. An explicit set is added to that scope. It does not replace it. Own models are matched by package (`<org>.<feature>`, matched exactly, so `splent_feature_auth` does not claim the tables of `splent_feature_auth_2fa`). The columns a mixin adds to the base table are tagged with the refiner, so the base feature's autogenerate never includes them, not even in the `create_table` of a fresh database.
+
+{: .note }
+> If you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration. Autogenerate no longer sees it as the refiner's column, so the refiner's `db:migrate` leaves it alone, while the base feature's `db:migrate` would drop it. Review the base feature's next migration and take that drop out of it.
 
 ### UVL constraint
 

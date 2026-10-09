@@ -58,7 +58,7 @@ This command launches an interactive wizard that does the following.
    - `hooks.py`. One stub per filled hook slot, plus its `register_template_hook(...)` call
    - `<module>.py` (for example `routes_notes_tags.py`). When you add routes to the base blueprint, the wizard writes a module that imports only the base blueprint (`from <ns>.<base> import <base>_bp`) and holds one sample `@<base>_bp.route` view. The framework imports it right before the base registers its blueprint. An existing module is kept.
    - `config.py` and `signals.py`. Each is replaced by a one-line comment only while it is still what `feature:create` generated, and reported as `cleaned:    <file>`. A file with your code is kept and reported as `kept:       <file> (has your code)`.
-   - `migrations/env.py`. Migration scope updated to include base feature tables
+   - `migrations/env.py`. Never edited. The framework already migrates the columns the mixin injects
 6. **Updates the contract** of the refiner feature.
 7. **Adds the refiner to the active product** with [`feature:add`](/cli/feature/add) (a no-op if it is already there).
 
@@ -126,7 +126,7 @@ A `hooks.py` that already contains a top-level `register_template_hook(` call is
   scaffolded: __init__.py
   cleaned:    signals.py
   cleaned:    config.py
-  updated:    migrations/env.py
+  kept:       migrations/env.py (the framework migrates the columns the mixin injects)
   contract updated.
   ...
 
@@ -190,15 +190,7 @@ Each stub renders `templates/hooks/<slot>.html`, with the dots of the slot name 
 
 ### migrations/env.py
 
-The wizard updates `FEATURE_TABLES` to include the base feature's table, so `db:migrate` on the refiner generates the `add_column` (and its index and foreign key) for the columns its mixin injects. The base feature never generates them, because the framework tags injected columns with their refiner. Review the generated file. Listing the base table also makes the refiner pick up base columns that are not in the database yet.
-
-Because an explicit set turns auto-detection off, the wizard also lists the refiner's own tables, read from the `db.Model` classes in its `models.py` (`__tablename__`, or the class name in snake_case). An existing one-line set is merged, not replaced. When `FEATURE_TABLES` spans several lines or is computed, the wizard leaves `env.py` alone and prints `kept:       migrations/env.py (add "notes", "tag_label" to FEATURE_TABLES by hand)`, listing the base tables and the refiner's own. When the refiner has no `migrations/env.py`, it prints `skipped:    migrations/env.py (not found)`. A table you add to `models.py` later must also be added to `FEATURE_TABLES` by hand.
-
-For a refiner that also declares its own `TagLabel` model, the result looks like this.
-
-```python
-FEATURE_TABLES = {"notes", "tag_label"}  # base table plus the refiner's own
-```
+The wizard never edits `migrations/env.py`. When you extend a model, it prints `kept:       migrations/env.py (the framework migrates the columns the mixin injects)`. With `FEATURE_TABLES = set()` the framework already includes the refiner's own tables, including ones you add to `models.py` later, and the columns its mixins inject into the base table. When the refiner has no `migrations/env.py`, it prints `skipped:    migrations/env.py (not found)`.
 
 ---
 

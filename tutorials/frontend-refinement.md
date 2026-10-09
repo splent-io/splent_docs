@@ -228,7 +228,7 @@ Press **Enter** for the hooks to override and for the routes question, and **Y**
   kept:       services.py (NotesServiceWithTags already there)
   unchanged:  __init__.py
   scaffolded: hooks.py <- 3 hook slot(s), with empty templates/hooks/*.html
-  updated:    migrations/env.py
+  kept:       migrations/env.py (the framework migrates the columns the mixin injects)
   contract updated.
 
   notes_tags already in features.

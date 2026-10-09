@@ -149,22 +149,46 @@ def t5_dev_again(ctx, _res) -> str | None:
 T6_REFINE_ANSWERS = "6\n1\n1\n\n\n\nY\n"
 
 
-def t6_migration_edit(ctx, snippet: str) -> str | None:
-    """Step 6: replace upgrade()/downgrade() of the blank migration
-    `db:migrate --empty` generated (its revision id is random)."""
+def _migration_ops(text: str, fn: str) -> list[str]:
+    """The op calls in one function of a migration file, without the
+    batch_alter_table context that some renderings wrap them in."""
     import re
 
+    m = re.search(rf"^def {fn}\(\).*?(?=^def |\Z)", text, re.S | re.M)
+    body = m.group(0) if m else ""
+    return [op for op in re.findall(r"\b(?:op|batch_op)\.(\w+)\(", body)
+            if op != "batch_alter_table"]
+
+
+def check_refiner_migration(text: str, name: str) -> str | None:
+    """The refiner's migration adds tags to notes and drops it, nothing else.
+
+    Framework 1.16.1 scopes a refiner's autogenerate to the columns its
+    mixins inject. Anything more here (create_table, another column of
+    notes) means the scope regressed."""
+    import re
+
+    up, down = _migration_ops(text, "upgrade"), _migration_ops(text, "downgrade")
+    if up != ["add_column"] or down != ["drop_column"]:
+        return (f"{name}: upgrade() should only add a column and downgrade() only "
+                f"drop it, found upgrade {up} and downgrade {down}")
+    for word in ("notes", "tags"):
+        if not re.search(rf"[\'\"]{word}[\'\"]", text):
+            return f"{name}: no {word!r} in the migration"
+    return None
+
+
+def t6_migration_check(ctx, _res) -> str | None:
+    """Step 6: the migration a plain db:migrate generated for the refiner
+    holds only the injected tags column (its revision id is random)."""
     versions = (ctx.shell.workspace / "splent_feature_notes_tags/src/splent_io"
                 / "splent_feature_notes_tags/migrations/versions")
     files = sorted(versions.glob("*_add_tags_column_to_notes.py"))
     if len(files) != 1:
         return f"expected one *_add_tags_column_to_notes.py in {versions}, found {len(files)}"
-    text = files[0].read_text()
-    m = re.search(r"^def upgrade\(\).*", text, re.S | re.M)
-    if not m:
-        return f"{files[0].name} has no upgrade() to replace"
-    files[0].write_text(text[: m.start()] + snippet)
-    ctx.log(f"# runner: replaced upgrade()/downgrade() in {files[0].name}")
+    if err := check_refiner_migration(files[0].read_text(), files[0].name):
+        return err
+    ctx.log(f"# runner: {files[0].name} only adds and drops notes.tags")
     return None
 
 
@@ -312,7 +336,7 @@ HOOKS: dict[str, dict] = {
                        "prompts": ["Password:", "Repeat for confirmation:"]},
     "t5-back-to-dev": {"after": t5_dev_again},
     "t6-refine": {"stdin": T6_REFINE_ANSWERS, "prompts": ["Select:"]},
-    "t6-migration-edit": {"apply": t6_migration_edit},
+    "t6-migrate": {"after": t6_migration_check},
     "t6-xray": {"after": t6_browser},
     # Step 10's warning: answer No (Enter) when asked to delete the migration
     "t6-rollback": {"stdin": "\n"},

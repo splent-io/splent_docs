@@ -151,6 +151,8 @@ keyed by step id, each one small and labelled:
 - **Snippet placement.** Edits to a file where a page says "put it above X".
 - **Browser checks over HTTP.** Log in, open a page, create and delete a
   note, check the tags UI.
+- **Generated files.** The migration Tutorial 6 generates for the refiner
+  must only add and drop the `tags` column of `notes`.
 - **Versions under test.** The `splent version` block is compared against
   the versions of the clones under test. Before a release those are newer
   than the ones Getting Started shows, so the runner notes the difference
