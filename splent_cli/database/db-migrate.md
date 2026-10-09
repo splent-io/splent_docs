@@ -20,6 +20,8 @@ Generate Alembic migration scripts for all features or a single one.
 splent db:migrate [FEATURE] [-m MESSAGE]
 ```
 
+`FEATURE` can be given as `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` or `splent-io/splent_feature_notes@v1.2.0`. All of them name the package `splent_feature_notes`.
+
 ### Options
 
 | Option | Description |
@@ -60,7 +62,9 @@ Each feature uses an isolated Alembic version table named `alembic_<feature_name
 
 Pinned (versioned, read-only) features are skipped with a quiet, dimmed `skipping <feature> (pinned, ...)` line, not an error. Their migrations ship with the release, and only an editable feature can get new ones.
 
-Each feature reports one line, `✔ <feature>: up to date`, `📝 <feature>: new migration generated`, or, with `--empty`, `📝 <feature>: blank migration generated — edit upgrade()/downgrade() and run 'splent db:upgrade'`.
+Each feature reports one line, `✔ <feature>: up to date`, `📝 <feature>: new migration generated`, or, with `--empty`, `📝 <feature>: blank migration generated — edit upgrade()/downgrade() and run 'splent db:upgrade'`, or `❌ <feature>: migration generation failed (<alembic error>)`. A failing feature does not stop the others. When any failed, the command ends with `Error: Migration generation failed for: <features>` and exits 1.
+
+A product `pyproject.toml` that cannot be read (invalid TOML, a feature list that is not a list, one package declared with two versions) stops the command with `Error: Cannot read the features of <product>/pyproject.toml: <reason>`.
 
 Migration directories are resolved via the product's `features/` symlinks first, falling back to `importlib` for pip-installed features.
 
@@ -71,7 +75,7 @@ Migration directories are resolved via the product's `features/` symlinks first,
 
 ## Refinement features
 
-Refinement features add columns to a base feature's table through a mixin that is injected **at runtime** (`refine_model`). Alembic's autogenerate compares the *base* models against the database and therefore does **not** see those mixin columns. A plain `db:migrate` would generate an empty migration and remove it automatically.
+Refinement features add columns to a base feature's table through a mixin that is injected **at runtime** (`refine_model`). At startup the mixin columns become part of the base model, so autogenerate does see them. The framework tags every injected column with the refiner that added it. The base feature's autogenerate leaves out those columns and their indexes, unique constraints and foreign keys, both when it alters an existing table and when it creates the table from scratch. Running `db:migrate` on the base therefore never adds a refiner column, and never drops one that is already in the database. Those columns belong to the refiner's own migrations.
 
 For these features, generate a **blank** migration with `--empty` and write the `upgrade()`/`downgrade()` by hand.
 
@@ -91,6 +95,8 @@ def downgrade():
 ```
 
 Apply it with `db:upgrade`. See [Tutorial 6 (Extend with refinement)](/tutorials/refinement) for the full walkthrough.
+
+If the refiner lists the base table in `FEATURE_TABLES`, as `feature:refine` does, `db:migrate` on the refiner generates the `add_column` for its own columns. Review the file, because it also picks up any column of the base table that is not in the database yet.
 
 ---
 

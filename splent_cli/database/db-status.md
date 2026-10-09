@@ -31,12 +31,12 @@ Compares the `splent_migrations` table (the applied revision of each feature) ag
 ```
 📊 Migration Status
 
-  Feature                       Applied         Latest          Status
-  ----------------------------  --------------  --------------  ------------
-  splent_feature_admin          —               —               — none
-  splent_feature_auth           990210b54b52    990210b54b52    ✔ synced
-  splent_feature_confirmemail   126da35a357f    126da35a357f    ✔ synced
-  splent_feature_notes          2dbb28857263    —               ⚠ orphan
+  Feature                      Applied         Latest          Status
+  ---------------------------  --------------  --------------  ------------
+  splent_feature_admin         —               —               — none
+  splent_feature_auth          990210b54b52    990210b54b52    ✔ synced
+  splent_feature_confirmemail  126da35a357f    126da35a357f    ✔ synced
+  splent_feature_notes         2dbb28857263    —               ⚠ orphan
 
   1 orphan(s) in DB no longer declared: splent_feature_notes
   Run 'splent db:rollback <feature>' to clean up, or ignore if tables should be kept.
@@ -52,6 +52,10 @@ Compares the `splent_migrations` table (the applied revision of each feature) ag
 | `⚠ no files` | Feature is declared and has a DB entry but no migration files on disk. |
 | `⚠ orphan` | Feature has a DB entry but is no longer declared in `pyproject.toml`. |
 | `— none` | Feature has no migrations (neither applied nor on disk). |
+
+The latest revision is read from the `revision` and `down_revision` lines of each script, typed (`revision: str = ...`) and merge (`down_revision = ('a', 'b')`) forms included. If a feature has two heads, the feature counts as synced when the database is at either of them. A product `pyproject.toml` that cannot be read stops the command with `Error: Cannot read the features of <product>/pyproject.toml: <reason>`.
+
+When any feature is `⚠ pending`, `⚠ not applied` or `⚠ no files`, the table is followed by `N feature(s) out of sync. Run 'splent db:upgrade' to apply pending migrations.`
 
 ### Orphan detection
 

@@ -55,18 +55,20 @@ splent db:dump --gzip --retention 7
 
 Runs `mysqldump --single-transaction --quick --default-character-set=utf8mb4` using the `MARIADB_*` credentials from the environment and writes the output to a `.sql` (or `.sql.gz`) file. If no filename is provided, one is generated as `dump_<database>_YYYYMMDD_HHMMSS.sql` in the current directory. A filename without an extension gets `.sql` (or `.sql.gz` with `--gzip`).
 
+If `FILENAME` is an existing directory, or ends in `/`, the generated `dump_<database>_YYYYMMDD_HHMMSS.sql[.gz]` name is used inside it, and `--retention` applies in that directory. If the directory does not exist, db:dump stops with `Error: Directory '<dir>' does not exist. Create it first or choose another path.` and writes nothing. The same error stops a `FILENAME` whose parent directory does not exist.
+
 The dump is written to a temporary file first and only moved into place when it succeeds, so an existing file with the same name is never truncated by a failed dump. A result smaller than 1024 bytes is treated as truncated and discarded.
 
 ```
 Database dump created successfully: dump_splentdb_20260930_120000.sql
 ```
 
-`--retention` only ever deletes files matching `<prefix>_YYYYMMDD_HHMMSS.sql[.gz]`, and the prefix includes the database name, so one product's retention never deletes another product's dumps.
+`--retention` only ever deletes files matching `<prefix>_YYYYMMDD_HHMMSS.sql[.gz]`, and the prefix includes the database name, so one product's retention never deletes another product's dumps. Most recent means the timestamp in the file name, not the file's modification time, and the dump just written is never deleted. Each deleted file is reported as `Pruned old dump <name>`.
 
 ---
 
 ## Requirements
 
-- An active product (`SPLENT_APP`).
+- An active product (`SPLENT_APP`). Without one the command prints `No product selected. Run: splent product:select <name>` and exits 1.
 - The database must be reachable.
 - `mysqldump` must be available in the container.

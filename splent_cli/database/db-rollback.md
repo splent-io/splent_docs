@@ -17,8 +17,10 @@ Roll back migrations for a specific feature, respecting UVL dependencies.
 ## Usage
 
 ```
-splent db:rollback <feature_name> [--steps N] [--cascade]
+splent db:rollback <feature_name> [--steps N | --to-base] [--cascade]
 ```
+
+The feature can be given as `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` or `splent-io/splent_feature_notes@v1.2.0`. All of them name the package `splent_feature_notes`.
 
 ### Examples
 
@@ -34,6 +36,12 @@ Roll back with cascade (also rolls back dependent features).
 splent db:rollback splent_feature_auth --cascade
 ```
 
+Roll back every migration of a feature.
+
+```
+splent db:rollback splent_feature_notes --to-base
+```
+
 ---
 
 ## Options
@@ -41,6 +49,7 @@ splent db:rollback splent_feature_auth --cascade
 | Option | Default | Description |
 |--------|---------|-------------|
 | `--steps N` | `1` | Number of migrations to roll back. Applies to the target feature and to each dependent rolled back with it |
+| `--to-base` | off | Roll back every migration of the feature, and of each dependent rolled back with it. Use it instead of `--steps`. Giving both is an error |
 | `--cascade` | off | Also rollback dependent features without asking |
 
 ---
@@ -61,7 +70,13 @@ $ splent db:rollback splent_feature_auth
 
 If you confirm, it rolls back the dependents first, then the target feature. This prevents FK constraint violations (e.g., dropping `user` table while `note` table still has a FK to it).
 
-Only direct dependents count, the features whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`); a feature that depends on `notes` is not rolled back with `auth`. Each dependent is rolled back the same `--steps` number of migrations as the target. They are processed in the reverse of the order their constraints appear in the UVL file, not in a topological order.
+Only direct dependents count, the features whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`); a feature that depends on `notes` is not rolled back with `auth`. Each dependent is rolled back the same `--steps` number of migrations as the target, or to base with `--to-base`. They are processed in the reverse of the order their constraints appear in the UVL file, not in a topological order.
+
+---
+
+## Partial rollback
+
+There is no transaction across features. If a dependent fails to roll back, the target is left alone and the command lists the dependents already rolled back, for example `To recover, re-apply their migrations with 'splent db:upgrade splent_feature_notes', or fix the error above and re-run db:rollback.` If the target fails after its dependents, it says `The product is in a mixed state. Fix the error above and re-run db:rollback, or restore the rolled-back dependents with 'splent db:upgrade splent_feature_notes'.` In both cases the command exits 1 and shows the error alembic reported.
 
 ---
 
@@ -86,6 +101,7 @@ This only removes the tracking entry. It does **not** drop tables. To remove the
 When a rollback reaches base (all migrations undone), the command asks whether to delete the migration files.
 
 ```
+  ⬇️  Rolling back splent_feature_notes_tags to base...
   ✅ splent_feature_notes_tags → base
   ⚠️  Deleting migration files is IRREVERSIBLE — the files cannot be recovered and the feature will need new migrations to be re-applied.
   Permanently delete 1 migration file(s)? (irreversible) [y/N]: y
@@ -94,11 +110,13 @@ When a rollback reaches base (all migrations undone), the command asks whether t
 
 This is useful when you want to regenerate migrations from scratch with `db:migrate`. If you decline, the files stay and can be re-applied with `db:upgrade`.
 
+A pinned feature is never offered this. Its migration files belong to the shared cache snapshot that every product pinning that version reads, so the command prints `<feature> is pinned (read-only), so its migration files stay. Run 'splent feature:unlock <feature>' to edit them.` The rollback itself still happens.
+
 ---
 
 ## Safety checks
 
-- **Feature not declared (no DB entry)**. If the feature is not in `pyproject.toml` and has no DB entry, the command exits with a clear error.
+- **Feature not declared (no DB entry)**. The feature name is compared with the declared packages exactly, never as a substring. If it is not declared and has no DB entry, the command exits with `Feature '<feature>' is not declared in this product.`
 - **Feature not declared (orphan)**. If the feature has a DB entry but is not declared, the command offers to clean up the orphan entry.
 - **No migrations**. If the feature has no `migrations/` directory, the command shows a warning and exits cleanly (no crash).
 - **Lifecycle state**. After rollback, the feature state regresses to `installed` (if fully rolled back) or stays at `migrated` (if partial).

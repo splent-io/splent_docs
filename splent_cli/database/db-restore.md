@@ -52,20 +52,26 @@ splent db:restore dump_splentdb_20250101_120000.sql --yes
 
 ## Description
 
-Reads the connection credentials (`MARIADB_HOSTNAME`, `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`) from the environment and imports the given SQL file into the active database. With a product selected, the CLI loads those variables from `<product>/docker/.env`, or from `<product>/docker/.env.deploy` while production is deployed. The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
+Reads the connection credentials (`MARIADB_HOSTNAME`, `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`) from the environment and imports the given SQL file into the active database. A product must be selected (`splent product:select`). Without one the command prints `No product selected. Run: splent product:select <name>` and exits 1.
+
+The CLI loads those variables from `<product>/docker/.env`, or from `<product>/docker/.env.deploy` while production is deployed. The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
+
+`WORKING_DIR`, `SPLENT_APP` and `SPLENT_HOST_PROJECT_DIR` are the exception. They keep the value they already have, from your shell or the workspace `.env`, because a product `.env` carries the container's paths. Inside the CLI container your shell exports the workspace `.env` when you enter it, so there its values count as shell values.
+
+The password reaches `mysqldump` and `mysql` in the `MYSQL_PWD` environment variable, never on the command line.
 
 Unless `--yes` is passed, the command asks for confirmation before proceeding, since the operation overwrites all existing data.
 
 A `.gz` dump is decompressed to a temporary file first. A truncated or corrupt archive aborts the command before anything touches the database.
 
-Before importing, it takes an automatic **pre-restore backup** of the current database, `pre_restore_<database>_YYYYMMDD_HHMMSS.sql`, in the current directory (mode `0600`). If that backup cannot be taken (usually because the database is unreachable), the restore aborts without touching the live database.
+Before importing, it takes an automatic **pre-restore backup** of the current database, `pre_restore_<database>_YYYYMMDD_HHMMSS.sql`, in the current directory (mode `0600`). If a file with that name already exists (for example, you restore a backup within the same second it was taken), the backup gets a `_1`, `_2`, ... suffix, as in `pre_restore_<database>_YYYYMMDD_HHMMSS_1.sql`. An existing file is never overwritten. If that backup cannot be taken (usually because the database is unreachable), the restore aborts without touching the live database.
 
 ```
 🛟 Pre-restore backup saved to: pre_restore_splentdb_20260930_120000.sql
 ✅ Database restored from: dump_splentdb_20260101_120000.sql
 ```
 
-If the import fails, it prints the command to roll back to the backup.
+If the import fails, it prints `❌ Error restoring database: ...`, warns that the database may be in an inconsistent state, prints the command to roll back to the backup and exits 1.
 
 ```
 splent db:restore pre_restore_splentdb_20260930_120000.sql --yes

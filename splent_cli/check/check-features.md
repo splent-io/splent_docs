@@ -20,6 +20,10 @@ Validate every declared feature (location, symlinks, pip install, and git state)
 splent check:features
 ```
 
+A product must be selected (`splent product:select`). Without one the command prints `❌ SPLENT_APP not set.` and exits 1.
+
+It checks the features in `[tool.splent].features` and, on top of them, the features of the current environment. That is `features_<env>` for the normalised `SPLENT_ENV`. So `prod` or `production` reads `features_prod`, `test` or `testing` reads `features_test`, and an unset `SPLENT_ENV` means `features_dev`.
+
 ## What it checks per feature
 
 | Check | Pinned features | Editable features |
@@ -42,7 +46,11 @@ splent check:features
   [✔] Symlink OK (relative)
   [⚠] Not installed yet (product:derive installs it)
   [⚠] Uncommitted changes
+
+  All features OK (5 checks passed).
 ```
+
+Warnings do not fail the command. If any check fails (`[✖]`), it ends with `N check(s) failed.` and exits 1.
 
 Also part of [`splent doctor`](/cli/doctor), in its Product section.
 
