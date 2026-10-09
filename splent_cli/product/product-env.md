@@ -43,6 +43,8 @@ From these templates.
 - `.env.dev.example` (preferred)
 - `.env.example`
 
+When neither template exists, it prints `product  no .env template found in <docker dir>` and creates nothing.
+
 ---
 
 ## Generate `.env` for product and all features
@@ -63,6 +65,7 @@ Internally it calls the following.
 splent feature:env <feature> --generate --dev
 ```
 
+If the env file of any feature cannot be generated, the command prints `<n> created, <m> failed` and exits 1, so `product:derive` stops.
 
 ---
 
@@ -83,7 +86,9 @@ This command does the following.
 - Applies what the features declare under `[tool.splent.config]` in their `pyproject.toml`, then what the product declares under its own `[tool.splent.config]`
 - **Resolves `__PRODUCT__`** placeholders in the merged output to the actual product name
 
-Precedence, weakest first: feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]`, product `.env.<env>.example`. A key stated in the product's own env template is never overridden, with two exceptions the CLI always sets itself: `SPLENT_ENV` (the target environment) and `SPLENT_NETWORK` (the product's own Docker network, derived from the product name).
+`pyproject.toml` is read before anything is written, so an invalid one leaves `.env` (or `.env.deploy`) as it was. `SPLENT_ENV`, `SPLENT_NETWORK`, the product's `[tool.splent.config]` and `__PRODUCT__` are applied even when no features are declared.
+
+From weakest to strongest, the layers are feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]` and product `.env.<env>.example`. A key stated in the product's own env template is never overridden. The two exceptions are keys the CLI always sets itself, `SPLENT_ENV` (the target environment) and `SPLENT_NETWORK` (the product's own Docker network, derived from the product name).
 
 ### Values with spaces are quoted
 
@@ -92,6 +97,11 @@ A generated value containing whitespace or `#` is written double-quoted
 stops right there and silently drops every variable after that line, while
 docker compose and python-dotenv strip the quotes the same way the shell
 does. Plain values stay bare, so existing files do not churn.
+
+A value that starts or ends with a quote is quoted too. Inside the quotes,
+backslashes and double quotes are escaped (`\\` and `\"`), and reading the
+file back undoes exactly that, so a value survives any number of rewrites
+unchanged.
 
 ---
 
@@ -118,6 +128,8 @@ From these templates.
 - `.env.prod.example` (preferred)
 - `.env.example`
 
+When neither template exists, it prints `product  no .env template found in <docker dir>` and creates nothing.
+
 ---
 
 ## Generate `.env` for product and features
@@ -132,6 +144,8 @@ Generates `.env` for the following.
 - the product
 - every declared feature
 
+If the env file of any feature cannot be generated, the command prints `<n> created, <m> failed` and exits 1.
+
 ---
 
 ## Merge feature variables into the product `.env`
@@ -141,12 +155,13 @@ splent product:env --merge --prod
 ```
 
 
-The merge process is the same as in dev, with two differences.
+The merge is the same as in dev, with three differences.
 
-1. The base template is `.env.prod.example` (otherwise `.env.example`)
-2. The result is written to `<product>/docker/.env.deploy`, not `.env`, so a `--prod` merge never clobbers the development `.env` the dev containers read
+1. The base template is `.env.prod.example` (otherwise `.env.example`).
+2. The result is written to `<product>/docker/.env.deploy`, not `.env`, so a `--prod` merge never overwrites the development `.env`.
+3. An existing `.env.deploy` keeps the operator's values under the same rule `product:deploy` uses. Every `<SET>` already filled in and every `# user-tunable` key is kept, and the rest follows the template. The previous file is saved as `.env.deploy.bak`, and both files are written with mode 0600.
 
-`SPLENT_ENV=prod` is forced in the merged output. Product variables stated in the template (other than `SPLENT_ENV`) remain unchanged.
+`SPLENT_ENV=prod` and `SPLENT_NETWORK` are always set.
 
 ---
 

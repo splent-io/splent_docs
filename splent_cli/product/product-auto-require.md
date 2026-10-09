@@ -51,9 +51,13 @@ splent product:auto-require --yes
 
 Reads the UVL model and the current feature selection in `pyproject.toml`, then computes the full transitive closure of required features via `A => B` implication constraints. Any feature that is required but not yet declared is added to `[tool.splent].features` (after a `pyproject.toml.bak` backup). Without `--yes` the command asks before writing.
 
+The current selection is the base `[tool.splent].features` list plus the `features_dev` or `features_prod` list of the current `SPLENT_ENV` (`dev` when it is unset), as in `product:validate`.
+
+A required feature already declared in any of `features`, `features_dev` or `features_prod`, pinned or not, is never added again. The command prints `Not added: <name> is already declared in <list>.` and leaves it where it is, so the result never contains a duplicate that the pre-flight would reject. When nothing is left to add it prints `No changes needed (entries already present).`
+
 The dependency spec is built from the UVL feature metadata (`org`, `package`), producing entries in the form `org/package` (without version). Versions are pinned separately via `feature:attach`.
 
 Use `--dry-run` to audit what would be added before committing changes. Use `product:missing` to inspect the missing features without modifying `pyproject.toml`.
 
 {: .note }
-The UVL model is resolved from the product's SPL: the working copy `splent_spl_<name>/`, then `.splent_cache/spls/`, then a download from UVLHub by the DOI in `[tool.splent.spl_model]`. Legacy products with `[tool.splent.uvl].file` read `<product>/uvl/<file>`.
+The UVL model is resolved from the product's SPL. The CLI looks in the working copy `splent_spl_<name>/`, then in `.splent_cache/spls/`, and then downloads it from UVLHub by the DOI in `[tool.splent.spl_model]`. Legacy products with `[tool.splent.uvl].file` read `<product>/uvl/<file>`.

@@ -43,6 +43,10 @@ Runs three validation phases and gives a single verdict.
 
 All three phases must pass for the product to be valid.
 
+The configuration phase checks the base `[tool.splent].features` list plus the `features_dev` or `features_prod` list of the current `SPLENT_ENV` (`dev` when it is unset).
+
+The compatibility phase reads the contract of every declared feature. Pinned entries are checked against the contract of the pinned version (the product's feature symlink or the exact cache snapshot), not against an editable checkout of the same feature at the workspace root.
+
 ---
 
 ## Example output
@@ -87,7 +91,7 @@ splent product:validate --only deps     # Only import constraints
 ## When to use
 
 - After adding or removing features from a product
-- Before running `product:derive` or `product:build` (both run the configuration and compatibility phases as pre-flight)
+- Before running `product:derive` or `product:build` (both run the configuration and compatibility phases as pre-flight). When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`
 - In CI/CD pipelines to catch configuration issues early. The command exits with code 2 when any phase fails (`Product validation failed.`) and with 0 when the product is valid, so a pipeline can gate on it
 
 ---

@@ -87,17 +87,33 @@ Re-renders the current templates and overwrites only the files that have changed
 |-------|-------|------|
 | `scripts/` | 10 numbered setup/startup scripts | `--scripts` |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` | `--entrypoints` |
-| `docker/` | `Dockerfile.{name}.dev/prod`, `Dockerfile.{name}.dev.dockerignore`, `.env.*.example` | `--docker` |
+| `docker/` | `Dockerfile.{name}.dev/prod`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod.dockerignore`, `.env.*.example` | `--docker` |
 
 **Never touched**.
 - `src/{name}/config.py`, `errors.py`, `logging.py`
 - `src/{name}/templates/`, `src/{name}/static/`
 - `pyproject.toml`, `docker-compose.*.yml`
 
+Files are written atomically, so an interrupted sync never leaves a half-written file.
+
+`<product_name>` must be a product name (a lowercase identifier) for a product directly under the workspace, whose `pyproject.toml` has `[tool.splent]` and no `[tool.splent.contract]`. Paths, names of SPLENT repositories and directories that are not products are refused with one of these errors.
+
+```
+Error: '<name>' is not a valid product name. Use lowercase letters, digits and underscores, starting with a letter or underscore, for example my_shop.
+Error: Product '<name>' not found.
+Error: '<name>' does not resolve to a directory directly under the workspace (<workspace>).
+Error: '<name>' is the name of a SPLENT repository, not a product.
+Error: '<name>' is not a SPLENT product: <reason>.
+```
+
+The reason is one of `it has no pyproject.toml`, `its pyproject.toml cannot be read`, `its pyproject.toml has no [tool.splent] table` or `its pyproject.toml declares [tool.splent.contract], so it is a feature`.
+
 ---
 
 {: .note }
 > Products created with an older CLI keep their old scripts and Dockerfiles until they are synced. Three recent fixes only reach an existing product this way. Automatic seeding of a fresh development database (`scripts/03_initialize_migrations.sh` and `scripts/04_handle_migrations.sh`), `pytest` in the dev image (`docker/Dockerfile.<name>.dev` installs `splent_framework[dev]`), and a dev image that is not rebuilt on every derive (`docker/Dockerfile.<name>.dev` copies only the `pyproject.toml` files, and `scripts/00_install_features.sh` installs every feature in one pip call). Run `splent product:sync-template <product> --scripts --docker`, then rebuild the containers with `product:derive --dev`.
+>
+> The production image has the same rule. The production dockerignore (`docker/Dockerfile.<name>.prod.dockerignore`, which keeps env files out of the released image), the `--prod` asset compile and the env-file delete in `docker/Dockerfile.<name>.prod` also reach an existing product only through `product:sync-template --docker`. Sync before the next `product:build` or `product:release`.
 
 ## Pairs well with
 

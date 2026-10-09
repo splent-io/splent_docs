@@ -34,11 +34,20 @@ splent product:create <product_name> [--spl <name>] [--spl-doi <doi>] [--force]
 | Option | Description |
 |--------|-------------|
 | `--spl <name>` | SPL model to derive from. Without it, the command lists the models the workspace knows and asks you to pick one. |
-| `--spl-doi <doi>` | DOI of the SPL model, when this workspace has never seen it before. Recorded in the product's `[tool.splent.spl_model]`. |
-| `--force` | Overwrite the product if it already exists (the existing directory is deleted first). |
+| `--spl-doi <doi>` | DOI of the SPL model, when this workspace has never seen it before. Recorded in the product's `[tool.splent.spl_model]`. A DOI different from the one the workspace knows records only that DOI and the mirror. No version, file or concept DOI is inherited from another deposit. |
+| `--force` | Replace an existing product. The directory must be a product (a `pyproject.toml` with `[tool.splent]` and no `[tool.splent.contract]`), and the names of SPLENT repositories (`splent_framework`, `splent_cli`, `splent_docs`, `splent_feature_*`, `splent_spl_*`) are refused. The old tree is moved aside and deleted only once the new one has been written, so a failure puts it back. |
 | `--features-file <path>` | Accepted for compatibility; currently not used. |
 
 The command runs in detached mode only. Deselect the active product first (`splent product:deselect`).
+
+Without `--force`, an existing directory stops the command with `The product '<name>' already exists at <path>. Use --force to overwrite it.` With `--force`, anything that is not a product is left untouched and the command stops with one of these errors.
+
+```
+Error: '<name>' is the name of a SPLENT repository, not a product. --force only replaces an existing product.
+Error: <path> is not a SPLENT product: <reason>. --force only replaces an existing product, so nothing was changed.
+```
+
+The reason is one of `it has no pyproject.toml`, `its pyproject.toml cannot be read`, `its pyproject.toml has no [tool.splent] table` or `its pyproject.toml declares [tool.splent.contract], so it is a feature`.
 
 ---
 
@@ -80,7 +89,8 @@ After creation, the product has **no features**. Configure them with `product:co
     │   ├── docker-compose.prod.yml
     │   ├── Dockerfile.<product_name>.dev
     │   ├── Dockerfile.<product_name>.dev.dockerignore
-    │   └── Dockerfile.<product_name>.prod
+    │   ├── Dockerfile.<product_name>.prod
+    │   └── Dockerfile.<product_name>.prod.dockerignore
     ├── entrypoints/
     │   ├── entrypoint.dev.sh
     │   └── entrypoint.prod.sh

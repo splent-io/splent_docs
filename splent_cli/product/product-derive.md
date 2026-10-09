@@ -43,7 +43,7 @@ Before running the derivation pipeline, the command executes **pre-flight checks
 
 For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another container, the command lists the blocking containers, tags each as `dev` or `prod`, suggests a fix (e.g., `run 'splent product:down --prod' to stop the production deployment first`) and offers to stop and remove them. Declining aborts the derivation.
 
-In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts. Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `docker-compose.deploy.yml` (or `docker-compose.prod.yml` before the first build) are checked against every running container.
+In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts. Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `docker-compose.deploy.yml` (or `docker-compose.prod.yml` before the first build) are read with `docker/.env.deploy` and checked against every running container except the product's own deployment (the `<product>_deploy` project), which Compose replaces on a redeploy. When neither compose file exists yet, the check prints `ports    no compose file yet, product:build will generate it` and moves on.
 
 ### Pre-flight checks
 
@@ -52,12 +52,12 @@ In `--dev` mode the product's own stacks (the `<product>_dev` project and its pe
 | Phase | Name | What it validates | Runs when |
 |-------|------|-------------------|-----------|
 | 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
-| 1 | **SAT** | The product's feature selection is satisfiable under the UVL variability model (resolved from the working copy, the cache, or UVLHub by the DOI in `[tool.splent.spl_model]`, with legacy fallback). | Always |
+| 1 | **SAT** | The selection of the mode being derived (base plus `features_dev` for `--dev`, base plus `features_prod` for `--prod`) is satisfiable under the UVL variability model (resolved from the working copy, the cache, or UVLHub by the DOI in `[tool.splent.spl_model]`, with legacy fallback). | Always |
 | 2 | **Contracts** | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | Always |
-| 3 | **Feature readiness** | Every prod feature is versioned, and each version is on PyPI or tagged on the forge (the production image falls back to the git tag). | Build mode only |
+| 3 | **Feature readiness** | Every prod feature is versioned, and each version is on PyPI or tagged on the forge (the production image falls back to the git tag). | `--prod` and `product:build` |
 
 {: .note }
-`product:derive` does **not** run Phase 3 (feature readiness). That phase belongs to [`product:build`](/cli/product/build) run on its own; `product:derive --prod` invokes `product:build` with its pre-flight skipped, since the derive has just run phases 0 to 2.
+`product:derive --prod` runs all four phases, including feature readiness. It then invokes [`product:build`](/cli/product/build) with its pre-flight skipped, since the derive has just run them. `product:derive --dev` does not run Phase 3.
 
 {: .warning }
 `product:derive` will **not** proceed if any pre-flight phase fails. Warnings and info findings do not block derivation.
@@ -66,14 +66,14 @@ In `--dev` mode the product's own stacks (the `<product>_dev` project and its pe
 
 | Step | Command | Description |
 |------|---------|-------------|
-| 1 | `product:resolve` | Download and cache all versioned features declared in `pyproject.toml`. |
+| 1 | `product:resolve --dev --strict` | Link the base and `features_dev` features, cloning any pinned feature that is not cached yet. |
 | 2 | `product:env --generate --all --dev` | Generate `.env` files for the product and all its features. |
 | 3 | `product:env --merge --dev` | Merge feature environment variables into the product `.env`. |
 | 4 | `product:up --dev` | Start all Docker Compose stacks (features + product). |
 | 5 | `product:run --dev` | Run the product entrypoint inside its main container. |
 | 6 | `product:port` | Display the running service ports and URLs. |
 
-If any pipeline step fails, the pipeline stops at that point.
+If any pipeline step fails, the pipeline stops at that point, prints `Derivation stopped: <command> failed.` (for example `Derivation stopped: product:resolve failed.`) and exits with that step's code. `product:resolve` fails when a pinned feature cannot be cloned or an editable feature is not found.
 
 ---
 
@@ -119,13 +119,13 @@ If a pre-flight check fails, the output looks like this.
 - `SPLENT_APP` must be set.
 - Docker must be available.
 - The product must contain `pyproject.toml` and a `docker/` directory.
-- The product's SPL model must be available: a working copy (`splent_spl_<name>/`), a cache entry (`.splent_cache/spls/`), or a DOI pinned in `[tool.splent.spl_model]`, from which the pre-flight downloads it from UVLHub (see [`spl:pin`](/cli/spl/pin)). The legacy `[tool.splent.uvl]` location still works.
+- The product's SPL model must be available. That is a working copy (`splent_spl_<name>/`), a cache entry (`.splent_cache/spls/`), or a DOI pinned in `[tool.splent.spl_model]`, from which the pre-flight downloads it from UVLHub (see [`spl:pin`](/cli/spl/pin)). The legacy `[tool.splent.uvl]` location still works.
 
 ---
 
 ## Notes
 
-- In `--prod` mode, the pipeline runs `product:build` (merge env + compose + build Docker image) followed by `product:deploy` (start production containers) instead of the dev-oriented steps. Pre-flight phases 0 to 2 and the port check still run; the feature-readiness phase does not (run `product:build` on its own to get it).
+- In `--prod` mode, the pipeline runs `product:build` (merge env + compose + build Docker image) followed by `product:deploy` (start production containers) instead of the dev-oriented steps. All four pre-flight phases, feature readiness included, and the port check run first.
 - Individual steps can always be run separately if you need finer control.
 - To inspect pre-flight results without running the pipeline use `splent product:validate` directly.
 

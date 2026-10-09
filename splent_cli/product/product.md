@@ -47,27 +47,40 @@ Environment-specific features go in `features_dev` and `features_prod`. Run `pro
 ## Typical development workflow
 
 ```
-product:select   →  set the active product
-product:deselect →  enter detached mode
-product:resolve  →  clone & link all declared features
-product:env      →  generate and merge .env files
-product:up       →  start Docker Compose services
-product:run      →  execute the entrypoint inside the container
-product:logs     →  follow container output
-product:shell    →  open a shell in the main container
-product:down     →  stop all services
+product:select <name>  →  set the active product
+product:configure      →  choose the features (optional)
+product:derive --dev   →  validate, resolve, generate env, start and run
+product:logs           →  follow container output
+product:shell          →  open a shell in the main container
+product:down           →  stop all services
 ```
+
+`product:derive --dev` runs the setup steps for you. You can also run them one by one.
+
+```
+product:resolve                     →  clone and link all declared features
+product:env --generate --all --dev  →  generate the .env files
+product:env --merge --dev           →  merge them into the product .env
+product:up --dev                    →  start Docker Compose services
+product:run --dev                   →  execute the entrypoint inside the container
+```
+
+Every command above works on the selected product. Do not run `product:deselect` in the middle of this workflow. Without a selected product these commands stop with `SPLENT_APP not set`. You need detached mode (`product:deselect`) only before `product:create` and the `spl:*` commands, except `spl:pin`, which works on the selected product.
 
 ---
 
 ## Environments
 
-Most product commands accept `--dev` or `--prod`. If neither is provided, `SPLENT_ENV` is used, and `dev` when it is not set either. Three commands do not fall back to `dev`: `product:env` and `product:derive` require `--dev` or `--prod`, and `product:up` requires one of them or `SPLENT_ENV`. Each environment maps to a separate Docker Compose file.
+Most product commands accept `--dev` or `--prod`. If neither is provided, `SPLENT_ENV` is used, and `dev` when it is not set either. Three commands do not fall back to `dev`. `product:env` and `product:derive` require `--dev` or `--prod`, and `product:up` requires one of them or `SPLENT_ENV`. Each environment maps to a separate Docker Compose file.
 
 ```
 docker/docker-compose.dev.yml
 docker/docker-compose.prod.yml
 ```
+
+Most commands read `SPLENT_ENV` the way the framework reads it. Case and surrounding spaces do not matter, and `development`, `production` and `testing` mean `dev`, `prod` and `test`. `product:validate`, `product:test`, `product:config` and `product:routes` still read it literally, so use `dev`, `prod` or `test` with them.
+
+In production a product runs as a deployment (`product:build` plus `product:deploy`, Compose project `<product>_deploy`). `--prod` on `product:up` starts a different stack, `<product>_prod`, from `docker-compose.prod.yml`, with the same container names. `product:down --prod` stops both. `product:shell --prod` and `product:restart --prod` look in `<product>_prod` first and then fall back to the deployment's `<product>_web_deploy` container.
 
 ---
 

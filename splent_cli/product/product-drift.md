@@ -73,6 +73,7 @@ splent product:drift myapp --verbose
     Dockerfile.myapp.dev                               ⚠  2 line(s) changed
     Dockerfile.myapp.dev.dockerignore                  ⚠  missing
     Dockerfile.myapp.prod                              ✔  up to date
+    Dockerfile.myapp.prod.dockerignore                 ⚠  missing
     .env.dev.example                                   ✔  up to date
     .env.prod.example                                  ✔  up to date
 
@@ -91,12 +92,24 @@ Re-renders the current templates with the product's original variables (re-deriv
 |-------|-------|
 | `scripts/` | 10 numbered setup/startup scripts |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` |
-| `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod`, `.env.dev.example`, `.env.prod.example` |
+| `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod`, `Dockerfile.{name}.prod.dockerignore`, `.env.dev.example`, `.env.prod.example` |
 
 **Never inspected** (developer-owned).
 - `src/{name}/config.py`, `errors.py`, `logging.py`
 - `src/{name}/templates/`, `src/{name}/static/`
 - `pyproject.toml` user sections, `docker-compose.*.yml`
+
+`<product_name>` must be a product name (a lowercase identifier) for a product directly under the workspace, whose `pyproject.toml` has `[tool.splent]` and no `[tool.splent.contract]`. Paths, names of SPLENT repositories and directories that are not products are refused with one of these errors.
+
+```
+Error: '<name>' is not a valid product name. Use lowercase letters, digits and underscores, starting with a letter or underscore, for example my_shop.
+Error: Product '<name>' not found.
+Error: '<name>' does not resolve to a directory directly under the workspace (<workspace>).
+Error: '<name>' is the name of a SPLENT repository, not a product.
+Error: '<name>' is not a SPLENT product: <reason>.
+```
+
+The reason is one of `it has no pyproject.toml`, `its pyproject.toml cannot be read`, `its pyproject.toml has no [tool.splent] table` or `its pyproject.toml declares [tool.splent.contract], so it is a feature`.
 
 ---
 
