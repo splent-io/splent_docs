@@ -35,7 +35,7 @@ splent check:releases [--feature NAME] [--no-core] [--no-products] [--divergent-
 
 | Option | Description |
 |--------|-------------|
-| `--feature NAME` | Check one package by name. A bare name is expanded to `splent_feature_<name>`. |
+| `--feature NAME` | Check one package by name. A bare name is expanded to `splent_feature_<name>`. A name that matches no package is an error and exits 1, `No package named <name> (looked for splent_feature_<name> too).` (or `No package named <name> in the workspace.` for a full name starting with `splent_`). |
 | `--no-core` | Skip `splent_cli` and `splent_framework`. |
 | `--no-products` | Skip products, check features and core packages only. |
 | `--divergent-only` | Print only the packages that have a problem. |
@@ -97,10 +97,10 @@ splent check:releases
   Release channels for 24 package(s)
   ------------------------------------------------------------------
   [OK] splent_feature_auth: 12 version(s) on both channels
-  [X]  splent_feature_team
-       1 tag(s) not on PyPI: v0.2.1
-  [!]  splent_feature_media: the forge is rate limiting this token
-  [.]  splent_feature_notes: never released
+  [X] splent_feature_team
+      1 tag(s) not on PyPI: v0.2.1
+  [!] splent_feature_media: the forge is rate limiting this token
+  [.] splent_feature_notes: never released
 
   ------------------------------------------------------------------
   1 package(s) tagged but not on PyPI

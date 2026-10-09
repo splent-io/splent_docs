@@ -48,6 +48,11 @@ splent doctor --fast    # skip network and database checks
 Doctor runs 11 checks organized in 4 sections. Each is a standalone command,
 and its own output is printed under its name. A check that exits non zero
 counts as failed, and doctor keeps going.
+A check that stops with an error prints that error and counts as failed. A
+check that waits for input it cannot get prints `aborted (no input)`. Doctor
+never prompts and never writes. Stale feature contracts are reported by
+[`check:product`](/cli/check/product#stale-contracts) with the hint
+`splent feature:contract <feature> --write`.
 
 Before the first section, doctor warns once when `WORKING_DIR` or
 `SPLENT_APP` are unset or point to a missing directory, since nearly every

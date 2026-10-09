@@ -28,7 +28,18 @@ make fix-workdir
 - Ensures **`WORKING_DIR=/workspace`**.
 
 It is **idempotent**. If both values are already correct it reports so and
-changes nothing.
+changes nothing. If either key is defined more than once, the duplicates are
+collapsed into a single line.
+
+If the workspace `.env` exists but you cannot read and write it, the command
+changes nothing and exits 1 with
+`Cannot read and write <path>, so it was left untouched.` and the hint
+`Make it a regular file you own (for example: chmod 600 <path>), then re-run.`
+The file is rewritten through a temp file next to it, keeping its mode (the mode of the target file when `.env` is a symlink).
+Indented and `export`-prefixed definitions are matched and rewritten too.
+A value with spaces or characters special to the shell (for example a
+workspace under `my projects`) is written single-quoted, which docker compose,
+python-dotenv and bash all read literally.
 
 ## Why it matters
 

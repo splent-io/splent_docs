@@ -48,6 +48,8 @@ Each use is then classified.
 
 A feature of the model that is not in the product's `features/` directory
 is listed as `(not in cache, skipped)`.
+A feature directory with no `src/` (for example after an interrupted
+clone) is listed as `(no src/, skipped)`.
 
 ## Example output
 

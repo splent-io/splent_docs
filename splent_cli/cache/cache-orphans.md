@@ -40,4 +40,4 @@ A cache entry is considered orphaned if no product references it, either as a ve
 This command is read-only. To remove orphaned entries, run `cache:prune`.
 
 {: .note }
-Feature references in `pyproject.toml` can omit the namespace (`splent_feature_auth@v1.2.7`) or include it (`splent_io/splent_feature_auth@v1.2.7`). Both formats are handled correctly.
+A reference without a namespace (`splent_feature_auth@v1.2.7`) belongs to the default namespace `splent_io`, and `splent-io` and `splent_io` are the same namespace. A cached entry counts as referenced only when its namespace, name and version all match, so `alice/splent_feature_auth@v1.2.7` is an orphan when products only pin `splent-io/splent_feature_auth@v1.2.7`.

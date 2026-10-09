@@ -52,30 +52,34 @@ splent cache:clear --namespace splent_io --feature splent_feature_auth
 
 | Option | Description |
 |--------|-------------|
-| `--namespace` | Restrict deletion to the specified namespace (e.g. `splent_io`). |
-| `--feature` | Delete all cache entries (editable + all versions) for this feature name. |
+| `--namespace` | Restrict deletion to the specified namespace (e.g. `splent_io`). `splent-io` and `splent_io` name the same namespace. It must be a plain namespace name. An empty value or a path such as `..` is rejected with a usage error (exit 2). |
+| `--feature` | Delete the cache entries of one feature. Accepted forms are a bare name (`splent_feature_auth`, editable plus every version), `name@version` (that version only) and `namespace/name[@version]` (only in that namespace). An empty value or a path is rejected with a usage error (exit 2). |
 | `--yes` | Skip the confirmation prompt. |
 
 ---
 
 ## Scope resolution
 
-When multiple options are combined, `--feature` takes priority and is applied within the `--namespace` if provided. When no options are given, the entire cache is cleared.
+When multiple options are combined, `--feature` takes priority and is applied within the `--namespace` if provided. When `--feature` includes a namespace that differs from `--namespace`, the command stops with a usage error. When no options are given, the entire cache is cleared.
 
 | Options used | Scope deleted |
 |---|---|
 | (none) | Entire `.splent_cache/features/` |
 | `--namespace splent_io` | All entries under `splent_io/` |
 | `--feature splent_feature_auth` | `splent_feature_auth` and every `splent_feature_auth@<version>`, across all namespaces |
+| `--feature splent_feature_auth@v1.2.0` | Only `splent_feature_auth@v1.2.0`, across all namespaces |
+| `--feature splent-io/splent_feature_auth` | `splent_feature_auth` and every version, only under `splent_io/` |
 | `--namespace splent_io --feature splent_feature_auth` | The same entries, only under `splent_io/` |
 
 ---
 
 ## Description
 
-Asks for confirmation (unless `--yes`), deletes the target cache entries and then scans all products for broken symlinks pointing to the deleted paths, removing them automatically.
+Asks for confirmation (unless `--yes`) and deletes the target cache entries. It then scans the `features/` directory of every product and removes every broken feature symlink it finds. That includes links broken for another reason, such as an editable link to a workspace folder that was moved. `product:resolve` or `product:derive` recreates any link you still need.
 
 Only feature entries are touched. Cached SPL models under `.splent_cache/spls/` are left alone.
+
+Entries are deleted one at a time. If one cannot be removed (for example a root-owned file written by a container), the command prints `Could not delete <namespace>/<entry>: <error>` and keeps going. It still removes broken symlinks. After the summary `<n> cache entry/entries could not be deleted. Check the filesystem permissions (files written by a container may belong to root) and remove them by hand.` it exits with status 1. A symlink is never followed. A symlinked namespace named with `--namespace` is refused, `--feature` skips it, and clearing the whole cache only unlinks it.
 
 {: .warning }
 This operation is irreversible. Run `cache:status` or `cache:usage` first to confirm what will be removed. Use `cache:prune` instead if you only want to remove entries that are no longer referenced by any product.

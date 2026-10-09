@@ -40,6 +40,20 @@ splent check:product
 | **Config overwrites** | Shows when a feature's config key is overwritten by another feature (e.g. mailhog overriding mail's `MAIL_HOST`). |
 | **Blueprints** | Lists all feature blueprints registered in the Flask app. |
 
+A feature `pyproject.toml` that cannot be parsed is reported as `✖  <path> is not valid TOML: <error>` (or `could not be read: <error>`) and counted as a failure. The other features are still checked.
+
+---
+
+## Stale contracts
+
+Before reading feature contracts, `check:product` lists every editable feature whose source files are newer than its `pyproject.toml`, then prints the line `Run: splent feature:contract <feature> --write`. It is a read only check. It never prompts and never rewrites a contract, so it is safe in CI and under [`doctor`](/cli/doctor). Pinned features (`name@version`) are not checked, because they are served from their snapshot.
+
+```
+  ⚠ 1 feature(s) with potentially stale contracts:
+    - splent_feature_notes
+    Run: splent feature:contract <feature> --write
+```
+
 ---
 
 ## Example output
@@ -123,6 +137,7 @@ If a variable is missing, you have two options.
 
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
+- The features checked are those of the current `SPLENT_ENV`. When `SPLENT_ENV` is unset, the features of `features_dev` are included (unset means dev).
 
 ## See also
 

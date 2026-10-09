@@ -24,7 +24,7 @@ splent clear:build
 
 ## Description
 
-Asks for confirmation, then removes Python bytecode caches and build artifacts across the workspace.
+Asks for confirmation, then removes Python bytecode caches and build artifacts across the workspace. It walks the whole workspace (`$WORKING_DIR`), virtual environments and `.splent_cache/` included, and does not follow symlinked directories.
 
 - The `dist/` and `build/` directories at the workspace root
 - All `*.egg-info` directories (recursively)

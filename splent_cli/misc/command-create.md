@@ -24,13 +24,24 @@ splent command:create <name>
 
 ```
 splent command:create my_command
+splent command:create db:dump-all
 ```
 
 ---
 
 ## Description
 
-Generates a new command file with the standard SPLENT CLI boilerplate (Click decorators, `cli_command` export). The file is created in the `commands/` directory of the CLI package (`splent_cli/src/splent_cli/commands/` in the workspace), named after the lowercased command with `:` replaced by `_` (`my:command` becomes `my_command.py`). If that file already exists, the command prints `❌ The command '<name>' already exists as file <file>.` and writes nothing.
+Generates a new command file with the standard SPLENT CLI boilerplate (Click decorators, `cli_command` export). The file is created in the `commands/` directory of the CLI package (`splent_cli/src/splent_cli/commands/` in the workspace).
+
+The name is lowercased and must be made of segments separated by `:`, each starting with a letter and using only letters, digits, `_` and `-` (for example `db:dump-all`). Python keywords and the names `click`, `current_app` and `requires_app` (which the generated module already uses) are refused. The Click command keeps the lowercased name, `:` and `-` included. The file and function use it with `:` and `-` replaced by `_` (`db:dump-all` becomes `db_dump_all.py`).
+
+An invalid name fails before the prompt.
+
+```
+Error: Invalid command name '<name>'. Use lowercase letters, digits, '_' and '-', starting with a letter, with ':' between segments (for example db:dump-all). Python keywords and the names click, current_app and requires_app are not allowed.
+```
+
+If the file already exists, the command fails with `Error: The command '<name>' already exists as file <file>.` and writes nothing.
 
 It asks one question.
 

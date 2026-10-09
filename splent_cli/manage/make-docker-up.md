@@ -25,7 +25,14 @@ make docker-up
 1. **`env-prepare`** (prerequisite). Create or repair `../.env`.
 2. Host **pre-flight**. Docker, Compose, gitconfig/ssh, and the full `.env`
    validation.
-3. Starts the stack.
+3. Moves a legacy CLI container and network to the `splent_cli` Compose
+   project, if present. This only acts on a `splent_cli_container` or a
+   `splent_network` left over from the old `docker` Compose project, and
+   prints `🧹 Moving the CLI container and network to the splent_cli Compose project...`.
+   The container is removed and recreated in the next step (it keeps no
+   state, the workspace is a bind mount). The network is recreated too,
+   unless running products still use it. Otherwise this step does nothing.
+4. Starts the stack.
 
    ```
    HOST_UID=<uid> HOST_GID=<gid> docker compose -f docker/docker-compose.yml up -d

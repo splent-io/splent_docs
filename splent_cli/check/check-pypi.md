@@ -56,16 +56,18 @@ following.
 3. Sends an upload with no file to the PyPI upload endpoint, the same probe
    the [release gate](/cli/release#the-channel-gate) uses, so the two can
    never disagree.
-   - HTTP `400` means the credentials are valid (the upload is rejected for
-     having no file, as expected).
+   - HTTP `200` or `400` means the credentials are valid (`400` is the
+     expected rejection of an upload with no file). These are exactly the
+     answers the release gate accepts.
    - HTTP `401` / `403` means the credentials are invalid or expired.
    - HTTP `429` means PyPI is rate limiting the account. The credentials
      are not the problem.
-   - Anything else is not a verdict, and the command fails rather than
-     passing.
+   - Anything else, any other `2xx` included, is not a verdict, and the
+     command fails rather than passing.
 
-The password is masked in the output, only its first and last four
-characters are shown (one `*` per hidden character, shortened below).
+The password is masked. Shorter than 12 characters it prints as `****`.
+Longer, it keeps at most its first and last four characters, never more
+than a quarter of it, with `****` in between.
 
 It publishes nothing and names no project, so it says nothing about the
 [limit on creating new projects](/cli/release#pypi-new-project-limits).
@@ -77,7 +79,7 @@ No probe can see that one.
 PyPI Credentials Check
 
 [✔] TWINE_USERNAME = __token__
-[✔] TWINE_PASSWORD = pypi******…******AbTA
+[✔] TWINE_PASSWORD = pypi****AbTA
 [✔] Token format looks correct (pypi-...)
 
 Contacting PyPI API...

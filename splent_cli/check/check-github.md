@@ -41,8 +41,10 @@ from the environment and does the following.
    plan and the remaining API rate limit, which a Forgejo forge does not
    report.
 
-The token is masked in the output, only its first and last four characters
-are shown.
+The token is masked. Shorter than 12 characters it prints as `****`.
+Longer, it keeps at most its first and last four characters, never more than
+a quarter of it, with `****` in between. The token is sent only to the forge
+and never follows a redirect to another host.
 
 ### Example output
 
@@ -52,7 +54,7 @@ On the default forge.
 git.splent.io Credentials Check
 
 [✔] SPLENT_FORGE_USER = splent-dev
-[✔] SPLENT_FORGE_TOKEN = 3f9a********************************0b1c
+[✔] SPLENT_FORGE_TOKEN = 3f9a****0b1c
 
 Contacting the git.splent.io API...
 [✔] Authenticated as splent-dev
@@ -71,6 +73,17 @@ and `GITHUB_TOKEN`, and two more lines appear after the name.
 
 A `401` means the token is invalid or expired. A `403` means it lacks the
 `write:repository` scope (`repo` on github.com).
+
+When the API answer cannot be read, the command names the reason and exits 1.
+
+```
+[✖] No usable answer from https://git.splent.io/api/v1/user, the answer is not a JSON document
+   Check SPLENT_FORGE_HOST (and SPLENT_FORGE_API if set) in .env.
+```
+
+The other reasons are `the answer is not a user record` and
+`network error: <reason>`. This usually means `SPLENT_FORGE_HOST` or
+`SPLENT_FORGE_API` points at something that is not a forge.
 
 ---
 

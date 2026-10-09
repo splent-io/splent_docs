@@ -35,6 +35,16 @@ The result is a correct `.env`, **every time**, with no chicken-and-egg problem.
 template is committed to the repo, so creating the file never depends on the
 container or on the `.env` itself.
 
+If the workspace `.env` exists but you cannot read and write it, the command
+changes nothing and exits 1 with
+`Cannot read and write <path>, so it was left untouched.` and the hint
+`Make it a regular file you own (for example: chmod 600 <path>), then re-run.`
+The file is rewritten through a temp file next to it, keeping its mode (the mode of the target file when `.env` is a symlink).
+Indented and `export`-prefixed definitions are matched and rewritten too.
+A value with spaces or characters special to the shell (for example a
+workspace under `my projects`) is written single-quoted, which docker compose,
+python-dotenv and bash all read literally.
+
 ## When to use
 
 You normally never call it directly. [`make setup`](/cli/manage/setup) and

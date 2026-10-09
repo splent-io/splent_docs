@@ -24,11 +24,17 @@ splent env:show
 
 ## Description
 
-Reads every `KEY=value` line of the workspace `.env` and, for each one,
-asks a `bash` subprocess for the variable's live value, then says whether
-it is loaded and whether it matches the file. Sensitive values (names
-containing `TOKEN`, `SECRET`, `PASSWORD` or `KEY`) are masked, keeping the
-first six and last four characters, or fully when short.
+Reads the workspace `.env` the way the CLI loads it (`export` prefixes,
+single and double quotes) and compares each variable with what your shell
+exported when the command started, before the CLI read any `.env` file.
+Nothing is run in a shell. A line whose name is not a valid variable name is
+skipped with `Skipping 'NAME', not a valid variable name.`
+
+Sensitive values (names containing `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY`
+or `CREDENTIAL`) are masked. A value shorter than 12 characters prints as
+`****`. A longer one keeps at most its first and last four characters, never
+more than a quarter of it, with `****` in between. The password inside a URI
+(`scheme://user:password@host`) is replaced with `****`.
 
 The two warnings mean different things. `loaded but differs` is a value the
 shell exported before `.env` changed; the CLI keeps using the shell value,
@@ -45,13 +51,13 @@ enter it. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edi
 📄 Reading variables from /workspace/.env
 
 ✅ SPLENT_APP = sample_splent_app
-✅ GITHUB_USER = splent-dev
-✅ SPLENT_FORGE_TOKEN = 3f9a2c...0b1c
+✅ SPLENT_FORGE_USER = splent-dev
+✅ SPLENT_FORGE_TOKEN = 3f9a****0b1c
 🟡 SPLENT_ENV loaded but differs
    shell: prod
    .env : dev
 ⚠️  TWINE_PASSWORD not loaded
-   .env: pypi-A...AbTA
+   .env: pypi****AbTA
 
 💡 Tip: reload environment variables with:
    source .env

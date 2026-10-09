@@ -110,7 +110,7 @@ Once inside the container, the prompt tells you the product state at a glance.
 
 ## Pre-flight validation that always runs
 
-Every lifecycle target runs `scripts/preflight_cli.sh` first. It makes the following checks, in order.
+Every lifecycle target runs `scripts/preflight_cli.sh` before it starts or enters anything. `make docker-up`, `make setup` and `make setup-rebuild` first run [`env-prepare`](/cli/manage/env-prepare), which creates or repairs the `.env`, and only then the pre-flight. `make cli` and `make preflight` run the pre-flight directly. It makes the following checks, in order.
 
 1. Docker is installed.
 2. The Docker daemon is reachable without `sudo`.
@@ -125,11 +125,13 @@ Every lifecycle target runs `scripts/preflight_cli.sh` first. It makes the follo
 
 A **hard** problem (duplicate/malformed keys) stops the run; a
 **recoverable** one (stale host path, dangling product) only warns and points
-you at the repair command. A **missing** `.env` is not a problem here. On a new
-workspace the pre-flight prints
+you at the repair command. A **missing** `.env` is not a problem here.
+During `make setup`, `make docker-up` and `make setup-rebuild` it never comes
+up, because `env-prepare` has already created the file. Only `make preflight`
+and `make cli` can meet a workspace with no `.env`. Then the pre-flight prints
 `• .env not created yet (make setup creates it from .env.example)` and carries
-on, because `make setup` creates it right after. (Run on its own,
-[`make env-check`](/cli/manage/env-check) still fails on a missing `.env`.)
+on. (Run on its own, [`make env-check`](/cli/manage/env-check) still fails on
+a missing `.env`.)
 
 {: .highlight }
 The pre-flight runs twice during `make setup`, once **before** starting the

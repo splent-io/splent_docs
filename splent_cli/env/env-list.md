@@ -25,7 +25,7 @@ splent env:list [FILTER] [--keys-only] [--no-mask] [--unset]
 | `FILTER` | Optional. Show only variables whose name contains this string (case-insensitive). |
 | `--keys-only` | Print variable names only, one per line. Useful for scripting. |
 | `--no-mask` | Show sensitive values in plain text instead of masking them. |
-| `--unset` | Show only variables that are defined in `.env` but not currently set in the process environment. |
+| `--unset` | Show only variables that are defined in `.env` but were not exported by the shell the command was started from. |
 
 ---
 
@@ -61,19 +61,17 @@ splent env:list --keys-only
   SPLENT
     ✔ SPLENT_APP           sample_splent_app
     ✔ SPLENT_ENV           dev
-    ✔ SPLENT_FORGE_TOKEN   3f9a****1c
-
-  GitHub
-    ✔ GITHUB_USER   splent-dev
+    ✔ SPLENT_FORGE_TOKEN   3f9a****0b1c
+    ✔ SPLENT_FORGE_USER    splent-dev
 
   PyPI
-    · PYPI_PASSWORD   pypi****0b
+    · PYPI_PASSWORD   pypi****AbTA
     · PYPI_USERNAME   __token__
 
   Database
     ✔ DB_HOST       db
     ✔ DB_NAME       sample_splent_app
-    ✔ DB_PASSWORD   ********
+    ✔ DB_PASSWORD   ****
 
   Redis
     ✔ REDIS_URL   redis://redis:6379/0
@@ -89,9 +87,9 @@ Each line shows a one-character indicator.
 
 | Symbol | Meaning |
 |--------|---------|
-| `✔` | Variable is set in the current environment and matches the `.env` value. |
-| `≠` | Variable is set in the current environment but its value differs from `.env`. |
-| `·` | Variable is defined in `.env` but not set in the current environment. The CLI still reads it from the file. |
+| `✔` | Variable is exported by the shell and matches the `.env` value. |
+| `≠` | Variable is exported by the shell but its value differs from `.env`. |
+| `·` | Variable is defined in `.env` but not exported by the shell. The CLI still reads it from the file. |
 
 ---
 
@@ -99,9 +97,9 @@ Each line shows a one-character indicator.
 
 Reads the workspace `.env` (`$WORKING_DIR/.env`, `/workspace/.env` in the CLI container) and groups variables by well-known prefix categories (SPLENT_, GITHUB_, PYPI_, DB_, REDIS_, MAIL_, AWS_, CELERY_). The `SPLENT_FORGE_*` variables therefore appear under SPLENT. Variables that do not match any category are listed under **Other**.
 
-Sensitive keys (those containing `TOKEN`, `SECRET`, `PASSWORD`, `KEY`, `PWD`, or `PASS` in their name) are masked by default (the first four and last two characters are kept for values longer than ten characters). Use `--no-mask` to reveal the actual values.
+Sensitive keys (names containing `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL`) are masked by default. A value shorter than 12 characters prints as `****`. A longer one keeps at most its first and last four characters, never more than a quarter of it, with `****` in between. The password inside any URI (`scheme://user:password@host`) is replaced with `****`. Use `--no-mask` to reveal the actual values.
 
-The indicators compare the file with the process environment. Inside the CLI container the shell exports every variable `.env` held when you entered it, so `≠` marks a value edited since then, which the CLI keeps reading from the shell until you run `source .env`, and `·` usually marks a variable added since then, which the CLI reads from the file without any reload. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edit).
+The indicators compare the file with what your shell exported when the command started, taken before the CLI loads `.env` itself. Inside the CLI container the shell exports every variable `.env` held when you entered it, reading the file with python-dotenv (the CLI's own parser) instead of sourcing it, so values containing `$`, backticks or spaces arrive literally and nothing in `.env` is run. So `≠` marks a value edited since then, which the CLI keeps reading from the shell until you run `source .env`, and `·` usually marks a variable added since then, which the CLI reads from the file without any reload. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edit).
 
 ---
 

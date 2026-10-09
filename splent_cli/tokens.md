@@ -39,7 +39,7 @@ All tokens go in the **workspace `.env`**. The command ends with `The CLI reads 
 
 The CLI loads `.env` with `load_dotenv()` on every run. A variable the file defines and the process environment does not is picked up at once. A variable the shell already exports keeps its shell value; the file never overrides it.
 
-When you enter the CLI container (`make cli`), its `.bashrc` exports every variable `.env` holds at that moment. So, inside the container, a value you change afterwards (by hand, with [`env:set`](/cli/env/set) or following these instructions) stays stale in that shell until you run `source .env` there or open a new shell with `make cli`. A key that was not in the file when you entered needs no reload. On the host nothing exports `.env` for you, so editing the file is enough unless you exported the variable yourself.
+When you enter the CLI container (`make cli`), its `.bashrc` exports every variable `.env` holds at that moment. It reads the file with python-dotenv, the CLI's own parser, instead of sourcing it, so values containing `$`, backticks or spaces arrive literally and nothing in `.env` is run. So, inside the container, a value you change afterwards (by hand, with [`env:set`](/cli/env/set) or following these instructions) stays stale in that shell until you run `source .env` there or open a new shell with `make cli`. A key that was not in the file when you entered needs no reload. On the host nothing exports `.env` for you, so editing the file is enough unless you exported the variable yourself.
 
 [`env:show`](/cli/env/show) tells the two states apart. `loaded but differs` is a stale shell export; `not loaded` is a variable the shell never exported, which the CLI still reads from the file.
 
@@ -67,12 +67,19 @@ Either way the CLI reads `SPLENT_FORGE_TOKEN` first and falls back to
 
 `SPLENT_FORGE_USER` is your username there (`GITHUB_USER` on github.com,
 and read as a fallback everywhere), and [`check:forge`](/cli/check/github)
-compares it with the owner of the token.
+compares it with the owner of the token. Set it on every forge.
+`check:forge` stops with `<variable> not set in .env` when it is missing.
+
+The CLI never writes the token into a git URL. git receives it per command
+as an HTTP header for the forge host, so it is not stored in `.git/config`
+of cached features or editable checkouts. Checkouts cloned by older versions
+may still carry it in their origin URL. This needs git 2.31 or newer,
+because it relies on `GIT_CONFIG_COUNT`.
 
 ### git.splent.io (the default)
 
-Nothing but the token needs setting. The host, and SSH on port 2223, are
-the CLI's defaults.
+Only your username and the token need setting. The host, and SSH on port
+2223, are the CLI's defaults.
 
 **How to get it**.
 
@@ -95,6 +102,7 @@ Same token steps on that host, plus where it is.
 ```
 SPLENT_FORGE_HOST=git.example.org
 SPLENT_FORGE_SSH_PORT=2222
+SPLENT_FORGE_USER=your-username
 SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
@@ -127,6 +135,7 @@ Only when the workspace sets `SPLENT_FORGE_HOST=github.com`.
 
 ```
 SPLENT_FORGE_HOST=github.com
+GITHUB_USER=your-username
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 

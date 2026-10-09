@@ -77,7 +77,8 @@ splent version --json
   "compatible": true,
   "product": {
     "name": "my_first_app",
-    "version": "0.0.1"
+    "version": "0.0.1",
+    "found": true
   },
   "features": [
     {
@@ -93,6 +94,7 @@ splent version --json
       "ref": "splent-io/splent_feature_auth@v1.5.8"
     }
   ],
+  "warning": null,
   "fingerprint": "7c2e91af"
 }
 ```
@@ -108,3 +110,10 @@ If there is no local source (e.g. installed from PyPI), `importlib.metadata` is 
 `location` in the JSON output is `cache`, `workspace` or `missing`. A feature
 that is declared but found nowhere shows `✖ not found` in the text output.
 With no product selected, `product` is `null` and `features` is empty.
+
+If `SPLENT_APP` names a directory that does not exist, the text output shows
+`Product  <name>  ✖ not found` and the JSON has `"found": false`. If the
+product's `pyproject.toml` is not valid TOML, the command still exits 0. It
+prints `⚠ <path>/pyproject.toml is not valid TOML (<parser error>); features could not be read.`
+in place of the feature list, and puts the same text in `warning` with
+`features` empty. `warning` is `null` when everything could be read.

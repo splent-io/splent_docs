@@ -40,7 +40,7 @@ Feature cache — 7 feature(s), 8 total entries:
 
 ## Description
 
-Reads both `.splent_cache/features/` (pinned snapshots) and the workspace root (editable features matching `splent_feature_*`). Entries are grouped under their base feature name and labelled.
+Reads both `.splent_cache/features/` (pinned snapshots) and the workspace root (editable features matching `splent_feature_*`). Entries are grouped under their base feature name and labelled. Within each feature, a legacy editable cache copy comes first, then pinned snapshots in semver order, then the workspace root copy.
 
 - **`@version (pinned)`**. Read-only versioned snapshot in the cache
 - **`editable (workspace root)`**. Writable development copy at the workspace root
