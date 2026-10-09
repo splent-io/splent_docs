@@ -50,7 +50,7 @@ This shows every feature and its current lifecycle state.
   ──────────────────────────────────────────────────────────────────
   Feature                                         Mode      Progress   State
   ──────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.17.0           pinned    ●─●─●─●   active
+  splent_io/splent_feature_auth@v1.18.0           pinned    ●─●─●─●   active
   splent_io/splent_feature_profile@v1.5.7         pinned    ●─●─●─●   active
   splent_io/splent_feature_public@v1.7.3          pinned    ●─●─○─●   active
   splent_io/splent_feature_redis@v1.5.7           pinned    ●─●─○─●   active
