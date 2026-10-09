@@ -38,6 +38,9 @@ splent_framework/
 │   ├── locale_manager.py          LocaleManager
 │   ├── logging_manager.py         LoggingManager
 │   ├── proxy_manager.py           ProxyManager
+│   ├── security_headers_manager.py SecurityHeadersManager
+│   ├── cookie_security_manager.py CookieSecurityManager
+│   ├── static_cache_manager.py    StaticCacheManager
 │   └── csrf_manager.py            CSRFManager
 ├── blueprints/
 │   └── base_blueprint.py          create_blueprint, BaseBlueprint
@@ -57,6 +60,9 @@ splent_framework/
 ├── refinement/
 │   ├── parser.py                  parse_extensible, parse_refinement
 │   ├── validator.py               validate_refinements
+│   ├── conflicts.py               find_conflicts, RefinerFacts, BaseFacts, Conflict
+│   ├── facts.py                   collect_runtime_facts (boot conflict check)
+│   ├── templates.py               loader for declared template overrides
 │   ├── registry.py                RefinementRegistry, RefinementEntry
 │   └── model_extender.py          apply_model_mixin
 ├── admin/
@@ -87,8 +93,9 @@ splent_framework/
 │   ├── app_loader.py              get_create_app_in_testing_mode
 │   ├── text.py                    slugify
 │   └── uvl_resolver.py            resolve_product_uvl (finds the SPL model on disk)
+├── translations/                  the framework's own catalog (es), for the pages it draws
 ├── configuration/
-│   ├── default_config.py          Config / DevelopmentConfig / ...
+│   ├── default_config.py          Config / DevelopmentConfig / ..., operator_settings
 │   └── configuration.py           uploads_folder_name, get_app_version, is_production
 ├── environment/
 │   └── host.py                    get_host_for_testing and friends
@@ -116,6 +123,9 @@ create_app(config_name)
   ├── NamespaceManager.init_app()        make declared features importable
   ├── ConfigManager.init_app()           load product or default config
   ├── ProxyManager.init_app()            ProxyFix when SPLENT_TRUSTED_PROXIES > 0
+  ├── SecurityHeadersManager.init_app()  security headers on every response
+  ├── CookieSecurityManager.init_app()   every cookie Secure when the request came over HTTPS
+  ├── StaticCacheManager.init_app()      ?v=<mtime> on asset URLs, long caching
   ├── MigrationManager(app)              init SQLAlchemy + Alembic
   ├── LoggingManager(app)                configure logging
   ├── ErrorHandlerManager(app)           register HTTP error handlers
@@ -125,8 +135,9 @@ create_app(config_name)
   ├── FeatureManager(app).register_features()
   │     │
   │     ├── read pyproject.toml feature list
-  │     ├── resolve topological load order via UVL (uvl_resolver)
+  │     ├── resolve topological load order via UVL (uvl_resolver) and refines
   │     ├── validate refinements, fill RefinementRegistry
+  │     ├── find_conflicts between refiners (FeatureError on any)
   │     └── for each feature (in order):
   │           ├── locate symlink in features/
   │           ├── validate src/ structure
@@ -137,6 +148,8 @@ create_app(config_name)
   │           ├── register Blueprint instances
   │           └── register translations/ directory with LocaleManager
   ├── SessionManager(app)                init Flask-Session (SESSION_TYPE comes from a feature)
+  ├── CookieSecurityManager.follow_the_request(app)  the session cookie follows the request too
+  ├── apply_operator_settings(app)       the .env wins for MAX_CONTENT_LENGTH, SPLENT_COOKIE_SECURE
   └── CSRFManager(app)                   bind CSRFProtect for the whole product
 ```
 
@@ -177,8 +190,11 @@ One more hook lives in `config.py` (optional, at the feature root).
 | `CSRFManager` | `managers/csrf_manager.py` | Flask-WTF `CSRFProtect` for every form, off when `WTF_CSRF_ENABLED` is false |
 | `LoggingManager` | `managers/logging_manager.py` | Log handlers, with a product `logging.py` override |
 | `JinjaManager` | `managers/jinja_manager.py` | Context processors + template hook globals |
-| `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400/401/404/500 error handlers with product override |
-| `LocaleManager` | `managers/locale_manager.py` | Flask-Babel initialization, per-feature translation directory registration |
+| `SecurityHeadersManager` | `managers/security_headers_manager.py` | nosniff, frame, referrer and permissions policies, `no-store` for signed-in users, HSTS over HTTPS, opt-in CSP |
+| `CookieSecurityManager` | `managers/cookie_security_manager.py` | Marks every cookie `Secure` when the request arrived over HTTPS (`SPLENT_COOKIE_SECURE` unset), the session cookie included |
+| `StaticCacheManager` | `managers/static_cache_manager.py` | `?v=<mtime>` on every asset URL, a year of caching for a matching version |
+| `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400/401/403/404/413/500 error handlers with product override, the 403 page inside the product's shell |
+| `LocaleManager` | `managers/locale_manager.py` | Flask-Babel initialization, the framework's own catalog, per-feature translation directory registration |
 
 ---
 

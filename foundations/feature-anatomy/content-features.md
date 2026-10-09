@@ -293,7 +293,7 @@ def admin_new():
     )
 ```
 
-`/admin/events/<int:event_id>/edit`, `/admin/events/<int:event_id>/move` and `/admin/events/<int:event_id>/delete` complete the set. `_form_to_data` builds the saved data by iterating `Event.__table__.columns`, so a column a refiner adds to the model is persisted by the same route with no change here. That is how [editions](/foundations/extensibility/refinement#shipped-example-of-editions-refining-events) gets its edition selector saved.
+`/admin/events/<int:event_id>/edit`, `/admin/events/<int:event_id>/move` and `/admin/events/<int:event_id>/delete` complete the set. `_form_to_data` builds the saved data by iterating `Event.__table__.columns`, so a column a refiner adds to the model is persisted by the same route with no change here. That is how [editions](/foundations/extensibility/refinement#shipped-example-of-editions-refining-events) gets its edition selector saved. The selector itself reaches the form through the `events.admin.form.fields` slot, which `admin/form.html` renders with `hook(event)`.
 
 The link in the admin sidebar comes from `hooks.py`.
 
@@ -368,7 +368,7 @@ archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/admin/events", "/admin/events/<int:event_id>/delete", "/admin/events/<int:event_id>/edit", "/admin/events/<int:event_id>/move", "/admin/events/new", "/events", "/events/<slug>"]
-blueprints = []
+blueprints = ["events_bp"]
 models     = ["Event"]
 commands   = ["hello"]
 hooks      = ["home.section", "layout.authenticated_sidebar"]
@@ -387,8 +387,8 @@ signals  = []
 services  = ["EventsService"]
 templates = ["events/admin/form.html", "events/admin/list.html", "events/detail.html", "events/hooks/home_section.html", "events/index.html", "events/list.html"]
 models    = ["Event"]
-hooks     = ["home.section", "layout.authenticated_sidebar"]
-routes    = false
+hooks     = ["events.admin.form.fields", "events.admin.list.actions", "events.admin.list.event_meta", "events.detail.before_meta", "events.list.content", "events.list.hero", "events.list.title", "home.section", "layout.authenticated_sidebar"]
+routes    = true
 ```
 
 Some key points are worth noting.
@@ -396,7 +396,7 @@ Some key points are worth noting.
 - **`provides.routes`** and **`provides.models`** declare the public and admin surface and the `Event` table the feature introduces.
 - **`requires.features = ["media"]`** is inferred from the seeder, which imports `MediaService` to store the seed posters. **`features_optional = ["team"]`** comes from a `service_proxy("TeamService")` call wrapped in `try`, the idiom for a feature that is used when installed and ignored when not. Here it resolves a speaker to a team member.
 - **Extending `public_base.html` is not a dependency the generator can see.** It reads imports and `service_proxy` calls, not template inheritance, so nothing here names the `theme` feature that ships the base layout. A dependency that must be enforced and that static analysis cannot find goes in `requires.features_manual`, which survives regeneration (`team` declares `media` there).
-- **`extensible.templates`** lists the templates other features may refine. `editions` overrides `events/list.html`, `events/detail.html` and the two admin templates this way, without forking the feature.
+- **`extensible.templates`** lists the templates a refiner may override, and **`extensible.hooks`** the slots the feature opens or fills. `events` opens seven slots on its list, detail and admin pages, and `editions` adds the current edition's programme, the edition of each event and the edition selector through them, without overriding any template. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-events-and-editions).
 
 ---
 

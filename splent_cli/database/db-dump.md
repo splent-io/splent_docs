@@ -53,7 +53,9 @@ splent db:dump --gzip --retention 7
 
 ## Description
 
-Runs `mysqldump --single-transaction --quick --default-character-set=utf8mb4` using the `MARIADB_*` credentials from the environment and writes the output to a `.sql` (or `.sql.gz`) file. If no filename is provided, one is generated as `dump_<database>_YYYYMMDD_HHMMSS.sql` in the current directory. A filename without an extension gets `.sql` (or `.sql.gz` with `--gzip`).
+Runs `mariadb-dump --single-transaction --quick --default-character-set=utf8mb4` using the `MARIADB_*` credentials from the environment and writes the output to a `.sql` (or `.sql.gz`) file. If no filename is provided, one is generated as `dump_<database>_YYYYMMDD_HHMMSS.sql` in the current directory. A filename without an extension gets `.sql` (or `.sql.gz` with `--gzip`).
+
+The database is MariaDB, whose tools are `mariadb-dump` and `mariadb`. The command uses `mariadb-dump` when it is on the `PATH` and falls back to `mysqldump`, the older name that Debian still ships as a compatibility link and that a MySQL client on a developer machine answers to. [`db:restore`](/cli/database/restore) and [`db:console`](/cli/database/console) pick their tools the same way.
 
 If `FILENAME` is an existing directory, or ends in `/`, the generated `dump_<database>_YYYYMMDD_HHMMSS.sql[.gz]` name is used inside it, and `--retention` applies in that directory. If the directory does not exist, db:dump stops with `Error: Directory '<dir>' does not exist. Create it first or choose another path.` and writes nothing. The same error stops a `FILENAME` whose parent directory does not exist.
 
@@ -71,4 +73,4 @@ Database dump created successfully: dump_splentdb_20260930_120000.sql
 
 - An active product (`SPLENT_APP`). Without one the command prints `No product selected. Run: splent product:select <name>` and exits 1.
 - The database must be reachable.
-- `mysqldump` must be available in the container.
+- `mariadb-dump` (or `mysqldump`) must be available where the command runs. The CLI image and the production image both install `mariadb-client`, which provides it. Without either, the command stops with `Install the MariaDB client tools (the 'mariadb-client' package provides 'mariadb' and 'mariadb-dump'; a MySQL client's 'mysql' and 'mysqldump' also work).`

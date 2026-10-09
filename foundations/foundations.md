@@ -12,7 +12,7 @@ Core concepts that underpin the SPLENT ecosystem. Understanding these is essenti
 
 - [Feature anatomy](/foundations/feature-anatomy). What a feature is, archetypes, directory structure, key files, contracts
 - [Feature lifecycle](/foundations/feature-lifecycle). States, transitions, guards, signals, manifest
-- [Extensibility](/foundations/extensibility). Template hooks, refinement, service locator, extension points, validation
+- [Extensibility](/foundations/extensibility). Refine, extend or compose, template hooks, refinement, service locator, extension points, validation
 - [Feature testing](/foundations/feature-testing). Test environment, fixtures, test levels, running tests
 - [Sources of truth](/foundations/sources-of-truth). `pyproject.toml`, UVL, and `splent.manifest.json`
 - [Editable and pinned features](/foundations/editable-and-pinned). Working copies versus released versions, how to switch between them, and what production accepts

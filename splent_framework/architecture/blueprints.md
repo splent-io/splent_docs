@@ -92,7 +92,7 @@ def create():
 
 ## Forms and CSRF
 
-The framework turns on CSRF protection for the whole product (`CSRFManager`, step 12 of [application initialization](/framework/application-initialization#csrf-protection)). Every `POST`, `PUT`, `PATCH` and `DELETE` must carry a token. A request without one is rejected with **400 Bad Request** before the view runs, so the route above needs no change. The token goes in the template.
+The framework turns on CSRF protection for the whole product (`CSRFManager`, step 17 of [application initialization](/framework/application-initialization#csrf-protection)). Every `POST`, `PUT`, `PATCH` and `DELETE` must carry a token. A request without one is rejected with **400 Bad Request** before the view runs, so the route above needs no change. The token goes in the template.
 
 A plain HTML form sends it as a hidden field. `csrf_token()` is a Jinja global.
 
@@ -146,6 +146,10 @@ If the package has an `assets/` directory, one route is registered automatically
 | `/<name>/<subfolder>/<path:filename>` | `assets/<subfolder>/`, where `subfolder` is `js`, `css`, `dist` or `vendor`, and `filename` may be a nested path such as `vendor/leaflet/images/marker.png` |
 
 Any other subfolder answers 404. Assets are served with path traversal protection. Files are served as they are on disk, with the content type guessed from the extension (`application/octet-stream` when it is unknown), so a vendored font, image or SVG arrives intact. Path traversal protection applies to nested paths too, so the resolved file must stay inside `assets/<subfolder>/`. A file missing next to the imported package is also looked up in the working copy at the workspace root (`<WORKING_DIR>/<feature>/src/<org>/<feature>/assets/<subfolder>/`). For an editable feature that is the same place, so this only matters for a pinned snapshot. Its compiled `dist/` is gitignored and never built, so in development the snapshot serves the bundle compiled in the working copy. Each time this happens a debug line is logged.
+
+Files that exist only to build the assets are never served. The route answers 404, as if they were not there, for a source map (`*.map`), a bundler or tool config (`webpack.config.*`, `rollup.config.*`, `vite.config.*`, `babel.config.*`, `postcss.config.*`, `tailwind.config.*`, `tsconfig*.json`), a package manifest or lock file (`package.json`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`), any dotfile, and anything under a `node_modules/` directory. A source map hands out the unminified source and the paths of the machine that built it, and a manifest says how the feature is put together. The answer is 404 rather than 403, so the route does not confirm what a feature keeps beside its assets. The rule holds in development too, and bundles and every other asset are served as before. The files still travel in the package (the `MANIFEST.in` below ships `*.map` and `*.json`), so a feature needs no change.
+
+Every URL that `url_for` builds for this route carries `?v=<mtime>`, the modification time of the file, and a response whose version matches the file is cached by the browser for a year (see [Versioned assets](/framework/configuration#versioned-assets)). A template links an asset with plain `url_for` and gets both.
 
 ### Package resolution
 

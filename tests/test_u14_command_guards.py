@@ -54,7 +54,6 @@ PHRASES = {
 KNOWN_GAPS = {
     ("feature:git", "product"),
     ("feature:impact", "product"),
-    ("feature:upgrade", "product"),
     ("product:auto-require", "product"),
     ("product:missing", "product"),
     ("product:validate", "product"),

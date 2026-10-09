@@ -67,7 +67,7 @@ Discovers and runs `seeders.py` from each installed feature.
 
 Seeders run in the **same topological order** as `feature:order`. Features that depend on others always seed after their dependencies. This matters when a seeder creates data that references models from another feature (e.g. `splent_feature_auth` creates `User` records before `splent_feature_profile` creates `UserProfile` records that reference them).
 
-The order is resolved from the product's UVL constraints. If no UVL is available, the `pyproject.toml` declaration order is used.
+The order is resolved from the product's UVL constraints, and every refiner seeds after the feature it refines, read from the refinement metadata the boot uses. If no UVL is available, the `pyproject.toml` declaration order is used, with refiners still moved after their base.
 
 ### Writing a seeder
 
@@ -89,7 +89,7 @@ class AuthSeeder(BaseSeeder):
 `self.seed(data)` inserts a list of model instances and returns them with database IDs assigned. It raises `SeederError` on integrity violations.
 
 {: .note }
-There is no `priority` attribute. Execution order is determined exclusively by the UVL dependency constraints, the same mechanism used at runtime and in `feature:order`.
+There is no `priority` attribute. Execution order is determined by the UVL dependency constraints and the refinements, the same mechanism used at runtime and in `feature:order`.
 
 ### Product seeders
 

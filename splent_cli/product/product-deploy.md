@@ -52,6 +52,8 @@ It does the following.
 7. **Deploys** under its own Compose project, `<product>_deploy`, with `docker compose -p <product>_deploy -f docker-compose.deploy.yml --env-file .env.deploy up -d --build`. The project name keeps two products deployed on one host apart; containers still running under the old shared `docker` project are reported with the command to remove them.
 8. **Health checks** the app (up to about 90 seconds, inside `<product>_web_deploy`) and shows the URL.
 
+The containers run with the restart policy and healthchecks that [`product:build`](/cli/product/build) wrote into the deploy compose, so they come back by themselves after a host reboot, a Docker daemon restart or a crash, and `docker ps` shows the web container as `healthy` once it answers. Only `docker stop` or `product:deploy --down` keeps them down.
+
 ### Environment sync strategy
 
 When `.env.deploy` already exists from a previous deploy, the command syncs it with the latest template.
@@ -64,8 +66,99 @@ When `.env.deploy` already exists from a previous deploy, the command syncs it w
 | `REDIS_HOST_PORT=6971` | `REDIS_HOST_PORT=6971` (same) | No change |
 | `# user-tunable` + `SPLENT_WEB_BIND_HOST=127.0.0.1` | `SPLENT_WEB_BIND_HOST=0.0.0.0` (operator-edited) | **Preserved** as written |
 | `# user-tunable` + `SPLENT_WEB_BIND_HOST=127.0.0.1` | (deleted by the operator) | **Left out**, the compose default applies |
+| (not in the template) | `GUNICORN_WORKERS=3` (an optional setting the operator uncommented) | **Preserved**, written with the `# user-tunable` marker |
+| (not in the template) | (not set) | Appended **commented out** with its explanation, under `# Optional settings. Uncomment a line to use it.` |
 
 The rule is that **the template is the source of truth** for everything except two kinds of value that belong to the operator. The first is a `<SET>` value the user already filled in. The second is a key the template marks with a `# user-tunable` comment (`product:build` keeps those markers), such as the interface a port binds to. A marked key keeps whatever the operator wrote, and a marked key the operator deleted stays deleted, so removing it to fall back to the compose default works. Any other key that went missing is restored from the template. The markers are carried over into `.env.deploy`, so the file itself says which keys are yours to edit.
+
+The [optional settings](/foundations/sources-of-truth/env-files#optional-settings-in-envdeploy) (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `MAX_CONTENT_LENGTH`) are not live lines in any template. One the operator set stays, so uncommenting it in `.env.deploy` lasts beyond the next deploy, and every one that is not set is appended at the end of the file, commented out with what it does.
+
+### The trusted proxies warning
+
+When `.env.deploy` does not set `SPLENT_TRUSTED_PROXIES`, the deploy says so twice. A first notice, worded differently, comes right after the file is written. Since in a CI log it scrolls away under the Compose output, the deploy repeats it as the last thing it prints, in the words below.
+
+```
+  SPLENT_TRUSTED_PROXIES is not set in docker/.env.deploy, so the app believes no X-Forwarded header.
+  Uncomment '# SPLENT_TRUSTED_PROXIES=1' there (2 with the nginx feature behind the TLS front, 0 when nothing is in front) and run product:deploy again.
+```
+
+Without the setting the app takes the proxy for the caller. Every client shares the proxy's address (the [login throttle](#failed-logins), other rate limits and the logs see one visitor), and the app does not believe the `https` the proxy reports, so it builds `http://` links, never sends HSTS and leaves the cookies without `Secure`. The deploy never sets it on its own, because on a host that publishes the app port beyond itself it would let any client forge `X-Forwarded-For`. A product created with CLI 1.28.0 or later has `SPLENT_TRUSTED_PROXIES=1` in its template and never sees the warning. An explicit `SPLENT_TRUSTED_PROXIES=0`, for a deployment with nothing in front, silences it.
+
+### HTTPS and cookies
+
+Every cookie the app sets is `Secure`, sent over HTTPS only, when the request arrived over HTTPS, and not when it arrived over plain HTTP (see [Cookies](/framework/configuration#cookies)). Behind the usual TLS proxy the app knows the request was HTTPS once `SPLENT_TRUSTED_PROXIES` is set, which the template of a product created with CLI 1.28.0 or later already does (an older one gets the warning above). A deployment served over plain HTTP needs nothing either, people sign in as they would anywhere else. `SPLENT_COOKIE_SECURE=true` in `.env.deploy` forces `Secure` on every cookie, and `false` never sets it.
+
+### Failed logins
+
+A product with the auth feature counts failed logins on its login form and refuses a caller who has made too many. The counts live in the product's database, in the table `auth_throttle_failure`, so every gunicorn worker of every container shares one count. Each worker used to count on its own, and seventeen workers gave a guesser seventeen budgets.
+
+Only wrong credentials are counted. The right password on an account that is not active yet counts for nothing. Three budgets are kept, all over the same window.
+
+| Budget | Counts the failures of | Checked |
+|--------|------------------------|---------|
+| Address | one client address against one account | before the password is verified |
+| Account | one account from every address together | only after the credentials turned out wrong |
+| Source | one client address against every account together | before the password is verified |
+
+The order is what keeps the throttle from becoming a way to lock someone out. The account budget is the one a stranger could fill for somebody else's account, so it is consulted only once the password has already been found wrong. Whoever types the right password gets in, however much noise a stranger has made against their account. The address and source budgets are checked first, because verifying a password is the work worth refusing, and only failures from that same address spend them, so a guesser spends them on themselves. A successful login clears the address and account budgets. The source budget stays, so someone spraying one password over many accounts cannot reset it by logging in to an account of their own. Once it is spent it refuses everyone behind that address, right password or not, which is why its default sits far above what a campus or office behind one address gets wrong.
+
+An account is counted however its address is spelled. The database compares addresses under its collation, and MariaDB's ignores case, accents and full-width letters, so `ÜSER1@example.com` logs in to the account of `user1@example.com`. The budgets count against the account the database finds, never against the typed text, so another spelling brings no fresh budget. An address no account holds is counted as typed, normalised (NFKC) and casefolded.
+
+Nothing the caller typed is stored. Each row holds an HMAC-SHA256 of what it counts against, keyed by the product's `SECRET_KEY`, and the moment it leaves its window. The writes that follow remove the expired rows, so no cron job is needed.
+
+A refusal is the login form again with status `429`, a `Retry-After` header and the message `Too many failed attempts. Wait a few minutes and try again.`
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `AUTH_LOGIN_MAX_ATTEMPTS` | 10 | Failed logins from one address against one account in a window |
+| `AUTH_LOGIN_MAX_ACCOUNT_ATTEMPTS` | 50 | Failed logins against one account from every address in a window |
+| `AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS` | 200 | Failed logins from one address against every account in a window |
+| `AUTH_LOGIN_WINDOW_SECONDS` | 900 | The window all three are counted over, in seconds |
+
+Setting one of the three budgets to `0` turns that check off. A value that is blank, negative or not a whole number falls back to the default, so a typo in an env file neither stops the app nor takes the throttle away. The defaults are chosen for a campus or an office where hundreds of people share one public address. Ten failures in fifteen minutes is more than anyone needs to remember their own password, and it holds a single guesser to forty attempts an hour against one account. Two hundred is a lab of a hundred people each mistyping twice in the same quarter of an hour. A product behind one very large NAT, such as a whole university leaving through one address, may want `AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS` higher.
+
+To change one, declare it in the product's `[tool.splent.config]` (see [Feature settings](/foundations/feature-settings)), then run [`product:build`](/cli/product/build), which writes it to `.env.deploy.example`, and `product:deploy`, which brings it into `.env.deploy`. A value typed only into `.env.deploy` lasts until the next deploy, which [resets it to the template](#environment-sync-strategy).
+
+The client address is the one the app sees. Behind a reverse proxy that is the proxy itself unless `SPLENT_TRUSTED_PROXIES` is set (see [the trusted proxies warning](#the-trusted-proxies-warning)). Without it every visitor shares the proxy's address, so the source budget is spent by everyone together, and once two hundred failed logins have come in within fifteen minutes nobody can sign in until slots free up.
+
+#### The table and its migration
+
+The migration `auth0003_throttle` creates `auth_throttle_failure`. It ships with auth v1.19.0 and needs no decision, since nothing is backfilled. In production the container applies the migrations when it starts, so a deploy of an image with the new auth creates the table by itself. In development run `splent db:upgrade`.
+
+#### When the table is missing
+
+The login never fails because of the throttle. Until the table exists (an image started before its migration ran, or a product nobody has migrated yet), and whenever the database does not answer, each worker counts failed logins in its own memory, as it did before, with at most ten thousand counters per worker. The log says so once.
+
+```
+The login throttle cannot find the auth_throttle_failure table (<error>), so each worker counts failed logins on its own until it exists. Run splent db:upgrade.
+```
+
+Only a table that is really missing sends you to `db:upgrade`. Any other database error (a lock conflict, a dropped connection) is reported as `could not reach` the table, without that advice. As soon as the database answers again the throttle counts in the table again and logs `The login throttle counts in the auth_throttle_failure table again.`, and a later fallback is reported again.
+
+#### API tokens
+
+The token endpoint of the apikeys feature, `POST /api/v1/auth/tokens`, takes a password too. It counts in the same table, through auth's throttle, with the same three budgets in the same order and the same rule for spellings, but with buckets and settings of its own, so failures on one never spend the budget of the other. As on the login form, the budget of one address against every account is checked before the password, spent by every wrong credential and never cleared, so issuing a token resets only the address and account budgets and a caller spraying one password over many accounts cannot reset it with a token of their own. A refusal is a JSON `429` with the code `rate_limited` and a `Retry-After` header, and no token is issued.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `APIKEYS_MAX_LOGIN_ATTEMPTS` | 5 | Failed attempts from one address against one account in a window |
+| `APIKEYS_MAX_ACCOUNT_ATTEMPTS` | 20 | Failed attempts against one account from every address in a window |
+| `APIKEYS_MAX_ADDRESS_ATTEMPTS` | 200 | Failed attempts from one address against every account in a window |
+| `APIKEYS_LOGIN_WINDOW_SECONDS` | 300 | The window, in seconds |
+| `APIKEYS_THROTTLE_MAX_KEYS` | 10000 | Counters one worker keeps while auth's table is missing |
+
+apikeys needs an auth that ships the shared throttle and `auth0003_throttle`, so v1.19.0 or later. Release auth first and pin the two together. With an older auth the app stops at startup on an `ImportError`.
+
+### Redeploying a product built before framework 1.18.0
+
+A redeploy builds the image with the framework the workspace has, so a product that was running before framework 1.18.0 picks up its production defaults the next time it is deployed. Each one is a safer default, and each one can change what an existing deployment does. Check these before redeploying.
+
+- **Cookies.** Every cookie becomes `Secure` when the request arrived over HTTPS. Behind a TLS proxy that takes `SPLENT_TRUSTED_PROXIES`, without which the app never sees the `https`. A deployment reached over plain HTTP keeps signing people in with no setting. See [Cookies](/framework/configuration#cookies).
+- **Large uploads.** Request bodies are capped at 16 MB. A product whose features take bigger files, such as an import of a whole site or a media library, raises `MAX_CONTENT_LENGTH` in its `config.py` or in `.env.deploy`. See [Request size](/framework/configuration#request-size).
+- **Pages embedded by another site.** `X-Frame-Options` is `SAMEORIGIN`, so another site can no longer show the product in a frame. Set `SPLENT_FRAME_OPTIONS=off` if one has to. See [Security headers](/framework/configuration#security-headers).
+- **Embedded maps and devices.** The Permissions-Policy turns off geolocation, camera, microphone, payment and USB, so an embedded map loses its location button. Allow what a page needs with `SPLENT_PERMISSIONS_POLICY`.
+- **HSTS.** Once `SPLENT_TRUSTED_PROXIES` is set and the proxy reports `https`, every response tells browsers to use HTTPS for that host name for a year. Make sure the name will stay on HTTPS, or lower `SPLENT_HSTS_MAX_AGE` first, since a browser that has seen the header refuses plain HTTP until it expires.
+- **The forbidden page.** A product created with an older CLI still has its own `templates/403.html`, which wins over the framework page and has no sidebar. Delete it to get the [framework page](/framework/application-initialization#forbidden-page), unless the product changed it on purpose.
 
 ---
 

@@ -38,7 +38,7 @@ models     = ["User"]
 commands   = ["create-user", "list-users", "set-password", "set-role"]
 hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar", "layout.footer"]  # plus five more
 services   = ["AuthenticationService"]
-signals    = ["user-registered"]
+signals    = ["user-deleting", "user-registered"]
 translations = ["es"]
 docker     = []
 
@@ -48,7 +48,9 @@ env_vars = ["AUTH_FOOTER_LOGIN", "AUTH_LOGIN_LAYOUT", "AUTH_MIGRATION_LEGACY_ROL
 signals  = []
 ```
 
-`auth` has no sign-up page. Self-registration is the optional `splent_feature_signup`, which requires `auth` and provides `/signup/` itself. `auth` still defines the `user-registered` signal. `AuthenticationService.create_user` sends it, and `signup` creates its users through that service.
+`auth` has no sign-up page. Self-registration is the optional `splent_feature_signup`, which requires `auth` and provides `/signup/` itself. `auth` still defines the `user-registered` signal. `AuthenticationService.create_user` sends it, and `signup` creates its users through that service. `user-deleting` is sent while an account is being deleted, so a feature whose rows point at it removes them in the same transaction. [The account signals of auth](/framework/signals#the-account-signals-of-auth) describes both, and the `ConfirmemailService` contract through which an e-mail confirmation feature plugs in.
+
+`AUTH_LOGIN_LAYOUT` names the template the sign-in page extends. Empty means `base_template.html`, the admin shell, which suits a product that is only a back office. A product with a public shell sets `AUTH_LOGIN_LAYOUT = "public_base.html"` in its `[tool.splent.config]`, so its front door looks like the rest of the site. `splent_feature_signup` extends the same template, with the same markup, so the two pages of the front door always share a shell.
 
 The contract is **auto-generated** by `feature:contract --write` and updated during `feature:release`. If `config.py` is missing, `feature:contract --write` prompts to run `feature:inject-config`.
 

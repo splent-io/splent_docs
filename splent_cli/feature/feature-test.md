@@ -163,6 +163,26 @@ def test_login_page_renders(test_client):
 
 ---
 
+## Which copy is tested
+
+The tests of a feature come from the first copy found in this order.
+
+1. The working copy at the workspace root, `<workspace>/<feature>/`.
+2. The product's link under `features/`.
+3. The cache, `.splent_cache/features/`.
+
+So when you are editing a feature, its working copy is tested, even when the product pins a released version. The command then says so before running.
+
+```
+  my_first_app pins splent_feature_auth at v1.18.0. This run tests the working copy in splent_feature_auth/ instead.
+```
+
+The app the tests build loads that same copy. For each feature it runs, `feature:test` sets `SPLENT_FEATURE_SOURCES=<feature>=<copy>` in the environment of pytest, and the framework (1.18.0 or later) [loads the feature from that directory](/framework/feature-loading#feature-sources) instead of through the product's link. Before, the tests came from the working copy while the app imported the pinned snapshot through the link, so a fix looked broken until it was released, unless a test happened to import the feature before the app was built. The other features of the product still load through their links, at the versions it declares.
+
+To test the version the product pins, the feature must have no working copy at the workspace root.
+
+---
+
 ## Cross-feature imports
 
 The `PYTHONPATH` for every pytest session includes the `src/` directory of **all** features (workspace root + cache), not just the one being tested. This means a feature whose tests import models from another feature (e.g. `splent_feature_profile` importing `splent_feature_auth.models`) will resolve correctly.

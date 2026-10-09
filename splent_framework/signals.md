@@ -194,6 +194,67 @@ def validate_recaptcha(sender, form=None, remoteip=None, **kwargs):
 
 ---
 
+## The account signals of auth
+
+`splent_feature_auth` defines two signals, and between them they are how other features take part in an account's life without auth knowing about them.
+
+### `user-registered` and e-mail confirmation
+
+`AuthenticationService.create_user` sends `user-registered` once the account is stored, with `user` and whatever else its caller passed. The optional `splent_feature_signup` creates its accounts through that service. Its form asks only for what opening an account takes, an e-mail address and a password of at least 8 characters. It passes on every field of the form except the credentials and the form's own plumbing (`email`, `password`, `submit`, `csrf_token`), so a feature that refines `SignupForm` with a field of its own, a profile's name for instance, gets it in the signal's keyword arguments. The sign-up page renders every visible field of the form, those a refiner adds included, and extends the template `AUTH_LOGIN_LAYOUT` names, like the sign-in page.
+
+Signup never passes on a field named `role`, `active`, `user` or `sender`, whatever feature added it. The first two decide who the account is and whether it opens, which is never the visitor's choice, and the last two are the signal's own arguments. A public sign-up always creates a plain `user` account.
+
+E-mail confirmation plugs in through a contract that auth defines. A feature that confirms addresses registers a service named `ConfirmemailService` (the constant `EMAIL_CONFIRMATION_SERVICE` in auth's `services.py`) and listens to `user-registered` to send its e-mail.
+
+```python
+# a confirmation feature's __init__.py
+from splent_framework.services.service_locator import register_service
+
+
+def init_feature(app):
+    register_service(app, "ConfirmemailService", ConfirmemailService)
+```
+
+While such a service is registered, `create_user` makes the account inactive, unless its caller passes `active` itself, and the confirmation feature opens it when the link is followed. Without one, the account opens at once. `email_confirmation_installed()` in auth's `services.py` answers which case applies. No shipped feature registers the service yet, so today every sign-up opens at once.
+
+Sign-up ends in one of two ways, both told with a flashed message.
+
+| The account is | Signup | Message |
+|----------------|--------|---------|
+| open | signs the person in and sends them where a login would (`landing_url()`) | "Your account was created and you are logged in." (`success`) |
+| waiting for its confirmation | sends them to the login page | "Your account was created. We sent a confirmation link to &lt;email&gt;. Follow it to activate the account, then log in." (`info`) |
+
+A login with the right password on an account that is not open says why, instead of "Invalid credentials". With a confirmation service it says "This account is not active yet. Follow the link in the confirmation email we sent you." and without one "This account is not active. Ask an administrator to activate it." A wrong password still gets "Invalid credentials", so the message tells nothing about an address to someone who does not already hold the account.
+
+### `user-deleting`
+
+`user-deleting` is sent while an account is being deleted, before the row goes, with `user` and `session`. Auth sends it from the database session itself, in a `before_flush` listener, so it covers every way an account is deleted, the accounts screen, the admin panel's generic CRUD and the terminal alike. A bulk `query.delete()` bypasses the session and is not announced.
+
+A feature that keeps rows pointing at the account removes them through that `session`, with `session.delete(row)` and never a commit. They then go in the same transaction as the account, and if the database still refuses the deletion, everything is rolled back and the rows are still there. `splent_feature_apikeys` deletes the account's tokens this way.
+
+```python
+from splent_framework.signals.signal_utils import connect_signal
+
+from splent_io.splent_feature_apikeys.models import ApiToken
+
+
+@connect_signal("user-deleting", "splent_feature_apikeys")
+def delete_tokens_of_deleted_account(sender, user, session, **kwargs):
+    for token in session.query(ApiToken).filter_by(user_id=user.id).all():
+        session.delete(token)
+```
+
+When rows still point at the account after every listener ran, the database refuses the deletion and `AuthenticationService.delete_account` raises `AccountInUseError`, whose `table` names the table in the way when the database says which one it is. The accounts screen shows it as a message instead of a server error.
+
+```
+user@example.com was not deleted because records in spl still belong to it.
+Deactivate the account instead, or remove those records first.
+```
+
+The admin panel's generic delete gives the same advice for any record with an `active` column. Deactivating shuts the door and keeps the account's records readable, which is what most cases want.
+
+---
+
 ## The signals.py convention
 
 A feature may ship a `signals.py` module at the root of its package. It is optional. When it exists, the framework auto-imports it during feature loading (together with `routes`, `models` and `hooks`), so signal definitions and connections are registered at startup without any manual wiring. A feature without one is skipped silently.

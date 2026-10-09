@@ -59,5 +59,7 @@ The dependency spec is built from the UVL feature metadata (`org`, `package`), p
 
 Use `--dry-run` to audit what would be added before committing changes. Use `product:missing` to inspect the missing features without modifying `pyproject.toml`.
 
+Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1.
+
 {: .note }
 The UVL model is resolved from the product's SPL. The CLI looks in the working copy `splent_spl_<name>/`, then in `.splent_cache/spls/`, and then downloads it from UVLHub by the DOI in `[tool.splent.spl_model]`. Legacy products with `[tool.splent.uvl].file` read `<product>/uvl/<file>`.

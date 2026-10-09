@@ -61,17 +61,16 @@ HTML_ANCHOR_RE = re.compile(r"<a\s+[^>]*(?:id|name)=[\"']([^\"']+)[\"']", re.I)
 
 
 def kramdown_anchor(text: str) -> str:
-    """Reproduce kramdown's ``generate_id`` for a heading.
+    """Reproduce the GFM parser's header id, which is what Jekyll renders.
 
-    Strip leading non-letters, drop every character that is not a letter, a
-    digit, a space or a hyphen, turn spaces into hyphens, downcase.
+    Downcase, drop every character that is not a word character (letters,
+    digits, underscore), a space or a hyphen, turn spaces into hyphens.
+    Leading digits stay, so "14. Operator settings" is "14-operator-settings".
     """
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)  # links keep their text
-    text = text.replace("`", "").replace("*", "").replace("_", "")
     text = re.sub(r"<[^>]+>", "", text)
-    text = re.sub(r"^[^a-zA-Z]+", "", text)
-    text = re.sub(r"[^a-zA-Z0-9 -]", "", text)
-    return text.replace(" ", "-").lower()
+    text = re.sub(r"[^\w \t-]", "", text.lower())
+    return re.sub(r"[ \t]", "-", text)
 
 
 def parse_front_matter(raw: str) -> dict:
@@ -177,7 +176,9 @@ def load_pages() -> list[Page]:
         if not front:
             continue
         body = FRONT_MATTER_RE.sub("", raw, count=1)
-        pages.append(Page(path=path, front=front, body=body, anchors=_collect_anchors(body)))
+        pages.append(
+            Page(path=path, front=front, body=body, anchors=_collect_anchors(body))
+        )
     return pages
 
 
@@ -318,7 +319,9 @@ def test_nav_order_is_unique_among_siblings():
         for key, pages in sorted(groups.items())
         if len(pages) > 1 and key not in KNOWN_NAV_ORDER_CLASHES
     ]
-    assert not clashes, "siblings fighting over the same nav_order\n" + "\n".join(clashes)
+    assert not clashes, "siblings fighting over the same nav_order\n" + "\n".join(
+        clashes
+    )
 
 
 def test_known_nav_order_clashes_still_exist():
@@ -331,8 +334,9 @@ def test_known_nav_order_clashes_still_exist():
         key = (page.front.get("grand_parent", ""), page.front.get("parent", ""), order)
         groups[key] = groups.get(key, 0) + 1
     stale = sorted(k for k in KNOWN_NAV_ORDER_CLASHES if groups.get(k, 0) < 2)
-    assert not stale, "allowlisted collisions that no longer exist, remove them\n" + "\n".join(
-        map(str, stale)
+    assert not stale, (
+        "allowlisted collisions that no longer exist, remove them\n"
+        + "\n".join(map(str, stale))
     )
 
 
@@ -372,7 +376,9 @@ def test_the_exemptions_still_say_the_key_is_gone():
     for rel in sorted(UVLHUB_KEY_EXEMPT):
         page = next(p for p in PAGES if p.rel == rel)
         lowered = page.body.lower()
-        assert "marketplace" in lowered, f"{rel} names the old key without the new story"
+        assert "marketplace" in lowered, (
+            f"{rel} names the old key without the new story"
+        )
         assert any(
             phrase in lowered
             for phrase in ("that is gone", "no longer", "never generate", "holds one")
@@ -397,7 +403,13 @@ def test_splent_catalog_is_not_mentioned():
     [
         ("The channel gate", "the-channel-gate"),
         ("`spl:publish`", "splpublish"),
-        ("1. Make it a real SPLENT feature", "make-it-a-real-splent-feature"),
+        # The site renders with the GFM parser, which keeps leading digits,
+        # underscores and the hyphens left by removed punctuation.
+        ("1. Make it a real SPLENT feature", "1-make-it-a-real-splent-feature"),
+        ("14. Operator settings", "14-operator-settings"),
+        ("The `register_asset` API", "the-register_asset-api"),
+        ("`test_app` (session scope)", "test_app-session-scope"),
+        ("2. No container_name", "2-no-container_name"),
         ("What it does", "what-it-does"),
     ],
 )
@@ -409,16 +421,31 @@ def test_kramdown_anchor(text, expected):
     "front,source,href,expected",
     [
         # A permalink with no trailing slash is a file in its parent folder.
-        ({"permalink": "/claude-code"}, "claude-code/claude-code.md",
-         "./installation", "/installation"),
-        ({"permalink": "/claude-code/installation"}, "claude-code/installation.md",
-         "../getting-started", "/getting-started"),
-        ({"permalink": "/tutorials/feature-with-claude-code"},
-         "tutorials/feature-with-claude-code.md", "./create-feature",
-         "/tutorials/create-feature"),
+        (
+            {"permalink": "/claude-code"},
+            "claude-code/claude-code.md",
+            "./installation",
+            "/installation",
+        ),
+        (
+            {"permalink": "/claude-code/installation"},
+            "claude-code/installation.md",
+            "../getting-started",
+            "/getting-started",
+        ),
+        (
+            {"permalink": "/tutorials/feature-with-claude-code"},
+            "tutorials/feature-with-claude-code.md",
+            "./create-feature",
+            "/tutorials/create-feature",
+        ),
         # A trailing slash makes the permalink itself the base.
-        ({"permalink": "/claude-code/"}, "claude-code/claude-code.md",
-         "./installation", "/claude-code/installation"),
+        (
+            {"permalink": "/claude-code/"},
+            "claude-code/claude-code.md",
+            "./installation",
+            "/claude-code/installation",
+        ),
         # No permalink: the pretty style serves the page as a directory.
         ({}, "getting-started.md", "./tutorials", "/getting-started/tutorials"),
         ({}, "getting-started.md", "/cli", "/cli"),

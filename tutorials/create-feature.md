@@ -441,7 +441,7 @@ splent db:status
 
   Feature                  Applied         Latest          Status
   -----------------------  --------------  --------------  ------------
-  splent_feature_auth      auth0002_role   auth0002_role   ✔ synced
+  splent_feature_auth      auth0003_throt  auth0003_throt  ✔ synced
   splent_feature_notes     —               ee9262d3b6c0    ⚠ not applied
   splent_feature_profile   29f0c82ca134    29f0c82ca134    ✔ synced
   splent_feature_settings  settings0001    settings0001    ✔ synced

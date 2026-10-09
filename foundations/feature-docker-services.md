@@ -186,6 +186,33 @@ command therefore passes `--env-file` explicitly, pointing at the merged file
 for the environment in play, `docker/.env` in development and
 `docker/.env.deploy` in production.
 
+### Restart and health in production
+
+In production, `product:build` gives every service of the merged deploy
+compose that does not say how it restarts `restart: unless-stopped`, so a
+feature's server comes back after a reboot or a crash like the app does. The
+scaffolded `docker-compose.prod.yml` of a feature says `restart: always`,
+which it keeps.
+
+A service that runs once and exits, an init or migration job, has to say so.
+
+```yaml
+  splent_feature_search_init:
+    image: CHANGEME:latest
+    restart: "no"
+```
+
+Quote the `"no"`. YAML reads a bare `no` as `false`, which Compose rejects.
+The build writes a `false` back as `"no"`, so the job still does not restart,
+but the quoted form is the one that means what it says everywhere. A job with
+no `restart` at all would get `unless-stopped` and run again after every exit.
+A service that declares a `deploy.restart_policy` keeps it.
+
+The build adds healthchecks only to the product's web and database services.
+A feature declares its own in its `docker-compose.prod.yml`, where the
+scaffold leaves a `healthcheck` with its command marked `CHANGEME`. See
+[`product:build`](/cli/product/build) for the merge rules.
+
 ---
 
 ## Checking it

@@ -10,7 +10,7 @@ nav_order: 3
 # feature:order
 {: .no_toc }
 
-Show the topological load order of features in the active product, resolved against UVL dependency constraints.
+Show the topological load order of features in the active product, resolved against UVL dependency constraints and refinements.
 {: .fs-4 .fw-300 }
 
 ---
@@ -89,14 +89,16 @@ splent feature:order --short
 
 ## Description
 
-Reads the features the active product loads from its `pyproject.toml` (`features` plus the list for `SPLENT_ENV`) and reorders them using a stable Kahn topological sort driven by the UVL constraints (`profile => auth`, `confirmemail => mail`, etc.).
+Reads the features the active product loads from its `pyproject.toml` (`features` plus the list for `SPLENT_ENV`) and reorders them using a stable Kahn topological sort driven by the UVL constraints (`profile => auth`, `confirmemail => mail`, etc.) and by the refinement metadata, so every refiner comes after the feature it refines. The refinements come from `FeatureManager.read_refines`, which reads the same sources as the boot.
 
 This is exactly the order used by these commands.
 
 - **`FeatureManager`** when registering blueprints at Flask startup
+- **`db:upgrade`**, **`db:migrate`** and **`db:reset`** when walking the feature migrations
 - **`db:seed`** when running seeders
+- **`product:up`** and **`product:restart`** when starting the feature stacks
 
-If no UVL file exists or contains no applicable constraints, the order falls back to the declaration order in `pyproject.toml`.
+If no UVL file exists or contains no applicable constraints, the order falls back to the declaration order in `pyproject.toml`, except that a refiner listed before its base still moves after it. The footer then says `No UVL found, so only refinements change the pyproject.toml order` instead of `No UVL found — preserving pyproject.toml order`.
 
 ---
 
@@ -164,6 +166,8 @@ If the constraints form a cycle, the command aborts with an error.
 ## Requires column
 
 The `Requires` column shows direct dependencies read from the UVL constraints (`A => B` means A requires B). This is always available as long as the UVL file is present. No `feature:release` needed.
+
+A refinement is not shown there. A refiner that the UVL does not relate to its base shows a dash, even though it is placed after its base. Run `feature:xray` to see who refines whom.
 
 ---
 

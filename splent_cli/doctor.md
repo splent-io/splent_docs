@@ -71,7 +71,7 @@ check resolves its paths from them.
 
 | Command | What it checks |
 |---------|---------------|
-| [`check:product`](/cli/check/product) | Env vars, symlinks, config files |
+| [`check:product`](/cli/check/product) | Static links, env vars, symlinks, config files |
 | [`check:features`](/cli/check/features) | Feature cache, symlinks, pip install state |
 | [`feature:status`](/cli/feature/status) | Lifecycle state of each feature |
 
@@ -107,7 +107,7 @@ Abridged. Each check prints its own full output where the `…` are.
   [✔] .env file found
   [✔] SPLENT_APP = my_first_app
   [✔] SPLENT_ENV = dev
-  [✔] CLI 1.27.1 / Framework 1.16.1 — compatible
+  [✔] CLI 1.28.1 / Framework 1.18.0 — compatible
   [✔] SPLENT_FORGE_TOKEN set (git.splent.io)
   [✔] PyPI token set (TWINE_PASSWORD)
 
@@ -155,7 +155,7 @@ adds a `Skipped: 3` line.
 | Command | Purpose |
 |---------|---------|
 | `splent doctor` | Is my **environment** healthy? (Python, Docker, credentials, symlinks) |
-| `splent product:validate` | Is my **product** valid? (UVL satisfiability, contract compatibility, import constraints) |
+| `splent product:validate` | Is my **product** valid? (UVL satisfiability, contract compatibility, import constraints, collisions between refiners) |
 
 Run `doctor` when something is broken. Run `product:validate` before deploying.
 
@@ -163,7 +163,7 @@ Run `doctor` when something is broken. Run `product:validate` before deploying.
 
 ## See also
 
-- [`product:validate`](/cli/product/validate). Full product validation (UVL + contracts + imports)
+- [`product:validate`](/cli/product/validate). Full product validation (UVL + contracts + imports + refiners)
 - [`check:env`](/cli/check/env). Environment validation
 - [`check:features`](/cli/check/features). Feature cache and symlink validation
 - [`feature:status`](/cli/feature/status). Feature lifecycle states

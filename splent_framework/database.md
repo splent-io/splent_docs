@@ -67,7 +67,7 @@ class UserProfile(db.Model):
 ```
 
 {: .important }
-Import order matters. If `splent_feature_profile` references `User`, then `splent_feature_auth` must be loaded (and its models imported) before `splent_feature_profile`. This is guaranteed by the topological load order resolved via UVL constraints.
+Import order matters. If `splent_feature_profile` references `User`, then `splent_feature_auth` must be loaded (and its models imported) before `splent_feature_profile`. This is guaranteed by the topological load order resolved via UVL constraints, which also places every refiner after the feature it refines.
 
 ### Session management
 

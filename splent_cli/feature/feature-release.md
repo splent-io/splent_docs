@@ -106,6 +106,8 @@ splent feature:release splent_feature_auth
   version  1.2.7 written to pyproject.toml
   contract updating from source code...
   contract written to pyproject.toml
+  compile  building frontend assets...
+  compile  done
   commit   changes committed locally
   pypi     building package...
   pypi     uploading...
@@ -114,8 +116,6 @@ splent feature:release splent_feature_auth
   tag      v1.2.7 created
   tag      v1.2.7 pushed to origin
   forge    release created https://git.splent.io/splent-io/splent_feature_auth/releases/tag/v1.2.7
-  compile  building frontend assets...
-  compile  done
   snapshot cloning splent_feature_auth@v1.2.7...
   snapshot /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.7 (read-only)
 
@@ -152,15 +152,29 @@ Performs a full release pipeline.
 3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. Runs `ruff` lint + [`feature:test`](/cli/feature/test) on the feature. Aborts with no changes if either fails. Skip with `--skip-checks`.
 4. **Channel gate**, pass two, and the new-project budget again. The binding one, so the verdict acted on is seconds old rather than minutes.
 5. Updates `[project].version` to `<version>`. Only `[project].version` is written. Other version keys, such as the SPL model pin in `[tool.splent.spl_model]`, are left alone. A `pyproject.toml` with no version under `[project]` is refused before anything is written, with `error: no version under [project] in <path>, so there is nothing to bump.`
-6. **Infers the feature contract** from source code (see below) and writes it to `[tool.splent.contract]`.
-7. Stages and commits, locally.
+6. **Infers the feature contract** from source code (see below) and writes it to `[tool.splent.contract]`. Then **compiles the frontend assets** (see [The compile step](#the-compile-step)).
+7. Stages and commits, locally. The commit includes every change of the working tree, the contract and a rebuilt bundle among them.
 8. Cleans build artifacts, builds, and **uploads the package to PyPI**.
 9. Pushes `main`, creates and pushes the Git tag, creates the release on the forge. These pushes and fetches never wait for a password or passphrase prompt, and they give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`). After the upload, that is reported as a divergence.
-10. Compiles frontend assets (delegates to `feature:compile`) and creates a versioned snapshot in `.splent_cache` (read-only). See [The cache snapshot](#the-cache-snapshot).
+10. Creates a versioned snapshot in `.splent_cache` (read-only). See [The cache snapshot](#the-cache-snapshot).
 11. Asks the marketplace index to rebuild (best effort; the release is already done).
 12. Asks whether to attach the released version to the active product (defaults to yes). Use `--attach` to skip the prompt and attach automatically. With no terminal to ask in (CI, a pipe) it does not ask. It prints the command instead, `splent feature:attach <ref> <tag>`, and the run still exits 0. Attaching needs the tag on the forge, because `feature:attach` clones it from there. With `--no-forge` the attach step is skipped, and the command prints the `feature:attach` command to run once `splent release:resume <feature>` has pushed the tag. If the package does not publish to the forge at all (no `forge` in `[tool.splent.release] channels`), the step is skipped with `this package does not publish to the forge`. In both cases `--attach` is ignored with a warning.
 
 PyPI is published before anything is pushed, because a PyPI version can never be replaced or removed while an unpushed tag costs nothing. If step 9 fails after step 8 succeeded, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
+
+### The compile step
+{: #the-compile-step }
+
+The package ships `assets/dist` (`MANIFEST.in` includes it), so the bundles are built before the package is, right after the contract. The step runs [`feature:compile`](/cli/feature/compile) with the same CLI that runs the release, and webpack runs in the active product's web container, also when the release is started on the host.
+
+A feature that keeps its bundles in git (`splent_feature_auth` tracks `assets/dist/auth.bundle.js` and its map) gets the bundle just built in its release commit, the same file the wheel ships. A feature that ignores `assets/dist` commits nothing more. The bundles are built in development mode, with source maps.
+
+A compile that fails or cannot run never stops the release. The line says why, and the package ships the bundle the working tree already had.
+
+```
+  compile  skipped, No running container found for my_first_app (dev). Start it with splent product:up --dev
+  compile  timed out (120s)
+```
 
 ### The cache snapshot
 {: #the-cache-snapshot }
@@ -288,6 +302,8 @@ routes    = false
 | `requires.signals` | `signals.py` | `connect_signal()` calls in `signals.py` |
 
 A `service_proxy` or `ForeignKey` target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service or table. A name two features provide is dropped rather than guessed.
+
+"All `.py` files" means the feature's own code. Files under a `tests/` directory are left out, so a test that imports another feature only to build its scenario never ends up in the released contract. A real dependency no import shows, such as auth for a feature that only uses `role_required`, goes in `requires.features_manual`.
 
 Preserved across releases are `description`, `category`, `tags`, `env`, `requires.features_manual` and `provides.routes_manual`, and any section a maintainer wrote below the contract (such as `[tool.splent.config]`). Everything else is regenerated from source. Preserved values may contain any character, quotes and backslashes included, and are written back escaped.
 

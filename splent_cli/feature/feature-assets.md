@@ -93,7 +93,11 @@ Companion functions.
 
 - `get_assets(kind)`. Returns the resolved, deduplicated asset URLs of a kind,
   ordered by `(order, endpoint)`, each with a `?v=<file mtime>` cache-busting
-  suffix so an edited stylesheet is refetched instead of served stale. `url_for` is resolved at call time, so this is
+  suffix so an edited stylesheet is refetched instead of served stale. Since
+  framework 1.18.0 `url_for` itself adds that suffix to every asset URL, and
+  the registry leaves a URL that already has one as it is. A versioned asset
+  is cached by the browser for a year (see
+  [Versioned assets](/framework/configuration#versioned-assets)). `url_for` is resolved at call time, so this is
   called from the template (inside a request context); an asset whose route
   can't be resolved is silently skipped, not raised.
 - `clear_assets()`. Empties the registry.

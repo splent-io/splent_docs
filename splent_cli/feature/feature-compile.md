@@ -69,6 +69,12 @@ For each feature it does the following.
 2. Finds the running product web container (the `<product>_web` service, `<product>_web_deploy` in prod, or the one with `/workspace` mounted).
 3. Executes the bundler inside that container via `docker exec`. When the command already runs inside the product container, as it does during the production image build, it runs the bundler there directly.
 
+### From the host
+
+The command also works from a terminal on the host, which is how [`feature:release`](/cli/feature/release) compiles when it is started there. The product's compose file is written for the CLI container and does not load on the host, so the web container is found by the labels compose puts on it (the project and the `<product>_web` service). webpack then runs with the container's paths, under `/workspace`.
+
+Only a container that mounts this workspace can compile its sources. A web container started from another workspace, such as the one a tutorial run uses, is refused with `The <product> web container runs the workspace at <path>, not this one (<workspace>).` The mount paths that Docker Desktop reports with a `/host_mnt` prefix count as the host paths they stand for. When no web container runs, the command says `No running container found for <product> (<env>). Start it with splent product:up --<env>`.
+
 {: .note }
 Pinned features (those with a version suffix like `@v1.2.7`) are skipped with a message, since their compiled assets are already included in the release. Only editable features at the workspace root are compiled.
 

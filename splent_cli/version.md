@@ -49,8 +49,8 @@ Two workspaces with the same fingerprint are identical in terms of versions. Use
 ```
 SPLENT workspace snapshot
 ────────────────────────────────────────────────────────
-  CLI            1.27.1
-  Framework      1.16.1      ✔ compatible
+  CLI            1.28.1
+  Framework      1.18.0      ✔ compatible
   Python         3.13.12
   Product        my_first_app  0.0.1
 
@@ -71,8 +71,8 @@ splent version --json
 
 ```json
 {
-  "cli": "1.27.1",
-  "framework": "1.16.1",
+  "cli": "1.28.1",
+  "framework": "1.18.0",
   "python": "3.13.12",
   "compatible": true,
   "product": {

@@ -53,7 +53,7 @@ In `--dev` mode the product's own stacks (the `<product>_dev` project and its pe
 |-------|------|-------------------|-----------|
 | 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
 | 1 | **SAT** | The selection of the mode being derived (base plus `features_dev` for `--dev`, base plus `features_prod` for `--prod`) is satisfiable under the UVL variability model (resolved from the working copy, the cache, or UVLHub by the DOI in `[tool.splent.spl_model]`, with legacy fallback). | Always |
-| 2 | **Contracts** | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). | Always |
+| 2 | **Contracts and refiners** | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). Then the product part of the [refinement phase](/cli/product/validate#phase-4-refinement) of `product:validate`, for the selection of the mode being derived. Refiners that collide with each other or with their bases would stop the product at boot, so they stop the derivation here. | Always |
 | 3 | **Feature readiness** | Every prod feature is versioned, and each version is on PyPI or tagged on the forge (the production image falls back to the git tag). | `--prod` and `product:build` |
 
 {: .note }
@@ -84,6 +84,7 @@ If any pipeline step fails, the pipeline stops at that point, prints `Derivation
 
   validate UVL configuration is satisfiable
   contract no conflicts detected
+  refiners no collisions detected (0 refiners)
   ports    no conflicts detected
 
   sync     resolving feature symlinks...
@@ -111,6 +112,15 @@ If a pre-flight check fails, the output looks like this.
 
   Pre-flight checks failed. Fix the issues above before deriving.
 ```
+
+Colliding refiners print one line per conflict, with its code.
+
+```
+  refiners [attribute-twice] splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+           run 'splent product:validate' to inspect
+```
+
+A refinement declaration the boot would reject prints `  refiners <error>` the same way. A feature with no local copy is not checked and is named in `  refiners not checked, no local copy of <names>`, which does not stop the derivation. If the check itself fails, the line is `  refiners check crashed: <error>` and the derivation stops.
 
 ---
 

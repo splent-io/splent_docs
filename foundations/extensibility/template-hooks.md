@@ -116,13 +116,13 @@ Product hooks live in the product layout. Inter-feature hooks live in a **featur
 ```
 {% endraw %}
 
-2. **Refinement feature** registers a callback.
+2. **Another feature** registers a callback.
 
 ```python
 register_template_hook("notes.create.form_extra", tags_form_field)
 ```
 
-If no feature registers for a slot, it renders nothing.
+If no feature registers for a slot, it renders nothing. Filling a slot needs no refinement declaration. It is composition, and any number of features can fill the same slot. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose).
 
 ### Passing context to hooks
 
@@ -217,20 +217,69 @@ The home page of `splent_feature_public` uses this for `home.hero` (the
 `feature:contract`, which recognises `render_template_hooks(...)` as well as
 `get_template_hooks(...)`.
 
+### Slots a content feature opens
+
+`splent_feature_events` opens slots on its own pages so other features can
+add to them instead of copying its templates.
+
+| Slot | Page | How it is rendered |
+|------|------|--------------------|
+| `events.list.title` | `events/list.html` | Fallback. Replaces the leading text of the page title |
+| `events.list.hero` | `events/list.html` | Fallback. Replaces the whole hero block |
+| `events.list.content` | `events/list.html` | Fallback. Replaces the whole content block |
+| `events.detail.before_meta` | `events/detail.html` | Per event, `hook(event)`, above the meta row |
+| `events.admin.list.actions` | `events/admin/list.html` | Additive header buttons next to **+ Add event** |
+| `events.admin.list.event_meta` | `events/admin/list.html` | Per row, `hook(e)`, at the end of the meta line |
+| `events.admin.form.fields` | `events/admin/form.html` | `hook(event)` after the Kind field, `event` is `None` on create |
+
+When nobody contributes, or every callback returns an empty string, the pages
+render exactly as before. The per-event slots use the pattern below, which
+also tolerates a callback that returns `None`.
+
+{% raw %}
+```jinja
+{% for hook in get_template_hooks("events.detail.before_meta") %}
+    {{ (hook(event) or "") | safe }}
+{% endfor %}
+```
+{% endraw %}
+
+`splent_feature_editions` fills all seven to show the current edition's
+programme, the edition of each event and the edition selector in the admin
+form.
+
 ### Hook replacement
 
 | Function | Behavior | Use case |
 |----------|----------|----------|
-| `register_template_hook(name, func)` | **Additive**, appends | Multiple features contribute |
-| `replace_template_hook(name, func)` | **Exclusive**, replaces all | Refiner replaces entirely |
+| `register_template_hook(name, func)` | **Additive**, appends | Any feature contributes to a slot |
+| `replace_template_hook(name, func)` | Removes the callbacks **the caller's base** registered in the slot, keeps everyone else's, then adds `func` | A refiner replaces what its base puts there |
+
+Each callback remembers the feature that registered it (the feature whose code
+calls `register_template_hook` or `replace_template_hook`). A replacement
+follows these rules.
+
+- The caller must be a refiner that lists the slot in
+  `[tool.splent.refinement.overrides] hooks`, otherwise startup stops with
+  `FeatureError`. Only one refiner of a base may replace a given slot.
+- A replacement asked for while the features are loading (any `hooks.py`
+  runs then) waits until every feature has loaded, so the base's callbacks
+  are already there. The new callback takes the place of the call in the
+  render order.
+- A declared hook override that is never applied logs a WARNING at startup,
+  since the base's callbacks then stay in the slot.
+- A call from a feature that is not in the product is ignored with a
+  WARNING. A call from outside any feature (the product's own code, a test,
+  a script) still replaces the whole slot.
 
 {: .warning }
-> Use `replace_template_hook` sparingly. It removes **all** prior registrations for that slot.
+> Prefer filling a slot to replacing it. A replacement claims the slot for one refiner of the base, while any number of features can add to it.
 
 ---
 
 ## See also
 
+- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose). When a slot is enough
 - [Refinement](/foundations/extensibility/refinement). How features override other features
 - [Extension points](/foundations/extensibility/extension-points). Declaring what can be overridden
 - [`feature:xray`](/cli/feature/xray). Visualize hook usage

@@ -56,7 +56,7 @@ splent db:rollback splent_feature_notes --to-base
 
 ## Dependency awareness
 
-Before rolling back, the command checks the UVL constraints for features that **depend on** the target feature and have applied migrations.
+Before rolling back, the command checks for features that **depend on** the target feature and have applied migrations. The UVL constraints name them, and so does the refinement metadata. A refiner's migrations change its base's tables, so every refiner of the target counts as a dependent even when the UVL does not relate the two.
 
 ```
 $ splent db:rollback splent_feature_auth
@@ -70,7 +70,7 @@ $ splent db:rollback splent_feature_auth
 
 If you confirm, it rolls back the dependents first, then the target feature. This prevents FK constraint violations (e.g., dropping `user` table while `note` table still has a FK to it).
 
-Only direct dependents count, the features whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`); a feature that depends on `notes` is not rolled back with `auth`. Each dependent is rolled back the same `--steps` number of migrations as the target, or to base with `--to-base`. They are processed in the reverse of the order their constraints appear in the UVL file, not in a topological order.
+Only direct dependents count, the features whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`); a feature that depends on `notes` is not rolled back with `auth`. Each dependent is rolled back the same `--steps` number of migrations as the target, or to base with `--to-base`. They are processed in the reverse of the order their constraints appear in the UVL file, not in a topological order. Refiners the UVL does not name are added after the UVL dependents, so they are rolled back first.
 
 ---
 

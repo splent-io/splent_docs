@@ -26,7 +26,7 @@ SPLENT extends Flask's Jinja2 engine with two mechanisms. **Context processors**
 
 **File**. `managers/jinja_manager.py`
 
-Initialized in `create_splent_app()` as step 8 of the pipeline, after the locale manager and before features. Sessions and CSRF come after the features.
+Initialized in `create_splent_app()` as step 11 of the pipeline, after the locale manager and before features. Sessions and CSRF come after the features.
 
 ### What it does
 
@@ -115,11 +115,13 @@ Layout template calls: get_template_hooks("nav_items")
 | Function | Description |
 |----------|-------------|
 | `register_template_hook(name, func, order=100)` | Add `func` to the hook list for slot `name`. Lower `order` renders first |
-| `replace_template_hook(name, func, order=100)` | Replace all existing callbacks for slot `name` with `func` |
+| `replace_template_hook(name, func, order=100)` | Called by a refiner that declares `name` in `overrides.hooks`. Remove the callbacks its base registered in slot `name`, keep everyone else's, and add `func`. Called from outside any feature, replace every callback of the slot |
+| `resolve_pending_replacements()` | Apply the replacements asked for while the features loaded. `FeatureManager` calls it after the last feature |
+| `unreplaced_hook_overrides(registry)` | Declared hook overrides whose refiner never called `replace_template_hook` |
 | `remove_template_hook(name, func)` | Remove one callback from slot `name` |
 | `get_template_hooks(name)` | Return the callbacks for slot `name`, sorted by `order` (templates call them) |
 | `render_template_hooks(name)` | Call every callback of slot `name` with no arguments and return their joined output as `Markup` (empty when nothing rendered) |
-| `clear_hooks()` | Reset the entire registry (used in tests) |
+| `clear_hooks()` | Reset the entire registry, pending and applied replacements included (used in tests) |
 
 {: .note }
 The registry is a module-level dict and is not thread-safe for concurrent writes. Populate hooks only during app startup (inside `init_feature`), never during request handling.
@@ -138,11 +140,16 @@ def render_nav_item():
     return '<li><a href="/notes">Notes</a></li>'
 ```
 
-`register_template_hook(name, func)` adds `func` to the list for slot `name`.
+`register_template_hook(name, func)` adds `func` to the list for slot `name`. The callback remembers the feature whose code registered it, which is what lets a refiner later replace only its base's callbacks.
 
 ### Replacing a hook
 
-Refinement features can replace an existing hook's callbacks entirely using `replace_template_hook`.
+A refiner can replace the callbacks its base registers in a slot using `replace_template_hook`, after declaring the slot in its `pyproject.toml`.
+
+```toml
+[tool.splent.refinement.overrides]
+hooks = [{ target = "nav_items" }]
+```
 
 ```python
 from splent_framework.hooks.template_hooks import replace_template_hook
@@ -154,7 +161,7 @@ def custom_nav_item():
     return '<li><a href="/custom-notes">Custom Notes</a></li>'
 ```
 
-`replace_template_hook(name, func)` removes all previously registered callbacks for that slot and registers `func` as the sole callback. This is how refinement features override behavior from base features.
+`replace_template_hook(name, func)` removes the callbacks the caller's base registered in that slot (and earlier ones of the caller itself), keeps every other feature's, and adds `func`. A feature that calls it without the declaration stops startup with `FeatureError`, and only one refiner of a base may replace a given slot. During startup the replacement waits until every feature has loaded, then takes the place of the call in the render order. A call from outside any feature, such as a test or the product's own code, replaces every callback of the slot. See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
 
 ### Calling hooks in a template
 

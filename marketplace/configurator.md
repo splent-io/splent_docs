@@ -48,6 +48,15 @@ selection (an unknown feature, two members of an `alternative` group, or
 a required group left empty), so fixing the configuration never requires
 reading UVL.
 
+The page validates by posting the selection as JSON to
+`/configurator/<spl>/validate`. Every product has CSRF protection on, and
+the browser sends no CSRF token with that request, so the configurator
+exempts this one endpoint from it. Validation changes nothing on the
+server. It only computes what the selection means and the commands that
+build it, as the API endpoints of `spl_registry` and `apikeys` do.
+Before configurator v0.1.3 the endpoint was not exempt, and every check on
+a real product answered `Could not validate the selection`.
+
 ## The command block
 
 A valid configuration ends in the exact command sequence, ready to copy.
@@ -63,6 +72,17 @@ splent feature:install splent-io/splent_feature_auth --pinned --version <latest 
 splent product:resolve
 splent product:derive --dev
 ```
+
+The product name in the block is the one typed in the name field,
+rewritten when needed into the nearest name `product:create` accepts.
+Letters are lowercased and anything that is not a letter, a digit or an
+underscore becomes `_`. A name that starts with a digit gets an `app_`
+prefix (`2shop` becomes `app_2shop`), a Python keyword gets an `_app`
+suffix (`class` becomes `class_app`), and the name of a SPLENT repository
+gets a `my_` prefix (`splent_feature_blog` becomes
+`my_splent_feature_blog`). An empty field gives `my_app`. When the name
+changes, a notice under the field says which name the commands use, so
+the block never holds a name the CLI would refuse.
 
 The block starts detached, because
 [`product:create`](/cli/product/create) refuses to run while a product

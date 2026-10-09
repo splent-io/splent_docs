@@ -38,7 +38,7 @@ If neither `--dev` nor `--prod` is given, `SPLENT_ENV` is used (defaults to `dev
 
 1. Finds the product's web container
 2. Re-resolves the feature symlinks (`product:resolve` without `--force`), then compares the features of the environment being restarted (`features` plus `features_<env>`, where `<env>` comes from `--dev`/`--prod` when given, even if `SPLENT_ENV` says otherwise) with `pip list` inside the container. It installs with `pip install -e` every declared feature that is not installed yet (an editable one from `/workspace/<feature>`, a pinned one from its symlink under `features/`). Nothing is uninstalled, and a feature that is installed but switched mode (editable to pinned or back) is not reinstalled; use `--full` for that. If any install fails, the restart is aborted.
-3. **Restarts feature Docker containers** (nginx, redis, etc.) in UVL dependency order. Progress is shown per feature, without the `splent_feature_` prefix and with `@<version>` for a pinned feature. A feature that fails to restart is marked `✗` and the restart goes on.
+3. **Restarts feature Docker containers** (nginx, redis, etc.) in the load order of `product:up` (UVL constraints, and each refiner after its base). Progress is shown per feature, without the `splent_feature_` prefix and with `@<version>` for a pinned feature. A feature that fails to restart is marked `✗` and the restart goes on.
    ```
        ⏳ redis@v1.5.6 ✓
        ⏳ nginx ✓

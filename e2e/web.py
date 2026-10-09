@@ -9,7 +9,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-CSRF = re.compile(r'name="csrf_token"[^>]*value="([^"]+)"|value="([^"]+)"[^>]*name="csrf_token"')
+CSRF = re.compile(
+    r'name="csrf_token"[^>]*value="([^"]+)"|value="([^"]+)"[^>]*name="csrf_token"'
+)
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -17,10 +19,29 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+class _LoopbackIsSecure(http.cookiejar.DefaultCookiePolicy):
+    """Send Secure cookies over plain HTTP to this machine, as browsers do.
+
+    Chrome and Firefox treat localhost as a secure context and send a Secure
+    cookie back to http://localhost. The stock policy only returns Secure
+    cookies over https. The framework does not mark a cookie Secure on a
+    plain HTTP request, so the tutorials do not need this. It only keeps the
+    harness behaving like the browser the reader uses.
+    """
+
+    LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+
+    def return_ok_secure(self, cookie, request):
+        host = urllib.parse.urlsplit(request.get_full_url()).hostname or ""
+        if cookie.secure and host in self.LOOPBACK:
+            return True
+        return super().return_ok_secure(cookie, request)
+
+
 class Browser:
     def __init__(self, base: str):
         self.base = base.rstrip("/")
-        jar = http.cookiejar.CookieJar()
+        self.jar = jar = http.cookiejar.CookieJar(policy=_LoopbackIsSecure())
         self.open = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(jar), _NoRedirect()
         ).open
@@ -30,9 +51,17 @@ class Browser:
         body = urllib.parse.urlencode(data).encode() if data is not None else None
         try:
             r = self.open(self.base + path, data=body, timeout=30)
-            return r.status, r.read().decode(errors="replace"), r.headers.get("Location", "")
+            return (
+                r.status,
+                r.read().decode(errors="replace"),
+                r.headers.get("Location", ""),
+            )
         except urllib.error.HTTPError as e:
-            return e.code, e.read().decode(errors="replace"), e.headers.get("Location", "")
+            return (
+                e.code,
+                e.read().decode(errors="replace"),
+                e.headers.get("Location", ""),
+            )
 
     def get(self, path: str):
         return self.request(path)

@@ -58,7 +58,7 @@ The CLI loads those variables from `<product>/docker/.env`, or from `<product>/d
 
 `WORKING_DIR`, `SPLENT_APP` and `SPLENT_HOST_PROJECT_DIR` are the exception. They keep the value they already have, from your shell or the workspace `.env`, because a product `.env` carries the container's paths. Inside the CLI container your shell exports the workspace `.env` when you enter it, so there its values count as shell values.
 
-The password reaches `mysqldump` and `mysql` in the `MYSQL_PWD` environment variable, never on the command line.
+The backup is taken with `mariadb-dump` and the import runs through `mariadb`, falling back to `mysqldump` and `mysql` when the MariaDB names are not on the `PATH`, as in [`db:dump`](/cli/database/dump). The password reaches them in the `MYSQL_PWD` environment variable, never on the command line.
 
 Unless `--yes` is passed, the command asks for confirmation before proceeding, since the operation overwrites all existing data.
 

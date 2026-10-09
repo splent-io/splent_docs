@@ -292,6 +292,9 @@ The command creates `.env.deploy` from the template, generates a random `SECRET_
 
 Open [http://localhost:5591](http://localhost:5591). The public home page is served by gunicorn from the production image, with the theme's stylesheet and the features' compiled bundles.
 
+{: .note }
+> Production behaves like production. The containers come back by themselves after a reboot or a crash, and every cookie is marked `Secure` when the request arrives over HTTPS. Here it arrives over plain HTTP, so the cookies are not marked and signing in below works without any setting. Behind a TLS proxy keep `SPLENT_TRUSTED_PROXIES=1`, which the product's template already sets, so the app sees the `https` and the cookies become `Secure`. [`product:deploy`](/cli/product/deploy#https-and-cookies) has the details.
+
 ---
 
 ## Step 5. Create the first user

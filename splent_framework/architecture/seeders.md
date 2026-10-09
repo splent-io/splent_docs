@@ -101,7 +101,7 @@ splent db:seed --reset -y               # wipe DB first, then seed all
 
 ## Execution order
 
-`db:seed` discovers all `seeders.py` files across declared features and runs them in **UVL topological order**, the same order features load at runtime. If profile requires auth in the UVL model, `AuthSeeder` always runs before `ProfileSeeder`.
+`db:seed` discovers all `seeders.py` files across declared features and runs them in **UVL topological order**, with each refiner after its base, the same order features load at runtime. If profile requires auth in the UVL model, `AuthSeeder` always runs before `ProfileSeeder`.
 
 No manual priority attribute. The UVL constraints handle it.
 

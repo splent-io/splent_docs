@@ -80,15 +80,15 @@ The wizard reads the contracts of all features in the product and presents their
   Step 1: Which feature do you want to refine?
 
     1. auth
-       1 service(s), 1 model(s), 12 template(s), 9 hook(s), routes
+       1 service(s), 2 model(s), 12 template(s), 9 hook(s), routes
     2. profile
        1 service(s), 1 model(s), 3 template(s), 3 hook(s)
     3. public
        1 template(s), 2 hook(s)
     4. settings
-       1 service(s), 1 model(s), 3 template(s), 1 hook(s)
+       1 service(s), 1 model(s), 3 template(s), 1 hook(s), routes
     5. theme
-       8 template(s), 8 hook(s)
+       8 template(s), 8 hook(s), routes
     6. notes
        1 service(s), 1 model(s), 3 template(s), 1 hook(s), routes
 

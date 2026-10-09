@@ -111,6 +111,61 @@ product/.env.prod.example  +  feature1/.env.prod.example  +  feature2/.env.examp
 
 Same precedence, because both paths call one shared function to collect the feature layers. The feature files and both config blocks are collected as defaults and the product's `.env.prod.example` is applied last, so a feature default never overwrites a value the product chose. This is how features bring in the variables they need (`REDIS_URL`, `MAIL_HOST`) without the product having to list them, and the two paths agree on purpose. A deploy template that disagreed with dev would only be found in production.
 
+### What the production template carries
+
+The `docker/.env.prod.example` that `product:create` scaffolds sets, besides the database and the paths, the settings a deployment behind a TLS proxy needs.
+
+```
+# user-tunable
+SPLENT_TRUSTED_PROXIES=1
+
+# GUNICORN_WORKERS=4
+# GUNICORN_TIMEOUT=120
+# SPLENT_COOKIE_SECURE=true
+# MAX_CONTENT_LENGTH=64M
+```
+
+`SPLENT_TRUSTED_PROXIES=1` is a live line, marked `# user-tunable` so the operator owns it. The web port is bound to `127.0.0.1`, so only a proxy on the same host reaches the app, and one proxy is the usual TLS front (nginx, Caddy, Traefik). Add one for each proxy inside the stack too, `2` when the product also runs the nginx feature behind that front. `0` means nothing is in front and no `X-Forwarded` header is believed. Never set it higher than the real number of proxies, or a caller can choose the client address the app sees. The other four are commented out with their explanation in the file. None of them is needed to sign in, over HTTPS or over plain HTTP, because the cookies follow the request (see [Cookies](/framework/configuration#cookies)). A product created with an older CLI gets these lines with `splent product:sync-template <product> --docker`.
+
+### Optional settings in `.env.deploy`
+
+Some settings are read when they are set and work fine without, so no template has to carry them as live lines.
+
+| Variable | Unset means | Set it when |
+|----------|-------------|-------------|
+| `SPLENT_TRUSTED_PROXIES` | `0`, no proxy believed | the app runs behind a reverse proxy (see above) |
+| `GUNICORN_WORKERS` | `2 x CPUs + 1`, counted by `nproc` in the container | the host is shared or small. `nproc` sees a cpuset limit but not a `--cpus` quota, and every worker holds its own copy of the app in memory |
+| `GUNICORN_TIMEOUT` | `120` seconds per request | a request legitimately takes longer |
+| `SPLENT_COOKIE_SECURE` | `auto`, every cookie `Secure` when the request arrived over HTTPS, directly or through the trusted proxy | the cookies must be `Secure` whatever the request says (`true`), or never (`false`) |
+| `MAX_CONTENT_LENGTH` | 16 MB, `0` for no limit | a feature takes larger uploads |
+
+`product:build` (for `.env.deploy.example`), `product:deploy` (for `.env.deploy`) and `product:env --merge --prod` all write the file through one function. After the variables it appends, commented out with its explanation, every optional setting the file does not set, so an operator editing `.env.deploy` on the server sees what exists and what it does.
+
+```
+# Optional settings. Uncomment a line to use it.
+#
+# Gunicorn workers. Unset means 2 x CPUs + 1, counted by nproc in the
+# container, which does not see a --cpus quota. Each worker holds its
+# own copy of the app in memory.
+# GUNICORN_WORKERS=4
+#
+# Seconds a worker may spend on one request. Unset means 120.
+# GUNICORN_TIMEOUT=120
+#
+# Cookies marked Secure, sent over HTTPS only. Unset means Secure
+# whenever the request arrived over HTTPS, directly or through the
+# trusted proxy. true forces it on every cookie, false never sets it.
+# SPLENT_COOKIE_SECURE=true
+#
+# Largest request body the app reads, in bytes or with K, M or G.
+# Bigger uploads get 413. Unset means 16 MB, 0 means no limit.
+# MAX_CONTENT_LENGTH=64M
+```
+
+An optional setting the operator uncommented belongs to the operator, like a `# user-tunable` key. It is written back with the marker and kept on every later deploy, although no template names it.
+
+A deployment created before `SPLENT_TRUSTED_PROXIES` was in the template does not get it by itself. To the sync it is a user-tunable key that is missing, which means the operator removed it on purpose, and turning it on without asking would let any client forge `X-Forwarded-For` on a host that publishes the app port beyond itself. It shows up in the optional block instead, and [`product:deploy`](/cli/product/deploy#the-trusted-proxies-warning) warns until the operator uncomments it.
+
 ---
 
 ## Key variables
@@ -129,6 +184,12 @@ Same precedence, because both paths call one shared function to collect the feat
 | `RUN_DB_SEED` | Product env | Startup script `04_handle_migrations.sh` (seeds only a database that `03_initialize_migrations.sh` found empty) |
 | `GUNICORN_WORKERS` | Operator | Production entrypoint (default `2*nproc+1`) |
 | `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default `120`) |
+| `SPLENT_TRUSTED_PROXIES` | Product env (`1` in the scaffold), operator | Framework (`ProxyFix`, HTTPS detection for HSTS and links) |
+| `SPLENT_COOKIE_SECURE` | Operator | Framework (`Secure` cookies, default `auto`, which follows the request) |
+| `MAX_CONTENT_LENGTH` | Operator | Framework (largest request body, default `16M`) |
+| `AUTH_LOGIN_MAX_ATTEMPTS` / `AUTH_LOGIN_MAX_ACCOUNT_ATTEMPTS` / `AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS` / `AUTH_LOGIN_WINDOW_SECONDS` | Auth feature (`10`, `50`, `200` and `900`), product `[tool.splent.config]` | Auth's login throttle, counted in the product's database (see [Failed logins](/cli/product/deploy#failed-logins)) |
+| `APIKEYS_MAX_LOGIN_ATTEMPTS` / `APIKEYS_MAX_ACCOUNT_ATTEMPTS` / `APIKEYS_MAX_ADDRESS_ATTEMPTS` / `APIKEYS_LOGIN_WINDOW_SECONDS` | Apikeys feature (`5`, `20`, `200` and `300`), product `[tool.splent.config]` | The throttle of `POST /api/v1/auth/tokens`, in the same table (see [API tokens](/cli/product/deploy#api-tokens)) |
+| `SESSION_FILE_DIR` | Session filesystem feature, operator | Session store (a named volume in production, see [Configuration](/framework/configuration#real-examples)) |
 | `SELENIUM_GRID_URL` | Developer/CI | Framework (E2E driver; attach to a Selenium Grid) |
 | `SELENIUM_BROWSER` | Developer/CI | Framework (E2E driver; `chrome` or `firefox`, default `chrome`) |
 | `SELENIUM_TARGET_URL` | Developer/CI | Framework (base URL for E2E tests; required with a grid) |

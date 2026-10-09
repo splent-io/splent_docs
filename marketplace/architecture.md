@@ -161,9 +161,9 @@ distinction is inferred from **how the code is written**.
 
 | Kind | Contract field | Inferred from | Enforced? |
 |------|---------------|---------------|-----------|
-| **Hard** | `requires.features` | Imports of other features, *bare* `service_proxy("XService")` usage, and `ForeignKey` references to a table another feature owns. All of these are code that breaks without the provider | Yes, `feature:install` resolves them recursively; `feature:remove` blocks removal |
+| **Hard** | `requires.features` | Imports of other features, *bare* `service_proxy("XService")` usage, and `ForeignKey` references to a table another feature owns, in the feature's own code (files under `tests/` are left out). All of these are code that breaks without the provider | Yes, `feature:install` resolves them recursively; `feature:remove` blocks removal |
 | **Soft** | `requires.features_optional` | `service_proxy(...)` wrapped in `try:`, the codebase idiom for graceful degradation | No, shown by the marketplace as "works better with" |
-| **Manual** | `requires.features_manual` | Declared by the author for real dependencies static analysis cannot see (e.g. one feature storing data through another's admin UI); preserved across contract regeneration and merged into `requires.features` | Yes, same as hard |
+| **Manual** | `requires.features_manual` | Declared by the author for real dependencies static analysis cannot see (e.g. one feature storing data through another's admin UI, or one that only gates its views with `role_required` and so needs auth); preserved across contract regeneration and merged into `requires.features` | Yes, same as hard |
 
 This is why the rule of thumb matters. Use `service_proxy` bare when the
 feature genuinely needs the service, and wrap it in `try/except` when the

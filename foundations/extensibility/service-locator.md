@@ -70,6 +70,15 @@ def init_feature(app):
 
 `refine_service` builds a merged class inheriting from both `NotesServiceWithTags` and `NotesService`, so `super()` works correctly. Routes using `service_proxy("NotesService")` automatically get the merged class.
 
+The refiner must declare what it replaces.
+
+```toml
+[tool.splent.refinement.overrides]
+services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
+```
+
+A `refine_service` call from a feature that does not declare the service stops startup with `FeatureError`, and so does a second refiner of the same service, since a service has one replacement per product. The boot also checks the declarations of all refiners against each other before any feature loads. A call made outside any feature package (a test, a script) is not checked. `register_service` under another feature's name bypasses these checks and silently wins, so a refiner should always use `refine_service`.
+
 `refine_service` accepts three shapes. A plain class without `__init__` is merged with the base service, so its methods win and `super()` reaches the base. A class that already subclasses the base service (for example `class NotesServiceWithTags(NotesService)`) is registered as is. `refine_service` does not support `__init__` in a class that does not subclass the base service (for example one that derives from `BaseService` and passes its own repository). It is rejected at startup with `FeatureError`, because once merged its `super().__init__(...)` would reach the base service's `__init__`. Either drop `__init__`, or subclass the base service directly.
 
 ---

@@ -89,7 +89,7 @@ A feature that owns no tables (for example a refinement, whose columns live in t
 
 ## Migration order
 
-Migrations are re-applied one feature after another in the UVL dependency order, the order [`feature:order`](/cli/feature/order) shows, so a feature migrates after the features it depends on (`auth` before `profile`). Unlike [`db:upgrade`](/cli/database/upgrade), `db:reset` has no retry pass. A feature whose migration fails, an alembic error such as multiple heads included, is reported with `❌ <feature>: <error>` and the remaining features still run. The command then ends with `Error: Migration re-apply failed for: <features>` and exits with status 1 instead of printing `Database reset complete`. See [db:upgrade](/cli/database/upgrade#description) for how the order is resolved and when a retry is needed.
+Migrations are re-applied one feature after another in the UVL dependency order, the order [`feature:order`](/cli/feature/order) shows, so a feature migrates after the features it depends on (`auth` before `profile`) and a refiner after its base. Unlike [`db:upgrade`](/cli/database/upgrade), `db:reset` has no retry pass. A feature whose migration fails, an alembic error such as multiple heads included, is reported with `❌ <feature>: <error>` and the remaining features still run. The command then ends with `Error: Migration re-apply failed for: <features>` and exits with status 1 instead of printing `Database reset complete`. See [db:upgrade](/cli/database/upgrade#description) for how the order is resolved and when a retry is needed.
 
 ---
 

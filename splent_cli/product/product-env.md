@@ -155,11 +155,12 @@ splent product:env --merge --prod
 ```
 
 
-The merge is the same as in dev, with three differences.
+The merge is the same as in dev, with four differences.
 
 1. The base template is `.env.prod.example` (otherwise `.env.example`).
 2. The result is written to `<product>/docker/.env.deploy`, not `.env`, so a `--prod` merge never overwrites the development `.env`.
 3. An existing `.env.deploy` keeps the operator's values under the same rule `product:deploy` uses. Every `<SET>` already filled in and every `# user-tunable` key is kept, and the rest follows the template. The previous file is saved as `.env.deploy.bak`, and both files are written with mode 0600.
+4. The optional production settings the file does not set (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `MAX_CONTENT_LENGTH`) are appended commented out with their explanation, and one the operator uncommented is kept, exactly as `product:build` and `product:deploy` write them. See [Environment files](/foundations/sources-of-truth/env-files#optional-settings-in-envdeploy).
 
 `SPLENT_ENV=prod` and `SPLENT_NETWORK` are always set.
 

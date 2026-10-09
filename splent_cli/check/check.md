@@ -18,7 +18,7 @@ Commands for verifying external credentials, service connectivity, and infrastru
 | [check:features](/cli/check/features) | Feature cache, symlinks, install state |
 | [check:forge](/cli/check/github) | Forge credentials and API access (git.splent.io by default) |
 | [check:infra](/cli/check/infra) | Docker infrastructure (ports, services, networks) |
-| [check:product](/cli/check/product) | Env vars, symlinks, config overwrites |
+| [check:product](/cli/check/product) | Static links, env vars, symlinks, config overwrites |
 | [check:pypi](/cli/check/pypi) | PyPI credentials and token format |
 | [check:pyproject](/cli/check/pyproject) | pyproject.toml, dependencies, duplicates, SPL |
 | [check:deps](/cli/check/deps) | Feature dependency tree validation |

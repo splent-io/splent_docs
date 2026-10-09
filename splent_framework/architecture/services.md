@@ -216,7 +216,7 @@ from splent_framework.services.service_locator import service_proxy
 notes_service = service_proxy("NotesService")
 ```
 
-A refinement feature can override a service by registering the same name with a different class. See [Extensibility](/foundations/extensibility).
+A refinement feature replaces a service with `refine_service(app, "NotesService", NotesServiceWithTags)`, after declaring it in `[tool.splent.refinement.overrides] services`. An undeclared call, or a second refiner of the same service, stops startup. `register_service` under another feature's service name still replaces it without any check, so use `refine_service` for that. See [Service locator](/foundations/extensibility/service-locator#refiner-overrides).
 
 ---
 

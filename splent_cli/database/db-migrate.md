@@ -92,7 +92,7 @@ If you remove a column from a mixin, write its `drop_column` by hand in the refi
 
 ## Migration order
 
-`db:migrate` walks the features in the UVL dependency order, the order [`feature:order`](/cli/feature/order) shows, when it generates scripts. For example, if `profile => auth` is declared in the UVL file, `auth` is handled before `profile`. Applying the scripts is the job of [`db:upgrade`](/cli/database/upgrade), which uses the same order and retries a feature whose migration needs a table of a feature the UVL does not declare as its dependency.
+`db:migrate` walks the features in the UVL dependency order, the order [`feature:order`](/cli/feature/order) shows, when it generates scripts. A refiner comes after the feature it refines. For example, if `profile => auth` is declared in the UVL file, `auth` is handled before `profile`. Applying the scripts is the job of [`db:upgrade`](/cli/database/upgrade), which uses the same order and retries a feature whose migration needs a table of a feature the UVL does not declare as its dependency.
 
 ---
 

@@ -59,6 +59,8 @@ The configurator respects all UVL group semantics.
 8. Writes the new lists to `features`, `features_dev` and `features_prod` under `[tool.splent]` in `pyproject.toml`, according to the `env` each feature's contract declares (a `pyproject.toml.bak` backup is written first)
 9. Removes the old symlinks under `<product>/features/`, so `product:resolve` recreates them
 
+Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink is cleaned.
+
 ---
 
 ## Constraint propagation

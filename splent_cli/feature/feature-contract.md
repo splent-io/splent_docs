@@ -65,7 +65,7 @@ splent feature:contract splent_feature_notes --write
 
 The command does the following.
 
-1. Scans the feature source code (routes, models, hooks, services, imports, env vars).
+1. Scans the feature source code (routes, models, hooks, services, imports, env vars), leaving its tests out.
 2. Shows the full inferred contract.
 3. Highlights any differences from what is currently written in `pyproject.toml`.
 4. If `--write` is passed, rewrites `[tool.splent.contract]` in `pyproject.toml`.
@@ -75,7 +75,7 @@ No version bump. No git tag. No publish.
 {: .note }
 After writing the contract, the command checks if `config.py` is missing or stale and offers to run `feature:inject-config` to regenerate it. Missing variables are detected whatever style `config.py` reads them in (`os.getenv`, `os.environ.get` or `os.environ[...]`). A hand-written `config.py` is not offered for regeneration, because that would discard whatever else it does. The command names the missing variables and suggests adding them by hand or running `feature:inject-config <feature> --force`. On every run it also reports settings the feature reads with `os.getenv` but does not declare under `[tool.splent.config]` (credentials and framework variables such as `SPLENT_APP` are not reported).
 
-Entries you list under `requires.features_manual` and `provides.routes_manual` are merged into the inferred `requires.features` and `provides.routes`, for dependencies and routes a source scan cannot see.
+Entries you list under `requires.features_manual` and `provides.routes_manual` are merged into the inferred `requires.features` and `provides.routes`, for dependencies and routes a source scan cannot see. A feature that gates its views only with the framework's `role_required` imports nothing from auth, yet needs the `role` that auth gives every account, so it lists `auth` under `requires.features_manual`.
 
 A rewrite keeps what you wrote by hand in the contract (its `description`, `env`, `category`, `tags` and the two `_manual` lists) and every section below it that the contract does not own, such as `[tool.splent.config]`. Preserved values may contain any character, quotes and backslashes included, and are written back escaped. If `pyproject.toml` is not valid TOML, the command stops with exit code 1 after the source scan. It shows no diff and writes nothing.
 
@@ -187,11 +187,25 @@ With `--write` the last line becomes `✅ Contract written to pyproject.toml.`
 | `provides.signals` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | Locale directories in `translations/` |
 | `requires.features` | `import` / `from` statements referencing other `splent_feature_*` packages (comments and docstrings are ignored); `service_proxy("<Service>")` calls, resolved to the feature that registers that service; `ForeignKey("<table>.<column>")` targets in `models.py`, resolved to the feature whose model owns that table |
-| `requires.features_optional` | `service_proxy("<Service>")` calls inside a `try:` block, resolved the same way. The feature tolerates the service being absent, so the dependency is soft |
+| `requires.features_optional` | `service_proxy("<Service>")` calls used only inside a `try:` block that tolerates the service being absent, resolved the same way. The dependency is soft (see [Optional service use](#optional-service-use)) |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.signals` | `connect_signal()` calls in `signals.py` |
 
 A `service_proxy` or `ForeignKey` target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service or table. A name two features provide is dropped rather than guessed.
+
+`requires.features`, `requires.features_optional` and `requires.env_vars` come from the feature's own code only. Every `.py` file under a `tests/` directory is left out, so a test that imports another feature to build its scenario (auth's tests create an account that owns an SPL with `spl_registry`) does not make that feature a requirement. A real dependency that no import shows belongs in `requires.features_manual`, which every rewrite keeps.
+
+### Optional service use
+{: #optional-service-use }
+
+`service_proxy` returns a lazy proxy. Creating it never fails. Using it looks the service up, and an absent service raises `KeyError` there. A use counts as optional only inside a `try:` whose handler catches that error and does not raise again.
+
+- A bare `except:`, `except Exception`, `except BaseException`, `except LookupError` and `except KeyError` tolerate it, alone or in a tuple.
+- `except ValueError`, a `try:` with only `finally:`, and a handler that ends with `raise` (`raise`, `raise e` or `raise OtherError(...) from e`) tolerate nothing, so the use is a hard requirement.
+- For a proxy bound to a name (`team = service_proxy("TeamService")`), each use of the name decides. `team is None` and `team is not None` compare identities and never look the service up, so they are not uses. `if team:` does look it up, so it is one.
+- One hard use anywhere makes the service required, whatever the other uses are.
+
+`splent_feature_editions` reaches `TeamService` only inside such blocks, after a `team is not None` check, so its contract lists `team` under `features_optional`.
 
 ---
 

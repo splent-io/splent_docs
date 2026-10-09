@@ -28,9 +28,10 @@ The lifecycle module enforces valid transitions, blocking destructive operations
 |---------|-----------------|--------|----------|
 | `feature:remove` | migrated | `--force` | Run `db:rollback <feature> --steps 999` first |
 | `feature:detach` | migrated | `--force` | Run `db:rollback <feature> --steps 999` first |
-| `feature:upgrade` | migrated | none | Run `db:rollback <feature>` first. The new version brings its own migrations |
 
-`feature:remove`, `feature:detach` and `feature:upgrade` do not treat *active* as a blocker, because the framework marks every feature active on each start, so that is the normal state of a feature in use. `feature:remove` and `feature:detach` also refuse while other declared features list the feature in `requires.features` or `requires.features_manual`, with the same `--force`.
+`feature:remove` and `feature:detach` do not treat *active* as a blocker, because the framework marks every feature active on each start, so that is the normal state of a feature in use. `feature:remove` and `feature:detach` also refuse while other declared features list the feature in `requires.features` or `requires.features_manual`, with the same `--force`.
+
+`feature:upgrade` has no state guard. What protects the database is migration continuity. An upgrade goes through only when the new version ships every migration of the pinned one with the same parents, so a *migrated* feature whose history continues is upgraded and `db:upgrade` applies the new migrations. See [feature:upgrade](/cli/feature/upgrade).
 
 The lifecycle module also lists `feature:unlock` and `feature:rename` as blocked in *migrated* and *active*, but neither command applies that check today. `feature:unlock` accepts `--force` for a guard it does not run.
 

@@ -155,7 +155,7 @@ splent login --registry http://localhost:5818
 
   Logged in to http://localhost:5818
   Identity   dev@example.com
-  Scopes     spl:publish
+  Scopes     read_spl, write_spl
   Token      splent-cli@laptop
   Expires    2026-10-26T10:00:00+00:00 (in 90 days)
   Stored in  /workspace/.splent/credentials.json (mode 0600)
@@ -173,7 +173,7 @@ Every failure mode has one wording, and each says what to do next.
 | Account not activated yet | Accounts are created inactive until an administrator activates them. Nothing is wrong with your password. |
 | Token expired or revoked | Run `splent login` to get a new one. |
 | Missing scope | Your token is valid but not allowed to do that. |
-| HTTP 429 | The marketplace is rate limiting this client, reported with its `Retry-After` when the server sends one. It is never reported as a credential problem. |
+| HTTP 429 | The marketplace is rate limiting this client, for instance after too many wrong passwords (see [API tokens](/cli/product/deploy#api-tokens)), reported with its `Retry-After` when the server sends one. It is never reported as a credential problem. |
 | Marketplace unreachable | The URL is quoted back, with the container and host URLs above. |
 | Publishing switched off | Reported apart from a server error, because nothing is broken and retrying will not help. |
 

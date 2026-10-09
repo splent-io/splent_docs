@@ -127,7 +127,7 @@ Reversed by the following command.
 - `splent db:rollback` (returns to *installed*)
 
 {: .warning }
-Removing a *migrated* feature requires `splent db:rollback <feature> --steps 999` first. `feature:remove`, `feature:detach` and `feature:upgrade` refuse in that state. None of them treats *active* as a blocker. `feature:remove` and `feature:detach` accept `--force`; `feature:upgrade` does not. See [State guards](/foundations/feature-lifecycle/state-guards).
+Removing a *migrated* feature requires `splent db:rollback <feature> --steps 999` first. `feature:remove` and `feature:detach` refuse in that state and accept `--force`. Neither treats *active* as a blocker. `feature:upgrade` does not refuse a *migrated* feature, it checks that the new version continues its migration history instead. See [State guards](/foundations/feature-lifecycle/state-guards).
 
 ---
 

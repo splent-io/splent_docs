@@ -289,6 +289,34 @@ what lets a template keep a built-in fallback.
 Hooks that apply to one page only check `request.endpoint` (`"public.index"`
 for the home) and return `""` elsewhere.
 
+### Flashed messages
+
+A feature that sends the reader somewhere after an action says what happened
+with Flask's `flash()`, and the public shell shows it. A sign-up that ends on
+the home page and a form that redirects after saving both rely on this. The
+messages appear in a `container site-flashes` block between the header (with
+its breadcrumb) and the hero, one `<div class="alert alert-<kind>">` each.
+
+| Category passed to `flash()` | Shown as | Announced |
+| ---------------------------- | -------- | --------- |
+| `success`, `info`, `warning` | that kind | politely (`role="status"`) |
+| `danger`, `error`            | `danger`  | at once (`role="alert"`) |
+| anything else                | `info`    | politely (`role="status"`) |
+
+The left border of each alert takes its colour from the brand tokens
+(`--brand-success`, `--brand-primary` for info, `--brand-warning`,
+`--brand-danger`), with neutral fallbacks, so a skin restyles them by setting
+those tokens.
+
+Some pages show their messages in a box of their own, such as a contact form
+or a login page that uses the public layout. The shell renders the page
+content first and leaves out any message the page already shows, so nothing
+appears twice. A message counts as already shown only when it is the whole
+text of an element in the page. The same words inside a sentence of body copy
+do not count, so the shell still shows a "Welcome" flash on a page whose
+copy says "Welcome" in the middle of a paragraph. Pages need no change for this. The `content`
+block is still the one they fill.
+
 ---
 
 ## 5. Skins as light features (tokens + `skin.css` via the asset registry)
@@ -423,6 +451,18 @@ and newly installed ones are appended. Without an override the registered
 entries render by `order`. `SITE_NAV` in `app.config` is used only when no
 feature registered an entry and no override exists. Labels go through gettext,
 so they follow the active locale.
+
+### Which entry is current
+
+The shell marks one entry of the main nav as the page being read, with the
+`is-active` class and `aria-current="page"`. An entry matches when the request
+path is its address or lies below it (`/marketplace/spls` lies below
+`/marketplace`). When several entries match, the one with the longest address
+wins, so on `/marketplace/spls` a "Product lines" entry at `/marketplace/spls`
+is marked and "Marketplace" at `/marketplace` is not. When two entries share
+the same address, the first one is marked. At most one entry is ever current,
+which is what a screen reader expects of `aria-current="page"`. The home entry
+(`/`) only matches the home page itself.
 
 The shell consumes `site.*` directly for brand, nav, and footer.
 

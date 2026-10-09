@@ -10,7 +10,7 @@ nav_order: 9
 # check:product
 {: .no_toc }
 
-Validate the active product's feature integration (environment variables, symlinks, configuration, and blueprint registration).
+Validate the active product's feature integration (static links, environment variables, symlinks, configuration, and blueprint registration).
 {: .fs-4 .fw-300 }
 
 ---
@@ -35,12 +35,32 @@ splent check:product
 
 | Check | Description |
 |-------|-------------|
+| **Static links** | Warns about every product template that links a file of the product's `static/` folder that does not exist. See [Static links](#static-links). |
 | **Env vars** | Validates that every env var declared in feature contracts is available, either in `docker/.env` or injected at runtime by a feature's `inject_config`. Variables satisfied by refinement features (e.g. mailhog overriding mail's SMTP vars) are not flagged. |
 | **Symlinks** | Verifies that all feature symlinks in `{product}/features/` resolve to valid targets. |
 | **Config overwrites** | Shows when a feature's config key is overwritten by another feature (e.g. mailhog overriding mail's `MAIL_HOST`). |
 | **Blueprints** | Lists all feature blueprints registered in the Flask app. |
 
 A feature `pyproject.toml` that cannot be parsed is reported as `✖  <path> is not valid TOML: <error>` (or `could not be read: <error>`) and counted as a failure. The other features are still checked.
+
+---
+
+## Static links
+
+The product's own templates (`src/<product>/templates/`, any `.html`, `.j2`, `.jinja` or `.jinja2` file) are searched for `url_for('static', filename='...')` with a literal file name, and each name is looked up in `src/<product>/static/`. A link to a file that is not there is a warning, not a failure, with the template, the line and what to do.
+
+{% raw %}
+```
+  Static links
+
+  ⚠  templates/400.html line 10 links static/img/icons/icon-250x250.png, which does not exist.
+     Replace that line with <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+```
+{% endraw %}
+
+When the broken line is an icon link (`rel="icon"` or `rel="shortcut icon"`), the replacement points at the icon the product has, the first of `favicon.svg`, `favicon.ico`, `favicon-32.png` and `favicon.png` found in `static/`. Any other broken link gets `Add the file under src/<product>/static or point the link at a file that exists there.` The error pages of products created before CLI 1.28.0 link `img/icons/icon-250x250.png`, which the scaffold never shipped, so this is where they show up.
+
+A file name built while the template renders (`'img/' ~ name`) cannot be checked without rendering, so it is left alone. A feature's templates are not checked either, since they link their own blueprint's assets and ship with the feature. The check runs first, before the features are read, so a product with no features declared gets it too.
 
 ---
 
@@ -60,6 +80,10 @@ Before reading feature contracts, `check:product` lists every editable feature w
 
 ```
   check:product — my_first_app
+
+  Static links
+
+  All static links in the product templates resolve.
 
   Env Vars
 
@@ -99,7 +123,7 @@ Before reading feature contracts, `check:product` lists every editable feature w
   mail_bp               mail
   ...
 
-  4 passed, 3 warnings
+  5 passed, 3 warnings
 ```
 
 ### Env var sources

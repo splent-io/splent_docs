@@ -50,13 +50,13 @@ This shows every feature and its current lifecycle state.
   ──────────────────────────────────────────────────────────────────
   Feature                                         Mode      Progress   State
   ──────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.18.0           pinned    ●─●─●─●   active
+  splent_io/splent_feature_auth@v1.19.0           pinned    ●─●─●─●   active
   splent_io/splent_feature_profile@v1.5.7         pinned    ●─●─●─●   active
   splent_io/splent_feature_public@v1.7.3          pinned    ●─●─○─●   active
   splent_io/splent_feature_redis@v1.5.7           pinned    ●─●─○─●   active
   splent_io/splent_feature_session_redis@v1.1.2   pinned    ●─●─○─●   active
-  splent_io/splent_feature_settings@v0.4.0        pinned    ●─●─●─●   active
-  splent_io/splent_feature_theme@v0.12.1          pinned    ●─●─○─●   active
+  splent_io/splent_feature_settings@v0.4.1        pinned    ●─●─●─●   active
+  splent_io/splent_feature_theme@v0.13.0          pinned    ●─●─○─●   active
 
   ──────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active
@@ -293,11 +293,13 @@ splent product:validate
 ```
 {: .e2e-expect}
 
-It runs three independent checks, each of which you can run alone with `--only`.
+It runs independent checks, each of which you can run alone with `--only`.
 
 1. **Configuration**. The feature selection satisfies every constraint of the SPL (mandatory features present, `profile => auth`, exactly one session backend…). The count of 9 includes the SPL root and the `session_type` group
 2. **Compatibility**. The features' contracts do not collide (two features claiming the same route, model or service)
 3. **Dependencies**. Every import from one feature into another is backed by a UVL constraint, so no feature silently depends on something the model does not guarantee
+
+Newer versions of the CLI run a fourth check, **Refinement**, which makes sure no two features that modify another one (refiners, the topic of [Tutorial 6](/tutorials/refinement)) collide. Your product has no refiners yet, so it reports `No refiners in this product`.
 
 ---
 

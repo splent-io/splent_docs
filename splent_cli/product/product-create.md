@@ -171,7 +171,17 @@ The dev entrypoint runs `00` to `05_0`; the prod entrypoint skips `00`, `01` and
 
 **Seeding.** `RUN_DB_SEED` is `true` in `.env.dev.example` and `false` in `.env.prod.example`, so a development product seeds itself the first time it starts on an empty database (the first `product:derive --dev`, or after its volumes are removed) and never again after that. Run [`db:seed`](/cli/database/seed) to seed by hand.
 
+**Production files.** `docker-compose.prod.yml` gives the web and database services `restart: unless-stopped` and the web service a healthcheck, and `.env.prod.example` sets `SPLENT_TRUSTED_PROXIES=1` (marked `# user-tunable`) with `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE` and `MAX_CONTENT_LENGTH` commented out and explained. `Dockerfile.<product_name>.prod` copies the SPL model that `product:build` stages in `docker/spl/` into the image. See [Environment files](/foundations/sources-of-truth/env-files#what-the-production-template-carries) and [`product:build`](/cli/product/build#the-spl-model-in-the-image).
+
 **Dev image.** `Dockerfile.<product_name>.dev` installs the workspace `splent_framework` (with its `dev` extra, which brings `pytest` for `feature:test` and `product:test`) and `splent_cli` in editable mode, then the product itself.
+
+### Error pages
+
+`templates/` holds `400.html` and `401.html`, the pages the framework's default handlers render for those two statuses. Each links the scaffold's `favicon.svg`, tells search engines not to index it, and has a translated title followed by `SITE_NAME` (or the product name). The 404 and the 500 come from the theme (`errors/404.html`, `errors/500.html`), through the `handle_404` and `handle_500` of the scaffolded `errors.py`, so they wear the product's skin.
+
+There is no `403.html`. Without one the framework draws the [403 page](/framework/application-initialization#forbidden-page) inside the product's `base_template.html`, so an account that cannot open a screen keeps its sidebar and everything it can still do. A product that wants another page adds `templates/403.html`, which then wins.
+
+Products created before CLI 1.28.0 have error pages that link `img/icons/icon-250x250.png`, a file the scaffold never shipped. [`check:product`](/cli/check/product#static-links) names each such line and gives the replacement.
 
 ---
 

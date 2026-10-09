@@ -49,7 +49,7 @@ splent whoami
 
   Registry   https://marketplace.splent.io (default)
   Identity   dev@example.com
-  Scopes     spl:publish
+  Scopes     read_spl, write_spl
   Token      splent-cli@laptop
   Expires    2026-10-26T10:00:00+00:00 (in 90 days)
   Source     file /workspace/.splent/credentials.json

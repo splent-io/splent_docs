@@ -75,6 +75,8 @@ The running application picks up the new feature automatically. No restart or `p
 
 A version that is not cached yet is cloned from the forge automatically, so attaching right after a release on another machine just works.
 
+Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
+
 ---
 
 ## Requirements

@@ -71,6 +71,8 @@ If the feature is not declared under that namespace, the command prints `<short>
   It is declared as drorganvidez/splent_feature_auth. Use --namespace drorganvidez.
 ```
 
+Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
+
 ---
 
 ## Safety guards

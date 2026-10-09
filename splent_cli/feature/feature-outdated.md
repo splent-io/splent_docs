@@ -22,7 +22,7 @@ splent feature:outdated [--upgrade]
 
 | Option | Description |
 |--------|-------------|
-| `--upgrade` | Automatically upgrade all outdated features to their latest version. |
+| `--upgrade` | Upgrade all outdated features in one run of `feature:upgrade`, to the newest versions that install together. |
 
 ---
 
@@ -77,7 +77,7 @@ Status values.
 | `✔ latest` | The pinned version is already the latest. |
 | `? unreachable` | Could not read the tags of this feature from the forge (or it has none). |
 
-When `--upgrade` is passed, all outdated features are upgraded by delegating to `feature:upgrade --yes` for each one. A failed upgrade prints `❌ Failed to upgrade <feature>` and the others still go through. The command exits 1 if any of those upgrades fails.
+When `--upgrade` is passed, the outdated features go to a single `feature:upgrade <feature>... --yes`, run with the same CLI. pip then resolves them as one set, together with the rest of the product, and the versions it plans can be lower than the newest tags when those do not install together. Only pinned features are checked, so editable ones are never pinned this way. The plan, the migrations each upgrade adds and the validation are those of [`feature:upgrade`](/cli/feature/upgrade). When that run does not upgrade every feature, the command prints `feature:upgrade did not upgrade every feature, see its plan above.` and exits 1.
 
 ---
 
@@ -98,7 +98,7 @@ When `--upgrade` is passed, all outdated features are upgraded by delegating to 
 
 ## Pairs well with
 
-- `feature:upgrade`. Upgrade a single feature.
+- `feature:upgrade`. Upgrade one feature, several, or the whole product.
 - `feature:pin`. Pin editable features to their latest cached version.
 - `cache:prune`. Clean up old cached versions after upgrading.
 - `product:resolve`. Update symlinks after upgrading.

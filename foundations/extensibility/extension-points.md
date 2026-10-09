@@ -49,8 +49,10 @@ routes    = true
 | `services` | Service classes replaceable via the service locator |
 | `templates` | Jinja templates overridable by a refiner's blueprint |
 | `models` | SQLAlchemy models extendable with mixin columns/methods |
-| `hooks` | Template hooks that can be replaced (not just appended to) |
+| `hooks` | Hook slots the feature renders or fills. Any feature may add to a slot. A refiner may also replace the callbacks this feature registers in it (`replace_template_hook`), and only one refiner of this feature may replace a given slot |
 | `routes` | If `true`, refiners can add new routes to this feature's blueprint. The framework imports the refiner's routes module just before this feature registers its blueprint, and that module should import only this feature's blueprint. |
+
+Before adding an extension point that refiners override, consider opening a slot. A template listed here can be replaced by one refiner, which then has to copy the whole file. A hook slot in that template lets any number of features add to the page, and costs the base one line. `events` lists its templates and also opens seven slots on its pages (`events.list.hero`, `events.detail.before_meta`, `events.admin.form.fields` and others), which is what `editions` uses. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose).
 
 ---
 
@@ -60,7 +62,7 @@ routes    = true
 
 - **services, models**. From class definitions in `services.py` and `models.py`
 - **templates**. From HTML files in `templates/`
-- **hooks**. From `register_template_hook()` calls and `get_template_hooks()` slots in templates
+- **hooks**. From `register_template_hook()` calls and the `get_template_hooks()` and `render_template_hooks()` slots in templates
 - **routes**. Set to `true` if the feature defines a blueprint
 
 The section is always regenerated from source. To restrict what can be overridden, remove the code rather than editing the TOML.
