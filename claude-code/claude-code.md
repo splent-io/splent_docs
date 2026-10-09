@@ -57,8 +57,8 @@ the right skill automatically.
 /plugin install splent@diverso-lab
 ```
 
-No per-project configuration. See [Installation](./installation) for details and
-[Skills reference](./skills) for what each skill does.
+No per-project configuration. See [Installation](/claude-code/installation) for details and
+[Skills reference](/claude-code/skills) for what each skill does.
 
 ## How it runs the CLI
 

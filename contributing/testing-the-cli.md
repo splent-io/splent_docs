@@ -197,7 +197,13 @@ def test_something(product_workspace):
 ### Helper functions
 
 ```python
-from tests.conftest import make_env_file, make_cache_entry
+from tests.conftest import (
+    make_cache_entry,
+    make_env_file,
+    make_spl_cache_entry,
+    make_spl_working_copy,
+    write_product_spl_pin,
+)
 
 # Write a .env file into a workspace
 make_env_file(workspace, "SPLENT_APP=my_app\nSPLENT_FORGE_TOKEN=secret\n")
@@ -218,7 +224,7 @@ Two `autouse` fixtures apply to every test without being named.
 
 | Fixture | What it does |
 |---------|-------------|
-| `forge_env_is_clean` | Removes every `SPLENT_FORGE_*` variable the developer's shell or workspace `.env` might carry, then sets `SPLENT_FORGE_HOST=github.com`. The suite was written against github.com URL shapes; tests of the `git.splent.io` default clear the variable themselves. |
+| `forge_env_is_clean` | Removes `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API`, `SPLENT_FORGE_KIND` and `SPLENT_FORGE_TOKEN`, which the developer's shell or workspace `.env` might carry, then sets `SPLENT_FORGE_HOST=github.com`. The suite was written against github.com URL shapes. Tests of the `git.splent.io` default clear the variable themselves. `SPLENT_FORGE_USER` and the legacy `GITHUB_TOKEN` and `GITHUB_USER` are not removed, so unset them in your shell before running the suite. |
 | `no_builtin_spl_pins` | Empties `spl_store.BUILTIN_PINS`, so the pin the CLI ships for `sample_splent_spl` does not show up in listings and resolutions a test asserts on. Tests of the built-in pin restore it themselves. |
 
 ---

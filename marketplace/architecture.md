@@ -127,8 +127,9 @@ The full option set (orgs, explicit repos, local mode) is documented at
 ## Local-first resolution
 
 Every consumer degrades gracefully, but they do not rank the sources
-the same way. The CLI and the configurator are local-first. The web
-catalog takes the newer index.
+the same way. The CLI is local-first, and so is a configurator installed
+without the marketplace feature. The web catalog takes the newer index,
+and a configurator installed next to it follows the same rule.
 
 | Consumer | Order |
 |----------|-------|
@@ -136,8 +137,9 @@ catalog takes the newer index.
 | Marketplace web feature | In-memory TTL cache (60 seconds, `SPLENT_INDEX_TTL_SECONDS`) → the newer of the workspace cache and `SPLENT_INDEX_URL` (the published index by default), by `generated_at` → last stale copy → empty index |
 | Configurator feature | `MarketplaceService` (soft dependency, so the web rule when the marketplace feature is installed) → workspace cache → `SPLENT_INDEX_URL` (caching what it fetches) |
 
-For the CLI and the configurator the workspace cache wins whenever it
-exists. A development checkout's freshly built `--local` index may
+For the CLI, and for a configurator installed without the marketplace
+feature, the workspace cache wins whenever it exists. A development
+checkout's freshly built `--local` index may
 describe features and SPLs that are not published yet, and production
 containers have no workspace cache, so they read the published index.
 
@@ -159,7 +161,7 @@ distinction is inferred from **how the code is written**.
 
 | Kind | Contract field | Inferred from | Enforced? |
 |------|---------------|---------------|-----------|
-| **Hard** | `requires.features` | Imports of other features, and *bare* `service_proxy("XService")` usage, code that breaks without the provider | Yes, `feature:install` resolves them recursively; `feature:remove` blocks removal |
+| **Hard** | `requires.features` | Imports of other features, *bare* `service_proxy("XService")` usage, and `ForeignKey` references to a table another feature owns. All of these are code that breaks without the provider | Yes, `feature:install` resolves them recursively; `feature:remove` blocks removal |
 | **Soft** | `requires.features_optional` | `service_proxy(...)` wrapped in `try:`, the codebase idiom for graceful degradation | No, shown by the marketplace as "works better with" |
 | **Manual** | `requires.features_manual` | Declared by the author for real dependencies static analysis cannot see (e.g. one feature storing data through another's admin UI); preserved across contract regeneration and merged into `requires.features` | Yes, same as hard |
 

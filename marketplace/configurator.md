@@ -25,7 +25,9 @@ and walk away with the exact `splent` commands that build your product.
 ## The flow
 
 1. **Choose a product line.** The chooser lists every SPL in the
-   marketplace index that carries a parsed UVL model.
+   marketplace index. A line whose UVL model is not in the index yet shows
+   a **Model not published** badge instead of a Configure button, because
+   there is nothing to configure until its model is published.
 2. **Select features.** The configuration page renders the model as
    mandatory features, optional features and alternative groups.
 3. **Validate live.** Every change re-validates the selection against the
@@ -51,18 +53,36 @@ reading UVL.
 A valid configuration ends in the exact command sequence, ready to copy.
 
 ```
-splent product:create my_app --spl marketplace_spl
+splent product:deselect
+splent product:create my_app --spl marketplace_spl --spl-doi <the line's DOI>
 splent product:select my_app
-splent feature:install splent-io/splent_feature_theme
-splent feature:install splent-io/splent_feature_auth
+splent feature:install splent-io/splent_feature_settings --pinned --version <latest tag>
+splent feature:install splent-io/splent_feature_theme --pinned --version <latest tag>
+splent feature:install splent-io/splent_feature_auth --pinned --version <latest tag>
 ...
 splent product:resolve
 splent product:derive --dev
 ```
 
-The block uses [`feature:install`](/cli/feature/install) rather than
-`feature:add`, because it clones each feature when it is not in the
-workspace yet. The recipe works from an empty workspace.
+The block starts detached, because
+[`product:create`](/cli/product/create) refuses to run while a product
+is selected. It passes the line's DOI so that an empty workspace can find
+the model. The DOI is left out when the index has none for the line.
+
+Each feature is installed after the features it requires. The order comes
+from the model's `a => b` constraints and from the `requires` list in the
+feature's contract, so [`feature:install`](/cli/feature/install) never
+has to ask to install a dependency first. Every install line pins the
+latest released version. When the index knows no version for a feature,
+as in an index built with `--local`, the line uses `--editable` instead.
+No line prompts, and the block can be pasted whole.
+
+If `SPLENT_APP` is exported in your shell, run `unset SPLENT_APP` first,
+because `product:deselect` cannot clear a variable your shell sets.
+
+The block uses `feature:install` rather than `feature:add`, because it
+clones each feature when it is not in the workspace yet. The recipe works
+from an empty workspace.
 
 Nothing is executed on your behalf and no account is involved. The
 configurator's only output is commands you run in your own workspace.

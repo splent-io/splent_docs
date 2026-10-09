@@ -41,20 +41,32 @@ contracts are generated, not written.
 
 ## 2. Release it
 
+The feature must sit in your workspace as an editable checkout. Rehearse
+with `--dry-run` first. It stops before changing anything and works in
+any mode. A real release ends by offering to pin the new version in the
+selected product, so it needs a product selected.
+
 ```
-splent feature:release
+splent product:select my_app
+splent feature:release splent_feature_billing --dry-run
+splent feature:release splent_feature_billing --bump patch
 ```
 
-[`feature:release`](/cli/feature/release) regenerates the contract, bumps
-the version, creates a **semver tag** (`vX.Y.Z`) and publishes it on the
-forge (tag and release) and on PyPI, which production builds install from. The tag is the
-publication. The marketplace always reads your `pyproject.toml` **at the
+[`feature:release`](/cli/feature/release) bumps the version, regenerates
+the contract and commits both. It uploads the package to PyPI, which
+production builds install from, and only then pushes a **semver tag**
+(`vX.Y.Z`) and publishes the release on the forge. PyPI goes first
+because a PyPI version can never be replaced, while a tag that was never
+pushed costs nothing. The reference page lists the other options. The tag
+is the publication. The marketplace always reads your `pyproject.toml` **at the
 latest released tag**, never from `main`. An unreleased feature is
 invisible, and reported as such by the indexer.
 
-No account and no token beyond your own forge and PyPI credentials
-(`SPLENT_FORGE_TOKEN`, `TWINE_PASSWORD`). There is nothing to sign into
-for this.
+No account and no token beyond your own forge and PyPI credentials.
+That means `SPLENT_FORGE_TOKEN`, plus `TWINE_USERNAME` and
+`TWINE_PASSWORD`, which [`splent env:set pypi`](/cli/env/set) writes for
+you. With a PyPI API token the username is `__token__`. There is nothing
+to sign into for this.
 
 The first release of a feature creates a **new project** on PyPI, and
 PyPI limits how many new projects an account may create per hour. The
@@ -102,8 +114,11 @@ never push data into the marketplace. The index pulls from you.
 
 Product lines carry a UVL variability model. You edit it in your own
 `splent_spl_<name>/` repository and publish it with one command.
+`spl:publish` works on the line, not on a product, so it runs in
+detached mode.
 
 ```
+splent product:deselect
 splent login
 splent spl:publish my_spl
 ```
@@ -128,9 +143,25 @@ for. If you set that variable in an older workspace, nothing reads it any
 more.
 
 The DOI that comes back is written into your model's `metadata.toml`, and
-into each product with [`spl:pin`](/cli/spl/pin). Publishing does not move
-any product onto the new version, and `spl:publish` names the ones still
-on the old one.
+into each product with [`spl:pin`](/cli/spl/pin). `spl:pin` works on one
+product, so select each product in turn and pin it there. Publishing does
+not move any product onto the new version, and `spl:publish` names the
+ones still on the old one.
+
+The upload waits up to 60 seconds for the marketplace to answer. When the
+upload was sent but no answer came back in time, the release may still
+have completed, so the command does not claim the marketplace was
+unreachable. It prints this message instead.
+
+```
+The upload of my_spl was sent to the marketplace at <url> but no answer came back within 60 seconds. The release may have completed, so check the product line page on the marketplace before publishing again.
+```
+
+For now the CLI prints that message under the generic headline
+`Unexpected marketplace error (no status).` and follows it with the
+generic advice to retry. Do not retry straight away. Check the product
+line page first, and run `spl:publish` again only when the new version is
+not there.
 
 The reverse direction, [`spl:fetch`](/cli/spl/fetch), is not
 authenticated. It downloads models by DOI straight from UVLHub, which is

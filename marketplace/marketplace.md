@@ -10,10 +10,11 @@ nav_order: 7
 
 The SPLENT Marketplace is how features and product lines are discovered,
 composed and consumed across the ecosystem. It is a public catalog at
-[marketplace.splent.io](https://marketplace.splent.io), the same data behind [`feature:search`](/cli/feature/search) and
-[`feature:info`](/cli/feature/info) in the CLI, and a UVL configurator that
-turns a feature selection into the exact `splent` commands that build a
-product.
+[marketplace.splent.io](https://marketplace.splent.io). The same index can
+feed [`feature:search`](/cli/feature/search) and
+[`feature:info`](/cli/feature/info) in the CLI. It also has a UVL
+configurator that turns a feature selection into the exact `splent`
+commands that build a product.
 
 ---
 
@@ -31,9 +32,11 @@ cache, never a second source of truth**.
   typed into the marketplace by hand.
 - **Publishing a feature is releasing it.**
   [`feature:release`](/cli/feature/release) bumps the version,
-  regenerates the contract, tags the repo, publishes the release on the
-  forge (`git.splent.io` by default) and uploads to PyPI.
-  The tag IS the publication. There is no upload form, no account, and no
+  regenerates the contract and commits both. It uploads the package to
+  PyPI first, and only then pushes the tag and publishes the release on
+  the forge (`git.splent.io` by default). PyPI goes first because a PyPI
+  version can never be replaced, while a tag that was never pushed costs
+  nothing. The tag IS the publication. There is no upload form, no account, and no
   publish API for features.
 - **Publishing a variability model is the one exception, and it goes
   through the marketplace.** [`spl:publish`](/cli/spl/publish) sends the
@@ -47,9 +50,15 @@ cache, never a second source of truth**.
   `index.json` from the sources of truth. Nothing is ever edited in place.
 - **No data server.** The published index is a static `index.json` built
   by CI in [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index)
-  and served as a raw file straight from the repository. The web catalog, the configurator and the
-  CLI all read that same file. There is no database and no API backend to
-  operate, scale or breach.
+  and served as a raw file straight from the repository. The web catalog
+  reads that file by default. The CLI and a standalone configurator look
+  first for the workspace copy that
+  [`marketplace:index`](/cli/marketplace/index) writes, and read the
+  published file only when `SPLENT_INDEX_URL` points at it. With no index
+  at all, `feature:search` falls back to a live forge listing that ignores
+  the filters. The [architecture page](/marketplace/architecture) gives
+  the exact order. There is no database and no API
+  backend to operate, scale or breach.
 
 ## The ecosystem at a glance
 

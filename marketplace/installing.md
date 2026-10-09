@@ -49,16 +49,21 @@ The CLI resolves the index **local-first**.
    SPLENT_INDEX_URL=https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json
    ```
 
-3. With no index at all, `feature:info` falls back to reading the
-   feature's `pyproject.toml` live from the forge at its latest tag, and
-   `feature:search` falls back to listing the organisation's repositories
-   live on the forge (`splent-io` on `git.splent.io` by default).
+3. The live forge. `feature:info` reads the feature's `pyproject.toml`
+   live at its latest tag whenever the index has no entry for it, so a
+   feature missing from the index is still found. `feature:search` goes
+   live only when there is no index at all. It then lists the
+   organisation's repositories (`splent-io` on `git.splent.io` by
+   default), and filters such as `--requires` and `--category` are
+   ignored, because they need an index.
 
 Build the local copy yourself whenever you want. By default
 `marketplace:index` reads every feature contract at its latest tag on the
 forge and the product lines from the marketplace, so it needs the
-network. `--local` is the offline path. It indexes the editable features
-and the SPL models already in the workspace instead.
+network. `--local` indexes the editable features and the SPL models the
+workspace knows instead. Features are read without the network, and an
+SPL model missing from disk is downloaded by DOI when possible and
+skipped with a warning otherwise.
 
 ```
 splent marketplace:index
@@ -92,6 +97,15 @@ fallbacks) so
 `feature:install`, `feature:clone` and the live search can authenticate
 (a token also raises the API rate limit for public repos). See
 [Tokens setup](/cli/tokens-setup). A private feature will not appear in
-the public index; install it by its `org/repo` name directly, or build a
-private index over your own org with
-`splent marketplace:index --org my-company`.
+the public index. Install it by its `org/repo` name directly, or build an
+index that covers your own org as well.
+
+```
+splent marketplace:index --org splent-io --org my-company
+```
+
+Name `splent-io` too. An explicit `--org` replaces the default
+organisation, and the result overwrites the workspace index, so
+`--org my-company` alone would hide every official feature from
+`feature:search`. To build a private index without touching the
+workspace one, write it to another file with `--output`.
