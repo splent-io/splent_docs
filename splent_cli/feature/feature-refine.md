@@ -56,6 +56,8 @@ This command launches an interactive wizard that does the following.
    - `services.py`. Replacement service classes (replaces the scaffold's default service/repository)
    - `__init__.py`. `refine_model()` and `refine_service()` calls wired up
    - `hooks.py`. One stub per filled hook slot, plus its `register_template_hook(...)` call
+   - `<module>.py` (for example `routes_notes_tags.py`). When you add routes to the base blueprint, the wizard writes a module that imports only the base blueprint (`from <ns>.<base> import <base>_bp`) and holds one sample `@<base>_bp.route` view. The framework imports it right before the base registers its blueprint. An existing module is kept.
+   - `config.py` and `signals.py`. Each is replaced by a one-line comment only while it is still what `feature:create` generated, and reported as `cleaned:    <file>`. A file with your code is kept and reported as `kept:       <file> (has your code)`.
    - `migrations/env.py`. Migration scope updated to include base feature tables
 6. **Updates the contract** of the refiner feature.
 7. **Adds the refiner to the active product** with [`feature:add`](/cli/feature/add) (a no-op if it is already there).
@@ -64,7 +66,9 @@ If the refiner already has a `[tool.splent.refinement]` section, the wizard asks
 
 ### Files it will not silently overwrite
 
-Before writing `models.py`, `services.py`, `repositories.py`, `__init__.py` or `hooks.py`, the wizard checks whether the file already holds code you wrote. It overwrites without asking when the file is absent, still carries a scaffold marker, or is **exactly what `feature:create` generated** (for any feature type). So running `feature:refine` right after `feature:create` asks nothing. Any other content triggers an `Overwrite it?` prompt that defaults to **No**, and a kept file is reported as `skipped:    <file> (kept)`.
+Before writing `models.py`, `services.py`, `repositories.py`, `__init__.py` or `hooks.py`, the wizard checks whether the file already holds code you wrote. It overwrites without asking when the file is absent, holds only comments, `pass` or a docstring, starts a line with one of the legacy scaffold comments (`# This is the entry point`, `# Define your models here` and so on), or is **exactly what `feature:create` generated** (for any feature type). A phrase such as "auto-generated" elsewhere in the file does not count. So running `feature:refine` right after `feature:create` asks nothing. Any other content triggers an `Overwrite it?` prompt that defaults to **No**, and a kept file is reported as `skipped:    <file> (kept)`.
+
+`config.py` and `signals.py` are protected too. They are replaced only while they are still scaffold, and a file with your code is kept without a prompt.
 
 A `hooks.py` that already contains a top-level `register_template_hook(` call is left alone.
 
@@ -120,6 +124,8 @@ A `hooks.py` that already contains a top-level `register_template_hook(` call is
   scaffolded: models.py <- NotesTagsMixin
   scaffolded: services.py <- NotesServiceWithTags
   scaffolded: __init__.py
+  cleaned:    signals.py
+  cleaned:    config.py
   updated:    migrations/env.py
   contract updated.
   ...
@@ -184,10 +190,14 @@ Each stub renders `templates/hooks/<slot>.html`, with the dots of the slot name 
 
 ### migrations/env.py
 
-The wizard updates `FEATURE_TABLES` to include the base feature's table, so `db:migrate` detects `add_column` operations automatically.
+The wizard updates `FEATURE_TABLES` to include the base feature's table, so `db:migrate` on the refiner generates the `add_column` (and its index and foreign key) for the columns its mixin injects. The base feature never generates them, because the framework tags injected columns with their refiner. Review the generated file. Listing the base table also makes the refiner pick up base columns that are not in the database yet.
+
+Because an explicit set turns auto-detection off, the wizard also lists the refiner's own tables, read from the `db.Model` classes in its `models.py` (`__tablename__`, or the class name in snake_case). An existing one-line set is merged, not replaced. When `FEATURE_TABLES` spans several lines or is computed, the wizard leaves `env.py` alone and prints `kept:       migrations/env.py (add "notes", "tag_label" to FEATURE_TABLES by hand)`, listing the base tables and the refiner's own. When the refiner has no `migrations/env.py`, it prints `skipped:    migrations/env.py (not found)`. A table you add to `models.py` later must also be added to `FEATURE_TABLES` by hand.
+
+For a refiner that also declares its own `TagLabel` model, the result looks like this.
 
 ```python
-FEATURE_TABLES = {"notes"}  # includes base table for mixin columns
+FEATURE_TABLES = {"notes", "tag_label"}  # base table plus the refiner's own
 ```
 
 ---

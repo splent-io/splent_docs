@@ -81,8 +81,9 @@ Re-renders the current scaffold templates and overwrites only the files that hav
 - `templates/`, `assets/js/scripts.js`
 - `pyproject.toml`. Use `feature:contract` to update the contract sections
 
-{: .warning }
-Like [`feature:drift`](/cli/feature/drift), the command looks only in `.splent_cache/features/<namespace>/`, at a legacy editable copy there first, otherwise at a versioned snapshot. An editable feature at the workspace root is not updated.
+The command updates the editable copy at the workspace root (`<workspace>/<feature_name>/`), or a legacy editable copy in `.splent_cache`. A versioned snapshot (`<feature_name>@<version>`) is never modified. The command stops with `<feature_name>@<version> is a pinned snapshot in .splent_cache, which is never modified.` followed by `Run 'splent feature:unlock <feature_name>' to get an editable copy at the workspace root, then sync that copy.`
+
+The feature name and the namespace must be plain names. An identifier with `..` or an extra `/` is reported as not found (`Feature '<feature_name>' not found at the workspace root or in .splent_cache.`). A copy that resolves anywhere else, for example a root copy that is a symlink into a snapshot, is refused with `Refusing to write to <path>: it is not an editable feature copy at the workspace root or in .splent_cache.` A file that cannot be written is reported as `Could not write <file>: <reason>`. In all these cases the command exits with status 1.
 
 ---
 

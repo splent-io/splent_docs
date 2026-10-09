@@ -24,7 +24,7 @@ splent feature:translate [<feature>] [--extract] [--init LOCALE] [--compile]
 
 | Option | Description |
 |--------|-------------|
-| `<feature>` | Optional. Target a single feature (e.g. `auth` or `splent_feature_auth`). If omitted, operates on all features declared in `pyproject.toml`. |
+| `<feature>` | Optional. Target exactly one feature, by short name (`auth`), package name (`splent_feature_auth`) or `<namespace>/splent_feature_auth`. An `@<version>` suffix is ignored. Only the feature with that exact name is processed (`search` does not also process `elasticsearch`). If omitted, operates on all features declared in `pyproject.toml`. |
 | `--extract` | Extract translatable strings from Python and Jinja2 files into `translations/messages.pot`. |
 | `--init LOCALE` | Initialize or update a locale (e.g. `--init es`). Creates `translations/<locale>/LC_MESSAGES/messages.po` from the `.pot` template. If the locale directory already exists, merges new strings via `pybabel update`. |
 | `--compile` | Compile all `.po` files to `.mo` binary files. The `.mo` files are what Flask-Babel reads at runtime. |
@@ -97,6 +97,14 @@ For each targeted feature, the command does the following.
 2. **`--extract`**. Runs `pybabel extract` with a temporary `babel.cfg` (covering `**.py` and `**/templates/**.html`) to produce `translations/messages.pot`. No `babel.cfg` is written into the feature. Besides `_`, `gettext` and `ngettext`, the lazy forms `_l` and `lazy_gettext` and the plural form `_n` are extracted too.
 3. **`--init`**. Runs `pybabel init` (new locale) or `pybabel update` (existing locale) using the `.pot` as input.
 4. **`--compile`**. Runs `pybabel compile` to generate `.mo` files from all `.po` files in the feature's `translations/` directory.
+
+### Exit status
+
+The command exits 1 in these cases.
+
+- `<feature>` is not declared (`Feature '<feature>' is not declared in <product>.`).
+- The named feature has no editable source (`<name>: no editable source in the workspace, skipped.`).
+- Any extract, init or compile step fails (`<N> step(s) failed.`). A missing `.pot` for `--init` counts as a failed step.
 
 ---
 

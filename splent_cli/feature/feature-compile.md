@@ -66,13 +66,15 @@ This command runs the feature's asset bundler inside the active product's contai
 For each feature it does the following.
 
 1. Locates the feature's build config file (`assets/js/webpack.config.js`) at the workspace root. Pinned (versioned) features are skipped with `<feature> is pinned (<version>), skipping.`, since their assets are pre-built.
-2. Finds the running product container (the one with `/workspace` mounted).
-3. Executes the bundler inside that container via `docker exec`.
+2. Finds the running product web container (the `<product>_web` service, `<product>_web_deploy` in prod, or the one with `/workspace` mounted).
+3. Executes the bundler inside that container via `docker exec`. When the command already runs inside the product container, as it does during the production image build, it runs the bundler there directly.
 
 {: .note }
 Pinned features (those with a version suffix like `@v1.2.7`) are skipped with a message, since their compiled assets are already included in the release. Only editable features at the workspace root are compiled.
 
 The webpack mode follows `FLASK_ENV`. It is `production` when `FLASK_ENV=production` or `--prod` is passed, and `development` otherwise. `--dev` and `--prod` also choose which product container runs the bundler, the dev or the prod compose project (without a flag, `SPLENT_ENV`, default `dev`). `--dev` on its own never changes the mode.
+
+Every feature is attempted. When webpack fails for one or more, the command prints `Compilation failed for N feature(s): <features>` and exits with code 1 (not in `--watch` mode). Skipped features (pinned, or without `webpack.config.js`) are not failures. The production Dockerfile runs `splent feature:compile --prod`, so a failure stops the image build.
 
 ---
 

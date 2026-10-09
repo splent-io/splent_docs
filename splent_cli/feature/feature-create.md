@@ -195,6 +195,7 @@ splent feature:add splent-io/splent_feature_billing    # Link to product, symlin
 ## Requirements
 
 - The `<namespace>/<feature_name>` format is mandatory.
+- The namespace uses letters, digits, `-` and `_` and starts with a letter or digit. The name is `splent_feature_<name>`, where `<name>` starts with a lowercase letter and holds only lowercase letters, digits and `_` (no hyphens, `@`, `/` or `..`). Anything else is refused before a file is written, with `Invalid namespace '...'` or `Invalid feature name '...'`.
 - The feature must not already exist at the workspace root.
 
 ---

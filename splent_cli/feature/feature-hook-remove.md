@@ -62,8 +62,8 @@ splent feature:hook:remove splent_feature_notes layout.sidebar --with-function -
 This command does the following.
 
 1. Finds the `register_template_hook("<slot>", func)` line in `hooks.py` and removes it.
-2. If `--with-function`, also removes the function definition block.
-3. Updates `[tool.splent.contract.provides].hooks` in `pyproject.toml`.
+2. If `--with-function`, also removes the function definition together with its decorators. The function is kept, with the warning `Function '<name>()' kept: it is still used elsewhere in hooks.py.`, when `hooks.py` still refers to it (for example another slot registered with the same callback).
+3. Removes the slot from `[tool.splent.contract.provides].hooks` only. `[tool.splent.contract.extensible].hooks`, comments and multi-line arrays are left intact.
 
 Without `--with-function`, the callback function remains in `hooks.py`, useful if you want to repurpose it or reattach it to a different slot later.
 
@@ -74,9 +74,7 @@ Without `--with-function`, the callback function remains in `hooks.py`, useful i
 - A product must be selected (`SPLENT_APP` set).
 - The feature must be editable (no `@version` suffix).
 - The slot must be registered in `hooks.py`.
-
-{: .warning }
-The feature is looked up only at `.splent_cache/features/<namespace>/<feature_name>/`, the pre-workspace-root location of editable features. An editable feature at the workspace root (`<workspace>/<feature_name>/`, where `feature:create` puts it) is reported as *Editable feature not found*; edit its `hooks.py` by hand there.
+- The feature is looked up at the workspace root (`<workspace>/<feature_name>/`), then at the legacy location `.splent_cache/features/<namespace>/<feature_name>/`. When it is in neither place, the command stops with `Editable feature not found: <name>`, the same message as [`feature:hook:add`](/cli/feature/hook-add).
 
 ---
 

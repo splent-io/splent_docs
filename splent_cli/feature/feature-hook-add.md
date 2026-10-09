@@ -50,6 +50,8 @@ This command does the following.
 3. Appends a `register_template_hook("<slot>", <function_name>)` call.
 4. Updates `[tool.splent.contract.provides].hooks` in `pyproject.toml`.
 
+Only the `hooks` key of `[tool.splent.contract.provides]` is edited in `pyproject.toml`. Comments, layout and every other key (including `[tool.splent.contract.extensible].hooks`) are kept. Both files are prepared before either is written, so a `pyproject.toml` that cannot be edited safely leaves `hooks.py` as it was.
+
 The generated stub in `hooks.py`.
 
 ```python
@@ -70,9 +72,16 @@ Replace the stub body with a `render_template(...)` call or any HTML string. The
 - The feature must be editable (no `@version` suffix). Versioned snapshots are immutable.
 - The slot name must not already be registered in `hooks.py`.
 - The function name must not already be used in `hooks.py`.
+- `<function_name>` must be a valid Python identifier that is not a keyword, and `<slot>` must not contain quotes, backslashes or spaces. Both are checked before any file is written.
+- The feature is looked up at the workspace root (`<workspace>/<feature_name>/`), then at the legacy location `.splent_cache/features/<namespace>/<feature_name>/`.
 
-{: .warning }
-The feature is looked up only at `.splent_cache/features/<namespace>/<feature_name>/`, the pre-workspace-root location of editable features. An editable feature at the workspace root (`<workspace>/<feature_name>/`, where `feature:create` puts it) is reported as *Editable feature not found*; edit its `hooks.py` by hand there.
+When the feature is in neither place, the command stops with this message.
+
+```
+❌ Editable feature not found: <name>
+   Looked in <root path> and <legacy path>.
+   Create it with 'splent feature:create <ns>/<name>', or run 'splent feature:unlock <name>' to edit a pinned one.
+```
 
 ---
 

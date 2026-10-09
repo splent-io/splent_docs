@@ -45,6 +45,8 @@ This command does the following.
   - the symlink in `<product>/features/<namespace>/`
   - the feature entry inside the product `pyproject.toml`
 
+Every file to rewrite is read before anything changes. If one of them (a `.py`, `.html`, `.toml` or `.js` file) is not UTF-8 text, the rename stops with `Cannot rename: <path> could not be read as UTF-8 text (...). Nothing was changed.` A failure while applying is rolled back completely. The folder, `src/<namespace>/<old_name>/` and every rewritten file go back to how they were.
+
 The namespace defaults to `SPLENT_FORGE_USER` if set (`GITHUB_USER` is read as a fallback), otherwise `splent-io`.
 
 {: .warning }

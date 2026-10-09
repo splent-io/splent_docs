@@ -38,12 +38,13 @@ splent feature:drift splent_feature_auth --verbose
 
 ```
   Drift report for splent_io/splent_feature_auth   (generated with CLI v1.0.0, current CLI v1.2.1)
-  ────────────────────────────────────────────────────────────────────────────
+  ────────────────────────────────────────────────────────────────────────
+  /workspace/splent_feature_auth
 
   scaffold files  [SPLENT-owned — safe to update]
-    webpack.config.js                                  ⚠  3 line(s) changed
-    MANIFEST.in                                        ✔  up to date
     .gitignore                                         ✔  up to date
+    MANIFEST.in                                        ✔  up to date
+    webpack.config.js                                  ⚠  3 line(s) changed
 
   Run 'splent feature:sync-template' to apply changes.
 ```
@@ -73,7 +74,8 @@ Re-renders the current scaffold templates and compares them against what is on d
 
 - Features generated before `cli_version` tracking show `(generated with unknown CLI version)`.
 - This command is read-only. To apply changes, use `feature:sync-template`.
-- Looks only in `.splent_cache/features/<namespace>/`, at a legacy editable copy there first, otherwise at a versioned snapshot. An editable feature at the workspace root is not inspected; if the feature also has a snapshot in the cache, that snapshot is what gets reported.
+- Reads the editable copy at the workspace root first, then a legacy editable copy in `.splent_cache`. Otherwise it reads a versioned snapshot. That is the one named with `<feature>@<version>`, else the version the active product pins, else the highest version (`v1.10.0` beats `v1.9.0`). The report prints the directory it read under the header.
+- When no copy is found, the command stops with `Feature '<id>' not found at the workspace root or in .splent_cache.`
 
 ---
 

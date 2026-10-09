@@ -22,12 +22,12 @@ splent feature:test [<feature_name>] [--unit] [--integration] [--functional] [--
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | Optional. Run tests only for this feature (e.g. `auth`). If omitted, all declared features are tested. |
+| `<feature_name>` | Optional. Run tests only for this feature. Accepts the short name (`auth`), the full name (`splent_feature_auth`), or the ref as the product declares it (`splent-io/splent_feature_auth@v1.12.0`). A namespace or version you give must match the declaration, or the command stops (for example `my_app declares splent_feature_auth pinned at v1.12.0, not v1.0.0.`). If omitted, all declared features are tested. |
 | `--unit` | Run only unit tests. |
 | `--integration` | Run only integration tests. |
 | `--functional` | Run only functional tests. |
 | `--e2e` | Run only end-to-end (Selenium) tests. |
-| `--load` | Run only load (Locust) tests. |
+| `--load` | Run only `test_*.py` files under `tests/load`. The scaffolded `locustfile.py` is not a pytest file; run it with `splent locust <feature>`. |
 | `-k KEYWORD` | Only run tests whose name matches this keyword (passed to pytest). |
 | `-v` | Verbose pytest output. |
 
@@ -84,6 +84,15 @@ splent feature:test -k test_login
 ```
 
 The summary counts pytest runs, one per feature and level; the test counts are pytest's own lines above it.
+
+A feature the product does not declare is refused before anything runs.
+
+```
+❌ Feature 'splent_feature_careers' is not declared in my_app.
+   The app loads only the features its pyproject.toml declares.
+   Declare it first, for example with
+     splent feature:add <namespace>/splent_feature_careers
+```
 
 ---
 
@@ -174,11 +183,23 @@ Tests run **where the product runs**. From the CLI container, `feature:test` re-
 
 The development image installs `splent_framework[dev]`, which brings pytest, so nothing else needs installing.
 
-Inside the container, the command validates the testing environment before running.
+Inside the container, the command first checks the feature argument (see above). Then it validates the testing environment before running.
 
-1. **Production check**. If `SPLENT_ENV=prod` is set in the product's `.env` file or in the running web container, the command refuses to run and exits with a clear error message suggesting to stop the production deployment first.
+1. **Production check**. `SPLENT_ENV=prod` is looked for in the product's `docker/.env` (read like any `.env` file, so quoted values and `export SPLENT_ENV=prod` count, in any letter case), in the running web container, or, when the command already runs inside that container, in its own environment. If it is found, the command refuses to run and exits with an error message suggesting to stop the production deployment first.
 2. **TESTING flag**. `TESTING` must be `True` in the Flask app configuration.
-3. **Test database**. `SQLALCHEMY_DATABASE_URI` must contain `test` to prevent running against a production database.
+3. **Test database**. The database name in `SQLALCHEMY_DATABASE_URI` must contain `test` and must not be the development database (`MARIADB_DATABASE`). The user, password and host are not looked at.
+
+Error messages show the URI with the password masked (`mysql+pymysql://user:***@host:3306/name`). A non-test database stops the command with this message.
+
+```
+❌ Non-test database in use: <database>
+   URI: <masked URI>
+
+   Tests require a database with 'test' in its name, other than
+   the development database (MARIADB_DATABASE).
+   If a production deployment is running, stop it first:
+     splent product:deploy --down
+```
 
 {: .warning }
 Run this command from the CLI container (or inside the product's web container). The product must be up in development mode.
@@ -187,7 +208,7 @@ Run this command from the CLI container (or inside the product's web container).
 
 ## Notes
 
-- Directories with no `test_*.py` files are skipped silently.
+- A selected level whose directory exists but has no `test_*.py` files is reported as `<level>  skipped, no test_*.py files` (for `load`, followed by `. Run the Locust file with splent locust <feature>`). A level with no directory is skipped quietly. When nothing ran at all, the command prints `⚠️  No tests ran. No test_*.py files at the selected levels.` and exits 0.
 - Features not found on disk are skipped with a warning.
 - Exit code `1` if any test suite fails, suitable for CI pipelines.
 - `feature:create` scaffolds the full test directory structure automatically.

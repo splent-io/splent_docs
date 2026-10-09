@@ -35,7 +35,7 @@ How each kind is declared, how to move a feature from one to the other, and whic
 
 ## Feature reference format
 
-Feature identifiers follow this format throughout the CLI.
+Most commands accept feature identifiers in this format.
 
 ```
 [namespace/]feature_name[@version]
@@ -49,6 +49,8 @@ Feature identifiers follow this format throughout the CLI.
 | `splent-io/splent_feature_auth v1.2.7` | Versioned, two-argument form (used by `feature:attach`) |
 
 Namespaces use `_` on the filesystem and `-` on the git forge (`splent_io` ↔ `splent-io`). The CLI normalises this automatically.
+
+The short form without a namespace works for commands that act on a feature you already have, such as `feature:test` or `feature:hook:add`. Three commands always need the namespace, because they create, declare or download a feature. They are `feature:create`, `feature:add` and `feature:clone`. Called with a bare name, they stop with `Invalid format`. For example, `splent feature:create splent_feature_notes` fails, while `splent feature:create splent-io/splent_feature_notes` works.
 
 ---
 
