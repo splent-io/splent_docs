@@ -41,7 +41,10 @@ tests/
 │   └── test_repositories.py
 ├── functional/           # Flask test_client, full HTTP cycles
 │   └── test_routes.py
-└── e2e/                  # Selenium (requires running server)
+├── e2e/                  # Selenium (requires running server)
+│   └── test_browser.py
+└── load/                 # Locust load tests (feature:test --load)
+    └── locustfile.py
 ```
 
 ---

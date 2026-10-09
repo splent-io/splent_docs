@@ -570,7 +570,7 @@ splent feature:contract splent_feature_notes
 
 `requires.features = ["auth"]` was inferred from the `user.id` foreign key, the same dependency `spl:add-feature` found in Step 7. The contract is the formal interface of the feature, describing what it provides (routes, models, hooks, services), what it requires (other features, env vars, signals), and what it exposes as extensible for refinement features.
 
-> `commands = ["hello"]` comes from the sample command the scaffold ships in `commands.py`; remove that stub (or run `feature:clean`) and it disappears from the contract.
+> `commands = ["hello"]` comes from the sample command the scaffold ships in `commands.py`. To drop it, replace `hello` with your own command or delete `commands.py`, then run `splent feature:contract splent_feature_notes --write`. `feature:clean --apply` also deletes an untouched `commands.py`, together with every other scaffold stub you have not used. Run it without `--apply` first to see the list, and refresh the contract the same way afterwards.
 {: .note }
 
 ---
@@ -583,7 +583,7 @@ splent feature:contract splent_feature_notes
 | **Model** | Standard SQLAlchemy models with `db.Model`, cross-feature FKs are valid |
 | **Repository** | Extends `BaseRepository` for data access (CRUD + custom queries) |
 | **Service** | Extends `BaseService` for business logic, delegates to repository |
-| **Routes** | Standard Flask routes on a `BaseBlueprint`, use `@login_required` from auth |
+| **Routes** | Standard Flask routes on a `BaseBlueprint`, protected with Flask-Login's `@login_required` (auth provides the login flow and the user model) |
 | **Hooks** | `register_template_hook()` injects content into product layout extension points |
 | **UVL** | Features and constraints are declared in the SPL's `.uvl` file, edited in your working copy (`splent_spl_sample_splent/` for `sample_splent_spl`, the directory drops the `_spl` suffix), never in the cache |
 | **Migration** | `db:migrate` generates, `db:upgrade` applies, UVL order ensures FK safety |

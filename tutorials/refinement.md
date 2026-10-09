@@ -161,7 +161,7 @@ splent feature:contract splent_feature_notes_tags --write
 Three things happen when the framework reads the refinement config.
 
 1. **Model extension**. The mixin class is applied to the existing `Notes` model, adding new columns without altering the base feature's `models.py`.
-2. **Service override**. The replacement service replaces `NotesService` in the service locator, so every route that looks up `NotesService` gets your enhanced version.
+2. **Service override**. The replacement service replaces `NotesService` in the service locator, so every consumer that resolves `NotesService` through the locator (`get_service_class` or `service_proxy`) gets your enhanced version. The notes routes from Tutorial 3 do not resolve it yet. They create their own `NotesService()` when the module loads. Tutorial 7 switches them to `service_proxy`.
 3. **Validation**. The framework checks that `Notes` and `NotesService` actually exist in the base feature's contract.
 
 ### Add the refinement feature to the product
@@ -179,7 +179,7 @@ Running it after the wizard does no harm. It answers `notes_tags already in feat
 
 ## Step 3. Write the model mixin
 
-A **mixin** is a plain Python class that adds columns and methods to an existing model **without modifying the original file**. At startup, the framework takes the mixin's attributes and injects them into the base model class. The result is as if the base model had always had those columns and methods, but the base feature's code stays untouched.
+A **mixin** is a plain Python class that adds columns and methods (also relationships, properties and classmethods, see the [full list](/foundations/extensibility/refinement#extend-model)) to an existing model **without modifying the original file**. At startup, the framework takes the mixin's attributes and injects them into the base model class. The result is as if the base model had always had those columns and methods, but the base feature's code stays untouched.
 
 This is the core idea behind refinement. You extend someone else's model from your own feature, and if your feature is removed, the base model goes back to its original state.
 
@@ -299,7 +299,7 @@ def inject_context_vars(app):
     return {}
 ```
 
-Two lines, and that's it. `refine_model` injects the mixin's columns and methods into the base model. `refine_service` makes the replacement class inherit from the base service at runtime and registers it under the same name. You do not import the base feature directly. The framework resolves it.
+Two lines, and that's it. `refine_model` injects the mixin's columns and methods (and any relationships, properties and classmethods, see the [full list](/foundations/extensibility/refinement#extend-model)) into the base model. `refine_service` makes the replacement class inherit from the base service at runtime and registers it under the same name. You do not import the base feature directly. The framework resolves it.
 
 ---
 
@@ -382,9 +382,9 @@ Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_n
 
 ## Step 6. Write the migration
 
-Refinement features that add columns to another feature's table need a **manual migration**. Alembic cannot auto-generate this because the mixin columns are injected at runtime into a table owned by the base feature.
+Refinement features that add columns to another feature's table are best migrated with a **manual migration**. At startup the mixin columns become part of the base model, so autogenerate does see them. The framework tags them with the refiner, though, and leaves them out of the base feature's autogenerate, both in `add_column` and in `create_table`. Those columns belong to this feature's own migration.
 
-First, generate an empty migration with the `--empty` flag. This is required because a plain `db:migrate` runs autogenerate, finds no changes in the base models (the mixin is injected at runtime), and removes the empty file automatically. `--empty` creates a blank migration and **keeps it** for you to edit.
+First, generate an empty migration with the `--empty` flag. A plain `db:migrate` runs autogenerate and removes the file automatically when it finds no changes, and when it does find some it may also pick up other base columns. `--empty` creates a blank migration and **keeps it** for you to edit, so you decide exactly what reaches the base table.
 
 ```bash
 splent db:migrate splent_feature_notes_tags --empty -m "add tags column to notes"
@@ -505,7 +505,7 @@ Then it shows the refinement registry, which lists which features refine which, 
 
 ## Step 9. Verify in the browser
 
-Open [http://localhost:5591/notes/](http://localhost:5591/notes/) (`splent product:port` prints the URL). The product works as before. Your notes are listed and you can still create and delete them, now through `NotesServiceWithTags`. [http://localhost:5591/tag/work](http://localhost:5591/tag/work), the new route, answers `No notes with this tag.`, since no note has tags yet. The refinement added a `tags` column to the database and a `NotesServiceWithTags` service with tag-based queries, but the UI has not changed yet. That is the topic of Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement).
+Open [http://localhost:5591/notes/](http://localhost:5591/notes/) (`splent product:port` prints the URL). The product works as before. Your notes are listed and you can still create and delete them. Those routes still use the `NotesService` instance they created when the module loaded, so they run the base service. [http://localhost:5591/tag/work](http://localhost:5591/tag/work), the new route, looks the service up through the locator, so it runs `NotesServiceWithTags`. It answers `No notes with this tag.`, since no note has tags yet. The refinement added a `tags` column to the database and a `NotesServiceWithTags` service with tag-based queries, but the UI has not changed yet. Tutorial 7 switches the notes routes to `service_proxy`, so they pick up the refined service too. That is the topic of Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement).
 
 ---
 
@@ -559,7 +559,7 @@ splent db:upgrade
 |---------|---------------|
 | **Refinement** | A feature that extends another without modifying its source code |
 | **Model mixin** | `refine_model()` injects columns and methods into existing SQLAlchemy models |
-| **Service override** | `refine_service()` replaces a service class, so all consumers get the new version |
+| **Service override** | `refine_service()` replaces a service class in the service locator, so every consumer that resolves it there (`get_service_class` or `service_proxy`) gets the new version |
 | **Refinement wizard** | `feature:refine` reads contracts, generates pyproject, scaffolds code, and configures migrations |
 | **UVL constraint** | `notes_tags => notes` ensures the dependency is formally declared and validated |
 | **Reversible uninstall** | `db:rollback` + `feature:remove` cleanly undoes everything |
@@ -568,4 +568,4 @@ splent db:upgrade
 
 ## Next
 
-Continue with Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement), to override templates, replace hooks, and add custom JavaScript, the frontend side of the refinement system.
+Continue with Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement), to make the base routes refinement-aware and fill the base feature's hook slots from the refinement, the frontend side of the refinement system.

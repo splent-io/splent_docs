@@ -33,6 +33,13 @@ Before continuing, ensure that the following tools are installed.
 - Docker
 - GNU Make
 
+Docker needs room to work. A running product is several containers at once (the CLI, the web app, MariaDB, Redis and a Selenium grid), and the first image builds are heavy. Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of free disk** for images and volumes. These are recommendations, not hard limits, but a smaller Docker VM tends to make `product:derive` stop halfway.
+
+- **Docker Desktop** (macOS, Windows). Open Settings and then Resources.
+- **colima** (macOS). `colima start --cpu 4 --memory 8`, after `colima stop` if it is already running.
+- **WSL** (Windows). The `memory` and `processors` keys of `.wslconfig` in your Windows user folder.
+- **Docker Engine** (Linux). It uses the machine's own resources, so there is nothing to set.
+
 An SSH key registered on [git.splent.io](https://git.splent.io) is optional. Every
 {% include splent.html %} repository is public, so cloning works over HTTPS without
 any account. You only need SSH (or a token) later, to push and release your own

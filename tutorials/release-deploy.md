@@ -215,7 +215,7 @@ splent product:build
 {: .warning }
 > **Heavy step. This can take several minutes.** `product:build` runs a multi-stage production Docker build. It installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
 
-This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The image installs the pinned features from PyPI, or from their git tag when PyPI does not serve that version. Released features ship their frontend bundles already compiled, so the Webpack step inside the image installs the product's npm dependencies and then skips every pinned feature. It would only compile unpinned features, and the pre-flight check made sure there are none. Finally the image strips dev dependencies.
+This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The image installs the pinned features from PyPI, or from their git tag when PyPI does not serve that version. Released features ship their frontend bundles already compiled, so the Webpack step inside the image installs the product's npm dependencies and then skips every pinned feature. It would only compile unpinned features, and the pre-flight check made sure there are none. The final stage is a slim Python image. It receives the installed packages and the workspace from the build stage and leaves the compilers and Node.js behind. The product's development extras are never installed.
 
 ```
 🏗️  Building deployment artifacts for product: my_first_app
@@ -313,6 +313,9 @@ Repeat for confirmation:
 {: .e2e-expect}
 
 While production is deployed, the CLI builds the production app and talks to the production database, with the settings in `.env.deploy`. That is why this one command, run exactly as you would in development, reaches the right database. Open [http://localhost:5591/login](http://localhost:5591/login) and sign in as `admin@example.com` with the password you chose. `splent feature:auth list-users` lists the accounts, and `splent feature:auth set-password` changes one.
+
+{: .note }
+> Your product has no admin panel, because Tutorial 1 left the optional `admin` feature out. The `admin` role still matters. The auth feature gates its own accounts screen on it, so this user sees a **Users** item in the sidebar, which opens `/admin/users`. There you create, edit and deactivate accounts. Any other role only matters to routes that check it with `role_required()`.
 
 {: .note }
 > The command refuses an email that already has an account. In a script, set `AUTH_NEW_USER_PASSWORD` instead of answering the prompt, so the password stays out of the shell history. Commands that rewrite or invent data, such as `db:seed`, `db:reset` and `db:rollback`, refuse to run against production and tell you how to go back to development.

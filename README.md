@@ -41,6 +41,8 @@ bundle exec jekyll serve --port 4001
 splent_docs/
 ├── index.md                    # Landing page
 ├── getting-started.md          # Quick start guide
+├── linux-environment.md        # Setting up Linux for the workspace
+├── windows-environment.md      # Setting up Windows (WSL) for the workspace
 ├── tutorials/                  # Step-by-step tutorials
 ├── foundations/                # Core concepts (lifecycle, sources of truth)
 ├── splent_framework/           # Framework documentation
@@ -49,6 +51,8 @@ splent_docs/
 ├── claude-code/                # The Claude Code plugin
 ├── contributing/               # Testing the CLI and the framework
 ├── roadmap/                    # What comes next
+├── e2e/                        # Runner that walks Getting Started and the tutorials
+├── tests/                      # pytest checks of links, navigation and the command index
 └── splent_cli/                 # CLI reference, one page per command
     ├── feature/                #   feature:* commands
     ├── product/                #   product:* commands
@@ -57,7 +61,7 @@ splent_docs/
     ├── cache/                  #   cache:* commands
     ├── check/                  #   check:* commands
     ├── release/                #   release:* commands
-    ├── marketplace/            #   login, logout, whoami, marketplace:index
+    ├── marketplace/            #   login, logout, whoami, marketplace:index, marketplace:search
     ├── export/                 #   export:* commands
     ├── env/                    #   env:* commands
     ├── clear/                  #   clear:* commands
@@ -65,6 +69,36 @@ splent_docs/
     ├── misc/                   #   command:create
     └── testing/                #   lint, coverage, locust, selenium
 ```
+
+## Testing
+
+Two kinds of checks keep the pages honest.
+
+The docs tests are fast and need no Docker. They check that internal links and
+anchors resolve, that the navigation tree is consistent and that the command
+index matches the CLI next to the docs. Run them after any edit.
+
+```bash
+cd splent_docs
+python3 -m pytest tests -q
+```
+
+Inside a SPLENT workspace, `../.release_venv/bin/python -m pytest tests -q`
+uses the workspace's own environment.
+
+The end-to-end runner walks Getting Started and Tutorials 1 to 7 in a brand-new
+workspace, runs the commands the pages mark and compares what they print with
+the output the pages show. `--with-claude` adds Tutorial 8, which calls Claude
+and costs tokens. It needs Docker and takes about 12 minutes with a warm cache. Run it before every release of `splent_cli` or `splent_framework`,
+and after changing a command or its output on a tutorial page.
+
+```bash
+cd splent_docs
+python3 e2e/run.py
+```
+
+[e2e/README.md](e2e/README.md) explains how pages are marked, how output is
+compared and every option of the runner.
 
 ## License
 

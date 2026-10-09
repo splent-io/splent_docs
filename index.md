@@ -42,20 +42,25 @@ SPLENT connects both worlds. The variability model drives the infrastructure.
 ## How it works
 
 ```
-# Install features into the product (clone, register, env merge)
-splent feature:install splent-io/splent_feature_auth --pinned
-splent feature:install splent-io/splent_feature_profile --pinned
+# Create a product from an SPL and make it the active one
+splent product:create my_app
+splent product:select my_app
+
+# Pick its features, checked against the UVL model as you go
+splent product:configure
 
 # Validate, build, and launch in one command
 splent product:derive --dev
 ```
 
+[Tutorial 1](/tutorials/first-product) walks through these commands one by one. To add a feature to a product later, use [`feature:install`](/cli/feature/install).
+
 `product:derive` runs a full pipeline.
 
 1. **Validates** the feature selection against the UVL model (satisfiability) and feature contracts (no route or model collisions).
 2. **Syncs** all declared features. Pinned versions are cloned from the git forge into the cache the first time, and editable ones are linked from the workspace. PyPI is only used when building the production image.
-3. **Generates** environment files and merges Docker Compose definitions from all features.
-4. **Starts** containers, applies database migrations in dependency order, and launches the application.
+3. **Generates** the environment files and merges in the variables each feature declares.
+4. **Starts** each feature's own stack (Redis, for example) and the product containers, applies database migrations in dependency order, and launches the application.
 
 For production, use the `--prod` flag.
 
@@ -76,7 +81,7 @@ Every `product:derive` and `product:build` runs pre-flight checks.
 | pyproject sanity | Duplicate features, inconsistent namespaces, an SPL model that cannot be found (no working copy, no cache entry, no DOI pin to fetch) |
 | UVL satisfiability | Mandatory features missing, unsatisfied constraints, invalid combinations |
 | Contract compatibility | Route collisions, blueprint name conflicts, missing dependencies |
-| PyPI availability (build only) | Unversioned features, packages not published |
+| Feature availability (build only) | Unpinned features, versions neither on PyPI nor tagged on the forge |
 
 Problems are caught before Docker starts, not after a failed deploy.
 

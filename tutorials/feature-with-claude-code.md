@@ -81,7 +81,7 @@ splent db:migrate splent_feature_bookmarks
 splent db:upgrade
 ```
 
-These are the same commands you typed in Tutorial 3, in the same order.
+This is the same flow you followed in Tutorial 3, with two things made explicit. `--type full` names the archetype that Tutorial 3 got by default, and the contract is written with `feature:contract --write` before migrating, where Tutorial 3 refreshed it later through the `feature:xray` prompt.
 
 {: .note }
 > Claude follows two rules throughout. The **CLI owns the mechanics** (it never

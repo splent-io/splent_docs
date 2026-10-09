@@ -352,7 +352,7 @@ Open [http://localhost:5591/login](http://localhost:5591/login) and log in with 
 - On the notes list, you should see tag **badges** on the note
 - If you have notes with tags, a **filter bar** appears above the list
 
-All of this was injected by `notes_tags` into `notes` templates, without modifying a single file in the base feature.
+All of this was injected by `notes_tags`. The base feature only gained generic extension points (`service_proxy` in its routes and three hook slots in its templates) and knows nothing about tags.
 
 ---
 
@@ -443,7 +443,6 @@ Product-level hooks start with `layout.`. Feature-level hooks start with the fea
 | **Inter-feature hooks** | Features declare hook slots in their templates; other features fill them via `register_template_hook()` |
 | **Hook arguments** | Hooks can receive arguments (like `note`) for context-specific rendering |
 | **Additive hooks** | `register_template_hook()` adds alongside existing content |
-| **Replacement hooks** | `replace_template_hook()` swaps out all existing content for a slot |
 | **Aseptic templates** | Base features have no knowledge of what gets injected; they just offer extension points |
 | **Full reversibility** | Remove the refiner and the base feature works unchanged |
 

@@ -238,7 +238,7 @@ splent product:resolve
 This downloads each pinned feature into `.splent_cache/` and creates the `features/` directory inside the product, with one link per feature pointing at its location (the workspace root for an editable feature, `.splent_cache/` for a pinned one). After this step, the product has all its dependencies resolved and ready for the build.
 
 {: .note }
-> **Network step.** Pinned features are cloned from [git.splent.io](https://git.splent.io) into `.splent_cache/` the first time they are resolved, over SSH if your key is registered there and over HTTPS otherwise. It needs network access and can take a little while on the first run. Already-cached versions resolve instantly.
+> **Network step.** Pinned features are cloned from [git.splent.io](https://git.splent.io) into `.splent_cache/` the first time they are resolved, over SSH if your key is registered there and over HTTPS otherwise. The `cloned successfully (...)` line shows the URL that was used, `ssh://...` or `https://...`, and both are fine. It needs network access and can take a little while on the first run. Already-cached versions resolve instantly.
 
 ---
 
@@ -250,14 +250,14 @@ splent product:derive --dev
 {: .e2e-cli data-e2e="t1-derive" data-timeout="3600"}
 
 {: .warning }
-> **Heavy step. This can take several minutes.** `product:derive` builds the web and database Docker images, pulls the services the product runs next to them (Redis, MariaDB and a Selenium grid for browser tests), installs every feature, runs migrations and starts the server. On a first run (cold Docker cache, images to download) expect a long wait; later runs are much faster thanks to layer caching. If the terminal seems stuck mid-build, it is still working, so let it finish.
+> **Heavy step. This can take several minutes.** `product:derive` builds the web image, pulls the images of the services the product runs next to it (MariaDB, Redis and a Selenium grid for browser tests), installs every feature, runs migrations and starts the server. On a first run (cold Docker cache, images to download) expect a long wait; later runs are much faster thanks to layer caching. If the terminal seems stuck mid-build, it is still working, so let it finish.
 
 This is the main build command. It performs these steps.
 
 1. **Pre-flight**. Validates the feature selection against the UVL model, checks feature contracts for conflicts and checks that the product's ports are free
 2. **Resolve**. Makes sure every feature is downloaded and linked (Step 5)
 3. **Environment**. Generates the product's `.env` files and merges in the variables each feature declares
-4. **Containers**. Builds the images and starts the feature stacks (Redis) and the product containers (web, database, Selenium)
+4. **Containers**. Builds the web image and starts the feature stacks (Redis) and the product containers (web, database, Selenium)
 5. **Application**. Inside the web container, installs the features, compiles their frontend assets, waits for the database, runs migrations in UVL order, **seeds the database** the first time, and starts Flask with auto-reload
 6. **Port**. Prints where the product is listening
 
