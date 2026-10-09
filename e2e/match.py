@@ -29,6 +29,9 @@ VOLATILE = [
     # 7.9 KiB, 11.3 KiB, 2 MB: a built artifact's size moves with every
     # template change and proves nothing about the step
     (re.compile(r"\b\d+(\.\d+)?\s?(KiB|MiB|GiB|kB|KB|MB|GB|bytes?)\b"), "<size>"),
+    # Python 3.13.15: the patch level comes from whichever python:3.13 image
+    # the host has cached, so the docs and the run may legitimately differ
+    (re.compile(r"(\bPython\s+\d+\.\d+)\.\d+\b"), r"\1.<patch>"),
     # git shas, image ids, fingerprints: hex with at least one digit and letter
     (re.compile(r"(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,64}(?![0-9A-Za-z])"), "<hex>"),
 ]

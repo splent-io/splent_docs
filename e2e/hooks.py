@@ -85,26 +85,16 @@ def t1_browser(ctx, _res) -> str | None:
 
 # -- Tutorial 3 --------------------------------------------------------------
 
-def t3_browser(ctx, _res) -> str | None:
-    """Step 10: /notes/ has the sidebar link; a note can be created and
-    deleted, each with its flash message."""
+def _create_and_delete_note(b, title: str) -> str | None:
+    """Create a note through /notes/create, then delete it, checking each
+    flash message. Shared by Tutorials 3 and 6."""
     import re
 
-    if err := web.wait_up(DEV):
-        return err
-    b = web.Browser(DEV)
-    if err := b.login("user1@example.com", "1234"):
-        return err
-    status, html, _ = b.get("/notes/")
-    if status != 200 or "My Notes" not in html:
-        return f"/notes/: HTTP {status}, 'My Notes' {'missing' if 'My Notes' not in html else 'found'}"
-    if 'href="/notes/"' not in html:
-        return "/notes/ has no sidebar link to /notes/"
-    status, _, loc = b.form("/notes/create", {"title": "e2e note", "content": "from the e2e run"})
+    status, _, _ = b.form("/notes/create", {"title": title, "content": "from the e2e run"})
     if status not in (302, 303):
         return f"creating a note: HTTP {status}"
     _, html, _ = b.get("/notes/")
-    if "Note created." not in html or "e2e note" not in html:
+    if "Note created." not in html or title not in html:
         return "after creating a note, /notes/ shows neither 'Note created.' nor the note"
     m = re.search(r'action="(/notes/(\d+)/delete)"', html)
     if not m:
@@ -115,6 +105,22 @@ def t3_browser(ctx, _res) -> str | None:
     if "Note deleted." not in html:
         return "deleting the note did not show 'Note deleted.'"
     return None
+
+
+def t3_browser(ctx, _res) -> str | None:
+    """Step 10: /notes/ has the sidebar link; a note can be created and
+    deleted, each with its flash message."""
+    if err := web.wait_up(DEV):
+        return err
+    b = web.Browser(DEV)
+    if err := b.login("user1@example.com", "1234"):
+        return err
+    status, html, _ = b.get("/notes/")
+    if status != 200 or "My Notes" not in html:
+        return f"/notes/: HTTP {status}, 'My Notes' {'missing' if 'My Notes' not in html else 'found'}"
+    if 'href="/notes/"' not in html:
+        return "/notes/ has no sidebar link to /notes/"
+    return _create_and_delete_note(b, "e2e note")
 
 
 # -- Tutorial 5 --------------------------------------------------------------
@@ -163,7 +169,12 @@ def t6_migration_edit(ctx, snippet: str) -> str | None:
 
 
 def t6_browser(ctx, _res) -> str | None:
-    """Step 9: /notes/ still works and /tag/work answers with no notes."""
+    """Step 9: /notes/ still works, a note can still be created and deleted
+    with the tags column in place, and /tag/work answers with no notes.
+
+    The notes routes still hold the NotesService they built at import (Step 9
+    says so), so this guards that the refinement does not break the base
+    create/delete; it cannot tell which service class handled the request."""
     if err := web.wait_up(DEV):
         return err
     b = web.Browser(DEV)
@@ -172,6 +183,8 @@ def t6_browser(ctx, _res) -> str | None:
     status, _, _ = b.get("/notes/")
     if status != 200:
         return f"/notes/ with notes_tags: HTTP {status}"
+    if err := _create_and_delete_note(b, "e2e note with notes_tags"):
+        return f"with notes_tags: {err}"
     status, html, _ = b.get("/tag/work")
     if status != 200 or "No notes with this tag." not in html:
         return f"/tag/work: HTTP {status}, 'No notes with this tag.' not shown"
