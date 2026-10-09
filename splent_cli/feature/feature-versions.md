@@ -68,7 +68,7 @@ splent feature:versions splent_feature_auth
     1.0.2
     1.0.1
 
-  💡 Set GITHUB_TOKEN to avoid rate limits.
+  💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.
 ```
 
 ### Show only the latest version (`--latest`)
@@ -101,6 +101,8 @@ splent feature:versions splent_feature_auth --status
   Latest (GH): v1.2.7
   Status:      ⚠  4 behind
 ```
+
+`--status` looks for the feature in `features`, `features_dev` and `features_prod`. A feature the product does not declare shows `Declared:    (not declared)` and `Status:      not declared`. `(editable)` means it is declared without a version.
 
 ### Check forge/PyPI sync (`--diff`)
 
@@ -146,8 +148,10 @@ splent feature:versions --all
   splent_feature_mail                    v0.9.1          v0.9.1          ✔ up to date
   splent_feature_profile                 (editable)      v1.0.0          (editable)
 
-  💡 Set GITHUB_TOKEN to avoid rate limits.
+  💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.
 ```
+
+A feature whose repository is not on the forge (for example an unpushed local feature) shows `(not on forge)` in the Status column, and any other forge error shows `unknown`. The table carries on with the remaining features.
 
 ---
 

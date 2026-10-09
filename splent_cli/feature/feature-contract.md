@@ -73,9 +73,29 @@ The command does the following.
 No version bump. No git tag. No publish.
 
 {: .note }
-After writing the contract, the command checks if `config.py` is missing or stale and offers to run `feature:inject-config` to regenerate it. On every run it also reports settings the feature reads with `os.getenv` but does not declare under `[tool.splent.config]` (credentials and framework variables such as `SPLENT_APP` are not reported).
+After writing the contract, the command checks if `config.py` is missing or stale and offers to run `feature:inject-config` to regenerate it. Missing variables are detected whatever style `config.py` reads them in (`os.getenv`, `os.environ.get` or `os.environ[...]`). A hand-written `config.py` is not offered for regeneration, because that would discard whatever else it does. The command names the missing variables and suggests adding them by hand or running `feature:inject-config <feature> --force`. On every run it also reports settings the feature reads with `os.getenv` but does not declare under `[tool.splent.config]` (credentials and framework variables such as `SPLENT_APP` are not reported).
 
 Entries you list under `requires.features_manual` and `provides.routes_manual` are merged into the inferred `requires.features` and `provides.routes`, for dependencies and routes a source scan cannot see.
+
+A rewrite keeps what you wrote by hand in the contract (its `description`, `env`, `category`, `tags` and the two `_manual` lists) and every section below it that the contract does not own, such as `[tool.splent.config]`. Preserved values may contain any character, quotes and backslashes included, and are written back escaped. If `pyproject.toml` is not valid TOML, the command stops with exit code 1 after the source scan. It shows no diff and writes nothing.
+
+```
+Error: pyproject.toml is not valid TOML (<path>):
+  <error>
+```
+
+`feature:release` and the stale-contract refresh offered by `feature:xray` and `export:puml` refuse the same file with a different message, `<path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.`
+
+### Writing to a cached copy
+
+`--write` refuses a feature that resolves to a copy in `.splent_cache`, either a pinned `name@version` snapshot or a legacy unversioned clone. Products use those copies as fetched, so they are not edited in place. The command exits 1 with this message.
+
+```
+❌ <dir> is a copy in .splent_cache, which products use as fetched and which is not edited in place.
+   Run 'splent feature:unlock <name>' to create an editable copy at the workspace root, then write its contract there.
+```
+
+The dry run still works on cached copies. A write that fails for another reason prints `❌ Could not write <path>: <error>` and exits 1.
 
 ### Feature resolution
 
@@ -84,9 +104,9 @@ The command accepts features in multiple formats.
 | Input | Resolves to |
 |-------|-------------|
 | `splent_feature_notes` | The editable feature at the workspace root, `<workspace>/splent_feature_notes/`, when it exists |
-| `splent_feature_auth` | Otherwise a cached copy: `.splent_cache/features/splent_io/splent_feature_auth/`, or the last `splent_feature_auth@*` directory in name order |
-| `splent-io/splent_feature_auth` | Same, with explicit org |
-| `splent-io/splent_feature_auth@v1.2.7` | Workspace root first, then that exact version in the cache |
+| `splent_feature_auth` | Otherwise a cached copy, `.splent_cache/features/splent_io/splent_feature_auth/`, or the last `splent_feature_auth@*` directory in name order (read-only for `--write`) |
+| `splent-io/splent_feature_auth` | Same, with explicit org (read-only for `--write` when it resolves to the cache) |
+| `splent-io/splent_feature_auth@v1.2.7` | Workspace root first, then that exact version in the cache (read-only for `--write` when it resolves to the cache) |
 
 ### Shared logic with feature:release
 
@@ -96,8 +116,10 @@ The command accepts features in multiple formats.
 
 ## Example output
 
+This is the dry run for the notes feature, whose contract is current.
+
 ```
-  feature:contract — splent_feature_auth
+  feature:contract — splent_feature_notes
   ────────────────────────────────────────────────────────────
   🔍 Scanning source code…
   Inferred contract:
@@ -106,28 +128,28 @@ The command accepts features in multiple formats.
   archetype  = "full"
 
   [tool.splent.contract.provides]
-  routes     = ["/login", "/logout", "/signup/"]
-  blueprints = ["auth_bp"]
-  models     = ["User"]
+  routes     = ["/notes", "/notes/<int:note_id>/delete"]
+  blueprints = ["notes_bp"]
+  models     = ["Notes"]
   commands   = []
-  hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
-  services   = ["AuthenticationService"]
-  signals    = ["user_registered", "user_logged_in"]
-  translations = ["en", "es"]
+  hooks      = ["layout.authenticated_sidebar"]
+  services   = ["NotesService"]
+  signals    = []
+  translations = []
   docker     = []
 
   [tool.splent.contract.requires]
-  features   = []
+  features   = ["auth"]
   features_optional = []
   env_vars   = []
-  signals    = ["profile_updated"]
+  signals    = []
 
   [tool.splent.contract.extensible]
-  services   = ["AuthenticationService"]
-  templates  = []
-  models     = ["User"]
-  hooks      = []
-  routes     = False
+  services   = ["NotesService"]
+  templates  = ["hooks/notes_sidebar.html", "notes/index.html"]
+  models     = ["Notes"]
+  hooks      = ["layout.authenticated_sidebar"]
+  routes     = True
 
   ✅ Contract is already up to date.
 ```
@@ -137,15 +159,17 @@ the check, so `feature:xray` does not offer to refresh it afterwards. That offer
 appears when a source file (`.py` or `.html` outside `tests/` and `migrations/`)
 is newer than `pyproject.toml`.
 
-When changes are detected, the output looks like this.
+When changes are detected, the output lists them after the inferred contract. Here the source gained a blueprint variable and now allows its routes to be extended.
 
 ```
   Changes detected:
-    + hooks: layout.sidebar
-    + requires.features: auth
+      ~ extensible.routes: False → True
+      + blueprints: notes_bp
 
   Dry-run — run with --write to update pyproject.toml.
 ```
+
+With `--write` the last line becomes `✅ Contract written to pyproject.toml.`
 
 ---
 

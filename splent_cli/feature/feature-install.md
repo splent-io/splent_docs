@@ -85,7 +85,7 @@ splent feature:install drorganvidez/fake_users --editable --dev
 | Step | What happens | Delegated to |
 |------|-------------|-------------|
 | **Version selection** | Fetches the newest semver tags (up to ten) from the forge and presents a numbered list. Default is latest. Skipped if `--version` is passed. | `_get_available_versions()` |
-| **Clone** | Downloads to `.splent_cache/` if not already cached. Skipped if version is already in cache. | `feature:clone` |
+| **Clone** | Fetches exactly that version into `.splent_cache/` when it is not cached yet, with no fallback to the default branch. A version whose tag does not exist is refused with `<feature> has no version <version> on the forge, so nothing was installed.` and exit 1. Nothing is cached or pinned. Skipped if the version is already in cache. | `feature:clone` |
 | **Dependency check** | Reads `[tool.splent.contract.requires].features` from the feature's `pyproject.toml`. If any are missing from the product, prompts to install them first (recursive). | See [Dependency resolution](#dependency-resolution) |
 | **Attach** | Adds `ns/feature@version` to `pyproject.toml`, creates versioned symlink, runs `pip install -e` in the web container, triggers Flask reload. | `feature:attach` |
 | **Env merge** | Generates and merges `.env` files so new variables (ports, upstream hosts) are available. | `product:env --generate + --merge` |
@@ -106,7 +106,7 @@ splent feature:install drorganvidez/fake_users --editable --dev
 
 | Step | What happens | Delegated to |
 |------|-------------|-------------|
-| **Clone** | `git clone` to workspace root (latest tag, or the default branch when there is none), SSH first and HTTPS as fallback. Skipped if directory already exists. | `git clone` |
+| **Clone** | `git clone` to workspace root (latest tag, or the default branch when there is none), SSH first and HTTPS as fallback. Skipped if directory already exists. A fresh clone is then switched to `main` with its full history and the standard fetch refspec, as `feature:unlock` does. If that fails, it prints `Could not switch <short> to its main branch.` and the install goes on, with the working copy left at the release it was cloned from. | `git clone` |
 | **Dependency check** | Same as pinned. Reads contract, prompts for missing dependencies. | See [Dependency resolution](#dependency-resolution) |
 | **Add** | Adds `ns/feature` (no version) to `pyproject.toml`, creates symlink, runs `pip install -e`, triggers Flask reload. | `feature:add` |
 | **Env merge** | Same as pinned. | `product:env` |
@@ -144,6 +144,7 @@ The UVL defines the variability model of the SPL, which features *can* coexist a
 - Source. `[tool.splent.contract.requires].features` in the feature's `pyproject.toml`
 - Compared against. All features declared in the product's `pyproject.toml` (across `features`, `features_dev`, and `features_prod`)
 - Matching. By short name (e.g. `"auth"` matches `splent-io/splent_feature_auth` or `splent-io/splent_feature_auth@v1.5.7`)
+- Namespace. A missing dependency is installed from the namespace of its declaration in any product of the workspace, spelled as there. Failing that it uses the namespace of its copy in `.splent_cache`, then of an editable copy at the workspace root, then `splent-io`. It is never taken from the namespace of the feature that requires it.
 
 ---
 
@@ -163,7 +164,7 @@ The UVL defines the variability model of the SPL, which features *can* coexist a
 ## Requirements
 
 - A product must be selected (`splent product:select`).
-- `SPLENT_APP` must be set. `SPLENT_ENV` is optional and defaults to `dev`. It selects the environment (dev or prod) used for the dependency check, the env merge and the Docker services.
+- `SPLENT_APP` must be set. `SPLENT_ENV` is optional and defaults to `dev`. It selects the environment (dev or prod) used for the env merge and the Docker services. The dependency check reads all three lists whatever `SPLENT_ENV` is.
 - For pinned mode, the forge (`git.splent.io` by default) must be reachable, to fetch tags and clone, unless `--version` names a version already in the cache.
 - For editable mode, the repository must be accessible via SSH or HTTPS.
 

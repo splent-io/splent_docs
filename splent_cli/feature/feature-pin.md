@@ -62,8 +62,9 @@ After running `feature:release` on editable features, this command updates the p
 For each editable feature (no `@version`) declared in `pyproject.toml`, the command does the following.
 
 1. Scans `.splent_cache/features/<org>/` for versioned directories matching the feature name.
-2. Sorts by semver and selects the highest version.
+2. Sorts by version and selects the highest. `v1.10.0` is above `v1.9.0`, and a final release is above its own pre-release (`v1.2.3` above `v1.2.3-rc1`). Folders whose suffix is not a version are ignored.
 3. Updates the entry from `splent-io/splent_feature_name` to `splent-io/splent_feature_name@vX.Y.Z`.
+4. Records the PyPI name of that version in `[tool.splent.distributions]` when it is not the feature's own, as [`feature:attach`](/cli/feature/attach) does. `--dry-run` writes nothing.
 
 Features that have no cached version are skipped with a warning.
 

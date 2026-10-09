@@ -26,7 +26,7 @@ splent feature:attach <namespace>/<feature_name> <version> [--dev | --prod]
 | `--dev` | Add to `features_dev` (development only). |
 | `--prod` | Add to `features_prod` (production only). |
 
-If neither `--dev` nor `--prod` is given, the command auto-detects the scope from the feature's contract. When `[tool.splent.contract].env` is set in the feature's `pyproject.toml` (e.g. `env = "dev"`), the feature is automatically added to the corresponding `features_dev` or `features_prod` list. If no contract env is declared, the feature is added to `features` (all environments).
+If neither `--dev` nor `--prod` is given, the command auto-detects the scope from the feature's contract. When `[tool.splent.contract].env` is set in the feature's `pyproject.toml` (e.g. `env = "dev"`), the feature is automatically added to the corresponding `features_dev` or `features_prod` list. If no contract env is declared, a feature already declared in the product keeps the list or lists it is in, so a new version of a dev-only feature stays in `features_dev`. A feature declared for the first time is added to `features` (all environments).
 
 ---
 
@@ -61,7 +61,7 @@ This command does the following.
 
 1. Checks that the feature version is in the local cache. If it is not, fetches it with [`feature:clone`](/cli/feature/clone) first (`<feature>@<version> is not in the cache yet, fetching it.`) and stops only if that fails.
 2. Auto-detects the environment scope from `[tool.splent.contract].env` in the feature's `pyproject.toml` (unless `--dev` or `--prod` is explicitly passed).
-3. Adds `<namespace>/<feature_name>@<version>` to the appropriate list (`features`, `features_dev`, or `features_prod`) in the product's `pyproject.toml`, keeping whichever namespace spelling (`splent-io` or `splent_io`) the product already uses. Any previous declaration of the feature, in any list, version or spelling, is replaced together with its symlink.
+3. Adds `<namespace>/<feature_name>@<version>` to the appropriate list (`features`, `features_dev`, or `features_prod`) in the product's `pyproject.toml`, keeping whichever namespace spelling (`splent-io` or `splent_io`) the product already uses. Any previous declaration of the feature is replaced together with its symlink. That covers another version or spelling, and another list when `--dev`, `--prod` or the contract env picks one. Without them the feature stays in the list it was declared in. `feature:release --attach` and `feature:install --pinned` do the same.
 4. Records the PyPI name of the version when it is not the feature's own. A feature released under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) (its `[project].name`, for instance `splent-feature-notes-alice`) is written to the product's `[tool.splent.distributions]`, which is how the production image knows what to install from PyPI. Nothing is written for a feature published under its own name. [`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) forget the entry.
    ```toml
    [tool.splent.distributions]

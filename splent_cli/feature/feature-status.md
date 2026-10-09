@@ -117,7 +117,7 @@ Commands that take a feature out of the product are blocked while its migrations
 | Blocked command | Blocked in state | Required action first |
 |----------------|------------------|----------------------|
 | `feature:remove` | `migrated` | `splent db:rollback <feature>` |
-| `feature:detach` | `migrated`, `active` | `splent db:rollback <feature>` |
+| `feature:detach` | `migrated` | `splent db:rollback <feature>` |
 
 Use `--force` to bypass these guards when you know what you're doing.
 
@@ -200,6 +200,12 @@ splent feature:status --fix
     [✖] pip: not pip-installed
     Fixing pip → installing splent_feature_mail...
     ✔ pip install fixed.
+```
+
+A pinned feature is never installed from a checkout at the workspace root that shares its name. When its snapshot is missing, the fix prints this line instead.
+
+```
+    ✖ Pinned snapshot <name>@<version> not found at <path>. Run 'splent product:resolve' to fetch it.
 ```
 
 ---

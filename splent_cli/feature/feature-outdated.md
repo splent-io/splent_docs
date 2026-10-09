@@ -77,7 +77,7 @@ Status values.
 | `✔ latest` | The pinned version is already the latest. |
 | `? unreachable` | Could not read the tags of this feature from the forge (or it has none). |
 
-When `--upgrade` is passed, all outdated features are upgraded by delegating to `feature:upgrade --yes` for each one.
+When `--upgrade` is passed, all outdated features are upgraded by delegating to `feature:upgrade --yes` for each one. A failed upgrade prints `❌ Failed to upgrade <feature>` and the others still go through. The command exits 1 if any of those upgrades fails.
 
 ---
 
@@ -85,6 +85,7 @@ When `--upgrade` is passed, all outdated features are upgraded by delegating to 
 
 - Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate the forge API calls and avoid anonymous rate limits.
 - Only checks pinned features (with `@version`). Editable features are skipped.
+- The forge org is always queried in its dash form (`splent-io`), whether the product declares `splent_io/...` or `splent-io/...`.
 - To upgrade a single feature, use `feature:upgrade <feature>` directly.
 
 ---

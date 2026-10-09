@@ -127,7 +127,9 @@ splent feature:impact notes_tags
 
 ## Environment-aware
 
-The command reads `SPLENT_ENV` and includes features from `features_dev` or `features_prod` accordingly. A feature declared only in `features_dev` will appear in the graph when `SPLENT_ENV=dev`.
+The command reads `SPLENT_ENV` and includes features from `features_dev` or `features_prod` accordingly. A feature declared only in `features_dev` will appear in the graph when `SPLENT_ENV=dev`. The long forms `development` and `production` work too.
+
+When `SPLENT_ENV` is unset, only `[tool.splent].features` is read, as at runtime. Naming a feature declared only in `features_dev` or `features_prod` then prints `'<feature>' is not declared in this product.` and exits 1, and such features are left out of the graph. Set `SPLENT_ENV` (the product's `.env` normally does) to include it. This differs from `feature:xray` and `feature:install`, which assume `dev` when the variable is unset.
 
 ---
 

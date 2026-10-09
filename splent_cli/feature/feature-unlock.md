@@ -23,7 +23,7 @@ splent feature:unlock [<feature_name>] [--all] [--force]
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<feature_name>` | Feature to convert, by its package name (`splent_feature_auth` or `splent-io/splent_feature_auth`). Looked up in `features`, `features_dev` and `features_prod`. |
-| `--all` | Convert every versioned feature declared in `pyproject.toml`. When at least one is converted, runs `product:resolve` and `product:restart` afterwards. |
+| `--all` | Convert every versioned feature declared in `pyproject.toml`. When at least one is converted, runs `product:resolve` and `product:restart` afterwards, and exits 1 when any feature could not be converted. |
 | `--force` | Accepted, but currently has no effect (see below). |
 
 ---
@@ -61,6 +61,9 @@ For each versioned feature, this command does the following.
 1. Copies the versioned snapshot from `.splent_cache/` to the **workspace root** (`/workspace/<feature_name>/`).
 2. Unlocks files (restores write permissions, since cached features are read-only).
 3. Points the Git remote `origin` at the configured forge (SSH when an SSH key can reach it, `ssh://git@git.splent.io:2223/...` by default; HTTPS otherwise), restores the normal branch fetch refspec, fetches, switches to `main` and pulls. This also repoints a checkout cloned from a previous forge.
+   - The working copy must be a git repository of its own. A directory at the workspace root that is not one, or that sits inside another repository, is refused with `<path> is not a git repository of its own, so its remote and branch were left alone. Move it aside and run the command again.`
+   - A shallow copy is fetched in full (`git fetch --unshallow`).
+   - When `origin` pointed at another namespace (a fork), the command prints `origin pointed at <old> and now points at <new>. Add the old one back with 'git remote add' if you still need it.` Both URLs are shown without any credentials.
 4. Removes the `@version` from `pyproject.toml`.
 5. Replaces the versioned symlink (`→ cache`) with an editable symlink (`→ workspace root`).
 6. Runs `pip install -e` in the web container so the running Flask process picks up the new path. **No manual restart needed**.
@@ -68,6 +71,8 @@ For each versioned feature, this command does the following.
 8. Checks, through the forge API and only when a token is set, whether you can push to the repository, and if not suggests [`feature:fork`](/cli/feature/fork).
 
 If the Git step fails, a copy made by this run is removed again, so a feature is never left half converted.
+
+When a conversion fails (no cached snapshot, a failed copy or a failed Git step), the command exits 1. With `--all`, the features that did convert are still resolved and restarted, and then it exits 1.
 
 Features that are already editable (no `@version`) are reported as `already editable` and skipped.
 

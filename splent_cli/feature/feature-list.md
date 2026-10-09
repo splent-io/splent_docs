@@ -53,7 +53,9 @@ Reads the active product's `pyproject.toml` and displays features from three gro
 | **Dev only** | `[tool.splent].features_dev` | Only when the product runs in dev (`SPLENT_ENV=dev`, or `--dev` on `product:up`) |
 | **Prod only** | `[tool.splent].features_prod` | Only when the product runs in prod (`SPLENT_ENV=prod`, or `--prod` on `product:up`) |
 
-Empty groups are hidden from the output.
+Empty groups are hidden from the output. When no group has any feature, the command prints `ℹ️  No features declared in pyproject.toml.` instead.
+
+A malformed `pyproject.toml` stops the command with a clean error and exit 1, for example `Error: Invalid TOML in <path>: <detail>` or `Error: [tool.splent.features_dev] in <path> must be a list, got str`.
 
 ---
 

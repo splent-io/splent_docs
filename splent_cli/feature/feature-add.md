@@ -26,7 +26,7 @@ splent feature:add <namespace>/<feature_name> [--dev | --prod]
 | `--dev` | Add to `features_dev` (development only). |
 | `--prod` | Add to `features_prod` (production only). |
 
-If neither `--dev` nor `--prod` is given, the command auto-detects the scope from the feature's contract. When `[tool.splent.contract].env` is set in the feature's `pyproject.toml` (e.g. `env = "dev"`), the feature is automatically added to the corresponding `features_dev` or `features_prod` list. If no contract env is declared, the feature is added to `features` (all environments).
+If neither `--dev` nor `--prod` is given, the command auto-detects the scope from the feature's contract. When `[tool.splent.contract].env` is set in the feature's `pyproject.toml` (e.g. `env = "dev"`), the feature is automatically added to the corresponding `features_dev` or `features_prod` list. If no contract env is declared, a feature already declared in the product (pinned, for example) keeps the list or lists it is in. A feature declared for the first time is added to `features` (all environments).
 
 ---
 

@@ -89,7 +89,7 @@ splent feature:order --short
 
 ## Description
 
-Reads the feature list from the active product's `pyproject.toml` and reorders it using a stable Kahn topological sort driven by the UVL constraints (`profile => auth`, `confirmemail => mail`, etc.).
+Reads the features the active product loads from its `pyproject.toml` (`features` plus the list for `SPLENT_ENV`) and reorders them using a stable Kahn topological sort driven by the UVL constraints (`profile => auth`, `confirmemail => mail`, etc.).
 
 This is exactly the order used by these commands.
 
@@ -201,7 +201,8 @@ splent feature:order --json
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
 - The product's SPL model must be on disk for constraint resolution, either the working copy `splent_spl_<name>/` or the cache `.splent_cache/spls/<name>@<version>/` (run [`spl:fetch`](/cli/spl/fetch) if it is missing), or, for a legacy product, `<product>/uvl/<file>` from `[tool.splent.uvl].file`. Without it the order falls back to `pyproject.toml` (`No UVL found — preserving pyproject.toml order`), and `--reverse` stops with an error.
-- Only `[tool.splent].features` is ordered; `features_dev` and `features_prod` are not listed.
+- The list ordered is `[tool.splent].features` plus `features_dev` or `features_prod` for the environment in `SPLENT_ENV`, the same list `FeatureManager` loads. With `SPLENT_ENV` unset only `[tool.splent].features` is ordered.
+- A malformed `pyproject.toml` prints `❌ Invalid TOML in <path>: <detail>` and exits 1.
 
 ---
 

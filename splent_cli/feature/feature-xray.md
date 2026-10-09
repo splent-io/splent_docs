@@ -59,7 +59,7 @@ splent feature:xray splent_feature_auth       # Single feature, all sections
 splent feature:xray --hooks                   # All features, hooks only
 splent feature:xray --commands                # All features, commands only
 splent feature:xray --signals                 # All features, signals only
-splent feature:xray splent_feature_auth --services --models
+splent feature:xray splent_feature_auth --services  # Single feature, services only
 splent feature:xray --validate                # Run all validation checks
 ```
 
@@ -67,7 +67,7 @@ splent feature:xray --validate                # Run all validation checks
 
 ## Output
 
-Before reading anything, the command refreshes the contracts of features whose source changed since their contract was written. Then it prints the product layout, one section per feature, and a summary.
+Before reading anything, the command checks the editable features (those declared without a version, read from their checkout at the workspace root) for a stale contract, one whose source changed since the contract was written. Pinned features are not checked. When it finds any, it lists them and asks `Update stale contracts now?`. Answering yes refreshes them, as `feature:contract --write` does. The command asks only when an answer can be read, from a terminal or from input piped into it. With no input to read (`/dev/null` or an empty pipe, as in CI), or when the input ends before an answer, it prints `Run: splent feature:contract <feature> --write` instead and reads the contracts as they are. Then it prints the product layout, one section per feature, and a summary.
 
 ```
   Feature X-Ray — my_first_app
@@ -139,7 +139,7 @@ Each failure is printed as its own line (for example `  ❌ Model 'User' — col
 
 ## Description
 
-`feature:xray` reads each feature's contract (`[tool.splent.contract]` in `pyproject.toml`), including services, models, routes, hooks, commands, and signals, and its `[tool.splent.refinement]` section, to produce a complete picture of the product's integration surface. The features are those of `[tool.splent].features` plus the list for `SPLENT_ENV` (default `dev`).
+`feature:xray` reads each feature's contract (`[tool.splent.contract]` in `pyproject.toml`), including services, models, routes, hooks, commands, and signals, and its `[tool.splent.refinement]` section, to produce a complete picture of the product's integration surface. The features are those of `[tool.splent].features` plus the list for `SPLENT_ENV` (default `dev`). A pinned entry (`name@version`) is read from the product's `features/<namespace>/<name>@<version>` symlink or that exact cache snapshot, in the entry's own namespace. The editable checkout at the workspace root is read only for unversioned entries.
 
 It is useful for the following.
 

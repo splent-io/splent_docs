@@ -78,6 +78,6 @@ each repo's latest tag and description.
 
 - Build the local index once with `splent marketplace:index --local`
   (offline, instant) or `splent marketplace:index` (from the forge).
-- Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate live mode and see private repos. The hint the command prints still names `GITHUB_TOKEN`.
+- Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate live mode and see private repos. Without a token, live mode ends with a hint naming the variable for the configured forge, `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN` when the forge is github.com).
 - For the full contract card of a result, use `feature:info <name>`; to
   install it, `feature:install <org>/<repo>`.

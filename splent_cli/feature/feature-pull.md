@@ -43,13 +43,18 @@ splent feature:pull splent_io/splent_feature_auth
 ```
 Pulling 4 editable feature(s):
 
-  ✔  splent_io/splent_feature_auth    Already up to date.
-  ✔  splent_io/splent_feature_redis   Updating a1b2c3d..e4f5g6h
-  ✖  splent_io/splent_feature_mail    not a git repo
-  ✔  splent_io/splent_feature_profile Already up to date.
+  ✔  splent_io/splent_feature_auth  Already up to date.
+  ✔  splent_io/splent_feature_redis  Updating a1b2c3d..e4f5a6b
+Fast-forward
+ src/splent_io/splent_feature_redis/config.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  ✖  splent_io/splent_feature_mail  not a git repo
+  ✔  splent_io/splent_feature_profile  Already up to date.
 
 3/4 pulled successfully.
 ```
+
+Each line shows what git printed, in full, so a feature that moved forward lists the files it changed. When any feature fails, the command exits 1.
 
 ---
 
@@ -60,7 +65,7 @@ Finds the editable features at the workspace root (`<workspace>/splent_feature_*
 `<feature_name>` accepts both `namespace/feature_name` and plain `feature_name` formats, with or without the `splent_feature_` prefix. If the namespace is omitted, all editable copies matching the feature name are pulled regardless of namespace. For any other git command, use [`feature:git`](/cli/feature/git).
 
 {: .note }
-If a feature has uncommitted local changes, `--ff-only` will refuse to pull and report an error. Commit or stash changes before pulling.
+The pull fails if the feature has local commits that diverge from the remote, because `--ff-only` never merges. It also fails if uncommitted changes touch files the incoming commits change, since git will not overwrite them. Uncommitted changes to other files do not block it. Commit, stash or rebase first, then pull again.
 
 ---
 

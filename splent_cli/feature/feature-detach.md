@@ -35,12 +35,15 @@ splent feature:detach splent-io/splent_feature_auth v1.2.7
 
 This command does the following.
 
-1. Checks that no other installed feature depends on `<feature_name>` (dependency guard).
-2. Checks that the feature has not had migrations applied (migration state guard).
-3. Drops the `@version` pin from the matching entry in `features`, `features_dev` or `features_prod` in `pyproject.toml`, leaving the bare `<namespace>/<feature_name>` (editable) entry in its place. Delete that line, or [`feature:remove`](/cli/feature/remove) it, if the feature should leave the product altogether.
-4. Removes the versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
-5. Removes the feature entry from `splent.manifest.json`.
-6. Uninstalls the feature via `pip uninstall` in the web container and triggers Flask reload.
+1. Checks that the namespace, name and version are valid, as [`feature:remove`](/cli/feature/remove) does. An invalid version prints `Invalid version '...'. Use letters, digits, '.', '-' and '_' only, as in v1.2.0.` and exits 1.
+2. Checks that `<feature_name>@<version>` is declared in `pyproject.toml` (see [Requirements](#requirements)).
+3. Checks that no other installed feature depends on `<feature_name>` (dependency guard).
+4. Checks that the feature has not had migrations applied (migration state guard).
+5. Drops the `@version` pin from the matching entry in `features`, `features_dev` or `features_prod` in `pyproject.toml`, leaving the bare `<namespace>/<feature_name>` (editable) entry in its place. Delete that line, or [`feature:remove`](/cli/feature/remove) it, if the feature should leave the product altogether.
+   Any `[tool.splent.distributions]` entry for the feature is dropped too, since an editable checkout is never installed from PyPI.
+6. Removes the versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
+7. Removes the feature entry from `splent.manifest.json`.
+8. Uninstalls the feature via `pip uninstall` in the web container and triggers Flask reload.
 
 The running application picks up the removal automatically. No restart or `product:derive` needed. `.splent_cache` is left untouched. The versioned snapshot remains available for reuse.
 
@@ -50,7 +53,7 @@ The running application picks up the removal automatically. No restart or `produ
 
 ### Dependency guard
 
-If another installed feature declares `<feature_name>` in its `[tool.splent.contract.requires].features`, the command aborts.
+If another installed feature declares `<feature_name>` in its `[tool.splent.contract.requires].features` or `features_manual`, the command aborts. Requirements are matched by short name (`auth`), and pinned features are checked too.
 
 ```
   Cannot detach 'auth': the following features depend on it:
@@ -60,10 +63,10 @@ If another installed feature declares `<feature_name>` in its `[tool.splent.cont
 
 ### Migration state guard
 
-If the feature has state `migrated` or `active` in `splent.manifest.json`, the command aborts.
+If the feature has state `migrated` in `splent.manifest.json`, the command aborts. `active` is not a blocker, because the framework marks every feature active on each start.
 
 ```
-  auth has migrations applied (state: active).
+  auth has migrations applied (state: migrated).
   Roll them back first: splent db:rollback splent_feature_auth --steps 999
   Or use --force.
 ```
@@ -85,7 +88,8 @@ Roll back the feature's migrations before detaching to avoid leaving orphaned ta
 - A product must be selected (`splent product:select`).
 - `SPLENT_APP` must be set.
 - `pyproject.toml` must exist in the product root.
-- The version is not checked against what is linked. The pin is dropped wherever `pyproject.toml` has it, the symlink and the manifest entry are removed if present, and `removed from pyproject.toml` is reported either way.
+- The namespace, name and version are validated first, as for `feature:remove` (`Invalid version '...'. Use letters, digits, '.', '-' and '_' only, as in v1.2.0.`).
+- The `<feature_name>@<version>` must be declared in `pyproject.toml`. Otherwise the command prints `<short>@<version> is not attached to this product. Declared: <entries>.` (or `<short> is not declared in this product under '<namespace>'.`) and exits 1 with no change.
 
 ---
 
