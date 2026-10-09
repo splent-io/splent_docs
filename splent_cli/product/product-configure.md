@@ -100,7 +100,7 @@ Blocked features are shown in red and cannot be selected.
 
 ## Example output
 
-With the sample line `sample_splent_spl`, whose `session_type` is a mandatory alternative group:
+With the sample line `sample_splent_spl`, whose `session_type` is a mandatory alternative group.
 
 ```
   SPL Configurator — sample_splent_spl

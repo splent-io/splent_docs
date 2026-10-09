@@ -50,7 +50,7 @@ routes    = true
 | `templates` | Jinja templates overridable by a refiner's blueprint |
 | `models` | SQLAlchemy models extendable with mixin columns/methods |
 | `hooks` | Template hooks that can be replaced (not just appended to) |
-| `routes` | If `true`, refiners can add new routes to this feature's blueprint |
+| `routes` | If `true`, refiners can add new routes to this feature's blueprint. The framework imports the refiner's routes module just before this feature registers its blueprint, and that module should import only this feature's blueprint. |
 
 ---
 

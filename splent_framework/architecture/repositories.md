@@ -80,12 +80,14 @@ class UserRepository(BaseRepository):
 |--------|---------|-------------|
 | `create(commit=True, **kwargs)` | `T` | Create and persist |
 | `get_by_id(id)` | `T \| None` | Find by primary key |
-| `get_by_column(column, value)` | `list[T]` | Find all matching |
+| `get_by_column(column, value)` | `list[T]` | Find all rows where the column equals value |
 | `get_or_404(id)` | `T` | Find or HTTP 404 |
 | `update(id, **kwargs)` | `T \| None` | Update and commit |
 | `delete(id)` | `bool` | Delete by primary key |
-| `delete_by_column(column, value)` | `bool` | Delete all matching |
+| `delete_by_column(column, value)` | `bool` | Delete all rows where the column equals value |
 | `count()` | `int` | Total rows |
+
+`get_by_column` and `delete_by_column` accept a mapped column, a relationship or a hybrid property. Any other name, such as a class constant, `__tablename__`, a method or a misspelled attribute, raises `ValueError` and touches no rows.
 
 ---
 

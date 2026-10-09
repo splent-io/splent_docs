@@ -71,12 +71,29 @@ lists.
 Built from nh3's own list rather than written out here, so the day an element
 turns out to be dangerous the library takes it away too. On top of that, the following apply.
 
-- `id` and `class` are allowed on anything. They carry the heading anchors,
-  the plugins' markup, the highlighter's token names and whatever a migrated
-  body was styled with. Neither can execute anything.
-- `<input>` is allowed, and only as a checkbox, which is what a task list is.
-  Anything else would be a form pointing somewhere of the author's choosing.
+- `id`, `class`, `lang` and `title` are allowed on anything. `id` and
+  `class` carry the heading anchors, the plugins' markup, the highlighter's
+  token names and whatever a migrated body was styled with. `lang` and
+  `title` are the generic attributes nh3 allows by default, which an
+  explicit attribute list would otherwise drop, so they are listed too.
+  None of them can execute anything.
+- `<input>` is allowed only as a checkbox, which is what a task list is.
+  Every input that survives is rewritten as `type="checkbox" disabled`, so a
+  body cannot show a text or password box either. Anything else would be a
+  form pointing somewhere of the author's choosing.
 - URLs may be `http`, `https` or `mailto`.
+
+### Links that leave the site
+
+`render_markdown(body_md, external_links_new_tab=True)` makes links with an
+absolute `http` or `https` address open in a new tab, with
+`target="_blank"`. It is off by default, because the feature that owns the
+material decides it. Every link already carries `rel="noopener noreferrer"`
+from nh3. An author cannot choose a target, since the allowlist removes any
+target a body writes. The rewrite reads each link's attributes by name and
+runs after sanitising. Its result is then sanitised a second time, with
+`target` allowed on `<a>` only as `_blank`, so nothing the rewrite does can
+turn text into markup.
 
 ---
 

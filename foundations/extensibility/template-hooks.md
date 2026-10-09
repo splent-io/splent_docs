@@ -199,7 +199,7 @@ Product-level hooks start with `layout.`. Feature-level hooks start with the fea
 Sometimes a page has its own default markup for a slot and only wants to
 step aside when a feature contributes something. Iterating
 `get_template_hooks` cannot tell an empty contribution from an absent one, so
-the framework also exposes `render_template_hooks(name)`: it calls every hook
+the framework also exposes `render_template_hooks(name)`. It calls every hook
 of the slot and returns their joined output as one `Markup` string. Empty
 means nobody rendered anything (no feature registered, or every registered
 hook returned `""` for this page).

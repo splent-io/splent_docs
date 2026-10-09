@@ -66,6 +66,8 @@ splent_feature_auth/
     └── .env.example            # Defaults, one per variable
 ```
 
+At startup only the features the product declares are put on `sys.path`, through the product's `features/<org>/` links. A sibling feature that is not declared cannot be imported, in development as in production, and the framework never writes into `.splent_cache`.
+
 ---
 
 ## Docker infrastructure

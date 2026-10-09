@@ -199,7 +199,7 @@ splent check:infra
   [OK] 1 feature stack(s) isolate per product
 ```
 
-Every rule above is reported here, against the compose file **as written**:
+Every rule above is reported here, against the compose file **as written**.
 `docker compose config` resolves `${ELASTICSEARCH_HOST_PORT}` to a number,
 which is indistinguishable from a hardcoded one, so the check that matters
 most can only be made before substitution.

@@ -70,6 +70,8 @@ def init_feature(app):
 
 `refine_service` builds a merged class inheriting from both `NotesServiceWithTags` and `NotesService`, so `super()` works correctly. Routes using `service_proxy("NotesService")` automatically get the merged class.
 
+`refine_service` accepts three shapes. A plain class without `__init__` is merged with the base service, so its methods win and `super()` reaches the base. A class that already subclasses the base service (for example `class NotesServiceWithTags(NotesService)`) is registered as is. `refine_service` does not support `__init__` in a class that does not subclass the base service (for example one that derives from `BaseService` and passes its own repository). It is rejected at startup with `FeatureError`, because once merged its `super().__init__(...)` would reach the base service's `__init__`. Either drop `__init__`, or subclass the base service directly.
+
 ---
 
 ## See also

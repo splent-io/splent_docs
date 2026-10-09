@@ -48,7 +48,7 @@ beats everything. A product with no home country sets
 
 ## Writing a translatable string
 
-In a template and in ordinary request-time code, `_()`:
+In a template and in ordinary request-time code, use `_()`.
 
 ```python
 from flask_babel import gettext as _
@@ -146,8 +146,10 @@ It falls back rather than failing. It tries the exact locale, then the base
 language so `pt-BR` finds `pt`, then the first variant written. A plain
 value with no language tags is used for every language, which is right for
 a proper noun and wrong for a sentence. A value is only split when **every**
-piece carries a tag, so a label containing a colon, a URL or a time of day
-is left alone.
+piece carries a real language tag, one Babel knows such as `es`, `en`,
+`pt-BR` or `pt_BR`. A value with a single tag is split only when that tag
+is a language the product serves. So `Lab: software engineering`,
+`Tel:+34 954 55 00 00`, a URL or a time of day is left alone.
 
 ---
 
@@ -155,7 +157,7 @@ is left alone.
 
 The compiled `.mo` is what gettext reads, and it must be committed and
 packaged. It was ignored in git and missing from `MANIFEST.in` once, and
-the result was that **every released feature shipped untranslated**: the
+the result was that **every released feature shipped untranslated**. The
 `.po` travelled and nothing read it. Development installs the checkout in
 place and reads whatever the last `--compile` left on disk, which is why
 every workspace looked translated and every product answered in English.

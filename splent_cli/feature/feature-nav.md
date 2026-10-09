@@ -81,7 +81,7 @@ def inject_context_vars(app):
 | `href`    | yes | Target URL or path (e.g. `"/blog"`). |
 | `order`   | no  | Sort weight; lower comes first. Defaults to `100`. |
 | `icon`    | no  | Optional icon identifier for themes that render icons. Defaults to `None`. |
-| `children` | no | Sub-entries rendered as a dropdown under the entry: a list of `{"label", "href"}` dicts, or a zero-argument callable returning that list. A callable is resolved on every render, so an entry can list content that changes at runtime without re-registering. Defaults to `None` (a plain link). |
+| `children` | no | Sub-entries rendered as a dropdown under the entry, as a list of `{"label", "href"}` dicts, or a zero-argument callable returning that list. A callable is resolved on every render, so an entry can list content that changes at runtime without re-registering. Defaults to `None` (a plain link). |
 
 The call is **idempotent by `key`**. Registering the same key twice does not
 create a duplicate entry; the last registration wins.
@@ -91,8 +91,10 @@ create a duplicate entry; the last registration wins.
 An entry stays a link (it works with the keyboard and without JavaScript);
 its children open under it on hover, focus or the caret button, and simply
 follow it in the stacked mobile menu. The theme resolves a callable through
-`resolve_children(item)`, which never raises. A lookup that fails (no
-database yet) renders a plain link. A child may carry `"current": true` to
+`resolve_children(item)`, which never raises. Any iterable of entries is
+accepted, a list or a generator for example. A lookup that fails (no
+database yet), or that returns something that is not a list of entries,
+renders a plain link. A child may carry `"current": true` to
 be highlighted.
 
 ```python

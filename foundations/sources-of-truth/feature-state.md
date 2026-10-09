@@ -115,7 +115,9 @@ declared  →  installed  →  migrated  →  active
 | `installed` | Environment | Python package installed, code is importable |
 | `migrated` | Persistence | Database schema applied, tables exist |
 | `active` | Runtime | Blueprints registered, routes exposed, fully operational |
-| `disabled` | Runtime | Reserved: installed (possibly migrated) but not meant to be activated. Nothing sets it yet and the framework does not skip it |
+| `disabled` | Runtime | Reserved. Installed (possibly migrated) but not meant to be activated. Nothing sets it yet and the framework does not skip it |
+
+`active` requires `migrated`. A boot from `db:upgrade` or another CLI command before migrations ran no longer skips `migrated`.
 
 For the full lifecycle diagram and detailed state descriptions, see [Feature lifecycle](/foundations/feature-lifecycle).
 
@@ -131,7 +133,7 @@ For the full lifecycle diagram and detailed state descriptions, see [Feature lif
 | `splent feature:detach` | Entry removed |
 | `00_install_features.sh` | State advanced to `installed` |
 | `04_handle_migrations.sh` | State advanced to `migrated` |
-| Flask startup | State advanced to `active` |
+| Flask startup | Once every feature has loaded and the template overrides are applied, each feature is advanced to `active`, but only from `migrated` or later. A feature that ships no `migrations/` directory is advanced from any state. A failed start writes nothing. |
 
 ---
 
@@ -141,7 +143,7 @@ For the full lifecycle diagram and detailed state descriptions, see [Feature lif
 |----------|--------------|-----|
 | `feature:status` | Full manifest | Displays lifecycle progress table |
 | Startup scripts (`00_install_features.sh`, `04_handle_migrations.sh`) | Nothing (write only) | `00_install_features.sh` decides with `pip show` and the feature's path, then records `installed`. `04_handle_migrations.sh` runs `splent db:upgrade`, which records `migrated` |
-| `splent_framework` (FeatureManager) | Nothing (writes only) | Advances each feature to `active` after it loads, when the CLI is installed |
+| `splent_framework` (FeatureManager) | Each feature's state | After a successful boot, advances to `active` every feature already migrated (or without migrations), when the CLI is installed |
 | `doctor` | Full manifest | Cross-references against `pyproject.toml` for consistency |
 
 ---

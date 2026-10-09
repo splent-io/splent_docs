@@ -19,6 +19,7 @@ site is built with, and explicit `{: #id }` attributes are honoured.
 
 from __future__ import annotations
 
+import posixpath
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -116,6 +117,23 @@ class Page:
         return "/" + rel
 
     @property
+    def served_url(self) -> str:
+        """The URL a browser shows for the page, trailing slash included.
+
+        A declared permalink is served exactly as written. Without one, the
+        site-wide ``permalink: pretty`` style serves the page as a directory,
+        so ``getting-started.md`` lives at ``/getting-started/``. The trailing
+        slash matters, because a browser resolves relative links against it.
+        """
+        link = self.front.get("permalink")
+        if link:
+            return link
+        rel = self.path.relative_to(DOCS_ROOT).with_suffix("").as_posix()
+        if rel == "index":
+            return "/"
+        return "/" + rel + "/"
+
+    @property
     def title(self) -> str | None:
         return self.front.get("title")
 
@@ -186,6 +204,11 @@ KNOWN_NAV_ORDER_CLASHES = {
 }
 
 
+def _url_dir(url: str) -> str:
+    """The directory a browser resolves relative links against."""
+    return url if url.endswith("/") else posixpath.dirname(url) + "/"
+
+
 def _resolve(page: Page, href: str) -> str | None:
     """Turn a link into a permalink key, or None when it is not one to check."""
     if href.startswith(("http://", "https://", "mailto:", "#")):
@@ -195,9 +218,11 @@ def _resolve(page: Page, href: str) -> str | None:
         return None
     if target.startswith("/"):
         return target.rstrip("/") or "/"
-    # Relative link, resolved against the page's own directory.
-    base = page.path.parent.relative_to(DOCS_ROOT)
-    resolved = (base / target).as_posix()
+    # A relative link is resolved the way a browser resolves it, against the
+    # URL the page is served at, not against its source folder. The two
+    # differ for a page such as claude-code/claude-code.md, served at
+    # /claude-code: there ./installation means /installation, a 404.
+    resolved = posixpath.join(_url_dir(page.served_url), target)
     parts: list[str] = []
     for part in resolved.split("/"):
         if part in ("", "."):
@@ -378,3 +403,27 @@ def test_splent_catalog_is_not_mentioned():
 )
 def test_kramdown_anchor(text, expected):
     assert kramdown_anchor(text) == expected
+
+
+@pytest.mark.parametrize(
+    "front,source,href,expected",
+    [
+        # A permalink with no trailing slash is a file in its parent folder.
+        ({"permalink": "/claude-code"}, "claude-code/claude-code.md",
+         "./installation", "/installation"),
+        ({"permalink": "/claude-code/installation"}, "claude-code/installation.md",
+         "../getting-started", "/getting-started"),
+        ({"permalink": "/tutorials/feature-with-claude-code"},
+         "tutorials/feature-with-claude-code.md", "./create-feature",
+         "/tutorials/create-feature"),
+        # A trailing slash makes the permalink itself the base.
+        ({"permalink": "/claude-code/"}, "claude-code/claude-code.md",
+         "./installation", "/claude-code/installation"),
+        # No permalink: the pretty style serves the page as a directory.
+        ({}, "getting-started.md", "./tutorials", "/getting-started/tutorials"),
+        ({}, "getting-started.md", "/cli", "/cli"),
+    ],
+)
+def test_relative_links_resolve_against_the_served_url(front, source, href, expected):
+    page = Page(path=DOCS_ROOT / source, front=front, body="")
+    assert _resolve(page, href) == expected
