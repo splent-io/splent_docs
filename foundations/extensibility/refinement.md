@@ -100,6 +100,8 @@ models = [{ target = "User", mixin = "User2FAMixin" }]
 routes = [{ blueprint = "auth", module = "routes_2fa" }]
 ```
 
+The module named in `routes` (here `routes_2fa.py` in the refiner package) is imported right before the base feature registers its blueprint, because Flask accepts no new routes on a registered blueprint. It should import only the base blueprint (`from splent_io.splent_feature_auth import auth_bp`) and decorate it with `@auth_bp.route(...)`. If the module is missing or fails to import, startup stops with `FeatureError` naming it. The framework applies every mixin declared under `extends.models` when the refiner loads, from the refiner's own `models.py`, before its `init_feature`. Also calling `refine_model()` in `init_feature` does no harm, because columns that already exist are skipped.
+
 ### Override service
 
 ```python
@@ -133,6 +135,15 @@ class User2FAMixin:
         return pyotp.TOTP(self.totp_secret).verify(token)
 ```
 
+`refine_model` injects these attributes of the mixin and of its base classes.
+
+- `db.Column`, and `mapped_column(...)` with an explicit type
+- `relationship(...)`
+- `@declared_attr` returning any of those
+- methods, `@property`, `@classmethod` and `@staticmethod` (bound to the model, so `Model.make()` returns a model instance)
+
+Anything else (a plain constant, a nested class, a bare `Mapped[...]` annotation without a value, or a name the model already maps) is skipped with a warning in the log. Injected columns and relationships carry `info["splent_refiner"]` with the refiner's package name. Pass `refiner=` to `apply_model_mixin` to set it explicitly. Applying the same mixin twice, for example from `init_feature` and from the loader, is a silent no-op.
+
 ### Migrations for extended models
 
 The refiner owns its own migrations with **manual `ALTER TABLE`** operations.
@@ -144,15 +155,15 @@ def upgrade():
     op.add_column("user", sa.Column("totp_enabled", sa.Boolean, default=False))
 ```
 
-With `FEATURE_TABLES = set()` in `env.py`, autogenerate ignores shared tables.
+An empty `FEATURE_TABLES = set()` in `env.py` means auto-detect, so the feature migrates the tables of the models in its own package (`<org>.<feature>`, matched exactly, so `splent_feature_auth` does not claim the tables of `splent_feature_auth_2fa`). The columns a mixin adds to the base table are tagged with the refiner, so the base feature's autogenerate never includes them, not even in the `create_table` of a fresh database.
 
 ### UVL constraint
 
 ```
-splent_feature_auth_2fa => splent_feature_auth
+auth_2fa => auth
 ```
 
-The refiner always loads after the base.
+UVL names features by their short name. The package name lives in the feature's `package` attribute, as in `auth_2fa {org 'splent-io', package 'splent_feature_auth_2fa'}`, so the constraint uses `auth_2fa` and `auth`. The framework orders feature loading by these constraints, so the refiner always loads after the base.
 
 ---
 

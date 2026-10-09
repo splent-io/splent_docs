@@ -10,7 +10,7 @@ nav_order: 2
 # State guards
 {: .no_toc }
 
-The lifecycle module enforces valid transitions, blocking destructive operations on features that have applied migrations or are active.
+The lifecycle module enforces valid transitions, blocking destructive operations on features that have applied migrations.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -27,12 +27,12 @@ The lifecycle module enforces valid transitions, blocking destructive operations
 | Command | Blocked in state | Bypass | Guidance |
 |---------|-----------------|--------|----------|
 | `feature:remove` | migrated | `--force` | Run `db:rollback <feature> --steps 999` first |
-| `feature:detach` | migrated, active | `--force` | Run `db:rollback <feature> --steps 999` first |
-| `feature:upgrade` | migrated, active | none | Run `db:rollback <feature>` first. The new version brings its own migrations |
+| `feature:detach` | migrated | `--force` | Run `db:rollback <feature> --steps 999` first |
+| `feature:upgrade` | migrated | none | Run `db:rollback <feature>` first. The new version brings its own migrations |
 
-`feature:remove` does not treat *active* as a blocker, because the framework marks every feature active on each start, so that is the normal state of a feature in use. `feature:remove` and `feature:detach` also refuse while other declared features depend on the feature, with the same `--force`.
+`feature:remove`, `feature:detach` and `feature:upgrade` do not treat *active* as a blocker, because the framework marks every feature active on each start, so that is the normal state of a feature in use. `feature:remove` and `feature:detach` also refuse while other declared features list the feature in `requires.features` or `requires.features_manual`, with the same `--force`.
 
-The lifecycle module lists `feature:unlock` and `feature:rename` as blocked in *migrated* and *active* too, but neither command applies that check today. `feature:unlock` accepts `--force` for a guard it does not run.
+The lifecycle module also lists `feature:unlock` and `feature:rename` as blocked in *migrated* and *active*, but neither command applies that check today. `feature:unlock` accepts `--force` for a guard it does not run.
 
 ---
 
@@ -43,10 +43,12 @@ These happen without manual intervention.
 | Trigger | Transition | Where |
 |---------|-----------|-------|
 | `pip install -e` succeeds | declared → installed | `00_install_features.sh` |
-| `splent db:upgrade` or `splent db:reset` succeeds | installed → migrated | `db:upgrade`, `db:reset` |
-| Flask loads feature | migrated → active | `FeatureManager.register_features()` |
+| `splent db:upgrade` or `splent db:reset` succeeds | declared or installed → migrated | `db:upgrade`, `db:reset` |
+| Flask loads feature | migrated → active (a feature without a `migrations/` directory from any earlier state) | `FeatureManager.register_features()` |
 | `splent db:rollback` (full) | migrated → installed | `db:rollback` |
 | `splent product:resolve` | (new entries) → declared | `product:resolve` |
+
+The lifecycle module refuses a forward move to *active* unless the feature is *migrated* or ships no `migrations/` directory. Applied migrations are recorded as *migrated* from *declared* too, because a feature added to a running product is installed in the container without the manifest recording *installed*.
 
 ---
 

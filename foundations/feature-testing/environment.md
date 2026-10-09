@@ -52,7 +52,7 @@ class TestingConfig(Config):
 | `MARIADB_TEST_DATABASE` | `default_test_db` | Test database name |
 
 {: .important }
-> Tests run inside the product's web container (`<product>_web`), where the features' dependencies and pytest (from `splent_framework[dev]` in the dev image) are installed. Run from the CLI container, `feature:test` re-runs itself there, and stops if that container is not running (`splent product:up --dev` first). The test database is separate from dev. `feature:test` validates that `SQLALCHEMY_DATABASE_URI` contains `test` before running.
+> Tests run inside the product's web container (`<product>_web`), where the features' dependencies and pytest (from `splent_framework[dev]` in the dev image) are installed. Run from the CLI container, `feature:test` re-runs itself there, and stops if that container is not running (`splent product:up --dev` first). The test database is separate from dev. `feature:test` validates that the database name in `SQLALCHEMY_DATABASE_URI` contains `test` and differs from `MARIADB_DATABASE` before running.
 
 ---
 
@@ -73,10 +73,16 @@ See [E2E (Selenium)](/cli/testing/selenium) and [Load (Locust)](/cli/testing/loc
 
 ## Production guard
 
-If `SPLENT_ENV=prod` is detected (in the product's `.env` or from the running web container), tests refuse to run.
+If `SPLENT_ENV=prod` is detected, tests refuse to run. The check looks in three places.
+
+- The tests' own environment, when they already run in the product's web container
+- The product's `docker/.env`
+- The running web container (`<product>_web`)
+
+`docker/.env` is parsed like any `.env` file, so a quoted value (`SPLENT_ENV="prod"`) or an exported one (`export SPLENT_ENV=prod`) counts. The value is compared in any letter case, so `PROD` counts too.
 
 ```
-Cannot run tests in production.
+❌ Cannot run tests in production.
    A production deployment is active.
 
    Stop the deployment and start dev:

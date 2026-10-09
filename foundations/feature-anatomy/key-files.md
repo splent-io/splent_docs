@@ -55,7 +55,12 @@ def inject_config(app):
     # setdefault: respect anything the product/.env already set; only fill gaps.
     app.config.setdefault("MAIL_HOST", os.getenv("MAIL_HOST", "localhost"))
     app.config.setdefault("MAIL_PORT", int(os.getenv("MAIL_PORT", "1025")))
-    app.config.setdefault("MAIL_USE_TLS", os.getenv("MAIL_USE_TLS", "0") == "1")
+    # product:env writes TOML booleans as "true"/"false"; accept those and the
+    # usual spellings, like every other SPLENT feature does.
+    app.config.setdefault(
+        "MAIL_USE_TLS",
+        os.getenv("MAIL_USE_TLS", "0").strip().lower() in ("1", "true", "yes", "on"),
+    )
     app.config.setdefault("MAIL_USERNAME", os.getenv("MAIL_USERNAME", ""))
     app.config.setdefault("MAIL_PASSWORD", os.getenv("MAIL_PASSWORD", ""))
     app.config.setdefault("MAIL_FROM", os.getenv("MAIL_FROM", "no-reply@localhost"))
@@ -93,12 +98,12 @@ Business logic. Extends `BaseService`. Can emit signals for cross-feature commun
 from splent_framework.services.BaseService import BaseService
 
 class AuthenticationService(BaseService):
-    def __init__(self):
-        super().__init__(UserRepository())
+    def __init__(self, user_repository=None):
+        super().__init__(user_repository or UserRepository())
 
     def login(self, email, password, remember=True):
         user = self.repository.get_by_email(email)
-        if user and user.check_password(password):
+        if user is not None and user.check_password(password):
             login_user(user, remember=remember)
             return True
         return False
@@ -147,17 +152,21 @@ def login():
 
 ## `hooks.py`
 
-Registers template hooks, the named slots where this feature injects HTML.
+Registers template hooks, the named slots where this feature injects HTML. `auth` adds its log out link to the sidebar that signed-in users see.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
 from flask import render_template
 
-def sidebar_items():
-    return render_template("hooks/sidebar_items.html")
 
-register_template_hook("layout.sidebar", sidebar_items)
+def logout_item():
+    return render_template("hooks/authenticated_sidebar_items.html")
+
+
+register_template_hook("layout.authenticated_sidebar", logout_item)
 ```
+
+The slot name must be one that a template renders, such as `layout.authenticated_sidebar` or `layout.anonymous_sidebar` in the product's base template. A hook registered under a name no template renders shows nowhere.
 
 See [Template hooks](/foundations/extensibility/template-hooks).
 
@@ -165,36 +174,43 @@ See [Template hooks](/foundations/extensibility/template-hooks).
 
 ## `commands.py`
 
-CLI commands exposed as `splent feature:<name> <command>`.
+CLI commands exposed as `splent feature:<name> <command>`. `auth` ships four, and `splent feature:auth list-users` runs the one below.
 
 ```python
 import click
 
-@click.command("test")
-@click.option("--to", required=True, metavar="EMAIL")
-def mail_test(to):
-    """Send a test email."""
+from splent_io.splent_feature_auth.models import User
+
+
+@click.command("list-users")
+def list_users():
+    """List all users in the active product."""
+    users = User.query.order_by(User.id).all()
     ...
 
-cli_commands = [mail_test]
+
+cli_commands = [set_password, list_users, create_user, set_role]
 ```
+
+The commands run inside the active product's Flask app context, so they reach its database directly.
 
 ---
 
 ## `signals.py`
 
-Listens to signals from upstream features.
+Listens to signals from upstream features. A listener connects by the signal's name and never imports the producer.
 
 ```python
-from splent_io.splent_feature_auth.signals import user_registered
+# splent_feature_profile/signals.py (illustrative)
+from splent_framework.signals.signal_utils import connect_signal
 
-@user_registered.connect
-def on_user_registered(sender, **kwargs):
-    user = kwargs["user"]
-    # Create default profile
+
+@connect_signal("user-registered", "splent_feature_profile")
+def on_user_registered(sender, user, **kwargs):
+    ...  # create the default profile
 ```
 
-Must be imported in `__init__.py` to register handlers.
+The framework imports `signals.py` itself when it loads the feature, so `__init__.py` does not import it. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
 
 ---
 

@@ -24,26 +24,31 @@ Every feature declares what it provides, requires, and allows to be overridden, 
 
 ## Feature contract
 
+This is the contract that `feature:contract --write` writes for `splent_feature_auth`. Long lists are shortened, and a comment marks each cut.
+
 ```toml
 [tool.splent.contract]
-description = "Authentication feature"
+description = "Authentication with registration, login, logout and session management"
+archetype = "full"
 
 [tool.splent.contract.provides]
-routes       = ["/login", "/logout", "/signup/"]
-blueprints   = ["auth_bp"]
-models       = ["User"]
-commands     = []
-hooks        = ["layout.anonymous_sidebar"]
-services     = ["AuthenticationService"]
-signals      = ["user-registered"]
+routes     = ["/account", "/admin/users", "/login", "/logout"]  # plus the /admin/users/... edit, new and delete routes
+blueprints = ["auth_bp"]
+models     = ["User"]
+commands   = ["create-user", "list-users", "set-password", "set-role"]
+hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar", "layout.footer"]  # plus five more
+services   = ["AuthenticationService"]
+signals    = ["user-registered"]
 translations = ["es"]
-docker       = []
+docker     = []
 
 [tool.splent.contract.requires]
-features   = []
-env_vars   = ["SECRET_KEY"]
-signals    = []
+features = []
+env_vars = ["AUTH_FOOTER_LOGIN", "AUTH_LOGIN_LAYOUT", "AUTH_MIGRATION_LEGACY_ROLE", "AUTH_NAV_LOGIN"]
+signals  = []
 ```
+
+`auth` has no sign-up page. Self-registration is the optional `splent_feature_signup`, which requires `auth` and provides `/signup/` itself. `auth` still defines the `user-registered` signal. `AuthenticationService.create_user` sends it, and `signup` creates its users through that service.
 
 The contract is **auto-generated** by `feature:contract --write` and updated during `feature:release`. If `config.py` is missing, `feature:contract --write` prompts to run `feature:inject-config`.
 
@@ -55,12 +60,14 @@ Features declare which parts are safe to override.
 
 ```toml
 [tool.splent.contract.extensible]
-services   = ["AuthenticationService"]
-models     = ["User"]
-templates  = ["auth/login_form.html"]
-hooks      = ["layout.anonymous_sidebar"]
-routes     = true
+services  = ["AuthenticationService"]
+templates = ["auth/login_form.html", "auth/my_account.html"]  # plus ten more
+models    = ["User"]
+hooks     = ["auth.login.form_footer", "layout.anonymous_sidebar"]  # plus seven more
+routes    = true
 ```
+
+`routes = true` means the feature defines a blueprint, so a refiner may add routes to it.
 
 Auto-inferred from source code during release. See [Extension points](/foundations/extensibility/extension-points).
 

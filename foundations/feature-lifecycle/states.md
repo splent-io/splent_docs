@@ -34,8 +34,8 @@ Each feature passes through a series of states from creation to runtime. Each st
                                    ▼  │ feature:remove
                                  [declared]
                                       │
-               product:resolve /      │
-               pip install            │
+          00_install_features.sh      │
+               (pip install -e)       │
                                       ▼
                                  [installed]
                                       │  ▲
@@ -104,6 +104,8 @@ Reached by either of the following.
 - The `00_install_features.sh` startup script (`pip install -e`)
 - Manual `pip install -e .`
 
+`product:resolve` does not reach it. It clones and links the features but records them only as *declared*. The install happens when the product's container starts.
+
 At this stage, `sys.path` includes the feature source. Models, services, forms are importable. No Flask app context exists yet.
 
 ---
@@ -119,11 +121,13 @@ Reached by the following.
 
 `splent db:migrate` does not reach it. It only generates a revision file; the state changes when the revision is applied.
 
+A feature can also go straight from *declared* to *migrated*. A feature added to a running product is installed in the container without the manifest recording *installed*, and a successful `db:upgrade` proves it imports. `db:upgrade` also records a linked feature without a `migrations/` directory as *migrated*, since it has nothing to apply.
+
 Reversed by the following command.
 - `splent db:rollback` (returns to *installed*)
 
 {: .warning }
-Removing a *migrated* feature requires `splent db:rollback <feature> --steps 999` first. `feature:remove` refuses in that state, and `feature:detach` and `feature:upgrade` refuse in *migrated* and *active*. `feature:remove` and `feature:detach` accept `--force`; `feature:upgrade` does not. See [State guards](/foundations/feature-lifecycle/state-guards).
+Removing a *migrated* feature requires `splent db:rollback <feature> --steps 999` first. `feature:remove`, `feature:detach` and `feature:upgrade` refuse in that state. None of them treats *active* as a blocker. `feature:remove` and `feature:detach` accept `--force`; `feature:upgrade` does not. See [State guards](/foundations/feature-lifecycle/state-guards).
 
 ---
 
@@ -131,7 +135,7 @@ Removing a *migrated* feature requires `splent db:rollback <feature> --steps 999
 
 The feature is running inside Flask. Blueprints registered, routes exposed, templates and hooks connected.
 
-Reached at Flask startup, when `FeatureManager(app).register_features()` advances each feature automatically.
+Reached at Flask startup, when `FeatureManager(app).register_features()` advances each feature automatically. A feature that ships migrations becomes *active* only once it is *migrated*. A feature without a `migrations/` directory has nothing to migrate. It can become *active* from any earlier state, and `db:upgrade` also records it as *migrated*.
 
 This is the only state observable by end users.
 

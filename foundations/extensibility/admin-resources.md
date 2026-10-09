@@ -10,7 +10,7 @@ nav_order: 2
 # Admin resources
 {: .no_toc }
 
-A registry where a content feature declares how its model appears in the admin panel. The analogue of WordPress `register_post_type`, but the data lives in real per-feature tables, not a generic CPT table.
+A registry where a content feature declares how its model should appear in the admin panel. The analogue of WordPress `register_post_type`, but the data lives in real per-feature tables, not a generic CPT table.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -26,7 +26,10 @@ A registry where a content feature declares how its model appears in the admin p
 
 WordPress has `register_post_type`. You describe a content type and WordPress gives you back-office screens for it. The catch is that every post type shares one generic `wp_posts` table, so fields get smeared across `post_meta`.
 
-SPLENT keeps the ergonomics and drops the generic table. A content feature owns a **real SQLAlchemy model** backed by its **own per-feature table** (`Event`, `TeamMember`, …). The admin resource registry is purely metadata. A feature calls `register_admin_resource(Model, ...)` to declare *how* that model should be administered (label, icon, menu group, list columns, per-field widgets). The `admin` feature reads the registry to build a curated, grouped, wp-admin-style menu and CRUD screens, instead of dumping every `db.Model` subclass in a flat list.
+SPLENT keeps the ergonomics and drops the generic table. A content feature owns a **real SQLAlchemy model** backed by its **own per-feature table** (`Event`, `TeamMember`, …). The admin resource registry is purely metadata. A feature calls `register_admin_resource(Model, ...)` to declare *how* that model should be administered (label, icon, menu group, list columns, per-field widgets). The registry is designed so that the `admin` feature can build a curated, grouped, wp-admin-style menu and CRUD screens from it, instead of listing every `db.Model` subclass.
+
+{: .warning }
+> The `admin` feature does not read the registry yet. Its panel still lists every `db.Model` subclass and serves generic CRUD screens under `/admin/<model_name>`. A call to `register_admin_resource()` is stored, and the query functions below return it, but labels, groups, icons, columns and widgets have no visible effect in `/admin` today.
 
 | | WordPress | SPLENT |
 |---|-----------|--------|
@@ -53,7 +56,7 @@ _resources: dict[str, AdminResource] = {}
 
 ## Registering a resource
 
-Call `register_admin_resource` from the feature's `init_feature(app)`, right where it registers its services. The owning content feature declares its admin surface once; the admin panel renders it.
+Call `register_admin_resource` from the feature's `init_feature(app)`, right where it registers its services. The owning content feature declares its admin surface once. The admin panel does not render that declaration yet (see the warning above).
 
 {: .note }
 > No shipped feature calls it today. `events`, `team`, `projects`, `tools` and `about` ship their own admin screens under `/admin/<type>` and a `layout.authenticated_sidebar` link instead, the WordPress-plugin pattern (see [Content features](/foundations/feature-anatomy/content-features#admin-screens-of-its-own)). The two registrations below show what the shipped models would look like through the registry. They are illustrative.
@@ -153,7 +156,7 @@ Registration is **additive and idempotent by `name`**. Re-registering the same `
 
 ## Widgets
 
-`field_widgets` maps a column name to a widget hint the admin form renderer understands. Any column you do not list falls back to an introspection-derived default chosen by the admin feature. The available `WIDGETS` are listed below.
+`field_widgets` maps a column name to a widget hint for the admin form renderer. A column you do not list is meant to fall back to a default the admin derives from the column type. No renderer reads these hints yet. The widget hints in `WIDGETS` are listed below.
 
 | Widget | Use |
 |--------|-----|
@@ -175,9 +178,9 @@ Registration is **additive and idempotent by `name`**. Re-registering the same `
 
 ## `scope` and `create_defaults`
 
-These two fields let **one shared table back several menu entries**, the closest SPLENT comes to "several post types in one table", but always with explicit, typed filters.
+These two fields are meant to let **one shared table back several menu entries**, the closest SPLENT comes to "several post types in one table", but always with explicit, typed filters.
 
-- **`scope`** is a query filter applied to the list view. Registering the same model twice with different scopes produces two menu entries reading the same table.
+- **`scope`** is meant as a query filter for the list view. Registering the same model twice with different scopes describes two menu entries over the same table.
 
   ```python
   register_admin_resource(Page, name="event_page", label="Event page",
@@ -186,7 +189,7 @@ These two fields let **one shared table back several menu entries**, the closest
                           scope={"collection": "info"})
   ```
 
-- **`create_defaults`** are column values forced on create, so new records made through a scoped entry land back inside that scope.
+- **`create_defaults`** are column values meant to be forced on create, so new records made through a scoped entry would land back inside that scope.
 
   ```python
   register_admin_resource(Page, name="event_page", label="Event page",
@@ -194,22 +197,22 @@ These two fields let **one shared table back several menu entries**, the closest
                           create_defaults={"collection": "event"})
   ```
 
-A resource with empty `scope` / `create_defaults` (the common case) administers its whole table.
+A resource with empty `scope` / `create_defaults` (the common case) describes its whole table. A model registered as several scoped resources is always resolved by resource name, with `get_admin_resource(name)`. A lookup by model cannot tell those resources apart, so it refuses to choose.
 
 ---
 
-## How the admin feature consumes the registry
+## Reading the registry
 
-The `admin` feature does not write to the registry. It reads it to build the menu and resolve screens through the query API below.
+A consumer reads the registry through the query API below. It is the API the `admin` feature is meant to use for its menu and screens. Today nothing in the shipped features calls it, so it serves tests and your own code.
 
 | Function | Returns |
 |----------|---------|
 | `get_admin_resource(name)` | A single resource by its url-safe name, or `None`. |
-| `get_admin_resource_for_model(model_name)` | The resource whose model class name matches, or `None`. |
+| `get_admin_resource_for_model(model_name)` | The resource whose model class name matches, or `None`. Also `None`, with a warning in the log, when more than one resource uses that model. Resolve scoped resources by name. |
 | `get_admin_resources()` | All resources keyed by name (insertion order). |
 | `get_admin_groups()` | Resources bucketed by menu group, each sorted by `(order, label)`. |
 
-The sidebar is built from `get_admin_groups()`, with one section per group and content types listed underneath, exactly the wp-admin shape.
+`get_admin_groups()` returns the shape a wp-admin-style sidebar needs. There is one entry per group, and each holds its resources in order.
 
 ```python
 def get_admin_groups() -> dict[str, list[AdminResource]]:
@@ -219,7 +222,7 @@ def get_admin_groups() -> dict[str, list[AdminResource]]:
     return groups
 ```
 
-So, with the registrations shown above, the resource in group `"Programme"` and the one in group `"People"` each get their own labelled section, with their models listed in `order` sequence. No feature ever edits the admin menu directly.
+So, with the registrations shown above, `get_admin_groups()` returns a `"Programme"` group and a `"People"` group, each with its resources in `order` sequence. A menu built from it would need no feature to edit the admin menu directly.
 
 `clear_admin_resources()` empties the registry and exists for test teardown.
 
