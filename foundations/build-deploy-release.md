@@ -151,7 +151,7 @@ A product reaches production through three commands that do three different jobs
 
 1. Merges the production environment. Each feature's `.env.prod.example` and declared configuration, then the product's choices for those features, then the product's own `.env.prod.example`, into `docker/.env.deploy.example`. Secrets stay as `<SET>` placeholders.
 2. Merges the Compose definitions. The product's `docker-compose.prod.yml` and every feature's, with the feature Dockerfiles and assets copied into `docker/features/`, into `docker/docker-compose.deploy.yml`.
-3. Builds the production image from `docker/Dockerfile.<product>.prod`, with the workspace as build context, and tags it `<product>:<version>` and `<product>:latest`. The version is the one in `pyproject.toml`. The image installs every feature from PyPI at its pinned version, or from its git tag when PyPI does not serve it, and never from your working copies. `--no-image` skips this step.
+3. Builds the production image from `docker/Dockerfile.<product>.prod`, with the workspace as build context, and tags it `<product>:<version>` and `<product>:latest`. The version is the one in `pyproject.toml`. The image installs every feature from PyPI at its pinned version, or from its git tag when PyPI does not serve it, and never from your working copies. Two parts are not pinned. The framework is installed from the `splent_framework/` checkout in your workspace, as it stands, and the CLI is the newest `splent_cli` on PyPI at build time. The image carries no environment file. `docker/Dockerfile.<product>.prod.dockerignore` keeps `docker/.env`, `docker/.env.deploy` and every other `docker/.env.*` except the `*.example` templates out of the build context, and the builder stage deletes any that a builder without BuildKit still sends, so the running container gets its environment only from `.env.deploy` through the deploy Compose file. `--no-image` skips this step.
 
 The two files are deployment artifacts and are versioned with the product, so a clean clone carries them. The image lives on the Docker daemon of the machine that ran the build. See [`product:build`](/cli/product/build) for the merge rules and [Env files](/foundations/sources-of-truth/env-files) for where each variable comes from.
 
@@ -160,10 +160,10 @@ The two files are deployment artifacts and are versioned with the product, so a 
 `product:deploy` starts the product in production mode on the machine where you run it. It refuses to start without the two files from build. It creates `docker/.env.deploy` from the template the first time, asks for every `<SET>` value with a sensible suggestion, generates `SECRET_KEY`, and on later deploys syncs the file with the template while keeping what you filled in. It checks that no other container holds the ports, marks the product as deployed with `SPLENT_ENV=prod`, and runs
 
 ```
-docker compose -p <product>_deploy -f docker-compose.deploy.yml --env-file .env.deploy up -d
+docker compose -p <product>_deploy -f docker-compose.deploy.yml --env-file .env.deploy up -d --build
 ```
 
-The web service in that Compose file names `image: <product>:latest`, so deploy runs exactly the image that build made and never rebuilds it on its own. When the app answers, deploy prints its URL. `product:deploy --down` stops the same Compose project with the same env file. See [`product:deploy`](/cli/product/deploy) for the sync rules and for what the CLI does while production is deployed.
+The web service in that Compose file names `image: <product>:latest` and has no `build:` entry, so deploy runs exactly the image that build made and never rebuilds it on its own. `--build` only reaches the feature services that ship a Dockerfile, such as nginx, whose `build:` entries point at `docker/features/`. Those are rebuilt on every deploy, which is why a deploy can spend a while building them. When the app answers, deploy prints its URL. `product:deploy --down` stops the same Compose project with the same env file. See [`product:deploy`](/cli/product/deploy) for the sync rules and for what the CLI does while production is deployed.
 
 ### Putting a change into production
 
@@ -223,7 +223,7 @@ To put a change into production, a new pinned feature version, a new environment
 <figcaption>PyPI goes first because a version there can never be replaced. Docker Hub goes last because it is the channel most able to diverge.</figcaption>
 </figure>
 
-`product:release` gives a version of the product a name and publishes it. It refuses to run while any feature is editable, because a release must be reproducible from its pinned versions alone. Then it verifies the three channels, runs lint and the product's tests, bumps the version in `pyproject.toml`, commits, uploads the package to PyPI, pushes the commit and the tag `v<version>` to the forge and creates the release page there, and finally builds the production image and pushes it to Docker Hub as `<user>/<product>:<version>` and `<user>/<product>:latest`. That image is the same build as `product:build` makes, the production Dockerfile with the workspace as context, tagged for Docker Hub instead of for the local daemon.
+`product:release` gives a version of the product a name and publishes it. It refuses to run while any feature is editable, because the feature set of a release must be reproducible from its pinned versions alone. The framework and the CLI are not part of that promise. The image takes the framework from your workspace checkout and the newest CLI from PyPI, so two builds of the same tag can differ there. Then it verifies the three channels, runs lint and the product's tests, bumps the version in `pyproject.toml`, commits, uploads the package to PyPI, pushes the commit and the tag `v<version>` to the forge and creates the release page there, and finally builds the production image and pushes it to Docker Hub as `<user>/<product>:<version>` and `<user>/<product>:latest`. That image is the same build as `product:build` makes, the production Dockerfile with the workspace as context, tagged for Docker Hub instead of for the local daemon. The image carries no environment file. `docker/Dockerfile.<product>.prod.dockerignore` keeps `docker/.env`, `docker/.env.deploy` and every other `docker/.env.*` except the `*.example` templates out of the build context, and the builder stage deletes any that a builder without BuildKit still sends, so the running container gets its environment only from `.env.deploy` through the deploy Compose file.
 
 If a later step fails, [`release:resume`](/cli/release/resume) finishes the channels that are missing without bumping the version again. See [`product:release`](/cli/product/release) for the gates and the credentials.
 
@@ -243,7 +243,7 @@ If a later step fails, [`release:resume`](/cli/release/resume) finishes the chan
 | Regenerate the deploy files without the slow image build | `product:build --no-image` |
 | Stop production | `product:deploy --down` |
 | Name a version of the product and publish it to the forge, PyPI and Docker Hub | `product:release` |
-| Finish a release that stopped halfway | `release:resume product` |
+| Finish a release that stopped halfway | `release:resume product:<name>`, the command `product:release` prints |
 | Release a feature, not the product | [`feature:release`](/cli/feature/release), see [Editable and pinned features](/foundations/editable-and-pinned) |
 
 ---

@@ -85,6 +85,8 @@ Weakest first.
 
 A feature that states the same default in both of its own files is saying it twice; the `pyproject` wins, because that is where a product's override sits and the two should be readable side by side.
 
+When two features declare the same key, the feature declared later wins within each layer, and any feature's `[tool.splent.config]` beats every feature's `docker/.env.example`. `product:env --merge` and `product:build` share this rule.
+
 The product's env file is the last word. `product:env --merge` rebuilds `.env` from `.env.<env>.example` every run, so that example is where a value gets forced when a particular deployment needs it forced, whatever any `pyproject` says.
 
 ---
@@ -101,7 +103,7 @@ An env file has no types, so values are stringified on the way in.
 | `false` | `false` |
 | `["Teoría", "Prácticas"]` | `Teoría,Prácticas` |
 
-`true` and `false` become the words every SPLENT `config.py` already parses, so nothing in a feature needs to change to read a boolean declared this way.
+`true` and `false` become the words every SPLENT `config.py` already parses, so nothing in a feature needs to change to read a boolean declared this way. One exception remains until the next mail release. `splent_feature_mail` v1.4.3 and earlier read `MAIL_USE_TLS` only as `1` or `0`, so a product pinned to one of those versions should write `MAIL_USE_TLS = "1"` rather than `true`.
 
 ---
 

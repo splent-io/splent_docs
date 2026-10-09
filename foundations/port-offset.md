@@ -29,9 +29,9 @@ Every infrastructure feature declares host ports in its `.env.example` (e.g. `RE
 
 ## How it works
 
-When `product:env --merge` runs, it does the following.
+Two commands apply the offset, and they share the code that does it. `product:env --merge` applies it when it writes the product's `docker/.env` (or `docker/.env.deploy` with `--prod`), and `product:build` applies it when it writes `docker/.env.deploy.example`. Each does the following.
 
-1. Scans the merged environment for variables that look like port declarations (ending in `_HOST_PORT`, `_PORT_ONE`, `_PORT_TWO`).
+1. Scans the features' defaults, collected from every feature's env file and every feature's `[tool.splent.config]`, for variables that look like port declarations (a numeric value and a name ending in `_HOST_PORT` or containing `_PORT_ONE` or `_PORT_TWO`).
 2. Computes a **deterministic offset** from the product name.
 
    ```python
@@ -39,7 +39,8 @@ When `product:env --merge` runs, it does the following.
    ```
 
 3. Adds the offset to each detected port value.
-4. Writes the adjusted values to the product's merged `.env`.
+4. Lays the product's own values on top. A key the product sets itself keeps the product's value, which never gets the offset.
+5. Writes the result, `docker/.env` for the merge in development or `docker/.env.deploy.example` for the build.
 
 The offset is stable. The same product name always produces the same offset, so ports don't change between runs.
 
@@ -71,9 +72,9 @@ The merge output confirms adjustments.
 > Only **feature** port variables are adjusted. Product-level ports (like the web server port in `docker-compose.dev.yml`) are never touched.
 
 Three rules apply.
-- Variables ending in `_HOST_PORT`, `_PORT_ONE`, or `_PORT_TWO` are adjusted.
-- Feature ports that already exist in the product's `.env` are left unchanged (product values take precedence).
-- The offset only applies during `product:env --merge`. Base values in each feature's `.env.example` are never modified.
+- Variables with a numeric value whose name ends in `_HOST_PORT` or contains `_PORT_ONE` or `_PORT_TWO` are adjusted.
+- A port the product sets itself, in its env file or in its `[tool.splent.config]`, is used as written and never offset. Product values take precedence.
+- The offset applies in `product:env --merge` and in `product:build`, to the output they write. Base values in each feature's `.env.example` are never modified.
 
 ---
 
@@ -103,4 +104,5 @@ three more conditions on the compose file.
 
 - [Features that run a server](/foundations/feature-docker-services). The rest of the rule this offset is part of
 - [`product:env --merge`](/cli/product/env). The CLI command that triggers port adjustment
+- [`product:build`](/cli/product/build). Applies the same offset to the deploy template
 - [Feature anatomy](/foundations/feature-anatomy). How features declare Docker infrastructure

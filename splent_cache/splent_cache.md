@@ -73,7 +73,7 @@ The `cache:*` commands below manage `features/` only. They never touch
 
 **Editable** features have no version suffix in `pyproject.toml` (e.g. `splent-io/splent_feature_auth`). They live at the workspace root as full git clones on the `main` branch. You edit code, commit, and push directly. Changes are reflected immediately without re-installing.
 
-**Pinned** features have a version (e.g. `splent-io/splent_feature_auth@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. All files are `chmod` read-only after clone. The CLI blocks operations that would modify them (e.g., `db:migrate` refuses to generate migrations for pinned features).
+**Pinned** features have a version (e.g. `splent-io/splent_feature_auth@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. Their files lose their write bits after clone. The CLI keeps away from operations that would modify them. For example, `db:migrate` skips pinned features and tells you to run `feature:unlock`.
 
 There are two transitions between modes.
 - **Pinned → editable**. `splent feature:unlock <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
@@ -109,7 +109,7 @@ features/splent_io/splent_feature_auth → ../../../splent_feature_auth
 
 **Decoupled development.** You can develop a feature in editable mode (workspace root) while another product in the same workspace uses a pinned release (cache) of the same feature.
 
-**Safety.** Developers cannot accidentally modify pinned features. The filesystem permissions (`r--r--r--`) prevent writes, and the CLI guards block mutation commands.
+**Safety.** Developers cannot accidentally modify pinned features. The files of a pinned snapshot have their write bits removed (exec bits are kept, so scripts stay executable), and the CLI guards block mutation commands. Symlinks inside a feature are never followed when the CLI locks, unlocks or deletes it.
 
 ---
 

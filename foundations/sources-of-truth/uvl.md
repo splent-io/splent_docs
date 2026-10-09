@@ -61,14 +61,29 @@ Third is UVLHub itself, by DOI. Whatever comes down is written into the
 cache, so the next resolution and every one after it works offline. The
 working copy is never overwritten by a fetch.
 
-The cache leaf is keyed on the pin's `version` when it records one, and on
-the DOI (as a filesystem-safe slug) otherwise. A cached copy whose
-`metadata.toml` records a different DOI from the product's pin is skipped,
-so a product never derives from another product's version of the same SPL.
+The cache leaf is keyed on the pin's `version` when it records one, as a
+filesystem-safe slug so `v4` stays `v4`, and on the DOI slug otherwise. A
+cached copy whose `metadata.toml` records a different DOI from the pin, or
+does not parse, is skipped, so a product never derives from another
+product's version of the same SPL. When a fetch finds its version directory
+holding another DOI's model, it caches the pin under `<name>@<DOI slug>/`
+instead, so neither copy overwrites the other.
+
+An SPL name that is not a single directory name is refused. That covers a
+path separator, `..`, a leading `.` or a control character. Nothing is ever
+written outside `.splent_cache/spls/`. The refusal reads like this.
+
+```
+'<name>' is not a valid SPL name: it must be a single directory name, with no path separators, no '..' and no control characters.
+```
+
+When the name contains a control character, it is shown in Python repr
+form, for example `'demo\x00spl'`. A directory under `.splent_cache/spls/`
+whose name cannot be an SPL, such as `.trash`, is ignored.
 
 The running application (`splent_framework`, which never downloads
 anything) looks in the same places on disk, in the same order, through
-`splent_framework.utils.uvl_resolver`:
+`splent_framework.utils.uvl_resolver`.
 
 1. The working copy, `splent_spl_<name without _spl>/` (or the literal
    `splent_spl_<name>/`).
@@ -92,15 +107,18 @@ mirror = "uvlhub.io"
 doi = "10.5281/zenodo.23076870"
 concept_doi = "10.5281/zenodo.18873371"
 version = "v4"
-file = "sample_splent_app.uvl"
+file = "sample_splent_spl.uvl"
 ```
 
 `doi` pins the exact bytes, the way `org/repo@version` pins a feature.
 `concept_doi` identifies the line across versions, which is what
 [`spl:outdated`](/cli/spl/outdated) uses to say a newer model exists.
-`file` is only written when the model's filename on UVLHub is not
-`<spl_name>.uvl`, as here. The
-block is written by [`spl:pin`](/cli/spl/pin), and by
+`file` is the model's filename on UVLHub. Without it the CLI asks for
+`<spl_name>.uvl`. [`spl:pin`](/cli/spl/pin) writes the key whenever the pin
+it records carries one, which is why it appears here even though it matches
+the default. Up to v3 the sample line published its model as
+`sample_splent_app.uvl`, so a product pinned to one of those versions needs
+the key. The block is written by `spl:pin`, and by
 [`spl:publish`](/cli/spl/publish) into the working copy's
 `metadata.toml`.
 
@@ -207,7 +225,7 @@ If the SPL's model is already published on [UVLHub](https://www.uvlhub.io/), fet
 splent spl:fetch <spl_name>
 ```
 
-This downloads the canonical model into `.splent_cache/spls/` using the DOI recorded by whatever knows it, usually the product's own `pyproject.toml`. It needs **no account and no key**. Most of the time you never run it by hand, because the commands that need a model resolve and download it themselves.
+This downloads the canonical model into `.splent_cache/spls/` using the DOI recorded by whatever knows it, usually the product's own `pyproject.toml`. It needs **no account and no key**. It runs only in detached mode, with no product selected. Most of the time you never run it by hand, because the commands that need a model resolve and download it themselves.
 
 ### Creating from scratch
 
@@ -216,14 +234,15 @@ For new SPLs, use `spl:create <name>` to scaffold `splent_spl_<core>/`. It runs 
 ```bash
 splent login
 splent spl:publish <spl_name>
+splent product:select <product>
 splent spl:pin <spl_name>
 ```
 
-[`spl:publish`](/cli/spl/publish) goes through the marketplace, which holds the only UVLHub key, and writes the DOI it reports back into `metadata.toml`. [`spl:pin`](/cli/spl/pin) records it in the product. A model with no DOI yet works fine locally, it simply cannot be resolved by anyone who does not have the working copy.
+[`spl:publish`](/cli/spl/publish) runs detached like `spl:create`. It goes through the marketplace, which holds the only UVLHub key, and writes the DOI it reports back into `metadata.toml`. [`spl:pin`](/cli/spl/pin) needs a selected product, hence the `product:select` in between, and records the DOI in that product. A model with no DOI yet works fine locally, it simply cannot be resolved by anyone who does not have the working copy.
 
 ### Fixing constraints
 
-`spl:add-constraints` writes to the model, not to the product. Constraints are properties of the SPL's feature model. They are shared across all products that derive from it, and they only reach those products once the model is published and each one is re-pinned.
+`spl:add-constraints` writes to the model, not to the product, and runs detached like `spl:create`. Constraints are properties of the SPL's feature model. They are shared across all products that derive from it, and they only reach those products once the model is published and each one is re-pinned.
 
 ### Validating
 

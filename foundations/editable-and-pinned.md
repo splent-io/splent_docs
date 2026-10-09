@@ -151,7 +151,7 @@ To take a pinned feature out of a product altogether, use `feature:remove`. `fea
 
 Two more commands act on the working copies themselves rather than on the product. [`feature:pull`](/cli/feature/pull) runs `git pull` in every editable feature at the workspace root, and [`feature:discard`](/cli/feature/discard) deletes one, after warning about the products that declare it without a version. Neither touches a snapshot.
 
-[`feature:install`](/cli/feature/install) wraps the first steps into one. With `--editable` it clones the working copy if needed and runs `feature:add`, and with `--pinned` it clones the version into the cache and runs `feature:attach`. Both also merge the feature's environment variables and start its Docker services, when it has any.
+[`feature:install`](/cli/feature/install) wraps the first steps into one. With `--editable` it clones the working copy if needed and runs `feature:add`. The working copy it leaves is on `main` with its full history, ready to commit and release. With `--pinned` it clones the version into the cache and runs `feature:attach`. As with `feature:attach`, a version whose tag does not exist on the forge is refused, and nothing is cloned under that name. Both also merge the feature's environment variables and start its Docker services, when it has any.
 
 ### A typical round trip
 

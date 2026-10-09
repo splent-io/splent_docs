@@ -97,7 +97,7 @@ product/.env.dev.example  +  feature1/docker/.env  +  feature2/docker/.env
                           product/docker/.env
 ```
 
-Feature keys are added with `setdefault`, so a feature only adds keys the product does not already define.
+A feature only adds keys that the product's own env file does not state. Between features, the feature declared later wins within each layer (env files, then pyprojects), and any feature's pyproject beats every feature's env file.
 
 ### Production (`product:build`)
 
@@ -109,7 +109,7 @@ product/.env.prod.example  +  feature1/.env.prod.example  +  feature2/.env.examp
                        product/docker/.env.deploy.example
 ```
 
-Same precedence. The feature files and both config blocks are collected as defaults and the product's `.env.prod.example` is applied last, so a feature default never overwrites a value the product chose. This is how features bring in the variables they need (`REDIS_URL`, `MAIL_HOST`) without the product having to list them, and the two paths agree on purpose. A deploy template that disagreed with dev would only be found in production.
+Same precedence, because both paths call one shared function to collect the feature layers. The feature files and both config blocks are collected as defaults and the product's `.env.prod.example` is applied last, so a feature default never overwrites a value the product chose. This is how features bring in the variables they need (`REDIS_URL`, `MAIL_HOST`) without the product having to list them, and the two paths agree on purpose. A deploy template that disagreed with dev would only be found in production.
 
 ---
 
@@ -152,9 +152,13 @@ Same precedence. The feature files and both config blocks are collected as defau
 
 Since CLI 1.13.0, an explicitly exported variable always wins. When `SPLENT_APP` is set, importing the CLI loads the product's `.env` over the workspace one, but never over the process environment.
 
+While production is deployed (`SPLENT_ENV=prod`, which `product:deploy` writes into `docker/.env`), the CLI also loads `<product>/docker/.env.deploy` when it exists, over `docker/.env`. Commands that build the app, such as `db:seed`, then use the production values. Edit `.env.deploy`, not `.env`, to change what they see.
+
 ```
-shell environment  >  <product>/docker/.env  >  workspace .env
+shell environment  >  <product>/docker/.env.deploy (production only)  >  <product>/docker/.env  >  workspace .env
 ```
+
+`WORKING_DIR`, `SPLENT_APP` and `SPLENT_HOST_PROJECT_DIR` are the exception. Whatever value they hold before the product's files are read is kept, wherever it came from, because a product's env file carries the container's paths.
 
 Earlier versions let the product `.env` override the shell, which made the CLI unusable from the host. A product `.env` carries container paths, so whatever `WORKING_DIR` the operator exported was clobbered on import.
 
