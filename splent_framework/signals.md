@@ -220,7 +220,7 @@ When scaffolding a new feature with `feature:create`, the CLI generates a `signa
 
 ## Contract integration
 
-Signals are declared in a feature's `pyproject.toml` contract so that the CLI can validate signal dependencies statically, before the application boots.
+Signals are declared in a feature's `pyproject.toml` contract, so a reader can see what a feature emits and what it listens to without opening its code.
 
 ### Provider declares `provides.signals`
 
@@ -238,7 +238,9 @@ signals = ["comment-created", "comment-submitting"]
 signals = ["comment-submitting", "contact-submitting"]
 ```
 
-The `feature:contract` command reads these declarations and reports mismatches. If a product includes a feature that requires a signal but no installed feature provides it, the contract check flags the missing dependency.
+`feature:contract` infers both lists from the feature's `signals.py`, from its `define_signal` and `connect_signal` calls, and shows where they differ from what `pyproject.toml` declares. `--write` updates the declaration. It checks one feature against its own source, never against a product.
+
+No command checks that a product provides every signal its features require. A listener whose signal no installed feature defines is harmless. `connect_signal` keeps it in a pending list and it simply never fires. To see what a running product actually wires together, use `product:signals` below. `feature:xray --validate` reports two features that provide the same signal.
 
 ---
 
@@ -251,10 +253,10 @@ splent product:signals
 ```
 
 ```
-  sample_splent_app  --  3 signal(s)
+  sample_splent_app  —  3 signal(s)
 
   SIGNAL              EMITTED BY               LISTENERS
-  ────────────────────────────────────────────────────────────────────
+  ───────────────────────────────────────────────────────────────────────
   comment-created     splent_feature_comments  (none)
   comment-submitting  splent_feature_comments  splent_feature_recaptcha
   user-registered     splent_feature_auth      (none)

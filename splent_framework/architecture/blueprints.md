@@ -90,6 +90,47 @@ def create():
 
 ---
 
+## Forms and CSRF
+
+The framework turns on CSRF protection for the whole product (`CSRFManager`, step 12 of [application initialization](/framework/application-initialization#csrf-protection)). Every `POST`, `PUT`, `PATCH` and `DELETE` must carry a token. A request without one is rejected with **400 Bad Request** before the view runs, so the route above needs no change. The token goes in the template.
+
+A plain HTML form sends it as a hidden field. `csrf_token()` is a Jinja global.
+
+{% raw %}
+```html
+<form method="post" action="{{ url_for('notes.create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    ...
+</form>
+```
+{% endraw %}
+
+A Flask-WTF form renders the same field with `{% raw %}{{ form.hidden_tag() }}{% endraw %}`.
+
+A `fetch` or other JavaScript request sends the token in the `X-CSRFToken` header. `splent_feature_courses` reads it from the hidden field of the page's form.
+
+```javascript
+fetch(url, {
+    method: "POST",
+    headers: { "X-CSRFToken": csrfField ? csrfField.value : "" },
+    body: data,
+});
+```
+
+An endpoint that is authenticated by something other than the session cookie, such as an API that takes a bearer token, can be taken out of the check with `exempt` from `splent_framework.managers.csrf_manager`. Call it from `init_feature`, or use it as a decorator on the view. Never exempt a view a logged-in browser can reach.
+
+```python
+from splent_framework.managers.csrf_manager import exempt
+
+
+def init_feature(app):
+    exempt(api_bp, app)
+```
+
+`WTF_CSRF_ENABLED = False` turns the check off. The testing configuration does this, and `csrf_token()` then returns an empty string so templates still render.
+
+---
+
 ## Automatic features
 
 ### Template resolution
@@ -102,9 +143,9 @@ If the package has an `assets/` directory, one route is registered automatically
 
 | Route | Serves from |
 |-------|-------------|
-| `/<name>/<subfolder>/<filename>` | `assets/<subfolder>/`, where `subfolder` is `js`, `css`, `dist` or `vendor` |
+| `/<name>/<subfolder>/<path:filename>` | `assets/<subfolder>/`, where `subfolder` is `js`, `css`, `dist` or `vendor`, and `filename` may be a nested path such as `vendor/leaflet/images/marker.png` |
 
-Any other subfolder answers 404. Assets are served with path traversal protection. For an editable feature, a compiled file missing next to the imported package is also looked up in the feature's `assets/` at the workspace root.
+Any other subfolder answers 404. Assets are served with path traversal protection. Files are served as they are on disk, with the content type guessed from the extension (`application/octet-stream` when it is unknown), so a vendored font, image or SVG arrives intact. Path traversal protection applies to nested paths too, so the resolved file must stay inside `assets/<subfolder>/`. A file missing next to the imported package is also looked up in the working copy at the workspace root (`<WORKING_DIR>/<feature>/src/<org>/<feature>/assets/<subfolder>/`). For an editable feature that is the same place, so this only matters for a pinned snapshot. Its compiled `dist/` is gitignored and never built, so in development the snapshot serves the bundle compiled in the working copy. Each time this happens a debug line is logged.
 
 ### Package resolution
 
@@ -114,11 +155,19 @@ The blueprint resolves its physical directory via Python's module system, so it 
 
 ## MANIFEST.in
 
-Use this rule to include compiled assets in the package distribution.
+The served files must travel inside the built package, or a production image has none of them. `feature:create` scaffolds a `MANIFEST.in` that ships the whole `assets/` tree (not only `dist/`), the templates, the translations and the migrations. Keep it. These are its include lines.
 
 ```
-recursive-include src/<org>/<feature>/assets/dist *.js *.css *.map
+recursive-include src/<org>/<feature>/assets *.css *.js *.map *.json
+recursive-include src/<org>/<feature>/assets *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico
+recursive-include src/<org>/<feature>/assets *.woff *.woff2 *.ttf *.eot
+prune src/<org>/<feature>/assets/node_modules
+recursive-include src/<org>/<feature>/templates *.html
+recursive-include src/<org>/<feature>/translations *.mo *.po *.pot
+recursive-include src/<org>/<feature>/migrations *.py *.ini *.mako
 ```
+
+Shipping `assets/dist` alone leaves out every plain stylesheet in `assets/css` and every library in `assets/vendor`. Development still looks fine, because it reads the files off disk, but the production image comes up unstyled.
 
 ---
 

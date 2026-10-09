@@ -53,9 +53,10 @@ FeatureManager(app, strict=False).register_features()
 1. Clears the process-global registries (nav items, assets, settings schemas, file access resolvers, search sources), so a product only sees what its own features register.
 2. Reads the features for the current `SPLENT_ENV` (`[tool.splent].features` plus `features_dev` or `features_prod`) from the active product's `pyproject.toml` via `PyprojectReader`.
 3. Passes the raw feature strings to `FeatureLoadOrderResolver` to get a dependency-ordered list.
-4. Reads every feature's `[tool.splent.contract.extensible]` and `[tool.splent.refinement]`, validates them and populates the `RefinementRegistry`.
+4. Reads every feature's `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` (from the feature's `pyproject.toml`, or from the product's `splent.contracts.json` in a built image), validates them and populates the `RefinementRegistry`.
 5. Instantiates `FeatureLoader` and calls `load(ref)` for each `FeatureRef` in order.
 6. Applies refiner template overrides.
+7. When `splent_cli` is installed, records each loaded feature as `active` in `splent.manifest.json`, only now that the whole boot has succeeded (see [Feature state](/foundations/sources-of-truth/feature-state)).
 
 ### Parameters
 
@@ -83,7 +84,7 @@ Immutable value object representing a single feature reference.
 @dataclass(frozen=True)
 class FeatureRef:
     org: str        # "splent-io"  (forge org name, with dashes)
-    org_safe: str   # "splent_io"  (filesystem-safe, underscores)
+    org_safe: str   # "splent_io"  (filesystem-safe: '-' and '.' become '_', same as the CLI)
     name: str       # "splent_feature_auth"
     version: str    # "v1.2.7" or None (editable)
 ```
@@ -150,11 +151,18 @@ See [UVL feature model](/foundations/sources-of-truth/uvl#location).
 
 If no UVL file exists or the file contains no applicable constraints, the original `pyproject.toml` declaration order is returned unchanged.
 
+When the product names its SPL (`[tool.splent].spl`) and no model is found on disk, nor a product copy at `<product>/uvl/<[tool.splent.uvl].file>`, the resolver logs a WARNING saying features load in `pyproject.toml` order. A built image ships neither the SPL working copy nor `.splent_cache`, so ship the model in `<product>/uvl/` to keep the dev order.
+
 ### Cycle detection
 
 ```
-Circular dependency detected among features: ['auth', 'profile'].
-   Review the 'constraints' section in your .uvl file.
+Circular dependency detected among features: ['auth', 'profile']. Review the 'constraints' section in your .uvl file.
+```
+
+The same feature declared twice is reported as such, not as a cycle.
+
+```
+Duplicate features in the product: <package> is declared more than once: [entries]. Keep one entry per feature in pyproject.toml.
 ```
 
 ### Example
@@ -207,8 +215,8 @@ Returns `(src_root, org_ns_dir, pkg_dir)`. Raises `FeatureError` if the layout i
 
 ## Phase 4. Import (`FeatureImporter`)
 
-1. **Resolve symlink** (`FeatureLinkResolver`). Looks for the feature directory under the product's `features/<org_safe>/` directory. With a version it expects `<name>@<version>`; without one, `<name>`. When that path does not exist it takes the first `<name>@*` entry in sorted order, logging a warning if that is a different version. A pinned entry never falls back to the bare `<name>`. When nothing matches at all, or the layout check of phase 3 fails, `FeatureLoader` does not stop. It assumes the feature is pip-installed, as in a deployed image, skips the `sys.path` step and goes straight to the import, which works because pip already placed the package in `site-packages`.
-2. **Add to sys.path**. Inserts `src_root` into `sys.path` so that `import splent_io.splent_feature_auth` works.
+1. **Resolve symlink** (`FeatureLinkResolver`). Looks for the feature directory under the product's `features/<org_safe>/` directory. With a version it expects `<name>@<version>`; without one, `<name>`. When that path does not exist it takes the first `<name>@*` entry in sorted order, logging a warning if that is a different version. A pinned entry never falls back to the bare `<name>`. When nothing matches at all, or the layout check of phase 3 fails, `FeatureLoader` does not stop. It assumes the feature is pip-installed, as in a deployed image, skips the `sys.path` step and goes straight to the import, which works because pip already placed the package in `site-packages`. If that import fails too, the error names both causes, for example `Cannot import splent_io.splent_feature_auth: No module named ... No usable local copy either: Missing src/ in feature: <link path>`. After the import the loader checks which copy ran. If the package came from a local directory other than the product link (a broken link, or another copy imported first, such as the editable checkout at the workspace root), it logs a warning that names both paths, and with `strict=True` it raises `FeatureError`. A package from `site-packages`, as in a built image, is not reported.
+2. **Add to sys.path**. Inserts `src_root` into `sys.path` so that `import splent_io.splent_feature_auth` works. `NamespaceManager` has already inserted the same `src_root` for every declared feature at startup, before any feature was imported, so this step is normally a no-op. It remains for a loader used on its own. Undeclared features are never put on `sys.path`.
 3. **Import the package**. Imports the feature root package via `importlib.import_module(ref.import_name())`.
 4. **Import submodules**. Attempts to import conventional submodules in order (`routes`, `models`, `hooks`, `signals`). A submodule that does not exist is skipped, in either mode. A submodule that exists but fails to import (for example `routes.py` importing a package nobody installed) raises `FeatureError` naming the missing module.
 
@@ -224,7 +232,7 @@ Calls `<feature>.config.inject_config(app)` if a `config.py` exists. This lets f
 
 ### 5b. Model extensions
 
-Applies the model mixins that refinement features declared for this feature (`[tool.splent.refinement.extends].models`), importing each mixin from the refiner's `models` module. This is how refinement features add columns or methods to models owned by other features without modifying the original code.
+When the feature being integrated is a refiner, applies the model mixins it declares in `[tool.splent.refinement.extends].models` to the base feature's models. Each mixin comes from the refiner's own `models` module, already imported from the copy the product pinned. This runs after the base has fully loaded and before the refiner's `init_feature`. A mixin that cannot be imported logs a warning (with `strict=True` it raises `FeatureError`). This is how refinement features add columns or methods to models owned by other features without modifying the original code.
 
 ### 5c. Feature init (`init_feature`)
 
@@ -232,11 +240,11 @@ Calls `<feature>.init_feature(app)` if the function is present in `__init__.py`.
 
 ### 5d. Service overrides
 
-Logs the service overrides this feature makes when it is a refiner. The override itself already happened in 5c: the refiner's `init_feature()` calls `register_service()` with the same name as the base, and load order guarantees the refiner runs after the base.
+Logs the service overrides this feature makes when it is a refiner. The override itself already happened in 5c. The refiner's `init_feature()` calls `register_service()` with the same name as the base, and load order guarantees the refiner runs after the base.
 
 ### 5e. Blueprint registration
 
-Finds all `Blueprint` instances in the feature's root module and its already-imported submodules and registers them with `app.register_blueprint(bp)`.
+First imports the route modules that refiners declared for this feature in `[tool.splent.refinement.extends].routes`, so their routes reach the blueprint before it is registered. Then finds the feature's own `Blueprint` instances (those whose import name is the feature package or one of its submodules) in the root module and the already-imported submodules, and registers them with `app.register_blueprint(bp)`. A blueprint that `routes.py` re-imports from `__init__.py` is the same object and is registered once, so it is not a collision. A blueprint imported from another feature is left to the feature that owns it.
 
 ### 5f. Context variables, translations and commands
 
@@ -246,11 +254,33 @@ Collects `inject_context_vars` (called later, on every render), registers the fe
 
 ## RefinementRegistry
 
-The `RefinementRegistry` is populated by `FeatureManager` **after** the load order is resolved and **before** any feature is loaded, and it is read **during** the integrate phase (steps 5b and 5d) and after it (template overrides).
+The `RefinementRegistry` is populated by `FeatureManager` **after** the load order is resolved and **before** any feature is loaded, and it is read **during** the integrate phase (steps 5b, 5d and 5e) and after it (template overrides).
 
-For every feature in the product, the framework reads `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` from its `pyproject.toml`, validates the refinements against the extensible contracts (see [Validation](/foundations/extensibility/validation)), and refuses to start with `FeatureError` if any rule fails.
+For every feature in the product, the framework reads `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` from the first source that has them.
+
+1. The feature's own `pyproject.toml`, through its link under `<product>/features/`. An editable (unversioned) entry with no link falls back to `<WORKING_DIR>/<name>/pyproject.toml`, while a pinned entry never does, because that directory is the editable working copy.
+2. The product snapshot `<product>/splent.contracts.json`, which `product:build` writes because a built image ships the features as installed packages without their `pyproject.toml`.
+
+It then validates the refinements against the extensible contracts (see [Validation](/foundations/extensibility/validation)) and refuses to start with `FeatureError` if any rule fails. A declaration with the wrong shape is reported the same way, with the feature and the key path, for example `splent_feature_x: refinement.extends.models[0] is missing "mixin"`.
 
 The registry is read-only during loading. No feature can modify it at runtime.
+
+### splent.contracts.json
+
+```json
+{"format": 1,
+ "features": {
+   "splent_feature_notes_tags": {
+     "entry": "splent-io/splent_feature_notes_tags@v1.0.0",
+     "refinement": {"refines": "splent_feature_notes", "overrides": {"templates": [{"target": "notes/list.html"}]}},
+     "extensible": {"templates": [], "services": [], "models": [], "hooks": [], "routes": false}
+   }
+ }}
+```
+
+Keys are package names. `refinement` is the `[tool.splent.refinement]` table and `extensible` is the `[tool.splent.contract.extensible]` table, as JSON with the same keys (`refines`, `overrides.services`/`templates`/`hooks`, `extends.models`/`routes`). Both are optional, and a feature listed with neither declares nothing. A snapshot whose `entry` names another version than the product declares logs a warning asking to rebuild. An unknown `format`, or a file that is not valid JSON, is a `FeatureError` with `strict=True` and a warning (snapshot ignored) otherwise.
+
+Features found in neither source are listed in one WARNING ("No refinement metadata found for N feature(s): ... product:build writes this metadata to splent.contracts.json in the product directory."). Their template overrides, hook replacements and model extensions are then not applied. With `strict=True` this is a `FeatureError`.
 
 ---
 
@@ -262,7 +292,7 @@ The framework provides a lightweight service locator for cross-feature service r
 |----------|-------------|
 | `register_service(app, name, cls)` | Register a service class under a string name |
 | `get_service_class(app, name)` | Look up the current class for a service name |
-| `service_proxy(name)` | A lazy proxy that resolves the service on first use, inside a request |
+| `service_proxy(name)` | A lazy proxy. On every attribute access it looks up the registered class again and builds a new instance, so refinement overrides apply and services must keep no state between calls. It needs an application context, not a request |
 
 Features register their services during `init_feature(app)`.
 
@@ -334,9 +364,10 @@ def inject_config(app):
 
 ```
 inject_config(app)            ← config.py              (5a)
-model mixins applied          ← RefinementRegistry      (5b)
+model mixins applied          ← RefinementRegistry      (5b, when this feature is a refiner)
 init_feature(app)             ← __init__.py             (5c)
 service overrides logged      ← RefinementRegistry      (5d)
+refiner route modules imported ← RefinementRegistry     (5e, when this feature is a base)
 register_blueprint(bp)        ← framework, per Blueprint (5e)
 inject_context_vars(app)      ← __init__.py, called later on every render (5f)
 ```
@@ -353,9 +384,9 @@ All errors during feature loading raise `FeatureError` (importable from `splent_
 from splent_framework.managers.feature_loader import FeatureError
 ```
 
-In `strict=False` mode, `FeatureError` is raised only for hard failures (a feature that is neither linked under `features/` nor importable as a pip-installed package, an import error, an exception inside `inject_config` or `init_feature`, a refinement that fails validation). A missing `config.py` or `init_feature` is skipped, and a feature with no Blueprint loads with a warning in the log.
+In `strict=False` mode, `FeatureError` is raised only for hard failures (a feature that is neither linked under `features/` nor importable as a pip-installed package, an import error, an exception inside `inject_config` or `init_feature`, a refinement that fails validation, a `config.py` that imports a package that is not installed (the error names the package), a refiner route module that cannot be imported, a feature `pyproject.toml` that is not valid TOML (the error names the feature and the file)). A `commands.py` that needs a missing package logs a warning naming it, and the feature loads without its commands. A missing `config.py` or `init_feature` is skipped, and a feature with no Blueprint loads with a warning in the log.
 
-In `strict=True` mode, a missing `config.py`, `inject_config(app)`, `init_feature(app)`, a feature with no Blueprint, or a Blueprint name collision also raises `FeatureError`. A missing conventional submodule (`routes`, `models`, `hooks`, `signals`) is never an error.
+In `strict=True` mode, a missing `config.py`, `inject_config(app)`, `init_feature(app)`, a feature with no Blueprint, a Blueprint name collision (two different Blueprint objects with the same name; the feature blueprint re-imported by `routes.py` is not one), a declared model mixin that cannot be imported, or a feature package loaded from a copy other than its product link also raises `FeatureError`. A missing conventional submodule (`routes`, `models`, `hooks`, `signals`) is never an error.
 
 ---
 

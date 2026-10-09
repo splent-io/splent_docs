@@ -43,7 +43,7 @@ On every request, Flask calls all registered context processors to build the tem
 3. Calls each feature's `inject_context_vars(app)` and merges the returned dict
 4. Returns the merged dict
 
-If a feature's `inject_context_vars` raises an exception or returns a non-dict, a warning is logged and that feature's contribution is skipped. It does not crash the request.
+A feature's `inject_context_vars` that returns something other than a dict logs a warning. One that raises an exception logs an error with the traceback. In both cases that feature's contribution is skipped and the request goes on.
 
 ---
 
@@ -84,10 +84,12 @@ return {"notes_enabled": True}
 ```html
 <!-- No argument needed in render_template, available automatically -->
 {% if auth_enabled %}
-  <a href="{{ url_for('splent_feature_auth.login') }}">Login</a>
+  <a href="{{ url_for('auth.login') }}">Login</a>
 {% endif %}
 ```
 {% endraw %}
+
+A feature's blueprint is named without the `splent_feature_` prefix, so the endpoint is `auth.login`, not `splent_feature_auth.login`.
 
 ---
 
@@ -173,11 +175,12 @@ def custom_nav_item():
 
 ## Product layout hooks
 
-The product's `base_template.html` defines 8 standard hook slots. Features fill these slots to contribute UI fragments to the shared layout.
+The product's `base_template.html` defines 9 standard hook slots. Features fill these slots to contribute UI fragments to the shared layout.
 
 | Hook name | Purpose |
 |-----------|---------|
 | `layout.head.css` | Extra stylesheets in `<head>` |
+| `layout.sidebar.top` | Sidebar, above the first section |
 | `layout.anonymous_sidebar` | Sidebar items shown to unauthenticated users |
 | `layout.authenticated_sidebar` | Sidebar items shown to authenticated users |
 | `layout.sidebar.authenticated.items` | Individual menu items inside the authenticated sidebar |
@@ -191,6 +194,7 @@ The product's `base_template.html` defines 8 standard hook slots. Features fill 
 A feature registers callbacks during `init_feature(app)` or in its `hooks.py`.
 
 ```python
+from flask import url_for
 from splent_framework.hooks.template_hooks import register_template_hook
 
 def init_feature(app):
@@ -198,10 +202,11 @@ def init_feature(app):
     register_template_hook("layout.scripts", render_auth_scripts)
 
 def render_login_link():
-    return '<li><a href="/login">Login</a></li>'
+    return f'<li><a href="{url_for("auth.login")}">Login</a></li>'
 
 def render_auth_scripts():
-    return '<script src="/static/auth/auth.bundle.js"></script>'
+    src = url_for("auth.assets", subfolder="dist", filename="auth.bundle.js")
+    return f'<script src="{src}"></script>'
 ```
 
 ### Feature-defined hook slots
@@ -307,15 +312,23 @@ This created **invisible frontend coupling**. One feature's template referenced 
 Each feature registers its own bundle in `hooks.py`.
 
 ```python
-# splent_feature_auth/hooks.py
+# splent_feature_auth/hooks.py (excerpt)
 from splent_framework.hooks.template_hooks import register_template_hook
-from flask import render_template
+from flask import url_for
+
 
 def auth_scripts():
-    return render_template("hooks/scripts.html")
+    return (
+        '<script src="'
+        + url_for("auth.assets", subfolder="dist", filename="auth.bundle.js")
+        + '"></script>'
+    )
+
 
 register_template_hook("layout.scripts", auth_scripts)
 ```
+
+The callback builds the tag with `url_for("auth.assets", ...)`, the asset route every blueprint gets (see [Blueprints](/framework/architecture-layers/blueprints#asset-routes)).
 
 The product's `base_template.html` renders all registered scripts automatically.
 

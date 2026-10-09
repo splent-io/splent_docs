@@ -123,6 +123,13 @@ def get_tokens(app) -> dict:
     return tokens
 ```
 
+`get_tokens` reads one `THEME_TOKENS` dict, and a skin replaces it whole. Every
+skin assigns `app.config["THEME_TOKENS"]` in its `init_feature`, which runs
+after the product's config is loaded, so with a skin installed the product's own
+`THEME_TOKENS` are discarded. A product with a skin adjusts its colours through
+the Appearance `brand_*` settings instead. `THEME_TOKENS` in the product's config
+only takes effect when no skin is installed.
+
 The merged tokens are rendered into a `:root` block by `tokens_to_css`.
 
 ```python
@@ -264,7 +271,7 @@ content features compose the landing instead of the product hardcoding it.
 
 | Slot           | Behaviour | Who fills it |
 | -------------- | --------- | ------------ |
-| `home.hero`    | exclusive with fallback: when any feature renders something here, it **is** the hero and the shell's own `SITE_*` hero is not drawn | a feature that owns the headline moment, e.g. `editions` renders the current edition (dates, venue, countdown, registration) |
+| `home.hero`    | exclusive with fallback. When any feature renders something here, it **is** the hero and the shell's own `SITE_*` hero is not drawn | a feature that owns the headline moment, e.g. `editions` renders the current edition (dates, venue, countdown, registration) |
 | `home.section` | additive, ordered by the `order` given at registration | `events` (upcoming events, order 20), `partners` (logo strip, 30), `media` (latest photos, 40)… |
 
 The fallback shape uses `render_template_hooks(name)`, a Jinja global that
@@ -473,8 +480,8 @@ is generic and knows no content feature. Two things fill it.
    section disappears on its own. Anything editorial that changes from one
    edition to the next lives in a feature with an admin screen, never in
    `config.py`.
-2. **Product brand copy** from `site.*` (`SITE_*` config): name, tagline,
-   highlights, hero actions, the closing CTA. These read the same for every
+2. **Product brand copy** from `site.*` (`SITE_*` config). These are the name, tagline,
+   highlights, hero actions and the closing CTA. These read the same for every
    edition, so config is the right place. `SITE_EVENT`, `SITE_SPONSORS` and
    `SITE_GALLERY` remain as zero-feature fallbacks and are ignored the moment
    a feature contributes the equivalent section.
@@ -519,7 +526,7 @@ The countdown markup (`.countdown[data-target]`) is driven by the theme's
 that announces a date (the edition hero, a call for papers) reuses it without
 shipping a timer.
 
-The same goes for pictures: `lightbox.js` opens every image inside `.prose`,
+The same goes for pictures. `lightbox.js` opens every image inside `.prose`,
 anything marked `data-lightbox`, and every image inside a gallery
 (`.gallery-grid` or any element marked `data-lightbox-gallery`) large over
 the darkened page, with previous/next, keyboard and swipe navigation and a
@@ -586,10 +593,11 @@ active skin. No template forks, no per-product CSS.
    the brand-agnostic base stylesheet (`public.css`), the design-token engine
    (`tokens.py`), the `render_block` helper, and the `site` context.
 2. **A product** sets its identity through `SITE_*` config (and optionally
-   `THEME_TOKENS`), turning the shell into *its* website.
+   `THEME_TOKENS`, which only applies when no skin is installed), turning the
+   shell into *its* website.
 3. **A skin feature** (e.g. `splent_feature_skin_arcade`) overrides the palette
    and fonts via `THEME_TOKENS` and registers `skin.css` through the asset
    registry at order 200, a complete reskin with no template edits.
 4. **`splent_feature_public`** ships a home that any product can reuse
-   unchanged: content features fill its `home.hero` and `home.section` slots
+   unchanged. Content features fill its `home.hero` and `home.section` slots
    and the product's `SITE_*` config supplies the brand copy.

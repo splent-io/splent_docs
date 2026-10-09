@@ -19,7 +19,7 @@ Developers building features or products almost never call framework internals d
 
 ## Architecture
 
-The framework is organised around a **manager pattern**. Each subsystem is owned by a single manager class that is instantiated once during `create_app()` and never touched again at runtime.
+The framework is organised around a **manager pattern**. Each subsystem is owned by a single manager class. The pipeline in `create_app()` runs each manager once, as one step, and the managers are not used again at runtime. `FeatureLoader` and `FeatureLoadOrderResolver` are not pipeline steps. `FeatureManager` creates them as helpers during the feature step.
 
 ```
 splent_framework/
@@ -38,8 +38,7 @@ splent_framework/
 │   ├── locale_manager.py          LocaleManager
 │   ├── logging_manager.py         LoggingManager
 │   ├── proxy_manager.py           ProxyManager
-│   ├── csrf_manager.py            CSRFManager
-│   └── task_queue_manager.py      TaskQueueManager
+│   └── csrf_manager.py            CSRFManager
 ├── blueprints/
 │   └── base_blueprint.py          create_blueprint, BaseBlueprint
 ├── repositories/
@@ -50,10 +49,6 @@ splent_framework/
 │   └── file_access.py             register_file_access_resolver, send_protected_file
 ├── seeders/
 │   └── BaseSeeder.py              BaseSeeder, SeederError
-├── resources/
-│   └── generic_resource.py        GenericResource, create_resource
-├── serialisers/
-│   └── serializer.py              Serializer
 ├── hooks/
 │   └── template_hooks.py          Template hook registry
 ├── signals/
@@ -118,7 +113,7 @@ splent_framework/
 ```
 create_app(config_name)
   │
-  ├── NamespaceManager.init_app()        set up Python namespace packages
+  ├── NamespaceManager.init_app()        make declared features importable
   ├── ConfigManager.init_app()           load product or default config
   ├── ProxyManager.init_app()            ProxyFix when SPLENT_TRUSTED_PROXIES > 0
   ├── MigrationManager(app)              init SQLAlchemy + Alembic
@@ -126,6 +121,7 @@ create_app(config_name)
   ├── ErrorHandlerManager(app)           register HTTP error handlers
   ├── LocaleManager(app)                 init Flask-Babel, locale selector
   ├── JinjaManager(app, context)         context processors + template hooks
+  ├── CSRFManager.prepare(app)           unbound CSRFProtect, features may exempt views
   ├── FeatureManager(app).register_features()
   │     │
   │     ├── read pyproject.toml feature list
@@ -141,7 +137,7 @@ create_app(config_name)
   │           ├── register Blueprint instances
   │           └── register translations/ directory with LocaleManager
   ├── SessionManager(app)                init Flask-Session (SESSION_TYPE comes from a feature)
-  └── CSRFManager(app)                   CSRFProtect for the whole product
+  └── CSRFManager(app)                   bind CSRFProtect for the whole product
 ```
 
 See [Application initialization](/framework/application-initialization) for the full breakdown.
@@ -175,15 +171,14 @@ One more hook lives in `config.py` (optional, at the feature root).
 | `FeatureManager` | `managers/feature_manager.py` | High-level feature registration orchestrator |
 | `FeatureLoader` | `managers/feature_loader.py` | Full pipeline for a single feature (resolve → validate → import → integrate) |
 | `FeatureLoadOrderResolver` | `managers/feature_order.py` | Kahn topological sort using UVL constraints |
-| `NamespaceManager` | `managers/namespace_manager.py` | Python namespace packages for `.splent_cache/features/` |
+| `NamespaceManager` | `managers/namespace_manager.py` | Puts the declared features of the active product on `sys.path` and imports their org namespaces |
 | `SessionManager` | `managers/session_manager.py` | Flask-Session (Redis-backed or filesystem) |
-| `ProxyManager` | `managers/proxy_manager.py` | Werkzeug `ProxyFix` for `SPLENT_TRUSTED_PROXIES` reverse proxies |
+| `ProxyManager` | `managers/proxy_manager.py` | Werkzeug `ProxyFix` for `SPLENT_TRUSTED_PROXIES` reverse proxies (prefix and port only with `SPLENT_TRUSTED_PROXY_HEADERS`) |
 | `CSRFManager` | `managers/csrf_manager.py` | Flask-WTF `CSRFProtect` for every form, off when `WTF_CSRF_ENABLED` is false |
 | `LoggingManager` | `managers/logging_manager.py` | Log handlers, with a product `logging.py` override |
 | `JinjaManager` | `managers/jinja_manager.py` | Context processors + template hook globals |
 | `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400/401/404/500 error handlers with product override |
 | `LocaleManager` | `managers/locale_manager.py` | Flask-Babel initialization, per-feature translation directory registration |
-| `TaskQueueManager` | `managers/task_queue_manager.py` | RQ (Redis Queue) singleton for background tasks |
 
 ---
 
@@ -208,5 +203,7 @@ One more hook lives in `config.py` (optional, at the feature root).
 | [Architecture layers](/framework/architecture-layers) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |
 | [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars` |
+| [Signals](/framework/signals) | `define_signal`, `connect_signal`, the signal registry, `product:signals` |
 | [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |
+| [Theme system](/framework/theme-system) | `splent_feature_theme`, the public and admin shells, design tokens, skins, `SITE_*` config |
 | [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |

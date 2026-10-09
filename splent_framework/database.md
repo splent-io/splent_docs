@@ -37,16 +37,19 @@ from splent_framework.db import db
 Every feature defines its models against the shared `db`.
 
 ```python
-# src/splent_io/splent_feature_auth/models.py
+# src/splent_io/splent_feature_auth/models.py (excerpt)
+from flask_login import UserMixin
 from splent_framework.db import db
 
-class User(db.Model):
-    __tablename__ = "users"
 
-    id       = db.Column(db.Integer, primary_key=True)
-    email    = db.Column(db.String(256), unique=True, nullable=False)
+class User(db.Model, UserMixin):
+    id = db.Column(db.Integer, primary_key=True)
+
+    email = db.Column(db.String(256), unique=True, nullable=True)
     password = db.Column(db.String(256), nullable=False)
 ```
+
+The real model has more columns (`created_at`, `active`, `role`) and helper methods. It sets no `__tablename__`, so Flask-SQLAlchemy names the table after the class in snake case. `User` lives in the table `user`, and a foreign key to it is written `"user.id"`.
 
 Because all features share the same `db` instance, cross-feature relationships work normally.
 
@@ -59,7 +62,7 @@ class UserProfile(db.Model):
     __tablename__ = "user_profiles"
 
     id      = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     user    = db.relationship(User, backref="profile")
 ```
 
@@ -144,7 +147,7 @@ CREATE TABLE splent_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-This table is the source of truth for `feature:status` and the migration state guard in `feature:remove` / `feature:detach`.
+This table backs `db:status` and the other `db:*` commands. It is not the lifecycle state. `feature:status` and the migration guard in `feature:remove` and `feature:detach` read the state from `splent.manifest.json`, which `db:upgrade` and `db:rollback` keep in step with this table.
 
 Here are example rows after a full migration.
 
@@ -163,7 +166,7 @@ Features without a `migrations/` directory (e.g., `splent_feature_redis`) never 
 |-------------|-------------|-----------------|
 | `splent db:migrate` | `alembic revision --autogenerate` only. An empty script is discarded; `--empty` keeps a blank one for hand editing. Nothing is applied | (none) |
 | `splent db:upgrade` | `alembic upgrade head` (no script generation) | `installed` → `migrated` |
-| `splent db:rollback <feature_name>` | `alembic downgrade -N` | `migrated` → `installed` |
+| `splent db:rollback <feature_name>` | `alembic downgrade -N` | `migrated` → `installed` when the feature reaches base. A partial rollback stays `migrated` |
 | `splent db:status` | Read `splent_migrations` | (none) |
 
 See [db:migrate](/cli/database/migrate), [db:upgrade](/cli/database/upgrade), [db:rollback](/cli/database/rollback) for full usage.
@@ -225,7 +228,7 @@ Relevant environment variables are listed below.
 
 ## See also
 
-- [`db:migrate`](/cli/database/migrate). Generate and apply migrations
+- [`db:migrate`](/cli/database/migrate). Generate migration scripts (nothing is applied)
 - [`db:upgrade`](/cli/database/upgrade). Apply existing migrations
 - [`db:rollback`](/cli/database/rollback). Roll back migrations before removing a feature
 - [Architecture layers](/framework/architecture-layers). `BaseRepository` uses `db.session`
