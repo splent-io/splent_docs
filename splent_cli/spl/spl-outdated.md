@@ -47,6 +47,18 @@ Two questions, and they are not the same one.
   needs the `concept_doi` recorded by [`spl:pin`](/cli/spl/pin), which is
   exactly why it is recorded.
 
+For local drift the reference is the working copy, else the newest cache
+entry. Another product's pin never is, and neither is the pin the CLI
+ships. A product is reported as behind only when the version labels show
+the reference is newer (v2 < v3 < v10). When they cannot be compared, it
+is reported as "could not tell which is newer". When there is no working
+copy or cache entry and the products pin different models, each is
+reported as differing from the others rather than as behind.
+
+For remote drift each product's own `concept_doi` is used. When a product
+records none, the concept DOI of the model this workspace holds is used
+instead.
+
 Without `--remote` the command consults only this workspace, and says so
 in its summary.
 
@@ -60,8 +72,8 @@ splent spl:outdated
   spl:outdated
 
   cms_spl
-    innosoft_app            pins v2, this workspace holds v3
-    diversolab_app          pins v3, up to date
+  innosoft_app             pins v2, this workspace holds v3
+  diversolab_app           pins v3, up to date
 
   2 product(s) checked, 1 behind
   Only this workspace was consulted. Add --remote to ask UVLHub.
@@ -75,9 +87,20 @@ Move one forward with [`spl:pin`](/cli/spl/pin).
 
 A concept DOI resolves to a landing page whose machine readable shape is
 not part of any contract the CLI controls. So a shape it does not
-recognise, and a product with no concept DOI recorded, are both reported
+recognise, and a product for which no concept DOI is known (neither its
+own nor the workspace model's), are both reported
 as "could not be determined" and counted separately from the ones that are
 in sync. A product with no DOI at all is reported as needing `spl:pin`.
+
+These are the lines counted under "could not be determined".
+
+```
+pins <label>, this workspace holds <label>, could not tell which is newer
+pins <label>, other products pin <labels>, could not tell which is newer
+pins <label>, no concept DOI so the line cannot be checked
+pins <label>, UVLHub did not say what the newest version is
+no DOI recorded, run splent spl:pin
+```
 
 An unreachable UVLHub, or a non-200 answer, fails the command outright
 rather than being read as "nothing has changed".

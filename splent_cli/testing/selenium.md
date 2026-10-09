@@ -25,10 +25,12 @@ splent feature:test auth --e2e
 E2E tests live in `tests/e2e/` inside each feature and are **not** included in the default test run. Use the `--e2e` flag explicitly.
 
 {: .note }
-> There is also a legacy `splent selenium [MODULE]` command. It runs
-> `python <product>/src/<product>/modules/*/tests/test_selenium.py` on the
-> machine itself and refuses to run inside the Docker CLI container (or
-> Vagrant). A product composed from features has no `modules/` directory;
+> There is also a legacy `splent selenium [MODULE]` command. It runs each
+> module's `tests/test_selenium.py` under `<product>/src/<product>/modules/`
+> with its own `python <path>` process, on the machine itself, and refuses
+> to run inside the Docker CLI container (or Vagrant). When any of them
+> fails it keeps going, prints `Selenium tests failed in: <paths>`, and
+> exits with code 1. A product composed from features has no `modules/` directory;
 > there the command prints a message pointing to `splent feature:test --e2e`
 > and exits with code 1. Use `feature:test --e2e` instead.
 
@@ -74,7 +76,7 @@ Both modes support Chrome (the default) and Firefox. Select the browser with the
 
 The URL a test opens is resolved **by the browser**, not by the test process. With a grid, the browser runs inside a grid node container, where `localhost` is the node itself, not the application. Grid users must therefore point tests at a host the browser container can reach, such as the web or proxy container name.
 
-`get_host_for_selenium_testing()` handles this. When `SELENIUM_TARGET_URL` is set, it returns that value. Otherwise it picks a default from `WORKING_DIR`. An unset value or `/vagrant/` gives `http://localhost:5000`, `/workspace/` gives `http://localhost`, and any other value raises `ValueError`.
+`get_host_for_selenium_testing()` handles this. When `SELENIUM_TARGET_URL` is set, it returns that value. Otherwise it picks a default from `WORKING_DIR`, ignoring a trailing slash. An unset value, `/workspace` (every SPLENT container) and `/vagrant` all give `http://localhost:5000`, where the dev server listens inside the product web container. Any other value raises `ValueError` with a message that names `SELENIUM_TARGET_URL` as the fix.
 
 ---
 
@@ -95,4 +97,6 @@ The URL a test opens is resolved **by the browser**, not by the test process. Wi
 - With a grid, set `SELENIUM_GRID_URL` and `SELENIUM_TARGET_URL`. No local browser is needed.
 
 {: .note }
-> Products scaffolded by CLI 1.13.0 and later ship the grid out of the box. The compose file starts a Selenium hub with Chrome and Firefox nodes, and both variables come wired on the web service, pointing the driver at the hub and the browser at the web container. The dev image installs `selenium` and `webdriver-manager`, so scaffolded e2e tests run under Docker with no further setup.
+> Products scaffolded by CLI 1.13.0 and later ship the grid out of the box. The compose file starts a Selenium hub with Chrome and Firefox nodes, and both variables come wired on the web service, pointing the driver at the hub and the browser at the web container.
+>
+> The Python packages came later. Products scaffolded by the CLI release after 1.26.1 also declare `selenium` and `webdriver-manager` in their dev extra, so the dev image installs them and scaffolded e2e tests run under Docker with no further setup. An older product fails with `ModuleNotFoundError: No module named 'selenium'`. Add both to `[project.optional-dependencies].dev` in its `pyproject.toml` and rebuild the dev image (`splent product:derive`), or install them once with `docker exec <product>_web pip install selenium webdriver-manager`.

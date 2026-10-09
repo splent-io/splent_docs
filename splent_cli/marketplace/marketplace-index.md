@@ -25,7 +25,7 @@ splent marketplace:index [--org ORG]... [--repo ORG/REPO]... [--registry FILE] [
 | `--org` | Forge organisation to index. Repeatable. Defaults to `SPLENT_DEFAULT_ORG`, then `splent-io`. |
 | `--repo` | Extra `org/repo` to index explicitly (third-party features outside the orgs). Repeatable. |
 | `--registry` | Path to a `registry.toml` listing curated orgs/repos to index. |
-| `--local` | Index the editable features and the SPL models in the workspace instead of the forge and the marketplace. No network needed for features. |
+| `--local` | Index the editable features and SPL models in the workspace instead of the forge and the marketplace. SPL models missing from disk are downloaded by DOI when possible and skipped with a warning otherwise. No network needed for features. |
 | `--output` | Write the index to this path. Defaults to `.splent_cache/marketplace/index.json`. |
 | `--no-pypi` | Skip the PyPI publication check (faster). |
 
@@ -62,6 +62,19 @@ limit and reach private repos. A rate limit or a refused request aborts the
 build **before** anything is written, so a partial build never overwrites
 a good index.
 
+A requested org that is not found, or that your token cannot see, aborts
+the build the same way, with exit code 1. An index without a whole org
+would be a truncated catalog.
+
+```
+  ❌ Org 'splent_io' not found or not accessible.
+  Check the org name and that your token can see it.
+  Index NOT written.
+```
+
+Org names are not normalised, so `splent_io` fails where `splent-io`
+works.
+
 The product lines come from the marketplace, which is where an SPL is
 published ([`spl:publish`](/cli/spl/publish)). The command reads every line
 from the marketplace's public `GET /api/v1/spls`, at `SPLENT_MARKETPLACE_URL`
@@ -71,10 +84,22 @@ DOI it publishes now. The model is read by that DOI, from
 unpublished edits never leaks into the index. If the marketplace cannot be
 read, the build stops before anything is written, as it does for the forge.
 
+Each line's version fills `uvl.version` in its index entry. A published
+line whose name is not lowercase letters, digits and underscores is
+skipped with a warning, because the name becomes part of a cache path.
+
+```
+  skipped an SPL line with an invalid name 'Bad-Name' (expected lowercase letters, digits and underscores)
+```
+
 With `--local`, every SPL model the workspace knows is indexed instead.
 That means the working copies at `splent_spl_*/`, the models in
 `.splent_cache/spls/`, the ones the products pin by DOI and the one the CLI
-ships a pin for (`sample_splent_spl`), which are downloaded on demand.
+ships a pin for (`sample_splent_spl`). A model missing from disk is
+downloaded by DOI when possible. When it cannot be, the SPL is still
+indexed, only without its parsed model. A failed download prints
+`  could not fetch UVL for <name>: <reason>`, and an SPL with no DOI is
+indexed without a model and without a warning.
 
 Either way each model is parsed (mandatory/optional, alternative groups,
 constraints) so index consumers can reason about variability. A model that
@@ -82,6 +107,9 @@ cannot be fetched is indexed without one and warned about, never silently
 dropped and never a build failure. Finally the command computes `used_by`
 (reverse dependencies) and **collisions** (features providing the same
 route/service/model).
+
+The index file is replaced atomically. An interrupted write leaves the
+previous index readable.
 
 The registry file passed to `--registry` is plain TOML.
 

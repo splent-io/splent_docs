@@ -61,6 +61,18 @@ echo "$SPLENT_MARKETPLACE_TOKEN" | splent login --token-stdin
 
 Nothing is stored if step 2 fails, and the command says so.
 
+When `login` created the token from an e-mail and password, and then
+cannot validate it (step 2) or store it (step 3), it revokes that token on
+the server, best effort. Failed attempts leave no live tokens behind. If
+the revoke fails too, it says so.
+
+```
+  The token created for this login could not be revoked. Revoke it from the marketplace at <url> if it is listed there.
+```
+
+A token passed with `--token-stdin` is never revoked, because `login` did
+not create it.
+
 ---
 
 ## Where the token is stored
@@ -86,6 +98,12 @@ One entry per registry URL, so a production marketplace and a local one
 coexist without overwriting each other. The token is never printed, never
 logged and never passed on a command line.
 
+A relative `SPLENT_CREDENTIALS` path is resolved against the current
+directory. The CLI tightens the directory to 0700 and adds a `.gitignore`
+holding `*` only when it is the default `.splent` store or a directory
+the CLI created. An existing directory named by the override is left as
+it is. The store file itself is always 0600.
+
 ---
 
 ## Environment
@@ -94,11 +112,29 @@ logged and never passed on a command line.
 |----------|--------|
 | `SPLENT_MARKETPLACE_URL` | Default registry when `--registry` is not given. |
 | `SPLENT_MARKETPLACE_TOKEN` | A token supplied by the environment. It **wins over the stored one**, which is what CI expects. `login` warns when it is set, because the token it just stored will not be the one in use. |
-| `SPLENT_CREDENTIALS` | Absolute path of the credential store. |
+| `SPLENT_CREDENTIALS` | Path of the credential store. A relative path is resolved against the current directory. |
 
 The registry URL is normalised before it is used as a store key, so
 `https://marketplace.splent.io` and `https://marketplace.splent.io/` are
 one entry and not two. A URL carrying a user or password is refused.
+
+A URL typed without a scheme gets `https`, except for local targets,
+which get `http`. Those are `localhost`, an IP address such as
+`192.168.1.20:5818`, and a bare Docker service name with no dot such as
+`splent_marketplace_app_web:5000`. A URL that cannot be used is refused
+before anything is sent. Among the refusals are these. The others cover an
+empty URL, whitespace, a scheme other than `http` or `https`, a missing
+host and a user or password in the URL.
+
+```
+The marketplace URL has an invalid port ('<url>'). Use a number between 1 and 65535.
+The marketplace URL is malformed ('<url>', <reason>).
+The marketplace URL has an IPv6 address without brackets ('<url>'). Write it in brackets, for example http://[2001:db8::1]:5818.
+```
+
+Each one is printed indented and followed by
+`  Pass a full URL with --registry, for example http://localhost:5818`,
+and the command exits with code 1.
 
 From inside `splent_cli_container` a local marketplace answers at
 `http://splent_marketplace_app_web:5000`; from the host it is

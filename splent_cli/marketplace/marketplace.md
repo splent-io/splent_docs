@@ -89,9 +89,14 @@ namespaced `marketplace:` commands they belong with.
 |----------|--------|
 | `SPLENT_MARKETPLACE_URL` | The registry to talk to. Defaults to `https://marketplace.splent.io`. `login`, `whoami` and `logout` also take `--registry URL`. The `--registry` option of `marketplace:index` is a different thing, the path of a `registry.toml`. |
 | `SPLENT_MARKETPLACE_TOKEN` | A token from the environment. Wins over the stored one, which is what CI expects. |
-| `SPLENT_CREDENTIALS` | Path of the credential store. Defaults to `<WORKING_DIR>/.splent/credentials.json`. |
+| `SPLENT_CREDENTIALS` | Path of the credential store. Defaults to `<WORKING_DIR>/.splent/credentials.json`. A relative path is resolved against the current directory. |
 
 Credentials are stored per registry, so a production marketplace and a
 local one coexist. From inside `splent_cli_container` a local one answers
 at `http://splent_marketplace_app_web:5000`, from the host at
 `http://localhost:5818`.
+
+The store file is always written with mode 0600. The CLI tightens its
+directory to 0700 and adds a `.gitignore` holding `*` only when it is the
+default `.splent` store or a directory the CLI created. An existing
+directory named by `SPLENT_CREDENTIALS` is left as it is.

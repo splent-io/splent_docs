@@ -60,10 +60,13 @@ splent lint --fix --target app --target features
 
 | Target | Path linted |
 |--------|-------------|
-| `cli` | SPLENT CLI source (`splent_cli/src/splent_cli`) |
+| `cli` | SPLENT CLI source, only the workspace checkout (`splent_cli/src/splent_cli`). When it is absent (CLI installed from PyPI or uv) the target is skipped, never the installed package |
 | `framework` | SPLENT Framework source (`splent_framework/src/splent_framework`) |
 | `app` | Active product source (`<product>/src/<product>`) |
 | `features` | Every editable feature at the workspace root (`splent_feature_*/` with a `pyproject.toml`). Pinned features in `.splent_cache` are read-only and never linted |
+
+A target whose directory is missing is dropped. If none remain, the
+command fails with `No valid target directories found.`
 
 ---
 

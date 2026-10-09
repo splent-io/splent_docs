@@ -67,6 +67,13 @@ command says so, because that copy is what wins when the model is read.
 Without `--force`, a model already in that cache directory is not
 downloaded again.
 
+The download is refused if its target would resolve outside
+`.splent_cache/spls/`, for example through a symlink.
+
+```
+Error: Refusing to write the SPL model to <path>: it is not inside <cache root>.
+```
+
 Without a DOI anywhere there is nothing to download, so the command lists
 every path it looked in plus how to record one.
 

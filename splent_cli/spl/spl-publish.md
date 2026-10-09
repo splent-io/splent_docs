@@ -87,16 +87,36 @@ line.
 
 ## Where the model is read from
 
-Best first, and the first hit wins.
+It looks in one of two places.
 
 1. The working copy, `splent_spl_<name>/<spl>.uvl`. This is what you edit,
-   so this is what gets published.
+   so this is what gets published. While a working copy exists it is the
+   only place looked at, and the cache is never published. The cache may
+   hold an older model, and publishing it would record the new DOI in the
+   working copy for bytes that are not in it.
 2. The cache, `.splent_cache/spls/<spl>@<version or DOI>/<spl>.uvl` (plain
-   `<spl>/` when the pin records neither).
-   Republishing something you only ever consumed is unusual but not wrong,
-   and it is what lets a machine that never authored the model push a fix.
+   `<spl>/` when the pin records neither), only when there is no working
+   copy. Republishing something you only ever consumed is unusual but not
+   wrong, and it is what lets a machine that never authored the model push
+   a fix.
 
 When neither exists the command lists every path it looked in and stops.
+
+A working copy whose model has another name is refused before any network
+call, `--dry-run` included, and the command exits with code 1.
+
+```
+  No cms_spl.uvl in the working copy /workspace/splent_spl_cms.
+     Found cms.uvl.
+     Rename the model to cms_spl.uvl to publish it. While a working copy exists it is what gets published, never the cache.
+```
+
+A working copy with no `*.uvl` at all gets the same first line, followed
+by this one.
+
+```
+     Put the model there as cms_spl.uvl. While a working copy exists the cache is never published.
+```
 
 Only `spl:publish` requires the file to be named exactly `<spl>.uvl`. The
 resolution every other `spl:*` command and product derivation use accepts
@@ -117,10 +137,28 @@ answer carries no file name, nothing local is written.
   values are skipped rather than written blank, so a server that says
   nothing about the concept DOI never erases one already recorded.
 
+A working copy without a `metadata.toml` gets one created, holding the
+name, `doi`, `concept_doi`, `version` and `file`.
+
 The edit is text level, so comments and formatting survive. It is backed
 by a `.bak` copy, written atomically, then re-parsed to confirm the values
 landed. On any failure the original file is restored, so `metadata.toml`
 is never left half written.
+
+The DOI is minted by then, so a failure to record it never hides it. The
+command prints what to record by hand and still exits with code 0.
+
+```
+  The DOI could not be recorded in /workspace/splent_spl_cms/metadata.toml (<reason>).
+     Record it by hand under [spl.uvl] in that file.
+       doi = "10.5281/zenodo.21610307"
+       file = "cms_spl.uvl"
+       concept_doi = "10.5281/zenodo.21610306"
+       version = "v3"
+```
+
+The `concept_doi` and `version` lines appear only when the marketplace
+reported them.
 
 The cache is never written to. A DOI recorded there would be lost the
 moment the cache is cleared.
@@ -141,7 +179,7 @@ version it pins. The command finishes by naming them.
   Products pinning this model, none of them updated here:
     innosoft_app  v2
     diversolab_app  v2
-  Move one forward with: splent spl:pin cms_spl
+  Move one forward with: splent product:select <product> && splent spl:pin cms_spl
 ```
 
 That is the difference between a DOI that was minted and a DOI that is in
@@ -196,6 +234,20 @@ and whether you are logged in. It touches neither the network nor
 | Token expired or revoked | Reported, and the stored credential is dropped so the next run says "not logged in". A token from `SPLENT_MARKETPLACE_TOKEN` is reported instead, since the CLI does not manage it |
 | Publishing switched off on that marketplace | Reported apart from a server error. Nothing is broken and retrying will not help |
 | Accepted but no DOI reported | Treated as a failure, because nothing usable came back |
+| Upload sent but no answer within 60 seconds | Not reported as unreachable, because the release may have completed. See below |
+
+When the upload was sent but no answer came back within 60 seconds, the
+command does not say it could not reach the marketplace. It reached it,
+and the release may well have completed. Check the product line page on
+the marketplace before publishing again. For now the message is printed
+under a generic headline, followed by a line that says to retry, which
+you should not do before checking.
+
+```
+  Unexpected marketplace error (no status).
+  The upload of cms_spl was sent to the marketplace at https://marketplace.splent.io but no answer came back within 60 seconds. The release may have completed, so check the product line page on the marketplace before publishing again.
+  Retry the command, and report it if it happens again.
+```
 
 ---
 

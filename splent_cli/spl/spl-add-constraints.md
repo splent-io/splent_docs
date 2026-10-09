@@ -43,15 +43,27 @@ For each of them, it does the following.
      `b`. The default action is `skip`, and `invert` records it as a
      refactoring to do in `a`.
 4. After the last prompt, lists the constraints to add and asks once
-   before writing them after the last existing constraint. The file is
-   backed up, written atomically and re-read; if a constraint did not land,
-   the original is restored.
+   before writing them after the last existing constraint. A model without
+   a `constraints` section gets one, created with the first constraint
+   added. The file is backed up, written atomically and re-read. When
+   flamapy is installed the result is also checked with the UVL parser
+   product derivation uses. If a constraint did not land or the model does
+   not parse, the original is restored.
+
+   ```
+   Error: UVL validation failed after write. These constraints were not found in the saved file: <list>
+   ```
 
 This keeps the UVL model in sync with the actual code dependencies without manual editing.
 
 ---
 
 ## Example
+
+The sample model already declares `profile => auth`, so on a fresh copy
+the command finds nothing to do. The output below is what you get after
+deleting that line from your working copy, with `splent_feature_profile`
+cloned at the workspace root.
 
 ```
 $ splent spl:add-constraints sample_splent_spl

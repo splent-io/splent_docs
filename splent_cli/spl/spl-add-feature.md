@@ -22,6 +22,15 @@ splent spl:add-feature <spl_name> <feature_package> [--org ORG]
 
 Requires **detached mode** (no product selected).
 
+The short name, which is the package without `splent_feature_`, becomes
+the feature's name in the model. It must be a UVL identifier
+(`[A-Za-z_][A-Za-z0-9_]*`). Otherwise the command exits with code 1
+before writing anything.
+
+```
+  'my-notes' is not a valid UVL feature name. Use letters, digits and underscores, starting with a letter or underscore, in the part of the package after splent_feature_.
+```
+
 ## Options
 
 | Option | Default | Description |
@@ -68,9 +77,10 @@ Requires **detached mode** (no product selected).
    - Adds detected constraints (e.g., `notes => auth`), creating the
      `constraints` section only when there is at least one to add
    - Keeps the previous model as `<file>.uvl.bak`, writes atomically, and
-     re-reads the result. If the feature is not there after the write, the
-     original is restored and the command exits non zero, asking you to
-     add the feature by hand
+     re-reads the result. When flamapy is installed the model is also
+     parsed with it. If the feature is not there after the write, or the
+     model does not parse, the `.bak` is restored and the command exits
+     non zero, asking you to add the feature by hand
 
 In the sample line, whose last root group is the mandatory `session_type`,
 the new feature lands in the `optional` group before it.

@@ -54,6 +54,31 @@ splent logout
   Removed the stored token from /workspace/.splent/credentials.json
 ```
 
+### A store it cannot parse
+
+A store that is not valid JSON, or has an unexpected layout, holds no
+entry the command can find. The local delete is still guaranteed, so
+`logout` resets the whole store and exits with code 0. That drops the
+token of every registry at once, and nothing can be revoked on the
+server.
+
+```
+  The credential store at /workspace/.splent/credentials.json is not valid JSON. Delete the file and run splent login again.
+  The unreadable credential store at /workspace/.splent/credentials.json was reset.
+  This removed the stored token of every registry, not only https://marketplace.splent.io.
+  Nothing could be revoked on the server. Revoke any token still listed there from the marketplace.
+```
+
+A store that exists but cannot be read is never overwritten. That
+happens with file permissions, for example a store written as root from
+the CLI container. The command exits with code 1.
+
+```
+  Could not read the credential store at <path> (<reason>). Check the file permissions, or set SPLENT_CREDENTIALS to another path.
+```
+
+It also exits with code 1 when the store cannot be rewritten.
+
 ---
 
 ## The environment variable is not managed here

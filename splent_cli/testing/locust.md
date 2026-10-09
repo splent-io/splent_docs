@@ -35,6 +35,10 @@ Load tests live in `tests/load/locustfile.py` inside each feature and are **not*
 
 `splent locust` checks that the product's web container (`<product>_web`) is running and that `locust` is importable in it, then starts Locust **detached** inside it and returns.
 
+Before the start it runs `locust -f <bootstrap> --list` in the container, which imports every locustfile. If that fails, nothing is started and the command exits with code 1, printing `Error: Locust could not load the locustfiles, so it was not started.` followed by Locust's output.
+
+The detached run writes its output to `/tmp/locust.log` in the container. If the process is gone two seconds after the start (for example because the port is busy), the command prints `Error: Locust exited right after it started. Last lines of /tmp/locust.log in <product>_web:` with the last 20 lines of the log, and exits with code 1.
+
 ```
 Command: docker exec -d -e WORKING_DIR=/workspace <product>_web sh -c ...
 Locust is running at http://localhost:<port>
@@ -43,16 +47,16 @@ Stop it with: splent locust:stop
 
 `<port>` is the host port the product's compose file maps to 8089.
 
-If a Locust process is already running in the container, it prints `Locust is already running in the product container.` and starts nothing.
+If a Locust process is already running in the container, it prints `Locust is already running in the product container.` and starts nothing. The check looks for the process `splent locust` starts, matching `locustfile_bootstrap` on its command line.
 
-With a `<feature>` argument, the feature must have a locustfile in one of these places inside the selected product's `features/` directory, or the command stops and lists them. The feature entry may carry a `@version` suffix; the patterns match it either way.
+With a `<feature>` argument, the feature can be given by its short name (`notes`), its package name (`splent_feature_notes`), or the pyproject form with a namespace or version (`splent-io/splent_feature_notes@v1.2.0`). All of them name the same feature. The feature must have a locustfile in one of these places inside the selected product's `features/` directory, or the command stops and lists them. The feature entry may carry a `@version` suffix; the patterns match it either way.
 
 - `<product>/features/<namespace>/<feature>[@version]/tests/load/locustfile.py`
 - `<product>/features/<namespace>/<feature>[@version]/tests/locustfile.py`
 - `<product>/features/<namespace>/<feature>[@version]/src/*/*/tests/load/locustfile.py`
 - `<product>/app/features/<feature>/tests/locustfile.py`, for a product that keeps its features inside the application package
 
-`splent locust:stop` kills the Locust process in the web container and prints `Locust stopped.`. If the container is not running it prints `Container '<product>_web' is not running; nothing to stop.`
+`splent locust:stop` stops the Locust process that `splent locust` started (it matches `locustfile_bootstrap` on the process command line) and prints `Locust stopped.`. If no such process was running it prints `No Locust process was running.`. If the container is not running it prints `Container '<product>_web' is not running; nothing to stop.`
 
 ---
 
@@ -61,7 +65,7 @@ With a `<feature>` argument, the feature must have a locustfile in one of these 
 Locust tests simulate concurrent users hitting the application to measure performance under load. Each feature can define its own user behavior.
 
 ```python
-from locust import HttpUser, TaskSet, task
+from locust import HttpUser, TaskSet, between, task
 
 class AuthBehavior(TaskSet):
     @task
@@ -70,9 +74,18 @@ class AuthBehavior(TaskSet):
 
 class AuthUser(HttpUser):
     tasks = [AuthBehavior]
-    min_wait = 5000
-    max_wait = 9000
+    wait_time = between(5, 9)
 ```
+
+Use `wait_time`. Locust 2.x ignores the old `min_wait` and `max_wait` attributes.
+
+The locustfile `feature:create` scaffolds requests the feature's own route (`/<short name>`) and counts 200 and 302 (the login redirect) as success.
+
+### Target host and helpers
+
+A locustfile sets its target with `host = get_host_for_locust_testing()` from `splent_framework.environment.host`. It returns `http://localhost:5000` when `WORKING_DIR` is unset, `/workspace` or `/vagrant`, ignoring a trailing slash. Locust runs inside the product web container, next to the dev server. Set `LOCUST_TARGET_URL` to aim it anywhere else.
+
+`splent_framework.locust.common` provides `get_csrf_token(response)`, which reads the `csrf_token` hidden input of a page, and `fake`, a Faker instance. Faker comes with `splent_framework[dev]`, which the product dev image already installs.
 
 ---
 
@@ -85,7 +98,7 @@ Discovery covers the layouts SPLENT products actually use.
 - `app/features/<feature>/tests/locustfile.py`. A product that keeps its features inside the application package.
 - `features/<namespace>/<feature>[@version]/`. A product composed from installed feature packages. The bootstrap walks this directory and picks up every `locustfile.py` it holds, typically `tests/load/locustfile.py`. These entries are symlinks into the workspace or the feature cache, and discovery follows them.
 
-Paths are resolved relative to `WORKING_DIR`, deduplicated, and sorted. Each locustfile is imported under a module name derived from its feature, so user classes from two features cannot shadow each other.
+These paths are resolved relative to the product directory, then deduplicated and sorted. When `SPLENT_APP` is set and `<WORKING_DIR>/<SPLENT_APP>` exists, as in every SPLENT container (`WORKING_DIR=/workspace`), that is the product directory. Otherwise `WORKING_DIR` itself is. Each locustfile is imported under a module name derived from its feature, so user classes from two features cannot shadow each other.
 
 {: .note }
 > A locustfile that fails to import is skipped with a logged exception instead of aborting the run. If no `HttpUser` class is found at all, the error message lists where the bootstrap searched and how to override it.

@@ -18,7 +18,7 @@ Record which SPL model the active product derives from, by DOI, in its own
 ## Usage
 
 ```
-splent spl:pin [<spl_name>] [--doi DOI] [--concept-doi DOI] [--version LABEL] [--mirror NAME]
+splent spl:pin [<spl_name>] [--doi DOI] [--concept-doi DOI] [--version LABEL] [--mirror NAME] [--switch]
 ```
 
 Requires an **active product**. The block is written into that product.
@@ -33,14 +33,29 @@ Requires an **active product**. The block is written into that product.
 | `--concept-doi` | DOI of the line, stable across versions. Used to report drift. |
 | `--version` | Version label, for humans reading the file. |
 | `--mirror` | Defaults to `uvlhub.io`. |
+| `--switch` | Move the product to another SPL line, updating `[tool.splent].spl`. |
 
-With no options it adopts whatever the workspace already knows about the
-model, which after [`spl:publish`](/cli/spl/publish) is the DOI that was
-just minted (for `sample_splent_spl` in a fresh workspace, the pin the CLI
-ships). With `--doi` it pins exactly what you say, which is what a
-deployment reproducing an older build needs.
+With no options it adopts the model this workspace holds, which is the
+working copy or else the newest cache entry. After
+[`spl:publish`](/cli/spl/publish) that is the DOI that was just minted. A
+product that pins nothing yet falls back to the pin the CLI ships (for
+`sample_splent_spl` in a fresh workspace). Another product's pin is never
+adopted, and the pin the CLI ships never replaces a pin the product
+already has.
+
+It only moves a product forward. A product that already pins a newer
+model keeps it. When the product pins a different DOI and the version
+labels cannot say which is newer, the command refuses, prints both and
+writes nothing.
+
+With `--doi` it pins exactly what you say, which is what a deployment
+reproducing an older build needs. The version and file are kept only from
+a source that records that same DOI.
 
 The name is optional when the product already declares one under
+`[tool.splent].spl`. When the product declares none, `spl:pin` writes
+`spl = "<spl_name>"` in the same edit. When it declares a different SPL,
+the command refuses unless you pass `--switch`, which also updates
 `[tool.splent].spl`.
 
 ---
@@ -81,8 +96,11 @@ hold any particular other repository.
 The block is machine managed. It is replaced wholesale when it is already
 there, appended at the end of the file when it is not, and never inserted
 into the middle of `[tool.splent]`, because opening a sub-table there
-would silently reparent every key that follows it. The file is written
-atomically and re-parsed to confirm the DOI landed. A `file` key is
+would silently reparent every key that follows it. Every value is
+escaped. The new text is parsed and checked (SPL name and DOI) before it
+is written, and is then written atomically, so a failure leaves the file
+exactly as it was. A header followed by a comment, such as
+`[tool.splent.spl_model]  # managed`, is recognised and replaced. A `file` key is
 written whenever the pin being recorded carries one, the model's file name
 on UVLHub, which is not always `<name>.uvl` (v3 of the sample line
 published `sample_splent_app.uvl`).
@@ -95,10 +113,42 @@ published `sample_splent_app.uvl`).
 splent spl:pin cms_spl
 
   innosoft_app now pins cms_spl
+    was          v2 (10.5281/zenodo.21610290)
     doi          10.5281/zenodo.21610307
     concept doi  10.5281/zenodo.21610306
     version      v3
     recorded in  /workspace/innosoft_app/pyproject.toml
+```
+
+The `was` line appears only when the DOI changes.
+
+When the product already pins a newer model than the one this workspace
+holds, the pin stays as it is and the command says so (exit code 0). The
+usual `now pins` summary still follows, showing the kept pin.
+
+```
+  'innosoft_app' already pins cms_spl v4 (10.5281/zenodo.21610400), newer than the v3 (10.5281/zenodo.21610307) this workspace holds. Keeping it.
+
+  innosoft_app now pins cms_spl
+    doi          10.5281/zenodo.21610400
+    concept doi  10.5281/zenodo.21610306
+    version      v4
+    recorded in  /workspace/innosoft_app/pyproject.toml
+```
+
+When the two differ and nothing shows which is newer, it refuses and
+writes nothing.
+
+```
+Error: 'innosoft_app' pins cms_spl draft (10.5281/zenodo.21610400), and this workspace holds v3 (10.5281/zenodo.21610307). Nothing shows the workspace model is newer, so nothing was written.
+  To pin it anyway, name the DOI: splent spl:pin cms_spl --doi 10.5281/zenodo.21610307
+```
+
+When the product declares another SPL, it refuses as well.
+
+```
+Error: 'innosoft_app' declares the SPL 'cms_spl', not 'web_spl'. Nothing was written.
+  To move the product to 'web_spl', pass --switch: splent spl:pin web_spl --switch --doi <DOI>
 ```
 
 When nothing records a DOI yet, the pin is still written and the command

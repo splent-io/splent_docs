@@ -22,7 +22,8 @@ splent spl:deps <feature> <spl_name> [--reverse]
 
 Requires **detached mode** (no product selected). `<feature>` is the name
 the feature has **in the model**, the short name used in constraints
-(`profile`, not `splent_feature_profile`).
+(`profile`). It may also be given as the package
+(`splent_feature_profile`).
 
 ### Examples
 
@@ -66,4 +67,17 @@ Dependencies of 'profile' (features it requires):
 - auth
 ```
 
-With nothing to report the list reads `- (none)`.
+With nothing to report the list reads `- (none)`. That always means the
+feature exists in the model and nothing depends on it, or it depends on
+nothing.
+
+A name the model does not have is an error, and the command exits with
+code 1.
+
+```
+  'profle' is not a feature of sample_splent_spl.
+  Did you mean profile?
+```
+
+When no name is close, the second line reads
+`  List them with: splent spl:features <spl>` instead.

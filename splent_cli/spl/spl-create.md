@@ -25,6 +25,34 @@ product.
 
 ---
 
+## Name
+
+The name must match `[a-z_][a-z0-9_]*`. That is lowercase letters, digits
+and underscores, starting with a letter or underscore. It must not be a
+UVL keyword either (`namespace`, `features`, `imports`, `include`,
+`constraints`, `as`, `mandatory`, `optional`, `alternative`, `or`,
+`cardinality`, `true`, `false`). Otherwise the command creates nothing and
+exits with code 1.
+
+```
+  'CMS-spl' is not a valid SPL name. Use lowercase letters, digits and underscores, starting with a letter or underscore, for example cms_spl.
+```
+
+A line that already has a DOI is refused too. The DOI may come from a
+product pin, the cache, a working copy or the sample line the CLI ships.
+An empty working copy would win over the cache for every product of the
+line, leaving all of them with nothing but the root.
+
+```
+  SPL 'sample_splent_spl' is already published (DOI 10.5281/zenodo.23076870).
+  To change it, download it and edit it in a working copy with splent spl:fetch sample_splent_spl and then splent spl:add-feature sample_splent_spl <feature>.
+```
+
+A working copy that already exists is refused with
+`SPL '<name>' already exists at <path>`.
+
+---
+
 ## Description
 
 Scaffolds the model at `splent_spl_<name>/`, at the workspace root next to

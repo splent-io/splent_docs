@@ -23,16 +23,16 @@ splent coverage [MODULE_NAME] [--html]
 
 ### Examples
 
-Run coverage on all features.
+Run coverage on every module of a legacy `modules/` product.
 
 ```
 splent coverage
 ```
 
-Run coverage on a specific feature.
+Run coverage on a single module of a legacy `modules/` product.
 
 ```
-splent coverage splent_feature_auth
+splent coverage auth
 ```
 
 Generate an HTML report.
@@ -62,8 +62,8 @@ named), skipping anything whose path matches `*selenium*`.
 pytest --ignore-glob=*selenium* --cov=<path> <path> [--cov-report html]
 ```
 
-A module that does not exist is reported (`Module '<name>' does not exist.`)
-and nothing runs. If pytest fails, the command prints
+A module that does not exist is reported (`Error: Module '<name>' does not exist.`),
+nothing runs and the command exits with code `1`. If pytest fails, the command prints
 `❌ Coverage run failed (tests may be failing).` and exits with code `1`.
 
 {: .warning }
@@ -71,3 +71,6 @@ and nothing runs. If pytest fails, the command prints
 > layout that products composed from features do not have, since their features
 > live under `<product>/features/`. To run feature tests, use
 > [`feature:test`](/cli/feature/test) or [`product:test`](/cli/product/test).
+> On such a product the command stops with code 1 and prints
+> `Error: <product> has no modules/ directory, so there is nothing for coverage to run. Composed products keep their tests inside each feature.`
+> followed by `Run them with splent feature:test <feature> or splent product:test`.
