@@ -217,14 +217,22 @@ def main(argv=None) -> int:
             ap.error(f"{a.root} exists and is not empty; every run needs a new directory")
         c, v, owner = docker.conflicts()
         if c or v:
-            if owner or a.clean_conflicts:
-                docker.remove(c, v, log=lambda s: say(f"  {s}"))
-            else:
-                say("Another SPLENT workspace is using the tutorials' names:")
-                for n in c + v:
+            rm_c, rm_v, refused = docker.plan_cleanup(c, v, owner, a.clean_conflicts)
+            if refused and a.clean_conflicts:
+                say("These volumes do not belong to an e2e run and may hold data")
+                say("(the workspace's own my_first_app uses the tutorials' names):")
+                for n in refused:
                     say(f"  {n}")
-                say("Stop it, or pass --clean-conflicts to remove exactly these.")
+                say("The run will not remove them. If you are sure, remove them")
+                say("yourself (docker volume rm <name>) and run again.")
                 return 2
+            if refused:
+                say("Another SPLENT workspace is using the tutorials' names:")
+                for n in refused:
+                    say(f"  {n}")
+                say("Stop it, or pass --clean-conflicts to remove its containers.")
+                return 2
+            docker.remove(rm_c, rm_v, log=lambda s: say(f"  {s}"), anonymous_volumes=bool(owner))
         a.root.mkdir(parents=True, exist_ok=True)
         (a.root / docker.MARKER).write_text(f"e2e run started {dt.datetime.now():%F %T}\n")
 

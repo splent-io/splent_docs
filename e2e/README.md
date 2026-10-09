@@ -48,7 +48,11 @@ The tutorials use fixed names (`splent_cli_container`, `my_first_app*`
 containers and volumes), so only one workspace can use them at a time, and a
 new run must not reuse an old database. If those names exist and belong to a
 kept e2e run, the runner removes them. If they belong to anything else, it
-lists them and stops. `--clean-conflicts` removes exactly those names. The
+lists them and stops. `--clean-conflicts` then removes those containers, but
+never a volume that is not an e2e run's: the workspace's own `my_first_app`
+uses the same names, so such a volume may hold its database. The run stops,
+names the volume and leaves its removal to you, because Compose would
+otherwise reuse it and the tutorials would write into that database. The
 runner never touches other containers, volumes or images.
 
 ### What it never does

@@ -59,10 +59,32 @@ def conflicts() -> tuple[list[str], list[str], Path | None]:
     return c, v, owner
 
 
-def remove(c: list[str], v: list[str], log=print) -> None:
+def plan_cleanup(c: list[str], v: list[str], owner, clean_conflicts: bool):
+    """What to do with the resources that use the tutorials' names.
+
+    Returns ``(containers, volumes, refused)``: what to remove, and the names
+    that block the run and must be dealt with by hand. A kept e2e run's
+    resources are removed. Anything else is foreign: without --clean-conflicts
+    nothing is touched, and with it only the containers go. A foreign volume
+    may hold someone's data, since the workspace's own my_first_app uses the
+    tutorials' names, and a run cannot start next to it either, because
+    Compose would reuse it and the tutorials would write into that database.
+    So the run stops and names it.
+    """
+    if owner:
+        return c, v, []
+    if not clean_conflicts:
+        return [], [], c + v
+    if v:
+        return [], [], v
+    return c, [], []
+
+
+def remove(c: list[str], v: list[str], log=print, anonymous_volumes: bool = True) -> None:
     if c:
         log(f"removing containers: {', '.join(c)}")
-        subprocess.run(["docker", "rm", "-f", "-v", *c], capture_output=True)
+        flags = ["-f", "-v"] if anonymous_volumes else ["-f"]
+        subprocess.run(["docker", "rm", *flags, *c], capture_output=True)
     if v:
         log(f"removing volumes: {', '.join(v)}")
         subprocess.run(["docker", "volume", "rm", *v], capture_output=True)
