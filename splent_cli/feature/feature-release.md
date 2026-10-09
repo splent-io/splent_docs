@@ -33,13 +33,13 @@ splent feature:release <feature_name> [<version> | --bump patch|minor|major]
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
+| `<feature_name>` | Feature to release (`splent_feature_auth` or `splent-io/splent_feature_auth`). See [Feature reference](#feature-reference). |
 | `<version>` | Optional. Version to release (e.g. `v1.2.7`). If omitted, the semver wizard runs. |
 | `--bump` | `patch`, `minor` or `major`. Bump the current version without the wizard, for scripts and CI. Not together with `<version>`. |
 | `--dry-run` | Rehearse the release and change nothing. See [Dry run](#dry-run). |
 | `--attach` | After release, attach the new version to the active product without asking. |
 | `--skip-checks` | Bypass the [pre-release gate](/cli/release#pre-release-gate-lint--tests) (lint + tests), for emergencies only. It does **not** bypass the channel gate. |
-| `--no-forge` | Publish to PyPI only. Nothing at all is pushed to the git forge for this version, so the commit and the tag stay on this machine and no cache snapshot is created. `--no-github`, its old name, still works and says it was renamed. |
+| `--no-forge` | Publish to PyPI only. Nothing at all is pushed to the git forge for this version, so the commit and the tag stay on this machine and no cache snapshot is created. The forge is not needed for the local tag. If `origin` cannot be reached, the run warns `could not fetch the tags from origin, checking the local ones only.` and still creates the tag. `--no-github`, its old name, still works and says it was renamed. |
 | `--no-pypi` | Publish to the git forge only. The feature will not exist on PyPI for this version, and a production build cannot install it. |
 | `--allow-unfinished` | Release even though the previous version never finished publishing. The older version stays broken. |
 | `--wait` | If this upload would create a **new** project on PyPI and the new-project budget is spent, wait for the window however long it takes instead of stopping. See [PyPI new-project limits](#pypi-new-project-limits). |
@@ -47,6 +47,18 @@ splent feature:release <feature_name> [<version> | --bump patch|minor|major]
 Releasing a feature needs **no account and no token** beyond your own forge and PyPI credentials. There is nothing to log in to, and the git tag is the publication.
 
 The release [refuses to start](/cli/release#the-channel-gate) unless every channel it publishes to would accept it right now, so a version number is never burned on a credential that was going to fail.
+
+### Feature reference
+{: #feature-reference }
+
+The namespace and the name are each a single path component, made of letters, digits, `_`, `-` and `.`. A reference containing a path, such as `../x` or an absolute path, is refused.
+
+```
+  error: '../x' is not a valid feature reference.
+  Use namespace/name or name, for example splent-io/splent_feature_notes.
+```
+
+This applies to [`release:resume`](/cli/release/resume) as well.
 
 ---
 
@@ -96,6 +108,7 @@ splent feature:release splent_feature_auth
   contract written to pyproject.toml
   commit   changes committed locally
   pypi     building package...
+  pypi     uploading...
   pypi     upload complete
   push     origin/main updated
   tag      v1.2.7 created
@@ -106,7 +119,9 @@ splent feature:release splent_feature_auth
   snapshot cloning splent_feature_auth@v1.2.7...
   snapshot /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.7 (read-only)
 
+  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
   splent_io/splent_feature_auth v1.2.7 released.
+
 
   Attach splent_feature_auth@v1.2.7 to my_first_app? [Y/n]:
 ```
@@ -136,18 +151,35 @@ Performs a full release pipeline.
 2. **[Channel gate](/cli/release#the-channel-gate)**, pass one. Proves every enabled channel would accept this exact version, before anything is spent on tests. When the upload would create a new PyPI project, the [new-project budget](#pypi-new-project-limits) is checked here too.
 3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. Runs `ruff` lint + [`feature:test`](/cli/feature/test) on the feature. Aborts with no changes if either fails. Skip with `--skip-checks`.
 4. **Channel gate**, pass two, and the new-project budget again. The binding one, so the verdict acted on is seconds old rather than minutes.
-5. Updates `[project].version` to `<version>`.
+5. Updates `[project].version` to `<version>`. Only `[project].version` is written. Other version keys, such as the SPL model pin in `[tool.splent.spl_model]`, are left alone. A `pyproject.toml` with no version under `[project]` is refused before anything is written, with `error: no version under [project] in <path>, so there is nothing to bump.`
 6. **Infers the feature contract** from source code (see below) and writes it to `[tool.splent.contract]`.
 7. Stages and commits, locally.
 8. Cleans build artifacts, builds, and **uploads the package to PyPI**.
-9. Pushes `main`, creates and pushes the Git tag, creates the release on the forge.
-10. Compiles frontend assets (delegates to `feature:compile`) and creates a versioned snapshot in `.splent_cache` (read-only).
+9. Pushes `main`, creates and pushes the Git tag, creates the release on the forge. These pushes and fetches never wait for a password or passphrase prompt, and they give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`). After the upload, that is reported as a divergence.
+10. Compiles frontend assets (delegates to `feature:compile`) and creates a versioned snapshot in `.splent_cache` (read-only). See [The cache snapshot](#the-cache-snapshot).
 11. Asks the marketplace index to rebuild (best effort; the release is already done).
-12. Asks whether to attach the released version to the active product (defaults to yes). Use `--attach` to skip the prompt and attach automatically.
+12. Asks whether to attach the released version to the active product (defaults to yes). Use `--attach` to skip the prompt and attach automatically. With no terminal to ask in (CI, a pipe) it does not ask. It prints the command instead, `splent feature:attach <ref> <tag>`, and the run still exits 0. Attaching needs the tag on the forge, because `feature:attach` clones it from there. With `--no-forge` the attach step is skipped, and the command prints the `feature:attach` command to run once `splent release:resume <feature>` has pushed the tag. If the package does not publish to the forge at all (no `forge` in `[tool.splent.release] channels`), the step is skipped with `this package does not publish to the forge`. In both cases `--attach` is ignored with a warning.
 
 PyPI is published before anything is pushed, because a PyPI version can never be replaced or removed while an unpushed tag costs nothing. If step 9 fails after step 8 succeeded, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
 
-The cache snapshot is a clone of the tag from the repository it was pushed to, `origin`, so with `--no-forge` there is no tag on the remote and no snapshot is created. The command says so rather than failing.
+### The cache snapshot
+{: #the-cache-snapshot }
+
+The cache snapshot is a clone of the tag from the repository it was pushed to, `origin`. With `--no-forge` there is no tag on the remote and no snapshot is created. The command says so rather than failing, and the line gives the cause.
+
+```
+  snapshot SKIPPED, v1.2.7 is local only (--no-forge)
+  snapshot SKIPPED, v1.2.7 is local only (this package does not publish to the forge)
+```
+
+If `.splent_cache/features/<namespace>/<feature>@<tag>` already exists, the release does not clone over it. A clone of that tag is reused. Anything else stops the run.
+
+```
+  error: <path> already exists and is not a clone of <tag>.
+  It was left untouched. Move it aside or remove it, then run splent release:resume <feature>
+```
+
+A tag that is not a single path component is refused with `<feature>@<tag> is not a valid snapshot name inside <cache>`.
 
 ---
 
@@ -186,6 +218,8 @@ What it does, in the order a real release does it.
     - forge: SPLENT_FORGE_TOKEN is not set
     - pypi: PyPI credentials are not set
 ```
+
+It does not need a selected product either. Without one, the plan leaves out the attach step. With the version wizard, an unfinished previous release is listed among the reasons a real run would be refused, as with `--bump`, instead of ending the rehearsal. A version that is not MAJOR.MINOR.PATCH is listed there too.
 
 It exits 0 when a real release would go through (`Ready. The same command without --dry-run would release v1.0.0.`) and 1 otherwise. Nothing in the feature directory, its git repository, the product or any remote changes. Git is only read (with `--no-optional-locks`, so not even its index is refreshed), and ruff, pytest and Python are told not to leave caches or bytecode behind.
 
@@ -248,14 +282,20 @@ routes    = false
 | `provides.docker` | `docker/` | `docker-compose*.yml` / `docker-compose*.yaml` files in the feature's `docker/` directory |
 | `provides.signals` | `signals.py` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | `translations/` | Locale directories in `translations/` |
-| `requires.features` | all `.py` files, `models.py` | Imports of other `splent_feature_*` packages; `service_proxy("<Service>")` calls, resolved to the feature that registers the service; `ForeignKey("<table>.<column>")` targets, resolved to the feature that owns the table |
+| `requires.features` | all `.py` files, `models.py` | Imports of other `splent_feature_*` packages and `service_proxy("<Service>")` calls, resolved to the feature that registers the service (comments and docstrings are ignored); `ForeignKey("<table>.<column>")` targets, resolved to the feature that owns the table and read from `models.py` as written, comments included |
 | `requires.features_optional` | all `.py` files | `service_proxy("<Service>")` calls inside a `try:` block, resolved the same way (a soft dependency) |
-| `requires.env_vars` | all `.py` files | `os.getenv(...)` and `os.environ[...]` calls |
+| `requires.env_vars` | all `.py` files | `os.getenv(...)`, `os.environ.get(...)` and `os.environ[...]` calls, also across several lines (comments and docstrings are ignored) |
 | `requires.signals` | `signals.py` | `connect_signal()` calls in `signals.py` |
 
 A `service_proxy` or `ForeignKey` target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service or table. A name two features provide is dropped rather than guessed.
 
-Preserved across releases are `description`, `category`, `tags`, `env`, `requires.features_manual` and `provides.routes_manual`, and any section a maintainer wrote below the contract (such as `[tool.splent.config]`). Everything else is regenerated from source.
+Preserved across releases are `description`, `category`, `tags`, `env`, `requires.features_manual` and `provides.routes_manual`, and any section a maintainer wrote below the contract (such as `[tool.splent.config]`). Everything else is regenerated from source. Preserved values may contain any character, quotes and backslashes included, and are written back escaped.
+
+If `pyproject.toml` is not valid TOML the contract is not rewritten and the command stops.
+
+```
+<path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.
+```
 
 {: .important }
 Run `splent feature:release` after every meaningful change to keep the contract accurate. Other products and `product:validate` rely on this data.
@@ -298,10 +338,16 @@ Environment variables.
 
 | Variable | Purpose |
 |----------|---------|
-| `SPLENT_APP` | Active product (required for `--attach`) |
+| `SPLENT_APP` | Active product. Required for every real release, not for `--dry-run`. |
 | `TWINE_USERNAME` / `PYPI_USERNAME` | PyPI authentication |
 | `TWINE_PASSWORD` / `PYPI_PASSWORD` | PyPI authentication |
 | `SPLENT_FORGE_TOKEN` | Required for pushing, tagging and creating the release on the forge (the channel gate refuses the forge channel without it). `GITHUB_TOKEN` is read as a fallback |
+
+A real release with no product selected stops before anything else.
+
+```
+  No product selected. Run: splent product:select <name>
+```
 
 ---
 
@@ -329,7 +375,7 @@ If `--attach` is used, the feature version is also linked to the active product 
 - The semver wizard takes the highest version among the forge's tags, the local clone's tags and `pyproject.toml`. If none of them knows a version, it starts from `v0.0.0` and suggests `v0.0.1` / `v0.1.0` / `v1.0.0`. If the forge cannot be asked and nothing local knows a version either, it refuses rather than guess.
 - The wizard offers patch, minor, major, and cancel. Choosing cancel aborts immediately. The wizard also ends with a `Proceed?` confirmation before doing anything irreversible.
 - Passing an explicit `<version>`, or `--bump`, skips the wizard entirely, useful in CI or when you know exactly what to release.
-- `dist/` is removed before the PyPI build, so a wheel or sdist left by a previous build is never uploaded. `build/` and `__pycache__` are left alone.
+- Before the PyPI build, `dist/`, `build/`, `*.egg-info`, `.pytest_cache`, `__pycache__` and stray `.pyc` files are removed, so nothing from a previous build ends up in the uploaded package.
 
 ---
 

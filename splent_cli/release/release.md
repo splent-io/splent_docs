@@ -77,7 +77,8 @@ deliberate.
 
 Everything below this line changes something.
 
-5. Update the version in `pyproject.toml`, local and revertible.
+5. Update the version in `pyproject.toml`, local and revertible. Only
+   `[project].version` is written.
 6. Optional pre-commit hook, for instance regenerating the contract.
 7. Commit, still local.
 8. **Build and upload to PyPI.**
@@ -94,6 +95,44 @@ If a step after the upload fails, the run exits non zero, calls the result
 a divergence in those words, and prints the
 [`release:resume`](/cli/release/resume) command that finishes the job
 without bumping the version.
+
+```
+  error: <name> v<x.y.z> is already on PyPI and origin/main, and a later step failed.
+  The channels have DIVERGED for this version. Finish it, without bumping the version, with
+    splent release:resume <target> [flags]
+```
+
+This covers every step after the first publication. That is the push of
+`main`, the tag, the release on the forge, the feature snapshot and the
+Docker image. With `--no-pypi` the first publication is the push of
+`main`, so a failed push of `main` publishes nothing and is not a
+divergence. The `release:resume` command printed carries the same
+`--no-pypi`, `--no-forge` or `--no-docker` as the run, each once, for
+example `splent release:resume splent_feature_team --no-pypi`.
+
+### The version bump
+
+Step 5 writes only `[project].version`. Other version keys, such as the
+SPL model pin in `[tool.splent.spl_model]`, are left alone. A
+`pyproject.toml` with no version under `[project]` is refused before
+anything is written.
+
+```
+  error: no version under [project] in <path>, so there is nothing to bump.
+  Add a line such as version = "0.1.0" to the [project] table and retry. Nothing was changed.
+```
+
+### Pushes and fetches
+
+The pushes and fetches of step 9 never wait for a password or passphrase
+prompt. They give up after 10 minutes.
+
+```
+  error: the push to origin/main did not finish within 10 minutes.
+```
+
+After the upload, such a timeout is reported as a divergence, like any
+other failure of those steps.
 
 ---
 
@@ -125,8 +164,21 @@ What the gate refuses on.
 - No forge token (`SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN` as a fallback), a
   token that cannot push to the repository, or an archived repository. An
   exhausted API budget for the token is reported as a rate limit.
+- A VERSION that is not MAJOR.MINOR.PATCH, for example `1.11`, `v2`,
+  `latest` or `1.2.3rc1`. It is refused before anything else runs, with
+  exactly these two lines.
+
+  ```
+    error: '<version>' is not a release version. Use MAJOR.MINOR.PATCH, for example 1.4.0 or v1.4.0.
+    Nothing was changed.
+  ```
+
+  Pre-release suffixes are not accepted. [`feature:release
+  --dry-run`](/cli/feature/release#dry-run) lists the same refusal under
+  `A real release would be refused right now`.
 - A version **lower** than the newest tag already on the repo. A tag
-  cannot be taken back, so a version that goes backwards is permanent.
+  cannot be taken back, so a version that goes backwards is permanent. A
+  version that cannot be compared with that tag is refused as well.
 - A tag that already exists. That version was released before, so the
   answer is `release:resume`, not a new number.
 - PyPI credentials missing, rejected, or scoped to another project, or
@@ -134,7 +186,18 @@ What the gate refuses on.
 - A version already on PyPI, which PyPI never accepts twice.
 - **A previous release that never finished.** Bumping past it burns a
   version number and leaves the old one broken, so it is a refusal unless
-  you pass `--allow-unfinished`.
+  you pass `--allow-unfinished`. A version released with `--no-pypi` is
+  not unfinished. Its release on the forge says it is not published on
+  PyPI on purpose, and the gate reads that back. A version with no
+  release on the forge at all still counts as unfinished. The refusal
+  ends with two hints. The first tells you to re-run with
+  `--allow-unfinished` if that version is never going to be finished. The
+  wizard's version of it reads `If that version is never going to be
+  finished, re-run with the new version given explicitly and
+  --allow-unfinished.` The second reads `A package that never publishes
+  to one of the channels declares it once in [tool.splent.release]
+  channels in its pyproject.toml.` See [Declaring
+  channels](#declaring-channels).
 
 The PyPI probe names the project and version, so the upload form is
 validated for them and a project scoped token that is not scoped to this

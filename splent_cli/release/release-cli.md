@@ -21,6 +21,8 @@ splent release:cli [<version>] [--skip-checks] [--no-forge | --no-pypi]
     [--allow-unfinished] [--wait]
 ```
 
+`<version>` must be MAJOR.MINOR.PATCH, with or without a leading `v`. Anything else, such as `1.11` or `1.2.3rc1`, is [refused](/cli/release#the-channel-gate) before anything runs.
+
 When `<version>` is omitted, the interactive semver wizard runs. It takes the highest of the latest tag on the forge, the local tags and the version in `pyproject.toml`, and offers patch, minor, or major bump options. If the forge cannot list the tags and nothing local knows a version either, it refuses to guess.
 
 | Option | Description |
@@ -79,8 +81,8 @@ splent release:cli
   tag      v1.3.1 created
   tag      v1.3.1 pushed to origin
   forge    release created https://git.splent.io/splent-io/splent_cli/releases/tag/v1.3.1
-  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
 
+  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
   splent_cli v1.3.1 released.
 ```
 
@@ -98,9 +100,9 @@ splent release:cli v1.3.1
 2. **[Channel gate](/cli/release#the-channel-gate)**, pass one. Proves the forge and PyPI would accept this exact version before anything is spent on tests. A new PyPI project is also checked against the [new-project budget](/cli/release#pypi-new-project-limits).
 3. **[Pre-release gate](/cli/release#pre-release-gate-lint--tests)**. `ruff` lint + `pytest tests/` for `splent_cli`. Aborts with no changes if either fails. Skip with `--skip-checks`.
 4. **Channel gate**, pass two. The binding one, so the verdict acted on is seconds old. The new-project budget is checked again.
-5. Bumps the version in `splent_cli/pyproject.toml`, stages and commits locally.
+5. Bumps the version in `splent_cli/pyproject.toml`, stages and commits locally. Only `[project].version` is written. Other version keys are left alone. A `pyproject.toml` with no version under `[project]` is refused before anything is written, with `error: no version under [project] in <path>, so there is nothing to bump.`
 6. Cleans build artifacts, builds the package, and **uploads to PyPI**.
-7. Pushes `main`, creates and pushes the Git tag (`v<version>`), creates the release on the forge.
+7. Pushes `main`, creates and pushes the Git tag (`v<version>`), creates the release on the forge. These pushes and fetches never wait for a password or passphrase prompt, and they give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`). After the upload, that is reported as a divergence.
 8. Asks the marketplace index to rebuild, best effort.
 
 PyPI goes first because a PyPI version can never be replaced or removed, while an unpushed tag costs nothing. If step 7 fails after step 6 succeeded, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
