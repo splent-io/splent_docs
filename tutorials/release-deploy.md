@@ -247,7 +247,7 @@ Most of what it wrote lives in `my_first_app/deploy/`, the deploy bundle. It is 
 - **`.env.example`**. Every production setting with its default. The secrets (the `SECRET_KEY`, the database passwords) are empty and marked as required, and the Compose file refuses to start until each one is set.
 - **`README.md`**. How to run it, for whoever runs the server.
 
-Next to them, `docker/requirements.prod.txt` pins the framework and the CLI the image installs, and `splent.contracts.json` and `docker/spl/` hold what the image reads about the features and the product line. A copy of the repository therefore deploys without SPLENT installed.
+Next to them, `docker/requirements.prod.txt` pins the framework and the CLI the image installs, `docker/requirements.lock` pins every third-party package at the version this build installed, and `splent.contracts.json` and `docker/spl/` hold what the image reads about the features and the product line. A copy of the repository therefore deploys without SPLENT installed.
 
 ```bash
 git clone <your repository> && cd my_first_app/deploy

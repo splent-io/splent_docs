@@ -79,6 +79,7 @@ Every path below is relative to the product. The build writes them in this order
 | `deploy/docker-compose.build.yml` | Only when the product's releases publish an image. An override that builds the web image from the repository instead of pulling it | A host that prefers to build finds it in the clone |
 | `deploy/README.md` | How to run the bundle, which values are required and how to upgrade | For whoever runs the server |
 | `docker/requirements.prod.txt` | The framework, the CLI and gunicorn the image installs from PyPI, at pinned versions | The image is built from the repository alone, and installs what this file says |
+| `docker/requirements.lock` | Every third-party package the image installs, at the version the last image build resolved | Two builds of one commit install the same set |
 | `splent.contracts.json` | The refinement metadata of every feature | The framework in the image reads it, since the features installed with pip carry no `pyproject.toml` |
 | `docker/spl/<spl>/` | The UVL model the product pins | The image copies it, so the features load in the order its constraints give |
 
@@ -246,6 +247,21 @@ The framework version is `[project].version` of the workspace's `splent_framewor
 
 When PyPI cannot be reached, nothing is said. Where the build only warns, [`product:release`](/cli/product/release#deployable-guard) refuses to run.
 
+### `docker/requirements.lock`
+
+Every third-party package the image installs (Flask, SQLAlchemy and the rest of what the framework, the CLI and the features depend on), each at an exact version. The Dockerfile applies it as a constraint on every `pip install`, so a clone of a commit builds the set that commit's image had, whenever it is built. SPLENT's own packages and the product are not in it, because their versions are pinned where they are chosen.
+
+```
+# Every third-party package the production image installs, at the version
+# the last build resolved. Written by splent product:build and
+# product:release from the image itself. Do not edit it.
+alembic==1.20.0
+babel==2.18.0
+...
+```
+
+It is read back from the image itself with `pip freeze`. A build that makes the image resolves afresh, without the current lock, and writes what it installed (`✅ Pinned 45 third-party package(s) in docker/requirements.lock`), and [`product:release`](/cli/product/release) does the same before its commit, so every release picks up the fixes PyPI has and the tag pins exactly what its image runs. `--no-image` leaves the lock as it is, and a product that has none yet gets one with no pin, which constrains nothing until the first image build.
+
 ### Refinement metadata (`splent.contracts.json`)
 
 The production image installs features with pip, without their `pyproject.toml`. The build therefore writes `<product>/splent.contracts.json` before it builds the image (also with `--no-image`). The framework reads each feature's `[tool.splent.refinement]` and `[tool.splent.contract.extensible]` from that file. Every feature of the build (base plus `features_prod`) is listed, even one that declares neither. A feature whose `pyproject.toml` cannot be found is left out with this warning.
@@ -283,6 +299,8 @@ The version is `[project].version` of the product's `pyproject.toml`. When `dock
 
 The Dockerfile copies the product (`COPY . <product>/`), puts the staged model where the framework looks for it, installs `docker/requirements.prod.txt` (it stops with `docker/requirements.prod.txt is missing. Run splent product:build.` when the file is not there), installs the product, installs every feature with `splent feature:pip-install`, from PyPI at its pinned version or from its git tag when PyPI does not serve it, and compiles the frontend assets with `feature:compile --prod`. A feature that fails to compile stops the build. Nothing comes from your working copies, and no framework checkout is needed. Node.js, which only the asset compilation needs, is copied from the official `node:22-trixie-slim` image into the build stage, never fetched by a script at build time, and the build stage deletes the product's `node_modules` and pip's `build/` tree once the assets are compiled. The runtime stage is a slim Python image that receives the installed packages and the product, and nothing of the toolchain. Both stages run on the same Debian release (`python:3.13-trixie` and `python:3.13-slim-trixie`), so the packages the build stage compiles run on the runtime's libraries. The Python patch release follows the image, which is how its security fixes arrive.
 
+The app never runs as root. The image creates the user `splent` (uid 10001), which owns the product's files. The container starts as root for one thing only. The entrypoint finds every named volume mounted into it, hands whatever root owns there to `splent`, and then runs itself again as `splent` with `setpriv`, so the migrations and gunicorn run unprivileged. A deployment whose volumes an older image filled as root is handed over on its first start, with a line per volume (`handing what root owns in <path> to splent`), and a file a `docker exec` leaves as root later is handed over on the next start.
+
 `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT` and `SPLENT_FORGE_API` are forwarded as build args when set, so features installed from their git tag come from the right forge. The forge token is never forwarded (build args are recorded in the image), so those repositories must be readable anonymously.
 
 The runtime stage installs `mariadb-client`, which provides `mariadb` and `mariadb-dump` (and the older `mysql` and `mysqldump` names), so [`db:dump`](/cli/database/dump), [`db:restore`](/cli/database/restore) and [`db:console`](/cli/database/console) work inside the production container.
@@ -307,6 +325,7 @@ Before writing anything, the command also warns about features declared without 
 │   └── features/<service>/        rebuilt on every build
 ├── docker/
 │   ├── requirements.prod.txt
+│   ├── requirements.lock          rewritten by every image build
 │   └── spl/<spl>/                 rebuilt on every build
 └── splent.contracts.json
 ```
