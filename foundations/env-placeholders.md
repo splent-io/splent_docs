@@ -49,7 +49,7 @@ NGINX_UPSTREAM_HOST=my_first_app_web
 - It applies to **values only**, not keys.
 - It works in combination with [port offset](/foundations/port-offset). Ports are adjusted first, then placeholders are resolved.
 - If the product `.env` already defines the variable, the feature value (and its placeholder) is ignored. Product values always take precedence.
-- In production (`product:build`) the replacement happens too, with one difference. The dev web container is `<product>_web` and the production one is `<product>_web_deploy`, so `__PRODUCT___web` becomes `<product>_web_deploy` and any other `__PRODUCT__` becomes the product name.
+- In production (`product:build` and `product:env --merge --prod`) the replacement happens too, with one difference. The dev web container is `<product>_web` and the production one is `<product>_web_deploy`, so `__PRODUCT___web` becomes `<product>_web_deploy` and any other `__PRODUCT__` becomes the product name. Both commands write `.env.deploy` through the same function. Before CLI 1.29.0 the `--prod` merge replaced the plain name only and wrote the development container's name.
 
 ### Merge output
 

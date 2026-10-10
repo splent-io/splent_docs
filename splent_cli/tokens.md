@@ -120,11 +120,17 @@ SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | `SPLENT_FORGE_SSH_PORT` | `2223` on git.splent.io, `22` anywhere else |
 | `SPLENT_FORGE_API` | `https://<host>/api/v1` (`https://api.github.com` for github.com) |
 | `SPLENT_FORGE_KIND` | `github` for github.com, `forgejo` for anything else |
+| `SPLENT_CLONE_TRANSPORT` | unset, clones try SSH and then HTTPS. `https` or `ssh` uses that one only |
 
 {: .note }
 `SPLENT_FORGE_SSH_PORT` is only needed when the forge serves git over SSH on a
 port other than 22. Two Forgejo instances behind one public address cannot
 share a port, because SSH carries no server name to route on.
+
+{: .note }
+`SPLENT_CLONE_TRANSPORT=https` is for a machine with no SSH key, a CI runner or
+a server. Without it every clone there tries SSH twice and waits for it to fail
+before it goes to HTTPS. The forge workflows of a product set it.
 
 ### github.com
 
