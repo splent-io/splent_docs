@@ -61,9 +61,47 @@ only the indexer can compute.
 |-------|--------|
 | Identity | `id`, `org`, `repo`, `short`, `version` (latest tag), `project_version`, `source` (`"github"` for a contract read at a released tag on the forge, whichever host it is; `"workspace"` with `--local`) |
 | Presentation | `description`, `archetype`, `category`, `tags`, `env` |
-| Contract | `provides` (routes, blueprints, models, services, hooks, signals, commands, translations, docker), `requires` (features, features_optional, env_vars, signals), `extensible`, `docker`, `refinement` |
+| Contract | `provides` (routes, blueprints, models, services, hooks, signals, commands, commands_help, translations, docker), `requires` (features, features_optional, env_vars, signals), `extensible`, `docker`, `refinement` |
+| Settings | `config`, the variables the feature declares under `[tool.splent.config]` (see below) |
 | Tooling | `cli_version`, `requires_python`, `dependencies` |
 | Computed | `used_by` (reverse dependencies across the whole index), `pypi` (`published`, `latest`, `has_current`), `github` (the forge repository's `url`, `description`, `pushed_at`, `stars`, `private`; the key keeps its historical name whatever the forge) |
+
+`config` lists the feature's settings in the order its `pyproject.toml`
+declares them, one object per key.
+
+```json
+"config": [
+  {
+    "key": "AUTH_NAV_LOGIN",
+    "default": "true",
+    "required": false,
+    "help": "\"Log in\" in the public header. A site where staff reach the panel by typing the URL turns it off."
+  },
+  {
+    "key": "AUTODEPLOY_SECRET",
+    "default": "",
+    "required": true,
+    "help": "Shared by the web container and the agent; every API call carries it."
+  }
+]
+```
+
+| Field | Meaning |
+|-------|---------|
+| `key` | The variable, as the feature's `config.py` reads it. |
+| `default` | The declared value as text, the way `product:env` writes it into an env file. Booleans are `true` or `false`, numbers and strings are written plainly and a list is joined by commas. |
+| `required` | `true` when the declared value is `<SET>`, so only the deployment can supply it. Its `default` is then empty. |
+| `help` | The comment block right above the key, joined into one paragraph, or the comment after its value when there is no block. Empty when the key has neither. |
+
+A table or a date under `[tool.splent.config]` never reaches the
+environment, so it is left out. `config` is the list to show as a
+feature's settings. `requires.env_vars` is something else, the variables
+the feature's code reads, which a product does not have to set when the
+feature declares a default for them. An index built before `config`
+existed has no such key, so a consumer reads a missing one as an empty
+list. `provides.commands_help` maps each command to its `usage` and a
+one line `help`, as [`feature:release`](/cli/feature/release) writes it
+into the contract.
 
 ### `spls`
 

@@ -53,7 +53,11 @@ splent marketplace:index --registry registry.toml --output ./public/index.json
 
 For every `splent_feature_*` repo reachable from the sources, the command
 resolves the **latest semver tag**, downloads `pyproject.toml` at that tag,
-and turns `[tool.splent.contract]` into an index entry. Repos without a
+and turns `[tool.splent.contract]` into an index entry. The entry also
+lists the settings the feature declares under `[tool.splent.config]`, each
+with its default, whether only the deployment can supply it (`<SET>`) and
+the comment written above it, so the marketplace can show them (see
+[Architecture](/marketplace/architecture#features)). Repos without a
 released tag are reported and skipped. Releasing (`feature:release`) is
 what publishes a feature. The forge is the one the CLI is configured for
 (git.splent.io by default, see [Tokens](/cli/tokens-setup)); set

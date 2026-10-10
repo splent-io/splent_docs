@@ -54,6 +54,8 @@ The value is the default, so the block doubles as the list of what the feature r
 
 Declare the variable even when its default is empty. An empty default still tells a reader the knob exists, which is the difference between a setting and a secret.
 
+The comment right above a key is that setting's documentation. [`marketplace:index`](/cli/marketplace/index) copies each key into the feature's index entry with its default and that comment as its help, so the marketplace shows them on the feature's page. Write it for someone deciding whether to change the value, and keep it touching the key, because a blank line in between leaves the key without help. A value of `"<SET>"` says only the deployment can supply it, and the index marks that setting as required.
+
 ---
 
 ## A product decides
