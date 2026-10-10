@@ -65,7 +65,7 @@ This reinstalls dependencies, applies pending migrations, and restarts Flask. Us
 
 The command restarts the feature stacks and then the web container itself (`docker restart <container>`). The container's command is `entrypoint.prod.sh`, so the whole entrypoint runs again, migrations included, and gunicorn starts again as the container's main process. Killing gunicorn instead would stop the container. Nothing is pip-installed in prod, because the image carries its features. A feature change needs `product:build` and a redeploy. `--full` does the same in prod.
 
-When `<product>_prod` has no web container, the running deployment container `<product>_web_deploy` is restarted, so `product:restart --prod` also reaches a deployment started with [`product:deploy`](/cli/product/deploy). Values in `.env.deploy` are read when a container is created, not when it restarts. If the restart fails, the command prints `Failed to restart <product> (prod).` and exits 1.
+When `<product>_prod` has no web container, the running deployment container `<product>_web_deploy` is restarted, so `product:restart --prod` also reaches a deployment started with [`product:deploy`](/cli/product/deploy). Values in `deploy/.env` are read when a container is created, not when it restarts. If the restart fails, the command prints `Failed to restart <product> (prod).` and exits 1.
 
 ---
 

@@ -96,6 +96,8 @@ It should appear as a regular file, not a directory.
 
 {% include splent.html %} is not a single repository. It is an ecosystem, and all components live in a single root directory called the **workspace**.
 
+The workspace is where products are developed. A server that only runs a finished product needs none of this, just Docker and a clone of the product, whose `deploy/` directory it starts with `docker compose up -d` (see [Deploying from a clone](/foundations/build-deploy-release#deploying-from-a-clone)).
+
 ```
 mkdir splent_workspace
 cd splent_workspace
@@ -171,7 +173,7 @@ splent version
 ```
 SPLENT workspace snapshot
 ────────────────────────────────────────────────────────
-  CLI            1.30.0
+  CLI            1.31.0
   Framework      1.18.1      ✔ compatible
   Python         3.13.16
   Product        (not selected)

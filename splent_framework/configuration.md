@@ -116,7 +116,7 @@ A few key points are worth noting.
 
 ## Production defaults
 
-A product built with `create_splent_app` gets these without writing any code. Each one can be changed, by the product in its `config.py` or by the deployment in its `.env`, as each subsection says. The scaffolded `docker/.env.prod.example` and the `.env.deploy` that [`product:deploy`](/cli/product/deploy) writes list the ones an operator is most likely to touch, commented out with their explanation.
+A product built with `create_splent_app` gets these without writing any code. Each one can be changed, by the product in its `config.py` or by the deployment in its `.env`, as each subsection says. The scaffolded `docker/.env.prod.example`, and the `deploy/.env.example` and `deploy/.env` that [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy) write, list the ones an operator is most likely to touch, commented out with their explanation.
 
 ### Database connections
 

@@ -31,7 +31,7 @@ splent product:derive --dev
 | Option | Description |
 |--------|-------------|
 | `--dev` | Derive in development mode. |
-| `--prod` | Derive in production mode. Runs `product:resolve --prod`, `product:build` and `product:deploy`. |
+| `--prod` | Derive in production mode. Runs `product:resolve --prod`, `product:build` and `product:deploy --image <product>:latest`. |
 
 ---
 
@@ -43,7 +43,7 @@ Before running the derivation pipeline, the command executes **pre-flight checks
 
 For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another container, the command lists the blocking containers, tags each as `dev` or `prod`, suggests a fix (e.g., `run 'splent product:down --prod' to stop the production deployment first`) and offers to stop and remove them. Declining aborts the derivation.
 
-In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts. Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `docker-compose.deploy.yml` (or `docker-compose.prod.yml` before the first build) are read with `docker/.env.deploy` and checked against every running container except the product's own deployment (the `<product>_deploy` project), which Compose replaces on a redeploy. When neither compose file exists yet, the check prints `ports    no compose file yet, product:build will generate it` and moves on.
+In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts. Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `deploy/docker-compose.yml` (or `docker/docker-compose.prod.yml` before the first build) are read with `deploy/.env` and checked against every running container except the product's own deployment (the `<product>_deploy` project), which Compose replaces on a redeploy. When neither compose file exists yet, the check prints `ports    no compose file yet, product:build will generate it` and moves on.
 
 ### Pre-flight checks
 
@@ -135,7 +135,7 @@ A refinement declaration the boot would reject prints `  refiners <error>` the s
 
 ## Notes
 
-- In `--prod` mode, the pipeline runs `product:resolve --prod --strict` (clone the pinned releases into the cache and link them), then `product:build` (merge env + compose + build Docker image) and `product:deploy` (start production containers) instead of the dev-oriented steps. The build [refuses releases that are not resolved](/cli/product/build#the-pinned-releases-on-disk), so the resolve comes first, as in dev. All four pre-flight phases, feature readiness included, and the port check run first.
+- In `--prod` mode, the pipeline runs `product:resolve --prod --strict` (clone the pinned releases into the cache and link them), then `product:build` (write the deploy bundle and build the Docker image) and `product:deploy --image <product>:latest` (start production containers) instead of the dev-oriented steps. The `--image` makes the deploy run the image the build just made, even when the bundle names a published one, so a derive rehearses what the workspace has before any release (see [Running a published image](/cli/product/deploy#running-a-published-image)). The build [refuses releases that are not resolved](/cli/product/build#the-pinned-releases-on-disk), so the resolve comes first, as in dev. All four pre-flight phases, feature readiness included, and the port check run first.
 - Individual steps can always be run separately if you need finer control.
 - To inspect pre-flight results without running the pipeline use `splent product:validate` directly.
 

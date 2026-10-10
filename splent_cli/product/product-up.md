@@ -43,7 +43,7 @@ Uses these compose files, in order.
 - `docker-compose.prod.yml` (preferred)
 - `docker-compose.yml` (fallback)
 
-`product:up --prod` runs the production image under a Compose project of its own, `<product>_prod`. That is not the deployment. `product:build` plus `product:deploy` runs `<product>_deploy`. Both stacks use the same container names (`<product>_web_deploy`, `<product>_db_deploy`), so only one of them can run at a time. `splent product:down --prod` stops both.
+`product:up --prod` runs the production image under a Compose project of its own, `<product>_prod`, from the product's `docker/docker-compose.prod.yml`. That is not the deployment. `product:build` plus `product:deploy` runs `<product>_deploy`, from the deploy bundle in `deploy/`. Both stacks use the same container names (`<product>_web_deploy`, `<product>_db_deploy`), so only one of them can run at a time. `splent product:down --prod` stops both.
 
 ---
 
@@ -63,14 +63,14 @@ This command does the following.
 - Launches the product Docker Compose stack last from this directory.
   - `<workspace>/<product>/docker/`
 
-Each stack is started with `docker compose up -d` under a compose project name of its own. For the product's own stack that name comes from the product and the environment; for a feature's stack it also carries the product, so two products of one line each get their own containers and their own volumes rather than sharing one set. Every stack, the product's and each feature's, is handed the product's merged env file (`docker/.env` in dev, `docker/.env.deploy` in prod). In prod that is how Compose interpolates the bind hosts and paths set in `.env.deploy`. Each feature stack also joins the product's network. The network is created here if it does not exist yet. The env file is not. When it is missing, the command prints a notice before starting anything, and the product and its feature stacks start without the product's values.
+Each stack is started with `docker compose up -d` under a compose project name of its own. For the product's own stack that name comes from the product and the environment; for a feature's stack it also carries the product, so two products of one line each get their own containers and their own volumes rather than sharing one set. Every stack, the product's and each feature's, is handed the product's merged env file (`docker/.env` in dev, `deploy/.env` in prod, or `docker/.env.deploy` for a deployment made before the deploy bundle that has not been moved yet). In prod that is how Compose interpolates the bind hosts and paths set in `deploy/.env`. Each feature stack also joins the product's network. The network is created here if it does not exist yet. The env file is not. When it is missing, the command prints a notice before starting anything, and the product and its feature stacks start without the product's values.
 
 ```
   docker/.env does not exist, so the product and its feature stacks start without this product's values: host ports fall back to whatever is free.
   Run: splent product:env --merge --dev
 ```
 
-In prod the notice names `docker/.env.deploy` and suggests `--merge --prod`. Run `splent product:env --merge --dev` (or `--merge --prod`) first. See [Features that run a server]({{ site.baseurl }}/foundations/feature-docker-services).
+In prod the notice names `deploy/.env` and suggests `--merge --prod`. Run `splent product:env --merge --dev` (or `--merge --prod`) first. See [Features that run a server]({{ site.baseurl }}/foundations/feature-docker-services).
 
 If a service does not define a health check, it is considered ready immediately after container creation.
 

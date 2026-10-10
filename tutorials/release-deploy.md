@@ -215,7 +215,7 @@ splent product:build
 {: .warning }
 > **Heavy step. This can take several minutes.** `product:build` runs a multi-stage production Docker build. It installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
 
-This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The image installs the pinned features from PyPI, or from their git tag when PyPI does not serve that version. Released features ship their frontend bundles already compiled, so the Webpack step inside the image installs the product's npm dependencies and then skips every pinned feature. It would only compile unpinned features, and the pre-flight check made sure there are none. The final stage is a slim Python image. It receives the installed packages and the workspace from the build stage and leaves the compilers and Node.js behind. The product's development extras are never installed.
+This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The build context is the product's own directory and nothing else. The image installs the framework and the CLI from PyPI at the versions `docker/requirements.prod.txt` pins, and the pinned features from PyPI too, or from their git tag when PyPI does not serve that version. Released features ship their frontend bundles already compiled, so the Webpack step inside the image installs the product's npm dependencies and then skips every pinned feature. It would only compile unpinned features, and the pre-flight check made sure there are none. The final stage is a slim Python image. It receives the installed packages and the product from the build stage and leaves the compilers, Node.js and the `node_modules` the compilation used behind. The product's development extras are never installed.
 
 ```
 🏗️  Building deployment artifacts for product: my_first_app
@@ -223,11 +223,13 @@ This runs pre-flight checks (UVL validation, contract consistency, every feature
   validate UVL configuration is satisfiable
   contract no conflicts detected
   features  all 7 feature(s) versioned and on PyPI
-📦 Generating .env.deploy.example...
-✅ Created: /workspace/my_first_app/docker/.env.deploy.example
+📦 Generating deploy/.env.example...
+✅ Created: /workspace/my_first_app/deploy/.env.example
 
-🐳 Generating docker-compose.deploy.yml...
-✅ Created: /workspace/my_first_app/docker/docker-compose.deploy.yml
+🐳 Generating deploy/docker-compose.yml...
+✅ Created: /workspace/my_first_app/deploy/docker-compose.yml
+✅ Created: /workspace/my_first_app/docker/requirements.prod.txt
+✅ Created: /workspace/my_first_app/splent.contracts.json
 
 🐳 Building Docker image: my_first_app:0.0.1...
 ...
@@ -239,10 +241,21 @@ This runs pre-flight checks (UVL validation, contract consistency, every feature
 
 Every pinned version here is on PyPI. When one is only tagged on the forge, a `features` line names it before the summary (`<feature>: not on PyPI, the image will install its git tag <version>`) and the image installs the tag, which is the same code.
 
-The two generated files live in `my_first_app/docker/`.
+Most of what it wrote lives in `my_first_app/deploy/`, the deploy bundle. It is everything a server needs to run the product, and it is meant to be committed with it.
 
-- **`.env.deploy.example`**. A template of the production environment variables (database credentials, Redis URL, etc.) with placeholder `<SET>` values. `product:deploy` uses it to create the real `.env.deploy` in the next step, prompting you for any missing values.
-- **`docker-compose.deploy.yml`**. Production Compose file that merges the product and all feature services into a single stack.
+- **`docker-compose.yml`**. The production Compose file. It merges the product and every feature service into one stack, names its own project and creates its own network.
+- **`.env.example`**. Every production setting with its default. The secrets (the `SECRET_KEY`, the database passwords) are empty and marked as required, and the Compose file refuses to start until each one is set.
+- **`README.md`**. How to run it, for whoever runs the server.
+
+Next to them, `docker/requirements.prod.txt` pins the framework and the CLI the image installs, and `splent.contracts.json` and `docker/spl/` hold what the image reads about the features and the product line. A copy of the repository therefore deploys without SPLENT installed.
+
+```bash
+git clone <your repository> && cd my_first_app/deploy
+cp .env.example .env    # fill in the required values
+docker compose up -d
+```
+
+`product:deploy`, in the next step, runs exactly that from your workspace and fills in the values for you.
 
 ---
 
@@ -271,13 +284,11 @@ splent product:deploy
 ```
 {: .e2e-cli data-e2e="t5-deploy" data-timeout="1800"}
 
-The command creates `.env.deploy` from the template, generates a random `SECRET_KEY`, and asks for the database settings that are still unset. Each one comes with a suggestion (random passwords included), so pressing **Enter** four times is enough. Then it starts the production containers and waits for the app to answer.
+The command creates `deploy/.env` from `deploy/.env.example`, generates a random `SECRET_KEY`, and asks for the database passwords. Each one comes with a random suggestion, so pressing **Enter** twice is enough. Then it runs `docker compose up -d` in `deploy/` and waits for the app to answer.
 
 ```
-  env      creating .env.deploy from template
+  env      creating deploy/.env from deploy/.env.example
   secret   SECRET_KEY generated
-  Value required for MARIADB_DATABASE [my_first_app_db]:
-  Value required for MARIADB_USER [my_first_app_db_user]:
   Value required for MARIADB_PASSWORD [<random>]:
   Value required for MARIADB_ROOT_PASSWORD [<random>]:
   deploying my_first_app (prod)...
@@ -299,7 +310,7 @@ Open [http://localhost:5591](http://localhost:5591). The public home page is ser
 
 ## Step 5. Create the first user
 
-The production database starts empty. `.env.deploy` sets `RUN_DB_SEED=false`, so the test users the development seeders create (`user1@example.com` among them) do not exist here, and nobody can sign in yet. Create the first account with the auth feature's own command.
+The production database starts empty. `deploy/.env` sets `RUN_DB_SEED=false`, so the test users the development seeders create (`user1@example.com` among them) do not exist here, and nobody can sign in yet. Create the first account with the auth feature's own command.
 
 ```bash
 splent feature:auth create-user admin@example.com --role admin
@@ -315,7 +326,7 @@ Repeat for confirmation:
 ```
 {: .e2e-expect}
 
-While production is deployed, the CLI builds the production app and talks to the production database, with the settings in `.env.deploy`. That is why this one command, run exactly as you would in development, reaches the right database. Open [http://localhost:5591/login](http://localhost:5591/login) and sign in as `admin@example.com` with the password you chose. `splent feature:auth list-users` lists the accounts, and `splent feature:auth set-password` changes one.
+While production is deployed, the CLI builds the production app and talks to the production database, with the settings in `deploy/.env`. That is why this one command, run exactly as you would in development, reaches the right database. Open [http://localhost:5591/login](http://localhost:5591/login) and sign in as `admin@example.com` with the password you chose. `splent feature:auth list-users` lists the accounts, and `splent feature:auth set-password` changes one.
 
 {: .note }
 > Your product has no admin panel, because Tutorial 1 left the optional `admin` feature out. The `admin` role still matters. The auth feature gates its own accounts screen on it, so this user sees a **Users** item in the sidebar, which opens `/admin/users`. There you create, edit and deactivate accounts. Any other role only matters to routes that check it with `role_required()`.
@@ -366,7 +377,7 @@ splent product:run --dev
 | **Release rehearsal** | `feature:release --dry-run` runs the version, the channel gate, lint, tests and the build, then stops before anything irreversible |
 | **Release pipeline** | One command bumps, publishes to PyPI first, then tags and releases on the forge, and snapshots to cache |
 | **Your own PyPI name** | `[project].name` is the distribution name; the import package and the product's reference to the feature do not change |
-| **Production deployment** | Multi-stage Docker build, `.env.deploy`, and `product:deploy` |
+| **Production deployment** | A Docker image built from the product alone, the `deploy/` bundle any server runs with `docker compose up -d`, and `product:deploy` |
 | **First user** | `splent feature:auth create-user` creates an account in the production database |
 | **Dev/prod isolation** | `--dev` and `--prod` flags keep environments fully separate |
 

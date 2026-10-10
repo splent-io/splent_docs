@@ -89,7 +89,7 @@ splent_feature_nginx/
 
 - `feature:create --docker` generates `docker-compose.dev.yml`, `docker-compose.prod.yml` and `.env.example`. The two compose files are alternatives, one per environment, not layers over a base file.
 - `product:up` picks `docker-compose.{env}.yml`. A feature written with a single `docker-compose.yml` still works, since that file is the fallback when no environment-specific one exists.
-- `product:build` copies Dockerfiles and supporting files to `docker/features/` in the product.
+- `product:build` copies Dockerfiles and supporting files to `deploy/features/<service>/` in the product, the deploy bundle's copy that a host builds and mounts from.
 - Port variables use the `_HOST_PORT` suffix for automatic [port offset](/foundations/port-offset).
 
 ---

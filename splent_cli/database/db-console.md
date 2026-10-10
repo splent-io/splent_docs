@@ -24,7 +24,7 @@ splent db:console
 
 ## Description
 
-Reads the database credentials (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_DATABASE`) from the environment and opens a `mariadb` interactive session directly (`mysql` when `mariadb` is not on the `PATH`). Useful for quick database inspection without needing to remember connection parameters. With a product selected, the CLI loads those variables from `<product>/docker/.env`, or from `<product>/docker/.env.deploy` while production is deployed. The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
+Reads the database credentials (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_DATABASE`) from the environment and opens a `mariadb` interactive session directly (`mysql` when `mariadb` is not on the `PATH`). Useful for quick database inspection without needing to remember connection parameters. With a product selected, the CLI loads those variables from `<product>/docker/.env`, or from `<product>/deploy/.env` while production is deployed (`<product>/docker/.env.deploy` for a deployment made before the deploy bundle that has not been moved yet). The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
 
 `WORKING_DIR`, `SPLENT_APP` and `SPLENT_HOST_PROJECT_DIR` are the exception. They keep the value they already have, from your shell or the workspace `.env`, because a product `.env` carries the container's paths. Inside the CLI container your shell exports the workspace `.env` when you enter it, so there its values count as shell values.
 

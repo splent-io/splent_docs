@@ -89,8 +89,8 @@ for that state.
   removed afterwards. In a SPLENT workspace a feature directory is
   symlinked into the running product, and checking out a tag there would
   silently change what the product serves. The Docker image of a product
-  is not built from a worktree. Its build context is the whole
-  workspace, so it is only built while `HEAD` is at the tag (see below).
+  is not built from a worktree. Its build context is the product's
+  own checkout, so it is only built while `HEAD` is at the tag (see below).
 
 ---
 
@@ -142,12 +142,16 @@ again. The release on the forge is still created.
 
 ### The Docker image
 
-The image is built from the whole workspace, not from a worktree of the
-tag. When `HEAD` is not at the tag, or the tree has uncommitted changes,
-the docker channel is reported as still incomplete with `not built, HEAD
-is not at vX.Y.Z` or `not built, the working tree has uncommitted
-changes`. To finish it, check out the tag with nothing uncommitted, run
-the command again, then switch back.
+The image is built from the commit at `HEAD`, exported from the product's checkout, not from a worktree of the
+tag, with the same `docker build` as
+[`product:build`](/cli/product/build#docker-image). Nothing is written
+before it, so it installs the framework and the CLI that the tag's
+`docker/requirements.prod.txt` pins, and ships the `splent.contracts.json`
+and `docker/spl/` the release committed. When `HEAD` is not at the tag,
+or the tree has uncommitted changes, the docker channel is reported as
+still incomplete with `not built, HEAD is not at vX.Y.Z` or `not built,
+the working tree has uncommitted changes`. To finish it, check out the
+tag with nothing uncommitted, run the command again, then switch back.
 
 The image goes where `product:release` sends it, the
 [registries and mirrors](/cli/product/release#image-registries) in the

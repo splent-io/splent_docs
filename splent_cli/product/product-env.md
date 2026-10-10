@@ -86,7 +86,7 @@ This command does the following.
 - Applies what the features declare under `[tool.splent.config]` in their `pyproject.toml`, then what the product declares under its own `[tool.splent.config]`
 - **Resolves `__PRODUCT__`** placeholders in the merged output to the actual product name
 
-`pyproject.toml` is read before anything is written, so an invalid one leaves `.env` (or `.env.deploy`) as it was. `SPLENT_ENV`, `SPLENT_NETWORK`, the product's `[tool.splent.config]` and `__PRODUCT__` are applied even when no features are declared.
+`pyproject.toml` is read before anything is written, so an invalid one leaves `docker/.env` (or `deploy/.env`) as it was. `SPLENT_ENV`, `SPLENT_NETWORK`, the product's `[tool.splent.config]` and `__PRODUCT__` are applied even when no features are declared.
 
 From weakest to strongest, the layers are feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]` and product `.env.<env>.example`. A key stated in the product's own env template is never overridden. The two exceptions are keys the CLI always sets itself, `SPLENT_ENV` (the target environment) and `SPLENT_NETWORK` (the product's own Docker network, derived from the product name).
 
@@ -162,9 +162,11 @@ splent product:env --merge --prod
 The merge is the same as in dev, with four differences.
 
 1. The base template is `.env.prod.example` (otherwise `.env.example`).
-2. The result is written to `<product>/docker/.env.deploy`, not `.env`, so a `--prod` merge never overwrites the development `.env`.
-3. An existing `.env.deploy` is merged with the same three-way merge `product:deploy` uses. Every value the operator set is kept, and a value the template changed that the operator never touched is updated (see [Environment sync strategy](/cli/product/deploy#environment-sync-strategy)). The previous file is saved as `.env.deploy.bak`, the merged template is recorded in `.env.deploy.base`, and all three files are written with mode 0600.
-4. The optional production settings the file does not set (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `SPLENT_IMAGE`, `MAX_CONTENT_LENGTH`) are appended commented out with their explanation, and one the operator uncommented is kept, exactly as `product:build` and `product:deploy` write them. See [Environment files](/foundations/sources-of-truth/env-files#optional-settings-in-envdeploy).
+2. The result is written to `<product>/deploy/.env`, the settings of the [deploy bundle](/cli/product/deploy#the-deploy-bundle), not to `docker/.env`, so a `--prod` merge never overwrites the development `.env`. A deployment made before the bundle has its `docker/.env.deploy` moved to `deploy/.env` first, with every value in it, as `product:deploy` does.
+3. An existing `deploy/.env` is merged with the same three-way merge `product:deploy` uses. Every value the operator set is kept, and a value the template changed that the operator never touched is updated (see [Environment sync strategy](/cli/product/deploy#environment-sync-strategy)). The previous file is saved as `deploy/.env.bak`, the merged template is recorded in `deploy/.env.base`, and all three files are written with mode 0600.
+4. The optional production settings the file does not set (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `SPLENT_IMAGE`, `SPLENT_WEB_PORT`, `SPLENT_DB_PORT`, `MAX_CONTENT_LENGTH`) are appended commented out with their explanation, and one the operator uncommented is kept, exactly as `product:build` and `product:deploy` write them. See [Environment files](/foundations/sources-of-truth/env-files#optional-settings-in-deployenv).
+
+The template here is the product's own `.env.prod.example` merged with the features, not the `deploy/.env.example` that `product:build` writes. A secret the templates write as `<SET>` stays `<SET>` until the operator, or `product:deploy`, fills it in.
 
 `SPLENT_ENV=prod` and `SPLENT_NETWORK` are always set.
 

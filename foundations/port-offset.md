@@ -29,7 +29,7 @@ Every infrastructure feature declares host ports in its `.env.example` (e.g. `RE
 
 ## How it works
 
-Two commands apply the offset, and they share the code that does it. `product:env --merge` applies it when it writes the product's `docker/.env` (or `docker/.env.deploy` with `--prod`), and `product:build` applies it when it writes `docker/.env.deploy.example`. Each does the following.
+Two commands apply the offset, and they share the code that does it. `product:env --merge` applies it when it writes the product's `docker/.env` (or `deploy/.env` with `--prod`), and `product:build` applies it when it writes `deploy/.env.example`. Each does the following.
 
 1. Scans the features' defaults, collected from every feature's env file and every feature's `[tool.splent.config]`, for variables that look like port declarations (a numeric value and a name ending in `_HOST_PORT` or containing `_PORT_ONE` or `_PORT_TWO`).
 2. Computes a **deterministic offset** from the product name.
@@ -40,7 +40,7 @@ Two commands apply the offset, and they share the code that does it. `product:en
 
 3. Adds the offset to each detected port value.
 4. Lays the product's own values on top. A key the product sets itself keeps the product's value, which never gets the offset.
-5. Writes the result, `docker/.env` for the merge in development or `docker/.env.deploy.example` for the build.
+5. Writes the result, `docker/.env` for the merge in development or `deploy/.env.example` for the build.
 
 The offset is stable. The same product name always produces the same offset, so ports don't change between runs.
 

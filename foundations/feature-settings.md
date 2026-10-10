@@ -120,7 +120,7 @@ A key ending in `_HOST_PORT` gets the product's [port offset](/foundations/port-
 Both paths, and they agree by construction.
 
 - `splent product:env --merge` for development, writing `docker/.env`.
-- `splent product:build` for deployment, writing `docker/.env.deploy.example`.
+- `splent product:build` for deployment, writing `deploy/.env.example`, from which `product:deploy` (or the operator, on a host without SPLENT) fills `deploy/.env`.
 
 A deploy template that disagreed with dev would only be discovered in production. This is the reason the two commands share the same precedence rules.
 

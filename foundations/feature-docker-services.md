@@ -130,9 +130,14 @@ all derive the same name, so no command can address a stack another one
 started.
 
 In production there is no separate stack. `product:build` merges every
-feature's compose fragment into the product's own
-`docker-compose.deploy.yml`, and `product:deploy` runs that under
-`<product>_deploy`. `product:down --prod` stops that same project.
+feature's compose fragment into the product's deploy bundle,
+`deploy/docker-compose.yml`, which names its project `<product>_deploy`.
+`product:deploy` runs it, and so does `docker compose up -d` on a host that
+only cloned the product. `product:down --prod` stops that same project. A
+feature service that builds its own image gets its build context copied to
+`deploy/features/<service>/`, and a file it bind-mounts is copied there too
+and mounted from `${SPLENT_HOST_DEPLOY_DIR:-.}/features/<service>/`, so the
+bundle needs nothing outside `deploy/`.
 
 Port checks know their own stacks. `product:derive` and `check:infra` look
 for running containers that already hold a declared host port, and leave out
@@ -178,13 +183,22 @@ fallback keeps a product written before this rule working unchanged.
 It also ends an access nobody intended. Every product's database used to sit
 on the shared network under a name any other product's code could resolve.
 
+The deploy bundle goes one step further. It drops every network a compose file
+declares `external`, this one included, and its services meet on the
+network Compose creates for the `<product>_deploy` project,
+`<product>_deploy_default`. A host creates nothing beforehand, and a
+production deployment never shares a network with the development stack of
+the same product on the same machine. The CLI joins that network when it
+builds the production app.
+
 ### The env file it reads
 
 A feature's compose file sits in the feature's directory, so Compose would
 read the **feature's** `.env` and never see the product's values. Every
 command therefore passes `--env-file` explicitly, pointing at the merged file
 for the environment in play, `docker/.env` in development and
-`docker/.env.deploy` in production.
+`deploy/.env` in production. In the deploy bundle every service's
+`env_file` is that same `deploy/.env`.
 
 ### Restart and health in production
 

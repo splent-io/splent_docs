@@ -103,17 +103,17 @@ Neither workflow releases or deploys. The features are public, so the runner clo
 
 [`product:release`](/cli/product/release#image-registries) publishes the image to the registries the product lists, the forge's own container registry by default, with two tags. The version tag never moves. The `stable` tag moves to every new release, and only a release moves it. A host that runs `<image>:stable` therefore runs exactly what somebody released, and nothing else.
 
-A production host follows the channel through [`SPLENT_IMAGE`](/cli/product/deploy#running-a-published-image) in `docker/.env.deploy`.
+A production host follows the channel through [`SPLENT_IMAGE`](/cli/product/deploy#running-a-published-image) in `deploy/.env`. Once a product's releases publish an image, the [deploy bundle](/foundations/build-deploy-release#deploying-from-a-clone) that `product:build` writes and every release commits already runs the channel, and its `.env.example` sets the variable.
 
 ```
 SPLENT_IMAGE=git.splent.io/splent-io/my_product:stable
 ```
 
-With it, `product:deploy` pulls the image instead of running one built on the host, and the `autodeploy` feature knows which channel to watch.
+With it, `docker compose up` on the host, or `product:deploy`, pulls the image instead of building one, and the `autodeploy` feature knows which channel to watch.
 
 ## Automatic deployment
 
-`splent_feature_autodeploy` adds an agent container to the product's production stack. It holds the Docker socket, publishes no port, and answers on the product network only, to requests that carry the shared secret. Every few minutes it looks at the channel, and when `stable` points to a new image it deploys it.
+`splent_feature_autodeploy` adds an agent container to the product's production stack. It holds the Docker socket, publishes no port, and answers on the deployment's own network only, to requests that carry the shared secret. Every few minutes it looks at the channel, and when `stable` points to a new image it deploys it.
 
 1. **Pull** the channel image. When it is the image the web container already runs there is nothing to do.
 2. **Skip** an image that failed before, until the channel points elsewhere. Honour the pause switch and the update window.
@@ -137,7 +137,7 @@ splent feature:autodeploy resume
 
 ### Settings
 
-The feature declares its settings in `[tool.splent.config]`, so they land in `.env.deploy` with the rest.
+The feature declares its settings in `[tool.splent.config]`, so they land in `deploy/.env.example`, and from there in `deploy/.env`, with the rest.
 
 | Setting | Default | Meaning |
 |---------|---------|---------|
@@ -147,13 +147,13 @@ The feature declares its settings in `[tool.splent.config]`, so they land in `.e
 | `AUTODEPLOY_HEALTH_TIMEOUT` | `600` | Seconds a new version has to become healthy, migrations included |
 | `AUTODEPLOY_KEEP_BACKUPS` | `5` | Database backups kept |
 | `AUTODEPLOY_REGISTRY_USER`, `AUTODEPLOY_REGISTRY_TOKEN` | empty | For a private registry |
-| `AUTODEPLOY_SECRET` | `<SET>` | Shared by the web container and the agent. `product:deploy` generates it, `--ci` included |
+| `AUTODEPLOY_SECRET` | empty, required | Shared by the web container and the agent. `docker compose up` refuses to start until it is set. `product:deploy` offers a random one, and `--ci` generates it |
 
 ### Turning it on
 
 1. Add `autodeploy` to the product line's model as an optional feature (it requires `admin`) and publish the model with [`spl:publish`](/cli/spl/publish).
 2. Attach the feature to the product and release the product with [`product:release`](/cli/product/release).
-3. On the server, set `SPLENT_IMAGE` in `docker/.env.deploy` to the release's `stable` image and run `product:deploy`.
+3. On the server, run the bundle the release committed. Clone the product's repository (or pull it), copy `deploy/.env.example` to `deploy/.env`, fill in the required values, `AUTODEPLOY_SECRET` among them, and run `docker compose up -d` in `deploy/`. The bundle already runs the release's `stable` image. From a workspace, `product:deploy` does the same.
 
 From then on, publishing a release is deploying it.
 

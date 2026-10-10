@@ -125,7 +125,7 @@ A web frontend with the following flow.
 
 1. You see the UVL model as an interactive tree (features, mandatory/optional, constraints).
 2. You select features by clicking. Constraints propagate in real time (selecting `profile` auto-selects `auth`).
-3. You click "Derive" and SPLENT generates the product on a server or gives you the `docker-compose.deploy.yml` + image.
+3. You click "Derive" and SPLENT generates the product on a server or gives you its `deploy/` bundle + image.
 
 ### Why it matters
 

@@ -54,7 +54,7 @@ splent db:restore dump_splentdb_20250101_120000.sql --yes
 
 Reads the connection credentials (`MARIADB_HOSTNAME`, `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_DATABASE`) from the environment and imports the given SQL file into the active database. A product must be selected (`splent product:select`). Without one the command prints `No product selected. Run: splent product:select <name>` and exits 1.
 
-The CLI loads those variables from `<product>/docker/.env`, or from `<product>/docker/.env.deploy` while production is deployed. The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
+The CLI loads those variables from `<product>/docker/.env`, or from `<product>/deploy/.env` while production is deployed (`<product>/docker/.env.deploy` for a deployment made before the deploy bundle that has not been moved yet). The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
 
 `WORKING_DIR`, `SPLENT_APP` and `SPLENT_HOST_PROJECT_DIR` are the exception. They keep the value they already have, from your shell or the workspace `.env`, because a product `.env` carries the container's paths. Inside the CLI container your shell exports the workspace `.env` when you enter it, so there its values count as shell values.
 
