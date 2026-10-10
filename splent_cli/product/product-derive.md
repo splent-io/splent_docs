@@ -31,7 +31,7 @@ splent product:derive --dev
 | Option | Description |
 |--------|-------------|
 | `--dev` | Derive in development mode. |
-| `--prod` | Derive in production mode. Runs `product:build` + `product:deploy`. |
+| `--prod` | Derive in production mode. Runs `product:resolve --prod`, `product:build` and `product:deploy`. |
 
 ---
 
@@ -135,7 +135,7 @@ A refinement declaration the boot would reject prints `  refiners <error>` the s
 
 ## Notes
 
-- In `--prod` mode, the pipeline runs `product:build` (merge env + compose + build Docker image) followed by `product:deploy` (start production containers) instead of the dev-oriented steps. All four pre-flight phases, feature readiness included, and the port check run first.
+- In `--prod` mode, the pipeline runs `product:resolve --prod --strict` (clone the pinned releases into the cache and link them), then `product:build` (merge env + compose + build Docker image) and `product:deploy` (start production containers) instead of the dev-oriented steps. The build [refuses releases that are not resolved](/cli/product/build#the-pinned-releases-on-disk), so the resolve comes first, as in dev. All four pre-flight phases, feature readiness included, and the port check run first.
 - Individual steps can always be run separately if you need finer control.
 - To inspect pre-flight results without running the pipeline use `splent product:validate` directly.
 

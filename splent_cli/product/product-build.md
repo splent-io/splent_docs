@@ -35,6 +35,22 @@ splent product:build [--no-image]
 
 ---
 
+## The pinned releases on disk
+
+The build reads every feature's env file and `[tool.splent.config]` from the release the product pins, and it copies the product's `features/` links into the image. Both are the work of [`product:resolve`](/cli/product/resolve). So before anything else `product:build` checks that every pinned feature of the prod selection is in `.splent_cache` and linked in `<product>/features/` at that version. When one is not, it writes nothing and stops.
+
+```
+  The build reads the releases pyproject.toml pins, and these are not resolved in this workspace.
+    splent_feature_apikeys@v0.2.1       not in .splent_cache
+    splent_feature_spl_registry@v0.3.0  not linked in my_product/features/
+
+  Run splent product:resolve and build again.
+```
+
+Editable features are not checked here. Feature readiness rejects them in the pre-flight. [`product:derive --prod`](/cli/product/derive) runs `product:resolve` before the build, so it never stops here.
+
+Before 1.28.2 the build carried on with a warning per feature and read the settings of whatever checkout of the feature sat at the workspace root, usually an older one. The `.env.deploy.example` then lacked every setting the old checkout did not declare, the next `product:deploy` removed those settings from `.env.deploy`, and the image carried links naming the old versions, which the framework reported at boot as `Using available version`.
+
 ## Pre-flight checks
 
 Before generating any artifacts, `product:build` runs a 4-phase pre-flight sequence.

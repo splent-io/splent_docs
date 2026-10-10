@@ -164,6 +164,8 @@ Some settings are read when they are set and work fine without, so no template h
 
 An optional setting the operator uncommented belongs to the operator, like a `# user-tunable` key. It is written back with the marker and kept on every later deploy, although no template names it.
 
+The same goes for any value in `.env.deploy` the operator changed. `product:deploy` records the template it merged in `.env.deploy.base` and merges three ways on the next deploy, so a value equal to that record follows the template and any other value stays. See [Environment sync strategy](/cli/product/deploy#environment-sync-strategy).
+
 A deployment created before `SPLENT_TRUSTED_PROXIES` was in the template does not get it by itself. To the sync it is a user-tunable key that is missing, which means the operator removed it on purpose, and turning it on without asking would let any client forge `X-Forwarded-For` on a host that publishes the app port beyond itself. It shows up in the optional block instead, and [`product:deploy`](/cli/product/deploy#the-trusted-proxies-warning) warns until the operator uncomments it.
 
 ---
