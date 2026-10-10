@@ -181,6 +181,7 @@ With `--write` the last line becomes `✅ Contract written to pyproject.toml.`
 | `provides.blueprints` | Variables assigned a `BaseBlueprint(...)`, `Blueprint(...)` or `create_blueprint(...)` call in `__init__.py` |
 | `provides.models` | `class <Name>(db.Model)` in `models.py` |
 | `provides.commands` | `@click.command("name")` decorators in `commands.py` |
+| `provides.commands_help` | For each of those commands, its usage and a one line description, read from `commands.py` without importing it. The usage lists the `@click.argument` names in the order they are declared, in click's uppercase (`[NAME]` when optional, `NAME...` for `nargs=-1`), followed by `[OPTIONS]` when the command has any `@click.option`. The description is the first line of `short_help`, of `help`, or of the docstring, in that order. It is written as the table `[tool.splent.contract.provides.commands_help]`, and the marketplace shows it next to each command |
 | `provides.hooks` | `register_template_hook("slot", func)` calls in `hooks.py` |
 | `provides.services` | `class <Name>(BaseService)` definitions in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py` |
 | `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` directory |
