@@ -148,20 +148,17 @@ product, so select each product in turn and pin it there. Publishing does
 not move any product onto the new version, and `spl:publish` names the
 ones still on the old one.
 
-The upload waits up to 60 seconds for the marketplace to answer. When the
-upload was sent but no answer came back in time, the release may still
-have completed, so the command does not claim the marketplace was
-unreachable. It prints this message instead.
+Minting a DOI waits on Zenodo and can take minutes, so the marketplace
+answers as soon as the release is reserved and mints it in the background.
+`spl:publish` waits for it, saying every so often that it is still going,
+and records the DOI once it exists.
 
-```
-The upload of my_spl was sent to the marketplace at <url> but no answer came back within 60 seconds. The release may have completed, so check the product line page on the marketplace before publishing again.
-```
-
-For now the CLI prints that message under the generic headline
-`Unexpected marketplace error (no status).` and follows it with the
-generic advice to retry. Do not retry straight away. Check the product
-line page first, and run `spl:publish` again only when the new version is
-not there.
+Publishing the same model again is always safe. The marketplace never mints
+two DOIs for the same bytes, and when a mint loses track of its answer it
+goes to UVLHub to look for the DOI rather than mint again. It settles the
+release only when UVLHub serves exactly the bytes you sent. See
+[Waiting for the DOI](/cli/spl/publish#waiting-for-the-doi) for what the
+command does in each case.
 
 The reverse direction, [`spl:fetch`](/cli/spl/fetch), is not
 authenticated. It downloads models by DOI straight from UVLHub, which is

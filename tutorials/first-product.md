@@ -191,13 +191,13 @@ Then it asks about the optional features one by one (answer `y` or `N`).
 
   Apply this configuration? (attach features to product) [y/N]: y
 
-    splent-io/splent_feature_auth@v1.19.1
+    splent-io/splent_feature_auth@v1.19.2
     splent-io/splent_feature_profile@v1.5.7
     splent-io/splent_feature_public@v1.7.3
     splent-io/splent_feature_redis@v1.5.7
     splent-io/splent_feature_session_redis@v1.1.2
     splent-io/splent_feature_settings@v0.4.2
-    splent-io/splent_feature_theme@v0.13.0
+    splent-io/splent_feature_theme@v0.13.1
 
   Configuration applied.
 
@@ -226,10 +226,10 @@ splent product:resolve
     (none)
 
   Pinned features (7)
-⬇️ Cloning splent-io/splent_feature_auth@v1.19.1
-✅ Feature 'splent-io/splent_feature_auth@v1.19.1' cloned successfully (ssh://git@git.splent.io:2223/splent-io/splent_feature_auth.git).
-🔒 Cached (read-only) at: /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.19.1
-    ✓  auth           v1.19.1  cloned
+⬇️ Cloning splent-io/splent_feature_auth@v1.19.2
+✅ Feature 'splent-io/splent_feature_auth@v1.19.2' cloned successfully (ssh://git@git.splent.io:2223/splent-io/splent_feature_auth.git).
+🔒 Cached (read-only) at: /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.19.2
+    ✓  auth           v1.19.2  cloned
 ...
   Synced 7 features.
 ```

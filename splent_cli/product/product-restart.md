@@ -49,6 +49,8 @@ If neither `--dev` nor `--prod` is given, `SPLENT_ENV` is used (defaults to `dev
 
 Feature containers are restarted first so that services like Redis or Nginx pick up configuration changes before Flask starts. Updated `.env` variables are picked up automatically. The final `done.` means the start script was launched, not that the app already answers. If it could not be launched, the command prints `Failed to start <product> (<env>).` and exits 1.
 
+The start script runs after the product's `docker/.env` is sourced with bash, inside the container and after `done.` is printed. A line bash cannot read stops it there, and the app never starts. Files written by the CLI quote every value bash would misread (see [product:env](/cli/product/env#values-the-shell-would-misread-are-quoted)). An older file with a bare `KEY=<SET>` is fixed by running `splent product:env --merge --dev` again.
+
 ### With `--full`
 
 1. Finds the product's web container

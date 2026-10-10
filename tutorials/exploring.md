@@ -50,13 +50,13 @@ This shows every feature and its current lifecycle state.
   ──────────────────────────────────────────────────────────────────
   Feature                                         Mode      Progress   State
   ──────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.19.1           pinned    ●─●─●─●   active
+  splent_io/splent_feature_auth@v1.19.2           pinned    ●─●─●─●   active
   splent_io/splent_feature_profile@v1.5.7         pinned    ●─●─●─●   active
   splent_io/splent_feature_public@v1.7.3          pinned    ●─●─○─●   active
   splent_io/splent_feature_redis@v1.5.7           pinned    ●─●─○─●   active
   splent_io/splent_feature_session_redis@v1.1.2   pinned    ●─●─○─●   active
   splent_io/splent_feature_settings@v0.4.2        pinned    ●─●─●─●   active
-  splent_io/splent_feature_theme@v0.13.0          pinned    ●─●─○─●   active
+  splent_io/splent_feature_theme@v0.13.1          pinned    ●─●─○─●   active
 
   ──────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active

@@ -90,13 +90,17 @@ This command does the following.
 
 From weakest to strongest, the layers are feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]` and product `.env.<env>.example`. A key stated in the product's own env template is never overridden. The two exceptions are keys the CLI always sets itself, `SPLENT_ENV` (the target environment) and `SPLENT_NETWORK` (the product's own Docker network, derived from the product name).
 
-### Values with spaces are quoted
+### Values the shell would misread are quoted
 
-A generated value containing whitespace or `#` is written double-quoted
-(`ABOUT_NAV_LABEL="Quiénes somos"`). Unquoted, a shell sourcing the file
-stops right there and silently drops every variable after that line, while
-docker compose and python-dotenv strip the quotes the same way the shell
-does. Plain values stay bare, so existing files do not churn.
+A generated value containing whitespace, `#` or a character the shell reads
+as syntax (`<`, `>`, `|`, `&`, `;`, `(` or `)`) is written double-quoted
+(`ABOUT_NAV_LABEL="Quiénes somos"`, `AUTODEPLOY_SECRET="<SET>"`). Unquoted, a
+shell sourcing the file stops right there and silently drops every variable
+after that line, and a bare `<SET>` is a redirection that stops it outright.
+`product:restart` sources the file with bash before it starts the app, so
+such a line kept the app from starting at all. docker compose and
+python-dotenv strip the quotes the same way the shell does. Plain values
+stay bare, so existing files do not churn.
 
 A value that starts or ends with a quote is quoted too. Inside the quotes,
 backslashes and double quotes are escaped (`\\` and `\"`), and reading the
