@@ -144,7 +144,7 @@ accept it **right now**. Before the first mutation, for this exact
 repository, package version and image, the gate answers one question.
 
 > Will the forge accept a push, a tag and a release, will PyPI accept this
-> upload, and will Docker Hub accept this image?
+> upload, and will every registry the product image goes to accept it?
 
 Every answer is one of three things and never anything else.
 
@@ -184,6 +184,10 @@ What the gate refuses on.
 - PyPI credentials missing, rejected, or scoped to another project, or
   PyPI answering 429.
 - A version already on PyPI, which PyPI never accepts twice.
+- For a product, an [image registry](/cli/product/release#image-registries)
+  the image must go to whose credentials are missing or rejected, or that
+  cannot be reached. A mirror that is not ready is named in a hint and
+  left out of the release instead.
 - **A previous release that never finished.** Bumping past it burns a
   version number and leaves the old one broken, so it is a refusal unless
   you pass `--allow-unfinished`. A version released with `--no-pypi` is
@@ -237,6 +241,11 @@ Silence means the default, the forge and PyPI. `"github"`, the channel's old nam
 a misspelled key or an unknown channel name, is an **error** rather than a
 fallback. Publishing to more channels than the author asked for is the
 unrecoverable direction.
+
+A product has two more keys in the same table, read by `product:release`
+and `release:resume`. `registries` and `mirrors` say where its image goes,
+the forge's container registry when the product says nothing. See
+[Image registries](/cli/product/release#image-registries).
 
 Every release command also takes `--no-forge` and `--no-pypi` for a
 single run (`--no-forge` turns the forge channel off, whichever forge

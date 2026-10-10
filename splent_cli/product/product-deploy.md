@@ -49,8 +49,9 @@ It does the following.
      --ci does not stop other containers. Free the ports, or run without --ci to be asked.
    ```
 6. **Sets `SPLENT_ENV=prod`** in the product's `docker/.env`, and creates the file when it does not exist (a fresh clone has none), so the workspace knows the active environment. This happens only once the port conflicts are settled, so a refused deploy never leaves the dev product marked as prod.
-7. **Deploys** under its own Compose project, `<product>_deploy`, with `docker compose -p <product>_deploy -f docker-compose.deploy.yml --env-file .env.deploy up -d --build`. The project name keeps two products deployed on one host apart; containers still running under the old shared `docker` project are reported with the command to remove them.
-8. **Health checks** the app (up to about 90 seconds, inside `<product>_web_deploy`) and shows the URL.
+7. **Pulls the web image** when `SPLENT_IMAGE` in `.env.deploy` names a registry image (a value with a `/`), with `docker compose ... pull <product>_web_deploy`. See [Running a published image](#running-a-published-image).
+8. **Deploys** under its own Compose project, `<product>_deploy`, with `docker compose -p <product>_deploy -f docker-compose.deploy.yml --env-file .env.deploy up -d --build`. The project name keeps two products deployed on one host apart; containers still running under the old shared `docker` project are reported with the command to remove them.
+9. **Health checks** the app (up to about 90 seconds, inside `<product>_web_deploy`) and shows the URL.
 
 The containers run with the restart policy and healthchecks that [`product:build`](/cli/product/build) wrote into the deploy compose, so they come back by themselves after a host reboot, a Docker daemon restart or a crash, and `docker ps` shows the web container as `healthy` once it answers. Only `docker stop` or `product:deploy --down` keeps them down.
 
@@ -87,7 +88,7 @@ The deploy says what the merge did, by key name only, since many of the values a
 
 Before 1.28.2 the template won every disagreement except `<SET>` values and user-tunable keys. A setting the operator had changed, such as turning publishing on in the marketplace or an API key the template ships empty, was silently undone on every deploy.
 
-The [optional settings](/foundations/sources-of-truth/env-files#optional-settings-in-envdeploy) (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `MAX_CONTENT_LENGTH`) are not live lines in any template. One the operator set stays, so uncommenting it in `.env.deploy` lasts beyond the next deploy, and every one that is not set is appended at the end of the file, commented out with what it does.
+The [optional settings](/foundations/sources-of-truth/env-files#optional-settings-in-envdeploy) (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `SPLENT_IMAGE`, `MAX_CONTENT_LENGTH`) are not live lines in any template. One the operator set stays, so uncommenting it in `.env.deploy` lasts beyond the next deploy, and every one that is not set is appended at the end of the file, commented out with what it does.
 
 ### The trusted proxies warning
 
@@ -103,6 +104,36 @@ Without the setting the app takes the proxy for the caller. Every client shares 
 ### HTTPS and cookies
 
 Every cookie the app sets is `Secure`, sent over HTTPS only, when the request arrived over HTTPS, and not when it arrived over plain HTTP (see [Cookies](/framework/configuration#cookies)). Behind the usual TLS proxy the app knows the request was HTTPS once `SPLENT_TRUSTED_PROXIES` is set, which the template of a product created with CLI 1.28.0 or later already does (an older one gets the warning above). A deployment served over plain HTTP needs nothing either, people sign in as they would anywhere else. `SPLENT_COOKIE_SECURE=true` in `.env.deploy` forces `Secure` on every cookie, and `false` never sets it.
+
+### Running a published image
+{: #running-a-published-image }
+
+The web service of the deploy compose runs `${SPLENT_IMAGE:-<product>:latest}`. With `SPLENT_IMAGE` unset that is the image [`product:build`](/cli/product/build) made on this host. Set it in `docker/.env.deploy` to an image a release published, and the host runs releases without building them. The `stable` tag of the forge's registry is the one to follow, since it moves only when [`product:release`](/cli/product/release#the-stable-tag) publishes.
+
+```
+SPLENT_IMAGE=git.splent.io/my-org/my_first_app:stable
+```
+
+`.env.deploy` lists it commented out among the optional settings, so uncommenting that line and changing the example value is enough, and it stays across deploys like any value the operator set.
+
+When the value names a registry image, which is any value with a `/`, every deploy pulls it before starting the containers. Compose only pulls an image it does not have, so without the pull a host that already ran an older build of the same tag would start that one again.
+
+```
+  image    pulling git.splent.io/my-org/my_first_app:stable
+  deploying my_first_app (prod)...
+```
+
+A pull that fails stops the deploy with exit 1, before any container is started or replaced. It prints the last lines Docker wrote, up to five.
+
+```
+  Could not pull git.splent.io/my-org/my_first_app:stable.
+    <the last lines of the docker compose output>
+  Check SPLENT_IMAGE in docker/.env.deploy, and docker login to that registry when the image is private.
+```
+
+The deploy never logs into a registry itself. For a private image, run `docker login <registry host>` on the host once.
+
+Products created with CLI 1.29.0 or later name `${SPLENT_IMAGE:-<product>:latest}` in their own `docker-compose.prod.yml`. An older product gets it in `docker-compose.deploy.yml` on its next `product:build`, which rewrites the plain `<product>:latest` and leaves alone an image the product chose on purpose. Run `product:build` (`--no-image` is enough on a host that will not build) before relying on `SPLENT_IMAGE`.
 
 ### Failed logins
 

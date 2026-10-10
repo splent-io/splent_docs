@@ -137,6 +137,7 @@ Some settings are read when they are set and work fine without, so no template h
 | `GUNICORN_WORKERS` | `2 x CPUs + 1`, counted by `nproc` in the container | the host is shared or small. `nproc` sees a cpuset limit but not a `--cpus` quota, and every worker holds its own copy of the app in memory |
 | `GUNICORN_TIMEOUT` | `120` seconds per request | a request legitimately takes longer |
 | `SPLENT_COOKIE_SECURE` | `auto`, every cookie `Secure` when the request arrived over HTTPS, directly or through the trusted proxy | the cookies must be `Secure` whatever the request says (`true`), or never (`false`) |
+| `SPLENT_IMAGE` | `<product>:latest`, the image `product:build` made on this host | the host should run an image a release published, for example `git.splent.io/<org>/<product>:stable`, instead of building its own. Every deploy pulls it (see [Running a published image](/cli/product/deploy#running-a-published-image)) |
 | `MAX_CONTENT_LENGTH` | 16 MB, `0` for no limit | a feature takes larger uploads |
 
 `product:build` (for `.env.deploy.example`), `product:deploy` (for `.env.deploy`) and `product:env --merge --prod` all write the file through one function. After the variables it appends, commented out with its explanation, every optional setting the file does not set, so an operator editing `.env.deploy` on the server sees what exists and what it does.
@@ -157,10 +158,18 @@ Some settings are read when they are set and work fine without, so no template h
 # trusted proxy. true forces it on every cookie, false never sets it.
 # SPLENT_COOKIE_SECURE=true
 #
+# Image the web service runs. Unset means the image built on this
+# host. Set it to the image a release publishes, tagged stable, to
+# run releases without building here. Every deploy pulls it, and the
+# autodeploy feature follows it.
+# SPLENT_IMAGE=git.splent.io/<org>/<product>:stable
+#
 # Largest request body the app reads, in bytes or with K, M or G.
 # Bigger uploads get 413. Unset means 16 MB, 0 means no limit.
 # MAX_CONTENT_LENGTH=64M
 ```
+
+`SPLENT_TRUSTED_PROXIES` is missing from the block above because the scaffolded template sets it. `SPLENT_IMAGE` is in no template, so this block is where an operator finds it.
 
 An optional setting the operator uncommented belongs to the operator, like a `# user-tunable` key. It is written back with the marker and kept on every later deploy, although no template names it.
 
@@ -188,6 +197,7 @@ A deployment created before `SPLENT_TRUSTED_PROXIES` was in the template does no
 | `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default `120`) |
 | `SPLENT_TRUSTED_PROXIES` | Product env (`1` in the scaffold), operator | Framework (`ProxyFix`, HTTPS detection for HSTS and links) |
 | `SPLENT_COOKIE_SECURE` | Operator | Framework (`Secure` cookies, default `auto`, which follows the request) |
+| `SPLENT_IMAGE` | Operator | Deploy compose (the web service's image, default `<product>:latest`), `product:deploy` (pulls it when it names a registry image) |
 | `MAX_CONTENT_LENGTH` | Operator | Framework (largest request body, default `16M`) |
 | `AUTH_LOGIN_MAX_ATTEMPTS` / `AUTH_LOGIN_MAX_ACCOUNT_ATTEMPTS` / `AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS` / `AUTH_LOGIN_WINDOW_SECONDS` | Auth feature (`10`, `50`, `200` and `900`), product `[tool.splent.config]` | Auth's login throttle, counted in the product's database (see [Failed logins](/cli/product/deploy#failed-logins)) |
 | `APIKEYS_MAX_LOGIN_ATTEMPTS` / `APIKEYS_MAX_ACCOUNT_ATTEMPTS` / `APIKEYS_MAX_ADDRESS_ATTEMPTS` / `APIKEYS_LOGIN_WINDOW_SECONDS` | Apikeys feature (`5`, `20`, `200` and `300`), product `[tool.splent.config]` | The throttle of `POST /api/v1/auth/tokens`, in the same table (see [API tokens](/cli/product/deploy#api-tokens)) |

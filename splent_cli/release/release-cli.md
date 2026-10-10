@@ -136,4 +136,4 @@ splent check:pypi
 - [`release:framework`](/cli/release/framework). Same pipeline for `splent_framework`
 - [`release:resume`](/cli/release/resume). Finish an interrupted release
 - [`feature:release`](/cli/feature/release). Feature release pipeline (includes contract inference and cache snapshot)
-- [`product:release`](/cli/product/release). Product release pipeline (includes Docker Hub)
+- [`product:release`](/cli/product/release). Product release pipeline (includes the image registries)

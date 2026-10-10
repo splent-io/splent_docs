@@ -30,7 +30,7 @@ Prints instructions for obtaining and setting up the two credentials that SPLENT
 
 | Token | Used by |
 |-------|---------|
-| `SPLENT_FORGE_USER` + `SPLENT_FORGE_TOKEN` | `feature:release`, `product:release`, `release:*`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:forge`, and any clone of a private repository |
+| `SPLENT_FORGE_USER` + `SPLENT_FORGE_TOKEN` | `feature:release`, `product:release` (also to push the product image to the forge's container registry), `release:*`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:forge`, and any clone of a private repository |
 | `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `product:release`, `release:*`, `check:pypi` |
 
 All tokens go in the **workspace `.env`**. The command ends with `The CLI reads .env on every run, nothing to reload.` and `(A variable exported in your shell takes precedence over .env.)`. Both are true, and the second one is the catch inside the CLI container. See [Reloading after an edit](#reloading-after-an-edit).
@@ -49,7 +49,7 @@ When you enter the CLI container (`make cli`), its `.bashrc` exports every varia
 |------------|----------------------------|
 | The SPLENT marketplace token | [`splent login`](/cli/marketplace/login), which stores it per registry in `.splent/credentials.json`. It never goes in `.env`, and it is only needed by [`spl:publish`](/cli/spl/publish). |
 | A UVLHub API key | Nowhere. There is no longer one to obtain. The marketplace holds a single key for everybody, and reading a model needs no account at all. |
-| `DOCKERHUB_USERNAME` / `DOCKERHUB_PASSWORD` | Set them in `.env` by hand. [`product:release`](/cli/product/release) is the only command that publishes an image. |
+| `DOCKERHUB_USERNAME` / `DOCKERHUB_PASSWORD` | Set them in `.env` by hand. Only [`product:release`](/cli/product/release) and `release:resume` read them, and only for a product that lists `dockerhub` under `registries` or `mirrors` (see [Image registries](/cli/product/release#image-registries)). The forge's registry, the default, uses the forge token. |
 
 ---
 
@@ -85,8 +85,15 @@ Only your username and the token need setting. The host, and SSH on port
 
 1. Go to [git.splent.io](https://git.splent.io), then **Settings** then **Applications** then **Access Tokens**
 2. Click **Generate new token**
-3. Enable the scopes `write:repository` and `write:organization`
+3. Enable the scopes `write:repository` and `write:organization`, and `write:package` if you release products
 4. Copy the token. It is shown only once
+
+`write:package` lets [`product:release`](/cli/product/release#image-registries)
+push the product image to the forge's container registry, where it goes
+by default. When the registry rejects the token, the release gate blocks
+the docker channel with the hint
+`SPLENT_FORGE_TOKEN is invalid, expired or lacks the package scope.`
+`splent tokens:setup` lists only the first two scopes.
 
 **Add to your `.env`**.
 

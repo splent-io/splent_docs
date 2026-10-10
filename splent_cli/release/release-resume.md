@@ -102,7 +102,7 @@ for that state.
 | Build and upload to PyPI | The version is not on PyPI and PyPI is reachable. When the upload would create the project, the [new-project budget](/cli/release#pypi-new-project-limits) is checked first, before anything is built or pushed |
 | Push the tag to origin | The tag is not on the remote |
 | Create the release on the forge | The tag has no release |
-| Build and push the Docker image | Products only, when the tag is not on Docker Hub, `HEAD` is at the tag and the working tree is clean |
+| Build and push the Docker image | Products only, when a registry the product lists in `registries` does not have `<image>:<version>` yet, `HEAD` is at the tag and the working tree is clean |
 | Create the local snapshot | Features only, when `.splent_cache/features/<org>/<name>@<tag>` is missing and the tag is on the remote |
 
 The snapshot is a clone of the tag from the forge, so it can only be created
@@ -148,6 +148,19 @@ the docker channel is reported as still incomplete with `not built, HEAD
 is not at vX.Y.Z` or `not built, the working tree has uncommitted
 changes`. To finish it, check out the tag with nothing uncommitted, run
 the command again, then switch back.
+
+The image goes where `product:release` sends it, the
+[registries and mirrors](/cli/product/release#image-registries) in the
+product's `[tool.splent.release]`, with the same tags (`<version>` and
+`stable`, and `latest` on Docker Hub). The gate checks every registry in
+`registries` and asks each whether the version is already there, and the
+image is pushed when one of them lacks it. A mirror that is not ready is
+named in a hint and left out, as in a release. In the Missing list the
+step reads `build and push the Docker image <image>:<version>`, with one
+name per registry and mirror, for example `build and push the Docker image
+git.splent.io/my-org/my_first_app:1.0.4`. A blocked registry, missing or
+rejected forge credentials for instance, stops only the docker channel.
+The other channels still finish.
 
 ### Uncommitted changes
 

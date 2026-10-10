@@ -82,6 +82,10 @@ After creation, the product has **no features**. Configure them with `product:co
 ```
 <workspace>/
 └── <product_name>/
+    ├── .forgejo/
+    │   └── workflows/
+    │       ├── splent-validate.yml
+    │       └── splent-upgrade.yml
     ├── docker/
     │   ├── .env.dev.example
     │   ├── .env.prod.example
@@ -171,7 +175,7 @@ The dev entrypoint runs `00` to `05_0`; the prod entrypoint skips `00`, `01` and
 
 **Seeding.** `RUN_DB_SEED` is `true` in `.env.dev.example` and `false` in `.env.prod.example`, so a development product seeds itself the first time it starts on an empty database (the first `product:derive --dev`, or after its volumes are removed) and never again after that. Run [`db:seed`](/cli/database/seed) to seed by hand.
 
-**Production files.** `docker-compose.prod.yml` gives the web and database services `restart: unless-stopped` and the web service a healthcheck, and `.env.prod.example` sets `SPLENT_TRUSTED_PROXIES=1` (marked `# user-tunable`) with `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE` and `MAX_CONTENT_LENGTH` commented out and explained. `Dockerfile.<product_name>.prod` copies the SPL model that `product:build` stages in `docker/spl/` into the image. See [Environment files](/foundations/sources-of-truth/env-files#what-the-production-template-carries) and [`product:build`](/cli/product/build#the-spl-model-in-the-image).
+**Production files.** `docker-compose.prod.yml` gives the web and database services `restart: unless-stopped` and the web service a healthcheck and the image `${SPLENT_IMAGE:-<product_name>:latest}`, the local build unless `.env.deploy` names a [published image](/cli/product/deploy#running-a-published-image), and `.env.prod.example` sets `SPLENT_TRUSTED_PROXIES=1` (marked `# user-tunable`) with `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE` and `MAX_CONTENT_LENGTH` commented out and explained. `Dockerfile.<product_name>.prod` copies the SPL model that `product:build` stages in `docker/spl/` into the image. See [Environment files](/foundations/sources-of-truth/env-files#what-the-production-template-carries) and [`product:build`](/cli/product/build#the-spl-model-in-the-image).
 
 **Dev image.** `Dockerfile.<product_name>.dev` installs the workspace `splent_framework` (with its `dev` extra, which brings `pytest` for `feature:test` and `product:test`) and `splent_cli` in editable mode, then the product itself.
 
@@ -182,6 +186,29 @@ The dev entrypoint runs `00` to `05_0`; the prod entrypoint skips `00`, `01` and
 There is no `403.html`. Without one the framework draws the [403 page](/framework/application-initialization#forbidden-page) inside the product's `base_template.html`, so an account that cannot open a screen keeps its sidebar and everything it can still do. A product that wants another page adds `templates/403.html`, which then wins.
 
 Products created before CLI 1.28.0 have error pages that link `img/icons/icon-250x250.png`, a file the scaffold never shipped. [`check:product`](/cli/check/product#static-links) names each such line and gives the replacement.
+
+### Continuous integration
+{: #continuous-integration }
+
+`.forgejo/workflows/` holds two Forgejo Actions workflows, which run on the forge once the product's repository is there. Each job checks the product out into a directory of its own name, installs `splent_cli` and `splent_framework` from PyPI on Python 3.13, and points `SPLENT_FORGE_HOST` at the forge.
+
+| Workflow | Runs | What it does |
+|----------|------|--------------|
+| `splent-validate.yml` (`SPLENT validate`) | On every push to `main`, on every pull request, and by hand | Checks the product as a configuration of its product line. [`product:resolve --prod --strict`](/cli/product/resolve) resolves the pinned features at their releases, [`product:validate`](/cli/product/validate) checks the selection against the line's UVL model and the contracts, refiners and dependencies of the features, and [`product:build --no-image`](/cli/product/build) generates the deploy artifacts as a server would. A product that fails here is not a valid product of its line, whatever its own tests say |
+| `splent-upgrade.yml` (`SPLENT feature upgrades`) | On the `upgrade_schedule` cron, Mondays at 06:00 UTC by default, and by hand | Resolves the pinned features and runs [`feature:upgrade --yes`](/cli/feature/upgrade), which pins the newest releases that install together, keep every migration history continuous and still validate. When `pyproject.toml` changed, it commits the new pins to the branch `splent/feature-upgrades`, force pushes it and opens a pull request against `main`, titled `Upgrade the pinned features`, whose body is the upgrade log with every version that changes and the migrations it brings. When nothing changed it prints `Every feature is at its newest compatible release.` A failed upgrade opens no pull request |
+
+The features are cloned anonymously. Both jobs set `SPLENT_FORGE_TOKEN` and `GITHUB_TOKEN` to empty, because the token Forgejo puts in every job is scoped to the product's repository alone, and with it the other repositories of the organization would look missing. The features must therefore be readable without a token. The upgrade workflow uses that job token only to push its branch and open the pull request. When the pull request cannot be opened it says `The branch is pushed. A pull request for it is already open, or the token cannot open one.`
+
+Neither workflow releases or deploys anything. Merging the upgrade pull request, and running [`splent product:release`](/cli/product/release), stays a person's decision.
+
+The schedule is a cron expression in the product's `pyproject.toml`, read when the workflow is written.
+
+```toml
+[tool.splent.ci]
+upgrade_schedule = "0 3 * * *"   # every day at 03:00 UTC
+```
+
+Without it the schedule is `0 6 * * 1`. After changing it, run `splent product:sync-template <product> --ci` to write it into the workflow. A product created with an older CLI gets both workflows the same way (see [`product:sync-template`](/cli/product/sync-template#continuous-integration)).
 
 ---
 

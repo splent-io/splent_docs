@@ -86,6 +86,8 @@ splent product:drift myapp --verbose
 
 Re-renders the current templates with the product's original variables (re-derived deterministically from the product name) and compares the result against what is on disk. A file a newer CLI added and the product lacks is reported as `missing`; `product:sync-template` creates it.
 
+The `.forgejo/workflows/` group comes last. A product created before the CI workflows existed shows both as `missing`, and `splent product:sync-template <product> --ci` writes them. They are rendered with the product's `upgrade_schedule` and the forge host the CLI is configured for, so changing either also shows here as changed lines.
+
 **SPLENT-owned files checked**.
 
 | Group | Files |
@@ -93,6 +95,7 @@ Re-renders the current templates with the product's original variables (re-deriv
 | `scripts/` | 10 numbered setup/startup scripts |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` |
 | `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod`, `Dockerfile.{name}.prod.dockerignore`, `.env.dev.example`, `.env.prod.example` |
+| `.forgejo/workflows/` | `splent-validate.yml`, `splent-upgrade.yml`, the [CI workflows](/cli/product/create#continuous-integration) |
 
 **Never inspected** (developer-owned).
 - `src/{name}/config.py`, `errors.py`, `logging.py`

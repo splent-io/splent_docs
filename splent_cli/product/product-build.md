@@ -86,7 +86,7 @@ This command generates two deployment-oriented files inside the product `docker/
    - **Applies port offset** to feature port variables only (same logic as `product:env --merge`).
    - **Sets `SPLENT_NETWORK`** to the product's own Docker network.
    - Keeps the `# user-tunable` markers, so `product:deploy` knows which values belong to the operator.
-   - **Appends the optional settings** the file does not set (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `MAX_CONTENT_LENGTH`), commented out with their explanation, after a line `# Optional settings. Uncomment a line to use it.` See [Environment files](/foundations/sources-of-truth/env-files#optional-settings-in-envdeploy).
+   - **Appends the optional settings** the file does not set (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `SPLENT_IMAGE`, `MAX_CONTENT_LENGTH`), commented out with their explanation, after a line `# Optional settings. Uncomment a line to use it.` See [Environment files](/foundations/sources-of-truth/env-files#optional-settings-in-envdeploy).
 
 2. `docker-compose.deploy.yml`
    Merges Compose definitions from these sources.
@@ -99,10 +99,11 @@ This command generates two deployment-oriented files inside the product `docker/
    - **Port conflicts**. The command warns if two services expose the same host port in the merged compose file.
    - **Restart policy**. Every service that does not say how it restarts gets `restart: unless-stopped`, the product's and every feature's alike. A host reboot, a Docker daemon restart or an out of memory kill no longer leaves the product down until somebody notices, and an operator's own `docker stop` (or `product:deploy --down`) still keeps it down. A service that sets `restart` itself, or a `deploy.restart_policy`, keeps its own.
    - **Healthchecks**. The web service (`<product>_web_deploy`) gets a healthcheck unless it has one. It asks `http://127.0.0.1:5000/` with Python's `http.client` from inside the container, since Python is the one interpreter every production image has, and any answer below 500 counts as healthy. A product without a public home answers 302 or 404 at `/`, which still proves gunicorn and the app are serving. A refused connection, a timeout or a 5xx does not. It runs every 30 seconds, with a 5 second timeout and 3 retries, after a 180 second start period that covers a cold start, which runs every migration first. A MariaDB database service without a healthcheck gets the scaffold's `mariadb -e 'SELECT 1'` probe.
+   - **Web image**. When the web service names the plain local image `<product>:latest`, it becomes `${SPLENT_IMAGE:-<product>:latest}`. With `SPLENT_IMAGE` unset in `.env.deploy` nothing changes, and set to an image a release published the host runs that one instead (see [Running a published image](/cli/product/deploy#running-a-published-image)). An image the product chose on purpose is left alone.
 
    A feature service that runs once and exits, an init or migration job, must say `restart: "no"`, quoted. YAML reads a bare `no` as `false`, which Compose rejects, so the build writes a `false` back as `"no"` and the job still does not restart. Without any `restart`, the job would get `unless-stopped` and run again after every exit. See [Features that run a server](/foundations/feature-docker-services#restart-and-health-in-production).
 
-   Products created with CLI 1.28.0 or later carry the restart policy and the web healthcheck in their own `docker-compose.prod.yml` too. An older product gets both on its next build, since they are applied to the merged file and its own compose file is left as it is.
+   Products created with CLI 1.28.0 or later carry the restart policy and the web healthcheck in their own `docker-compose.prod.yml` too, and those created with CLI 1.29.0 or later the `SPLENT_IMAGE` web image. An older product gets all three on its next build, since they are applied to the merged file and its own compose file is left as it is.
 
 ### Feature Dockerfiles and supporting assets
 
