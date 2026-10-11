@@ -180,7 +180,7 @@ These settings work fine unset, so no template carries them as live lines.
 | `SPLENT_IMAGE` | The image `deploy/docker-compose.yml` names, the published `stable` image when the product's releases publish one, otherwise `<product>:<version>` built from the repository | The host should run another image. Every `product:deploy` pulls a registry image it names (see [Running a published image](/cli/product/deploy#running-a-published-image)) |
 | `SPLENT_WEB_PORT` | The host port `deploy/docker-compose.yml` names for the web app | Another host port is free or expected |
 | `SPLENT_DB_PORT` | The host port `deploy/docker-compose.yml` names for the database, on loopback unless `SPLENT_DB_BIND_HOST` says otherwise | The same |
-| `MAX_CONTENT_LENGTH` | 16 MB, `0` for no limit | A feature takes larger uploads |
+| `MAX_CONTENT_LENGTH` | 16 MB, `0` for no limit. `splent_feature_media` raises it to its `MEDIA_MAX_UPLOAD_SIZE`, 100 MB unless the product says otherwise | Uploads must be capped at another size, larger or smaller, whatever the features ask |
 
 `product:build` (for `deploy/.env.example`), `product:deploy` (for `deploy/.env`) and `product:env --merge --prod` write the file through one function. After the variables, it appends every optional setting the file does not set, commented out with its explanation, so whoever edits `deploy/.env` on the server sees what exists.
 
