@@ -131,7 +131,7 @@ splent product:release
 
 🐳 Generating deploy/docker-compose.yml...
 ✅ Created: /workspace/my_first_app/deploy/docker-compose.yml
-✅ Pinned splent_framework 1.18.2, splent_cli 1.34.0, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
+✅ Pinned splent_framework 1.18.2, splent_cli 1.34.1, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
 ✅ Created: /workspace/my_first_app/splent.contracts.json
 ✅ Staged the UVL model: /workspace/my_first_app/docker/spl/sample_splent_spl/sample_splent_spl.uvl
   lock     resolving the third-party packages...

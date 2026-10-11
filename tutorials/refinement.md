@@ -136,7 +136,7 @@ The wizard reads the contracts of the product's features and lists what each one
     2. profile
        1 service(s), 1 model(s), 3 template(s), 3 hook(s)
     3. public
-       1 template(s), 2 hook(s)
+       1 template(s), 3 hook(s), routes
     4. settings
        1 service(s), 1 model(s), 3 template(s), 1 hook(s), routes
     5. theme

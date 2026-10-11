@@ -232,11 +232,11 @@ The configurator walks the SPL's feature tree. The mandatory features `auth`, `p
 
     splent-io/splent_feature_auth@v1.19.3
     splent-io/splent_feature_profile@v1.5.7
-    splent-io/splent_feature_public@v1.7.3
+    splent-io/splent_feature_public@v1.8.0
     splent-io/splent_feature_redis@v1.5.7
     splent-io/splent_feature_session_redis@v1.1.2
     splent-io/splent_feature_settings@v0.4.2
-    splent-io/splent_feature_theme@v0.13.1
+    splent-io/splent_feature_theme@v0.13.2
 
   Configuration applied.
 
