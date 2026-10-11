@@ -203,6 +203,14 @@ Tests run **where the product runs**. From the CLI container, `feature:test` re-
 
 The development image installs `splent_framework[dev]`, which brings pytest, so nothing else needs installing.
 
+The run in the container lasts as long as the command that started it. Stopping the CLI, with Ctrl-C or by stopping a [`product:release`](/cli/product/release) halfway through its tests, stops the tests in the container too. Before, they went on against the product's test database, and the next run, started beside them, failed tests for no reason in the code.
+
+A product's container runs one test run at a time, since every run uses the same test database. A run that finds another one going says so and waits for it.
+
+```
+  Another test run is using this product's test database. Waiting for it to finish...
+```
+
 Inside the container, the command first checks the feature argument (see above). Then it validates the testing environment before running.
 
 1. **Production check**. `SPLENT_ENV=prod` is looked for in the product's `docker/.env` (read like any `.env` file, so quoted values and `export SPLENT_ENV=prod` count, in any letter case), in the running web container, or, when the command already runs inside that container, in its own environment. If it is found, the command refuses to run and exits with an error message suggesting to stop the production deployment first.

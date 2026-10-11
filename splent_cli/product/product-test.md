@@ -36,7 +36,7 @@ If no level flag is given, the default is unit + integration + functional (same 
 
 ## Description
 
-`product:test` is a convenience wrapper that runs `feature:test` for all features declared in a product's `pyproject.toml`. It sets `SPLENT_APP` to the target product for the test subprocess, so it works without having to select the product first.
+`product:test` is a convenience wrapper that runs `feature:test` for all features declared in a product's `pyproject.toml`. It sets `SPLENT_APP` to the target product for the test subprocess, so it works without having to select the product first. The tests run in the product's web container, one run at a time, and stop when the command stops, as [`feature:test`](/cli/feature/test#requirements) describes. That matters most to [`product:release`](/cli/product/release), which runs this command as one of its checks.
 
 ### Active product (attached mode)
 
