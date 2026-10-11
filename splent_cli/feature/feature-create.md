@@ -79,6 +79,8 @@ splent_feature_billing/
 ├── pyproject.toml
 ├── README.md               ← What the feature is; how to add, test and release it
 ├── MANIFEST.in
+├── COPYING.LESSER          ← LGPL-3.0-or-later, the license it starts with
+├── COPYING                 ← the GNU GPL the LGPL builds on
 ├── .gitignore
 ├── src/<namespace>/splent_feature_billing/
 │   ├── __init__.py          ← Blueprint + register_service
@@ -119,6 +121,8 @@ splent_feature_sidebar/
 ├── pyproject.toml
 ├── README.md
 ├── MANIFEST.in
+├── COPYING.LESSER
+├── COPYING
 ├── .gitignore
 ├── src/<namespace>/splent_feature_sidebar/
 │   ├── __init__.py          ← Blueprint only
@@ -139,6 +143,8 @@ splent_feature_redis/
 ├── pyproject.toml
 ├── README.md
 ├── MANIFEST.in
+├── COPYING.LESSER
+├── COPYING
 ├── .gitignore
 ├── src/<namespace>/splent_feature_redis/
 │   ├── __init__.py          ← inject_config on init
@@ -155,6 +161,8 @@ splent_feature_email_queue/
 ├── pyproject.toml
 ├── README.md
 ├── MANIFEST.in
+├── COPYING.LESSER
+├── COPYING
 ├── .gitignore
 ├── src/<namespace>/splent_feature_email_queue/
 │   ├── __init__.py          ← register_service
@@ -179,6 +187,18 @@ docker/
 ```
 
 Every product that installs the feature gets its own instance of that stack. The command reminds you to replace every `CHANGEME` and then run [`check:infra`](/cli/check/infra). See [Feature Docker services](/foundations/feature-docker-services).
+
+### License
+
+A new feature starts under LGPL-3.0-or-later, the license of every feature in the SPLENT catalog. `COPYING.LESSER` and `COPYING` hold the texts of the GNU Lesser General Public License and of the GNU General Public License it builds on, copied verbatim, and `pyproject.toml` declares them, so a release takes them to PyPI.
+
+```toml
+[project]
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
+```
+
+A product that uses the feature can carry any license of its own, and changes to the feature itself stay under the LGPL. The feature is yours, though. To publish it under another license, replace both files and those two lines before the first release.
 
 ---
 

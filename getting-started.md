@@ -173,8 +173,8 @@ splent version
 ```
 SPLENT workspace snapshot
 ────────────────────────────────────────────────────────
-  CLI            1.33.1
-  Framework      1.18.1      ✔ compatible
+  CLI            1.34.0
+  Framework      1.18.2      ✔ compatible
   Python         3.13.16
   Product        (not selected)
 ────────────────────────────────────────────────────────

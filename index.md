@@ -115,6 +115,12 @@ The first three define **what** a product is. Environment files define **how it 
 
 ---
 
+## License
+
+The framework, the CLI and the features of the catalog are free software under the GNU Lesser General Public License, version 3 or later (LGPL-3.0-or-later). A product built with them can carry any license, a closed one included, and what the CLI generates for it belongs to the product. Changes to SPLENT itself stay under the LGPL.
+
+---
+
 ## Project
 
 SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville.

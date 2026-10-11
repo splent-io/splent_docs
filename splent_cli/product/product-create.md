@@ -121,7 +121,6 @@ After creation, the product has **no features**. Configure them with `product:co
     ├── pyproject.toml
     ├── package.json
     ├── .gitignore
-    ├── LICENSE
     └── README.md
 ```
 
@@ -216,6 +215,10 @@ upgrade_schedule = "0 3 * * *"   # every day at 03:00 UTC
 ```
 
 Without it the schedule is `0 6 * * 1`. After changing it, run `splent product:sync-template <product> --ci` to write it into the workflow. A product created with an older CLI gets both workflows the same way (see [`product:sync-template`](/cli/product/sync-template#continuous-integration)).
+
+### License
+
+The product is yours, and `product:create` chooses no license for it. Nothing it writes carries one, so add the `LICENSE` you choose. The framework and the features of the SPLENT catalog are LGPL-3.0-or-later, which lets a product built on them carry any license, a closed one included. Products created with an older CLI got a GPL v3 `LICENSE` and a CC BY 4.0 header on every script. Both came from the template, not from a choice of yours. `splent product:sync-template <product> --scripts --entrypoints` writes the scripts again without the header, and the `LICENSE` is yours to keep, replace or delete.
 
 ---
 

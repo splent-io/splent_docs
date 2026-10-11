@@ -107,7 +107,7 @@ Abridged. Each check prints its own full output where the `…` are.
   [✔] .env file found
   [✔] SPLENT_APP = my_first_app
   [✔] SPLENT_ENV = dev
-  [✔] CLI 1.33.1 / Framework 1.18.1 — compatible
+  [✔] CLI 1.34.0 / Framework 1.18.2 — compatible
   [✔] SPLENT_FORGE_TOKEN set (git.splent.io)
   [✔] PyPI token set (TWINE_PASSWORD)
 
