@@ -186,7 +186,7 @@ A clone of the release tag has to deploy with `docker compose` alone and build t
   ```
     Cannot release: the product does not validate (see above).
   ```
-- **Every pinned feature is resolved in this workspace.** The bundle is written from the releases the product pins, so they must be in `.splent_cache` and linked in `<product>/features/`, as for [`product:build`](/cli/product/build#the-pinned-releases-on-disk).
+- **Every pinned feature is resolved in this workspace.** The bundle is written from the releases the product pins, so they must be in `.splent_cache` and linked in `<product>/features/`, as for [`product:build`](/cli/product/build#pre-flight-checks).
 
   ```
     Cannot release: the deploy bundle is written from the pinned releases, and these are not resolved in this workspace.

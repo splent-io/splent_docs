@@ -48,8 +48,6 @@ Each product and feature can declare environment files. During deployment, these
 
 `deploy/.env.example` is versioned on purpose, together with the rest of the deploy bundle in `deploy/`, so a clean clone deploys with git and docker alone. `product:build` regenerates it. When a rebuild changes it, commit the diff. `deploy/.env` holds the passwords and the `SECRET_KEY` of a deployment, so it never leaves the host it was written on. The `.gitignore` of a product keeps every `.env` and `.env.*` file out of git except the `*.example` templates.
 
-A deployment made before the bundle kept its settings in `docker/.env.deploy`. [`product:deploy`](/cli/product/deploy#a-deployment-made-before-the-bundle) and `product:env --merge --prod` move that file to `deploy/.env` with every value in it, and leave a link `docker/.env.deploy` pointing at `../deploy/.env` for a `docker-compose.prod.yml` that still names the old file.
-
 ### Feature level
 
 | File | Purpose | Git-tracked |
@@ -251,9 +249,9 @@ A deployment created before `SPLENT_TRUSTED_PROXIES` was in the template does no
 
 ### Precedence in the CLI
 
-Since CLI 1.13.0, an explicitly exported variable always wins. When `SPLENT_APP` is set, importing the CLI loads the product's `.env` over the workspace one, but never over the process environment.
+An explicitly exported variable always wins. When `SPLENT_APP` is set, importing the CLI loads the product's `.env` over the workspace one, but never over the process environment.
 
-While production is deployed (`SPLENT_ENV=prod`, which `product:deploy` writes into `docker/.env`), the CLI also loads `<product>/deploy/.env` when it exists, over `docker/.env`. A deployment made before the bundle that has not been moved yet still has `<product>/docker/.env.deploy`, which is read instead. Commands that build the app, such as `db:seed`, then use the production values. Edit `deploy/.env`, not `docker/.env`, to change what they see.
+While production is deployed (`SPLENT_ENV=prod`, which `product:deploy` writes into `docker/.env`), the CLI also loads `<product>/deploy/.env` when it exists, over `docker/.env`. Commands that build the app, such as `db:seed`, then use the production values. Edit `deploy/.env`, not `docker/.env`, to change what they see.
 
 ```
 shell environment  >  <product>/deploy/.env (production only)  >  <product>/docker/.env  >  workspace .env

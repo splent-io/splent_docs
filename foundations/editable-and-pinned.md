@@ -194,7 +194,7 @@ Development accepts both kinds, mixed freely. Production accepts only pinned fea
 |---------|------------------|----------------|
 | [`product:resolve`](/cli/product/resolve) | Links the working copy. When there is none at the workspace root it reports the feature as not found and moves on, it never clones one | Clones the tag into the cache when it is missing, then links the snapshot |
 | [`product:derive --dev`](/cli/product/derive) | Accepted. After the pre-flight, the pipeline runs `product:resolve` first | Accepted |
-| [`product:build`](/cli/product/build) | Fails the [pre-flight](/cli/product/build#pre-flight-checks) for any entry in `features` or `features_prod` | Each version must be on PyPI or tagged on the forge, and [resolved in the workspace](/cli/product/build#the-pinned-releases-on-disk) |
+| [`product:build`](/cli/product/build) | Fails the [pre-flight](/cli/product/build#pre-flight-checks) for any entry in `features` or `features_prod` | Each version must be on PyPI or tagged on the forge, and [resolved in the workspace](/cli/product/build#pre-flight-checks) |
 | [`product:derive --prod`](/cli/product/derive) | Skips that pre-flight phase, so `product:build` warns instead and asks whether to continue, defaulting to no | Accepted. The pipeline runs `product:resolve --prod` before the build |
 | [`product:deploy`](/cli/product/deploy) | No check of its own. It deploys what `product:build` produced | Same |
 | [`product:release`](/cli/product/release) | Refuses to start while any entry in `features`, `features_dev` or `features_prod` has no version | Required |
