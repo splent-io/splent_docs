@@ -78,7 +78,7 @@ Every path below is relative to the product. The build writes them in this order
 | `deploy/docker-compose.yml` | Every service of the product and its features, in one Compose project that runs with Docker alone | A host runs it after a `git clone`, with nothing else installed |
 | `deploy/docker-compose.build.yml` | Only when the product's releases publish an image. An override that builds the web image from the repository instead of pulling it | A host that prefers to build finds it in the clone |
 | `deploy/README.md` | How to run the bundle, which values are required and how to upgrade | For whoever runs the server |
-| `docker/requirements.prod.txt` | The framework, the CLI and gunicorn the image installs from PyPI, at pinned versions | The image is built from the repository alone, and installs what this file says |
+| `pyproject.toml`, the `[tool.splent.runtime]` table | The framework, the CLI and gunicorn the image installs from PyPI, at pinned versions | The image is built from the repository alone, and installs what the table says |
 | `docker/requirements.lock` | Every third-party package the image installs, at the version the last image build resolved | Two builds of one commit install the same set |
 | `splent.contracts.json` | The refinement metadata of every feature | The framework in the image reads it, since the features installed with pip carry no `pyproject.toml` |
 | `docker/spl/<spl>/` | The UVL model the product pins | The image copies it, so the features load in the order its constraints give |
@@ -102,6 +102,12 @@ Earlier versions wrote the deploy files into `docker/`. The build removes what t
 
 ```
   removed  docker/docker-compose.deploy.yml, now in deploy/
+```
+
+Before CLI 1.33.0 the framework and the CLI were pinned in `docker/requirements.prod.txt`. The build writes them to [`[tool.splent.runtime]`](#toolsplentruntime-in-pyprojecttoml) instead, then removes the file and says so.
+
+```
+  removed  docker/requirements.prod.txt, now [tool.splent.runtime]
 ```
 
 It never touches `docker/.env.deploy`, the operator's settings of an older deployment. [`product:deploy`](/cli/product/deploy#a-deployment-made-before-the-bundle) moves that file to `deploy/.env` with every value in it.
@@ -226,20 +232,32 @@ Earlier versions also mounted the env file into the web container. The bundle ha
 
 ## The image's inputs
 
-### `docker/requirements.prod.txt`
+### `[tool.splent.runtime]` in `pyproject.toml`
 
-What the production image installs from PyPI besides the features, which `pyproject.toml` pins.
+What the production image installs from PyPI besides the features. It lives in the product's `pyproject.toml`, next to the features in `[tool.splent]`, so every version the image installs from SPLENT is in one file.
+
+```toml
+# What the production image installs besides the features. splent
+# product:build keeps splent_framework and splent_cli at the versions this
+# product is built with; a bare version means exactly that version.
+[tool.splent.runtime]
+splent_framework = "1.18.1"
+splent_cli = "1.33.0"
+gunicorn = ">=23,<24"
+```
+
+Each entry is a package and its version. A bare version (`"1.18.1"`) means exactly that one, and anything else is a pip specifier used as written (`">=23,<24"`, `"==23.0.0"`). [`product:create`](/cli/product/create) writes the table, and every build keeps two of its entries current.
+
+- `splent_framework` is `[project].version` of the workspace's `splent_framework/pyproject.toml`, the framework development ran against, or the installed `splent_framework` package when the workspace has no checkout.
+- `splent_cli` is the version of the CLI running the build.
+
+Every other entry is the product's. The build leaves gunicorn's range, or a package the product added, as it is. It only writes `pyproject.toml` when a pin moves, keeping its comments and layout, and then says which.
 
 ```
-# What the production image installs from PyPI besides the features,
-# which pyproject.toml pins. Written by splent product:build from the
-# framework and the CLI this product was built with. Do not edit it.
-splent_framework==1.18.1
-splent_cli==1.30.0
-gunicorn>=23,<24
+✅ Pinned splent_framework 1.18.1, splent_cli 1.33.0, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
 ```
 
-The framework version is `[project].version` of the workspace's `splent_framework/pyproject.toml`, the framework development ran against, or the installed `splent_framework` package when the workspace has no checkout. The CLI version is the one of the CLI running the build. Both only move when they are released, so they are versions PyPI serves or is about to. The build then asks PyPI, and when PyPI says it does not serve one of them it warns and carries on, and the image build fails at that `pip install`.
+The framework and the CLI only move when they are released, so their pins are versions PyPI serves or is about to. The build then asks PyPI, and when PyPI says it does not serve one of them it warns and carries on, and the image build fails at that `pip install`.
 
 ```
   PyPI does not serve splent_framework==1.18.2, so the image cannot install it. Release it first.
@@ -297,7 +315,7 @@ docker build -t <product>:<version> -t <product>:latest -f <product>/docker/Dock
 
 The version is `[project].version` of the product's `pyproject.toml`. When `docker/Dockerfile.<product>.prod` does not exist, the build prints a warning that says to run `splent product:sync-template`, skips the image and still finishes. [`product:release`](/cli/product/release) builds the image with the same command, and a host that builds from the bundle does the same through Compose, so all three build the same image from the same files.
 
-The Dockerfile copies the product (`COPY . <product>/`), puts the staged model where the framework looks for it, installs `docker/requirements.prod.txt` (it stops with `docker/requirements.prod.txt is missing. Run splent product:build.` when the file is not there), installs the product, installs every feature with `splent feature:pip-install`, from PyPI at its pinned version or from its git tag when PyPI does not serve it, and compiles the frontend assets with `feature:compile --prod`. A feature that fails to compile stops the build. Nothing comes from your working copies, and no framework checkout is needed. Node.js, which only the asset compilation needs, is copied from the official `node:22-trixie-slim` image into the build stage, never fetched by a script at build time, and the build stage deletes the product's `node_modules` and pip's `build/` tree once the assets are compiled. The runtime stage is a slim Python image that receives the installed packages and the product, and nothing of the toolchain. Both stages run on the same Debian release (`python:3.13-trixie` and `python:3.13-slim-trixie`), so the packages the build stage compiles run on the runtime's libraries. The Python patch release follows the image, which is how its security fixes arrive.
+The Dockerfile copies the product (`COPY . <product>/`), puts the staged model where the framework looks for it, installs what `[tool.splent.runtime]` pins (it stops with `[tool.splent.runtime] is missing from pyproject.toml. Run splent product:build.` when the table is not there), installs the product, installs every feature with `splent feature:pip-install`, from PyPI at its pinned version or from its git tag when PyPI does not serve it, and compiles the frontend assets with `feature:compile --prod`. A feature that fails to compile stops the build. Nothing comes from your working copies, and no framework checkout is needed. Node.js, which only the asset compilation needs, is copied from the official `node:22-trixie-slim` image into the build stage, never fetched by a script at build time, and the build stage deletes the product's `node_modules` and pip's `build/` tree once the assets are compiled. The runtime stage is a slim Python image that receives the installed packages and the product, and nothing of the toolchain. Both stages run on the same Debian release (`python:3.13-trixie` and `python:3.13-slim-trixie`), so the packages the build stage compiles run on the runtime's libraries. The Python patch release follows the image, which is how its security fixes arrive.
 
 The app never runs as root. The image creates the user `splent` (uid 10001), which owns the product's files. The container starts as root for one thing only. The entrypoint finds every named volume mounted into it, hands whatever root owns there to `splent`, and then runs itself again as `splent` with `setpriv`, so the migrations and gunicorn run unprivileged. A deployment whose volumes an older image filled as root is handed over on its first start, with a line per volume (`handing what root owns in <path> to splent`), and a file a `docker exec` leaves as root later is handed over on the next start.
 
@@ -307,7 +325,14 @@ The runtime stage installs `mariadb-client`, which provides `mariadb` and `maria
 
 The build context is filtered by `docker/Dockerfile.<product>.prod.dockerignore`, which BuildKit reads next to the Dockerfile. Its paths are relative to the product. It leaves out git data, `node_modules`, caches and bytecode, `.forgejo` and `.github`, the development links in `features/`, the per-machine `.splent/` and `splent.manifest.json`, the deploy bundle `deploy/` (which runs the image and is not part of it), logs, `.bak` copies, SQL dumps and `.tar.gz` files, runtime data that lives on volumes (`archive`, `protected_uploads`, `src/*/static/uploads`), the source data of a content import (`migration`), and every `.env` and `.env.*` file except `docker/.env.example` and the `docker/.env.*.example` templates. The builder stage also deletes any `docker/.env*` file other than the templates, so the image carries no environment file whichever builder runs it. The container gets its settings from `deploy/.env` when it starts.
 
-A product created with an older CLI has a Dockerfile that copies `splent_framework/` from the workspace and installs the newest CLI, which the product's own context cannot provide. `splent product:sync-template <product> --docker` brings the current Dockerfile and its ignore file.
+A product created with an older CLI has a Dockerfile this build cannot feed. Before CLI 1.31.0 it copied `splent_framework/` from the workspace, which the product's own context does not have, and before CLI 1.33.0 it installed `docker/requirements.prod.txt`, which the build no longer writes. The build recognises both and stops before the image, naming the command that fixes it, and [`product:release`](/cli/product/release#deployable-guard) refuses to run for the same reason.
+
+```
+❌ docker/Dockerfile.my_first_app.prod comes from an older CLI, it installs docker/requirements.prod.txt, which [tool.splent.runtime] in pyproject.toml replaces.
+   Run 'splent product:sync-template my_first_app --docker' and build again.
+```
+
+`splent product:sync-template <product> --docker` brings the current Dockerfile and its ignore file.
 
 Before writing anything, the command also warns about features declared without a version and asks whether to continue. With the pre-flight on, phase 3 has already refused them, so this prompt is only reached when the pre-flight is skipped (`product:derive --prod`).
 
@@ -324,9 +349,9 @@ Before writing anything, the command also warns about features declared without 
 │   ├── README.md
 │   └── features/<service>/        rebuilt on every build
 ├── docker/
-│   ├── requirements.prod.txt
 │   ├── requirements.lock          rewritten by every image build
 │   └── spl/<spl>/                 rebuilt on every build
+├── pyproject.toml                 [tool.splent.runtime] kept current
 └── splent.contracts.json
 ```
 
@@ -338,5 +363,5 @@ All of them are versioned with the product. Unless `--no-image` is given, the im
 
 - A product must be selected (`SPLENT_APP` set).
 - The product must include a `docker/` directory.
-- To build the image, PyPI must serve the framework and the CLI versions `docker/requirements.prod.txt` pins. No `splent_framework` checkout is needed, although when the workspace has one its version is the one pinned.
+- To build the image, PyPI must serve the framework and the CLI versions `[tool.splent.runtime]` pins. No `splent_framework` checkout is needed, although when the workspace has one its version is the one pinned.
 - Features are read from `pyproject.toml` (not from filesystem glob). Only features declared in `[tool.splent].features` and `[tool.splent].features_prod` are included in the build.

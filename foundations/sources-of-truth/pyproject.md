@@ -82,6 +82,14 @@ doi = "10.5281/zenodo.23076870"
 concept_doi = "10.5281/zenodo.18873371"
 version = "v4"
 file = "sample_splent_spl.uvl"
+
+# What the production image installs besides the features. splent
+# product:build keeps splent_framework and splent_cli at the versions this
+# product is built with; a bare version means exactly that version.
+[tool.splent.runtime]
+splent_framework = "1.18.1"
+splent_cli = "1.33.0"
+gunicorn = ">=23,<24"
 ```
 
 Every entry in the three feature lists must be a feature of the SPL that `spl` names. [`product:validate`](/cli/product/validate) rejects one that is not with `Unknown feature(s) not in UVL`, and the pre-flight checks of `product:derive` and `product:build` stop on the same error.
@@ -103,6 +111,20 @@ from UVLHub with nothing else in the workspace and no marketplace.
 
 The block is machine managed. Write it with [`spl:pin`](/cli/spl/pin)
 rather than by hand, and it is replaced wholesale rather than merged.
+
+### What the production image installs
+
+The features are not all the production image installs from SPLENT. It also needs the framework, the CLI and a WSGI server, and `[tool.splent.runtime]` pins them, in the same file as the features, so one `pyproject.toml` says every SPLENT version a release runs.
+
+| Key | Value |
+|-----|-------|
+| `splent_framework` | The framework the workspace develops against. [`product:build`](/cli/product/build#toolsplentruntime-in-pyprojecttoml) keeps it current |
+| `splent_cli` | The CLI that built the product last. `product:build` keeps it current too |
+| `gunicorn` | `">=23,<24"`, the product's to change |
+
+A bare version means exactly that version, and anything else is a pip specifier used as written. A product can add a package of its own to the table and the build leaves it as it is. The production Dockerfile reads the table, so the image a clone of a release tag builds installs the same framework and CLI as the one the release pushed. Every third-party package below them is pinned apart, in `docker/requirements.lock`, because it is written from what the image installed rather than chosen.
+
+`[tool.splent].cli_version` is not part of this. It records which CLI's templates the product was generated from, for [`product:drift`](/cli/product/drift), and it does not move when the product is built.
 
 ### PyPI names that are not the feature's own
 
@@ -156,13 +178,15 @@ An entry with a version (`@v1.17.0`) is a pinned feature and an entry without on
 | `spl:*` / `product:validate` / `product:missing` / `product:auto-require` | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Resolves the UVL model from the working copy, the cache, then UVLHub by DOI (preferred), or from the legacy per-product `uvl/` file |
 | `splent_framework` (load order) | `[tool.splent].spl` plus `[tool.splent.spl_model]`, or `[tool.splent.uvl]` | Finds the model **on disk only** (working copy, cache, legacy per-product file) to order features; never downloads |
 | `doctor` | Multiple sections | Validates the full product configuration |
+| The production Dockerfile | `[tool.splent.runtime]` | Installs the framework, the CLI and gunicorn at those versions |
+| `product:build` / `product:release` | `[tool.splent.runtime]` | Keep the framework and CLI pins current, and refuse a release PyPI could not serve |
 
 {: .note }
 > **Legacy support**. Products that still declare features under `[project.optional-dependencies].features` continue to work. The framework and CLI read from `[tool.splent.features]` first, then fall back to the legacy location.
 
 ### Commands that edit it
 
-[`feature:add`](/cli/feature/add), [`feature:attach`](/cli/feature/attach), [`feature:detach`](/cli/feature/detach), [`feature:remove`](/cli/feature/remove), [`feature:pin`](/cli/feature/pin), [`feature:unlock`](/cli/feature/unlock), [`feature:rename`](/cli/feature/rename), [`product:configure`](/cli/product/configure) and [`product:auto-require`](/cli/product/auto-require) write the product's `pyproject.toml` for you, and [`feature:upgrade`](/cli/feature/upgrade) writes its pins. None of them rewrites the file. Each one edits only the entries it changes. Comments, blank lines, key order and quote style stay as they were, so the comments that explain each value of `[tool.splent.config]` survive any number of commands.
+[`feature:add`](/cli/feature/add), [`feature:attach`](/cli/feature/attach), [`feature:detach`](/cli/feature/detach), [`feature:remove`](/cli/feature/remove), [`feature:pin`](/cli/feature/pin), [`feature:unlock`](/cli/feature/unlock), [`feature:rename`](/cli/feature/rename), [`product:configure`](/cli/product/configure) and [`product:auto-require`](/cli/product/auto-require) write the product's `pyproject.toml` for you, and [`feature:upgrade`](/cli/feature/upgrade) writes its pins, as [`product:build`](/cli/product/build) does with `[tool.splent.runtime]`. None of them rewrites the file. Each one edits only the entries it changes. Comments, blank lines, key order and quote style stay as they were, so the comments that explain each value of `[tool.splent.config]` survive any number of commands.
 
 - An entry that changes is rewritten between its quotes, in the quote style it had, so a comment after it stays.
 - A new entry goes on a line of its own after the entry before it, with that entry's indentation. In a list written on one line it goes after that entry on the same line.
@@ -391,6 +415,7 @@ The `version` command reads CLI and framework versions directly from their `pypr
 | `[tool.splent].features_prod` | framework, CLI, startup scripts | Prod-only features |
 | `[tool.splent].spl` | `product:validate`, `product:missing`, `product:auto-require`, `doctor`, `feature:order` | SPL name. Resolved to a model through the working copy, the cache, then UVLHub |
 | `[tool.splent.spl_model]` | Everything that resolves the SPL above | The DOI pointer that makes the name resolvable. Written by [`spl:pin`](/cli/spl/pin) |
+| `[tool.splent.runtime]` | The production Dockerfile, `product:build`, `product:release` | The framework, the CLI and gunicorn the production image installs. Kept current by `product:build` |
 | `[tool.splent.uvl]` | `product:validate`, `product:missing`, `product:auto-require`, `doctor`, `feature:order` | **(Legacy)** UVL model location and metadata; still supported, but `spl` is preferred |
 | `[tool.splent.contract]` | `feature:remove`, `feature:detach`, `product:validate`, `product:build`, `export:puml` | Feature public interface declaration |
 | `[tool.setuptools]` | pip | Package discovery (`src/` layout) |

@@ -146,7 +146,7 @@ The image is built from the commit at `HEAD`, exported from the product's checko
 tag, with the same `docker build` as
 [`product:build`](/cli/product/build#docker-image). Nothing is written
 before it, so it installs the framework and the CLI that the tag's
-`docker/requirements.prod.txt` pins, and ships the `splent.contracts.json`
+`[tool.splent.runtime]` pins, and ships the `splent.contracts.json`
 and `docker/spl/` the release committed. When `HEAD` is not at the tag,
 or the tree has uncommitted changes, the docker channel is reported as
 still incomplete with `not built, HEAD is not at vX.Y.Z` or `not built,

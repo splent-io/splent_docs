@@ -231,7 +231,7 @@ apikeys needs an auth that ships the shared throttle and `auth0003_throttle`, so
 
 ### Redeploying a product built before framework 1.18.0
 
-The image installs the framework version `docker/requirements.prod.txt` pins, which `product:build` takes from the workspace's `splent_framework` checkout. A product that was running before framework 1.18.0 therefore picks up its production defaults the next time it is built and deployed. Each one is a safer default, and each one can change what an existing deployment does. Check these before redeploying.
+The image installs the framework version [`[tool.splent.runtime]`](/cli/product/build#toolsplentruntime-in-pyprojecttoml) pins in `pyproject.toml`, which `product:build` takes from the workspace's `splent_framework` checkout. A product that was running before framework 1.18.0 therefore picks up its production defaults the next time it is built and deployed. Each one is a safer default, and each one can change what an existing deployment does. Check these before redeploying.
 
 - **Cookies.** Every cookie becomes `Secure` when the request arrived over HTTPS. Behind a TLS proxy that takes `SPLENT_TRUSTED_PROXIES`, without which the app never sees the `https`. A deployment reached over plain HTTP keeps signing people in with no setting. See [Cookies](/framework/configuration#cookies).
 - **Large uploads.** Request bodies are capped at 16 MB. A product whose features take bigger files, such as an import of a whole site or a media library, raises `MAX_CONTENT_LENGTH` in its `config.py` or in `deploy/.env`. See [Request size](/framework/configuration#request-size).
@@ -246,7 +246,7 @@ A product built before the bundle kept its deploy files in `docker/`, as `docker
 
 The deployment keeps its data. The bundle names its project `<product>_deploy`, the project earlier deploys ran under, so the named volumes keep their names. Its services now meet on the project's own network, `<product>_deploy_default`, which Compose creates, instead of the product's external network.
 
-An older product also needs the new production Dockerfile, because the old one copies `splent_framework/` from a build context that is now the product alone. `splent product:sync-template <product> --docker` brings it and its ignore file. Then make sure the product's `.gitignore` does not leave out `deploy/`, `docker/requirements.prod.txt`, `splent.contracts.json` or `docker/spl/`. `product:build` warns when it does, and [`product:release`](/cli/product/release) refuses to run.
+An older product also needs the new production Dockerfile, because the old one copies `splent_framework/` from a build context that is now the product alone, or installs `docker/requirements.prod.txt`, which the build replaced with [`[tool.splent.runtime]`](/cli/product/build#toolsplentruntime-in-pyprojecttoml). `product:build` stops before the image while the Dockerfile is the old one. `splent product:sync-template <product> --docker` brings the current one and its ignore file. Then make sure the product's `.gitignore` does not leave out `deploy/`, `docker/requirements.lock`, `splent.contracts.json` or `docker/spl/`. `product:build` warns when it does, and [`product:release`](/cli/product/release) refuses to run.
 
 ---
 

@@ -215,7 +215,7 @@ splent product:build
 {: .warning }
 > **Heavy step. This can take several minutes.** `product:build` runs a multi-stage production Docker build. It installs the pinned features from PyPI and compiles the frontend assets with Webpack. The first build is slow; later builds reuse cached layers.
 
-This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The build context is the product's own directory and nothing else. The image installs the framework and the CLI from PyPI at the versions `docker/requirements.prod.txt` pins, and the pinned features from PyPI too, or from their git tag when PyPI does not serve that version. Released features ship their frontend bundles already compiled, so the Webpack step inside the image installs the product's npm dependencies and then skips every pinned feature. It would only compile unpinned features, and the pre-flight check made sure there are none. The final stage is a slim Python image. It receives the installed packages and the product from the build stage and leaves the compilers, Node.js and the `node_modules` the compilation used behind. The product's development extras are never installed.
+This runs pre-flight checks (UVL validation, contract consistency, every feature pinned and available), writes the deploy files, and then builds a multi-stage Docker image optimized for production. The build context is the product's own directory and nothing else. The image installs the framework and the CLI from PyPI at the versions `[tool.splent.runtime]` in `pyproject.toml` pins, and the pinned features from PyPI too, or from their git tag when PyPI does not serve that version. Released features ship their frontend bundles already compiled, so the Webpack step inside the image installs the product's npm dependencies and then skips every pinned feature. It would only compile unpinned features, and the pre-flight check made sure there are none. The final stage is a slim Python image. It receives the installed packages and the product from the build stage and leaves the compilers, Node.js and the `node_modules` the compilation used behind. The product's development extras are never installed.
 
 ```
 🏗️  Building deployment artifacts for product: my_first_app
@@ -228,7 +228,6 @@ This runs pre-flight checks (UVL validation, contract consistency, every feature
 
 🐳 Generating deploy/docker-compose.yml...
 ✅ Created: /workspace/my_first_app/deploy/docker-compose.yml
-✅ Created: /workspace/my_first_app/docker/requirements.prod.txt
 ✅ Created: /workspace/my_first_app/splent.contracts.json
 
 🐳 Building Docker image: my_first_app:0.0.1...
@@ -247,7 +246,7 @@ Most of what it wrote lives in `my_first_app/deploy/`, the deploy bundle. It is 
 - **`.env.example`**. Every production setting with its default. The secrets (the `SECRET_KEY`, the database passwords) are empty and marked as required, and the Compose file refuses to start until each one is set.
 - **`README.md`**. How to run it, for whoever runs the server.
 
-Next to them, `docker/requirements.prod.txt` pins the framework and the CLI the image installs, `docker/requirements.lock` pins every third-party package at the version this build installed, and `splent.contracts.json` and `docker/spl/` hold what the image reads about the features and the product line. A copy of the repository therefore deploys without SPLENT installed.
+Next to them, `[tool.splent.runtime]` in `pyproject.toml` pins the framework and the CLI the image installs (`product:create` wrote it, and the build keeps it current), `docker/requirements.lock` pins every third-party package at the version this build installed, and `splent.contracts.json` and `docker/spl/` hold what the image reads about the features and the product line. A copy of the repository therefore deploys without SPLENT installed.
 
 ```bash
 git clone <your repository> && cd my_first_app/deploy

@@ -150,9 +150,14 @@ doi = "<doi>"
 concept_doi = "<concept doi>"
 version = "<version>"
 file = "<file>.uvl"
+
+[tool.splent.runtime]
+splent_framework = "<framework version>"
+splent_cli = "<cli version>"
+gunicorn = ">=23,<24"
 ```
 
-The `spl` field names the SPL model; it is resolved from the working copy `splent_spl_<name>/`, then `.splent_cache/spls/`, then downloaded from UVLHub with the DOI in `[tool.splent.spl_model]`. The model itself is never stored in the product. Features are populated via `product:configure` or manually with `feature:attach` / `feature:add`. The generated file also declares the layout hooks of `base_template.html` under `[tool.splent.layout]`.
+The `spl` field names the SPL model; it is resolved from the working copy `splent_spl_<name>/`, then `.splent_cache/spls/`, then downloaded from UVLHub with the DOI in `[tool.splent.spl_model]`. The model itself is never stored in the product. Features are populated via `product:configure` or manually with `feature:attach` / `feature:add`. `[tool.splent.runtime]` is what the production image installs besides the features, the framework the workspace develops against, the CLI that created the product and gunicorn. [`product:build`](/cli/product/build#toolsplentruntime-in-pyprojecttoml) keeps the framework and the CLI current. The generated file also declares the layout hooks of `base_template.html` under `[tool.splent.layout]`.
 
 ### Startup scripts
 
@@ -175,9 +180,9 @@ The dev entrypoint runs `00` to `05_0`; the prod entrypoint skips `00`, `01` and
 
 **Seeding.** `RUN_DB_SEED` is `true` in `.env.dev.example` and `false` in `.env.prod.example`, so a development product seeds itself the first time it starts on an empty database (the first `product:derive --dev`, or after its volumes are removed) and never again after that. Run [`db:seed`](/cli/database/seed) to seed by hand.
 
-**Production files.** `docker-compose.prod.yml` gives the web and database services `restart: unless-stopped` and the web service a healthcheck and the image `${SPLENT_IMAGE:-<product_name>:latest}`, the local build unless `deploy/.env` names a [published image](/cli/product/deploy#running-a-published-image), reads its settings from `../deploy/.env` (the deploy bundle's env file), publishes the host ports `${SPLENT_WEB_PORT:-<web port>}` and `${SPLENT_DB_PORT:-<db port>}` and the database on loopback unless `SPLENT_DB_BIND_HOST` says otherwise, and `.env.prod.example` sets `SPLENT_TRUSTED_PROXIES=1` (marked `# user-tunable`) with `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE` and `MAX_CONTENT_LENGTH` commented out and explained. `Dockerfile.<product_name>.prod` builds with the product as its only context. It installs the framework and the CLI pinned in `docker/requirements.prod.txt`, which `product:build` writes, and copies the SPL model that `product:build` stages in `docker/spl/` into the image. See [Environment files](/foundations/sources-of-truth/env-files#what-the-production-template-carries) and [`product:build`](/cli/product/build#the-spl-model-in-the-image).
+**Production files.** `docker-compose.prod.yml` gives the web and database services `restart: unless-stopped` and the web service a healthcheck and the image `${SPLENT_IMAGE:-<product_name>:latest}`, the local build unless `deploy/.env` names a [published image](/cli/product/deploy#running-a-published-image), reads its settings from `../deploy/.env` (the deploy bundle's env file), publishes the host ports `${SPLENT_WEB_PORT:-<web port>}` and `${SPLENT_DB_PORT:-<db port>}` and the database on loopback unless `SPLENT_DB_BIND_HOST` says otherwise, and `.env.prod.example` sets `SPLENT_TRUSTED_PROXIES=1` (marked `# user-tunable`) with `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE` and `MAX_CONTENT_LENGTH` commented out and explained. `Dockerfile.<product_name>.prod` builds with the product as its only context. It installs the framework and the CLI pinned in `[tool.splent.runtime]` of `pyproject.toml`, and copies the SPL model that `product:build` stages in `docker/spl/` into the image. See [Environment files](/foundations/sources-of-truth/env-files#what-the-production-template-carries) and [`product:build`](/cli/product/build#the-spl-model-in-the-image).
 
-**Versioned build output.** The `.gitignore` keeps every real env file out of git, `deploy/.env` included, and leaves in what `product:build` writes for a clean clone, the deploy bundle `deploy/`, `docker/requirements.prod.txt`, `splent.contracts.json` and `docker/spl/`. Commit them when a build changes them. See [What it writes](/cli/product/build#what-it-writes).
+**Versioned build output.** The `.gitignore` keeps every real env file out of git, `deploy/.env` included, and leaves in what `product:build` writes for a clean clone, the deploy bundle `deploy/`, `docker/requirements.lock`, `splent.contracts.json` and `docker/spl/`. Commit them when a build changes them. See [What it writes](/cli/product/build#what-it-writes).
 
 **Dev image.** `Dockerfile.<product_name>.dev` installs the workspace `splent_framework` (with its `dev` extra, which brings `pytest` for `feature:test` and `product:test`) and `splent_cli` in editable mode, then the product itself.
 
