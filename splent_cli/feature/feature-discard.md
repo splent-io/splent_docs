@@ -10,45 +10,33 @@ nav_order: 10
 # feature:discard
 {: .no_toc }
 
-Delete the editable copy of a feature, the working copy at the workspace root.
+Deletes the editable copy of a feature, the working copy at `<workspace>/<feature_name>/` that `feature:create`, `feature:unlock` and `feature:install --editable` put there. The versioned snapshots in `.splent_cache` stay. Unpushed commits in that copy are lost, so check `feature:git <feature> status` first.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:discard <feature_name> [--namespace <namespace>]
-```
-
-### Example
-
-```
+```bash
 splent feature:discard notepad
-```
-
-With explicit namespace.
-
-```
 splent feature:discard notepad --namespace splent_io
 ```
 
----
+## Options
 
-## Description
-
-This command does the following.
-
-- Removes only the working copy at `<workspace>/<feature_name>/`, where `feature:create`, `feature:unlock` and `feature:install --editable` put it.
-- Scans all products in the workspace to detect if any product declares the feature in editable mode (no `@version`).
-- If the feature is in use, asks for confirmation before deleting.
-- Keeps all versioned snapshots (`feature@version`) in `.splent_cache/` intact.
-
-This is intended to clean up local development copies safely. Discarding a working copy with unpushed commits loses them, so check `feature:git <feature> status` first. See [Editable and pinned features](/foundations/editable-and-pinned) for where each kind lives.
+| Option | Description |
+|--------|-------------|
+| `--namespace` | The feature's namespace. Defaults to `splent_io`. |
 
 ---
 
----
+## What it does
+
+1. Finds the editable copy at the workspace root. Without one it prints that there is nothing to discard.
+2. Lists every product in the workspace that declares the feature without a version, and asks for confirmation when there is one.
+3. Deletes the copy.
+
+[Editable and pinned features](/foundations/editable-and-pinned) explains where each kind lives.
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
+- A selected product (`SPLENT_APP`).

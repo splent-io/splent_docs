@@ -10,7 +10,7 @@ nav_order: 1
 # Blueprints
 {: .no_toc }
 
-Blueprints define HTTP routes and serve frontend assets. Every feature creates exactly one.
+A blueprint groups a feature's routes, templates and static assets into one unit that Flask registers at startup. Every feature creates exactly one, with `create_blueprint`, which adds template resolution and asset routes on top of Flask's.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -19,12 +19,6 @@ Blueprints define HTTP routes and serve frontend assets. Every feature creates e
 - TOC
 {:toc}
 </details>
-
----
-
-## What they do
-
-A blueprint groups all routes, templates, and static assets for a feature into one unit that Flask can register at startup. SPLENT's `create_blueprint` adds automatic template resolution and asset routing on top.
 
 ---
 
@@ -47,15 +41,13 @@ def inject_context_vars(app):
     return {}
 ```
 
-`create_blueprint(__name__)` infers the short name from the module path.
-- `splent_io.splent_feature_notes` → `notes`
-- `splent_io.splent_feature_notes_tags` → `notes_tags`
+`create_blueprint(__name__)` takes the short name from the module path, `notes` for `splent_io.splent_feature_notes` and `notes_tags` for `splent_io.splent_feature_notes_tags`. Every `url_for("notes.index")` relies on it.
 
 ---
 
 ## Defining routes
 
-Routes go in `routes.py`. They handle HTTP only (parsing requests, rendering templates, flash messages, redirects). All logic is delegated to services.
+Routes go in `routes.py` and handle HTTP only (parsing requests, rendering templates, flash messages, redirects). The logic lives in services.
 
 ```python
 # splent_feature_notes/routes.py
@@ -92,9 +84,9 @@ def create():
 
 ## Forms and CSRF
 
-The framework turns on CSRF protection for the whole product (`CSRFManager`, step 17 of [application initialization](/framework/application-initialization#csrf-protection)). Every `POST`, `PUT`, `PATCH` and `DELETE` must carry a token. A request without one is rejected with **400 Bad Request** before the view runs, so the route above needs no change. The token goes in the template.
+The framework protects the whole product against CSRF (`CSRFManager`, step 17 of [application initialization](/framework/application-initialization#csrf-protection)). Every `POST`, `PUT`, `PATCH` and `DELETE` must carry a token, or it is rejected with **400 Bad Request** before the view runs. The route needs no change, the token goes in the template.
 
-A plain HTML form sends it as a hidden field. `csrf_token()` is a Jinja global.
+A plain HTML form sends it as a hidden field, with the Jinja global `csrf_token()`.
 
 {% raw %}
 ```html
@@ -117,7 +109,7 @@ fetch(url, {
 });
 ```
 
-An endpoint that is authenticated by something other than the session cookie, such as an API that takes a bearer token, can be taken out of the check with `exempt` from `splent_framework.managers.csrf_manager`. Call it from `init_feature`, or use it as a decorator on the view. Never exempt a view a logged-in browser can reach.
+An endpoint authenticated by something other than the session cookie, such as an API that takes a bearer token, can leave the check with `exempt` from `splent_framework.managers.csrf_manager`, called from `init_feature` or used as a decorator on the view. Never exempt a view a logged-in browser can reach.
 
 ```python
 from splent_framework.managers.csrf_manager import exempt
@@ -131,35 +123,42 @@ def init_feature(app):
 
 ---
 
-## Automatic features
+## What the blueprint adds
 
 ### Template resolution
 
-If you don't specify `template_folder`, the blueprint resolves it to `<package_dir>/templates/` automatically.
+Without a `template_folder`, the blueprint uses `<package_dir>/templates/`. It finds its package directory through Python's module system, so it works for an editable feature and a pinned snapshot alike.
 
 ### Asset routes
 
-If the package has an `assets/` directory, one route is registered automatically, with endpoint `assets`, so a template links a file with `url_for("notes.assets", subfolder="css", filename="notes.css")`.
+If the package has an `assets/` directory, the blueprint registers one route with endpoint `assets`, so a template links a file with `url_for("notes.assets", subfolder="css", filename="notes.css")`.
 
 | Route | Serves from |
 |-------|-------------|
 | `/<name>/<subfolder>/<path:filename>` | `assets/<subfolder>/`, where `subfolder` is `js`, `css`, `dist` or `vendor`, and `filename` may be a nested path such as `vendor/leaflet/images/marker.png` |
 
-Any other subfolder answers 404. Assets are served with path traversal protection. Files are served as they are on disk, with the content type guessed from the extension (`application/octet-stream` when it is unknown), so a vendored font, image or SVG arrives intact. Path traversal protection applies to nested paths too, so the resolved file must stay inside `assets/<subfolder>/`. A file missing next to the imported package is also looked up in the working copy at the workspace root (`<WORKING_DIR>/<feature>/src/<org>/<feature>/assets/<subfolder>/`). For an editable feature that is the same place, so this only matters for a pinned snapshot. Its compiled `dist/` is gitignored and never built, so in development the snapshot serves the bundle compiled in the working copy. Each time this happens a debug line is logged.
+- Any other subfolder answers 404.
+- Files are served as they are on disk, with the content type guessed from the extension (`application/octet-stream` when unknown), so a vendored font, image or SVG arrives intact.
+- Path traversal protection covers nested paths, so the resolved file must stay inside `assets/<subfolder>/`.
+- A file missing next to the imported package is also looked up in the working copy at the workspace root (`<WORKING_DIR>/<feature>/src/<org>/<feature>/assets/<subfolder>/`), with a debug line each time. That only matters for a pinned snapshot, whose gitignored `dist/` is never built, so in development it serves the bundle compiled in the working copy.
+- Every URL `url_for` builds for the route carries `?v=<mtime>`, and a response whose version matches the file is cached for a year (see [Versioned assets](/framework/configuration#versioned-assets)).
 
-Files that exist only to build the assets are never served. The route answers 404, as if they were not there, for a source map (`*.map`), a bundler or tool config (`webpack.config.*`, `rollup.config.*`, `vite.config.*`, `babel.config.*`, `postcss.config.*`, `tailwind.config.*`, `tsconfig*.json`), a package manifest or lock file (`package.json`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`), any dotfile, and anything under a `node_modules/` directory. A source map hands out the unminified source and the paths of the machine that built it, and a manifest says how the feature is put together. The answer is 404 rather than 403, so the route does not confirm what a feature keeps beside its assets. The rule holds in development too, and bundles and every other asset are served as before. The files still travel in the package (the `MANIFEST.in` below ships `*.map` and `*.json`), so a feature needs no change.
+Files that exist only to build the assets answer 404, as if they were not there, in development too.
 
-Every URL that `url_for` builds for this route carries `?v=<mtime>`, the modification time of the file, and a response whose version matches the file is cached by the browser for a year (see [Versioned assets](/framework/configuration#versioned-assets)). A template links an asset with plain `url_for` and gets both.
+| Never served | Examples |
+|--------------|----------|
+| Source maps | `*.map` |
+| Bundler and tool configs | `webpack.config.*`, `rollup.config.*`, `vite.config.*`, `babel.config.*`, `postcss.config.*`, `tailwind.config.*`, `tsconfig*.json` |
+| Package manifests and lock files | `package.json`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` |
+| Dotfiles and dependencies | any dotfile, anything under `node_modules/` |
 
-### Package resolution
-
-The blueprint resolves its physical directory via Python's module system, so it works whether the feature is installed as editable or as a pinned snapshot.
+A source map hands out the unminified source and the paths of the machine that built it, and a manifest says how the feature is put together. The answer is 404 rather than 403, so the route does not confirm what a feature keeps beside its assets. The files still travel in the package (the `MANIFEST.in` below ships `*.map` and `*.json`).
 
 ---
 
 ## MANIFEST.in
 
-The served files must travel inside the built package, or a production image has none of them. `feature:create` scaffolds a `MANIFEST.in` that ships the whole `assets/` tree (not only `dist/`), the templates, the translations and the migrations. Keep it. These are its include lines.
+The served files must travel inside the built package, or a production image has none of them. `feature:create` scaffolds a `MANIFEST.in` that ships the whole `assets/` tree (not only `dist/`), the templates, the translations and the migrations. Keep it.
 
 ```
 recursive-include src/<org>/<feature>/assets *.css *.js *.map *.json
@@ -171,7 +170,7 @@ recursive-include src/<org>/<feature>/translations *.mo *.po *.pot
 recursive-include src/<org>/<feature>/migrations *.py *.ini *.mako
 ```
 
-Shipping `assets/dist` alone leaves out every plain stylesheet in `assets/css` and every library in `assets/vendor`. Development still looks fine, because it reads the files off disk, but the production image comes up unstyled.
+Shipping `assets/dist` alone leaves out every stylesheet in `assets/css` and every library in `assets/vendor`. Development still looks fine, since it reads the files off disk, but the production image comes up unstyled.
 
 ---
 

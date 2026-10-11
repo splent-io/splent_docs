@@ -10,17 +10,15 @@ nav_order: 1
 # product:list
 {: .no_toc }
 
-List all products found in the workspace.
+Lists the products of the workspace with their version and feature count. Run it to see what you can pass to [`product:select`](/cli/product/select).
 
 ---
 
-## Usage
+## Example
 
-```
+```bash
 splent product:list
 ```
-
-### Example output
 
 ```
 Products in /workspace (3):
@@ -30,10 +28,4 @@ Products in /workspace (3):
   legacy_app         v0.5.0  (0 features)
 ```
 
----
-
-## Description
-
-Scans `WORKING_DIR` for directories (not hidden) that contain a `pyproject.toml` and reads each one's name, version, and feature count (`[tool.splent].features`) from it. Any such directory is listed, so editable features and the `splent_cli` / `splent_framework` checkouts at the workspace root show up too, with `(0 features)`. The currently active product (set via `SPLENT_APP`) is marked with `◀ active`.
-
-Useful as a quick overview before running `product:select`.
+It lists every visible directory of the workspace that has a `pyproject.toml`, and counts the entries of `[tool.splent].features`. Editable features and the `splent_cli` and `splent_framework` checkouts show up too, with `(0 features)`. `◀ active` marks the product in `SPLENT_APP`.

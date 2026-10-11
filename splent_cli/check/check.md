@@ -9,18 +9,18 @@ nav_order: 15
 
 # Check
 
-Commands for verifying external credentials, service connectivity, and infrastructure declarations.
+Read-only checks of credentials, services, infrastructure and the active product. [`splent doctor`](/cli/doctor) runs most of them at once.
 
-| Command | Description |
-|---------|-------------|
+| Command | What it checks |
+|---------|----------------|
 | [check:docker](/cli/check/docker) | Docker daemon and Compose availability |
-| [check:env](/cli/check/env) | Python, env vars, CLI/framework versions |
+| [check:env](/cli/check/env) | Python, env vars, CLI and framework versions |
 | [check:features](/cli/check/features) | Feature cache, symlinks, install state |
 | [check:forge](/cli/check/github) | Forge credentials and API access (git.splent.io by default) |
 | [check:infra](/cli/check/infra) | Docker infrastructure (ports, services, networks) |
 | [check:product](/cli/check/product) | Static links, env vars, symlinks, config overwrites |
 | [check:pypi](/cli/check/pypi) | PyPI credentials and token format |
 | [check:pyproject](/cli/check/pyproject) | pyproject.toml, dependencies, duplicates, SPL |
-| [check:deps](/cli/check/deps) | Feature dependency tree validation |
+| [check:deps](/cli/check/deps) | Feature imports against the UVL constraints |
 | [check:contracts](/cli/check/contracts) | Contracts and UVL constraints tell the same story |
 | [check:releases](/cli/check/releases) | Forge and PyPI divergence across the workspace |

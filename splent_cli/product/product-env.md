@@ -10,188 +10,107 @@ nav_order: 6
 # product:env
 {: .no_toc }
 
-Generate or merge `.env` files for the active product (and optionally its features).
+Writes the active product's `.env` for one environment. `--generate` creates it from the product's template, and `--merge` rebuilds it with the variables of every feature. [`product:derive`](/cli/product/derive) runs both.
 
-## Table of contents
-{: .no_toc .text-delta }
+<figure class="splent-figure">
+<svg viewBox="0 0 760 270" role="img" aria-labelledby="pe-fig-title">
+  <title id="pe-fig-title">The layers product:env --merge combines, and the file it writes</title>
+  <defs>
+    <marker id="pe-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
 
-1. TOC
-{:toc}
+  <text x="40" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">LAYERS, THE STRONGEST ON TOP</text>
+    <rect x="40" y="38" width="420" height="36" rx="8" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="56" y="61" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Set by the CLI</text>
+    <text x="236" y="61" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">SPLENT_ENV, SPLENT_NETWORK</text>
+    <rect x="40" y="82" width="420" height="36" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="56" y="105" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Product env template</text>
+    <text x="236" y="105" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">.env.&lt;env&gt;.example</text>
+    <rect x="40" y="126" width="420" height="36" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="56" y="149" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Product config</text>
+    <text x="236" y="149" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">[tool.splent.config]</text>
+    <rect x="40" y="170" width="420" height="36" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="56" y="193" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Feature config</text>
+    <text x="236" y="193" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">[tool.splent.config]</text>
+    <rect x="40" y="214" width="420" height="36" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="56" y="237" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Feature env templates</text>
+    <text x="236" y="237" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">docker/.env.example</text>
+
+  <path d="M 462 144 H 486 V 90 H 506" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pe-arrow)"/>
+  <path d="M 462 144 H 486 V 198 H 506" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pe-arrow)"/>
+
+  <text x="510" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">WRITES</text>
+  <g text-anchor="middle">
+    <rect x="510" y="60" width="230" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="625" y="86" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">docker/.env</text>
+    <text x="625" y="106" font-size="12" fill="var(--fg-muted)">with --dev, rebuilt each time</text>
+    <rect x="510" y="168" width="230" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="625" y="194" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">deploy/.env</text>
+    <text x="625" y="214" font-size="12" fill="var(--fg-muted)">with --prod, your values kept</text>
+  </g>
+</svg>
+<figcaption>A key the product's env template states wins over every feature. Only the two keys the CLI sets win over the template.</figcaption>
+</figure>
 
 ---
 
-# Development environment
+## Example
 
-Used during local development.
-
-## Generate `.env` for the product
-
-```
-splent product:env --generate --dev
-```
-
-
-It creates this file, unless it already exists (then it is left alone).
-
-```
-<product>/docker/.env
-```
-
-
-From these templates.
-
-- `.env.dev.example` (preferred)
-- `.env.example`
-
-When neither template exists, it prints `product  no .env template found in <docker dir>` and creates nothing.
-
----
-
-## Generate `.env` for product and all features
-
-```
+```bash
 splent product:env --generate --all --dev
-```
-
-
-This does the following.
-
-1. Generates the product `.env`
-2. Generates `.env` for every declared feature
-
-Internally it calls the following.
-
-```
-splent feature:env <feature> --generate --dev
-```
-
-If the env file of any feature cannot be generated, the command prints `<n> created, <m> failed` and exits 1, so `product:derive` stops.
-
----
-
-## Merge feature variables into product `.env`
-
-```
 splent product:env --merge --dev
 ```
 
+## Options
 
-This command does the following.
+| Option | Description |
+|--------|-------------|
+| `--generate` | Create `docker/.env` from the template when it does not exist. An existing one is left alone. |
+| `--all` | With `--generate`, also create the env file of every declared feature, with `splent feature:env <feature> --generate`. |
+| `--merge` | Rebuild the product's env file from the template and the features. |
+| `--dev`, `--prod` | The environment. One is required. |
 
-- Rebuilds `<product>/docker/.env` from the product template (`.env.dev.example`, otherwise `.env.example`, otherwise the existing `.env`). Values edited by hand in `.env` are therefore replaced by the template's; change the template instead.
-- **Forces `SPLENT_ENV`** to match the target environment (`dev` or `prod`)
-- **Sets `SPLENT_NETWORK`** to the product's own Docker network
-- For each declared feature, creates the feature's `docker/.env` from its template if missing, and **resolves `__FEATURE_HOST_DIR__`** in it to the real host path (so Docker Compose bind mounts work correctly)
-- Adds the feature variables missing from the product `.env`, applying the port offset to port variables
-- Applies what the features declare under `[tool.splent.config]` in their `pyproject.toml`, then what the product declares under its own `[tool.splent.config]`
-- **Resolves `__PRODUCT__`** placeholders in the merged output to the actual product name
+One of `--generate` and `--merge` is required.
 
-`pyproject.toml` is read before anything is written, so an invalid one leaves `docker/.env` (or `deploy/.env`) as it was. `SPLENT_ENV`, `SPLENT_NETWORK`, the product's `[tool.splent.config]` and `__PRODUCT__` are applied even when no features are declared.
+---
 
-From weakest to strongest, the layers are feature `docker/.env.example`, feature `[tool.splent.config]`, product `[tool.splent.config]` and product `.env.<env>.example`. A key stated in the product's own env template is never overridden. The two exceptions are keys the CLI always sets itself, `SPLENT_ENV` (the target environment) and `SPLENT_NETWORK` (the product's own Docker network, derived from the product name).
+## Generate
+
+The template is `docker/.env.<env>.example`, or `docker/.env.example`. Both environments write the same `docker/.env`. Without a template the command prints `product  no .env template found in <docker dir>` and creates nothing.
+
+With `--all`, a feature whose env file cannot be created makes the command print `<n> created, <m> failed` and exit 1, so `product:derive` stops.
+
+## Merge
+
+1. Reads `pyproject.toml` first, so an invalid one leaves the env file as it was.
+2. Starts from the product template, `.env.<env>.example`, else `.env.example`, else the existing `.env`. Values edited by hand in `docker/.env` are replaced, so change the template instead.
+3. For each declared feature, creates its `docker/.env` from its template when missing, and replaces `__FEATURE_HOST_DIR__` in it with the real host path, for the bind mounts.
+4. Adds the feature variables the product's file does not have, shifting port variables by the product's [port offset](/foundations/port-offset).
+5. Applies the features' `[tool.splent.config]`, then the product's.
+6. Sets `SPLENT_ENV` to the environment and `SPLENT_NETWORK` to the product's own Docker network, derived from its name.
+7. Replaces `__PRODUCT__` with the product name, and writes the file.
+
+Steps 5 to 7 apply even when the product declares no features.
+
+### With `--prod`
+
+The merge writes `<product>/deploy/.env`, the settings of the [deploy bundle](/cli/product/deploy#the-deploy-bundle), so it never overwrites the development `docker/.env`.
+
+- An existing `deploy/.env` is merged the way `product:deploy` merges it. Every value you set is kept, and a value you never touched follows the template (see [How deploy/.env is kept](/cli/product/deploy#environment-sync-strategy)). The previous file is saved as `deploy/.env.bak`, the merged template is recorded in `deploy/.env.base`, and the three files are written with mode 0600.
+- The optional production settings the file does not set (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `SPLENT_IMAGE`, `SPLENT_WEB_PORT`, `SPLENT_DB_PORT`, `MAX_CONTENT_LENGTH`) are appended commented out, with their explanation, as `product:build` and `product:deploy` write them. One you uncommented is kept. See [Environment files](/foundations/sources-of-truth/env-files#optional-settings-in-deployenv).
+- The template is the product's `.env.prod.example` merged with the features, not the `deploy/.env.example` that `product:build` writes. A secret written as `<SET>` stays `<SET>` until you, or `product:deploy`, fill it in.
+- When `docker/.env.deploy` exists and `deploy/.env` does not, it is moved to `deploy/.env` first, with every value, as `product:deploy` does.
 
 ### Values the shell would misread are quoted
 
-A generated value containing whitespace, `#` or a character the shell reads
-as syntax (`<`, `>`, `|`, `&`, `;`, `(` or `)`) is written double-quoted
-(`ABOUT_NAV_LABEL="Quiénes somos"`, `AUTODEPLOY_SECRET="<SET>"`). Unquoted, a
-shell sourcing the file stops right there and silently drops every variable
-after that line, and a bare `<SET>` is a redirection that stops it outright.
-`product:restart` sources the file with bash before it starts the app, so
-such a line kept the app from starting at all. docker compose and
-python-dotenv strip the quotes the same way the shell does. Plain values
-stay bare, so existing files do not churn.
+A value with whitespace, `#` or a character the shell reads as syntax (`<`, `>`, `|`, `&`, `;`, `(` or `)`) is written double-quoted, as in `ABOUT_NAV_LABEL="Quiénes somos"` or `AUTODEPLOY_SECRET="<SET>"`. Unquoted, a shell sourcing the file would drop every variable after that line, and `product:restart` sources it with bash before it starts the app. docker compose and python-dotenv strip the quotes as the shell does. Plain values stay bare.
 
-A value that starts or ends with a quote is quoted too. Inside the quotes,
-backslashes and double quotes are escaped (`\\` and `\"`), and reading the
-file back undoes exactly that, so a value survives any number of rewrites
-unchanged.
+A value that starts or ends with a quote is quoted too. Inside the quotes, backslashes and double quotes are escaped (`\\` and `\"`), and reading the file back undoes exactly that, so a value survives any number of rewrites.
 
 ---
 
-# Production environment
+## Requirements
 
-Used for deployment environments.
-
-## Generate `.env` for the product
-
-```
-splent product:env --generate --prod
-```
-
-
-It creates this file, unless it already exists (then it is left alone). Note that it is the same `docker/.env` the dev mode generates.
-
-```
-<product>/docker/.env
-```
-
-
-From these templates.
-
-- `.env.prod.example` (preferred)
-- `.env.example`
-
-When neither template exists, it prints `product  no .env template found in <docker dir>` and creates nothing.
-
----
-
-## Generate `.env` for product and features
-
-```
-splent product:env --generate --all --prod
-```
-
-
-Generates `.env` for the following.
-
-- the product
-- every declared feature
-
-If the env file of any feature cannot be generated, the command prints `<n> created, <m> failed` and exits 1.
-
----
-
-## Merge feature variables into the product `.env`
-
-```
-splent product:env --merge --prod
-```
-
-
-The merge is the same as in dev, with four differences.
-
-1. The base template is `.env.prod.example` (otherwise `.env.example`).
-2. The result is written to `<product>/deploy/.env`, the settings of the [deploy bundle](/cli/product/deploy#the-deploy-bundle), not to `docker/.env`, so a `--prod` merge never overwrites the development `.env`. A deployment made before the bundle has its `docker/.env.deploy` moved to `deploy/.env` first, with every value in it, as `product:deploy` does.
-3. An existing `deploy/.env` is merged with the same three-way merge `product:deploy` uses. Every value the operator set is kept, and a value the template changed that the operator never touched is updated (see [Environment sync strategy](/cli/product/deploy#environment-sync-strategy)). The previous file is saved as `deploy/.env.bak`, the merged template is recorded in `deploy/.env.base`, and all three files are written with mode 0600.
-4. The optional production settings the file does not set (`SPLENT_TRUSTED_PROXIES`, `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE`, `SPLENT_IMAGE`, `SPLENT_WEB_PORT`, `SPLENT_DB_PORT`, `MAX_CONTENT_LENGTH`) are appended commented out with their explanation, and one the operator uncommented is kept, exactly as `product:build` and `product:deploy` write them. See [Environment files](/foundations/sources-of-truth/env-files#optional-settings-in-deployenv).
-
-The template here is the product's own `.env.prod.example` merged with the features, not the `deploy/.env.example` that `product:build` writes. A secret the templates write as `<SET>` stays `<SET>` until the operator, or `product:deploy`, fills it in.
-
-`SPLENT_ENV=prod` and `SPLENT_NETWORK` are always set.
-
----
-
-## Port offset (automatic port adjustment)
-
-When merging feature `.env` files, SPLENT adds a **product-specific offset** to port variables to prevent collisions between multiple products running on the same host.
-
-For full details, examples, and rules for feature authors, see [Port offset](/foundations/port-offset).
-
----
-
-# Requirements
-
-- A product must be selected.
-
-```
-splent product:select <product>
-```
-
-
-- The product must contain the following.
-
-```
-pyproject.toml
-docker/
-```
+- A selected product (`SPLENT_APP`) with `pyproject.toml` and a `docker/` directory.

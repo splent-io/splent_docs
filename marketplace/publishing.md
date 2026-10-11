@@ -9,10 +9,7 @@ nav_order: 4
 # Publishing your feature
 {: .no_toc }
 
-There is no upload. You release your feature in your own organisation on
-the forge, open
-one pull request to get listed, and the marketplace derives everything
-else from your released tag.
+There is no upload. You release your feature in your own organisation on the forge, open one pull request to get listed, and the marketplace derives everything else from your released tag.
 
 ---
 
@@ -26,25 +23,14 @@ else from your released tag.
 
 ## 1. Make it a real SPLENT feature
 
-The marketplace renders contracts, so your feature must have one, and
-contracts are generated, not written.
+The marketplace renders contracts, and contracts are generated, not written.
 
-- Follow the [feature anatomy](/foundations/feature-anatomy) and naming
-  conventions (`splent_feature_*`, `src/` layout, contract in
-  `pyproject.toml`).
-- Let [`feature:contract --write`](/cli/feature/contract) infer
-  `[tool.splent.contract]` from your code. Set the preserved fields once,
-  meaning `description`, `category`, `tags`, and `requires.features_manual`
-  for dependencies static analysis cannot see. See
-  [pyproject.toml](/foundations/sources-of-truth/pyproject) for every
-  field.
+- Follow the [feature anatomy](/foundations/feature-anatomy) and its naming conventions (`splent_feature_*`, the `src/` layout, the contract in `pyproject.toml`).
+- Let [`feature:contract --write`](/cli/feature/contract) infer `[tool.splent.contract]` from your code. Set the preserved fields once, `description`, `category`, `tags`, and `requires.features_manual` for dependencies static analysis cannot see. [pyproject.toml](/foundations/sources-of-truth/pyproject) lists every field.
 
 ## 2. Release it
 
-The feature must sit in your workspace as an editable checkout. Rehearse
-with `--dry-run` first. It stops before changing anything and works in
-any mode. A real release ends by offering to pin the new version in the
-selected product, so it needs a product selected.
+The feature must be an editable checkout in your workspace. Rehearse with `--dry-run` first, which stops before changing anything and works in any mode. A real release ends by offering to pin the new version in the selected product, so it needs a product selected.
 
 ```
 splent product:select my_app
@@ -52,44 +38,19 @@ splent feature:release splent_feature_billing --dry-run
 splent feature:release splent_feature_billing --bump patch
 ```
 
-[`feature:release`](/cli/feature/release) bumps the version, regenerates
-the contract and commits both. It uploads the package to PyPI, which
-production builds install from, and only then pushes a **semver tag**
-(`vX.Y.Z`) and publishes the release on the forge. PyPI goes first
-because a PyPI version can never be replaced, while a tag that was never
-pushed costs nothing. The reference page lists the other options. The tag
-is the publication. The marketplace always reads your `pyproject.toml` **at the
-latest released tag**, never from `main`. An unreleased feature is
-invisible, and reported as such by the indexer.
+[`feature:release`](/cli/feature/release) bumps the version, regenerates the contract and commits both. It uploads the package to PyPI, which production builds install from, and then pushes a **semver tag** (`vX.Y.Z`) and publishes the release on the forge. PyPI goes first because a PyPI version can never be replaced. The tag is the publication. The marketplace reads your `pyproject.toml` **at the latest released tag**, never from `main`, so an unreleased feature is invisible and the indexer reports it.
 
-No account and no token beyond your own forge and PyPI credentials.
-That means `SPLENT_FORGE_TOKEN`, plus `TWINE_USERNAME` and
-`TWINE_PASSWORD`, which [`splent env:set pypi`](/cli/env/set) writes for
-you. With a PyPI API token the username is `__token__`. There is nothing
-to sign into for this.
+The only credentials are your own forge and PyPI ones, `SPLENT_FORGE_TOKEN` plus `TWINE_USERNAME` and `TWINE_PASSWORD`, which [`splent env:set pypi`](/cli/env/set) writes for you. With a PyPI API token the username is `__token__`.
 
-The first release of a feature creates a **new project** on PyPI, and
-PyPI limits how many new projects an account may create per hour. The
-release paces itself under that limit, waiting or stopping before
-anything is changed; see
-[PyPI new-project limits](/cli/release#pypi-new-project-limits).
-
-The release [refuses to start](/cli/release#the-channel-gate) unless both
-channels would accept it right now, so a version number is never burned on
-a token that was going to fail. If one channel does fail after the other
-has accepted, finish it with
-[`release:resume`](/cli/release/resume), which publishes what is missing
-without bumping the version, and check the whole workspace with
-[`check:releases`](/cli/check/releases).
+| Situation | What happens |
+|-----------|--------------|
+| First release of a feature | It creates a **new project** on PyPI, which limits how many an account may create per hour. The release paces itself under that limit, waiting or stopping before anything changes. See [PyPI new-project limits](/cli/release#pypi-new-project-limits) |
+| A channel would refuse | The release [refuses to start](/cli/release#the-channel-gate) unless both channels would accept it, so no version number is burned on a token that was going to fail |
+| A channel fails after the other accepted | [`release:resume`](/cli/release/resume) publishes what is missing without bumping the version. [`check:releases`](/cli/check/releases) checks the whole workspace |
 
 ## 3. Get listed
 
-Being indexed is a curated, one-line change, the Homebrew-tap model.
-The index is built against one forge, `git.splent.io`, so the repository
-you list has to live there.
-Open a pull request against
-[`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index)
-adding your org or repo to `registry.toml`.
+Being indexed is a curated one-line change, like a Homebrew tap. The index is built against one forge, `git.splent.io`, so the repository you list must live there. Open a pull request against [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index) adding your organisation or repository to `registry.toml`.
 
 ```toml
 [registry]
@@ -97,25 +58,11 @@ orgs  = ["splent-io"]
 repos = ["your-org/splent_feature_billing"]
 ```
 
-Once merged, CI rebuilds `index.json`. The workflow runs on a push to
-`main` (the commit of `index.json` itself does not count), every 6 hours,
-and on demand. Every later `feature:release`, `release:resume` and
-`spl:publish` asks for that on-demand rebuild as its last step, so a new
-version shows up within a couple of minutes. The request is best effort.
-It needs `SPLENT_FORGE_TOKEN` with write access to `splent_index`, and
-when it cannot be sent the command says so and the 6-hour schedule picks
-the change up. The build runs
-[`marketplace:index`](/cli/marketplace/index), which validates at index
-time. It resolves your latest semver tag, parses the contract there, and
-skips (and reports) repos with no released tag or a broken contract. You
-never push data into the marketplace. The index pulls from you.
+Once it is merged, CI rebuilds `index.json`. Every later `feature:release`, `release:resume` and `spl:publish` asks for a rebuild as its last step, so a new version shows up within a couple of minutes, and a schedule every 6 hours catches any request that could not be sent ([the build pipeline](/marketplace/architecture#the-build-pipeline)). The build runs [`marketplace:index`](/cli/marketplace/index), which resolves your latest semver tag, parses the contract there, and skips and reports a repository with no released tag or a broken contract. You never push data into the marketplace. The index pulls from you.
 
 ## 4. Publish your SPL's model (if you maintain a line)
 
-Product lines carry a UVL variability model. You edit it in your own
-`splent_spl_<name>/` repository and publish it with one command.
-`spl:publish` works on the line, not on a product, so it runs in
-detached mode.
+A product line carries a UVL model. You edit it in your own `splent_spl_<name>/` repository and publish it with one command. `spl:publish` works on the line, not on a product, so it runs with no product selected.
 
 ```
 splent product:deselect
@@ -123,61 +70,34 @@ splent login
 splent spl:publish my_spl
 ```
 
-This is the one thing in SPLENT that **does** go through the marketplace,
-and the reason it has a login at all.
+This is the one thing in SPLENT that goes through the marketplace, and the reason it has a login.
 
 ```
 you --(splent CLI, bearer token)--> MARKETPLACE --(one key)--> UVLHub
 ```
 
-[`spl:publish`](/cli/spl/publish) sends the model to the marketplace,
-which relays it to UVLHub on its own key, mints or versions the DOI,
-verifies the published file byte for byte against what you sent, and
-answers with the DOI it recorded. Identical bytes it has already published
-get that same DOI back rather than a second one.
+[`spl:publish`](/cli/spl/publish) sends the model to the marketplace, which relays it to UVLHub on its own key, mints or versions the DOI, checks the published file byte for byte against what you sent and answers with the DOI it recorded. Bytes it has already published get the same DOI back.
 
-**You never generate a UVLHub API key.** The marketplace holds one for
-everybody, so there is no `write_dataset` scope to request, no
-`UVLHUB_API_KEY` to export, and nothing on uvlhub.io you need an account
-for. If you set that variable in an older workspace, nothing reads it any
-more.
+**You never generate a UVLHub API key.** The marketplace holds one for everybody, so there is no `write_dataset` scope to request, no `UVLHUB_API_KEY` to export, and no account on uvlhub.io to create.
 
-The DOI that comes back is written into your model's `metadata.toml`, and
-into each product with [`spl:pin`](/cli/spl/pin). `spl:pin` works on one
-product, so select each product in turn and pin it there. Publishing does
-not move any product onto the new version, and `spl:publish` names the
-ones still on the old one.
+| After publishing | What to know |
+|------------------|--------------|
+| The DOI | Written into your model's `metadata.toml`, and into each product with [`spl:pin`](/cli/spl/pin). `spl:pin` works on one product, so select each in turn. Publishing moves no product onto the new version, and `spl:publish` names the ones still on the old one |
+| The wait | Minting a DOI waits on Zenodo and can take minutes. The marketplace answers once the release is reserved and mints in the background, and `spl:publish` waits, reporting progress, and records the DOI once it exists |
+| Publishing again | Always safe. The marketplace never mints two DOIs for the same bytes, and when a mint loses its answer it looks the DOI up on UVLHub instead of minting again. It settles the release only when UVLHub serves exactly your bytes. See [Waiting for the DOI](/cli/spl/publish#waiting-for-the-doi) |
 
-Minting a DOI waits on Zenodo and can take minutes, so the marketplace
-answers as soon as the release is reserved and mints it in the background.
-`spl:publish` waits for it, saying every so often that it is still going,
-and records the DOI once it exists.
+The reverse direction, [`spl:fetch`](/cli/spl/fetch), needs no login. It downloads models by DOI from UVLHub, which is how CI and fresh workspaces get the `.uvl` files.
 
-Publishing the same model again is always safe. The marketplace never mints
-two DOIs for the same bytes, and when a mint loses track of its answer it
-goes to UVLHub to look for the DOI rather than mint again. It settles the
-release only when UVLHub serves exactly the bytes you sent. See
-[Waiting for the DOI](/cli/spl/publish#waiting-for-the-doi) for what the
-command does in each case.
+See [`login`](/cli/marketplace/login) for where the token is stored, and [`whoami`](/cli/marketplace/whoami) for which credential is in use.
 
-The reverse direction, [`spl:fetch`](/cli/spl/fetch), is not
-authenticated. It downloads models by DOI straight from UVLHub, which is
-how CI and fresh workspaces obtain the `.uvl` files with no account and no
-login.
+## What does not exist, on purpose
 
-See [`login`](/cli/marketplace/login) for where the token is stored, and
-[`whoami`](/cli/marketplace/whoami) for which credential is in use.
+| Missing | Why |
+|---------|-----|
+| An upload form or publish API for features | The index is a cache over released tags. An upload channel would be a second source of truth that drifts from your repository |
+| An account to publish a feature | The forge and PyPI are the distribution and identity layer, and `feature:release` is the only publish action. The marketplace login exists only to publish a model, the one operation that needs a UVLHub key |
+| A UVLHub key of your own | The marketplace holds one for everybody |
+| Manual index edits | A wrong index is fixed in a contract or a tag, then regenerated. Editing `index.json` would hide the bug until the next rebuild |
+| Push-based listing | A reviewed pull request keeps the registry auditable. Releasing well-formed, contracted features is the whole submission process |
 
-## What deliberately does not exist
-
-| Missing on purpose | Why |
-|--------------------|-----|
-| Upload form / publish API for features | The index is a regenerable cache over released tags. An upload channel would create a second source of truth that can drift from your repo, the exact failure mode SPLENT is designed against. |
-| An account to publish a feature | The forge and PyPI already are the distribution and identity layer. `feature:release` is the only publish action for a feature, and there is nothing to sign into. The marketplace login exists for exactly one thing, publishing a variability model, because that is the one operation somebody has to hold a UVLHub key for. |
-| A UVLHub key of your own | The marketplace holds one for everybody. Handing every developer a `write_dataset` key was handing out the exact credential the marketplace exists to replace. |
-| Manual index edits | If the index is wrong, the fix is in a contract or a tag. Regenerate and it is correct again. Editing `index.json` would only hide the real bug until the next rebuild. |
-| Push-based listing | Curation by reviewed pull request keeps the registry auditable and the barrier honest. Releasing well-formed, contracted features is the whole submission process. |
-
-Run [`check:contracts`](/cli/check/contracts) before releasing if your
-feature participates in an SPL. It verifies your contract and the UVL
-constraints tell the same dependency story.
+If your feature takes part in an SPL, run [`check:contracts`](/cli/check/contracts) before releasing. It checks that your contract and the UVL constraints agree on dependencies.

@@ -10,7 +10,7 @@ nav_order: 1
 # Feature archetypes
 {: .no_toc }
 
-Not every feature needs models, migrations, and a full UI. SPLENT recognizes four archetypes.
+Not every feature needs models, migrations and a full UI. SPLENT recognises four archetypes, and `feature:create --type <type>` scaffolds each one. The default is `full`.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -26,44 +26,36 @@ Not every feature needs models, migrations, and a full UI. SPLENT recognizes fou
 
 | Type | Purpose | Examples | Key files |
 |------|---------|----------|-----------|
-| **full** | Domain features with CRUD, UI, and database | auth, events, team | models, routes, services, repositories, hooks, signals, commands, seeders, templates, assets, migrations |
-| **light** | UI features without their own database tables | signup, admin, search | routes, hooks, templates |
-| **config** | Infrastructure that only injects configuration | redis, session_redis, nginx | config.py only |
-| **service** | Backend services without UI | mail, elasticsearch | services, config, commands, signals |
+| **full** | Domain features with CRUD, UI and database | auth, events, team | models, routes, services, repositories, hooks, signals, commands, seeders, templates, assets, migrations |
+| **light** | UI without tables of its own | signup, admin, search | routes, hooks, templates |
+| **config** | Infrastructure that only injects configuration | redis, session_redis, nginx | `config.py` only |
+| **service** | Backend logic without UI | mail, elasticsearch | services, config, commands, signals |
 
-Use `feature:create --type <type>` to scaffold. Default is `full`.
+[`feature:contract`](/cli/feature/contract) infers the archetype from the source and records it in the contract.
 
 ---
 
 ## full
 
-Your feature owns a database table and has a user-facing UI. It needs models, migrations, routes, templates, and the full test suite. This is the most common type for domain features.
-
-Real examples include `splent_feature_auth` (login, user model) and `splent_feature_events` (a content type with public pages and admin screens).
+Owns a database table and has a user-facing UI, so it needs models, migrations, routes, templates and the full test suite. The usual type for domain features. `splent_feature_auth` (sign-in, the `User` model) and `splent_feature_events` (a content type with public pages and admin screens) are full.
 
 ---
 
 ## light
 
-Your feature adds UI (routes, templates, hooks) but doesn't own database tables. It might extend another feature's UI or provide view-only pages.
-
-Real examples include `splent_feature_signup` (public self-registration on top of auth's User model) and `splent_feature_admin` (the admin panel shell, which renders what other features register).
+Adds UI (routes, templates, hooks) without owning tables. It may build on another feature's data or serve view-only pages. `splent_feature_signup` (self-registration on top of auth's `User`) and `splent_feature_admin` (the admin shell that renders what other features register) are light.
 
 ---
 
 ## config
 
-Your feature configures an external service. It only needs `config.py` with `inject_config()` to push env vars into `app.config`. May include a `docker-compose.yml` for the service.
-
-Real examples include `splent_feature_redis` (Redis connection URL), `splent_feature_session_redis` (session backend) and `splent_feature_nginx` (reverse proxy).
+Configures an external service. It only needs `config.py` with `inject_config()` to put env vars into `app.config`, and may ship a compose file for the service. `splent_feature_redis` (the Redis URL), `splent_feature_session_redis` (the session backend) and `splent_feature_nginx` (the reverse proxy) are config.
 
 ---
 
 ## service
 
-Your feature provides backend logic without a user interface. Think email sending, queue processing, API integrations. It has services, config, signals, and CLI commands. No routes or templates.
-
-Real examples include `splent_feature_mail` (SMTP sending) and `splent_feature_elasticsearch` (the engine behind `search`, with a Docker stack of its own).
+Provides backend logic without a UI, such as sending mail, processing queues or calling APIs. It has services, config, signals and CLI commands, and no routes or templates. `splent_feature_mail` (SMTP) and `splent_feature_elasticsearch` (the engine behind `search`, with a Docker stack of its own) are service features.
 
 ---
 

@@ -10,41 +10,65 @@ nav_order: 6
 # feature:attach
 {: .no_toc }
 
-Attach a released (versioned) feature to the active product.
-{: .fs-4 .fw-300 }
+Pins a released version of a feature in the selected product. It fetches that version into the cache when it is not there, declares `<feature>@<version>` in the product's `pyproject.toml`, links it under `features/` and installs it in the running web container, so the app picks it up without a restart or a `product:derive`.
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="fatt-fig-title">
+  <title id="fatt-fig-title">What feature:attach fetches and what it changes in the product</title>
+  <defs>
+    <marker id="fatt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">SOURCE</text>
+  <text x="260" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">PRODUCT</text>
+  <text x="590" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">RUNNING APP</text>
+
+  <rect x="20" y="40" width="200" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="120" y="63" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Forge</text>
+  <text x="120" y="82" text-anchor="middle" font-size="12" fill="var(--fg-muted)">the release tag</text>
+  <line x1="120" y1="98" x2="120" y2="124" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fatt-arrow)"/>
+  <text x="130" y="116" font-size="11.5" fill="var(--fg-muted)">cloned if missing</text>
+
+  <rect x="20" y="128" width="200" height="96" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="120" y="152" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Feature cache</text>
+  <text x="120" y="176" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">.splent_cache/features/</text>
+  <text x="120" y="194" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">&lt;ns&gt;/&lt;feature&gt;@&lt;version&gt;/</text>
+  <text x="120" y="214" text-anchor="middle" font-size="12" fill="var(--fg-muted)">read-only</text>
+
+  <rect x="260" y="40" width="290" height="244" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="278" y="64" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">&lt;product&gt;/</text>
+  <rect x="276" y="80" width="258" height="56" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <text x="290" y="103" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">pyproject.toml</text>
+  <text x="290" y="122" font-size="12" fill="var(--fg-muted)">the entry, pinned to the version</text>
+  <rect x="276" y="148" width="258" height="56" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <text x="290" y="171" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">features/&lt;ns&gt;/&lt;feature&gt;@&lt;version&gt;</text>
+  <text x="290" y="190" font-size="12" fill="var(--fg-muted)">a symlink to the cached copy</text>
+  <rect x="276" y="216" width="258" height="56" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <text x="290" y="239" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent.manifest.json</text>
+  <text x="290" y="258" font-size="12" fill="var(--fg-muted)">declared, mode pinned</text>
+
+  <line x1="274" y1="176" x2="224" y2="176" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fatt-arrow)"/>
+  <line x1="552" y1="176" x2="586" y2="176" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fatt-arrow)"/>
+
+  <rect x="590" y="128" width="150" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <text x="665" y="156" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Web container</text>
+  <text x="665" y="180" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">pip install -e</text>
+  <text x="665" y="202" text-anchor="middle" font-size="12" fill="var(--fg-muted)">then Flask reloads</text>
+</svg>
+<figcaption>The product links to a read-only snapshot of the release in the cache, fetched from the forge the first time.</figcaption>
+</figure>
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:attach <namespace>/<feature_name> <version> [--dev | --prod]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--dev` | Add to `features_dev` (development only). |
-| `--prod` | Add to `features_prod` (production only). |
-
-If neither `--dev` nor `--prod` is given, the command auto-detects the scope from the feature's contract. When `[tool.splent.contract].env` is set in the feature's `pyproject.toml` (e.g. `env = "dev"`), the feature is automatically added to the corresponding `features_dev` or `features_prod` list. If no contract env is declared, a feature already declared in the product keeps the list or lists it is in, so a new version of a dev-only feature stays in `features_dev`. A feature declared for the first time is added to `features` (all environments).
-
----
-
-## Examples
-
-Attach a feature to all environments.
-
-```
+```bash
 splent feature:attach splent-io/splent_feature_admin v1.2.0
 ```
 
-Explicitly attach to dev only.
-
-```
-splent feature:attach drorganvidez/fake_users v0.3.1 --dev
-```
-
-Auto-detection from contract (feature declares `env = "dev"`).
+A feature whose contract declares `env = "dev"` goes to `features_dev` on its own.
 
 ```
 $ splent feature:attach drorganvidez/fake_users v0.3.1
@@ -53,61 +77,49 @@ $ splent feature:attach drorganvidez/fake_users v0.3.1
   done.
 ```
 
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--dev` | Declare it in `features_dev`, for development only. |
+| `--prod` | Declare it in `features_prod`, for production only. |
+
+Without either, `[tool.splent.contract].env` in the feature's `pyproject.toml` decides when it is set. Otherwise a feature the product already declares keeps the list or lists it is in, so a new version of a dev-only feature stays in `features_dev`, and a new one goes to `features`, for every environment.
+
 ---
 
-## Description
+## What it does
 
-This command does the following.
-
-1. Checks that the feature version is in the local cache. If it is not, fetches it with [`feature:clone`](/cli/feature/clone) first (`<feature>@<version> is not in the cache yet, fetching it.`) and stops only if that fails.
-2. Auto-detects the environment scope from `[tool.splent.contract].env` in the feature's `pyproject.toml` (unless `--dev` or `--prod` is explicitly passed).
-3. Adds `<namespace>/<feature_name>@<version>` to the appropriate list (`features`, `features_dev`, or `features_prod`) in the product's `pyproject.toml`, keeping whichever namespace spelling (`splent-io` or `splent_io`) the product already uses. Any previous declaration of the feature is replaced together with its symlink. That covers another version or spelling, and another list when `--dev`, `--prod` or the contract env picks one. Without them the feature stays in the list it was declared in. `feature:release --attach` and `feature:install --pinned` do the same.
-4. Records the PyPI name of the version when it is not the feature's own. A feature released under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) (its `[project].name`, for instance `splent-feature-notes-alice`) is written to the product's `[tool.splent.distributions]`, which is how the production image knows what to install from PyPI. Nothing is written for a feature published under its own name. [`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) forget the entry.
+1. **Fetches the version** with [`feature:clone`](/cli/feature/clone) when `.splent_cache` does not have it yet, printing `<feature>@<version> is not in the cache yet, fetching it.`
+2. **Picks the list**, as described under [Options](#options).
+3. **Writes** `<namespace>/<feature_name>@<version>` to that list in the product's `pyproject.toml`, in the namespace spelling the product already uses (`splent-io` or `splent_io`). Any other declaration of the feature, another version, spelling or list, is replaced together with its symlink.
+4. **Records the PyPI name** in `[tool.splent.distributions]` when the version was published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own), so the production image knows what to install. A feature published under its own name writes nothing there.
    ```toml
    [tool.splent.distributions]
    splent_feature_notes = "splent-feature-notes-alice"
    ```
-5. Creates a versioned symlink at `<product>/features/<namespace>/<feature_name>@<version>`.
-6. Records the feature in `splent.manifest.json` with state **`declared`**.
-7. Reinstalls the feature via `pip install -e` in the web container and triggers Flask reload.
+5. **Links** `<product>/features/<namespace>/<feature_name>@<version>` to the cached copy.
+6. **Records** the feature in `splent.manifest.json` as `declared`, mode `pinned`.
+7. **Reinstalls** it with `pip install -e` in the web container, which reloads Flask.
 
-The running application picks up the new feature automatically. No restart or `product:derive` needed.
+Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended.
 
-A version that is not cached yet is cloned from the forge automatically, so attaching right after a release on another machine just works.
+`feature:release --attach` and `feature:install --pinned` attach the same way. [`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) drop the `[tool.splent.distributions]` entry.
 
-Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
+## Special cases
 
----
+- **No such version on the forge.** It prints `<feature> has no version <version> on the forge, so there is nothing to attach.`, suggests `splent feature:versions <feature>` and exits 1 before writing anything.
+- **Already attached at that version and list.** It prints `<short>@<version> already in <list>.` and changes no declaration.
+- **An edit that cannot be made exactly.** It writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
 
 ## Requirements
 
-- A product must be selected (`splent product:select`).
-- `SPLENT_APP` must be set.
-- The feature must be in the cache already, or tagged at the specified version on the forge so it can be cloned. When the tag does not exist on the forge, the command refuses before writing anything and suggests `splent feature:versions <feature>` to see which versions exist.
-
----
-
-## Result
-
-Cached snapshot.
-
-```
-<workspace>/.splent_cache/features/<namespace>/<feature_name>@<version>/
-```
-
-Symlink in product.
-
-```
-<product>/features/<namespace>/<feature_name>@<version>/  →  .splent_cache/features/...
-```
-
-State in `splent.manifest.json` is `declared`
-
----
+- A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)).
+- The version in `.splent_cache`, or tagged on the forge so it can be cloned.
 
 ## See also
 
-- [`feature:add`](/cli/feature/add). Add a non-versioned (editable) feature instead
-- [`feature:detach`](/cli/feature/detach). Undo this operation
-- [`feature:status`](/cli/feature/status). Verify the feature state
-- [`product:resolve`](/cli/product/resolve). Install all declared features
+- [`feature:add`](/cli/feature/add). Add the editable copy instead
+- [`feature:detach`](/cli/feature/detach). Undo this command
+- [`feature:status`](/cli/feature/status). Check the feature's state
+- [`product:resolve`](/cli/product/resolve). Install every declared feature

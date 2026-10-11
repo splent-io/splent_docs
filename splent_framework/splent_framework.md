@@ -9,17 +9,74 @@ nav_order: 5
 # SPLENT Framework
 {: .no_toc }
 
-`splent_framework` is the core library that every SPLENT product runs on. It wires together Flask, SQLAlchemy, Alembic, Flask-Session, and a feature loading pipeline into a single coherent application factory.
+`splent_framework` is the library every SPLENT product runs on. It wires Flask, SQLAlchemy, Alembic, Flask-Session and a feature loading pipeline into one application factory. The CLI scaffolds the hooks features need and the factory wires everything at startup, so these pages are for contributors and for anyone who wants to know what happens when `create_app()` runs.
 {: .fs-4 .fw-300 }
 
-Developers building features or products almost never call framework internals directly. The CLI scaffolds the right hooks, and the factory wires everything at startup. This section documents the internals for contributors, advanced users, and anyone who wants to understand exactly what happens when `create_app()` runs.
-{: .fs-4 .fw-300 }
+<figure class="splent-figure">
+<svg viewBox="0 0 760 290" role="img" aria-labelledby="fw-fig-title">
+  <title id="fw-fig-title">How a product, the framework and its features fit together</title>
+  <defs>
+    <marker id="fw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">PRODUCT</text>
+  <rect x="20" y="34" width="170" height="92" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="36" y="60" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">create_app()</text>
+  <text x="36" y="82" font-size="11" fill="var(--fg-muted)">its only code is a call</text>
+  <text x="36" y="100" font-size="11" fill="var(--fg-muted)">to create_splent_app</text>
+
+  <line x1="192" y1="80" x2="226" y2="80" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fw-arrow)"/>
+
+  <text x="230" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">FRAMEWORK, ONE PIPELINE</text>
+  <rect x="230" y="34" width="240" height="236" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <rect x="246" y="48" width="208" height="30" rx="15" fill="var(--bg-panel)"/>
+  <text x="350" y="68" text-anchor="middle" font-size="12" fill="var(--fg)">config, proxies, security</text>
+  <rect x="246" y="86" width="208" height="30" rx="15" fill="var(--bg-panel)"/>
+  <text x="350" y="106" text-anchor="middle" font-size="12" fill="var(--fg)">database, logging, errors</text>
+  <rect x="246" y="124" width="208" height="30" rx="15" fill="var(--bg-panel)"/>
+  <text x="350" y="144" text-anchor="middle" font-size="12" fill="var(--fg)">locale, Jinja, CSRF</text>
+  <rect x="246" y="162" width="208" height="30" rx="15" fill="var(--brand)"/>
+  <text x="350" y="182" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ffffff">FeatureManager</text>
+  <rect x="246" y="200" width="208" height="30" rx="15" fill="var(--bg-panel)"/>
+  <text x="350" y="220" text-anchor="middle" font-size="12" fill="var(--fg)">sessions, .env wins, CSRF</text>
+  <text x="350" y="256" text-anchor="middle" font-size="11" fill="var(--fg-muted)">17 steps, fixed order</text>
+
+  <path d="M 456 177 H 478 V 80 H 496" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fw-arrow)"/>
+
+  <text x="500" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">FEATURES</text>
+  <rect x="500" y="34" width="240" height="92" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="516" y="58" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Each declared feature</text>
+  <text x="516" y="80" font-size="11" fill="var(--fg-muted)">in UVL order, refiners after bases</text>
+  <text x="516" y="98" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">inject_config, init_feature</text>
+  <text x="516" y="114" font-size="11" fill="var(--fg-muted)">blueprints, models, hooks</text>
+
+  <line x1="620" y1="128" x2="620" y2="154" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fw-arrow)"/>
+  <text x="630" y="146" font-size="11" fill="var(--fg-muted)">fill</text>
+
+  <text x="500" y="152" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">REGISTRIES</text>
+  <rect x="500" y="158" width="240" height="112" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <g font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">
+    <text x="516" y="182">template hooks</text>
+    <text x="636" y="182">signals</text>
+    <text x="516" y="202">services</text>
+    <text x="636" y="202">nav items</text>
+    <text x="516" y="222">assets</text>
+    <text x="636" y="222">settings</text>
+    <text x="516" y="242">search</text>
+    <text x="636" y="242">file access</text>
+    <text x="516" y="262">admin resources</text>
+  </g>
+</svg>
+<figcaption>The product hands its app to the framework's pipeline. One step loads the features, which register what they offer in the framework's registries.</figcaption>
+</figure>
 
 ---
 
-## Architecture
+## Package layout
 
-The framework is organised around a **manager pattern**. Each subsystem is owned by a single manager class. The pipeline in `create_app()` runs each manager once, as one step, and the managers are not used again at runtime. `FeatureLoader` and `FeatureLoadOrderResolver` are not pipeline steps. `FeatureManager` creates them as helpers during the feature step.
+Each subsystem belongs to one manager class. The pipeline in `create_splent_app()` runs each manager once, as one step, and the managers are not used again at runtime. `FeatureLoader` and `FeatureLoadOrderResolver` are not pipeline steps, `FeatureManager` creates them during the feature step.
 
 ```
 splent_framework/
@@ -115,63 +172,20 @@ splent_framework/
 
 ## Initialization sequence
 
-`create_app()` in every SPLENT product runs the same pipeline, in this order.
-
-```
-create_app(config_name)
-  │
-  ├── NamespaceManager.init_app()        make declared features importable
-  ├── ConfigManager.init_app()           load product or default config
-  ├── ProxyManager.init_app()            ProxyFix when SPLENT_TRUSTED_PROXIES > 0
-  ├── SecurityHeadersManager.init_app()  security headers on every response
-  ├── CookieSecurityManager.init_app()   every cookie Secure when the request came over HTTPS
-  ├── StaticCacheManager.init_app()      ?v=<mtime> on asset URLs, long caching
-  ├── MigrationManager(app)              init SQLAlchemy + Alembic
-  ├── LoggingManager(app)                configure logging
-  ├── ErrorHandlerManager(app)           register HTTP error handlers
-  ├── LocaleManager(app)                 init Flask-Babel, locale selector
-  ├── JinjaManager(app, context)         context processors + template hooks
-  ├── CSRFManager.prepare(app)           unbound CSRFProtect, features may exempt views
-  ├── FeatureManager(app).register_features()
-  │     │
-  │     ├── read pyproject.toml feature list
-  │     ├── resolve topological load order via UVL (uvl_resolver) and refines
-  │     ├── validate refinements, fill RefinementRegistry
-  │     ├── find_conflicts between refiners (FeatureError on any)
-  │     └── for each feature (in order):
-  │           ├── locate symlink in features/
-  │           ├── validate src/ structure
-  │           ├── add to sys.path + import
-  │           ├── call feature.config.inject_config(app)
-  │           ├── apply model extensions from refiners
-  │           ├── call feature.init_feature(app)
-  │           ├── register Blueprint instances
-  │           └── register translations/ directory with LocaleManager
-  ├── SessionManager(app)                init Flask-Session (SESSION_TYPE comes from a feature)
-  ├── CookieSecurityManager.follow_the_request(app)  the session cookie follows the request too
-  ├── apply_operator_settings(app)       the .env wins for MAX_CONTENT_LENGTH, SPLENT_COOKIE_SECURE
-  └── CSRFManager(app)                   bind CSRFProtect for the whole product
-```
-
-See [Application initialization](/framework/application-initialization) for the full breakdown.
+`create_app()` runs the same 17 steps in every product, from making the declared features importable to binding CSRF protection, with `FeatureManager` in the middle. [Application initialization](/framework/application-initialization) has the order, why each step sits where it does, and what every step does.
 
 ---
 
 ## What features must provide
 
-A feature loaded by `FeatureManager` must expose certain hooks in its `__init__.py`. The framework calls them in order.
+`FeatureManager` calls these in order.
 
-| Hook | Required | Purpose |
-|------|----------|---------|
-| `<name>_bp = create_blueprint(__name__)` | Expected | Blueprint the framework registers with Flask. Without one the feature loads with a warning; with `strict=True` it is an error |
-| `init_feature(app)` | No | One-time setup (register extensions, configure services) |
-| `inject_context_vars(app)` | No | Return a dict injected into every Jinja template as globals |
-
-One more hook lives in `config.py` (optional, at the feature root).
-
-| Hook | Required | Purpose |
-|------|----------|---------|
-| `inject_config(app)` | No | Modify `app.config` before any blueprint is registered |
+| Hook | Where | Required | Purpose |
+|------|-------|----------|---------|
+| `inject_config(app)` | `config.py`, at the feature root | No | Modify `app.config` before any blueprint is registered |
+| `init_feature(app)` | `__init__.py` | No | One-time setup (register services, hooks, extensions) |
+| `<name>_bp = create_blueprint(__name__)` | `__init__.py` | Expected | The blueprint registered with Flask. Without one the feature loads with a warning, with `strict=True` it is an error |
+| `inject_context_vars(app)` | `__init__.py` | No | A dict merged into every template's context |
 
 ---
 
@@ -179,22 +193,22 @@ One more hook lives in `config.py` (optional, at the feature root).
 
 | Manager | File | Responsibility |
 |---------|------|---------------|
-| `ConfigManager` | `managers/config_manager.py` | Load product or default config into `app.config` |
-| `MigrationManager` | `managers/migration_manager.py` | SQLAlchemy + Flask-Migrate + `splent_migrations` table |
-| `FeatureManager` | `managers/feature_manager.py` | High-level feature registration orchestrator |
-| `FeatureLoader` | `managers/feature_loader.py` | Full pipeline for a single feature (resolve → validate → import → integrate) |
-| `FeatureLoadOrderResolver` | `managers/feature_order.py` | Kahn topological sort using UVL constraints |
-| `NamespaceManager` | `managers/namespace_manager.py` | Puts the declared features of the active product on `sys.path` and imports their org namespaces |
-| `SessionManager` | `managers/session_manager.py` | Flask-Session (Redis-backed or filesystem) |
-| `ProxyManager` | `managers/proxy_manager.py` | Werkzeug `ProxyFix` for `SPLENT_TRUSTED_PROXIES` reverse proxies (prefix and port only with `SPLENT_TRUSTED_PROXY_HEADERS`) |
+| `ConfigManager` | `managers/config_manager.py` | Load the product's or the default config into `app.config` |
+| `MigrationManager` | `managers/migration_manager.py` | SQLAlchemy, Flask-Migrate and the `splent_migrations` table |
+| `FeatureManager` | `managers/feature_manager.py` | Orchestrates feature registration |
+| `FeatureLoader` | `managers/feature_loader.py` | Loads one feature (resolve, validate, import, integrate) |
+| `FeatureLoadOrderResolver` | `managers/feature_order.py` | Kahn topological sort on UVL constraints and refinements |
+| `NamespaceManager` | `managers/namespace_manager.py` | Puts the active product's declared features on `sys.path` and imports their org namespaces |
+| `SessionManager` | `managers/session_manager.py` | Flask-Session, backend chosen by a session feature |
+| `ProxyManager` | `managers/proxy_manager.py` | Werkzeug `ProxyFix` for `SPLENT_TRUSTED_PROXIES` (prefix and port only with `SPLENT_TRUSTED_PROXY_HEADERS`) |
 | `CSRFManager` | `managers/csrf_manager.py` | Flask-WTF `CSRFProtect` for every form, off when `WTF_CSRF_ENABLED` is false |
 | `LoggingManager` | `managers/logging_manager.py` | Log handlers, with a product `logging.py` override |
-| `JinjaManager` | `managers/jinja_manager.py` | Context processors + template hook globals |
+| `JinjaManager` | `managers/jinja_manager.py` | Context processor and Jinja globals, template hooks among them |
 | `SecurityHeadersManager` | `managers/security_headers_manager.py` | nosniff, frame, referrer and permissions policies, `no-store` for signed-in users, HSTS over HTTPS, opt-in CSP |
 | `CookieSecurityManager` | `managers/cookie_security_manager.py` | Marks every cookie `Secure` when the request arrived over HTTPS (`SPLENT_COOKIE_SECURE` unset), the session cookie included |
 | `StaticCacheManager` | `managers/static_cache_manager.py` | `?v=<mtime>` on every asset URL, a year of caching for a matching version |
-| `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400/401/403/404/413/500 error handlers with product override, the 403 page inside the product's shell |
-| `LocaleManager` | `managers/locale_manager.py` | Flask-Babel initialization, the framework's own catalog, per-feature translation directory registration |
+| `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400, 401, 403, 404, 413 and 500 handlers with product override, the 403 page inside the product's shell |
+| `LocaleManager` | `managers/locale_manager.py` | Flask-Babel, the framework's own catalog, per-feature translation directories |
 
 ---
 
@@ -202,10 +216,10 @@ One more hook lives in `config.py` (optional, at the feature root).
 
 | Class | File | What it gives you |
 |-------|------|------------------|
-| `BaseBlueprint` | `blueprints/base_blueprint.py` | Blueprint with automatic asset routing |
+| `BaseBlueprint` | `blueprints/base_blueprint.py` | Blueprint with automatic template folder and asset routes |
 | `BaseRepository[T]` | `repositories/BaseRepository.py` | Generic CRUD over a SQLAlchemy model |
 | `BaseService` | `services/BaseService.py` | Service layer wrapping a repository |
-| `BaseSeeder` | `seeders/BaseSeeder.py` | Database seeding abstraction with error handling |
+| `BaseSeeder` | `seeders/BaseSeeder.py` | Database seeding with error handling |
 
 ---
 
@@ -214,7 +228,7 @@ One more hook lives in `config.py` (optional, at the feature root).
 | Page | What it covers |
 |------|---------------|
 | [Application initialization](/framework/application-initialization) | `create_app()` factory, manager wiring, initialization order |
-| [Configuration](/framework/configuration) | Config hierarchy (framework defaults → product → feature) |
+| [Configuration](/framework/configuration) | Config layers (framework defaults, product, features, operator) |
 | [Feature loading](/framework/feature-loading) | `FeatureManager`, `FeatureLoader`, `FeatureLoadOrderResolver`, `FeatureRef` |
 | [Architecture layers](/framework/architecture-layers) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |

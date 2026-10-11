@@ -10,7 +10,7 @@ nav_order: 4
 # Seeders
 {: .no_toc }
 
-Seeders populate the database with initial or test data. One per feature, executed in dependency order.
+Seeders fill the database with initial or test data, such as users or sample records. Each feature has its own, and `db:seed` runs them in dependency order, so auth seeds its users before a feature whose rows reference them.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -19,12 +19,6 @@ Seeders populate the database with initial or test data. One per feature, execut
 - TOC
 {:toc}
 </details>
-
----
-
-## What they do
-
-When you need users, sample data, or configuration records in the database, you write a seeder. The CLI runs all seeders in the right order so dependencies are satisfied (for instance auth before a feature whose rows reference users).
 
 ---
 
@@ -44,13 +38,13 @@ class AuthSeeder(BaseSeeder):
         self.seed(users)
 ```
 
-Implement `run()` with your seeding logic. Call `self.seed(data)` to bulk insert.
+Implement `run()` and call `self.seed(data)` to insert a list of objects.
 
 ---
 
 ## Example of a profile seeder (illustrative)
 
-Profile depends on auth, so users must exist first. The seeder can safely assume users are already seeded because execution order follows UVL constraints.
+Profile depends on auth in the UVL, so its seeder runs after auth's and can assume the users exist.
 
 ```python
 # splent_feature_profile/seeders.py
@@ -74,18 +68,16 @@ class ProfileSeeder(BaseSeeder):
             self.seed(profiles)
 ```
 
-No need to check if auth ran first. UVL guarantees it.
 
 ---
 
 ## How `seed()` works
 
-1. Validates all objects are the same model type
-2. Bulk inserts via `db.session.add_all()`
-3. Commits the transaction
-4. Returns the list with database-assigned IDs
+1. Checks that every object is of the same model, or raises `ValueError`.
+2. Adds them with `db.session.add_all()` and commits.
+3. Returns the list, with the IDs the database assigned.
 
-On `IntegrityError` (duplicate key, constraint violation), rolls back and raises `SeederError`.
+An `IntegrityError` (duplicate key, constraint violation) rolls back and raises `SeederError`. An empty list returns `[]`.
 
 ---
 
@@ -101,9 +93,7 @@ splent db:seed --reset -y               # wipe DB first, then seed all
 
 ## Execution order
 
-`db:seed` discovers all `seeders.py` files across declared features and runs them in **UVL topological order**, with each refiner after its base, the same order features load at runtime. If profile requires auth in the UVL model, `AuthSeeder` always runs before `ProfileSeeder`.
-
-No manual priority attribute. The UVL constraints handle it.
+`db:seed` finds the `seeders.py` of every declared feature and runs them in the order features load, the UVL topological order with each refiner after its base. If profile requires auth in the UVL model, `AuthSeeder` runs before `ProfileSeeder`. There is no priority attribute.
 
 ---
 
@@ -118,13 +108,7 @@ No manual priority attribute. The UVL constraints handle it.
 
 ## Who seeds what
 
-A feature seeds the content every product of the line shares. What a single
-website says about itself (its about page, its own copy) is the least
-shareable content there is, so it lives in the product, in
-`src/<product>/seeders.py`. Product seeders run after all feature seeders,
-and one may declare `replaces = ("splent_io.splent_feature_about",)` to take
-over a feature's content entirely. See [`db:seed`](/cli/database/seed) for
-the mechanics.
+A feature seeds the content every product of the line shares. What one website says about itself (its about page, its own copy) lives in the product, in `src/<product>/seeders.py`. Product seeders run after every feature seeder, and one may declare `replaces = ("splent_io.splent_feature_about",)` to take over a feature's content entirely. See [`db:seed`](/cli/database/seed).
 
 ---
 

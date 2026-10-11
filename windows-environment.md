@@ -7,8 +7,7 @@ nav_order: 20
 # Windows development environment
 {: .no_toc }
 
-This guide explains how to prepare a Windows machine to run {% include splent.html %}.  
-The development environment relies on **WSL** and **Docker Desktop**. SSH access to the git forge ([git.splent.io](https://git.splent.io), port 2223) is optional. Every repository is public and the CLI clones over HTTPS when SSH is not set up. You need it only to push and release your own features.
+Prepare a Windows machine to run {% include splent.html %}. You work inside **WSL**, with **Docker Desktop** integrated into it. SSH access to the forge ([git.splent.io](https://git.splent.io), port 2223) is optional, since every repository is public and the CLI clones over HTTPS without it.
 {: .fs-4 .fw-300 }
 
 ---
@@ -23,74 +22,46 @@ The development environment relies on **WSL** and **Docker Desktop**. SSH access
 
 ## Install WSL
 
-First install **Windows Subsystem for Linux (WSL)** and a Linux distribution such as Ubuntu.
-
-Open **PowerShell** and run the following command.
+Install **Windows Subsystem for Linux** and a distribution such as Ubuntu. Open **PowerShell** and run this, then reboot if Windows asks.
 
 ```
 wsl --install
 ```
 
-After installation, reboot your computer if required.
-
-Once installed, you can open your Linux environment in several ways.
-
-- Search **Ubuntu** in the Start Menu
-- Run the `wsl` command from PowerShell
+Open the Linux shell from **Ubuntu** in the Start Menu, or with `wsl` from PowerShell.
 
 ```
 wsl
 ```
 
-This opens the Linux shell where all {% include splent.html %} commands must be executed.
-
-> All SPLENT commands must run **inside WSL**, not in PowerShell.
+> Run every SPLENT command, and every command on this page from here on, **inside WSL**, not in PowerShell.
 {: .important}
 
 ---
 
 ## Install GNU Make and Git
 
-A fresh WSL distribution (for example Ubuntu) does **not** ship GNU Make by
-default, and {% include splent.html %} is driven through `make`. Install the
-build tools and Git inside WSL.
+A fresh WSL distribution does not ship GNU Make, and {% include splent.html %} is driven through `make`.
 
 ```
 sudo apt update
 sudo apt install -y make git
 ```
 
-Verify they are available.
+Check that both are available.
 
 ```
 make --version
 git --version
 ```
 
-> Run these commands **inside WSL**, not in PowerShell.
-{: .important}
-
 ---
 
 ## Install Docker Desktop
 
-Download and install **Docker Desktop for Windows**.
+Install [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/). Then open **Settings → Resources → WSL Integration** and enable your distribution (for example **Ubuntu**).
 
-```
-https://www.docker.com/products/docker-desktop/
-```
-
-After installation, enable integration with WSL.
-
-Open Docker Desktop and navigate to the WSL integration settings.
-
-```
-Settings → Resources → WSL Integration
-```
-
-Enable integration with your Linux distribution (for example **Ubuntu**).
-
-Verify Docker works inside WSL.
+Check that Docker works inside WSL.
 
 ```
 docker --version
@@ -101,13 +72,7 @@ docker ps
 
 ## Configure Git
 
-Before running {% include splent.html %}, ensure that your Git configuration file exists inside WSL.
-
-In some Windows/WSL setups, Docker may mount `.gitconfig` as a directory instead of a file, which causes Git to fail inside containers.
-
-To avoid this issue, create the file manually and configure your identity.
-
-Run these commands inside WSL.
+The CLI container bind-mounts `~/.gitconfig` from WSL. If the file does not exist, Docker mounts it as a directory and Git fails inside the container. Create the file and set your identity. The first line removes `~/.gitconfig` only when it is a directory.
 
 ```
 [ -d ~/.gitconfig ] && rm -rf ~/.gitconfig
@@ -116,12 +81,10 @@ git config --global user.name "Your Name"
 git config --global user.email "your_email@example.com"
 ```
 
-Verify that `.gitconfig` is a file.
+Check that it is a regular file, not a directory.
 
 ```
 ls -l ~/.gitconfig
 ```
 
-It should appear as a regular file, not a directory.
-
-Once this is done, you can continue with the {% include splent.html %} [installation guide]({% link getting-started.md %})
+Then continue with [Getting started]({% link getting-started.md %}).

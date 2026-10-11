@@ -51,14 +51,7 @@ PHRASES = {
 }
 
 #: (command, guard) pairs whose page does not state the guard yet.
-KNOWN_GAPS = {
-    ("feature:git", "product"),
-    ("feature:impact", "product"),
-    ("product:auto-require", "product"),
-    ("product:missing", "product"),
-    ("product:validate", "product"),
-    ("selenium", "product"),
-}
+KNOWN_GAPS: set[tuple[str, str]] = set()
 
 
 def _decorator_name(node: ast.expr) -> str | None:

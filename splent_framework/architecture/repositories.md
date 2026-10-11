@@ -10,7 +10,7 @@ nav_order: 3
 # Repositories
 {: .no_toc }
 
-Repositories handle all database access for a model. One repository per model, one place to find all queries.
+A repository holds every database access for one model. Routes and services call it instead of `db.session.query(...)`, so each model's queries are in one place, easy to find, test and reuse.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -19,12 +19,6 @@ Repositories handle all database access for a model. One repository per model, o
 - TOC
 {:toc}
 </details>
-
----
-
-## What they do
-
-Instead of scattering `db.session.query(User)...` calls throughout routes and services, each model gets one repository. All database access for that model goes through it. This makes queries easy to find, test, and reuse.
 
 ---
 
@@ -40,7 +34,7 @@ class NotesRepository(BaseRepository):
         super().__init__(Notes)
 ```
 
-That's it. CRUD is inherited. Add custom queries as needed.
+CRUD is inherited. Add custom queries as methods.
 
 ---
 
@@ -70,7 +64,7 @@ class UserRepository(BaseRepository):
         return self.model.query.filter_by(email=email, active=active).first()
 ```
 
-`UserRepository` overrides `create()` to hash the password before persisting, domain logic that belongs at the data layer because it's about *how* the model gets stored.
+`UserRepository` overrides `create()` to hash the password before persisting, which belongs in the data layer because it is about how the model is stored.
 
 ---
 
@@ -93,7 +87,7 @@ class UserRepository(BaseRepository):
 
 ## Transactions
 
-`create()` commits by default. Pass `commit=False` to flush without committing, which is useful for creating related objects in one transaction.
+`create()` commits by default. Pass `commit=False` to flush without committing, to create related objects in one transaction.
 
 ```python
 user = user_repo.create(commit=False, email="a@b.com")
@@ -105,7 +99,7 @@ db.session.commit()  # one transaction for both
 
 ## Type hints
 
-The base class is generic. Type-annotate your subclass for IDE support.
+The base class is generic, so annotate the subclass for your IDE.
 
 ```python
 class UserRepository(BaseRepository[User]):

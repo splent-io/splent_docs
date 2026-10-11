@@ -9,7 +9,7 @@ nav_order: 10
 
 # Product Inspection
 
-These commands help you understand the current state of a product. Use them to review resolved configuration, list registered routes, validate the product against its SPL model, run tests, and detect drift between scaffold files and the latest templates.
+Commands that show the state of a product. They print its configuration and routes, validate it against its SPL model, run its tests, and compare its scaffold files with the current templates.
 
 ---
 

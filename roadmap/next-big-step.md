@@ -6,53 +6,36 @@ nav_order: 11
 ---
 
 # Next big step for SPLENT
+{: .no_toc }
 
-> Internal roadmap analysis, March 2026
-
-## Status as of 2026-10-08
-
-The analysis below is kept as it was written in March 2026. Three things
-have moved since.
-
-- **Option C shipped.** The visual configurator exists as
-  `splent_feature_configurator`, installed in `splent_marketplace_app`
-  next to the marketplace feature. It validates a selection against the
-  parsed UVL model and emits the `splent` commands that build the product.
-  See [the configurator](/marketplace/configurator). Remote derivation is
-  not built. The configurator only produces commands you run yourself.
-- **`spl:configurations` exists.** It enumerates every valid feature
-  selection of a line with Flamapy, which is the sampling half of Option
-  A. The derive-and-test loop over those configurations is still open.
-- **`feature:impact` is taken.** The CLI already has a command with that
-  name and it does something else. It reads the selected product's UVL
-  constraints and shows what a feature depends on, what depends on it,
-  and what would break if it were removed. The cross-product analysis
-  proposed in Option B needs another name.
+Where SPLENT could go next. Three directions, not mutually exclusive, each with a different impact. They are proposals, and none of the commands they sketch exists yet.
+{: .fs-5 .fw-300 }
 
 ---
 
-## Current state
+## Where SPLENT stands
 
-SPLENT has the core well solved, with modular features, variability model (UVL), pre-flight validation (UVL + contracts + infrastructure), dev and prod deployment with a single command, multi-stage Docker builds, health checks, CI/CD support, feature refinement (service override, template override, model extension, hook replacement), and full lifecycle management (install, migrate, rollback, uninstall). What's missing to make the leap is what differentiates a "framework that works" from an "ecosystem that changes how you work".
+| Area | What exists |
+|------|-------------|
+| Variability | Modular features, a UVL model per line, pre-flight checks over the model, the contracts and the infrastructure |
+| Extension | Refinement between features, with service and template overrides, model extension and hook replacement |
+| Lifecycle | Install, migrate, roll back and uninstall a feature, and dev and prod deployment in one command |
+| Delivery | Multi-stage production images with health checks, CI that checks each change as a configuration of the line, feature upgrades as checked pull requests, and [autodeploy](/foundations/continuous-delivery#automatic-deployment) |
+| Configuration | [The configurator](/marketplace/configurator) in the marketplace validates a selection against the parsed model and emits the commands that build it |
+| Analysis | [`spl:configurations`](/cli/spl/configurations) enumerates every valid selection of a line with Flamapy. `feature:impact` shows, for the selected product, what a feature depends on, what depends on it and what would break without it |
 
-Three possible directions. Not mutually exclusive, but each has a different impact.
+What is missing is what turns a framework that works into an ecosystem that changes how you work.
 
 ---
 
 ## Option A. Automated combinatorial testing
 
-The strongest argument of SPL is "I can reason about all valid combinations of my product". But right now that's theoretical. SPLENT validates that a configuration is satisfiable (`product:validate`), but doesn't test that it **works at runtime**.
+SPLENT checks that a configuration is satisfiable (`product:validate`), but not that it **works at runtime**. A command such as `product:test-matrix` would close that gap.
 
-The idea is the following.
-
-```
-splent product:test-matrix
-```
-
-1. Read the UVL and generate all valid configurations (or a representative subset using combinatorial sampling, t-wise or pairwise).
-2. For each configuration, derive a temporary product (`product:derive --dev` in an isolated environment).
+1. Take the valid configurations of the line, all of them or a sample (pairwise or t-wise). `spl:configurations` already enumerates them.
+2. Derive a temporary product for each one (`product:derive --dev` in an isolated environment).
 3. Run `feature:test --unit --integration --functional`.
-4. Report which configurations pass, which fail, and which feature is responsible.
+4. Report which configurations pass, which fail and which feature is responsible.
 
 ```
   Configuration matrix for sample_splent_app
@@ -70,29 +53,16 @@ splent product:test-matrix
   Root cause: splent_feature_reset requires redis at runtime (not declared in UVL).
 ```
 
-### Why it matters
-
-- Finds bugs that no other tool finds, such as implicit dependencies between features that the UVL doesn't capture, or conflicts that only appear in certain combinations.
-- It's the bridge between the formal model and reality.
-
-### Research angle
-
-Publishable as an original contribution, "Automated combinatorial testing of SPL products using UVL-driven configuration sampling", with Flamapy for sampling and SPLENT for derivation and execution.
+It finds what no other tool finds, such as a dependency between features the UVL does not capture, or a conflict that appears only in some combinations. It bridges the formal model and reality, and it is publishable as an original contribution ("Automated combinatorial testing of SPL products using UVL-driven configuration sampling"), with Flamapy for sampling and SPLENT for derivation and execution.
 
 ---
 
-## Option B. Feature Impact Analysis (CI/CD for SPL)
+## Option B. Feature impact analysis across products
 
-When you update a feature (new version, contract change), you currently don't know which products break. You have to test manually.
+Each product's CI checks a feature upgrade in its own pull request. What is missing is one view, before a feature is released, of every product it would break. The existing `feature:impact` works on one product, so this needs another name.
 
-The idea is the following.
-
-```
-splent feature:impact splent_feature_auth
-```
-
-1. Scan all products in the workspace (or a remote registry).
-2. For each product that uses the feature, run pre-flight checks + tests.
+1. Scan every product in the workspace, or in a remote registry.
+2. Run the pre-flight checks and the tests of each product that uses the feature.
 3. Report the impact of the change.
 
 ```
@@ -108,78 +78,48 @@ splent feature:impact splent_feature_auth
   1 safe, 1 needs review, 1 broken.
 ```
 
-### Why it matters
-
-- Turns SPLENT into a **native CI/CD system for SPL**, not a wrapper around a CI service (Forgejo or GitHub Actions), but a tool that understands variability.
-- Essential when you have 5+ products sharing features. Without this, every feature release is a leap of faith.
-
-### Relationship to Option A
-
-Option B is the natural step after A. If you can test one configuration, you can test the impact of a change across all configurations.
+It makes SPLENT a CI system that understands variability, not a wrapper around a CI service, which matters once five or more products share features. It is the natural step after A. If you can test one configuration, you can test the impact of a change across all of them.
 
 ---
 
-## Option C. Visual configurator + remote derivation
+## Option C. Remote derivation
 
-A web frontend with the following flow.
-
-1. You see the UVL model as an interactive tree (features, mandatory/optional, constraints).
-2. You select features by clicking. Constraints propagate in real time (selecting `profile` auto-selects `auth`).
-3. You click "Derive" and SPLENT generates the product on a server or gives you its `deploy/` bundle + image.
-
-### Why it matters
-
-- Makes SPLENT usable by **non-developers**. A product manager could configure a variant without touching the terminal.
-- Integration with UVLHub, feature model visualization, derivation as a service.
-
-### Trade-off
-
-Most visually impressive but least urgent. A well-made CLI is already usable.
+The configurator already turns a selection into commands. The next step is a **Derive** button that generates the product on a server, or hands over its `deploy/` bundle and image, so someone who does not use a terminal can configure and get a variant. It is the most visible option and the least urgent, since the CLI is already usable.
 
 ---
 
 ## Recommendation
 
-**Option A** (combinatorial testing) should come first.
+**Option A** first.
 
-1. All the pieces already exist (UVL + Flamapy for sampling, `product:derive` for derivation, `feature:test` for execution). It's "just" orchestration.
-2. It's the feature nobody has. Neither academic SPL frameworks (they stop at model analysis) nor DevOps tools (they don't understand variability).
-3. Finds real bugs that the formal model doesn't capture.
-4. Publishable as original contribution.
-5. Developers would use it every time they add a feature or change a contract.
+1. The pieces exist (Flamapy and `spl:configurations` for sampling, `product:derive` for derivation, `feature:test` for execution). What remains is orchestration.
+2. Nobody has it. Academic SPL frameworks stop at model analysis, and DevOps tools do not understand variability.
+3. It finds real bugs the formal model does not capture.
+4. It is publishable.
+5. Developers would run it every time they add a feature or change a contract.
 
-Then **Option B** (impact analysis) as the natural follow-up. Then **Option C** (visual configurator) when the audience expands beyond developers.
+Then **Option B**, and **Option C** when the audience grows beyond developers.
 
 ---
 
 ## Implementation sketch for Option A
 
-### New commands
-
 ```
 splent product:test-matrix [--strategy pairwise|all|random] [--max N] [--level unit|integration|functional]
 ```
 
-### Key steps
+1. **Configuration sampling.** Use Flamapy to pick configurations from the UVL.
+   - `all`. Every valid configuration, feasible for small models
+   - `pairwise`. T-wise coverage, the default, which scales to large models
+   - `random`. N random valid configurations
+2. **Isolated derivation.** For each configuration, write a temporary `pyproject.toml` with only the selected features, run `product:derive --dev` in Docker-in-Docker or a worktree, and run `feature:test` at the chosen level.
+3. **Result aggregation.** Collect pass and fail per configuration, find the failing feature, and detect patterns ("every configuration with X and without Y fails").
+4. **Root cause analysis.** When a test fails, diff the failing configuration against passing ones to isolate the feature responsible.
 
-1. **Configuration sampling**. Use Flamapy to enumerate valid configurations from UVL. Support several strategies.
-   - `all`. Every valid configuration (feasible for small models)
-   - `pairwise`. T-wise coverage (default, scales to large models)
-   - `random`. Random N valid configurations
-
-2. **Isolated derivation**. For each configuration, do the following.
-   - Create a temporary `pyproject.toml` with only the selected features
-   - Run `product:derive --dev` in a Docker-in-Docker or worktree-based isolation
-   - Run `feature:test` at the specified level
-
-3. **Result aggregation**. Collect pass/fail per configuration, identify the failing feature, and detect patterns (e.g., "every configuration with feature X and without feature Y fails").
-
-4. **Root cause analysis**. When a test fails, diff the failing configuration against passing ones to isolate the feature responsible.
-
-### Estimated scope
-
-- Flamapy integration, ~200 lines (sampling API)
-- Test orchestration, ~300 lines (derive + test loop with isolation)
-- Reporting, ~150 lines (table output + root cause heuristic)
-- Tests, ~200 lines
-- Total, ~850 lines of new code + 1 new command
+| Part | Estimated size |
+|------|----------------|
+| Flamapy sampling | about 200 lines |
+| Test orchestration (derive and test loop with isolation) | about 300 lines |
+| Reporting (table and root cause heuristic) | about 150 lines |
+| Tests | about 200 lines |
+| Total | about 850 lines and one new command |

@@ -10,15 +10,75 @@ nav_order: 16
 # Release
 {: .no_toc }
 
-Commands for releasing SPLENT packages to the git forge and PyPI.
+The commands that release SPLENT packages to the git forge and PyPI, and the pipeline they share. Every check runs before the first change, and PyPI, the one channel that never takes a version back, is published first.
 
----
+<figure class="splent-figure">
+<svg viewBox="0 0 760 322" role="img" aria-labelledby="rel-fig-title">
+  <title id="rel-fig-title">The release pipeline</title>
+  <defs>
+    <marker id="rel-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
 
-## Table of contents
-{: .no_toc .text-delta }
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">CHECKS, NOTHING IS CHANGED</text>
+  <rect x="20" y="36" width="166" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="103" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Credentials</text>
+  <text x="103" y="82" text-anchor="middle" font-size="12" fill="var(--fg-muted)">for each channel</text>
+  <rect x="204" y="36" width="166" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="287" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Gate, pass one</text>
+  <text x="287" y="82" text-anchor="middle" font-size="12" fill="var(--fg-muted)">forge, PyPI, registries</text>
+  <rect x="388" y="36" width="166" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="471" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Lint and tests</text>
+  <text x="471" y="82" text-anchor="middle" font-size="12" fill="var(--fg-muted)">ruff and the test suite</text>
+  <rect x="572" y="36" width="166" height="60" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="655" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Gate, pass two</text>
+  <text x="655" y="82" text-anchor="middle" font-size="12" fill="var(--fg-muted)">the binding verdict</text>
+  <line x1="188" y1="66" x2="200" y2="66" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+  <line x1="372" y1="66" x2="384" y2="66" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+  <line x1="556" y1="66" x2="568" y2="66" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
 
+  <path d="M 655 98 V 116 H 84 V 144" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+  <text x="740" y="140" text-anchor="end" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">CHANGES, IN THIS ORDER</text>
+
+  <rect x="20" y="148" width="128" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="84" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Bump</text>
+  <text x="84" y="194" text-anchor="middle" font-size="12" fill="var(--fg-muted)">project version</text>
+  <rect x="168" y="148" width="128" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="232" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Commit</text>
+  <text x="232" y="194" text-anchor="middle" font-size="12" fill="var(--fg-muted)">after the hook</text>
+  <rect x="316" y="148" width="128" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <text x="380" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Upload to PyPI</text>
+  <text x="380" y="194" text-anchor="middle" font-size="12" fill="var(--fg-muted)">permanent</text>
+  <rect x="464" y="148" width="128" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="528" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Push and tag</text>
+  <text x="528" y="194" text-anchor="middle" font-size="12" fill="var(--fg-muted)">forge release</text>
+  <rect x="612" y="148" width="128" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="676" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Post hook</text>
+  <text x="676" y="194" text-anchor="middle" font-size="12" fill="var(--fg-muted)">image or snapshot</text>
+  <line x1="150" y1="178" x2="164" y2="178" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+  <line x1="298" y1="178" x2="312" y2="178" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+  <line x1="446" y1="178" x2="460" y2="178" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+  <line x1="594" y1="178" x2="608" y2="178" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+
+  <path d="M 20 220 v 8 H 296 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <text x="158" y="250" text-anchor="middle" font-size="12" fill="var(--fg)">local, nothing published yet</text>
+
+  <path d="M 464 220 v 8 H 740 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <line x1="602" y1="228" x2="602" y2="258" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rel-arrow)"/>
+  <rect x="482" y="262" width="240" height="50" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <text x="602" y="283" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">release:resume</text>
+  <text x="602" y="301" text-anchor="middle" font-size="12" fill="var(--fg-muted)">when a step here fails</text>
+</svg>
+<figcaption>A refusal before the first change leaves nothing behind. A failure after the upload is finished with release:resume, at the same version.</figcaption>
+</figure>
+
+<details open markdown="block">
+  <summary>Table of contents</summary>
+  {: .text-delta }
 1. TOC
 {:toc}
+</details>
 
 ---
 
@@ -32,69 +92,34 @@ Commands for releasing SPLENT packages to the git forge and PyPI.
 | [`product:release`](/cli/product/release) | One product, Docker image included |
 | [`release:resume`](/cli/release/resume) | Nothing new. Finishes an interrupted release |
 
-The first four share the same pipeline from `services/release.py`. Each
-adds its own specifics, contract inference for features, Docker for
-products.
+The first four run the pipeline of `services/release.py`, each with its own additions (the contract for features, the image for products). Without a version they open a **semver wizard**. It reads the current version, the highest of the forge's tags, the local tags and `pyproject.toml`, and offers patch, minor, major or cancel. [`feature:release --dry-run`](/cli/feature/release#dry-run) rehearses a feature release without changing anything.
 
-When invoked without an explicit version they run an interactive **semver
-wizard** that reads the current version (the highest of the forge's tags,
-the local tags and `pyproject.toml`) and offers patch, minor, major, or
-cancel.
+The forge is [git.splent.io](https://git.splent.io) unless `SPLENT_FORGE_HOST` says otherwise, `github.com` included. Its channel is called `forge` (`--no-forge`, `channels = ["forge"]`) whichever forge it is. `channels = ["github"]` is read as `forge`, and `--no-github` is a hidden alias of `--no-forge`.
 
-The forge is [git.splent.io](https://git.splent.io) unless
-`SPLENT_FORGE_HOST` says otherwise (`github.com` included). Its channel is
-called `forge` (`--no-forge`, `channels = ["forge"]`) whichever forge that
-is. It was called `github` while the features lived on GitHub, and the old
-names still work. `channels = ["github"]` is read as the forge, and
-`--no-github` is a hidden alias of `--no-forge` that says it was renamed.
-
-[`feature:release --dry-run`](/cli/feature/release#dry-run) rehearses a
-feature release without changing anything.
-
-Publishing a feature needs no account and no token beyond your own forge
-and PyPI credentials. There is nothing to log in to, and the tag is the
-publication. [`splent login`](/cli/marketplace/login) is only for
-[`spl:publish`](/cli/spl/publish), which is a different thing.
+Releasing a feature needs your forge and PyPI credentials and nothing else, since the tag is the publication. [`splent login`](/cli/marketplace/login) is only for [`spl:publish`](/cli/spl/publish).
 
 ---
 
 ## The pipeline
 
-The order below is the pipeline, and the position of the PyPI upload is
-deliberate.
-
-1. Validate the environment, meaning the credentials the enabled channels
-   need are present.
-2. **Channel gate, pass one.** Cheap and early, so a bad token or an
-   already published version costs seconds instead of a full test run.
-   When the upload would create a **new** PyPI project, the
-   [new-project budget](#pypi-new-project-limits) is checked here too, so
-   a release that has to stop does so before the test run.
-3. Lint and tests.
-4. **Channel gate, pass two.** The binding one, so the verdict acted on is
-   seconds old rather than minutes. The new-project budget is checked
-   again, and if the release had to wait for it the gate runs once more.
-
-Everything below this line changes something.
-
-5. Update the version in `pyproject.toml`, local and revertible. Only
-   `[project].version` is written.
-6. Optional pre-commit hook, for instance regenerating the contract.
-7. Commit, still local.
+1. **Credentials.** The ones the enabled channels need must be present.
+2. **[Channel gate](#the-channel-gate), pass one.** Cheap and early, so a bad token or a version already published costs seconds, not a test run. When the upload would create a new PyPI project, the [new-project budget](#pypi-new-project-limits) is checked here too.
+3. **[Lint and tests](#pre-release-gate-lint--tests).**
+4. **Channel gate, pass two.** The binding one, so the verdict acted on is seconds old. The budget is checked again, and after a wait for it the gate runs once more.
+5. **Version bump.** Only `[project].version` in `pyproject.toml` is written. Other version keys, such as the SPL pin in `[tool.splent.spl_model]`, are left alone.
+6. **Pre-commit hook**, when the command has one, for instance regenerating the contract.
+7. **Commit**, still local. It takes every change to tracked files and the files the release created. Files that were untracked before the release started are left out.
 8. **Build and upload to PyPI.**
-9. Push the branch, push the tag, create the release on the forge.
-10. Optional post hook, the feature snapshot or the Docker image.
+9. **Push** the branch and the tag, and create the release on the forge.
+10. **Post hook**, when the command has one, the feature snapshot or the Docker image.
+11. **Asks the marketplace index to rebuild**, best effort. A failure here is reported and never fails the release.
 
-A PyPI version can never be replaced or removed. A tag that was never
-pushed costs nothing. Uploading first means a PyPI refusal, including the
-rate limit on creating a new project, leaves nothing published anywhere
-and no divergence to repair. The reverse order is what put thirteen
-features tagged on the forge with nothing on PyPI.
+PyPI goes first because a PyPI version can never be replaced or removed, while a tag never pushed costs nothing. A PyPI refusal, the new-project rate limit included, leaves nothing published anywhere.
 
-If a step after the upload fails, the run exits non zero, calls the result
-a divergence in those words, and prints the
-[`release:resume`](/cli/release/resume) command that finishes the job
-without bumping the version.
+### When a step after the first publication fails
+{: #divergence }
+
+From the upload on, a failed step (the push of `main`, the tag, the forge release, the snapshot or the image) leaves the channels out of step. The run exits non-zero, calls it a divergence and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
 
 ```
   error: <name> v<x.y.z> is already on PyPI and origin/main, and a later step failed.
@@ -102,20 +127,11 @@ without bumping the version.
     splent release:resume <target> [flags]
 ```
 
-This covers every step after the first publication. That is the push of
-`main`, the tag, the release on the forge, the feature snapshot and the
-Docker image. With `--no-pypi` the first publication is the push of
-`main`, so a failed push of `main` publishes nothing and is not a
-divergence. The `release:resume` command printed carries the same
-`--no-pypi`, `--no-forge` or `--no-docker` as the run, each once, for
-example `splent release:resume splent_feature_team --no-pypi`.
+With `--no-pypi` the first publication is the push of `main`, so a failed push of `main` publishes nothing and is not a divergence. The printed command carries the run's `--no-pypi`, `--no-forge` or `--no-docker`, each once, for example `splent release:resume splent_feature_team --no-pypi`.
 
 ### The version bump
 
-Step 5 writes only `[project].version`. Other version keys, such as the
-SPL model pin in `[tool.splent.spl_model]`, are left alone. A
-`pyproject.toml` with no version under `[project]` is refused before
-anything is written.
+Only `[project].version` is written. A `pyproject.toml` with no version there is refused before anything is written.
 
 ```
   error: no version under [project] in <path>, so there is nothing to bump.
@@ -124,92 +140,44 @@ anything is written.
 
 ### Pushes and fetches
 
-The pushes and fetches of step 9 never wait for a password or passphrase
-prompt. They give up after 10 minutes.
+The pushes and fetches of step 9 never wait for a password or passphrase prompt, and give up after 10 minutes. After the upload this is a divergence like any other.
 
 ```
   error: the push to origin/main did not finish within 10 minutes.
 ```
-
-After the upload, such a timeout is reported as a divergence, like any
-other failure of those steps.
 
 ---
 
 ## The channel gate
 {: #the-channel-gate }
 
-A release refuses to start unless every channel it publishes to would
-accept it **right now**. Before the first mutation, for this exact
-repository, package version and image, the gate answers one question.
-
-> Will the forge accept a push, a tag and a release, will PyPI accept this
-> upload, and will every registry the product image goes to accept it?
-
-Every answer is one of three things and never anything else.
+Before the first change, for this exact repository, version and image, the gate asks whether the forge will accept a push, a tag and a release, whether PyPI will accept the upload, and whether every registry the product image goes to will accept it. Each channel gets one of three verdicts.
 
 | Verdict | Meaning |
 |---------|---------|
 | ready | Verified, go ahead |
-| blocked | A refusal, with the channel named and the cause separated into credentials versus rate limit |
-| skipped | You deliberately took this channel out of the release, and the pipeline publishes **nothing** there |
+| blocked | A refusal, naming the channel and whether the cause is credentials or a rate limit |
+| skipped | You took the channel out of this release, and nothing is published there |
 
-**Doubt counts as blocked.** A false green costs a permanent divergence, a
-false red costs waiting. A 429 is never reported as a credential problem
-and a 401 is never reported as a rate limit, because waiting will not fix
-a token and a new token will not fix a window.
+**Doubt counts as blocked.** A 429 is never reported as a credential problem and a 401 never as a rate limit, since waiting will not fix a token and a new token will not fix a window. When the gate refuses, nothing is changed and the command says so.
 
-What the gate refuses on.
+It refuses on
 
-- No forge token (`SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN` as a fallback), a
-  token that cannot push to the repository, or an archived repository. An
-  exhausted API budget for the token is reported as a rate limit.
-- A VERSION that is not MAJOR.MINOR.PATCH, for example `1.11`, `v2`,
-  `latest` or `1.2.3rc1`. It is refused before anything else runs, with
-  exactly these two lines.
-
+- **The forge.** No token (`SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`), a token that cannot push to the repository, or an archived repository. An exhausted API budget is reported as a rate limit.
+- **A version that is not MAJOR.MINOR.PATCH**, such as `1.11`, `v2`, `latest` or `1.2.3rc1`. Pre-release suffixes are not accepted. It is refused before anything else runs, and `feature:release --dry-run` lists it under `A real release would be refused right now`.
   ```
     error: '<version>' is not a release version. Use MAJOR.MINOR.PATCH, for example 1.4.0 or v1.4.0.
     Nothing was changed.
   ```
+- **A version lower than the newest tag**, or one that cannot be compared with it. A tag cannot be taken back.
+- **A tag that already exists.** That version was released, so the answer is `release:resume`.
+- **PyPI.** Credentials missing, rejected or scoped to another project, a 429, or a version already on PyPI.
+- **An [image registry](/cli/product/release#image-registries)** the product image must go to, with credentials missing or rejected, or unreachable. A mirror that is not ready is named in a hint and left out instead.
+- **A previous release that never finished.** Bumping past it burns a version number, so it is refused unless you pass `--allow-unfinished`. A version released with `--no-pypi` is not unfinished, since its forge release says so and the gate reads it back. A version with no forge release at all is unfinished. The refusal ends with two hints, to re-run with `--allow-unfinished` (in the wizard, `If that version is never going to be finished, re-run with the new version given explicitly and --allow-unfinished.`) and `A package that never publishes to one of the channels declares it once in [tool.splent.release] channels in its pyproject.toml.`
 
-  Pre-release suffixes are not accepted. [`feature:release
-  --dry-run`](/cli/feature/release#dry-run) lists the same refusal under
-  `A real release would be refused right now`.
-- A version **lower** than the newest tag already on the repo. A tag
-  cannot be taken back, so a version that goes backwards is permanent. A
-  version that cannot be compared with that tag is refused as well.
-- A tag that already exists. That version was released before, so the
-  answer is `release:resume`, not a new number.
-- PyPI credentials missing, rejected, or scoped to another project, or
-  PyPI answering 429.
-- A version already on PyPI, which PyPI never accepts twice.
-- For a product, an [image registry](/cli/product/release#image-registries)
-  the image must go to whose credentials are missing or rejected, or that
-  cannot be reached. A mirror that is not ready is named in a hint and
-  left out of the release instead.
-- **A previous release that never finished.** Bumping past it burns a
-  version number and leaves the old one broken, so it is a refusal unless
-  you pass `--allow-unfinished`. A version released with `--no-pypi` is
-  not unfinished. Its release on the forge says it is not published on
-  PyPI on purpose, and the gate reads that back. A version with no
-  release on the forge at all still counts as unfinished. The refusal
-  ends with two hints. The first tells you to re-run with
-  `--allow-unfinished` if that version is never going to be finished. The
-  wizard's version of it reads `If that version is never going to be
-  finished, re-run with the new version given explicitly and
-  --allow-unfinished.` The second reads `A package that never publishes
-  to one of the channels declares it once in [tool.splent.release]
-  channels in its pyproject.toml.` See [Declaring
-  channels](#declaring-channels).
+### The PyPI probe
 
-The PyPI probe names the project and version, so the upload form is
-validated for them and a project scoped token that is not scoped to this
-project is caught in advance. It posts an upload with no file, so it
-publishes nothing. That same missing file is why no probe can see the
-limit on **creating** a project. PyPI refuses a fileless upload before it
-ever looks the project up. So when the upload would create the project the
-gate does not claim more than it knows. The line reads
+The probe posts an upload with no file, naming the project and version, so it publishes nothing and still catches a token scoped to another project. PyPI refuses a fileless upload before it looks the project up, so no probe can see the limit on creating a project. When the upload would create one, the verdict is *unproven*.
 
 ```
   pypi     ready, credentials accepted, <package> does not exist yet so this upload would create the project
@@ -217,119 +185,82 @@ gate does not claim more than it knows. The line reads
            Local ledger: 3 of 18 new projects used this hour.
 ```
 
-and the verdict counts as *unproven*. The creation itself is paced from a
-local ledger, see [PyPI new-project limits](#pypi-new-project-limits).
-Because PyPI goes first, an unproven verdict is safe, and the pipeline says
-so before the first mutation.
+The creation is paced from a [local ledger](#pypi-new-project-limits). Since PyPI goes first, an unproven verdict is safe, and the pipeline says so before the first change.
 
-Nothing is mutated when the gate refuses. No version bump, no commit, no
-tag, no release, and the command says so.
+---
+
+## Pre-release gate (lint + tests)
+
+Before any irreversible step, every release command lints and tests what it releases, and stops with nothing changed when either fails.
+
+| Command | Lint | Tests |
+|---------|------|-------|
+| `release:cli`, `release:framework` | `ruff check` and `ruff format --check`, as [`splent lint`](/cli/testing/linter) | `pytest` in the package directory |
+| `feature:release` | the same | [`feature:test`](/cli/feature/test) |
+| `product:release` | the same | [`product:test`](/cli/product/test) |
+
+Fix the issues (`splent lint --fix` handles formatting) and run it again.
+
+{: .warning }
+> For emergencies only, every release command accepts `--skip-checks` to skip lint and tests. It does not skip the channel gate.
 
 ---
 
 ## Declaring channels
 
-A package that never goes to PyPI, a private feature for instance,
-declares it once in its own `pyproject.toml`.
+A package that never goes to PyPI, a private feature for instance, says so once in its `pyproject.toml`.
 
 ```toml
 [tool.splent.release]
 channels = ["forge"]
 ```
 
-Silence means the default, the forge and PyPI. `"github"`, the channel's old name, is read as `"forge"`. Anything present but unusable,
-a misspelled key or an unknown channel name, is an **error** rather than a
-fallback. Publishing to more channels than the author asked for is the
-unrecoverable direction.
+Without the table, the channels are the forge and PyPI. `"github"` is read as `"forge"`. A misspelled key or an unknown channel name is an error, never a fallback, since publishing to more channels than intended cannot be undone.
 
-A product has two more keys in the same table, read by `product:release`
-and `release:resume`. `registries` and `mirrors` say where its image goes,
-the forge's container registry when the product says nothing. See
-[Image registries](/cli/product/release#image-registries).
+A product has two more keys in the same table, `registries` and `mirrors`, for where its image goes. See [Image registries](/cli/product/release#image-registries).
 
-Every release command also takes `--no-forge` and `--no-pypi` for a
-single run (`--no-forge` turns the forge channel off, whichever forge
-it is). Those are a different thing from a declaration, since they
-create an asymmetry nobody can see from the repository, so they are
-confirmed out loud before anything happens and refused when there is
-nobody to ask.
+`--no-forge` and `--no-pypi` turn a channel off for one run. Nobody can see that choice in the repository, so it is confirmed out loud before anything happens, and refused when there is nobody to ask.
 
 ---
 
 ## PyPI new-project limits
 {: #pypi-new-project-limits }
 
-Uploading a new version of a project that already exists on PyPI is not
-limited here. **Creating** a project is. Releasing a batch of features
-that were never on PyPI used to run into it on the 21st, and hammering the
-endpoint after that only kept the window full.
+A new version of an existing project is not limited. Creating a project is.
 
-### What PyPI enforces
-
-Read from the warehouse source (PyPI's server), checked 2026-09-29.
-
-| Limit | Default |
-|-------|---------|
+| PyPI limit | Default |
+|------------|---------|
 | New projects per user | 20 per hour |
 | New projects per IP | 40 per hour |
 | New projects per organization | 10 per day |
 
-- It is a **moving window**. Each creation leaves the window exactly one
-  window after it happened.
-- A **rejected** attempt is not counted, so waiting is always enough, and
-  retrying early costs nothing but another refusal.
-- The refusal is HTTP 429 with the message `Too many new projects created`.
-- An upload through twine carries no organization, so it is metered per
-  user and per IP. The organization limit applies to projects created
-  inside a PyPI organization.
-- PyPI only consults the limiter once the upload carries a file, which is
-  why no probe can see it in advance.
+These come from PyPI's server source (warehouse), checked 2026-09-29.
 
-### What SPLENT does about it
+- The window moves. Each creation leaves it exactly one window later.
+- A rejected attempt is not counted, so waiting is always enough.
+- The refusal is HTTP 429 with `Too many new projects created`.
+- A twine upload carries no organization, so it is metered per user and per IP. The organization limit applies to projects created inside a PyPI organization.
 
-SPLENT keeps a **margin of 2** below PyPI's numbers, because it only knows
-what this machine created, not a project made from the web UI or another
-machine in the same hour. By default that is **18 new projects per hour**
-and, when an organization is configured, **8 per day** in it. The per IP
-limit is never the binding one for a single machine and is not tracked.
+### What SPLENT does
 
-Every successful creation is written to a ledger.
+SPLENT stops 2 below PyPI's numbers, since it only knows what this machine created. That is **18 new projects per hour**, and **8 per day** in an organization when one is configured. The per IP limit never binds a single machine and is not tracked.
 
-```
-<WORKING_DIR>/.splent/pypi_creations.json     (~/.splent/ outside a workspace)
-```
+Every creation, and every real 429, is written to a ledger, `<WORKING_DIR>/.splent/pypi_creations.json` (`~/.splent/` outside a workspace), next to the [credential store](/cli/marketplace/login#where-the-token-is-stored). Entries older than a day are dropped, and an unreadable file is reported and treated as empty.
 
-It lives next to the [credential store](/cli/marketplace/login) for the
-same reason. The container home is recreated on every rebuild, the
-workspace is not. Entries older than a day are dropped, and an unreadable
-file is reported and treated as empty. A real 429 is recorded in it too,
-so the next release knows PyPI said no until a given time.
+When a release would create a project, the pipeline asks the ledger at both gate passes, before anything changes.
 
-When a release would create a new project, the pipeline asks the ledger
-at gate pass one and again at pass two, both before anything is changed.
-
-- There is room. One line and the release goes on.
-
+- **There is room.** One line, and the release goes on.
   ```
     pypi     <package> is a new project, 3 of 18 creations used this hour (ledger /workspace/.splent/pypi_creations.json)
   ```
-
-- The wait is **65 minutes or less** (one full window is the longest the
-  per user limit can ask for). The release waits on its own, with a
-  countdown, rewritten every second on a terminal and printed once a
-  minute in a log.
-
+- **The wait is 65 minutes or less**, one full window at most. The release waits with a countdown, rewritten every second on a terminal and printed once a minute in a log.
   ```
     pypi     <package> would be a NEW project on PyPI, and <reason>.
     pypi     waiting for PyPI's new-project window, until 2026-09-30 14:05:12 UTC
     pypi     12 min 30 s left
     pypi     window open, continuing
   ```
-
-- The wait is longer (the per organization day). The release **stops**,
-  exits non zero and says when to come back. Nothing was changed, no
-  version bump, no commit, no tag, no release.
-
+- **The wait is longer**, the organization's day. The release stops with nothing changed and says when to come back. With `--wait` it waits however long it takes. Ctrl+C during the countdown stops with the same advice.
   ```
     error: PyPI would refuse creating <package> now (HTTP 429, too many new projects).
     New projects are allowed again at <time>, in <duration>.
@@ -337,62 +268,19 @@ at gate pass one and again at pass two, both before anything is changed.
     Retrying earlier only earns another refusal. Pass --wait to wait here instead.
   ```
 
-  With **`--wait`** the release waits however long it takes instead.
-  Interrupting the countdown with Ctrl+C stops with the same advice.
-
-If PyPI still answers `Too many new projects created` during the upload
-(a creation the ledger could not see), the pipeline takes the wait from
-PyPI's `RateLimit` header, or from the ledger, or one full hour when
-neither says anything, waits it out **once** under the same rules, and
-uploads again **once**. If that is refused too, it stops, says it is a
-rate limit and not a credential problem, and prints the
-[`release:resume`](/cli/release/resume) command. In the release pipeline
-nothing has been pushed at that point, so the channels have not diverged.
-
-`release:resume` applies the same budget before it builds anything, when
-the version it finishes would create the project.
-
-### Settings
+If PyPI still answers `Too many new projects created` during the upload, the pipeline takes the wait from PyPI's `RateLimit` header, or the ledger, or one hour, waits once under the same rules and uploads once more. If that fails too, it stops, says it is a rate limit, and prints the `release:resume` command. Nothing was pushed, so nothing diverged. `release:resume` applies the same budget before it builds a version that would create the project.
 
 | Variable | Default | Effect |
 |----------|---------|--------|
 | `SPLENT_PYPI_CREATE_PER_HOUR` | `20` | PyPI's per user hourly limit. SPLENT stops 2 below it |
 | `SPLENT_PYPI_CREATE_PER_DAY_ORG` | `10` | PyPI's per organization daily limit. SPLENT stops 2 below it |
-| `SPLENT_PYPI_ORGANIZATION` | unset | The PyPI organization new projects are created in. Enables the daily limit |
-| `SPLENT_PYPI_LEDGER` | see above | Path of the ledger file |
+| `SPLENT_PYPI_ORGANIZATION` | unset | The PyPI organization new projects are created in. Turns the daily limit on |
+| `SPLENT_PYPI_LEDGER` | see above | The ledger's path |
 
-Set the limits only if PyPI changes them. They describe PyPI, not a
-preference.
-
----
-
-## Pre-release gate (lint + tests)
-
-Before any irreversible step, every release command lints and tests the
-entity being released and aborts if either fails.
-
-- **Lint**. `ruff check` + `ruff format --check` on the entity directory
-  (the same as [`splent lint`](/cli/testing/linter)).
-- **Tests**. The entity's own test suite.
-
-  | Command | Tests run |
-  |---------|-----------|
-  | `release:cli` / `release:framework` | `pytest` in the package directory |
-  | `feature:release` | [`feature:test`](/cli/feature/test) |
-  | `product:release` | [`product:test`](/cli/product/test) |
-
-A failure aborts the release **with no changes made**. Nothing is
-committed, tagged, or published. Fix the issues (try `splent lint --fix`
-for formatting) and re-run.
-
-{: .warning }
-> For emergencies only, every release command accepts `--skip-checks` to
-> bypass lint and tests. It does **not** bypass the channel gate.
+Change the limits only if PyPI changes them.
 
 ---
 
-## Afterwards
+## See also
 
-[`check:releases`](/cli/check/releases) compares git tags against PyPI
-releases for the whole workspace and names anything that diverged, or that
-it could not check.
+- [`check:releases`](/cli/check/releases) compares git tags with PyPI releases across the workspace and names anything that diverged or could not be checked.

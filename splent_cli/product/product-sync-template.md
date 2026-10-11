@@ -10,61 +10,16 @@ nav_order: 9
 # product:sync-template
 {: .no_toc }
 
-Apply template updates to SPLENT-owned product files without touching developer code.
+Brings the SPLENT-owned files of a product (scripts, entrypoints, Dockerfiles, env templates and CI workflows) up to the current templates, without touching your code. [`product:drift`](/cli/product/drift) shows what would change.
 
 ---
 
-## Usage
+## Example
 
-```
-splent product:sync-template [<product_name>] [--scripts] [--entrypoints] [--docker] [--ci] [--dry-run] [--yes]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `<product_name>` | Optional. Product to update. Defaults to the active product (`SPLENT_APP`). |
-| `--scripts` | Update only `scripts/`. |
-| `--entrypoints` | Update only `entrypoints/`. |
-| `--docker` | Update only `docker/` files. |
-| `--ci` | Update only the forge workflows in `.forgejo/workflows/`. |
-| `--dry-run` | Show what would change without writing any files. |
-| `--yes` | Skip the confirmation prompt. |
-
----
-
-## Examples
-
-Update all SPLENT-owned files (with confirmation).
-
-```
+```bash
+splent product:sync-template myapp --dry-run
 splent product:sync-template myapp
 ```
-
-Preview changes without applying them.
-
-```
-splent product:sync-template myapp --dry-run
-```
-
-Update only shell scripts.
-
-```
-splent product:sync-template myapp --scripts
-```
-
-Add or update only the CI workflows.
-
-```
-splent product:sync-template myapp --ci
-```
-
-Non-interactive (CI/scripts).
-
-```
-splent product:sync-template myapp --yes
-```
-
-### Example output
 
 ```
   Files to update (3):
@@ -82,29 +37,51 @@ splent product:sync-template myapp --yes
   Done.
 ```
 
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `<product_name>` | The product to update. Default, the active product (`SPLENT_APP`). |
+| `--scripts` | Only `scripts/`. |
+| `--entrypoints` | Only `entrypoints/`. |
+| `--docker` | Only the files of `docker/`. |
+| `--ci` | Only the workflows in `.forgejo/workflows/`. |
+| `--dry-run` | Show what would change and write nothing. |
+| `--yes` | Do not ask for confirmation. |
+
+Without a group flag it updates every group.
+
 ---
 
-## Description
+## What it does
 
-Re-renders the current templates and overwrites only the files that have changed. A SPLENT-owned file that a newer CLI introduced and the product does not have yet is created, and listed as `(new file)`. It never touches developer-owned files.
-
-**Files that can be updated**.
+It renders the current templates, lists the files that differ, asks, and writes only those, atomically, so an interrupted sync never leaves a half-written file. A SPLENT-owned file the product lacks is created and listed as `(new file)`.
 
 | Group | Files | Flag |
 |-------|-------|------|
-| `scripts/` | 10 numbered setup/startup scripts | `--scripts` |
+| `scripts/` | The 10 numbered setup and startup scripts | `--scripts` |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` | `--entrypoints` |
-| `docker/` | `Dockerfile.{name}.dev/prod`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod.dockerignore`, `.env.*.example` | `--docker` |
+| `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.prod`, their `.dockerignore` files, `.env.*.example` | `--docker` |
 | `.forgejo/workflows/` | `splent-validate.yml`, `splent-upgrade.yml` | `--ci` |
 
-**Never touched**.
-- `src/{name}/config.py`, `errors.py`, `logging.py`
-- `src/{name}/templates/`, `src/{name}/static/`
-- `pyproject.toml`, `docker-compose.*.yml`
+It never touches `src/{name}/config.py`, `errors.py`, `logging.py`, `src/{name}/templates/`, `src/{name}/static/`, `pyproject.toml` or `docker-compose.*.yml`.
 
-Files are written atomically, so an interrupted sync never leaves a half-written file.
+After syncing `--scripts` or `--docker`, rebuild the containers with `product:derive --dev`, and sync `--docker` before the next `product:build` or `product:release`, since the production image is built from these files. [`product:release`](/cli/product/release#deployable-guard) refuses a production Dockerfile that cannot build from the repository.
 
-`<product_name>` must be a product name (a lowercase identifier) for a product directly under the workspace, whose `pyproject.toml` has `[tool.splent]` and no `[tool.splent.contract]`. Paths, names of SPLENT repositories and directories that are not products are refused with one of these errors.
+## Continuous integration
+{: #continuous-integration }
+
+`--ci` writes the two Forgejo Actions workflows of [`product:create`](/cli/product/create#continuous-integration). A product without them gets both as `(new file)`. Commit and push them with the product.
+
+```bash
+splent product:sync-template myapp --ci
+```
+
+They are rendered from `upgrade_schedule` under `[tool.splent.ci]` (`0 6 * * 1`, Mondays at 06:00 UTC, when unset) and the forge host `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features and open the pull request. Run `--ci` again after changing either.
+
+## Errors
+
+`<product_name>` must be a lowercase identifier naming a directory directly under the workspace whose `pyproject.toml` has `[tool.splent]` and no `[tool.splent.contract]`. Paths, SPLENT repositories and other directories are refused.
 
 ```
 Error: '<name>' is not a valid product name. Use lowercase letters, digits and underscores, starting with a letter or underscore, for example my_shop.
@@ -116,27 +93,6 @@ Error: '<name>' is not a SPLENT product: <reason>.
 
 The reason is one of `it has no pyproject.toml`, `its pyproject.toml cannot be read`, `its pyproject.toml has no [tool.splent] table` or `its pyproject.toml declares [tool.splent.contract], so it is a feature`.
 
----
+## See also
 
-{: .note }
-> Products created with an older CLI keep their old scripts and Dockerfiles until they are synced. Three recent fixes only reach an existing product this way. Automatic seeding of a fresh development database (`scripts/03_initialize_migrations.sh` and `scripts/04_handle_migrations.sh`), `pytest` in the dev image (`docker/Dockerfile.<name>.dev` installs `splent_framework[dev]`), and a dev image that is not rebuilt on every derive (`docker/Dockerfile.<name>.dev` copies only the `pyproject.toml` files, and `scripts/00_install_features.sh` installs every feature in one pip call). Run `splent product:sync-template <product> --scripts --docker`, then rebuild the containers with `product:derive --dev`.
->
-> The production image has the same rule. The production dockerignore (`docker/Dockerfile.<name>.prod.dockerignore`, which keeps env files out of the released image), the `--prod` asset compile and the env-file delete in `docker/Dockerfile.<name>.prod` also reach an existing product only through `product:sync-template --docker`. Sync before the next `product:build` or `product:release`.
-
-## Continuous integration
-{: #continuous-integration }
-
-`--ci` writes the two Forgejo Actions workflows that [`product:create`](/cli/product/create#continuous-integration) gives every new product, `.forgejo/workflows/splent-validate.yml` and `.forgejo/workflows/splent-upgrade.yml`. A product created with an older CLI has neither, so the first run lists both as `(new file)`. Commit and push them with the product.
-
-```
-splent product:sync-template myapp --ci
-```
-
-`splent-validate.yml` checks every push to `main` and every pull request as a configuration of the product line (`product:resolve --prod --strict`, `product:validate`, `product:build --no-image`). `splent-upgrade.yml` runs on a schedule and opens a pull request when newer feature releases install together and keep the product valid. Neither releases or deploys anything. Merging and running `splent product:release` stay a person's decision.
-
-The workflows are rendered from the product's settings, so run `--ci` again after changing them. That covers `upgrade_schedule` under `[tool.splent.ci]` in `pyproject.toml` (a cron expression, `0 6 * * 1`, Mondays at 06:00 UTC, when unset) and the forge host, `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features anonymously and to open the pull request. A plain `product:sync-template` without flags updates the workflows together with the other groups.
-
-## Pairs well with
-
-- `product:drift`. Inspect what has drifted before syncing.
-- `feature:sync-template`. Same workflow for individual features.
+- [`feature:sync-template`](/cli/feature/sync-template) does the same for a feature.

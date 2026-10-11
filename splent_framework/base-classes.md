@@ -9,15 +9,17 @@ nav_order: 5
 
 # Architecture layers
 
-Every SPLENT feature follows a layered architecture. Each layer has a clear responsibility.
+Every SPLENT feature is built in layers, and each one talks only to the layer below it.
 
 ```
 Route (HTTP)  →  Service (logic)  →  Repository (data)  →  Model (DB)
 ```
 
-- [Blueprints](/framework/architecture-layers/blueprints). HTTP routing and asset serving
-- [Services](/framework/architecture-layers/services). Business logic, no HTTP concerns
-- [Repositories](/framework/architecture-layers/repositories). Database access, one per model
-- [Seeders](/framework/architecture-layers/seeders). Initial and test data population
+| Layer | Base | Does |
+|-------|------|------|
+| [Blueprints](/framework/architecture-layers/blueprints) | `create_blueprint` | HTTP routing and asset serving |
+| [Services](/framework/architecture-layers/services) | `BaseService` | Business logic, no HTTP concerns |
+| [Repositories](/framework/architecture-layers/repositories) | `BaseRepository` | Database access, one per model |
+| [Seeders](/framework/architecture-layers/seeders) | `BaseSeeder` | Initial and test data, run by `db:seed` |
 
-Each layer only talks to the one below it. Routes never touch the DB directly. Services never produce HTTP responses. Repositories never contain business rules.
+Routes never touch the database directly, services never produce HTTP responses, and repositories never contain business rules.

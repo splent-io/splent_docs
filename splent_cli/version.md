@@ -10,41 +10,15 @@ nav_order: 23
 # version
 {: .no_toc }
 
-Show a complete version snapshot of the SPLENT workspace.
+Shows a version snapshot of the workspace, with a fingerprint. Two workspaces with the same fingerprint have the same versions, so paste it when you report a bug or compare environments.
 
 ---
 
-## Usage
+## Example
 
 ```
-splent version [--json]
+splent version
 ```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--json` | Output in JSON format (useful for CI and scripting). |
-
----
-
-## Description
-
-Displays the full version state of the workspace in a single view.
-
-- `splent_cli` and `splent_framework` versions, read directly from their `pyproject.toml` files in the workspace (always up to date, regardless of when the editable install was last run)
-- Python version
-- Active product and its version
-- Every feature declared in `[tool.splent].features`, with its pinned version (or `editable`) and where it was found, in the cache, at the workspace root (an editable feature), or nowhere
-- A short **fingerprint**, an 8-character hash of the entire version state
-
-{: .important }
-Two workspaces with the same fingerprint are identical in terms of versions. Use it when reporting bugs or comparing environments.
-
-
-### Example output
 
 ```
 SPLENT workspace snapshot
@@ -63,7 +37,11 @@ SPLENT workspace snapshot
   Fingerprint  7c2e91af
 ```
 
-### JSON output
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--json` | Print JSON, for CI and scripts. |
 
 ```
 splent version --json
@@ -101,19 +79,19 @@ splent version --json
 
 ---
 
-## Version source
+## What it shows
 
-CLI and Framework versions are read directly from their `pyproject.toml` files in the workspace, not from installed package metadata. This ensures the version shown is always current, even if the editable install has not been refreshed since the last version bump.
+| Line | Source |
+|------|--------|
+| CLI and Framework | Their `pyproject.toml` in the workspace, so the value is right even when the editable install was not refreshed. Without a local source, `importlib.metadata`, and `unknown` when neither is there |
+| Python | The running interpreter |
+| Product | The active product and its version |
+| Features | Every feature in `[tool.splent].features`, with its pinned version or `editable`, and where it was found. `location` in JSON is `cache`, `workspace` or `missing` |
+| Fingerprint | An 8-character hash of the whole version state |
 
-If there is no local source (e.g. installed from PyPI), `importlib.metadata` is used as a fallback, and `unknown` is shown when neither is available.
+## Special cases
 
-`location` in the JSON output is `cache`, `workspace` or `missing`. A feature
-that is declared but found nowhere shows `✖ not found` in the text output.
-With no product selected, `product` is `null` and `features` is empty.
-
-If `SPLENT_APP` names a directory that does not exist, the text output shows
-`Product  <name>  ✖ not found` and the JSON has `"found": false`. If the
-product's `pyproject.toml` is not valid TOML, the command still exits 0. It
-prints `⚠ <path>/pyproject.toml is not valid TOML (<parser error>); features could not be read.`
-in place of the feature list, and puts the same text in `warning` with
-`features` empty. `warning` is `null` when everything could be read.
+- **No product selected.** `product` is `null` and `features` is empty.
+- **A declared feature found nowhere.** The text output shows `✖ not found`.
+- **`SPLENT_APP` names a directory that does not exist.** The text shows `Product  <name>  ✖ not found` and the JSON has `"found": false`.
+- **The product's `pyproject.toml` is not valid TOML.** The command still exits 0. It prints `⚠ <path>/pyproject.toml is not valid TOML (<parser error>); features could not be read.` instead of the features, and puts the same text in `warning` with `features` empty. Otherwise `warning` is `null`.

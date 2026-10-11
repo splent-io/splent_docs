@@ -10,38 +10,7 @@ nav_order: 9
 # spl:compare
 {: .no_toc }
 
-Compare two products in the workspace by their feature sets (what they **share**
-and what is **specific** to each).
-
----
-
-## Usage
-
-```
-splent spl:compare <product_a> <product_b>
-```
-
-Runs in detached mode (no product selected).
-
----
-
-## Description
-
-Reads every feature list in each product's `pyproject.toml` (`features`,
-`features_dev` and `features_prod`), so a feature only one environment uses
-still counts as shared or specific. It then reports the following.
-
-- **Shared**. Features present in both products.
-- **Only in `<product>`**. Features specific to each product.
-
-Features are matched by **organisation/package**. Two features count as the same
-only when both the org (or user) **and** the package name coincide. The version
-is ignored on purpose, so two products pinned to different versions of the same
-feature still share it.
-
-The header shows a **reuse** percentage (`shared / union`), a quick health
-signal for a Software Product Line. The larger the shared core, the better the
-products exploit the line.
+Compares two products of the workspace by their feature sets, what they share and what is specific to each. The header gives a **reuse** percentage (shared over union), a quick health signal for a product line. It runs in detached mode (no product selected).
 
 ---
 
@@ -91,3 +60,11 @@ $ splent spl:compare innosoft_app diversolab_app
     splent_io/splent_feature_tools
     splent_io/splent_feature_wordpress_import
 ```
+
+---
+
+## What it does
+
+1. Reads every feature list in each product's `pyproject.toml` (`features`, `features_dev` and `features_prod`), so a feature only one environment uses still counts.
+2. Matches features by organisation and package. The version is ignored, so two products pinned to different versions of a feature still share it.
+3. Prints the shared features and those only in each product.

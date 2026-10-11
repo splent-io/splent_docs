@@ -10,76 +10,50 @@ nav_order: 5
 # feature:remove
 {: .no_toc }
 
-Remove a local (non-versioned) feature from the active product.
+Takes an editable feature out of the active product. It refuses while another feature depends on it or its migrations are applied, and the running app picks up the change with no restart. For a pinned feature use [`feature:detach`](/cli/feature/detach).
 {: .fs-4 .fw-300 }
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:remove [<namespace>/]<feature_name> [--namespace <namespace>] [--dev | --prod] [--force]
-```
-
----
-
-## Examples
-
-```
+```bash
 splent feature:remove splent_feature_auth
-```
-
-With explicit namespace.
-
-```
 splent feature:remove splent-io/splent_feature_auth
+splent feature:remove splent_feature_auth --dev        # only from features_dev
 ```
 
-Only from the dev list.
+## Options
 
-```
-splent feature:remove splent_feature_auth --dev
-```
+| Option | Description |
+|--------|-------------|
+| `--namespace`, `-n` | The feature's namespace. Defaults to the one in the argument, otherwise `splent-io`. |
+| `--dev` | Remove only from `features_dev`. |
+| `--prod` | Remove only from `features_prod`. |
+| `--force` | Skip the dependency guard and the migration guard. |
 
 ---
 
-## Description
+## What it does
 
-This command does the following.
-
-1. Checks that `<namespace>` and `<feature_name>` are valid. A namespace holds letters, digits, `-` and `_`, and starts with a letter or a digit. A name has the form `splent_feature_<name>`, in lowercase letters, digits and `_`. Otherwise it prints one of these messages and exits 1.
+1. **Checks the names.** A namespace holds letters, digits, `-` and `_`, and starts with a letter or a digit. A name is `splent_feature_<name>`, in lowercase letters, digits and `_`. Otherwise it exits 1.
    ```
      Invalid namespace '<namespace>'. Use letters, digits, '-' and '_', starting with a letter or a digit.
      Invalid feature name '<feature_name>'. Use splent_feature_<name>, where <name> starts with a lowercase letter and holds only lowercase letters, digits and '_'.
    ```
-2. Checks that the feature is declared under that namespace (see [Not declared](#not-declared)).
-3. Checks that no other installed feature depends on `<feature_name>` (dependency guard).
-4. Checks that the feature has not had migrations applied (migration state guard).
-5. Removes the feature entry from `pyproject.toml`. Without flags every list is searched (`features`, `features_dev`, `features_prod`); `--dev` or `--prod` restricts it to one. Matching ignores the namespace spelling (`splent-io` = `splent_io`) and any `@version`.
-6. Removes the symlink at `<product>/features/<namespace>/<feature_name>`.
-7. Removes the feature entry from `splent.manifest.json`.
-8. Uninstalls the feature via `pip uninstall` in the web container and triggers Flask reload, unless the feature is still declared in another list (e.g. you used `--dev` and it is also in `features`).
+2. **Checks that the feature is declared** under that namespace (see [Not declared](#not-declared)).
+3. **Runs the [dependency guard](#dependency-guard)** and the **[migration guard](#migration-guard)**.
+4. **Removes the entry** from `pyproject.toml`, from every list (`features`, `features_dev`, `features_prod`) or only the one `--dev` or `--prod` names. Matching ignores the namespace spelling (`splent-io` and `splent_io`) and any `@version`.
+5. **Removes the link** `<product>/features/<namespace>/<feature_name>` and the entry in `splent.manifest.json`.
+6. **Uninstalls the package** with `pip uninstall` in the web container and reloads Flask, unless the feature is still declared in another list.
 
-The running application picks up the removal automatically. No restart or `product:derive` needed. `.splent_cache` and the feature's folder are never touched.
+`.splent_cache` and the feature's own folder are never touched.
 
-### Not declared
-
-If the feature is not declared under that namespace, the command prints `<short> not found in pyproject.toml under '<namespace>'.` and exits 1 without touching links, the manifest or the web container. When it is declared under another namespace it adds `It is declared as <entry>. Use --namespace <ns>.`
-
-```
-  auth not found in pyproject.toml under 'splent-io'.
-  It is declared as drorganvidez/splent_feature_auth. Use --namespace drorganvidez.
-```
-
-Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
-
----
-
-## Safety guards
+Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any link or manifest entry changes.
 
 ### Dependency guard
 
-If another installed feature declares `<feature_name>` in its `[tool.splent.contract.requires].features` or `features_manual`, the command aborts. Requirements are matched by short name (`auth`), the way contracts write them, and pinned features are checked too.
+The command refuses while another installed feature lists this one in `[tool.splent.contract.requires].features` or `features_manual`. Requirements are matched by short name (`auth`), as contracts write them, and pinned features count too.
 
 ```
   Cannot remove 'auth': the following features depend on it:
@@ -88,11 +62,9 @@ If another installed feature declares `<feature_name>` in its `[tool.splent.cont
   Remove those first, or use --force.
 ```
 
-Remove the dependent features first, then remove this one.
+### Migration guard
 
-### Migration state guard
-
-If the feature has state `migrated` in `splent.manifest.json`, the command aborts. `active` is not a blocker, because the framework marks every feature active on each start.
+The command refuses while the feature's state in `splent.manifest.json` is `migrated`, so no orphaned tables stay in the database. `active` does not block, since the framework marks every feature active on each start.
 
 ```
   auth has migrations applied (state: migrated).
@@ -100,30 +72,24 @@ If the feature has state `migrated` in `splent.manifest.json`, the command abort
   Or use --force.
 ```
 
-Roll back the feature's migrations before removing it to avoid leaving orphaned tables in the database.
+### Not declared
+{: #not-declared }
 
----
+A feature not declared under that namespace prints `<short> not found in pyproject.toml under '<namespace>'.` and exits 1, touching nothing. When it is declared under another namespace, the message says which.
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--namespace`, `-n` | Override the feature namespace. Defaults to the one in the argument, otherwise `splent-io`. |
-| `--dev` | Only remove from `features_dev`. |
-| `--prod` | Only remove from `features_prod`. |
-| `--force` | Skip both the dependency guard and the migration state guard. Use with care. |
+```
+  auth not found in pyproject.toml under 'splent-io'.
+  It is declared as drorganvidez/splent_feature_auth. Use --namespace drorganvidez.
+```
 
 ---
 
 ## Requirements
 
-- A product must be selected (`splent product:select`).
-- `SPLENT_APP` must be set.
-
----
+- A selected product (`SPLENT_APP`).
 
 ## See also
 
-- [`feature:detach`](/cli/feature/detach). Remove a versioned (pinned) feature
-- [`db:rollback`](/cli/database/rollback). Roll back a feature's migrations before removal
-- [`feature:status`](/cli/feature/status). Check current lifecycle states
+- [`feature:detach`](/cli/feature/detach). Remove a pinned feature
+- [`db:rollback`](/cli/database/rollback). Roll back a feature's migrations first
+- [`feature:status`](/cli/feature/status). The lifecycle state of each feature

@@ -9,7 +9,7 @@ nav_order: 5
 
 # Feature Contracts & Hooks
 
-These commands manage extensibility contracts and template hooks. Contracts define what a feature provides and requires, enabling the CLI to validate compatibility across features. Template hooks let features inject content into shared layout regions without modifying the product's base templates.
+Commands and registries for what a feature declares about itself. The contract says what a feature provides and requires, so the CLI can check features against each other. Hooks and registries let a feature add markup, menu entries, assets and settings to the product without editing its templates.
 
 ---
 
@@ -17,10 +17,12 @@ These commands manage extensibility contracts and template hooks. Contracts defi
 
 | Command | Description |
 |---------|-------------|
-| [`feature:contract`](/cli/feature/contract) | Infer and optionally update the feature contract from source code |
-| [`feature:hooks`](/cli/feature/hooks) | List all template hook registrations in a feature's `hooks.py` |
-| [`feature:hook:add`](/cli/feature/hook-add) | Add a new hook registration to a feature |
+| [`feature:contract`](/cli/feature/contract) | Infer the contract from the source code, and write it with `--write` |
+| [`feature:hooks`](/cli/feature/hooks) | List the template hooks a feature's `hooks.py` registers |
+| [`feature:hook:add`](/cli/feature/hook-add) | Add a hook registration to a feature |
 | [`feature:hook:remove`](/cli/feature/hook-remove) | Remove a hook registration from a feature |
-| [Navigation registry](/cli/feature/nav) | Declare one entry in the public main navigation so the menu is composed from the installed features |
-| [Asset registry](/cli/feature/assets) | Declare a feature's CSS/JS so the shell composes the page assets from the installed features |
-| [Feature settings](/cli/feature/settings) | Declare a feature's admin-editable settings and get a generic admin panel for free |
+| [`feature:inject-config`](/cli/feature/inject-config) | Generate a feature's `config.py` from the environment variables its code reads |
+| [`feature:refine`](/cli/feature/refine) | Configure how a feature extends another, with an interactive wizard |
+| [Navigation registry](/cli/feature/nav) | Declare an entry in the public main menu |
+| [Asset registry](/cli/feature/assets) | Declare a feature's CSS and JS for the public shell |
+| [Feature settings](/cli/feature/settings) | Declare a feature's admin-editable settings and get an admin panel for them |

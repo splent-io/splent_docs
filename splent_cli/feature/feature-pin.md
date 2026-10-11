@@ -10,37 +10,16 @@ nav_order: 3
 # feature:pin
 {: .no_toc }
 
-Pin all editable features to their latest cached version.
+Pins every editable feature of the active product to its newest version in `.splent_cache`. Run it after [`feature:release`](/cli/feature/release) to turn the product's editable entries into pinned ones.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:pin [--dry-run]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--dry-run` | Show what would change without modifying `pyproject.toml`. |
-
----
-
-## Examples
-
-Preview what would be pinned.
-
-```
+```bash
 splent feature:pin --dry-run
-```
-
-Pin all editables.
-
-```
 splent feature:pin
 ```
-
-### Example output
 
 ```
   feature:pin
@@ -53,44 +32,35 @@ splent feature:pin
   Run 'splent product:resolve' to update symlinks.
 ```
 
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--dry-run` | Show what would change and write nothing. |
+
 ---
 
-## Description
+## What it does
 
-After running `feature:release` on editable features, this command updates the product's `pyproject.toml` to reference the latest version found in `.splent_cache/`, turning editable entries into pinned ones.
+For each editable entry (no `@version`) in `features`, `features_dev` and `features_prod`, the command does four things.
 
-For each editable feature (no `@version`) declared in `pyproject.toml`, the command does the following.
+1. **Finds the cached versions** in `.splent_cache/features/<org>/`, ignoring folders whose suffix is not a version.
+2. **Takes the highest.** `v1.10.0` is above `v1.9.0`, and `v1.2.3` is above `v1.2.3-rc1`.
+3. **Pins it**, rewriting `splent-io/splent_feature_name` as `splent-io/splent_feature_name@vX.Y.Z`.
+4. **Records the PyPI name** of that version in `[tool.splent.distributions]` when it is not the feature's own, as [`feature:attach`](/cli/feature/attach) does.
 
-1. Scans `.splent_cache/features/<org>/` for versioned directories matching the feature name.
-2. Sorts by version and selects the highest. `v1.10.0` is above `v1.9.0`, and a final release is above its own pre-release (`v1.2.3` above `v1.2.3-rc1`). Folders whose suffix is not a version are ignored.
-3. Updates the entry from `splent-io/splent_feature_name` to `splent-io/splent_feature_name@vX.Y.Z`.
-4. Records the PyPI name of that version in `[tool.splent.distributions]` when it is not the feature's own, as [`feature:attach`](/cli/feature/attach) does. `--dry-run` writes nothing.
-
-Features that have no cached version are skipped with a warning.
-
-After pinning, run `splent product:resolve` to update symlinks.
+A feature with no cached version is skipped with a warning. The command reads only the cache and never the forge, so run `feature:release` or `feature:clone` first. Afterwards run `splent product:resolve` to update the links.
 
 Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1.
 
 ---
 
-## Notes
-
-- Only looks at the local cache. It does not fetch from the forge. Run `feature:release` or `feature:clone` first.
-- Works across all feature lists (`features`, `features_dev`, and `features_prod`).
-- To pin a single feature to a specific version, use `feature:attach` instead.
-
----
-
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
+- A selected product (`SPLENT_APP`).
 
----
+## See also
 
-## Pairs well with
-
-- `feature:release`. Release features before pinning.
-- `feature:attach`. Pin a specific feature to a specific version.
-- `product:resolve`. Update symlinks after pinning.
-- `feature:outdated`. Check if pinned versions are up to date with the forge.
+- [`feature:attach`](/cli/feature/attach). Pin one feature to a specific version
+- [`feature:outdated`](/cli/feature/outdated). Check pinned versions against the forge
+- [`product:resolve`](/cli/product/resolve). Update the links after pinning

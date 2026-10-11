@@ -10,7 +10,7 @@ nav_order: 5
 # Content features
 {: .no_toc }
 
-A content feature is a real domain feature that owns its own model and table (events, team, projects, tools) and renders public pages from it.
+A content feature owns one content type, such as events, team members, projects or tools, with its own model and table, and renders public pages and admin screens for it.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -24,28 +24,84 @@ A content feature is a real domain feature that owns its own model and table (ev
 
 ## What is a content feature?
 
-A **content feature** is a `full` archetype (see [Archetypes](/foundations/feature-anatomy/archetypes)) whose job is to own one **content type** and surface it on the public site. It bundles everything for that type, including a model and table, a repository and service, public routes that render themed templates, admin screens of its own for back-office CRUD, and a seeder.
+A content feature is a `full` [archetype](/foundations/feature-anatomy/archetypes). It bundles everything for its type, a model and table, a repository and a service, public routes with themed templates, admin screens of its own, and a seeder. The canonical example is `splent_feature_events`, and this page walks through it file by file.
 
-The canonical example is `splent_feature_events`. The rest of this page walks through it file by file.
+<figure class="splent-figure">
+<svg viewBox="0 0 760 252" role="img" aria-labelledby="cf-fig-title">
+  <title id="cf-fig-title">The layers of the events content feature</title>
+  <defs>
+    <marker id="cf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="80" width="120" height="80" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="80" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Model</text>
+  <text x="80" y="128" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">Event</text>
+  <text x="80" y="146" text-anchor="middle" font-size="11" fill="var(--fg-muted)">its own table</text>
+
+  <line x1="142" y1="120" x2="158" y2="120" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="162" y="80" width="120" height="80" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="222" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Repository</text>
+  <text x="222" y="128" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">EventsRepository</text>
+  <text x="222" y="146" text-anchor="middle" font-size="11" fill="var(--fg-muted)">the queries</text>
+
+  <line x1="284" y1="120" x2="300" y2="120" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="304" y="80" width="120" height="80" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="364" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Service</text>
+  <text x="364" y="128" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">EventsService</text>
+  <text x="364" y="146" text-anchor="middle" font-size="11" fill="var(--fg-muted)">in the locator</text>
+
+  <path d="M 426 108 C 436 108, 434 75, 442 75" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+  <path d="M 426 132 C 436 132, 434 165, 442 165" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="446" y="40" width="140" height="70" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.45"/>
+  <text x="516" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Public routes</text>
+  <text x="516" y="82" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">/events</text>
+  <text x="516" y="98" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">/events/&lt;slug&gt;</text>
+
+  <rect x="446" y="130" width="140" height="70" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.45"/>
+  <text x="516" y="152" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Admin routes</text>
+  <text x="516" y="172" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">/admin/events/...</text>
+  <text x="516" y="188" text-anchor="middle" font-size="11" fill="var(--fg-muted)">behind login</text>
+
+  <line x1="588" y1="75" x2="604" y2="75" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+  <line x1="588" y1="165" x2="604" y2="165" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="608" y="40" width="132" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <text x="674" y="62" text-anchor="middle" font-size="11" fill="var(--fg-muted)">extends</text>
+  <text x="674" y="82" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">public_base.html</text>
+  <text x="674" y="98" text-anchor="middle" font-size="11" fill="var(--fg-muted)">from the theme</text>
+
+  <rect x="608" y="130" width="132" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <text x="674" y="152" text-anchor="middle" font-size="11" fill="var(--fg-muted)">extends</text>
+  <text x="674" y="172" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">base_template.html</text>
+  <text x="674" y="188" text-anchor="middle" font-size="11" fill="var(--fg-muted)">the admin shell</text>
+
+  <text x="20" y="232" font-size="12" fill="var(--fg)"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">hooks.py</tspan> links the admin screens from the sidebar, and <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">seeders.py</tspan> ships demo content.</text>
+</svg>
+<figcaption>Routes talk only to the service, and the templates take their look from the product's theme, so the feature looks native in any product.</figcaption>
+</figure>
+
 
 ### One content type, one feature
 {: .text-purple-000 }
 
-The most important rule is that **each content type is its own feature.** Events, team members, projects and tools are four separate features (`splent_feature_events`, `splent_feature_team`, …), each with its own table.
+**Each content type is its own feature.** Events, team members, projects and tools are four features (`splent_feature_events`, `splent_feature_team`, …), each with its own table, never one generic collection or custom-post-type table.
 
-SPLENT deliberately does **not** model content as a single generic "collection" or WordPress-style custom-post-type table where everything shares one polymorphic row. Instead, SPLENT works as follows.
+- Each type has a **typed model** (`Event`, with `speaker`, `room`, `starts_at` …), with no `meta` blob and no string keys.
+- Products share a type by **installing the feature**, not by copying rows between databases.
+- You compose a site by **selecting features**, like any other capability of the SPL.
 
-- Each type has a **typed model** (`Event`, with `speaker`, `room`, `starts_at` …). No `meta` blob, no string keys.
-- A type is **shared across products** by *installing the feature* into each product that needs it, not by copying rows between databases.
-- You compose a site by **selecting features**, the same way you select any other capability in the SPL.
-
-This keeps every content type strongly typed, independently versioned, and independently installable.
+Every content type stays typed, versioned on its own and installable on its own.
 
 ---
 
 ## The model
 
-`models.py` defines a normal SQLAlchemy model on `splent_framework.db.db`. The columns are the real fields of the domain, not a generic key/value bag.
+`models.py` defines a plain SQLAlchemy model on `splent_framework.db.db`, with the real fields of the domain as columns.
 
 ```python
 from datetime import datetime  # noqa: F401 — used by seeders/migrations
@@ -77,17 +133,17 @@ class Event(db.Model):
         return f"Event<{self.slug}>"
 ```
 
-A few conventions are worth copying.
+Three conventions are worth copying.
 
-- A unique, indexed **`slug`** drives clean public URLs (`/events/<slug>`).
-- A **`published`** flag lets editors hide drafts from the public site.
-- An **`order`** column gives editors manual control over listing order.
+- A unique, indexed **`slug`** for clean public URLs (`/events/<slug>`).
+- A **`published`** flag, so editors hide drafts from the public site.
+- An **`order`** column, so editors control the listing order.
 
 ---
 
 ## The repository
 
-`repositories.py` extends `BaseRepository` and adds the queries this content type needs.
+`repositories.py` extends `BaseRepository` with the queries the type needs.
 
 ```python
 from __future__ import annotations
@@ -112,14 +168,14 @@ class EventsRepository(BaseRepository):
 ```
 
 {: .warning }
-> **Always start the file with `from __future__ import annotations`.**
-> `BaseRepository` defines a method named `list()`. Inside a class that inherits it, the bare name `list` resolves to that *method*, not the built-in, so an annotation like `-> list[Event]` would try to subscript the method and blow up. With `from __future__ import annotations`, all annotations become strings (PEP 563) and are never evaluated at definition time, so `list[Event]` is safe. Add this import to **every** repository.
+> **Start every repository with `from __future__ import annotations`.**
+> `BaseRepository` defines a method named `list()`. Inside a subclass the bare name `list` is that method, not the built-in, so an annotation like `-> list[Event]` fails when the class is defined. With the import, annotations stay strings (PEP 563) and are never evaluated.
 
 ---
 
 ## The service
 
-`services.py` extends `BaseService` and is the only layer routes are allowed to talk to. It delegates to the repository and is what gets registered in the service locator.
+`services.py` extends `BaseService`, delegates to the repository, and is the only layer routes talk to. It is what the feature registers in the service locator.
 
 ```python
 from splent_io.splent_feature_events.repositories import EventsRepository
@@ -141,7 +197,7 @@ class EventsService(BaseService):
 
 ## Public routes
 
-A content feature is **public-facing**. Its routes render templates that extend the theme's `public_base.html`. They are resolved through the service locator with `service_proxy`, never by importing the service class directly.
+Public routes render templates that extend the theme's `public_base.html`, and reach the service through `service_proxy`, never by importing the class.
 
 ```python
 from flask import abort, render_template
@@ -166,13 +222,13 @@ def detail(slug):
     return render_template("events/detail.html", event=event)
 ```
 
-The typical pair of routes is a **list** (`/events`) and a **detail** (`/events/<slug>`).
+The usual pair is a **list** (`/events`) and a **detail** (`/events/<slug>`).
 
 ---
 
 ## Templates extend the theme
 
-Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %}, the base layout provided by the **`theme`** feature. Nothing in the contract records that pairing, because template inheritance is not something the contract generator sees (see the contract below). The templates rely on the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper, and the `_()` translation helper.
+Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %}, the layout of the **`theme`** feature. They use the theme's blocks (`title`, `hero`, `content`), the `render_block()` helper and `_()` for translations. The contract does not record this dependency on the theme, as explained [below](#the-pyproject-contract).
 
 Here is `templates/events/list.html`.
 
@@ -206,7 +262,7 @@ Here is `templates/events/list.html`.
 ```
 {% endraw %}
 
-`templates/events/detail.html` does the same for a single record, using the theme's `hero` block and a `prose` container for the rich-text `description`.
+`templates/events/detail.html` does the same for one record, with the theme's `hero` block and a `prose` container for the rich-text `description`.
 
 {% raw %}
 ```jinja
@@ -225,13 +281,13 @@ Here is `templates/events/list.html`.
 ```
 {% endraw %}
 
-Because the page styling comes from the theme, the **same content feature looks native in any product** that installs it. The product's theme decides the visual identity.
+The styling comes from the theme, so the **same feature looks native in any product** that installs it.
 
 ---
 
 ## Admin screens of its own
 
-Public routes are read-only. Editors manage content through the admin panel (the wp-admin-style back-office). The shipped content features (`events`, `team`, `projects`, `tools`, `about`) do not use the generic [admin resource registry](/foundations/extensibility/admin-resources). Each ships its own admin screens under `/admin/<type>`, the WordPress-plugin pattern, and adds a link to them through the `layout.authenticated_sidebar` hook. The registry stays available for a feature that would rather have the `admin` feature render its screens, but no shipped feature calls `register_admin_resource` today.
+Public routes are read-only, and editors work in the admin panel. The shipped content features (`events`, `team`, `projects`, `tools`, `about`) ship their own admin screens under `/admin/<type>`, the WordPress-plugin pattern, and link them through the `layout.authenticated_sidebar` hook. None of them uses the [admin resource registry](/foundations/extensibility/admin-resources).
 
 Here is `__init__.py`, trimmed to what every content feature has.
 
@@ -260,9 +316,9 @@ def init_feature(app):
     )
 ```
 
-`init_feature` binds the service into the locator with `register_service(app, "EventsService", EventsService)`, which is what makes `service_proxy("EventsService")` resolve, and registers the public nav entry and the feature's stylesheet. The real file also calls `register_settings` to expose two editorial settings in the admin panel (see [Feature settings](/foundations/feature-settings)).
+`register_service` is what makes `service_proxy("EventsService")` resolve. `init_feature` also registers the public nav entry and the feature's stylesheet, and the real file calls `register_settings` to put two editorial settings in the admin panel (see [Feature settings](/foundations/feature-settings)).
 
-The admin screens are plain routes in `routes.py`, behind `@login_required`, rendering templates under `templates/events/admin/` that extend `base_template.html`, the product's admin shell. The list screen and the create screen look like this.
+The admin screens are plain routes in `routes.py`, behind `@login_required`, rendering templates under `templates/events/admin/` that extend `base_template.html`, the product's admin shell. Here are the list and create screens.
 
 ```python
 @events_bp.route("/admin/events", methods=["GET"])
@@ -293,7 +349,7 @@ def admin_new():
     )
 ```
 
-`/admin/events/<int:event_id>/edit`, `/admin/events/<int:event_id>/move` and `/admin/events/<int:event_id>/delete` complete the set. `_form_to_data` builds the saved data by iterating `Event.__table__.columns`, so a column a refiner adds to the model is persisted by the same route with no change here. That is how [editions](/foundations/extensibility/refinement#shipped-example-of-editions-refining-events) gets its edition selector saved. The selector itself reaches the form through the `events.admin.form.fields` slot, which `admin/form.html` renders with `hook(event)`.
+`/admin/events/<int:event_id>/edit`, `/move` and `/delete` complete the set. `_form_to_data` builds the saved data from `Event.__table__.columns`, so a column a refiner adds to the model is saved by the same route. That is how [editions](/foundations/extensibility/refinement#shipped-example-of-editions-refining-events) gets its edition selector saved, after putting it in the form through the `events.admin.form.fields` slot, which `admin/form.html` renders with `hook(event)`.
 
 The link in the admin sidebar comes from `hooks.py`.
 
@@ -322,9 +378,7 @@ register_template_hook("layout.authenticated_sidebar", events_admin_link)
 
 ## Seeders
 
-A `BaseSeeder` ships demo content so a freshly derived product has something to show immediately. The seeder constructs real model instances and hands them to `self.seed()`.
-
-Here is `seeders.py`.
+A `BaseSeeder` ships demo content, so a freshly derived product has something to show. It builds real model instances and hands them to `self.seed()`.
 
 ```python
 from datetime import datetime
@@ -359,7 +413,7 @@ class EventsSeeder(BaseSeeder):
 
 ## The pyproject contract
 
-The feature contract in `pyproject.toml` is what makes a content feature composable. `check:contracts`, `product:validate` and the pre-flight of `product:derive` validate it. The contract is generated from the source by `splent feature:contract --write`, so it records what the code does rather than what the author remembers. This is the contract of `events`.
+The contract makes a content feature composable. `splent feature:contract --write` generates it from the source, so it records what the code does, and `check:contracts`, `product:validate` and the `product:derive` pre-flight check it. This is the contract of `events`.
 
 ```toml
 [tool.splent.contract]
@@ -391,18 +445,16 @@ hooks     = ["events.admin.form.fields", "events.admin.list.actions", "events.ad
 routes    = true
 ```
 
-Some key points are worth noting.
-
-- **`provides.routes`** and **`provides.models`** declare the public and admin surface and the `Event` table the feature introduces.
-- **`requires.features = ["media"]`** is inferred from the seeder, which imports `MediaService` to store the seed posters. **`features_optional = ["team"]`** comes from a `service_proxy("TeamService")` call wrapped in `try`, the idiom for a feature that is used when installed and ignored when not. Here it resolves a speaker to a team member.
-- **Extending `public_base.html` is not a dependency the generator can see.** It reads imports and `service_proxy` calls, not template inheritance, so nothing here names the `theme` feature that ships the base layout. A dependency that must be enforced and that static analysis cannot find goes in `requires.features_manual`, which survives regeneration (`team` declares `media` there).
-- **`extensible.templates`** lists the templates a refiner may override, and **`extensible.hooks`** the slots the feature opens or fills. `events` opens seven slots on its list, detail and admin pages, and `editions` adds the current edition's programme, the edition of each event and the edition selector through them, without overriding any template. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-events-and-editions).
+- **`provides.routes`** and **`provides.models`** are the public and admin surface and the `Event` table.
+- **`requires.features = ["media"]`** comes from the seeder, which imports `MediaService` to store the seed posters. **`features_optional = ["team"]`** comes from a `service_proxy("TeamService")` call wrapped in `try`, which resolves a speaker to a team member when `team` is installed.
+- **Extending `public_base.html` is invisible to the generator**, which reads imports and `service_proxy` calls, not template inheritance, so nothing here names `theme`. A dependency that must be enforced and that static analysis cannot find goes in `requires.features_manual`, which survives regeneration (`team` declares `media` there).
+- **`extensible.templates`** lists the templates a refiner may override, and **`extensible.hooks`** the slots the feature opens or fills. `editions` fills the seven slots `events` opens on its pages, without overriding any template. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-events-and-editions).
 
 ---
 
 ## Checklist
 
-To build a new content feature (say, `team`), copy the events shape.
+To build a new content feature, `team` say, copy the shape of events.
 
 1. **Model**. A typed `Team` model with its own `__tablename__`, a unique indexed `slug`, `published` and `order`.
 2. **Repository**. Extends `BaseRepository`; **start the file with `from __future__ import annotations`**; add `list_published()` / `get_by_slug()`.

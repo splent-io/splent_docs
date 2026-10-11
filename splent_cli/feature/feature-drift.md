@@ -10,31 +10,15 @@ nav_order: 7
 # feature:drift
 {: .no_toc }
 
-Show which SPLENT-owned feature scaffold files have drifted from the current templates.
+Shows which of the scaffold files SPLENT owns in a feature differ from what the current CLI's templates would write. It only reads. Apply the changes with [`feature:sync-template`](/cli/feature/sync-template).
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:drift <feature_name> [--verbose]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `<feature_name>` | Feature to inspect (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
-| `--verbose` / `-v` | Show the full unified diff for every changed file. |
-
----
-
-## Examples
-
-```
+```bash
 splent feature:drift splent_feature_auth
-splent feature:drift splent_feature_auth --verbose
 ```
-
-### Example output
 
 ```
   Drift report for splent_io/splent_feature_auth   (generated with CLI v1.0.0, current CLI v1.2.1)
@@ -49,36 +33,34 @@ splent feature:drift splent_feature_auth --verbose
   Run 'splent feature:sync-template' to apply changes.
 ```
 
+## Options
+
+| Argument or option | Description |
+|-------------------|-------------|
+| `<feature_name>` | The feature, `splent_feature_auth` or `splent-io/splent_feature_auth`, optionally with `@<version>`. |
+| `--verbose`, `-v` | Show the full unified diff of every changed file. |
+
 ---
 
-## Description
-
-Re-renders the current scaffold templates and compares them against what is on disk. Only the three scaffold files that SPLENT fully owns are checked. All developer source code is ignored.
-
-**Files checked**.
+## Files checked
 
 | File | Location |
 |------|----------|
 | `.gitignore` | Feature root |
 | `MANIFEST.in` | Feature root |
-| `webpack.config.js` | `src/{org}/{name}/assets/js/` |
+| `webpack.config.js` | `src/<namespace>/<name>/assets/js/` |
 
-**Never inspected** (developer-owned).
-- `routes.py`, `models.py`, `services.py`, `repositories.py`, `forms.py`, `seeders.py`
-- `templates/`, `assets/js/scripts.js`
-- `pyproject.toml` (managed by `feature:contract`)
+Your code, `templates/`, `assets/js/scripts.js` and `pyproject.toml`, which [`feature:contract`](/cli/feature/contract) manages, are never inspected.
 
----
+## Which copy it reads
 
-## Notes
+The editable copy at the workspace root first, then an unversioned copy in `.splent_cache`. Otherwise a versioned snapshot, the one named with `<feature>@<version>`, else the version the selected product pins, else the highest version (`v1.10.0` beats `v1.9.0`). The report prints the directory it read under the header.
 
-- Features generated before `cli_version` tracking show `(generated with unknown CLI version)`.
-- This command is read-only. To apply changes, use `feature:sync-template`.
-- Reads the editable copy at the workspace root first, then a legacy editable copy in `.splent_cache`. Otherwise it reads a versioned snapshot. That is the one named with `<feature>@<version>`, else the version the active product pins, else the highest version (`v1.10.0` beats `v1.9.0`). The report prints the directory it read under the header.
-- When no copy is found, the command stops with `Feature '<id>' not found at the workspace root or in .splent_cache.`
+## Special cases
 
----
+- **No CLI version recorded** in the feature's `pyproject.toml`. The header says `(generated with unknown CLI version)`.
+- **No copy found.** It stops with `Feature '<id>' not found at the workspace root or in .splent_cache.`
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
+- A selected product (`SPLENT_APP`).

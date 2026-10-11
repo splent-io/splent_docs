@@ -10,27 +10,25 @@ nav_order: 4
 # product:missing
 {: .no_toc }
 
-Show features required by the UVL model that are not present in `pyproject.toml`.
+Lists the features the UVL model requires, through its `=>` constraints, that `pyproject.toml` does not declare. Run it before [`product:validate`](/cli/product/validate) to find the missing dependencies, and [`product:auto-require`](/cli/product/auto-require) to add them.
 
 ---
 
-## Usage
+## Example
 
-```
-splent product:missing [--pyproject PATH] [--fail]
+```bash
+splent product:missing
 ```
 
----
+The selection it checks is the one `product:validate` checks, `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset).
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--pyproject` | Override the `pyproject.toml` path. |
-| `--fail` | Exit with code 2 if missing dependencies are found. |
+| `--pyproject PATH` | Read this `pyproject.toml` instead of the product's. |
+| `--fail` | Exit with code 2 when a dependency is missing. |
 
----
+## Requirements
 
-## Description
-
-Compares the selected features against the implied dependencies from the UVL model. The selection is the base `[tool.splent].features` list plus the `features_dev` or `features_prod` list of the current `SPLENT_ENV` (`dev` when it is unset), the same selection `product:validate` checks. Reports any features that are required (via `=>` constraints) but not declared. Use this to identify missing dependencies before running `product:validate`.
+- A selected product (`SPLENT_APP`).

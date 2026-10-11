@@ -9,7 +9,7 @@ nav_order: 12
 # Feature settings
 {: .no_toc }
 
-A feature declares the variables it reads, and their defaults, in its own `pyproject.toml`. A product declares only the ones it decides differently. Neither writes them into a `.env`.
+A feature declares the variables it reads, with their defaults, in its own `pyproject.toml`. A product declares only the ones it decides differently. Neither writes them into a `.env`, so the product's env file stays about infrastructure and a feature without a container still has a place for its defaults.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -21,15 +21,58 @@ A feature declares the variables it reads, and their defaults, in its own `pypro
 
 ---
 
-## Why it exists
+## From declaration to value
 
-A product's `docker/.env.example` is about infrastructure, meaning where the database is, which port it listens on and what the app is called. Feature settings used to end up in there too, and that had two consequences.
+<figure class="splent-figure">
+<svg viewBox="0 0 760 214" role="img" aria-labelledby="fs-fig-title">
+  <title id="fs-fig-title">Where the value of a feature setting comes from</title>
+  <defs>
+    <marker id="fs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
 
-The product carried variables it had no opinion about. A wiki that was perfectly happy with `SEARCH_PATH=search` still had to state it, so reading the file told you nothing about what that product had actually decided.
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">DECLARED</text>
+  <text x="290" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">MERGED</text>
+  <text x="520" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">READ, IF EDITABLE</text>
 
-And a feature with no container had nowhere to state a default at all. `.env.example` lives under `docker/`, which only exists for features that bring a service. Features without one were creating an empty `docker/` directory containing a single `.env.example` and no compose file, just to have somewhere to put settings.
+  <rect x="20" y="40" width="220" height="68" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.45"/>
+  <text x="36" y="62" font-size="11" letter-spacing="1" fill="var(--fg-muted)">FEATURE</text>
+  <text x="36" y="80" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">[tool.splent.config]</text>
+  <text x="36" y="98" font-size="12" fill="var(--fg-muted)">every setting and its default</text>
 
-Both sides now declare in their own `pyproject.toml`, which is versioned, reviewed, and already the file that describes the feature.
+  <rect x="20" y="128" width="220" height="68" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="36" y="150" font-size="11" letter-spacing="1" fill="var(--fg-muted)">PRODUCT</text>
+  <text x="36" y="168" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">[tool.splent.config]</text>
+  <text x="36" y="186" font-size="12" fill="var(--fg-muted)">only what it decides</text>
+
+  <path d="M 242 74 C 266 74, 266 112, 286 112" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fs-arrow)"/>
+  <path d="M 242 162 C 266 162, 266 124, 286 124" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fs-arrow)"/>
+
+  <rect x="290" y="70" width="190" height="96" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="385" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg-strong)">The environment</text>
+  <text x="385" y="120" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">app.config</text>
+  <text x="385" y="142" text-anchor="middle" font-size="11" fill="var(--fg-muted)">written by product:env</text>
+  <text x="385" y="157" text-anchor="middle" font-size="11" fill="var(--fg-muted)">and product:build</text>
+
+  <line x1="482" y1="118" x2="516" y2="118" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fs-arrow)"/>
+
+  <rect x="520" y="40" width="220" height="156" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <circle cx="542" cy="70" r="10" fill="var(--brand)"/>
+  <text x="542" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1</text>
+  <text x="560" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">Stored in the panel</text>
+  <text x="560" y="84" font-size="11" fill="var(--fg-muted)">typed after the app started</text>
+  <circle cx="542" cy="118" r="10" fill="var(--brand)"/>
+  <text x="542" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2</text>
+  <text x="560" y="116" font-size="13" font-weight="600" fill="var(--fg-strong)">app.config</text>
+  <text x="560" y="132" font-size="11" fill="var(--fg-muted)">set before the app started</text>
+  <circle cx="542" cy="166" r="10" fill="var(--brand)"/>
+  <text x="542" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3</text>
+  <text x="560" y="164" font-size="13" font-weight="600" fill="var(--fg-strong)">Schema default</text>
+  <text x="560" y="180" font-size="11" fill="var(--fg-muted)">nobody decided</text>
+</svg>
+<figcaption>The merge turns declarations into the environment. A setting the admin panel can edit is then read in the order on the right.</figcaption>
+</figure>
 
 ---
 
@@ -50,11 +93,10 @@ SEARCH_NAV = true
 SEARCH_PLACEHOLDER = ""
 ```
 
-The value is the default, so the block doubles as the list of what the feature reads. Keep it in step with `config.py`. A default written here that disagrees with the `os.getenv` fallback is a setting whose behaviour depends on whether the merge has run.
-
-Declare the variable even when its default is empty. An empty default still tells a reader the knob exists, which is the difference between a setting and a secret.
-
-The comment right above a key is that setting's documentation. [`marketplace:index`](/cli/marketplace/index) copies each key into the feature's index entry with its default and that comment as its help, so the marketplace shows them on the feature's page. Write it for someone deciding whether to change the value, and keep it touching the key, because a blank line in between leaves the key without help. A value of `"<SET>"` says only the deployment can supply it, and the index marks that setting as required.
+- The value is the default, so the block is also the list of what the feature reads. Keep it in step with `config.py`, or the setting behaves differently depending on whether the merge has run.
+- Declare a variable even when its default is empty. It tells a reader the setting exists.
+- The comment right above a key documents it. [`marketplace:index`](/cli/marketplace/index) copies each key into the feature's index entry with its default and that comment as help, and the marketplace shows them on the feature's page. Write it for someone deciding whether to change the value, and keep it touching the key, since a blank line in between leaves the key without help.
+- A value of `"<SET>"` means only the deployment can supply it, and the index marks the setting as required.
 
 ---
 
@@ -70,7 +112,7 @@ AUTH_LOGIN_LAYOUT = "public_base.html"
 COURSES_NAME_PREFIX = "EGC"
 ```
 
-Only the differences. A product that agrees with a feature's default says nothing, and its file stays short enough to read as a statement of intent.
+Only the differences. A product that agrees with a default says nothing, so its file reads as a statement of what it decided.
 
 ---
 
@@ -78,24 +120,24 @@ Only the differences. A product that agrees with a feature's default says nothin
 
 Weakest first.
 
-| Source | Who owns it |
-|--------|-------------|
-| feature `docker/.env.example` | the feature, for settings that sit next to its compose file |
-| feature `[tool.splent.config]` | the feature |
-| product `[tool.splent.config]` | the product |
-| product `.env.<env>.example` | the deployment |
+| Source | Owned by |
+|--------|----------|
+| Feature `docker/.env.example` | The feature, for settings next to its compose file |
+| Feature `[tool.splent.config]` | The feature |
+| Product `[tool.splent.config]` | The product |
+| Product `.env.<env>.example` | The deployment |
 
-A feature that states the same default in both of its own files is saying it twice; the `pyproject` wins, because that is where a product's override sits and the two should be readable side by side.
+- A feature that states a default in both of its files is saying it twice. The `pyproject.toml` wins.
+- When two features declare the same key, the one declared later wins within each layer, and any feature's `[tool.splent.config]` beats every feature's `docker/.env.example`.
+- The product's env file is the last word. `product:env --merge` rebuilds `.env` from `.env.<env>.example` on every run, so that template is where a deployment forces a value whatever any `pyproject.toml` says.
 
-When two features declare the same key, the feature declared later wins within each layer, and any feature's `[tool.splent.config]` beats every feature's `docker/.env.example`. `product:env --merge` and `product:build` share this rule.
-
-The product's env file is the last word. `product:env --merge` rebuilds `.env` from `.env.<env>.example` every run, so that example is where a value gets forced when a particular deployment needs it forced, whatever any `pyproject` says.
+`product:env --merge` (writing `docker/.env`) and `product:build` (writing `deploy/.env.example`) share these rules, so a deploy template never disagrees with development. See [Merge flow](/foundations/sources-of-truth/env-files#merge-flow).
 
 ---
 
 ## Types
 
-An env file has no types, so values are stringified on the way in.
+An env file has no types, so values become strings.
 
 | TOML | Reaches the environment as |
 |------|----------------------------|
@@ -105,24 +147,13 @@ An env file has no types, so values are stringified on the way in.
 | `false` | `false` |
 | `["Teoría", "Prácticas"]` | `Teoría,Prácticas` |
 
-`true` and `false` become the words every SPLENT `config.py` already parses, so nothing in a feature needs to change to read a boolean declared this way. One exception remains until the next mail release. `splent_feature_mail` v1.4.3 and earlier read `MAIL_USE_TLS` only as `1` or `0`, so a product pinned to one of those versions should write `MAIL_USE_TLS = "1"` rather than `true`.
+`true` and `false` are the words every SPLENT `config.py` parses (`splent_feature_mail` from v1.4.4).
 
 ---
 
 ## Ports
 
-A key ending in `_HOST_PORT` gets the product's [port offset](/foundations/port-offset), exactly as it would if it came from a `.env.example`. A port declared in a `pyproject` collides between two products just as readily as one declared anywhere else.
-
----
-
-## Where it is read
-
-Both paths, and they agree by construction.
-
-- `splent product:env --merge` for development, writing `docker/.env`.
-- `splent product:build` for deployment, writing `deploy/.env.example`, from which `product:deploy` (or the operator, on a host without SPLENT) fills `deploy/.env`.
-
-A deploy template that disagreed with dev would only be discovered in production. This is the reason the two commands share the same precedence rules.
+A key ending in `_HOST_PORT` gets the product's [port offset](/foundations/port-offset), as it would from a `.env.example`.
 
 ---
 
@@ -139,15 +170,13 @@ splent product:env --merge --dev
   ports    adjusted 1 feature port(s) (+281)
 ```
 
-Nine values is a number worth reading. A product that decides forty things about its features is usually a product that has copied defaults it agrees with.
+A product that decides forty things about its features has usually copied defaults it agrees with.
 
 ---
 
 ## Editable from the admin
 
-Some settings are a deployment fact, such as a hostname, a port, a path tied to a volume or a credential. Others are an editorial decision that whoever runs the site revisits without wanting to ask a developer, like what the search box says or what a new academic year is called.
-
-A feature marks the second kind by declaring a schema, and the `settings` feature renders a panel for it automatically. There is no per-feature panel code.
+Some settings are deployment facts, such as a hostname, a port, a path tied to a volume or a credential. Others are editorial decisions that whoever runs the site revisits without asking a developer, such as what the search box says. A feature marks the second kind by registering a schema, and the `settings` feature renders a panel for it. There is no per-feature panel code.
 
 ```python
 # In init_feature(app)
@@ -170,25 +199,21 @@ register_settings(
 )
 ```
 
-`env` names the variable the field shadows. State it whenever the variable is not named after the feature. The theme's `site_name` field shadows `SITE_NAME`, not `THEME_SITE_NAME`. Left out, it is `<FEATURE>_<KEY>` uppercased.
+`env` names the variable the field shadows. Left out, it is `<FEATURE>_<KEY>` uppercased, so state it whenever the variable is named otherwise. The theme's `site_name` field shadows `SITE_NAME`, not `THEME_SITE_NAME`.
 
 ### Which value wins
 
-Three places can answer, and they are consulted in the order of how recently somebody decided.
-
 | Source | When it was decided |
 |--------|---------------------|
-| the stored setting | somebody typed it into the panel, after the app started |
-| `app.config` | the product set the variable, before the app started |
-| the schema default | nobody decided |
+| The stored setting | Somebody typed it into the panel, after the app started |
+| `app.config` | The product set the variable, before the app started |
+| The schema default | Nobody decided |
 
-The middle step is the one that makes both halves work. Without it a product setting `SITE_NAME` in its environment would see the panel offer an empty box, and filling that box in would silently disagree with the file.
-
-A field submitted unchanged is stored empty, meaning "follow the environment". So pressing Save without touching anything does not quietly freeze the current values into the database, where a later change to the `.env` would be shadowed by a copy nobody remembers making.
+Thanks to the middle step, a product that sets `SITE_NAME` in its environment sees that value in the panel. A field saved unchanged is stored empty, meaning "follow the environment", so pressing Save does not freeze the current values into the database.
 
 ### Reading it back
 
-The read path has to go through the resolver, or a value typed into the panel does nothing.
+Read through the resolver, or a value typed into the panel does nothing.
 
 ```python
 from splent_framework.settings.settings_schema import setting_value, get_config
@@ -202,21 +227,20 @@ get_config("search")               # the whole schema, typed
 ```
 
 {: .warning }
-> `config.SEARCH_PLACEHOLDER` in a template reads the environment alone. For a setting declared editable, that is the value before anybody changed it.
+> `config.SEARCH_PLACEHOLDER` in a template reads the environment alone. For an editable setting, that is the value before anybody changed it.
 
-The whole store is read once per request and memoised, so a schema with six fields costs one query, not six. With no `settings` feature installed, every read falls back to the environment.
+The store is read once per request and memoised, so a schema with six fields costs one query. Without the `settings` feature, every read falls back to the environment.
 
 ### What not to make editable
 
-A URL segment, a path, a port, or anything read while the app is starting up. Routes are built from `SEARCH_PATH` at registration time, so a value typed into a panel would change nothing until a restart and would look broken in the meantime. Credentials never belong in a form either, because a panel that can read a password back is a panel that shows it to whoever gets in.
+A URL segment, a path, a port, or anything read while the app starts. Routes are built from `SEARCH_PATH` at registration time, so a value typed into the panel would change nothing until a restart. Credentials never belong in a form either, because a panel that can read a password back shows it to whoever gets in.
 
 ---
 
 ## What stays in the env file
 
 {: .important }
-> Secrets, hostnames, ports, paths tied to a volume, and anything that differs between machines. `pyproject.toml` is committed; `docker/.env` is not.
+> Secrets, hostnames, ports, paths tied to a volume, and anything that differs between machines. `pyproject.toml` is committed, and `docker/.env` is not.
 
-A URL segment is worth singling out, because getting it wrong is invisible until somebody clicks. `COURSES_PAGE_SEGMENT` decides the word pages are served under, and a wiki replacing an older one has to answer to whatever that one served. EGC's material links between its own pages 1,388 times, every link written as `/documento/`, and taking the feature's default of `/pagina/` turned every one of them into a 404 while the site itself looked perfectly healthy.
-
-`ARCHIVE_DIR` is the example worth keeping in mind. In development it is a plain path and belongs in the product's `[tool.splent.config]`. In production it is also the mount target of a named volume declared in `docker-compose.prod.yml`, so it stays in `.env.prod.example` next to the volume it has to match, and wins there.
+- A URL segment such as `COURSES_PAGE_SEGMENT` must match the links already written in the content, or every one of them returns 404 while the site looks healthy.
+- `ARCHIVE_DIR` is a plain path in development and belongs in the product's `[tool.splent.config]`. In production it is also the mount target of a named volume declared in `docker-compose.prod.yml`, so it stays in `.env.prod.example` next to the volume it must match, and wins there.

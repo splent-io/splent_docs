@@ -10,39 +10,15 @@ nav_order: 2
 # feature:hooks
 {: .no_toc }
 
-List all template hook registrations declared in a feature's `hooks.py`.
-{: .fs-4 .fw-300 }
+Lists the template hooks a feature registers, read from the `register_template_hook(slot, func)` calls in its `src/<namespace>/<feature_name>/hooks.py`.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:hooks <feature_ref> [--json]
-```
-
----
-
-## Examples
-
-```
+```bash
 splent feature:hooks splent_feature_auth
-splent feature:hooks splent-io/splent_feature_auth
-splent feature:hooks splent_feature_auth@v1.2.7
-splent feature:hooks splent_feature_auth --json
 ```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--json` | Output as a JSON array of `{slot, function}` objects. |
-
----
-
-## Example output
 
 ```
   Template hooks — splent_feature_auth
@@ -53,22 +29,20 @@ splent feature:hooks splent_feature_auth --json
   layout.authenticated_sidebar               logout_item
 ```
 
----
+The feature can also be `splent-io/splent_feature_auth`, or `splent_feature_auth@v1.2.7` to read that snapshot in `.splent_cache/features/<namespace>/`. Without a version it reads the editable copy at the workspace root, then an unversioned copy in the cache.
 
-## Description
+## Options
 
-Reads `src/<namespace>/<feature_name>/hooks.py` and parses all `register_template_hook(slot, func)` calls. With `@version` it reads that snapshot in `.splent_cache/features/<namespace>/`; otherwise the editable feature at the workspace root, then a legacy editable copy in the cache.
-
----
+| Option | Description |
+|--------|-------------|
+| `--json` | Print a JSON array of `{slot, function}` objects. |
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
-
----
+- A selected product (`SPLENT_APP`).
 
 ## See also
 
-- [`feature:hook:add`](/cli/feature/hook-add). Add a new hook registration
+- [`feature:hook:add`](/cli/feature/hook-add). Add a hook registration
 - [`feature:hook:remove`](/cli/feature/hook-remove). Remove a hook registration
 - [Template system](/framework/template-system). How hooks work at runtime

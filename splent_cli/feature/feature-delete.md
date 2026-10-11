@@ -10,47 +10,29 @@ nav_order: 9
 # feature:delete
 {: .no_toc }
 
-Delete a versioned feature snapshot from the SPLENT cache.
+Deletes a versioned snapshot, `<feature>@<version>`, from the local cache. It changes no product, but it warns you about every product in the workspace that pins that version, since they break until they detach it or move to another version.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:delete <namespace>/<feature_name> <version> [--force]
-```
-
-### Example
-
-```
+```bash
 splent feature:delete splent_io/splent_feature_notepad v1.2.7
 ```
 
-Delete without confirmation.
+Without a namespace, `splent-io` is used.
 
-```
-splent feature:delete splent_io/splent_feature_notepad v1.2.7 --force
-```
+## Options
 
-If no namespace is provided, `splent-io` is used by default.
-
----
-
-## Description
-
-This command does the following.
-
-- Deletes the cached folder for `feature@version` under `.splent_cache`.
-- Scans all products in the workspace and warns if any product references that version.
-- Asks for confirmation when the version is in use (unless `--force` is provided).
-
-It only affects the local cache. It does not modify products automatically.
+| Option | Description |
+|--------|-------------|
+| `--force` | Delete without asking, even when a product uses the version. |
 
 ---
 
-## Requirements
+## What it does
 
-- The versioned snapshot must exist in `.splent_cache`.
-- The feature name is the full package name, `splent_feature_<name>`. A short name such as `notepad` is refused with `Invalid feature name 'notepad'`.
-- The namespace, name and version are validated first (a version holds only letters, digits, `.`, `-` and `_`, never `..`), and only a real folder directly inside `.splent_cache/features/<namespace>` named `<feature_name>@<version>` is deleted. A symlinked entry is refused with `Refusing to delete <path>: it is not a cached feature folder inside <dir>.`
-- Use `--force` only if you know the affected products will be updated or detached.
+1. Checks the namespace, name and version. The name is the full package name, so a short name such as `notepad` is refused with `Invalid feature name 'notepad'`. A version holds only letters, digits, `.`, `-` and `_`, never `..`.
+2. Finds the folder `.splent_cache/features/<namespace>/<feature_name>@<version>`, and stops when it is not there. Only a real folder directly inside that namespace is deleted, and a symlinked entry is refused with `Refusing to delete <path>: it is not a cached feature folder inside <dir>.`
+3. Lists every product in the workspace whose `pyproject.toml` names that version, and asks for confirmation when there is one, unless `--force` is given.
+4. Deletes the folder.

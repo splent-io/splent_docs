@@ -42,15 +42,67 @@ You have completed [Tutorial 5, Release and deploy](/tutorials/release-deploy). 
 
 ## The problem
 
-You want to add tags to notes. That means a `tags` column on the `Notes` model, a service method to filter by tag, and a route to display tagged notes. But you do not want to fork `splent_feature_notes`. Other products use it as-is and your changes are specific to `my_first_app`.
+You want tags on notes, which means a `tags` column on the `Notes` model, a service method to filter by tag and a route that shows tagged notes. You do not want to fork `splent_feature_notes`, because other products use it as it is.
 
-SPLENT's refinement system solves this. A refinement feature declares what it overrides and extends in a base feature. The framework applies these changes at startup, and the base feature's source code is never modified.
+A refinement feature declares what it extends and overrides in a base feature, and the framework applies it at startup.
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 252" role="img" aria-labelledby="t6-fig-title">
+  <title id="t6-fig-title">How splent_feature_notes_tags extends splent_feature_notes</title>
+  <defs>
+    <marker id="t6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="120" y="26" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">splent_feature_notes</text>
+  <text x="380" y="26" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">AT STARTUP</text>
+  <text x="640" y="26" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">splent_feature_notes_tags</text>
+
+  <rect x="20" y="44" width="200" height="52" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="120" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">Notes</text>
+  <text x="120" y="84" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">the model</text>
+  <line x1="222" y1="70" x2="248" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t6-arrow)"/>
+  <rect x="250" y="44" width="260" height="52" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="380" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Notes, with a tags column</text>
+  <text x="380" y="84" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">refine_model</text>
+  <line x1="538" y1="70" x2="512" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t6-arrow)"/>
+  <rect x="540" y="44" width="200" height="52" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="640" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">NotesTagsMixin</text>
+  <text x="640" y="84" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">a column and two methods</text>
+
+  <rect x="20" y="112" width="200" height="52" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="120" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">NotesService</text>
+  <text x="120" y="152" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">the service</text>
+  <line x1="222" y1="138" x2="248" y2="138" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t6-arrow)"/>
+  <rect x="250" y="112" width="260" height="52" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="380" y="134" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg-strong)">The locator serves the new class</text>
+  <text x="380" y="152" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">refine_service</text>
+  <line x1="538" y1="138" x2="512" y2="138" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t6-arrow)"/>
+  <rect x="540" y="112" width="200" height="52" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="640" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">NotesServiceWithTags</text>
+  <text x="640" y="152" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">tag queries</text>
+
+  <rect x="20" y="180" width="200" height="52" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="120" y="202" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">notes</text>
+  <text x="120" y="220" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">the table</text>
+  <line x1="222" y1="206" x2="248" y2="206" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t6-arrow)"/>
+  <rect x="250" y="180" width="260" height="52" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="380" y="202" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg-strong)">notes gains the tags column</text>
+  <text x="380" y="220" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">db:migrate</text>
+  <line x1="538" y1="206" x2="512" y2="206" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t6-arrow)"/>
+  <rect x="540" y="180" width="200" height="52" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="640" y="202" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Migration</text>
+  <text x="640" y="220" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">adds that column only</text>
+</svg>
+<figcaption>The refiner adds to the base feature when the app starts, and its own migration adds the column. The base feature's files never change, and removing the refiner leaves it as it was.</figcaption>
+</figure>
 
 ---
 
 ## Step 1. Scaffold the refinement feature
 
-Deselect the product first, then create the feature. `feature:create` does not need the product deselected, since it always scaffolds at the workspace root. The command that does refuse to run with a product selected is `spl:add-feature`, which comes in Step 7.
+Deselect the product and create the feature. As in Tutorial 3, `feature:create` works either way, but `spl:add-feature` in Step 7 needs no product selected.
 
 ```bash
 splent product:deselect
@@ -58,7 +110,7 @@ splent feature:create splent-io/splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t6-create"}
 
-This creates the standard feature skeleton at `/workspace/splent_feature_notes_tags/`.
+It creates the usual skeleton at `/workspace/splent_feature_notes_tags/`.
 
 ---
 
@@ -66,7 +118,7 @@ This creates the standard feature skeleton at `/workspace/splent_feature_notes_t
 
 ### Option A. Using the wizard (recommended)
 
-Re-select the product and run the refinement wizard.
+Select the product again and run the refinement wizard.
 
 ```bash
 splent product:select my_first_app
@@ -74,7 +126,7 @@ splent feature:refine splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t6-refine"}
 
-The wizard reads the contracts of all features in the product and presents their extensible points interactively.
+The wizard reads the contracts of the product's features and lists what each one lets you extend.
 
 ```
   Step 1: Which feature do you want to refine?
@@ -96,14 +148,14 @@ The wizard reads the contracts of all features in the product and presents their
 ```
 {: .e2e-expect}
 
-Select **notes** (`6`). Then the wizard asks what you want to extend or override, one kind at a time. Each question takes space-separated numbers, and `0` (the default) means none.
+Select **notes** (`6`). The wizard then asks what to extend or override, one kind at a time. Each question takes space-separated numbers, and `0`, the default, means none.
 
 - **Models**. Type `1` for `Notes`. The wizard names the mixin `NotesTagsMixin`.
 - **Services**. Type `1` for `NotesService`. The wizard names the replacement `NotesServiceWithTags`.
 - **Templates** and **hooks**. Press **Enter** to skip.
 - **Add routes to the base feature's blueprint?** Press **Enter** (No). The tag route lives on this feature's own blueprint.
 
-At the end, the wizard previews the generated TOML and asks for confirmation.
+It previews the TOML and asks for confirmation.
 
 ```
   Step 3: Review
@@ -132,11 +184,11 @@ At the end, the wizard previews the generated TOML and asks for confirmation.
 ```
 {: .e2e-expect}
 
-Press **Y**. The wizard writes the `[tool.splent.refinement]` section to `pyproject.toml`, scaffolds skeleton mixin and service classes in `models.py` and `services.py`, wires them up in `__init__.py`, and adds the feature to the product. It leaves `migrations/env.py` as it is. The framework already puts the columns the mixin injects in this feature's migrations, as Step 6 shows.
+Press **Y**. The wizard writes `[tool.splent.refinement]` to `pyproject.toml`, scaffolds the mixin and the service in `models.py` and `services.py`, wires them in `__init__.py` and adds the feature to the product. It leaves `migrations/env.py` alone, since the framework already puts the injected columns in this feature's migrations (Step 6).
 
 ### Option B. Manual configuration
 
-If you prefer to configure the refinement manually, open `splent_feature_notes_tags/pyproject.toml` and add the following.
+To configure it by hand, add this to `splent_feature_notes_tags/pyproject.toml`.
 
 ```toml
 [tool.splent.refinement]
@@ -149,7 +201,7 @@ models = [{ target = "Notes", mixin = "NotesTagsMixin" }]
 services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 ```
 
-You will also need to create the mixin and service classes manually in Steps 3 and 4. After writing the code, re-select the product (Step 1 left you in detached mode) and update the contract to reflect the changes.
+You then write the mixin and the service yourself in Steps 3 and 4. After that, select the product again (Step 1 left you detached) and update the contract.
 
 ```bash
 splent product:select my_first_app
@@ -158,33 +210,29 @@ splent feature:contract splent_feature_notes_tags --write
 
 ### What happens at startup
 
-Three things happen when the framework reads the refinement config.
-
-1. **Model extension**. The mixin class is applied to the existing `Notes` model, adding new columns without altering the base feature's `models.py`.
-2. **Service override**. The replacement service replaces `NotesService` in the service locator, so every consumer that resolves `NotesService` through the locator (`get_service_class` or `service_proxy`) gets your enhanced version. The notes routes from Tutorial 3 do not resolve it yet. They create their own `NotesService()` when the module loads. Tutorial 7 switches them to `service_proxy`.
-3. **Validation**. The framework checks that `Notes` and `NotesService` actually exist in the base feature's contract.
+1. **Model extension**. The mixin is applied to the `Notes` model, adding its columns without touching the base feature's `models.py`.
+2. **Service override**. The replacement takes the place of `NotesService` in the service locator, so every consumer that resolves it there (`get_service_class` or `service_proxy`) gets your version. The notes routes from Tutorial 3 create their own `NotesService()` when the module loads, so they do not get it yet. Tutorial 7 switches them to `service_proxy`.
+3. **Validation**. The framework checks that `Notes` and `NotesService` exist in the base feature's contract.
 
 ### Add the refinement feature to the product
 
-The wizard (Option A) already added the feature to the product, as its last lines say. If you configured the refinement by hand (Option B), add it now so it participates in migrations, composition, and `feature:xray`.
+The wizard (Option A) already added it, as its last lines say. If you configured the refinement by hand (Option B), add it now so it takes part in migrations, composition and `feature:xray`.
 
 ```bash
 splent product:select my_first_app   # if not already selected
 splent feature:add splent-io/splent_feature_notes_tags
 ```
 
-Running it after the wizard does no harm. It answers `notes_tags already in features.`
+After the wizard it does no harm and answers `notes_tags already in features.`
 
 ---
 
 ## Step 3. Write the model mixin
 
-A **mixin** is a plain Python class that adds columns and methods (also relationships, properties and classmethods, see the [full list](/foundations/extensibility/refinement#extend-model)) to an existing model **without modifying the original file**. At startup, the framework takes the mixin's attributes and injects them into the base model class. The result is as if the base model had always had those columns and methods, but the base feature's code stays untouched.
-
-This is the core idea behind refinement. You extend someone else's model from your own feature, and if your feature is removed, the base model goes back to its original state.
+A **mixin** is a plain Python class whose columns and methods (also relationships, properties and classmethods, see the [full list](/foundations/extensibility/refinement#extend-model)) the framework injects into an existing model at startup. You extend another feature's model from your own, and removing your feature returns the model to its original state.
 
 {: .note }
-> If you used the wizard in Step 2, a skeleton mixin was already scaffolded in `models.py`. Replace its content with the code below.
+> If you used the wizard, replace the skeleton it wrote in `models.py` with the code below.
 
 Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/models.py`.
 
@@ -212,14 +260,14 @@ class NotesTagsMixin:
 ```
 {: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/models.py"}
 
-The `tags` column and the two methods will be injected into the `Notes` class. Existing code that queries `Notes` continues to work, because tags is nullable and defaults to empty.
+The `tags` column and the two methods go into `Notes`. Code that already queries `Notes` keeps working, because `tags` is nullable and defaults to empty.
 
 ---
 
 ## Step 4. Write the service override
 
 {: .note }
-> If you used the wizard in Step 2, a skeleton service was already scaffolded in `services.py`. Replace its content with the code below.
+> If you used the wizard, replace the skeleton it wrote in `services.py` with the code below.
 
 Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/services.py`.
 
@@ -276,9 +324,7 @@ class NotesServiceWithTags:
 {: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/services.py"}
 
 {: .note }
-> If you used the wizard in Step 2, `__init__.py` was already generated with the correct imports, `refine_model()`, and `refine_service()` calls. You do not need to edit it. If you configured the refinement manually, edit `__init__.py` to match the generated code below.
-
-The wizard generates `__init__.py` with the following structure.
+> The wizard already wrote `__init__.py` with the imports and the `refine_model()` and `refine_service()` calls. If you configured the refinement by hand, make yours match the code below.
 
 ```python
 from splent_framework.blueprints.base_blueprint import create_blueprint
@@ -299,7 +345,7 @@ def inject_context_vars(app):
     return {}
 ```
 
-Two lines, and that's it. `refine_model` injects the mixin's columns and methods (and any relationships, properties and classmethods, see the [full list](/foundations/extensibility/refinement#extend-model)) into the base model. `refine_service` makes the replacement class inherit from the base service at runtime and registers it under the same name. You do not import the base feature directly. The framework resolves it.
+`refine_model` injects the mixin into the base model. `refine_service` makes the replacement inherit from the base service at runtime and registers it under the same name. You never import the base feature, since the framework resolves it.
 
 ---
 
@@ -382,16 +428,16 @@ Create the template at `splent_feature_notes_tags/src/splent_io/splent_feature_n
 
 ## Step 6. Write the migration
 
-The `tags` column goes into the `notes` table, but it belongs to this feature's migrations, not to those of `splent_feature_notes`. At startup the mixin injects the column into the `Notes` model, and the framework tags it with `splent_feature_notes_tags`. Autogenerate relies on that tag. A refiner's migration adds the columns it injects, with any index or foreign key built on them, and never creates, drops or otherwise alters the base table. The base feature's migrations leave those columns out.
+The `tags` column goes into the `notes` table but belongs to this feature's migrations. The framework marks every injected column with the refiner that injected it, and autogenerate uses that mark. A refiner's migration adds its columns, with any index or foreign key built on them, and never creates, drops or otherwise alters the base table. The base feature's migrations leave those columns out.
 
-The `notes` table must already exist, and it does. You migrated `splent_feature_notes` in Tutorial 3, and its table stayed in the database when Tutorial 5 removed the feature. Generate the migration.
+The `notes` table already exists from Tutorial 3, and it stayed in the database when Tutorial 5 removed the feature. Generate the migration.
 
 ```bash
 splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 ```
 {: .e2e-cli data-e2e="t6-migrate"}
 
-Among Alembic's log lines you should see the added column, then the new file (the revision ID is random).
+Among Alembic's log lines you see the added column, then the new file (the revision ID is random).
 
 ```
 INFO  [alembic.autogenerate.compare.tables] Detected added column 'notes.tags'
@@ -400,7 +446,7 @@ Generating /workspace/my_first_app/features/splent_io/splent_feature_notes_tags/
 ```
 {: .e2e-expect}
 
-Open the generated file in `splent_feature_notes_tags/.../migrations/versions/` and read it before applying it, as with any autogenerated migration. Its `upgrade()` adds the `tags` column to `notes` and its `downgrade()` drops it. Nothing else about `notes` is in it.
+Read the generated file in `splent_feature_notes_tags/.../migrations/versions/` before applying it, as with any autogenerated migration. `upgrade()` adds the `tags` column to `notes` and `downgrade()` drops it, and nothing else.
 
 ```python
 def upgrade():
@@ -416,7 +462,7 @@ def downgrade():
 ```
 
 {: .important }
-> The table is `notes` (the base feature's table), not `notes_tags`. The refiner adds a column to an existing table. It does not create a new one.
+> The table is `notes`, the base feature's, not `notes_tags`. The refiner adds a column to an existing table.
 
 Apply it.
 
@@ -435,7 +481,7 @@ INFO  [alembic.runtime.migration] Running upgrade  -> 3e0010499811, add tags col
 
 ## Step 7. Add to the SPL
 
-The SPL needs to know that `notes_tags` exists and depends on `notes`. Deselect the product and use `spl:add-feature`.
+The SPL must know that `notes_tags` exists and depends on `notes`.
 
 ```bash
 splent product:deselect
@@ -443,7 +489,7 @@ splent spl:add-feature sample_splent_spl splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t6-spl-add"}
 
-The command scans the source code, detects that `notes_tags` refines `notes`, and adds the constraint `notes_tags => notes` to the UVL file automatically. It writes to your working copy of the model, `splent_spl_sample_splent/`, which `spl:add-feature` created in [Tutorial 3](/tutorials/create-feature#step-7-integrate-into-the-spl).
+It detects that `notes_tags` refines `notes` and adds `notes_tags => notes` to your working copy of the model, `splent_spl_sample_splent/`, created in [Tutorial 3](/tutorials/create-feature#step-7-integrate-into-the-spl).
 
 ```
   Detected dependencies:
@@ -457,7 +503,7 @@ The command scans the source code, detects that `notes_tags` refines `notes`, an
 ```
 {: .e2e-expect}
 
-Re-select the product and validate.
+Select the product again and validate.
 
 ```bash
 splent product:select my_first_app
@@ -474,7 +520,7 @@ splent feature:xray --validate
 ```
 {: .e2e-cli data-e2e="t6-xray"}
 
-As in Tutorial 3, it first offers to refresh the contract of the feature you just wrote. Press **Y**.
+As in Tutorial 3, it first offers to refresh the new feature's contract. Press **Y**.
 
 ```
   ⚠ 1 feature(s) with potentially stale contracts:
@@ -485,7 +531,7 @@ As in Tutorial 3, it first offers to refresh the contract of the feature you jus
 ```
 {: .e2e-expect}
 
-Then it shows the refinement registry, which lists which features refine which, what models are extended, and what services are overridden.
+Then it shows which features refine which, which models are extended and which services overridden.
 
 ```
   splent_feature_notes (refined by splent_feature_notes_tags)
@@ -511,39 +557,37 @@ Then it shows the refinement registry, which lists which features refine which, 
 
 ## Step 9. Verify in the browser
 
-Open [http://localhost:5591/notes/](http://localhost:5591/notes/) (`splent product:port` prints the URL). The product works as before. Your notes are listed and you can still create and delete them. Those routes still use the `NotesService` instance they created when the module loaded, so they run the base service. [http://localhost:5591/tag/work](http://localhost:5591/tag/work), the new route, looks the service up through the locator, so it runs `NotesServiceWithTags`. It answers `No notes with this tag.`, since no note has tags yet. The refinement added a `tags` column to the database and a `NotesServiceWithTags` service with tag-based queries, but the UI has not changed yet. Tutorial 7 switches the notes routes to `service_proxy`, so they pick up the refined service too. That is the topic of Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement).
+Open [http://localhost:5591/notes/](http://localhost:5591/notes/) (`splent product:port` prints the URL). The notes pages work as before, still on the base service they created when the module loaded. The new route, [http://localhost:5591/tag/work](http://localhost:5591/tag/work), looks the service up through the locator, so it runs `NotesServiceWithTags`, and answers `No notes with this tag.` since no note has tags yet. The UI has not changed. [Tutorial 7](/tutorials/frontend-refinement) switches the notes routes to `service_proxy` and adds tags to the pages.
 
 ---
 
 ## Step 10. Test the uninstall cycle
 
-Refinements are fully reversible. Roll back the migration, then remove the feature.
+A refinement is fully reversible. Roll back the migration, then remove the feature.
 
 ```bash
 splent db:rollback splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t6-rollback"}
 
-This drops the `tags` column from the `notes` table.
+It drops the `tags` column from `notes`.
 
 {: .warning }
-> Rolling a feature all the way back to base offers to **delete its migration files** with the prompt `Permanently delete 1 migration file(s)? (irreversible) [y/N]`. Answer **No** (the default). You re-apply the same migration in [Step 11](#step-11-re-add-the-feature) with `db:upgrade`, which needs the file to still be there. Only answer Yes if you intend to discard the migration permanently.
+> Rolling a feature all the way back offers to **delete its migration files** (`Permanently delete 1 migration file(s)? (irreversible) [y/N]`). Answer **No**, the default. [Step 11](#step-11-re-add-the-feature) applies the same migration again and needs the file.
 
 ```bash
 splent feature:remove splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t6-remove"}
 
-This unlinks the feature from the product's `pyproject.toml` and removes the symlink.
-
-Verify the cleanup is complete.
+It removes the feature from the product's `pyproject.toml` and removes its link. Check the product.
 
 ```bash
 splent product:validate
 ```
 {: .e2e-cli data-e2e="t6-validate-without"}
 
-The product is valid again without notes_tags. The `Notes` model has no `tags` column, and `NotesService` is back to its original implementation.
+The product is valid without notes_tags. `Notes` has no `tags` column, and `NotesService` is the original again.
 
 ---
 
@@ -567,11 +611,11 @@ splent db:upgrade
 | **Model mixin** | `refine_model()` injects columns and methods into existing SQLAlchemy models |
 | **Service override** | `refine_service()` replaces a service class in the service locator, so every consumer that resolves it there (`get_service_class` or `service_proxy`) gets the new version |
 | **Refinement wizard** | `feature:refine` reads contracts, writes the refinement to `pyproject.toml`, scaffolds code and adds the feature to the product |
-| **UVL constraint** | `notes_tags => notes` ensures the dependency is formally declared and validated |
-| **Reversible uninstall** | `db:rollback` + `feature:remove` cleanly undoes everything |
+| **UVL constraint** | `notes_tags => notes` declares the dependency, so it is validated |
+| **Reversible uninstall** | `db:rollback` and `feature:remove` undo everything |
 
 ---
 
 ## Next
 
-Continue with Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement), to make the base routes refinement-aware and fill the base feature's hook slots from the refinement, the frontend side of the refinement system.
+Continue with Tutorial 7, [Frontend refinement](/tutorials/frontend-refinement), to make the base routes refinement-aware and fill the base feature's hook slots from the refinement.

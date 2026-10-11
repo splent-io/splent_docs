@@ -9,10 +9,52 @@ nav_order: 6
 # Database
 {: .no_toc }
 
-SPLENT uses SQLAlchemy 2.0 for ORM and Alembic (via Flask-Migrate) for schema migrations. Each feature owns its own migration history. A central `splent_migrations` table tracks the current revision per feature.
+SPLENT uses SQLAlchemy 2.0 for the ORM and Alembic, through Flask-Migrate, for schema migrations. Every feature shares one `db`, owns its own migration history with its own version table, and the `splent_migrations` table records the last revision applied to each feature.
 {: .fs-4 .fw-300 }
 
----
+<figure class="splent-figure">
+<svg viewBox="0 0 760 240" role="img" aria-labelledby="db-fig-title">
+  <title id="db-fig-title">Each feature migrates its own tables in one shared database</title>
+  <defs>
+    <marker id="db-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">FEATURES</text>
+  <rect x="20" y="34" width="220" height="56" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="36" y="57" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_auth</text>
+  <text x="36" y="77" font-size="11" fill="var(--fg-muted)">migrations/versions/</text>
+  <rect x="20" y="100" width="220" height="56" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="36" y="123" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_events</text>
+  <text x="36" y="143" font-size="11" fill="var(--fg-muted)">migrations/versions/</text>
+  <rect x="20" y="166" width="220" height="56" rx="8" fill="none" stroke="var(--fg-muted)" stroke-opacity="0.45" stroke-dasharray="3 5"/>
+  <text x="36" y="189" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">splent_feature_redis</text>
+  <text x="36" y="209" font-size="11" fill="var(--fg-muted)">no migrations/, never tracked</text>
+
+  <line x1="242" y1="62" x2="316" y2="76" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#db-arrow)"/>
+  <line x1="242" y1="128" x2="316" y2="112" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#db-arrow)"/>
+  <text x="246" y="100" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">db:upgrade</text>
+
+  <rect x="320" y="34" width="236" height="188" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="336" y="58" font-size="13" font-weight="600" fill="var(--fg-strong)">One shared database</text>
+  <text x="336" y="84" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">alembic_splent_feature_auth</text>
+  <text x="336" y="102" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">alembic_splent_feature_events</text>
+  <text x="336" y="120" font-size="11" fill="var(--fg-muted)">one version table per feature</text>
+  <text x="336" y="152" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_migrations</text>
+  <text x="336" y="170" font-size="11" fill="var(--fg-muted)">last revision, one row per feature</text>
+  <text x="336" y="202" font-size="11" fill="var(--fg)">and every feature's own tables</text>
+
+  <line x1="558" y1="148" x2="586" y2="148" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#db-arrow)"/>
+
+  <rect x="590" y="100" width="150" height="96" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="602" y="124" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent.manifest.json</text>
+  <text x="602" y="142" font-size="11" fill="var(--fg-muted)">state migrated,</text>
+  <text x="602" y="160" font-size="11" fill="var(--fg-muted)">kept in step by</text>
+  <text x="602" y="178" font-size="11" fill="var(--fg-muted)">upgrade and rollback</text>
+</svg>
+<figcaption>A feature's migrations only touch its own version table, so features migrate independently. The central table backs the <code>db:*</code> commands, and the manifest holds the lifecycle state.</figcaption>
+</figure>
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -24,17 +66,11 @@ SPLENT uses SQLAlchemy 2.0 for ORM and Alembic (via Flask-Migrate) for schema mi
 
 ## The `db` singleton
 
-**File**. `splent_framework.db`
-
 ```python
 from splent_framework.db import db
 ```
 
-`db` is a single `flask_sqlalchemy.SQLAlchemy` instance shared across the entire application and all its features. It is initialized once in `MigrationManager` during `create_app()`.
-
-### Defining models
-
-Every feature defines its models against the shared `db`.
+`db` is the one `flask_sqlalchemy.SQLAlchemy` instance of the application, shared by every feature. `MigrationManager` initializes it once, in [step 7](/framework/application-initialization#7-database) of the factory.
 
 ```python
 # src/splent_io/splent_feature_auth/models.py (excerpt)
@@ -49,9 +85,9 @@ class User(db.Model, UserMixin):
     password = db.Column(db.String(256), nullable=False)
 ```
 
-The real model has more columns (`created_at`, `active`, `role`) and helper methods. It sets no `__tablename__`, so Flask-SQLAlchemy names the table after the class in snake case. `User` lives in the table `user`, and a foreign key to it is written `"user.id"`.
+The real model has more columns (`created_at`, `active`, `role`) and helper methods. It sets no `__tablename__`, so Flask-SQLAlchemy names the table after the class in snake case. `User` lives in the table `user`, and a foreign key to it is `"user.id"`.
 
-Because all features share the same `db` instance, cross-feature relationships work normally.
+With one shared `db`, relationships across features work as usual.
 
 ```python
 # models.py of an illustrative profile feature (not shipped)
@@ -67,11 +103,9 @@ class UserProfile(db.Model):
 ```
 
 {: .important }
-Import order matters. If `splent_feature_profile` references `User`, then `splent_feature_auth` must be loaded (and its models imported) before `splent_feature_profile`. This is guaranteed by the topological load order resolved via UVL constraints, which also places every refiner after the feature it refines.
+A feature that references `User` needs auth's models imported first. The load order resolved from the UVL constraints guarantees it, and places every refiner after the feature it refines.
 
-### Session management
-
-`db.session` is a scoped session. Nothing commits it for you. Flask-SQLAlchemy only calls `session.remove()` when the application context ends, so whatever was not committed by then is discarded. Call `db.session.commit()` and `db.session.rollback()` explicitly, and keep those calls in service or repository layer code. `BaseRepository` already commits on `create`, `update` and `delete`.
+`db.session` is a scoped session that nothing commits for you. Flask-SQLAlchemy calls `session.remove()` when the application context ends, discarding whatever was not committed. Call `db.session.commit()` and `db.session.rollback()` explicitly, in service or repository code. `BaseRepository` already commits on `create`, `update` and `delete`.
 
 ---
 
@@ -79,38 +113,22 @@ Import order matters. If `splent_feature_profile` references `User`, then `splen
 
 **File**. `managers/migration_manager.py`
 
-Initialized once during `create_app()`.
-
-```python
-MigrationManager(app)
-```
-
-### What it does
-
-1. Initializes the SQLAlchemy `db` singleton with the Flask app (`db.init_app(app)`).
-2. Wires Flask-Migrate to `db` so `alembic` commands work within the Flask context.
-3. Creates the `splent_migrations` central tracking table if it does not exist.
-
-### API
-
-Most interaction with `MigrationManager` happens through the CLI (`db:migrate`, `db:upgrade`, `db:rollback`), not directly. The useful programmatic API is listed below.
+`MigrationManager(app)` initializes `db` with the app (`db.init_app(app)`), wires Flask-Migrate to it so Alembic works inside the Flask context, and creates the `splent_migrations` table when it is missing. Most work goes through the CLI (`db:migrate`, `db:upgrade`, `db:rollback`). Its static methods are these.
 
 | Method | Description |
 |--------|-------------|
-| `get_feature_migration_dir(feature_name)` | Static. Return the path to a feature's `migrations/` directory. |
-| `get_all_feature_migration_dirs()` | Static. Return paths for all features that have a `migrations/` directory. |
-| `get_current_feature_revision(feature_name, engine)` | Query the current Alembic revision for a feature from its version table. |
-| `update_feature_status(app, feature_name, revision)` | Upsert a row in `splent_migrations` for a given feature. |
-| `get_all_status(app)` | Return all rows from `splent_migrations` as a list of `(feature, last_migration)` tuples, ordered by feature. |
-| `delete_feature_status(app, feature_name)` | Remove a feature's row from `splent_migrations`. |
+| `get_feature_migration_dir(feature_name)` | The path to a feature's `migrations/` directory |
+| `get_all_feature_migration_dirs()` | The paths of every feature that has a `migrations/` directory |
+| `get_current_feature_revision(feature_name, engine)` | The feature's current revision, from its version table |
+| `update_feature_status(app, feature_name, revision)` | Upsert the feature's row in `splent_migrations` |
+| `get_all_status(app)` | Every row of `splent_migrations` as `(feature, last_migration)`, ordered by feature |
+| `delete_feature_status(app, feature_name)` | Remove the feature's row from `splent_migrations` |
 
 ---
 
 ## Per-feature migration system
 
-### Structure
-
-Every feature ships its own migrations directory.
+Every feature ships its own migrations, generated by `splent db:migrate` and committed to the feature's repository.
 
 ```
 src/<org>/<feature_name>/
@@ -123,21 +141,9 @@ src/<org>/<feature_name>/
         └── 002_add_column.py
 ```
 
-Migration scripts are generated by `splent db:migrate` and committed to the feature repository.
+Each feature tracks its revision in its own version table, `alembic_<feature_name>` (`alembic_splent_feature_auth` for auth), so two features never interfere, even when migrated at the same time.
 
-### Isolated version tables
-
-Each feature tracks its Alembic revision in its own version table, with the following name.
-
-```
-alembic_<feature_name>
-```
-
-For example, `splent_feature_auth` uses `alembic_splent_feature_auth`. This ensures migrations never interfere with each other, even if two features are migrated simultaneously.
-
-### The `splent_migrations` table
-
-The central tracking table holds the last applied revision per feature.
+The central table holds the last applied revision per feature.
 
 ```sql
 CREATE TABLE splent_migrations (
@@ -147,16 +153,12 @@ CREATE TABLE splent_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-This table backs `db:status` and the other `db:*` commands. It is not the lifecycle state. `feature:status` and the migration guard in `feature:remove` and `feature:detach` read the state from `splent.manifest.json`, which `db:upgrade` and `db:rollback` keep in step with this table.
-
-Here are example rows after a full migration.
-
 | feature | last_migration |
 |---------|---------------|
 | splent_feature_auth | abc123def456 |
 | splent_feature_events | 789xyz123abc |
 
-Features without a `migrations/` directory (e.g., `splent_feature_redis`) never appear here.
+It backs `db:status` and the other `db:*` commands. It is not the lifecycle state. `feature:status` and the migration guard of `feature:remove` and `feature:detach` read the state from `splent.manifest.json`, which `db:upgrade` and `db:rollback` keep in step with this table. A feature without a `migrations/` directory, such as `splent_feature_redis`, never appears here.
 
 ---
 
@@ -164,65 +166,40 @@ Features without a `migrations/` directory (e.g., `splent_feature_redis`) never 
 
 | CLI command | What it runs | State transition |
 |-------------|-------------|-----------------|
-| `splent db:migrate` | `alembic revision --autogenerate` only. An empty script is discarded; `--empty` keeps a blank one for data migrations or changes autogenerate cannot detect. Nothing is applied | (none) |
-| `splent db:upgrade` | `alembic upgrade head` (no script generation) | `installed` → `migrated` |
+| `splent db:migrate` | `alembic revision --autogenerate` only. An empty script is discarded, and `--empty` keeps a blank one for data migrations or changes autogenerate cannot see. Nothing is applied | (none) |
+| `splent db:upgrade` | `alembic upgrade head`, no script generation | `installed` → `migrated` |
 | `splent db:rollback <feature_name>` | `alembic downgrade -N` | `migrated` → `installed` when the feature reaches base. A partial rollback stays `migrated` |
-| `splent db:status` | Read `splent_migrations` | (none) |
+| `splent db:status` | Reads `splent_migrations` | (none) |
 
-See [db:migrate](/cli/database/migrate), [db:upgrade](/cli/database/upgrade), [db:rollback](/cli/database/rollback) for full usage.
+See [db:migrate](/cli/database/migrate), [db:upgrade](/cli/database/upgrade) and [db:rollback](/cli/database/rollback).
 
 ---
 
 ## Startup script integration
 
-During Docker startup, migrations are handled by three scripts.
+Three scripts of the product's Docker startup handle migrations, in order.
 
-### `02_2_db_create_splent_migrations.sh`
+| Script | What it does |
+|--------|--------------|
+| `02_2_db_create_splent_migrations.sh` | Creates `splent_migrations` with `CREATE TABLE IF NOT EXISTS`, safe on every start |
+| `03_initialize_migrations.sh` | Records whether the database is fresh (no table but `splent_migrations`) before anything creates a table, then runs `splent db:upgrade` |
+| `04_handle_migrations.sh` | Runs `splent db:upgrade` for pending migrations. On a fresh database with `RUN_DB_SEED=true` (the dev default) it then runs `splent db:seed -y`. An existing database is never seeded again |
 
-Creates the `splent_migrations` table before any migrations run. It is idempotent (`CREATE TABLE IF NOT EXISTS`), so it is safe to run on every startup.
-
-### `03_initialize_migrations.sh`
-
-Records whether the database is **fresh** (no tables other than `splent_migrations`) before anything creates a table, then runs `splent db:upgrade`.
-
-### `04_handle_migrations.sh`
-
-Runs `splent db:upgrade` to apply any pending migrations. When `03` found a fresh database and `RUN_DB_SEED=true` (the dev default), it then seeds it with `splent db:seed -y`, so a new product starts with its test data. An existing database is never re-seeded.
-
-After this script completes, all features with a `migrations/` directory have state `migrated` in `splent.manifest.json`.
+Afterwards every feature with a `migrations/` directory is `migrated` in `splent.manifest.json`.
 
 ---
 
 ## Configuration
 
-The framework's `DevelopmentConfig`, `TestingConfig` and `ProductionConfig` already build `SQLALCHEMY_DATABASE_URI` from the `MARIADB_*` variables, so a product normally inherits it. A product that needs a different URI overrides it in its `config.py` after calling `super().__init__()`, as shown on the [Configuration](/framework/configuration) page.
-
-```python
-import os
-
-from splent_framework.configuration.default_config import DevelopmentConfig as BaseDev
-
-
-class DevelopmentConfig(BaseDev):
-    def __init__(self):
-        super().__init__()
-        self.SQLALCHEMY_DATABASE_URI = (
-            f"mysql+pymysql://{os.getenv('MARIADB_USER')}:"
-            f"{os.getenv('MARIADB_PASSWORD')}@"
-            f"{os.getenv('MARIADB_HOSTNAME')}:3306/"
-            f"{os.getenv('MARIADB_DATABASE')}"
-        )
-```
-
-Relevant environment variables are listed below.
+The framework's config classes build `SQLALCHEMY_DATABASE_URI` from these variables, so a product inherits it. To use another URI, override it in the product's `config.py` after `super().__init__()`, quoting the user and password as [Configuration](/framework/configuration#product-configuration) shows.
 
 | Variable | Description |
 |----------|-------------|
 | `MARIADB_USER` | Database username |
 | `MARIADB_PASSWORD` | Database password |
-| `MARIADB_HOSTNAME` | Database host (e.g., `db` inside Docker) |
+| `MARIADB_HOSTNAME` | Database host (`db` inside Docker) |
 | `MARIADB_DATABASE` | Main database name |
-| `MARIADB_TEST_DATABASE` | Test database name (used in `TestingConfig`) |
+| `MARIADB_TEST_DATABASE` | Test database name, used by `TestingConfig` |
 
 ---
 
@@ -232,4 +209,4 @@ Relevant environment variables are listed below.
 - [`db:upgrade`](/cli/database/upgrade). Apply existing migrations
 - [`db:rollback`](/cli/database/rollback). Roll back migrations before removing a feature
 - [Architecture layers](/framework/architecture-layers). `BaseRepository` uses `db.session`
-- [Feature lifecycle](/foundations/feature-lifecycle). How `migrated` state is tracked
+- [Feature lifecycle](/foundations/feature-lifecycle). How the `migrated` state is tracked

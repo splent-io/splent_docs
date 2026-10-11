@@ -10,7 +10,7 @@ nav_order: 2
 # Directory structure
 {: .no_toc }
 
-The complete file tree of a full feature, plus Docker infrastructure and where features live on disk.
+The file tree of a full feature, its Docker infrastructure, and where features live on disk.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -34,7 +34,7 @@ splent_feature_auth/
 │   └── splent_io/
 │       └── splent_feature_auth/
 │           ├── __init__.py     # Blueprint + init_feature() + inject_context_vars()
-│           ├── config.py       # inject_config(app) — env vars → app.config
+│           ├── config.py       # inject_config(app), env vars into app.config
 │           ├── commands.py     # CLI commands for `splent feature:<name>`
 │           ├── models.py       # SQLAlchemy models
 │           ├── repositories.py # Data access (BaseRepository)
@@ -66,13 +66,13 @@ splent_feature_auth/
     └── .env.example            # Defaults, one per variable
 ```
 
-At startup only the features the product declares are put on `sys.path`, through the product's `features/<org>/` links. A sibling feature that is not declared cannot be imported, in development as in production, and the framework never writes into `.splent_cache`.
+At start, only the features the product declares are put on `sys.path`, through the product's `features/<org>/` links. A sibling feature that is not declared cannot be imported, in development or in production, and the framework never writes into `.splent_cache`.
 
 ---
 
 ## Docker infrastructure
 
-Features that require external services ship their own Docker infrastructure.
+A feature that needs an external service ships its own Docker infrastructure.
 
 ```
 splent_feature_nginx/
@@ -88,9 +88,9 @@ splent_feature_nginx/
 ```
 
 - `feature:create --docker` generates `docker-compose.dev.yml`, `docker-compose.prod.yml` and `.env.example`. The two compose files are alternatives, one per environment, not layers over a base file.
-- `product:up` picks `docker-compose.{env}.yml`. A feature written with a single `docker-compose.yml` still works, since that file is the fallback when no environment-specific one exists.
-- `product:build` copies Dockerfiles and supporting files to `deploy/features/<service>/` in the product, the deploy bundle's copy that a host builds and mounts from.
-- Port variables use the `_HOST_PORT` suffix for automatic [port offset](/foundations/port-offset).
+- `product:up` picks `docker-compose.<env>.yml`, and a plain `docker-compose.yml` when the feature has no file for the environment.
+- `product:build` copies Dockerfiles and supporting files into the product's deploy bundle, `deploy/features/<service>/`, which a host builds and mounts from.
+- Port variables use the `_HOST_PORT` suffix for the [port offset](/foundations/port-offset). [Features that run a server](/foundations/feature-docker-services) has the full rules.
 
 ---
 
@@ -98,10 +98,10 @@ splent_feature_nginx/
 
 | Mode | Location | Permissions |
 |------|----------|-------------|
-| **Editable** | Workspace root (`/workspace/splent_feature_auth/`) | Read-write |
-| **Pinned** | Cache (`.splent_cache/features/splent_io/splent_feature_auth@v1.5.8/`) | Read-only |
+| **Editable** | The workspace root (`/workspace/splent_feature_auth/`) | Read-write |
+| **Pinned** | The cache (`.splent_cache/features/splent_io/splent_feature_auth@v1.5.8/`) | Read-only |
 
-Products reference features through relative symlinks in `{product}/features/{org}/`.
+Products reach features through relative symlinks in `<product>/features/<org>/`. See [Editable and pinned features](/foundations/editable-and-pinned).
 
 ---
 

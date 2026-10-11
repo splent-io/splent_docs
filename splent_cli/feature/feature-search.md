@@ -10,31 +10,13 @@ nav_order: 4
 # feature:search
 {: .no_toc }
 
-Search features in the marketplace index, or live on the git forge. Alias of `marketplace:search`.
+Searches features in the marketplace index, or lists an organization live on the git forge. The index understands the feature contracts, so you can ask which features provide a `MediaService` or which depend on auth. It is an alias of `marketplace:search`.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:search [QUERY] [--category C] [--archetype A] [--tag T] [--provides X] [--requires F] [--refresh] [--org ORG] [--all]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `QUERY` | Substring match over name, description, tags and provided services/models. |
-| `--category` | Filter by contract `category` (e.g. `content`, `integration`). |
-| `--archetype` | Filter by archetype (`full`, `light`, `service`, `config`). |
-| `--tag` | Filter by contract tag. |
-| `--provides` | Filter by a provided route/service/model/hook/signal (exact name). |
-| `--requires` | Filter by required feature short name (e.g. `auth`). |
-| `--refresh` | Re-fetch the index from `SPLENT_INDEX_URL`. |
-| `--org` | Live mode. List this organisation on the configured forge (`git.splent.io` by default) instead of the index. |
-| `--all` | Live mode. Show all repos, not just the ones with `feature` in their name. With no `--org`, lists `splent-io`. |
-
-### Examples
-
-```
+```bash
 splent feature:search
 splent feature:search auth
 splent feature:search --archetype service
@@ -42,8 +24,6 @@ splent feature:search --provides MediaService
 splent feature:search --requires auth
 splent feature:search --org my-company        # live listing on the forge
 ```
-
-### Example output
 
 ```
   Marketplace search — requires=auth
@@ -55,29 +35,26 @@ splent feature:search --org my-company        # live listing on the forge
   3 feature(s) · index from cache · details: splent feature:info <name>
 ```
 
-`●` marks features already installed in the active product.
+`●` marks the features already installed in the active product. [`feature:info <name>`](/cli/feature/info) shows a result's full contract, and `feature:install <org>/<repo>` installs it.
+
+## Options
+
+| Argument / Option | Description |
+|-------------------|-------------|
+| `QUERY` | Substring over the name, the description, the tags and the provided services and models. |
+| `--category` | Filter by contract `category`, such as `content` or `integration`. |
+| `--archetype` | Filter by archetype, `full`, `light`, `service` or `config`. |
+| `--tag` | Filter by contract tag. |
+| `--provides` | Filter by a provided route, service, model, hook or signal, by exact name. |
+| `--requires` | Filter by a required feature's short name, such as `auth`. |
+| `--refresh` | Fetch the index again from `SPLENT_INDEX_URL`. |
+| `--org` | Live mode. List this organization on the configured forge (`git.splent.io` by default) instead of the index. |
+| `--all` | Live mode. Show every repository, not only those with `feature` in their name. Without `--org`, lists `splent-io`. |
 
 ---
 
-## Description
+## What it does
 
-With a marketplace index available (built locally with
-`marketplace:index`, or fetched from `SPLENT_INDEX_URL`), the search is
-instant, works offline, and understands the feature contracts, so you can
-ask questions like *"which features provide a MediaService?"* or *"what
-depends on auth?"*.
+With an index, built with [`marketplace:index`](/cli/marketplace/index) or fetched from `SPLENT_INDEX_URL`, the search is instant and works offline. `splent marketplace:index --local` builds it offline, and `splent marketplace:index` builds it from the forge.
 
-Passing `--org`/`--all`, or having no index at all, falls back to the
-historical live listing of the `splent-io` organisation (or the one given with
-`--org`) on the configured forge. It paginates the organisation's repos and shows
-each repo's latest tag and description.
-
----
-
-## Notes
-
-- Build the local index once with `splent marketplace:index --local`
-  (offline, instant) or `splent marketplace:index` (from the forge).
-- Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate live mode and see private repos. Without a token, live mode ends with a hint naming the variable for the configured forge, `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN` when the forge is github.com).
-- For the full contract card of a result, use `feature:info <name>`; to
-  install it, `feature:install <org>/<repo>`.
+With `--org` or `--all`, or with no index at all, it lists the repositories of `splent-io` (or the `--org` organization) live on the forge, page by page, with each one's latest tag and description. `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) authenticates live mode and shows private repositories. Without a token, live mode ends with a hint naming the variable for the configured forge.

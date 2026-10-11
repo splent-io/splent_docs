@@ -10,7 +10,7 @@ nav_order: 3
 # Test levels
 {: .no_toc }
 
-How to write tests at each level (unit, integration, functional, and e2e), with real examples from the codebase.
+How to write a test at each level, unit, integration, functional and e2e, with examples from the shipped features.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -24,7 +24,7 @@ How to write tests at each level (unit, integration, functional, and e2e), with 
 
 ## Unit tests
 
-Mock all external dependencies. No database, no Flask app, no HTTP. Fastest tests.
+Everything external is mocked. No database, no Flask app, no HTTP.
 
 ```python
 # splent_feature_auth/tests/unit/test_services.py
@@ -45,13 +45,13 @@ def test_authenticate_valid_user(mock_login_user):
     mock_login_user.assert_called_once_with(mock_user, remember=True)
 ```
 
-**Key points**. No fixtures needed, mock repositories, patch external calls, test logic in isolation.
+No fixtures. Mock the repositories, patch external calls and test the logic alone.
 
 ---
 
 ## Integration tests
 
-Real test database. Verify repositories, queries, and model relationships.
+The real test database, to check repositories, queries and relationships.
 
 ```python
 # splent_feature_profile/tests/integration/test_repositories.py
@@ -73,13 +73,13 @@ def test_create_and_retrieve_profile(test_client):
         assert found.name == "Test"
 ```
 
-**Key points**. Use `test_client` (clean DB per test), wrap in app context, test real queries.
+Use `test_client` (a clean database per test) and work inside the app context.
 
 ---
 
 ## Functional tests
 
-HTTP endpoints through Flask's test client. Full stack active.
+HTTP requests through Flask's test client, with the whole stack active.
 
 ```python
 # splent_feature_auth/tests/functional/test_login_flow.py
@@ -98,13 +98,13 @@ def test_notes_requires_login(test_client):
     assert "login" in response.headers.get("Location", "").lower()
 ```
 
-**Key points**. Use `test_client` or `logged_in_client`, assert on status codes, response data, redirects.
+Use `test_client` or `logged_in_client`, and assert on status codes, response data and redirects.
 
 ---
 
 ## E2E tests
 
-Real browser via Selenium. Slow, requires running server.
+A real browser through Selenium, against a running server. Slow.
 
 ```python
 # splent_feature_notes/tests/e2e/test_browser.py
@@ -125,7 +125,7 @@ def test_index_page_loads(browser):
 
 Run with `splent feature:test --e2e`.
 
-`initialize_driver()` launches a local Chrome by default (Firefox via `SELENIUM_BROWSER` or the `browser` argument). When `SELENIUM_GRID_URL` is set it attaches to a Selenium Grid instead, and `get_host_for_selenium_testing()` returns `SELENIUM_TARGET_URL` when set. This is required with a grid, because the browser container resolves the URL and its `localhost` is not the application. See [E2E (Selenium)](/cli/testing/selenium) for details.
+`initialize_driver()` launches a local Chrome, or Firefox with `SELENIUM_BROWSER` or the `browser` argument. With `SELENIUM_GRID_URL` set it attaches to a Selenium Grid instead. `get_host_for_selenium_testing()` returns `SELENIUM_TARGET_URL` when set, which a grid needs, because the browser container resolves the URL and its `localhost` is not the application. See [E2E (Selenium)](/cli/testing/selenium).
 
 ---
 
@@ -145,7 +145,7 @@ def test_protected_route(test_client):
 
 ### Extending test_client per file
 
-Override `test_client` locally to seed file-specific data.
+Override `test_client` in a file to seed data for that file only.
 
 ```python
 @pytest.fixture(scope="function")

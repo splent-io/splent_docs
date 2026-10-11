@@ -9,6 +9,9 @@ permalink: /claude-code/installation
 # Installation
 {: .no_toc }
 
+Install the `splent` plugin into Claude Code once, and it works in any SPLENT workspace.
+{: .fs-5 .fw-300 }
+
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -19,12 +22,8 @@ permalink: /claude-code/installation
 ## Requirements
 
 - [Claude Code](https://claude.com/claude-code) installed and signed in.
-- A SPLENT workspace, a folder containing `splent_cli`, `splent_framework`
-  and your products (see [Getting started](../getting-started)). SPL models
-  are working copies `splent_spl_<name>/` or cached under
-  `.splent_cache/spls/`, so nothing else needs cloning.
-- The SPLENT CLI container running (`make cli` / `make setup` from `splent_cli`).
-  The skills call `splent` through `docker exec splent_cli_container splent …`.
+- A SPLENT workspace, the folder that holds `splent_cli`, `splent_framework` and your products (see [Getting started](../getting-started)). SPL models are working copies `splent_spl_<name>/` or cached under `.splent_cache/spls/`, so nothing else needs cloning.
+- The CLI container running (`make setup` or `make cli` from `splent_cli`). The skills call `splent` through `docker exec splent_cli_container splent …`.
 
 ## Install
 
@@ -35,16 +34,10 @@ From inside Claude Code, add the marketplace and install the plugin.
 /plugin install splent@diverso-lab
 ```
 
-The plugin lives on SPLENT's own forge, `git.splent.io`, so the marketplace
-is added by its full git URL. The `owner/repo` shorthand only resolves
-against GitHub, where the plugin is not published.
-
-That's it. No per-project configuration is needed, and the plugin works in any
-SPLENT workspace.
+The plugin lives on SPLENT's forge, so the marketplace is added by its full git URL. The `owner/repo` shorthand resolves only against GitHub.
 
 {: .note }
-> Newly installed plugins activate in the **next** Claude Code session. Restart
-> Claude Code (or start a new session) for the skills to become available.
+> A plugin activates in the **next** Claude Code session. Restart Claude Code, or start a new session, to get the skills.
 
 ## Verify
 
@@ -52,14 +45,13 @@ SPLENT workspace.
 /plugin                       # opens the plugin manager UI
 ```
 
-Or run the check from a terminal.
+Or from a terminal.
 
 ```bash
 claude plugin details splent
 ```
 
-You should see four skills (`feature`, `product`, `doctor`, `conventions`)
-under the `splent@diverso-lab` plugin.
+You should see four skills (`feature`, `product`, `doctor`, `conventions`) under the `splent@diverso-lab` plugin.
 
 ## Update
 
@@ -74,12 +66,8 @@ under the `splent@diverso-lab` plugin.
 /plugin uninstall splent@diverso-lab
 ```
 
-## How it works under the hood
+## Under the hood
 
-- The plugin ships **skills** (`skills/<name>/SKILL.md`), not new binaries. They
-  guide Claude through SPLENT workflows and drive the existing `splent` CLI.
-- Because a plugin cannot inject a global `CLAUDE.md`, the framework conventions
-  are shipped as the model-invocable **conventions** skill, which Claude consults
-  automatically whenever you work in a SPLENT codebase.
-- Token cost is tiny. Only the skill descriptions are always-on (~900 tokens);
-  each skill's full instructions load only when it fires.
+- The plugin ships **skills** (`skills/<name>/SKILL.md`), not binaries. They guide Claude through SPLENT workflows and drive the `splent` CLI.
+- A plugin cannot add a global `CLAUDE.md`, so the framework conventions ship as the **conventions** skill, which Claude consults on its own in a SPLENT codebase.
+- Only the skill descriptions are always loaded (about 900 tokens). A skill's full instructions load when it fires.

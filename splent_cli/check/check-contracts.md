@@ -10,59 +10,11 @@ nav_order: 10
 # check:contracts
 {: .no_toc }
 
-Verify that feature contracts and SPL UVL constraints tell the same
-dependency story.
+Checks that the feature contracts and the SPL's UVL constraints tell the same dependency story. A dependency lives in both places, the feature's `[tool.splent.contract.requires].features` and the UVL's `A => B`, and `feature:install` and the marketplace read only the first while `product:auto-require` and configuration checks read only the second.
 
 ---
 
-## Usage
-
-```
-splent check:contracts [--spl SPL]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--spl` | Check a single SPL instead of every model the workspace knows. |
-
-Without `--spl` it checks every model [`spl:list`](/cli/spl/list) knows,
-the built-in `sample_splent_spl` included. A model that is not on disk is
-reported as a warning, with the [`spl:fetch`](/cli/spl/fetch) command that
-gets it, or with the fact that no DOI records it. It is never checked
-against silently.
-
-## Why it exists
-
-A feature dependency lives in two places, the feature's own contract
-(`[tool.splent.contract.requires].features`) and the SPL's UVL model
-(`A => B` constraints). When they disagree, one half of the system is
-blind. `feature:install` and the marketplace only see the contract, while
-`product:auto-require` and configuration validity only see the UVL.
-
-## What it reports
-
-- **Error**. A contract dependency with no matching UVL constraint. The
-  SPL would let a product select `A` without `B` and break at runtime.
-  The output points to [`spl:add-constraints`](/cli/spl/add-constraints)
-  to fix it.
-- **Error**. A contract dependency on a feature that is not in the model
-  at all, so the SPL cannot offer the feature safely.
-- **Error**. A feature the model offers that does not exist anywhere, not
-  in the workspace, not in the cache and not on the forge
-  ([git.splent.io](https://git.splent.io) by default). `product:configure`
-  would offer it and derive would fail on it. When the forge cannot be
-  asked (no network, a rate limit) the feature is assumed to exist.
-- **Warning**. A UVL implication not backed by any contract. The
-  dependency is invisible to `feature:install` and the marketplace. The
-  output points to the `requires.features_manual` entry to add (preserved
-  when the contract is regenerated).
-- Features referenced by the UVL that exist on the forge but are not
-  available locally are listed as `not local (skipped)`.
-
-Exit code is `1` when there are errors, `0` otherwise, so it is safe to wire into
-CI next to `product:validate`.
-
-### Example
+## Example
 
 ```
 splent check:contracts --spl cms_spl
@@ -76,3 +28,25 @@ splent check:contracts --spl cms_spl
 
   0 error(s), 1 warning(s).
 ```
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--spl SPL` | Check one SPL instead of every model [`spl:list`](/cli/spl/list) knows, `sample_splent_spl` included. |
+
+---
+
+## What it reports
+
+| Level | Finding |
+|-------|---------|
+| Error | A contract dependency with no matching UVL constraint, so a product could select `A` without `B` and break at runtime. The output points to [`spl:add-constraints`](/cli/spl/add-constraints). |
+| Error | A contract dependency on a feature that is not in the model at all. |
+| Error | A feature the model offers that exists nowhere, not in the workspace, the cache or the forge, so `product:configure` would offer it and derive would fail. When the forge cannot be asked (no network, a rate limit) the feature is assumed to exist. |
+| Warning | A UVL implication no contract backs, invisible to `feature:install` and the marketplace. The output names the `requires.features_manual` entry to add, which survives a contract regeneration. |
+| Warning | A model that is not on disk, with the [`spl:fetch`](/cli/spl/fetch) command that gets it, or the note that no DOI records it. |
+
+A feature the UVL names that exists on the forge but not locally is listed as `not local (skipped)`.
+
+It exits 1 when there are errors and 0 otherwise, so it fits in CI next to `product:validate`.

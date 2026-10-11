@@ -11,73 +11,42 @@ nav_order: 3
 # lint
 {: .no_toc }
 
-Run Ruff to lint and optionally auto-fix and reformat the project. The command is `splent lint`.
+Runs Ruff over the workspace code, and with `--fix` fixes and reformats it. It exits `2` when a check fails, so it fits a CI pipeline.
 
 ---
 
-## Usage
-
-```
-splent lint [--fix] [--target <target>]...
-```
-
-### Examples
-
-Lint everything.
+## Example
 
 ```
 splent lint
-```
-
-Lint and auto-fix + reformat everything.
-
-```
 splent lint --fix
-```
-
-Lint only the CLI.
-
-```
 splent lint --target cli
-```
-
-Fix only the app and its features.
-
-```
 splent lint --fix --target app --target features
 ```
 
----
+It ends with `✔️  All checks passed.` or `✖  Some checks failed.`
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--fix` | Auto-fix lint issues **and** reformat code in one step. Without this flag, the command only reports issues. |
-| `--target` | Scope the run to one or more targets. Repeatable. Defaults to all targets. |
-
-### Targets
+| `--fix` | Fix lint issues and reformat in one step. Without it, the command only reports. |
+| `--target` | Limit the run to a target. Repeatable. All targets by default. |
 
 | Target | Path linted |
 |--------|-------------|
-| `cli` | SPLENT CLI source, only the workspace checkout (`splent_cli/src/splent_cli`). When it is absent (CLI installed from PyPI or uv) the target is skipped, never the installed package |
-| `framework` | SPLENT Framework source (`splent_framework/src/splent_framework`) |
-| `app` | Active product source (`<product>/src/<product>`) |
-| `features` | Every editable feature at the workspace root (`splent_feature_*/` with a `pyproject.toml`). Pinned features in `.splent_cache` are read-only and never linted |
-
-A target whose directory is missing is dropped. If none remain, the
-command fails with `No valid target directories found.`
+| `cli` | The workspace checkout of the CLI, `splent_cli/src/splent_cli`. Skipped when absent, never the installed package |
+| `framework` | `splent_framework/src/splent_framework` |
+| `app` | The active product, `<product>/src/<product>` |
+| `features` | Every editable feature at the workspace root (`splent_feature_*/` with a `pyproject.toml`). Pinned features in `.splent_cache` are never linted |
 
 ---
 
-## Description
+## What it does
 
-Without `--fix` the command runs the following.
-- `ruff check`. Reports lint violations
-- `ruff format --check`. Reports files that need reformatting (without modifying them)
+| Mode | Runs |
+|------|------|
+| Default | `ruff check` and `ruff format --check`, which report without changing files |
+| `--fix` | `ruff check --fix` and `ruff format` |
 
-With `--fix` the command runs the following.
-- `ruff check --fix`. Fixes auto-fixable lint issues
-- `ruff format`. Reformats all code
-
-It ends with `✔️  All checks passed.` or `✖  Some checks failed.`, and exits with code `2` if any lint or format check fails, making it suitable for use in CI pipelines.
+A target whose directory is missing is dropped. When none is left it fails with `No valid target directories found.`

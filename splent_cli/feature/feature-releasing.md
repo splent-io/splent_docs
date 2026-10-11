@@ -9,15 +9,15 @@ nav_order: 6
 
 # Feature Release
 
-These commands handle releasing and upgrading features. Releasing a feature auto-infers its contract, bumps the version, creates a git tag, and publishes to the git forge and PyPI. Upgrading updates declared features in a product to the latest version tagged on the forge.
+Commands that publish a feature and move products to its new versions. A release refreshes the contract, bumps the version, tags it and publishes it to the forge and PyPI. An upgrade moves a product's pins to the newest versions that install together.
 
 ---
 
-## Command reference
+## Commands
 
 | Command | Description |
 |---------|-------------|
-| [`feature:release`](/cli/feature/release) | Auto-infer contract, bump version, tag, publish to the forge & PyPI |
-| [`feature:upgrade`](/cli/feature/upgrade) | Upgrade declared features to the latest version on the forge |
-| [`feature:outdated`](/cli/feature/outdated) | Report pinned features that have a newer tag on the forge |
-| [`feature:pin`](/cli/feature/pin) | Pin editable features to their latest cached version |
+| [`feature:release`](/cli/feature/release) | Refresh the contract, bump the version, tag, publish to the forge and PyPI |
+| [`feature:upgrade`](/cli/feature/upgrade) | Upgrade the product's features to the newest versions that install together |
+| [`feature:outdated`](/cli/feature/outdated) | Report pinned features with a newer tag on the forge |
+| [`feature:pin`](/cli/feature/pin) | Pin editable features to their newest cached version |

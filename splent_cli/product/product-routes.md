@@ -10,43 +10,15 @@ nav_order: 2
 # product:routes
 {: .no_toc }
 
-Show all HTTP routes registered by the active product, with feature attribution.
-{: .fs-4 .fw-300 }
+Lists every HTTP route of the active product with the feature that registers it. It boots the app and reads `app.extensions['splent_blueprint_trace']`, where the framework records which feature registered each blueprint.
 
 ---
 
-## Table of contents
-{: .no_toc .text-delta }
+## Example
 
-1. TOC
-{:toc}
+From a product with `splent_feature_auth`, `splent_feature_signup`, `splent_feature_notes` and `splent_feature_public`.
 
----
-
-## Usage
-
-```
-splent product:routes [--feature <name>] [--group]
-```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--feature <name>` | Show only routes registered by this feature. Accepts short (`auth`) or full name (`splent_feature_auth`). |
-| `--group` | Group routes by feature with route counts. |
-
----
-
-## Example output
-
-These examples come from a product with four features, `splent_feature_auth`, `splent_feature_signup`, `splent_feature_notes` and `splent_feature_public`.
-
-### Flat table (default)
-
-```
+```bash
 splent product:routes
 ```
 
@@ -77,11 +49,11 @@ splent product:routes
   /static/<path:filename>             GET     (flask)                static
 ```
 
-A feature with an `assets/` folder also registers `/<name>/<subfolder>/<path:filename>`, which serves its compiled assets. Flask's own `/static/` route is shown as `(flask)`.
+A feature with an `assets/` folder also registers `/<name>/<subfolder>/<path:filename>` for its compiled assets. Flask's own `/static/` route shows as `(flask)`.
 
-### Grouped by feature
+`--group` lists the routes by feature, with counts.
 
-```
+```bash
 splent product:routes --group
 ```
 
@@ -119,29 +91,17 @@ splent product:routes --group
     POST   /signup/
 ```
 
-### Filtered by feature
+## Options
 
-```
-splent product:routes --feature auth
-```
-
-Shows only the routes registered by `splent_feature_auth`.
-
----
-
-## How it works
-
-During Flask startup, the `FeatureIntegrator` traces which feature registers each blueprint. This mapping is stored in `app.extensions['splent_blueprint_trace']`. The command boots the application and reads this trace to attribute every route to its source feature.
-
----
+| Option | Description |
+|--------|-------------|
+| `--feature NAME` | Only the routes of this feature, by short (`auth`) or full name (`splent_feature_auth`). |
+| `--group` | Group the routes by feature, with counts. |
 
 ## Requirements
 
-- A product must be selected (`splent product:select`).
-
----
+- A selected product (`SPLENT_APP`).
 
 ## See also
 
-- [`product:config`](/cli/product/config). Inspect the resolved configuration with origin tracing
-- [`product:containers`](/cli/product/containers). Show Docker container status
+- [`product:config`](/cli/product/config) shows the resolved configuration and where each value comes from.

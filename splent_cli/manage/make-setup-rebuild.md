@@ -10,22 +10,18 @@ nav_order: 2
 # make setup-rebuild
 {: .no_toc }
 
-Tear down and rebuild the environment from scratch.
+Tears down the CLI environment and rebuilds it from scratch. Run it when the image is stale, after major dependency or `Dockerfile` changes, or when [`make setup`](/cli/manage/setup) starts from a broken image.
 
 {: .warning }
-> **Destructive. Asks for confirmation first.** This target deletes volumes and
-> prunes images. It will not proceed until you type `y`, and it refuses to run
-> unattended (no TTY) unless forced.
+> **Destructive.** It deletes this stack's volumes and every unused Docker image on the machine, not only SPLENT's. Data that lives only in a container volume is lost. It asks first and changes nothing until you answer `y`.
 
 ---
 
-## Usage
+## Example
 
 ```
 make setup-rebuild
 ```
-
-You will be prompted before anything is touched.
 
 ```
 ⚠️  setup-rebuild is DESTRUCTIVE:
@@ -35,39 +31,30 @@ You will be prompted before anything is touched.
    Continue? [y/N]
 ```
 
-Anything other than `y` / `yes` aborts with **no changes made**. The confirmation
-runs *before* every other step, so a `No` leaves your environment exactly as it
-was.
+Anything but `y` or `yes` aborts before any other step runs.
 
-### Skipping the prompt (CI / automation)
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `FORCE=1` | Skip the prompt, for automation. `CI=1` does the same. |
 
 ```
 make setup-rebuild FORCE=1
 ```
 
-`FORCE=1` (or running under `CI=1`) bypasses the prompt. Without a TTY and without
-`FORCE`, the target refuses to run rather than guess.
+---
 
 ## What it does
 
-1. **`env-prepare`**. Ensure `../.env` exists and is correct.
-2. Host pre-flight.
-3. `docker compose down -v --remove-orphans`. Stop containers and drop volumes.
-4. `docker image prune -a -f`. Remove old images.
-5. `docker compose build --no-cache`. Rebuild images from scratch.
-6. `docker compose up -d --build`. Start fresh containers.
-7. [`cli-enter`](/cli/manage/cli). Enter the CLI shell.
+1. Asks for confirmation.
+2. Runs [`env-prepare`](/cli/manage/env-prepare) and the host pre-flight.
+3. `docker compose down -v --remove-orphans` stops the containers and drops the volumes.
+4. `docker image prune -a -f` removes unused images.
+5. `docker compose build --no-cache` rebuilds the images.
+6. `docker compose up -d --build` starts fresh containers.
+7. Enters the CLI shell, as [`make cli-enter`](/cli/manage/cli) does.
 
-## When to use
+## Special cases
 
-- The Docker image is stale.
-- After major dependency or `Dockerfile` changes.
-- When a normal [`make setup`](/cli/manage/setup) starts from a broken image.
-
-{: .warning }
-This **deletes volumes** (`-v`) and **all unused images** (`prune -a`). Any data
-living only in a container volume will be lost.
-
-## Related
-
-- [`make setup`](/cli/manage/setup). The non-destructive setup.
+- **No TTY and no `FORCE`.** It refuses to run rather than guess.

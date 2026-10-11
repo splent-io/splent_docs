@@ -10,50 +10,11 @@ nav_order: 7
 # spl:deps
 {: .no_toc }
 
-Show dependencies implied by UVL constraints for a given feature.
+Shows what a feature requires according to the UVL constraints of a model, or with `--reverse` what requires it. It follows the `A => B` constraints transitively, so you get the full closure, not only the direct ones. It runs in **detached mode** (no product selected).
 
 ---
 
-## Usage
-
-```
-splent spl:deps <feature> <spl_name> [--reverse]
-```
-
-Requires **detached mode** (no product selected). `<feature>` is the name
-the feature has **in the model**, the short name used in constraints
-(`profile`). It may also be given as the package
-(`splent_feature_profile`).
-
-### Examples
-
-Show what `profile` requires in the sample line.
-
-```
-splent spl:deps profile sample_splent_spl
-```
-
-Show what features require `auth`.
-
-```
-splent spl:deps auth sample_splent_spl --reverse
-```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--reverse` | Show reverse dependencies (which features require the given one). |
-
----
-
-## Description
-
-Reads the `A => B` implication constraints of the model and follows them
-transitively, so the answer is the full closure, not just the direct
-constraints.
+## Example
 
 ```
 $ splent spl:deps profile sample_splent_spl
@@ -67,17 +28,26 @@ Dependencies of 'profile' (features it requires):
 - auth
 ```
 
-With nothing to report the list reads `- (none)`. That always means the
-feature exists in the model and nothing depends on it, or it depends on
-nothing.
-
-A name the model does not have is an error, and the command exits with
-code 1.
+What requires `auth`.
 
 ```
-  'profle' is not a feature of sample_splent_spl.
-  Did you mean profile?
+splent spl:deps auth sample_splent_spl --reverse
 ```
 
-When no name is close, the second line reads
-`  List them with: splent spl:features <spl>` instead.
+## Options
+
+| Argument / Option | Description |
+|-------------------|-------------|
+| `<feature>` | The feature's name in the model, as constraints use it (`profile`), or its package (`splent_feature_profile`). |
+| `<spl_name>` | The SPL. |
+| `--reverse` | Show which features require the given one. |
+
+`- (none)` means the feature is in the model and requires nothing, or nothing requires it.
+
+## Special cases
+
+- **A name the model does not have.** It exits 1. When no name is close, the second line reads `  List them with: splent spl:features <spl>`.
+  ```
+    'profle' is not a feature of sample_splent_spl.
+    Did you mean profile?
+  ```

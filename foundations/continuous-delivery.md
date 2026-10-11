@@ -9,7 +9,7 @@ nav_order: 13
 # Continuous delivery
 {: .no_toc }
 
-A product of a line is a configuration of released features. SPLENT delivers it as one. Every change is checked as a configuration of the line, a new feature release reaches each product as a pull request that already proves the new combination is valid, a product release publishes an image to a channel, and production follows that channel through a feature of the line, `autodeploy`, which backs up the database, swaps the container and rolls back when a release does not start.
+A product of a line is a configuration of released features, and SPLENT delivers it as one. Every change is checked against the line, a new feature release reaches each product as a pull request that proves the new combination valid, and a product release publishes an image to a channel. Production follows that channel through the `autodeploy` feature, which backs up the database, swaps the container and rolls back a release that does not start.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -83,14 +83,14 @@ A product of a line is a configuration of released features. SPLENT delivers it 
 <figcaption>Everything around the release is automatic. The release itself, merging the pull request and running product:release, stays a person's decision.</figcaption>
 </figure>
 
-The line goes in both directions.
+SPLENT and DevOps serve each other in two ways.
 
-- **DevOps for the line.** Continuous integration knows the product is a configuration of a line. It resolves the releases the product pins, checks the selection against the line's UVL model, and makes the contracts, refiners and dependencies of the features agree, on every push. A new feature release does not reach a product as a version bump somebody has to trust. It arrives as a pull request with the newer combination already resolved by pip, already checked against the model, and with the migrations it brings listed.
-- **The line for DevOps.** Deploying itself is a capability of a product, so it is a feature of the line. A product that selects `autodeploy` in its configuration gets the agent, its settings and a Deployments page in its admin panel. A product that does not select it is deployed by hand, as before. The UVL decides, like it decides everything else a product has.
+- **DevOps for the line.** On every push, continuous integration resolves the releases the product pins, checks the selection against the line's UVL model, and checks that the features' contracts, refiners and dependencies agree. A new feature release arrives as a pull request with the newer combination resolved by pip, checked against the model, and the migrations it brings listed.
+- **The line for DevOps.** Deploying itself is a feature of the line. A product that selects `autodeploy` gets the agent, its settings and a Deployments page in its admin panel. A product that does not is deployed by hand. The UVL decides, as it does for everything else a product has.
 
 ## Continuous integration
 
-A product gets two Forgejo workflows from [`product:create`](/cli/product/create#continuous-integration), and an existing one gets them with [`product:sync-template --ci`](/cli/product/sync-template).
+[`product:create`](/cli/product/create#continuous-integration) gives a product two Forgejo workflows, and [`product:sync-template --ci`](/cli/product/sync-template) adds them to a product that lacks them.
 
 | Workflow | When | What it does |
 |----------|------|--------------|
@@ -101,9 +101,9 @@ Neither workflow releases or deploys. The features are public, so the runner clo
 
 ## The release channel
 
-[`product:release`](/cli/product/release#image-registries) publishes the image to the registries the product lists, the forge's own container registry by default, with two tags. The version tag never moves. The `stable` tag moves to every new release, and only a release moves it. A host that runs `<image>:stable` therefore runs exactly what somebody released, and nothing else.
+[`product:release`](/cli/product/release#image-registries) publishes the image to the registries the product lists, the forge's container registry by default, with two tags. The version tag never moves. The `stable` tag moves to every new release, and only a release moves it, so a host that runs `<image>:stable` runs exactly what somebody released.
 
-A production host follows the channel through [`SPLENT_IMAGE`](/cli/product/deploy#running-a-published-image) in `deploy/.env`. Once a product's releases publish an image, the [deploy bundle](/foundations/build-deploy-release#deploying-from-a-clone) that `product:build` writes and every release commits already runs the channel, and its `.env.example` sets the variable.
+A production host follows the channel through [`SPLENT_IMAGE`](/cli/product/deploy#running-a-published-image) in `deploy/.env`. When a product's releases publish an image, the [deploy bundle](/foundations/build-deploy-release#deploying-from-a-clone) that `product:build` writes and every release commits runs the channel, and its `.env.example` sets the variable.
 
 ```
 SPLENT_IMAGE=git.splent.io/splent-io/my_product:stable
@@ -113,7 +113,7 @@ With it, `docker compose up` on the host, or `product:deploy`, pulls the image i
 
 ## Automatic deployment
 
-`splent_feature_autodeploy` adds an agent container to the product's production stack. It holds the Docker socket, publishes no port, and answers on the deployment's own network only, to requests that carry the shared secret. Every few minutes it looks at the channel, and when `stable` points to a new image it deploys it.
+`splent_feature_autodeploy` adds an agent container to the production stack. It holds the Docker socket, publishes no port, and answers only on the deployment's own network, to requests that carry the shared secret. Every few minutes it checks the channel, and when `stable` points to a new image it deploys it.
 
 1. **Pull** the channel image. When it is the image the web container already runs there is nothing to do.
 2. **Skip** an image that failed before, until the channel points elsewhere. Honour the pause switch and the update window.
@@ -123,9 +123,9 @@ With it, `docker compose up` on the host, or `product:deploy`, pulls the image i
 6. **Keep** it when it is healthy, and record which features changed version.
 7. **Roll back** when it is not. The new container goes, the database is dropped and restored from the backup, the previous container is renamed back and started, and the image is held so it is never tried again.
 
-The agent saves each step, so an agent stopped in the middle of a deploy finishes or undoes it when it starts again.
+The agent records each step, so an agent stopped in the middle of a deploy finishes or undoes it when it starts again.
 
-The admin panel shows a Deployments page with the channel, the running image and product version, the agent's state, the update window, and the latest deploys with the feature versions each one moved. A rolled back deploy shows the last log lines of the version that failed. From the page an administrator can check right away, which deploys at once even outside the update window, and pause or resume automatic updates. The same actions are commands.
+The admin panel's Deployments page shows the channel, the running image and product version, the agent's state, the update window, and the latest deploys with the feature versions each one moved. A rolled back deploy shows the last log lines of the version that failed. From the page an administrator can check now, which deploys at once even outside the update window, and pause or resume automatic updates. The same actions are commands.
 
 ```bash
 splent feature:autodeploy status
@@ -137,7 +137,7 @@ splent feature:autodeploy resume
 
 ### Settings
 
-The feature declares its settings in `[tool.splent.config]`, so they land in `deploy/.env.example`, and from there in `deploy/.env`, with the rest.
+The feature declares its settings in `[tool.splent.config]`, so they reach `deploy/.env.example`, and from there `deploy/.env`, with the rest.
 
 | Setting | Default | Meaning |
 |---------|---------|---------|

@@ -10,36 +10,25 @@ nav_order: 1
 # make setup
 {: .no_toc }
 
-Full first-time setup in a single command.
+Sets up the workspace and drops you into the CLI shell in one command. Run it the first time, or any time you want a clean, validated start. Every step is idempotent, so running it again is safe.
 
 ---
 
-## Usage
+## Example
 
 ```
 make setup
 ```
 
+---
+
 ## What it does
 
-Runs the whole lifecycle in order.
+1. [`env-prepare`](/cli/manage/env-prepare) creates `../.env` from the template when it is missing and repairs it.
+2. [`docker-up`](/cli/manage/docker-up) runs the host pre-flight, `.env` checks included, then `docker compose up -d` with your host UID and GID.
+3. [`cli-enter`](/cli/manage/cli) runs a quiet pre-flight on the container and opens the `splent` shell.
 
-1. **`env-prepare`**. Create `../.env` from the template (if missing) and
-   repair it ([`fix-workdir`](/cli/manage/fix-workdir) + [`fix-app`](/cli/manage/fix-app)).
-2. **`docker-up`**. Host pre-flight (including the `.env` validation), then
-   `docker compose up -d` with your host UID/GID forwarded.
-3. **`cli-enter`**. A quiet pre-flight on the container, then drop into the
-   `splent` shell.
+## See also
 
-By the time you reach the prompt, the `.env` is guaranteed correct and the
-container is verified.
-
-## When to use
-
-The first time you set up the workspace, or any time you want a clean,
-validated start. Safe to run repeatedly. Every step is idempotent.
-
-## Related
-
-- [`make setup-rebuild`](/cli/manage/setup-rebuild). When images are stale.
-- [`make cli`](/cli/manage/cli). When the container is already built.
+- [`make setup-rebuild`](/cli/manage/setup-rebuild) when the images are stale.
+- [`make cli`](/cli/manage/cli) when the container is already built.

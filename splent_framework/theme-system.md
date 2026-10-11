@@ -6,14 +6,99 @@ permalink: /framework/theme-system
 nav_order: 8
 ---
 
-# Theme system (dual-shell, tokens, skins)
+# Theme system
 {: .no_toc }
 
-SPLENT separates the *public website* of a product from its *admin/app
-interface*, and makes the public look fully data-driven. A product becomes its
-own website by setting config, not by rewriting CSS. The whole system is
-delivered by `splent_feature_theme`, with optional *skin* features layering a
-concrete aesthetic on top.
+`splent_feature_theme` gives a product a public website, separate from its admin and app interface. The website's look comes from design tokens and its identity from config, so a product becomes its own website by setting values, not by rewriting CSS. Optional *skin* features lay a concrete aesthetic on top.
+{: .fs-4 .fw-300 }
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 410" role="img" aria-labelledby="th-fig-title">
+  <title id="th-fig-title">How the theme, its tokens and the hook slots fit together</title>
+  <defs>
+    <marker id="th-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">TOKENS, HIGHEST WINS</text>
+  <rect x="20" y="34" width="230" height="40" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="34" y="51" font-size="12" font-weight="600" fill="var(--fg-strong)">Admin Appearance</text>
+  <text x="34" y="66" font-size="11" fill="var(--fg-muted)">the brand_* settings</text>
+  <rect x="20" y="80" width="230" height="40" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="34" y="97" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">THEME_TOKENS</text>
+  <text x="34" y="112" font-size="11" fill="var(--fg-muted)">the skin's, else the product's</text>
+  <rect x="20" y="126" width="230" height="40" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="34" y="143" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">DEFAULT_TOKENS</text>
+  <text x="34" y="158" font-size="11" fill="var(--fg-muted)">neutral, in tokens.py</text>
+
+  <text x="20" y="196" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">STYLESHEETS, BY ORDER</text>
+  <rect x="20" y="206" width="230" height="26" rx="13" fill="var(--brand-soft)"/>
+  <text x="34" y="223" font-size="11.5" fill="var(--fg)">theme public.css, order 0</text>
+  <rect x="20" y="238" width="230" height="26" rx="13" fill="var(--brand-soft)"/>
+  <text x="34" y="255" font-size="11.5" fill="var(--fg)">feature styles, around 100</text>
+  <rect x="20" y="270" width="230" height="26" rx="13" fill="var(--accent-soft)"/>
+  <text x="34" y="287" font-size="11.5" fill="var(--fg)">skin.css, order 200</text>
+
+  <path d="M 252 100 H 280 M 252 251 H 280 M 280 251 V 85 H 312" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#th-arrow)"/>
+
+  <text x="20" y="330" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">IDENTITY</text>
+  <rect x="20" y="340" width="230" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="34" y="361" font-size="12" font-weight="600" fill="var(--fg-strong)">Appearance, then SITE_*</text>
+  <text x="34" y="379" font-size="11" fill="var(--fg-muted)">name, tagline, logo, nav</text>
+  <path d="M 252 366 H 294 V 161 H 312" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#th-arrow)"/>
+
+  <rect x="300" y="34" width="440" height="358" rx="12" fill="none" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="316" y="56" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">public_base.html</text>
+  <text x="724" y="56" text-anchor="end" font-size="11" fill="var(--fg-muted)">the public shell</text>
+
+  <rect x="316" y="66" width="408" height="38" rx="6" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.3"/>
+  <text x="328" y="89" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">&lt;head&gt;</text>
+  <text x="380" y="89" font-size="11" fill="var(--fg-muted)">--brand-* vars, stylesheets</text>
+  <rect x="627" y="75" width="85" height="20" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="669" y="89" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.head</text>
+
+  <rect x="316" y="110" width="408" height="26" rx="6" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.3"/>
+  <text x="328" y="127" font-size="11" fill="var(--fg-muted)">body opens</text>
+  <rect x="589" y="113" width="123" height="20" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="650" y="127" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.body_start</text>
+
+  <rect x="316" y="142" width="408" height="38" rx="6" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.3"/>
+  <text x="328" y="165" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">site-header</text>
+  <text x="420" y="165" font-size="11" fill="var(--fg-muted)">brand, nav</text>
+  <rect x="521" y="151" width="79" height="20" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="560" y="165" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.nav</text>
+  <rect x="608" y="151" width="104" height="20" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="660" y="165" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.nav.end</text>
+
+  <rect x="316" y="186" width="408" height="46" rx="6" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.3"/>
+  <text x="328" y="213" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">hero</text>
+  <text x="370" y="213" font-size="11" fill="var(--fg-muted)">block hero</text>
+  <rect x="546" y="199" width="85" height="20" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="588" y="213" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.hero</text>
+  <rect x="639" y="199" width="73" height="20" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.8"/>
+  <text x="675" y="213" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">home.hero</text>
+
+  <rect x="316" y="238" width="408" height="62" rx="6" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.3"/>
+  <text x="328" y="262" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">content</text>
+  <text x="390" y="262" font-size="11" fill="var(--fg-muted)">block content</text>
+  <rect x="620" y="250" width="92" height="20" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.8"/>
+  <text x="666" y="264" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">home.section</text>
+  <text x="712" y="289" text-anchor="end" font-size="11" fill="var(--fg-muted)">events 20, partners 30, media 40</text>
+
+  <rect x="316" y="306" width="408" height="38" rx="6" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.3"/>
+  <text x="328" y="329" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">site-footer</text>
+  <text x="420" y="329" font-size="11" fill="var(--fg-muted)">social links</text>
+  <rect x="614" y="315" width="98" height="20" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="663" y="329" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.footer</text>
+
+  <rect x="316" y="350" width="408" height="30" rx="6" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.3"/>
+  <text x="328" y="369" font-size="11" fill="var(--fg-muted)">end of body, scripts</text>
+  <rect x="608" y="355" width="104" height="20" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5"/>
+  <text x="660" y="369" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.scripts</text>
+</svg>
+<figcaption>Tokens and stylesheets give the shell its look, the site config gives it its identity, and features fill its slots. The <code>home.*</code> slots open only on the home page.</figcaption>
+</figure>
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -23,16 +108,25 @@ concrete aesthetic on top.
 
 ---
 
-## 1. The dual-shell idea
+## Who does what
 
-A SPLENT product renders through **two distinct shells**.
+| Part | Gives |
+|------|-------|
+| `splent_feature_theme` | The public shell (`public_base.html`), the brand-agnostic `public.css`, the token engine (`tokens.py`), `render_block`, the `site` context and the language switcher |
+| The product | Its identity through `SITE_*` config, and `THEME_TOKENS` when no skin is installed |
+| A skin feature | Palette and fonts through `THEME_TOKENS`, and its own stylesheet at order 200 |
+| `splent_feature_public` | A home page any product reuses unchanged |
+| Content features | Their nav entry, and the sections of the home through `home.hero` and `home.section` |
+| The admin panel | Appearance (name, tagline, logo, `brand_*` colours) and Menus, which win over config at render time |
 
-- **The public shell**. Provided by `splent_feature_theme` via
-  `public_base.html`. This is the brand-agnostic, marketing-facing website
-  (landing, events, sponsors, etc.). It is built entirely from design tokens and
-  product config, so it carries no product-specific markup of its own.
-- **The admin shell**. The authenticated app interface where the actual
-  application lives.
+---
+
+## 1. Two shells
+
+A product renders through two shells.
+
+- **The public shell**, `public_base.html` from the theme. The brand-agnostic website (landing, events, sponsors), built from design tokens and product config, with no product-specific markup of its own.
+- **The admin shell**, the authenticated app interface where the application itself lives.
 
 Public pages extend the theme's base template.
 
@@ -42,18 +136,13 @@ Public pages extend the theme's base template.
 ```
 {% endraw %}
 
-The public shell defines the page skeleton (`<head>` with brand tokens and the
-base stylesheet, a `site-header` with brand/nav/language switcher, hero and
-content regions, and a `site-footer`), plus a set of named **hook slots** and
-Jinja **blocks** that downstream features fill in. The shell never hardcodes a
-product name, palette, or font.
+The public shell is the page skeleton. It has a `<head>` with the brand tokens and the stylesheets, a `site-header` with brand, nav and language switcher, hero and content regions, and a `site-footer`. Named hook slots and Jinja blocks let other features fill it, and it never hardcodes a product name, palette or font.
 
 ---
 
-## 2. Design tokens → `:root { --brand-* }`
+## 2. Design tokens
 
-The look of the public shell is driven by a small set of **design tokens**
-defined in `tokens.py`. These are neutral defaults.
+The look of the public shell comes from a small set of tokens. These are the neutral defaults in `tokens.py`.
 
 ```python
 DEFAULT_TOKENS = {
@@ -75,88 +164,19 @@ DEFAULT_TOKENS = {
 }
 ```
 
-Each token key maps to a CSS custom property under `--brand-*` (the `font_url`
-token is the one exception; it is a font stylesheet URL, not a CSS var).
+Each key becomes a CSS custom property, `--brand-<key>` with `_` as `-` (`primary_contrast` is `--brand-primary-contrast`). `font_url` is the exception, a font stylesheet URL and not a variable.
 
-```python
-_CSS_VAR = {
-    "primary": "--brand-primary",
-    "primary_contrast": "--brand-primary-contrast",
-    "accent": "--brand-accent",
-    "bg": "--brand-bg",
-    "surface": "--brand-surface",
-    ...
-    "font_display": "--brand-font-display",
-}
-```
+`get_tokens(app)` merges three sources, highest first.
 
-### Overriding tokens via `THEME_TOKENS`
+| Source | Which keys | Wins when |
+|--------|------------|-----------|
+| The admin Appearance settings `brand_primary`, `brand_accent`, `brand_bg`, `brand_surface`, `brand_text`, `brand_heading` | Those six colours | The value is not empty |
+| `app.config["THEME_TOKENS"]` | Any token | The value is not `None` |
+| `DEFAULT_TOKENS` | All | Always, as the base |
 
-A product (or a skin feature) sets `THEME_TOKENS` in `app.config`. `get_tokens`
-merges those overrides over the defaults, then lets the admin Appearance editor
-have the last word. The `brand_*` settings stored there (`brand_primary`,
-`brand_accent`, `brand_bg`, `brand_surface`, `brand_text`, `brand_heading`)
-win over `THEME_TOKENS`. Only non-`None` values win from `THEME_TOKENS`, and
-only non-empty ones from the panel.
+A skin replaces `THEME_TOKENS` whole in its `init_feature`, which runs after the product's config, so with a skin installed the product's own `THEME_TOKENS` are discarded. Such a product adjusts its colours through the Appearance settings.
 
-```python
-def get_tokens(app) -> dict:
-    """Merge runtime settings over product/skin overrides over defaults.
-
-    Order (highest wins): admin Appearance settings (``brand_*``) >
-    ``app.config['THEME_TOKENS']`` (product/skin) > DEFAULT_TOKENS.
-    """
-    tokens = dict(DEFAULT_TOKENS)
-    overrides = (app.config.get("THEME_TOKENS") if app is not None else None) or {}
-    tokens.update({k: v for k, v in overrides.items() if v is not None})
-    # Runtime overrides from the settings store (admin-editable Appearance).
-    try:
-        from splent_framework.services.service_locator import service_proxy
-
-        svc = service_proxy("SettingsService")
-        for tk in ("primary", "accent", "bg", "surface", "text", "heading"):
-            v = svc.get(f"brand_{tk}", None)
-            if v:
-                tokens[tk] = v
-    except Exception:
-        pass
-    return tokens
-```
-
-`get_tokens` reads one `THEME_TOKENS` dict, and a skin replaces it whole. Every
-skin assigns `app.config["THEME_TOKENS"]` in its `init_feature`, which runs
-after the product's config is loaded, so with a skin installed the product's own
-`THEME_TOKENS` are discarded. A product with a skin adjusts its colours through
-the Appearance `brand_*` settings instead. `THEME_TOKENS` in the product's config
-only takes effect when no skin is installed.
-
-The merged tokens are rendered into a `:root` block by `tokens_to_css`.
-
-```python
-def tokens_to_css(tokens: dict) -> str:
-    lines = [f"  {_CSS_VAR[k]}: {tokens[k]};" for k in _CSS_VAR if k in tokens]
-    return ":root {\n" + "\n".join(lines) + "\n}"
-```
-
-The public shell loads the brand font if present, emits that block inline in
-`<head>`, and then every stylesheet declared through the asset registry, in
-order. The base stylesheet (which references the vars) is one of them. The
-theme registers it at order 0 from its `init_feature`, feature stylesheets sit
-around 100 and skins at 200, so the cascade is deterministic.
-
-{% raw %}
-```jinja
-{% if theme_tokens and theme_tokens.font_url %}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{{ theme_tokens.font_url }}">
-{% endif %}
-<style id="brand-tokens">{{ theme_tokens_css | safe }}</style>
-{# Feature stylesheets, declared via register_asset(); emitted in a
-   deterministic, deduplicated order (theme base ~0, features ~100, skins ~200). #}
-{% for href in get_assets('css') %}<link rel="stylesheet" href="{{ href }}">
-{% endfor %}
-```
-{% endraw %}
+`tokens_to_css` renders the merged tokens as a `:root { --brand-*: ... }` block. The shell loads the brand font when there is one, emits that block inline in `<head>`, then every stylesheet from the asset registry by `order`. The theme registers `public.css` at order 0, feature stylesheets sit around 100 and skins at 200, so the cascade is deterministic.
 
 ```python
 def init_feature(app):
@@ -167,8 +187,7 @@ def init_feature(app):
     )
 ```
 
-`public.css` is **brand-agnostic**. Every colour, font, and radius is read from
-a `--brand-*` var, never a literal.
+`public.css` reads every colour, font and radius from a `--brand-*` variable, never a literal, so reskinning a product means changing tokens.
 
 ```css
 body.cms-public {
@@ -182,48 +201,23 @@ body.cms-public {
 }
 ```
 
-> **Reskinning a product means changing tokens, not rewriting CSS.** This is
-> what replaces the old "one css and that's it" approach.
+The theme's `inject_context_vars` gives every template these.
 
-The tokens, their CSS, the block renderer, the automatic breadcrumb trail and
-the site config are all exposed to templates by `inject_context_vars`.
-
-```python
-return {
-    "theme_tokens": tokens,
-    "theme_tokens_css": tokens_to_css(tokens),
-    "render_block": _make_render_block(),
-    "auto_breadcrumb": auto_breadcrumb,
-    "site": site,
-}
-```
-
-`auto_breadcrumb(page_title, mode)` returns the trail derived from the current
-URL, the page title and the composed nav, or `None` when the `site_breadcrumbs`
-mode hides it on that page. The shell calls it only when the page passed no
-explicit `breadcrumb`, which always wins.
+| Variable | What it is |
+|----------|------------|
+| `theme_tokens` | The merged tokens |
+| `theme_tokens_css` | The `:root` block |
+| `render_block(name, **context)` | Renders a [block](#3-blocks) |
+| `auto_breadcrumb(page_title, mode)` | The trail derived from the URL, the page title and the composed nav, or `None` when the `site_breadcrumbs` mode hides it there. The shell calls it only when the page passed no `breadcrumb`, which always wins |
+| `site_title(page_title)` | The document title, the page's name then the site name |
+| `page_shows_flash` | Lets the shell skip a [flashed message](#flashed-messages) the page already shows |
+| `site` | The product's identity and nav, see [section 6](#6-site-config) |
 
 ---
 
-## 3. Composable blocks + `render_block`
+## 3. Blocks
 
-Beyond the page skeleton, the theme offers reusable, self-contained UI
-**blocks** living in `templates/blocks/<name>.html`. They are rendered through a
-`render_block` helper injected into the template context.
-
-```python
-def _make_render_block():
-    from flask import render_template
-    from markupsafe import Markup
-
-    def render_block(name, **context):
-        """Render a composable theme block: templates/blocks/<name>.html."""
-        return Markup(render_template(f"blocks/{name}.html", **context))
-
-    return render_block
-```
-
-Inside any template you compose blocks declaratively.
+Reusable UI blocks live in `templates/blocks/<name>.html`, and templates compose them with `render_block`.
 
 {% raw %}
 ```jinja
@@ -231,27 +225,19 @@ Inside any template you compose blocks declaratively.
 ```
 {% endraw %}
 
-The return value is wrapped in `Markup`, so the rendered HTML is injected as-is
-(not escaped) inside autoescaped templates. Blocks pair with the component
-classes already in `public.css` (`.block-hero`, `.card-grid`, `.feature-grid`,
-`.cta-banner`, `.countdown`, `.logo-wall`, `.gallery-grid`, …), so the look
-stays consistent across products and skins.
+The output is `Markup`, so it is inserted without escaping. Blocks pair with the component classes in `public.css` (`.block-hero`, `.card-grid`, `.feature-grid`, `.cta-banner`, `.countdown`, `.logo-wall`, `.gallery-grid` and more), so the look stays consistent across products and skins.
 
 ---
 
 ## 4. Hook slots in the public shell
 
-The public shell exposes named **template hook slots**, so any feature can
-inject markup into the shell without editing it. The shell iterates the hooks
-registered for each slot.
+Any feature can add markup to the shell through its slots without editing it. The shell renders every callback registered for each slot.
 
 {% raw %}
 ```jinja
 {% for hook in get_template_hooks("layout.head") %}{{ hook() | safe }}{% endfor %}
 ```
 {% endraw %}
-
-The slots provided by `public_base.html` are listed below.
 
 | Slot                | Location                                                        |
 | ------------------- | --------------------------------------------------------------- |
@@ -263,21 +249,16 @@ The slots provided by `public_base.html` are listed below.
 | `layout.footer`     | inside the footer social list                                   |
 | `layout.scripts`    | end of `<body>`, after the registered scripts                   |
 
-Each slot also coexists with a Jinja {% raw %}`{% block %}`{% endraw %} (`head`, `hero`, `content`,
-`scripts`) for page-level overrides.
+Pages override regions through the Jinja blocks {% raw %}`{% block %}`{% endraw %} `head`, `hero`, `content` and `scripts`.
 
-The home page (`splent_feature_public`) opens two more slots of its own, so
-content features compose the landing instead of the product hardcoding it.
+The home page of `splent_feature_public` opens two more slots, so content features compose the landing.
 
 | Slot           | Behaviour | Who fills it |
 | -------------- | --------- | ------------ |
-| `home.hero`    | exclusive with fallback. When any feature renders something here, it **is** the hero and the shell's own `SITE_*` hero is not drawn | a feature that owns the headline moment, e.g. `editions` renders the current edition (dates, venue, countdown, registration) |
-| `home.section` | additive, ordered by the `order` given at registration | `events` (upcoming events, order 20), `partners` (logo strip, 30), `media` (latest photos, 40)… |
+| `home.hero`    | Exclusive with fallback. When any feature renders here, it is the hero, and the shell's `SITE_*` hero is not drawn | A feature that owns the headline moment, such as `editions` with the current edition (dates, venue, countdown, registration) |
+| `home.section` | Additive, by the `order` given at registration | `events` (upcoming events, 20), `partners` (logo strip, 30), `media` (latest photos, 40) |
 
-The fallback shape uses `render_template_hooks(name)`, a Jinja global that
-returns the joined output of a slot as one `Markup` string. An empty result
-means nobody contributed (or every hook declined for this page), which is
-what lets a template keep a built-in fallback.
+The fallback uses `render_template_hooks(name)`, which returns the slot's joined output, empty when nobody contributed or every hook declined for this page.
 
 {% raw %}
 ```jinja
@@ -286,16 +267,11 @@ what lets a template keep a built-in fallback.
 ```
 {% endraw %}
 
-Hooks that apply to one page only check `request.endpoint` (`"public.index"`
-for the home) and return `""` elsewhere.
+A hook meant for one page checks `request.endpoint` (`"public.index"` for the home) and returns `""` elsewhere.
 
 ### Flashed messages
 
-A feature that sends the reader somewhere after an action says what happened
-with Flask's `flash()`, and the public shell shows it. A sign-up that ends on
-the home page and a form that redirects after saving both rely on this. The
-messages appear in a `container site-flashes` block between the header (with
-its breadcrumb) and the hero, one `<div class="alert alert-<kind>">` each.
+The public shell shows what a feature says with Flask's `flash()`, for a sign-up that ends on the home page or a form that redirects after saving. The messages sit in a `container site-flashes` block between the header (with its breadcrumb) and the hero, one `<div class="alert alert-<kind>">` each.
 
 | Category passed to `flash()` | Shown as | Announced |
 | ---------------------------- | -------- | --------- |
@@ -303,28 +279,15 @@ its breadcrumb) and the hero, one `<div class="alert alert-<kind>">` each.
 | `danger`, `error`            | `danger`  | at once (`role="alert"`) |
 | anything else                | `info`    | politely (`role="status"`) |
 
-The left border of each alert takes its colour from the brand tokens
-(`--brand-success`, `--brand-primary` for info, `--brand-warning`,
-`--brand-danger`), with neutral fallbacks, so a skin restyles them by setting
-those tokens.
+The left border takes its colour from the tokens `--brand-success`, `--brand-primary` (info), `--brand-warning` and `--brand-danger`, with neutral fallbacks, so a skin restyles them by setting those tokens.
 
-Some pages show their messages in a box of their own, such as a contact form
-or a login page that uses the public layout. The shell renders the page
-content first and leaves out any message the page already shows, so nothing
-appears twice. A message counts as already shown only when it is the whole
-text of an element in the page. The same words inside a sentence of body copy
-do not count, so the shell still shows a "Welcome" flash on a page whose
-copy says "Welcome" in the middle of a paragraph. Pages need no change for this. The `content`
-block is still the one they fill.
+A page that shows its messages in a box of its own, such as a contact form or a login page on the public layout, does not get them twice. The shell renders the page content first and leaves out any message that is the whole text of an element in the page. The same words inside a sentence do not count. Pages need no change for this, and they still fill the `content` block.
 
 ---
 
-## 5. Skins as light features (tokens + `skin.css` via the asset registry)
+## 5. Skins
 
-A **skin** is a deliberately light feature. It does not add domain logic,
-models, or routes. It only (a) sets `THEME_TOKENS` and (b) registers its own
-stylesheet through the asset registry, at order 200 so it cascades last.
-`splent_feature_skin_arcade` is the reference example. Here is its `__init__.py`.
+A skin is a light feature with no domain logic, models or routes. It sets `THEME_TOKENS` and registers its own stylesheet at order 200, so it cascades last. `splent_feature_skin_arcade` is the reference.
 
 ```python
 from splent_framework.blueprints.base_blueprint import create_blueprint
@@ -334,19 +297,10 @@ skin_arcade_bp = create_blueprint(__name__)
 # Design tokens (the real innosoftdays.com palette/fonts, cleaned up).
 ARCADE_TOKENS = {
     "primary": "#1E63BD",
-    "primary_contrast": "#FFFFFF",
     "accent": "#EAA903",
     "bg": "#FAFCE6",
-    "surface": "#FFFFFF",
-    "text": "#1B2430",
-    "heading": "#0B1320",
-    "muted": "#5B6472",
-    "border": "#0B1320",
-    "radius": "10px",
-    "container": "1160px",
-    "font_body": "'Roboto', system-ui, sans-serif",
+    # ... the other tokens
     "font_heading": "'Pixelify Sans', system-ui, cursive",
-    "font_display": "'Pixelify Sans', system-ui, cursive",
     "font_url": "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap",
 }
 
@@ -364,280 +318,61 @@ def init_feature(app):
         subfolder="css",
         filename="skin_arcade.css",
     )
-
-
-def inject_context_vars(app):
-    return {}
 ```
 
-Its `hooks.py` registers nothing. Because `get_assets('css')` sorts stylesheets
-by `order`, `skin_arcade.css` is emitted after `public.css` (order 0) and after
-every feature stylesheet (around 100), so it can override or extend the base
-look while still inheriting all the `--brand-*` vars the tokens set. The file
-itself lives under the feature's `assets/css/` and is served by the blueprint's
-asset route. Installing or removing a skin feature changes the entire public
-aesthetic with no edits to the theme or to product templates.
+`skin_arcade.css` lives under the feature's `assets/css/` and is served by its blueprint's asset route. It comes after `public.css` and every feature stylesheet, so it can override the base look while inheriting every `--brand-*` variable. Installing or removing a skin changes the whole public aesthetic with no edit to the theme or the product's templates.
 
 ---
 
-## 6. Product-level config (`SITE_*` → `site.*`)
+## 6. Site config
 
-The theme never hardcodes a product's identity. Instead, `inject_context_vars`
-builds a single `site` object for templates. The name, tagline and logo come
-from the admin Appearance editor first, then from `app.config['SITE_*']`,
-which the theme's own `config.py` fills from the `.env` (`SITE_NAME`,
-`SITE_TAGLINE`, `SITE_BRAND_MODE`, `SITE_LOGO_SIZE`, `SITE_BREADCRUMBS`). The
-main nav is composed from the installed features and the admin Menus editor
-(see below). Everything else is read from `app.config['SITE_*']`.
+The theme builds one `site` object for templates. The name, tagline and logo come from the admin Appearance settings first (`site_name`, `site_tagline`, `site_logo`), then from `app.config["SITE_*"]`. The theme's own `config.py` fills `SITE_NAME`, `SITE_TAGLINE`, `SITE_BRAND_MODE`, `SITE_LOGO_SIZE` and `SITE_BREADCRUMBS` from the `.env`. The rest is read from `app.config`.
 
-```python
-site = {
-    "name": _s(
-        "site_name",
-        app.config.get("SITE_NAME") or os.getenv("SPLENT_APP") or "Site",
-    ),
-    "tagline": _s("site_tagline", app.config.get("SITE_TAGLINE", "")),
-    "nav": nav,
-    "footer_nav": footer_nav,
-    "social": app.config.get("SITE_SOCIAL", []),
-    "event": app.config.get("SITE_EVENT", {}),
-    "sponsors": app.config.get("SITE_SPONSORS", []),
-    "logo": _s("site_logo", app.config.get("SITE_LOGO", "")),
-    "gallery": app.config.get("SITE_GALLERY", []),
-    "hero_eyebrow": app.config.get("SITE_HERO_EYEBROW", ""),
-    "hero_actions": app.config.get("SITE_HERO_ACTIONS", []),
-    "highlights_title": app.config.get("SITE_HIGHLIGHTS_TITLE", ""),
-    "highlights": app.config.get("SITE_HIGHLIGHTS", []),
-    "sponsors_title": app.config.get("SITE_SPONSORS_TITLE", "Patrocinadores"),
-    "gallery_title": app.config.get("SITE_GALLERY_TITLE", "Galería"),
-    "cta": app.config.get("SITE_CTA", {}),
-}
-```
+| Config key | `site.*` | Used for |
+|------------|----------|----------|
+| `SITE_NAME` | `site.name` | Brand name, title, footer. Falls back to `SPLENT_APP`, then `Site` |
+| `SITE_TAGLINE` | `site.tagline` | Meta description, hero subtitle |
+| `SITE_LOGO` | `site.logo` | Brand logo `<img>` |
+| `SITE_SOCIAL` | `site.social` | Footer social links |
+| `SITE_HERO_EYEBROW`, `SITE_HERO_ACTIONS` | `site.hero_eyebrow`, `site.hero_actions` | The line above the hero title, and its buttons |
+| `SITE_HIGHLIGHTS_TITLE`, `SITE_HIGHLIGHTS` | `site.highlights_title`, `site.highlights` | Highlight grid on the home |
+| `SITE_CTA` | `site.cta` | Closing call-to-action banner |
+| `SITE_EVENT` | `site.event` | Countdown and event line in the shell hero, when no feature fills `home.hero` |
+| `SITE_SPONSORS`, `SITE_SPONSORS_TITLE` | `site.sponsors`, `site.sponsors_title` | Sponsor logo wall, a fallback for a product without `partners` |
+| `SITE_GALLERY`, `SITE_GALLERY_TITLE` | `site.gallery`, `site.gallery_title` | Image gallery, a fallback for a product without `media` (see `MEDIA_HOME_COUNT`) |
+| `SITE_NAV` | `site.nav` | Header nav, only when no feature registered an entry and no Menus override exists |
 
-`_s(key, default)` reads a runtime setting from the admin Appearance editor and
-falls back to `default` when it is unset. `nav` and `footer_nav` come from
-`compose_nav(app, _translate)` and `compose_footer_nav(app, _translate)` in the
-theme's `nav.py`.
-
-| Config key             | `site.*`           | Used for                              |
-| ---------------------- | ------------------ | ------------------------------------- |
-| `SITE_NAME`            | `site.name`        | brand name, title, footer (the Appearance setting `site_name` wins) |
-| `SITE_TAGLINE`         | `site.tagline`     | meta description, hero subtitle (the Appearance setting `site_tagline` wins) |
-| `SITE_NAV`             | `site.nav`         | header nav links, legacy fallback only (see below) |
-| `SITE_SOCIAL`          | `site.social`      | footer social links                   |
-| `SITE_LOGO`            | `site.logo`        | brand logo `<img>` (the Appearance setting `site_logo` wins) |
-| `SITE_EVENT`           | `site.event`       | countdown + event eyebrow (fallback; the `editions` feature owns this through `home.hero`) |
-| `SITE_SPONSORS`        | `site.sponsors`    | sponsor logo wall (fallback; the `partners` feature owns this through `home.section`) |
-| `SITE_HIGHLIGHTS`      | `site.highlights`  | feature/highlight grid                |
-| `SITE_HERO_ACTIONS`    | `site.hero_actions`| hero call-to-action buttons           |
-| `SITE_GALLERY`         | `site.gallery`     | image gallery (fallback; the `media` feature owns this through `home.section`, see `MEDIA_HOME_COUNT`) |
-| `SITE_CTA`             | `site.cta`         | bottom call-to-action banner          |
-
-`site.footer_nav` has no config key. It is the row of links the admin Menus
-editor stores under the `site_footer_nav` setting, custom links only, and the
-shell draws it before the social list when it is not empty.
+`site.footer_nav` has no config key. It is the row of custom links the admin Menus editor stores under `site_footer_nav`, drawn before the social list when not empty. `site.locale` and `site.locales` drive the language switcher, which appears only when more than one locale is supported (see [i18n](/framework/i18n#the-language-switcher)).
 
 ### The main nav
 
-`site.nav` is not read from config. Each content feature declares its entry in
-`init_feature` with `register_nav_item(key, label, href, order)` from
-`splent_framework.nav.nav_registry`, so the menu tracks the product's
-derivation. Install a feature and its entry appears; remove it and the entry
-goes. The admin Menus editor stores an override under the `site_nav` setting
-that reorders, hides or relabels those entries and adds custom links.
-`compose_nav` reconciles the two at render time. The override drives order,
-visibility and labels, entries of features no longer installed are dropped,
-and newly installed ones are appended. Without an override the registered
-entries render by `order`. `SITE_NAV` in `app.config` is used only when no
-feature registered an entry and no override exists. Labels go through gettext,
-so they follow the active locale.
+Each content feature declares its entry in `init_feature` with `register_nav_item(key, label, href, order)` from `splent_framework.nav.nav_registry`, so the menu follows the product's derivation. The admin Menus editor stores an override under `site_nav` that reorders, hides or relabels entries and adds custom links. `compose_nav` reconciles both at render time.
 
-### Which entry is current
+- The override drives order, visibility and labels.
+- Entries of features that are not installed are dropped, and registered entries the override does not list are appended.
+- Without an override, the registered entries render by `order`.
+- Labels go through gettext, so they follow the active locale.
 
-The shell marks one entry of the main nav as the page being read, with the
-`is-active` class and `aria-current="page"`. An entry matches when the request
-path is its address or lies below it (`/marketplace/spls` lies below
-`/marketplace`). When several entries match, the one with the longest address
-wins, so on `/marketplace/spls` a "Product lines" entry at `/marketplace/spls`
-is marked and "Marketplace" at `/marketplace` is not. When two entries share
-the same address, the first one is marked. At most one entry is ever current,
-which is what a screen reader expects of `aria-current="page"`. The home entry
-(`/`) only matches the home page itself.
-
-The shell consumes `site.*` directly for brand, nav, and footer.
-
-{% raw %}
-```jinja
-<a class="site-brand" href="/">
-    {% if site.logo %}<img class="site-brand__logo" src="{{ url_for('static', filename=site.logo) }}" alt="{{ site.name }}">{% endif %}
-    <span class="site-brand__name">{{ site.name }}</span>
-</a>
-<nav class="site-nav" aria-label="Main navigation">
-    {% for item in site.nav %}<a href="{{ item.href }}">{{ item.label }}</a>{% endfor %}
-    ...
-</nav>
-```
-{% endraw %}
-
-### Language switcher
-
-`inject_context_vars` also resolves the active locale via Flask-Babel and the
-list of supported locales.
-
-```python
-try:
-    from flask_babel import get_locale as _get_locale
-    site["locale"] = str(_get_locale() or app.config.get("BABEL_DEFAULT_LOCALE", "en"))
-except Exception:
-    site["locale"] = app.config.get("BABEL_DEFAULT_LOCALE", "en")
-site["locales"] = app.config.get("BABEL_SUPPORTED_LOCALES", ["en"])
-```
-
-The shell renders a switcher only when more than one locale is supported.
-
-{% raw %}
-```jinja
-{% if site.locales and site.locales | length > 1 %}
-<span class="lang-switch">
-    {% for lc in site.locales %}<a class="lang-switch__opt {{ 'is-active' if lc == site.locale else '' }}"
-        href="{{ url_for('theme.set_language', code=lc) }}">{{ lc | upper }}</a>{% endfor %}
-</span>
-{% endif %}
-```
-{% endraw %}
+The shell marks at most one entry as current, with `is-active` and `aria-current="page"`. An entry matches when the request path is its address or lies below it, the longest matching address wins, and among equal addresses the first one. The home entry (`/`) matches only the home page.
 
 ---
 
-## 7. The home is composed by features (and reusable across products)
+## 7. The home page
 
-The home template in `splent_feature_public` (`templates/public/index.html`)
-is generic and knows no content feature. Two things fill it.
+The home template of `splent_feature_public` (`templates/public/index.html`) knows no content feature. Its sections, in order, are these.
 
-1. **Content features**, through the `home.hero` and `home.section` slots
-   (section 4). Install `events` and the next events appear; install
-   `partners` and the logo strip appears; install `editions` and the hero
-   becomes the current edition with its countdown. Remove a feature and its
-   section disappears on its own. Anything editorial that changes from one
-   edition to the next lives in a feature with an admin screen, never in
-   `config.py`.
-2. **Product brand copy** from `site.*` (`SITE_*` config). These are the name, tagline,
-   highlights, hero actions and the closing CTA. These read the same for every
-   edition, so config is the right place. `SITE_EVENT`, `SITE_SPONSORS` and
-   `SITE_GALLERY` remain as zero-feature fallbacks and are ignored the moment
-   a feature contributes the equivalent section.
+| Section | Comes from | Shown when |
+|---------|------------|------------|
+| Hero | `home.hero`, else the shell hero from `site.*` (name, tagline, eyebrow or `SITE_EVENT`, countdown, actions) | Always |
+| Highlights | `site.highlights` | Set |
+| Feature sections | `home.section` | A feature contributes |
+| Sponsors | `site.sponsors` | Set |
+| Gallery | `site.gallery` | Set |
+| Call to action | `site.cta` | It has a `title` |
 
-Each config-driven section is guarded with an {% raw %}`{% if %}`{% endraw %}, and the shell hero
-is drawn only when no feature rendered `home.hero`.
+What changes from one edition to the next belongs in a feature with an admin screen, never in `config.py`. Brand copy that reads the same for every edition (name, tagline, highlights, hero actions, closing CTA) belongs in `SITE_*`. The same template serves a conference site with a countdown, a programme and a sponsor strip, and a lab landing with highlights, projects and a CTA, by choosing features, `SITE_*` and a skin.
 
-{% raw %}
-```jinja
-{% block hero %}
-{% set contributed_hero = render_template_hooks("home.hero") %}
-{% if contributed_hero %}
-{{ contributed_hero }}
-{% else %}
-<section class="block block-hero hero--home">
-    <div class="container">
-        {% set ev_eyebrow = ('Edición ' ~ site.event.edition ~ ' · ' ~ site.event.dates ~ ' · ' ~ site.event.venue)
-                            if (site.event and site.event.iso) else site.hero_eyebrow %}
-        {% if ev_eyebrow %}<p class="hero-eyebrow">{{ ev_eyebrow }}</p>{% endif %}
-        <h1 class="hero-title">{{ site.name }}</h1>
-        <p class="hero-subtitle">{{ site.tagline }}</p>
+The shell's scripts serve any feature.
 
-        {% if site.event and site.event.iso %}
-        <div class="countdown" data-target="{{ site.event.iso }}"> ... </div>
-        {% endif %}
-
-        {% if site.hero_actions %}
-        <p class="hero-actions">
-            {% for a in site.hero_actions %}<a class="btn {{ a.class | default('btn-primary') }}"
-                href="{{ a.href }}">{{ a.label }}</a>{% endfor %}
-        </p>
-        {% endif %}
-    </div>
-</section>
-{% endif %}
-{% endblock %}
-```
-{% endraw %}
-
-The countdown markup (`.countdown[data-target]`) is driven by the theme's
-`countdown.js`, a shell asset registered like `lightbox.js`, so any feature
-that announces a date (the edition hero, a call for papers) reuses it without
-shipping a timer.
-
-The same goes for pictures. `lightbox.js` opens every image inside `.prose`,
-anything marked `data-lightbox`, and every image inside a gallery
-(`.gallery-grid` or any element marked `data-lightbox-gallery`) large over
-the darkened page, with previous/next, keyboard and swipe navigation and a
-slideshow inside a gallery. A feature that renders a photo grid only has to
-wrap each thumbnail in a link to the full-size file (no `target="_blank"`;
-the link is what the lightbox opens and what remains without JavaScript)
-inside a `.gallery-grid`. Control labels are translated by the shell through
-`data-lightbox-*` attributes on `<body>`. Pages that drive it themselves use
-`window.splentLightbox` (`open(img, {play})`, `next()`, `prev()`, `refresh()`,
-`close()`); a gallery that grows while the slideshow runs (infinite scroll)
-listens for `splent:lightbox:end` on the grid, appends the next page and
-calls `refresh()` then `next()`, which is what the media feature's gallery
-does. A grid may set its own pace with `data-slideshow-ms`.
-
-Highlights and the CTA banner follow the same pattern, presenting the section
-only when its config exists, and the feature sections render in between.
-
-{% raw %}
-```jinja
-{% for hook in get_template_hooks("home.section") %}{{ hook() | safe }}{% endfor %}
-```
-{% endraw %}
-
-{% raw %}
-```jinja
-{% if site.highlights %}
-<section class="container section">
-    {% if site.highlights_title %}<h2 class="section-title">{{ site.highlights_title }}</h2>{% endif %}
-    <div class="feature-grid">
-        {% for h in site.highlights %}
-        <div class="feature">
-            {% if h.icon %}<span class="feature__icon">{{ h.icon }}</span>{% endif %}
-            <h3>{{ h.title }}</h3>
-            {% if h.text %}<p>{{ h.text }}</p>{% endif %}
-        </div>
-        {% endfor %}
-    </div>
-</section>
-{% endif %}
-
-{% if site.cta and site.cta.title %}
-<section class="cta-banner">
-    <div class="container">
-        <h2>{{ site.cta.title }}</h2>
-        {% if site.cta.text %}<p>{{ site.cta.text }}</p>{% endif %}
-        <a class="btn btn-primary" href="{{ site.cta.href | default('#') }}">{{ site.cta.button | default(_('Learn more')) }}</a>
-    </div>
-</section>
-{% endif %}
-```
-{% endraw %}
-
-The result is that the **same** landing template serves many products. One product
-ships a conference site with the current edition's countdown, its programme
-and a sponsor strip; another ships a lab landing with highlights, projects
-and a CTA, purely by choosing features and setting `SITE_*` config, plus the
-active skin. No template forks, no per-product CSS.
-
----
-
-## Putting it together
-
-1. **`splent_feature_theme`** supplies the public shell (`public_base.html`),
-   the brand-agnostic base stylesheet (`public.css`), the design-token engine
-   (`tokens.py`), the `render_block` helper, and the `site` context.
-2. **A product** sets its identity through `SITE_*` config (and optionally
-   `THEME_TOKENS`, which only applies when no skin is installed), turning the
-   shell into *its* website.
-3. **A skin feature** (e.g. `splent_feature_skin_arcade`) overrides the palette
-   and fonts via `THEME_TOKENS` and registers `skin.css` through the asset
-   registry at order 200, a complete reskin with no template edits.
-4. **`splent_feature_public`** ships a home that any product can reuse
-   unchanged. Content features fill its `home.hero` and `home.section` slots
-   and the product's `SITE_*` config supplies the brand copy.
+- `countdown.js` drives `.countdown[data-target]`, so anything that announces a date (the edition hero, a call for papers) gets a live timer without shipping one.
+- `lightbox.js` opens, over the darkened page, every image inside `.prose`, anything marked `data-lightbox`, and every image of a gallery (`.gallery-grid` or `data-lightbox-gallery`), with previous and next, keyboard and swipe navigation, and a slideshow inside a gallery. A photo grid only wraps each thumbnail in a link to the full-size file, without `target="_blank"`. Control labels come from `data-lightbox-*` attributes on `<body>`. A page drives it through `window.splentLightbox` (`open(img, {play})`, `next()`, `prev()`, `refresh()`, `close()`). A gallery that grows during the slideshow listens for `splent:lightbox:end` on the grid, appends the next page and calls `refresh()` then `next()`, as the media feature does. `data-slideshow-ms` sets a grid's pace.

@@ -10,40 +10,16 @@ nav_order: 3
 # feature:inject-config
 {: .no_toc }
 
-Generate or update a feature's `config.py` from environment variables detected in source code.
-{: .fs-4 .fw-300 }
+Generates or updates a feature's `config.py` from the environment variables its code reads. The framework's `FeatureIntegrator` calls its `inject_config(app)` when it loads the feature, which puts the variables in `app.config` and in `splent_config_trace`. Without it, [`check:product`](/cli/check/product) cannot verify them and an override by a refining feature (mailhog over mail) is not tracked.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:inject-config <feature_ref> [--dry-run] [--force]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `<feature_ref>` | Feature name (e.g. `splent_feature_confirmemail`). Must be editable (workspace root). |
-| `--dry-run` | Show the generated `config.py` without writing it. |
-| `--force` | Replace a `config.py` that was written by hand. |
-
----
-
-## Examples
-
-Preview what would be generated.
-
-```
+```bash
 splent feature:inject-config splent_feature_confirmemail --dry-run
-```
-
-Generate or update `config.py`.
-
-```
 splent feature:inject-config splent_feature_confirmemail
 ```
-
-### Example output
 
 ```
   feature:inject-config — splent_feature_confirmemail
@@ -55,7 +31,7 @@ splent feature:inject-config splent_feature_confirmemail
   ✅ config.py created.
 ```
 
-### Generated config.py
+The `config.py` it writes.
 
 ```python
 """
@@ -75,73 +51,60 @@ def inject_config(app):
     })
 ```
 
+## Options
+
+| Argument or option | Description |
+|-------------------|-------------|
+| `<feature_ref>` | The feature, such as `splent_feature_confirmemail`. It must be editable, at the workspace root. |
+| `--dry-run` | Show the generated `config.py` without writing it. A hand-written one is only flagged. |
+| `--force` | Replace a `config.py` written by hand. |
+
 ---
 
-## Description
+## What it does
 
-Scans all `.py` files in the feature's source directory (excluding `config.py` itself and `migrations/`) for environment variable usage.
+1. Scans every `.py` file of the package, except `config.py` itself and `migrations/`, for the [patterns below](#what-is-detected).
+2. Turns each variable into an `app.config` entry, with a type taken from its default.
+3. With an existing `config.py`, adds only the variables it does not read yet (see [Update mode](#update-mode)).
+4. Compiles the generated file before writing it.
 
-| Pattern | Example |
-|---------|---------|
-| `os.getenv("KEY", "default")` | Detected with default |
-| `os.environ.get("KEY", "default")` | Detected with default |
-| `os.getenv("KEY")` | Detected, default set to `""` |
-| `os.environ["KEY"]` | Detected, default set to `""` |
+## What is detected
 
-### Type coercion
-
-The generator detects types from defaults and adds appropriate coercion.
+| Pattern | Result |
+|---------|--------|
+| `os.getenv("KEY", "default")` | Detected with its default |
+| `os.environ.get("KEY", "default")` | Detected with its default |
+| `os.getenv("KEY")` | Detected, default `""` |
+| `os.environ["KEY"]` | Detected, default `""` |
 
 | Default | Generated expression |
 |---------|---------------------|
-| `"True"` / `"False"` | `os.getenv("KEY", "True").lower() == "true"` |
+| `"True"` or `"False"` | `os.getenv("KEY", "True").lower() == "true"` |
 | `3600` (digits) | `int(os.getenv("KEY", "3600"))` |
 | `"text"` | `os.getenv("KEY", "text")` |
 
-A default that is a call on `os` or a builtin (`os.getcwd()`, `str(30)`) is copied as is. A default that names something `config.py` does not import (a module constant) is not copied. The line becomes `os.getenv("KEY")` with the comment `# default in source: <expr>`, and the command warns `Default not carried over for <vars>: it uses a name config.py does not import. Set it in config.py by hand.`
+A default that is a call on `os` or a builtin (`os.getcwd()`, `str(30)`) is copied as is. A default that names something `config.py` does not import, such as a module constant, is not. The line becomes `os.getenv("KEY")` with the comment `# default in source: <expr>`, and the command warns `Default not carried over for <vars>: it uses a name config.py does not import. Set it in config.py by hand.`
 
-### Update mode
+## Update mode
 
-If `config.py` already exists, the command checks for detected variables that are missing from it. Variables it already reads are detected in any style (`os.getenv`, `os.environ.get` or `os.environ[...]`, including code that calls `app.config.setdefault`). If all are present, it reports `✅ config.py is already up to date.` and writes nothing. Otherwise it lists them (`New vars to add: ...`) and decides whether it may regenerate the file.
+Variables an existing `config.py` reads are recognised in any style (`os.getenv`, `os.environ.get`, `os.environ[...]`, including code that calls `app.config.setdefault`). With none missing it prints `config.py is already up to date.` and writes nothing. Otherwise it lists them (`New vars to add: ...`) and decides whether it may regenerate the file.
 
-- A `config.py` that carries the line ``Auto-generated by `splent feature:inject-config`.``, or is still the empty scaffold from `feature:create`, is regenerated from the scan.
-- Any other `config.py` was written by hand and is not overwritten without `--force`. The command exits 1 with `config.py was written by hand, so regenerating it would discard what it does besides reading variables.` and `Add the new variable(s) to it yourself, or run again with --force to replace it.`
+- A `config.py` that carries the line ``Auto-generated by `splent feature:inject-config`.``, or is still the empty scaffold from `feature:create`, is regenerated.
+- Any other `config.py` was written by hand. Without `--force` the command exits 1 with `config.py was written by hand, so regenerating it would discard what it does besides reading variables.` and `Add the new variable(s) to it yourself, or run again with --force to replace it.`
 
-With `--dry-run`, the generated file is shown and a hand-written `config.py` is only flagged, never written.
+[`feature:contract --write`](/cli/feature/contract#configpy) checks `config.py` too, and offers to run this command when variables are missing. For a hand-written `config.py` it prints `config.py was written by hand: add them to it, or run 'splent feature:inject-config <name> --force' to replace it.`
 
-The generated file is compiled before it is written. If it is not valid Python, the command prints `Generated config.py is not valid Python (<msg>, line <n>). Nothing was written.` and exits 1.
+## Special cases
 
----
-
-## Integration with feature:contract
-
-When you run `splent feature:contract --write`, it checks whether `config.py` is missing or outdated. If env vars are detected but not in `config.py`, it prompts you to run `feature:inject-config` automatically.
-
-For a hand-written `config.py`, `feature:contract` does not offer to regenerate it. It prints `config.py was written by hand: add them to it, or run 'splent feature:inject-config <name> --force' to replace it.`
-
-This ensures that developers never forget to create `config.py`, because the contract workflow catches it.
-
----
-
-## Why config.py matters
-
-Without `config.py`, environment variables used via `os.getenv()` in services or routes are invisible to the framework.
-
-- `check:product` cannot verify they are satisfied
-- Config overwrites by refinement features (e.g. mailhog overriding mail) are not tracked
-- The `splent_config_trace` has no record of them
-
-With `config.py`, the framework's `FeatureIntegrator` calls `inject_config(app)` during feature loading, which populates `app.config` and the config trace.
-
----
+- **Generated code that is not valid Python.** It prints `Generated config.py is not valid Python (<msg>, line <n>). Nothing was written.` and exits 1.
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
-- The feature must be editable (at workspace root, not pinned in cache).
+- A selected product (`SPLENT_APP`).
+- An editable feature, at the workspace root and not pinned in the cache.
 
 ## See also
 
 - [`feature:contract`](/cli/feature/contract). Infer and update the feature contract
-- [`check:product`](/cli/check/product). Validate env vars, symlinks, and config
-- [`feature:create`](/cli/feature/create). Scaffolds a new feature with an empty `config.py`
+- [`check:product`](/cli/check/product). Validate env vars, symlinks and config
+- [`feature:create`](/cli/feature/create). Scaffolds a feature with an empty `config.py`

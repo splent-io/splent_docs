@@ -10,17 +10,15 @@ nav_order: 3
 # check:docker
 {: .no_toc }
 
-Verify Docker and Docker Compose are available and the daemon is running.
+Checks that Docker and Docker Compose are installed and that the daemon answers. Run it first when `product:up` or `product:clean` fails on Docker.
 
 ---
 
-## Usage
+## Example
 
 ```
 splent check:docker
 ```
-
-### Example output
 
 ```
 🐳 Docker Check
@@ -35,16 +33,11 @@ splent check:docker
 
 ---
 
-## Description
+## What it does
 
-Runs four checks in sequence.
+1. **Docker binary.** `docker` is on the `PATH`, and its version.
+2. **Docker Compose.** `docker compose version`. With only the standalone `docker-compose` binary it passes with a warning.
+3. **Daemon.** `docker info` answers.
+4. **Socket access.** `docker ps` works for the current user, and how many containers run.
 
-1. **Docker binary**. Verifies `docker` is on `PATH` and reports the version.
-2. **Docker Compose**. Checks for Compose V2 (`docker compose version`). Falls back to legacy `docker-compose` with a warning if only that is found.
-3. **Daemon**. Runs `docker info` to confirm the Docker daemon is responding.
-4. **Socket access**. Runs `docker ps` to verify the current user has permission to talk to the Docker socket, and reports how many containers are currently running.
-
-Any failed check exits with code `1`. Use this before `product:up` or `product:clean` when diagnosing Docker issues.
-
-{: .note }
-If the daemon check passes but the socket check fails, you likely need to add your user to the `docker` group or start Docker Desktop.
+Any failed check exits 1. When the daemon answers but the socket check fails, add your user to the `docker` group or start Docker Desktop.

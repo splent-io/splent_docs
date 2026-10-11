@@ -10,32 +10,15 @@ nav_order: 6
 # make env-check
 {: .no_toc }
 
-Validate the workspace `.env`. Read-only, changes nothing.
+Validates the workspace `.env` and changes nothing. Run it when something about the environment feels off and you want the full report without starting a container.
 
 ---
 
-## Usage
+## Example
 
 ```
 make env-check
 ```
-
-## What it checks
-
-| Check | Severity | Meaning |
-|-------|----------|---------|
-| Duplicate variables | **fail** | The same key is defined more than once. The last one silently wins. |
-| Malformed lines | **fail** | A line that is neither blank, a `#comment`, nor `KEY=value`. Leading spaces and an `export ` prefix are accepted. The key must be letters, digits and underscores, so `DB HOST=db` is malformed, and so is `KEY = value` with spaces around `=` (write `KEY=value`). The hint reads `Each entry must be a comment (#…), blank, or KEY=value with no spaces around =.` |
-| Missing `.env` | **fail** | The workspace `.env` does not exist. (Inside the pre-flight this is only an info line, see [`make preflight`](/cli/manage/preflight).) |
-| Unreadable `.env` | **fail** | The file exists but cannot be read. The message is `Cannot read <path>.` |
-| Stale `SPLENT_HOST_PROJECT_DIR` | warn | The host path doesn't match the real workspace folder. |
-| Missing or wrong `WORKING_DIR` | warn | Should be `/workspace`. |
-| Dangling `SPLENT_APP` | warn | Points to a product folder that doesn't exist. |
-| Drift vs `.env.example` | warn | Keys missing from, or unknown to, the template. The missing keys are listed comma and space separated. Keys added at runtime or by hand are accepted without a warning (`SPLENT_HOST_PROJECT_DIR`, `SPLENT_APP`, `SPLENT_ENV`, `GITHUB_USER`, `GITHUB_TOKEN`, `SPLENT_FORGE_KIND`, `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD`, `PYPI_USERNAME` and `PYPI_PASSWORD`). `SPLENT_MARKETPLACE_TOKEN` is still reported, because it never belongs in `.env`. |
-
-Exit code is `1` if any **fail** is found, `0` otherwise (warnings included).
-
-## Example output
 
 ```
 🩺 SPLENT .env check  (/home/.../splent_workspace/.env)
@@ -54,19 +37,26 @@ Exit code is `1` if any **fail** is found, `0` otherwise (warnings included).
 ❌ .env has problems — resolve the items above.
 ```
 
-## Relationship to the pre-flight
+It exits `1` when a check fails and `0` otherwise, warnings included.
 
-This is the **same** validation embedded in `scripts/preflight_cli.sh`, so every
-[`make setup`](/cli/manage/setup) / [`make docker-up`](/cli/manage/docker-up)
-already runs it. Call `make env-check` on its own when you want the full report
-with its banner and summary, without starting anything.
+---
 
-{: .note }
-> This is the host-side counterpart of [`splent check:env`](/cli/check/env),
-> which runs *inside* the container and additionally checks tool versions and
-> credentials. `env-check` can see and flag the host path; `check:env` cannot.
+## What it checks
 
-## Related
+| Check | Severity | Meaning |
+|-------|----------|---------|
+| Duplicate variables | **fail** | A key is defined more than once. The last one wins. |
+| Malformed lines | **fail** | A line that is not blank, a `#comment` or `KEY=value`. Leading spaces and an `export ` prefix are accepted. The key takes letters, digits and underscores only, so `DB HOST=db` and `KEY = value` are malformed. |
+| Missing `.env` | **fail** | The workspace `.env` does not exist. The pre-flight only prints an info line for this, see [`make preflight`](/cli/manage/preflight). |
+| Unreadable `.env` | **fail** | The file exists but cannot be read (`Cannot read <path>.`). |
+| Stale `SPLENT_HOST_PROJECT_DIR` | warn | The host path does not match the real workspace folder. |
+| Missing or wrong `WORKING_DIR` | warn | It must be `/workspace`. |
+| Dangling `SPLENT_APP` | warn | It names a product folder that does not exist. |
+| Drift from `.env.example` | warn | Keys missing from the template, or unknown to it. Keys added at runtime or by hand pass without a warning (`SPLENT_HOST_PROJECT_DIR`, `SPLENT_APP`, `SPLENT_ENV`, `GITHUB_USER`, `GITHUB_TOKEN`, `SPLENT_FORGE_KIND`, `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD`, `PYPI_USERNAME`, `PYPI_PASSWORD`). `SPLENT_MARKETPLACE_TOKEN` is reported, since it never belongs in `.env`. |
 
-- [`make fix-workdir`](/cli/manage/fix-workdir) / [`make fix-app`](/cli/manage/fix-app). Fix what it flags.
-- [`make fix-env`](/cli/manage/fix-env). Repair, then re-check in one step.
+The pre-flight of [`make setup`](/cli/manage/setup) and [`make docker-up`](/cli/manage/docker-up) runs the same checks. Inside the container, [`splent check:env`](/cli/check/env) checks tool versions and credentials too, but it cannot see the host path.
+
+## See also
+
+- [`make fix-workdir`](/cli/manage/fix-workdir) and [`make fix-app`](/cli/manage/fix-app) fix what it flags.
+- [`make fix-env`](/cli/manage/fix-env) repairs and then runs this check.

@@ -11,66 +11,39 @@ nav_order: 2
 # coverage
 {: .no_toc }
 
-Run pytest with coverage reporting on a feature or the full product.
+Runs pytest with coverage over the `modules/` directory of the active product, `<product>/src/<product>/modules/`. A product composed from features has no such directory, since its tests live in each feature, so run those with [`feature:test`](/cli/feature/test) or [`product:test`](/cli/product/test).
 
 ---
 
-## Usage
-
-```
-splent coverage [MODULE_NAME] [--html]
-```
-
-### Examples
-
-Run coverage on every module of a legacy `modules/` product.
+## Example
 
 ```
 splent coverage
-```
-
-Run coverage on a single module of a legacy `modules/` product.
-
-```
 splent coverage auth
-```
-
-Generate an HTML report.
-
-```
 splent coverage --html
 ```
-
----
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `MODULE_NAME` | Optional. Target a single module directory. |
-| `--html` | Write the report as HTML to `htmlcov/` (pytest-cov's `--cov-report html`). With this flag pytest-cov writes the HTML report instead of the default terminal summary. |
+| `MODULE_NAME` | Cover only `modules/<MODULE_NAME>/`. |
+| `--html` | Write an HTML report to `htmlcov/` instead of the terminal summary. |
 
 ---
 
-## Description
+## What it does
 
-Runs pytest with `pytest-cov` over the active product's modules directory,
-`<product>/src/<product>/modules/` (or `modules/<MODULE_NAME>/` when a module is
-named), skipping anything whose path matches `*selenium*`.
+It runs pytest with `pytest-cov`, skipping every path that matches `*selenium*`.
 
 ```
 pytest --ignore-glob=*selenium* --cov=<path> <path> [--cov-report html]
 ```
 
-A module that does not exist is reported (`Error: Module '<name>' does not exist.`),
-nothing runs and the command exits with code `1`. If pytest fails, the command prints
-`❌ Coverage run failed (tests may be failing).` and exits with code `1`.
+## Special cases
 
-{: .warning }
-> `coverage` looks for a `modules/` directory inside the product package, a
-> layout that products composed from features do not have, since their features
-> live under `<product>/features/`. To run feature tests, use
-> [`feature:test`](/cli/feature/test) or [`product:test`](/cli/product/test).
-> On such a product the command stops with code 1 and prints
-> `Error: <product> has no modules/ directory, so there is nothing for coverage to run. Composed products keep their tests inside each feature.`
-> followed by `Run them with splent feature:test <feature> or splent product:test`.
+All of these exit 1.
+
+- **No `modules/` directory.** It prints `Error: <product> has no modules/ directory, so there is nothing for coverage to run. Composed products keep their tests inside each feature.` and then `Run them with splent feature:test <feature> or splent product:test`.
+- **A module that does not exist.** `Error: Module '<name>' does not exist.`, and nothing runs.
+- **Failing tests.** `❌ Coverage run failed (tests may be failing).`

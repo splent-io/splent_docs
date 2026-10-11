@@ -9,109 +9,142 @@ permalink: /
 # SPLENT
 {: .fs-9 }
 
-From feature model to running product, in one command.
+From feature model to production.
 {: .fs-5 .fw-300 }
 
 [Get started](getting-started){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[Marketplace](https://marketplace.splent.io){: .btn .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [Source](https://git.splent.io/splent-io){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 ---
 
 ## What is SPLENT
 
-**SPLENT** (**S**oftware **P**roduct **L**ine **En**gineering **T**oolkit) is a modular ecosystem for building web applications in Python using Software Product Line (SPL) principles. It connects a **formal variability model** (what features exist and how they can be combined) with **executable infrastructure** (Docker containers, databases, migrations, deployments), so that deriving a product from a feature selection is automated, validated, and reproducible.
+**SPLENT** (**S**oftware **P**roduct **L**ine **En**gineering **T**oolkit) is a Software Product Line toolkit for Python. You pick features from a validated variability model, derive a running product with one command, and release it to a server that deploys itself.
 
-A product in SPLENT is a thin shell that declares which features it includes. Each feature is an independently versioned Python package with its own routes, models, migrations, templates, assets, tests, and optional infrastructure (Redis, Nginx, mail, etc.). SPLENT handles composition, validation, and deployment.
+A product is a thin Flask shell that declares its features. Each feature is a versioned Python package with its routes, models, migrations, templates, assets and tests, and its own services such as Redis or Nginx when it needs them. The products of a line share the same released features, so a fix to one feature reaches every product that uses it.
 
----
-
-## The problem
-
-Building software that must exist in multiple variants (different clients, plans, or research configurations) forces teams into one of three paths.
-
-- **Copy and diverge.** Fork the codebase per variant. Changes drift. Bugs get fixed in one fork but not the others.
-- **Feature flags everywhere.** One codebase, hundreds of conditionals. Every deploy ships everything. Testing the matrix is impractical.
-- **Microservices.** Each capability is a service. Operational complexity explodes, and each service needs its own pipeline, database, deploy, and monitoring.
-
-SPL research solves the variability problem formally (feature models, UVL, constraint satisfaction), but stops at the model. DevOps tooling solves the deployment problem practically (Docker, CI/CD), but treats the application as a monolith.
-
-SPLENT connects both worlds. The variability model drives the infrastructure.
+New to SPLENT? The [SPLENT overview](/overview) shows its layers and how they fit together, the quickest way to the big picture.
 
 ---
 
-## How it works
+## From model to production
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 236" role="img" aria-labelledby="home-fig-title">
+  <title id="home-fig-title">A product line becomes a product, then a running server</title>
+  <defs>
+    <marker id="home-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="24" width="165" height="146" rx="12" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <circle cx="102.5" cy="50" r="12" fill="var(--brand)"/>
+  <text x="102.5" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+  <text x="102.5" y="88" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg-strong)">Model</text>
+  <text x="102.5" y="110" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">UVL on UVLHub</text>
+  <text x="102.5" y="134" text-anchor="middle" font-size="12" fill="var(--fg-muted)">features and their</text>
+  <text x="102.5" y="152" text-anchor="middle" font-size="12" fill="var(--fg-muted)">constraints, by DOI</text>
+
+  <line x1="187" y1="97" x2="203" y2="97" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#home-arrow)"/>
+
+  <rect x="205" y="24" width="165" height="146" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <circle cx="287.5" cy="50" r="12" fill="var(--brand)"/>
+  <text x="287.5" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+  <text x="287.5" y="88" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg-strong)">Configure</text>
+  <text x="287.5" y="110" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">product:configure</text>
+  <text x="287.5" y="134" text-anchor="middle" font-size="12" fill="var(--fg-muted)">pick what the model</text>
+  <text x="287.5" y="152" text-anchor="middle" font-size="12" fill="var(--fg-muted)">leaves open</text>
+
+  <line x1="372" y1="97" x2="388" y2="97" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#home-arrow)"/>
+
+  <rect x="390" y="24" width="165" height="146" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <circle cx="472.5" cy="50" r="12" fill="var(--brand)"/>
+  <text x="472.5" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+  <text x="472.5" y="88" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg-strong)">Derive</text>
+  <text x="472.5" y="110" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">product:derive</text>
+  <text x="472.5" y="134" text-anchor="middle" font-size="12" fill="var(--fg-muted)">resolve, compose,</text>
+  <text x="472.5" y="152" text-anchor="middle" font-size="12" fill="var(--fg-muted)">migrate and start</text>
+
+  <line x1="557" y1="97" x2="573" y2="97" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#home-arrow)"/>
+
+  <rect x="575" y="24" width="165" height="146" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <circle cx="657.5" cy="50" r="12" fill="var(--brand)"/>
+  <text x="657.5" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4</text>
+  <text x="657.5" y="88" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg-strong)">Release</text>
+  <text x="657.5" y="110" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">product:release</text>
+  <text x="657.5" y="134" text-anchor="middle" font-size="12" fill="var(--fg-muted)">tag, package and</text>
+  <text x="657.5" y="152" text-anchor="middle" font-size="12" fill="var(--fg-muted)">image on stable</text>
+
+  <path d="M 20 186 v 8 H 185 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <text x="102.5" y="218" text-anchor="middle" font-size="12" fill="var(--fg)">Shared by every product</text>
+  <path d="M 205 186 v 8 H 555 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <text x="380" y="218" text-anchor="middle" font-size="12" fill="var(--fg)">Checked against the model and the contracts</text>
+  <path d="M 575 186 v 8 H 740 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <text x="657.5" y="218" text-anchor="middle" font-size="12" fill="var(--fg)">A server follows stable</text>
+</svg>
+<figcaption>A product line is a UVL model. A product is one configuration of it, derived on your machine and released to a server.</figcaption>
+</figure>
+
+These are the commands of the tutorials.
 
 ```
-# Create a product from an SPL and make it the active one
-splent product:create my_app
-splent product:select my_app
+# 1. Choose a product line
+splent spl:list
 
-# Pick its features, checked against the UVL model as you go
+# 2. Create a product and configure it
+splent product:create my_first_app
+splent product:select my_first_app
 splent product:configure
 
-# Validate, build, and launch in one command
+# 3. Derive it
 splent product:derive --dev
+
+# 4. Release it
+splent product:release 1.0.0
 ```
 
-[Tutorial 1](/tutorials/first-product) walks through these commands one by one. To add a feature to a product later, use [`feature:install`](/cli/feature/install).
-
-`product:derive` runs a full pipeline.
-
-1. **Validates** the feature selection against the UVL model (satisfiability) and feature contracts (no route or model collisions).
-2. **Syncs** all declared features. Pinned versions are cloned from the git forge into the cache the first time, and editable ones are linked from the workspace. PyPI is only used when building the production image.
-3. **Generates** the environment files and merges in the variables each feature declares.
-4. **Starts** each feature's own stack (Redis, for example) and the product containers, applies database migrations in dependency order, and launches the application.
-
-For production, use the `--prod` flag.
-
-```
-splent product:derive --prod
-```
-
-This builds a multi-stage Docker image, merges feature infrastructure into a single deploy-ready compose file, and launches production containers, with health checks, pinned image versions, and credential prompts. It is [`product:build`](/cli/product/build) followed by [`product:deploy`](/cli/product/deploy). [Build, deploy and release](/foundations/build-deploy-release) tells the three production commands apart.
+`product:configure` checks the selection against the UVL model before it writes anything. `product:derive` checks it again with the feature contracts, then resolves the pinned features, merges their Compose files and settings, applies migrations in the order the model gives and starts the product. `product:release` publishes the tag, the package and the image, and a server with the [autodeploy](/foundations/continuous-delivery#automatic-deployment) feature picks the release up. [Build, deploy and release](/foundations/build-deploy-release) covers the way to production.
 
 ---
 
-## What SPLENT validates before anything runs
+## What is checked before anything runs
 
-Every `product:derive` and `product:build` runs pre-flight checks.
-
-| Phase | What it catches |
+| Check | What it catches |
 |-------|-----------------|
-| pyproject sanity | Duplicate features, inconsistent namespaces, an SPL model that cannot be found (no working copy, no cache entry, no DOI pin to fetch) |
-| UVL satisfiability | Mandatory features missing, unsatisfied constraints, invalid combinations |
+| pyproject sanity | Duplicate features, inconsistent namespaces, an SPL model that cannot be found |
+| UVL satisfiability | Missing mandatory features, unsatisfied constraints, invalid combinations |
 | Contract compatibility | Route collisions, blueprint name conflicts, missing dependencies |
 | Feature availability (build only) | Unpinned features, versions neither on PyPI nor tagged on the forge |
 
-Problems are caught before Docker starts, not after a failed deploy.
+`product:derive` and `product:build` run these checks before Docker starts.
 
 ---
 
-## Components
+## The pieces
 
-**{% include splent_framework.html %}**
-The runtime core. Discovers, composes, and orchestrates features inside a Flask application. Handles configuration layering, template resolution, per-feature migration tracking, and production fallback to PyPI-installed packages.
+| Piece | What it is |
+|-------|------------|
+| [SPLENT Framework](/framework) | The runtime. Discovers and composes features inside a Flask application, with configuration layering, template hooks, per-feature migrations and refinement between features |
+| [SPLENT CLI](/cli) | The command line you and your CI drive the line from. Creates, configures, derives, tests, releases and deploys |
+| [Product lines](/foundations/sources-of-truth/uvl) | UVL models published on UVLHub, each version with its DOI, so a clone of any product resolves the line it derives from |
+| [Marketplace](/marketplace) | Where features and product lines are published and found, with a configurator for every line |
 
-**{% include splent_cli.html %}**
-The command-line interface. Manages the full lifecycle, covering feature scaffolding, versioning, cache management, Docker orchestration, database migrations, testing (unit / integration / functional / e2e / load), and deployment to development and production environments.
-
-**{% include splent_cache.html %}**
-Local storage for pinned feature versions, organised by namespace. Read-only by design. Editable features live at the workspace root.
+A product's state lives in four places, `pyproject.toml`, the UVL model, `splent.manifest.json` and the env files. See [Sources of truth](/foundations/sources-of-truth).
 
 ---
 
-## Sources of truth
+## Where to start
 
-SPLENT keeps configuration minimal and centralised. Four artefacts define the full state of a product.
-
-| Source | What it governs |
-|--------|-----------------|
-| [`pyproject.toml`](/foundations/sources-of-truth/pyproject) | Identity, versions, feature list, contracts |
-| [UVL feature model](/foundations/sources-of-truth/uvl) | Variability structure, constraints between features (resolved from its own repository, the cache, or UVLHub by DOI) |
-| [`splent.manifest.json`](/foundations/sources-of-truth/feature-state) | Lifecycle state of every feature |
-| [Environment files](/foundations/sources-of-truth/env-files) | Runtime configuration (hostnames, ports, credentials) |
-
-The first three define **what** a product is. Environment files define **how it runs**.
+| You want to | Read |
+|-------------|------|
+| Install the environment | [Getting started](/getting-started) |
+| Derive, extend and release a product step by step | [Tutorials](/tutorials) |
+| Understand features, refinement and delivery | [Foundations](/foundations) |
+| Look up a command | [Command index](/cli/commands) |
+| Let Claude Code drive the CLI | [Claude Code](/claude-code) |
+| Find or publish a feature | [Marketplace](/marketplace) |
 
 ---
 
@@ -123,8 +156,6 @@ The framework, the CLI and the features of the catalog are free software under t
 
 ## Project
 
-SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville.
-
-The code lives in [splent_cli](https://git.splent.io/splent-io/splent_cli) · [splent_framework](https://git.splent.io/splent-io/splent_framework) · [splent_docs](https://git.splent.io/splent-io/splent_docs)
+SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville. The code lives in [splent_cli](https://git.splent.io/splent-io/splent_cli), [splent_framework](https://git.splent.io/splent-io/splent_framework) and [splent_docs](https://git.splent.io/splent-io/splent_docs).
 
 [getting-started]: {% link getting-started.md %}

@@ -10,27 +10,15 @@ nav_order: 3
 # cache:versions
 {: .no_toc }
 
-List all cached entries (editable and versioned snapshots) for a specific feature.
+Lists every cache entry of one feature, editable and versioned, from `.splent_cache/features/<namespace>/`. It contacts no remote.
 
 ---
 
-## Usage
-
-```
-splent cache:versions <feature_name>
-```
-
-| Argument | Description |
-|----------|-------------|
-| `<feature_name>` | Feature to inspect, in `namespace/feature_name` format (e.g. `splent_io/splent_feature_auth`). The namespace is normalised, so `splent-io/...` works too. A name without a namespace is refused with `❌ Use format: namespace/feature_name`. A version suffix such as `splent_io/splent_feature_auth@v1.0.0` is ignored with the note `ℹ️  Ignoring '@v1.0.0', cache:versions lists every cached version.` An empty namespace or name, a namespace or name of `.`, or one containing a slash, a backslash or `..`, is refused with the same format error. |
-
-### Example
+## Example
 
 ```
 splent cache:versions splent_io/splent_feature_auth
 ```
-
-Example output.
 
 ```
 Cache entries for splent_io/splent_feature_auth:
@@ -39,10 +27,13 @@ Cache entries for splent_io/splent_feature_auth:
   @v1.2.7
 ```
 
----
+Versions are listed in semver order, so `v1.2.0` comes before `v1.10.0`.
 
-## Description
+## Arguments
 
-Looks inside `.splent_cache/features/<namespace>/` for all directories matching the given feature name, both with and without a version suffix. Reports what is available locally without contacting any remote source.
+| Argument | Description |
+|----------|-------------|
+| `FEATURE` | `namespace/feature_name`, such as `splent_io/splent_feature_auth`. `splent-io/...` works too. |
 
-Versioned snapshots are listed in semver order (`v1.2.0` before `v1.10.0`).
+- A name without a namespace is refused with `❌ Use format: namespace/feature_name`, and so is an empty namespace or name, `.`, or one containing a slash, a backslash or `..`.
+- A version suffix is ignored with `ℹ️  Ignoring '@v1.0.0', cache:versions lists every cached version.`

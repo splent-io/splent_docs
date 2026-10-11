@@ -11,135 +11,7 @@ nav_order: 2
 # login
 {: .no_toc }
 
-Authenticate against the SPLENT marketplace and store the token, the way
-`docker login` does.
-
----
-
-## Table of contents
-{: .no_toc .text-delta }
-
-1. TOC
-{:toc}
-
----
-
-## Usage
-
-```
-splent login [--registry URL] [--token-stdin] [--name LABEL]
-```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--registry URL` | Marketplace to log in to. Defaults to `SPLENT_MARKETPLACE_URL`, then `https://marketplace.splent.io`. |
-| `--token-stdin` | Read an existing token from stdin instead of prompting. For CI. |
-| `--name LABEL` | Label for the new token on the server. Defaults to `splent-cli@<hostname>`. Ignored with `--token-stdin`, since that token already has one. |
-
-There is deliberately no `--token` option. A secret passed in `argv` lands
-in the shell history and in the process table of every user on the
-machine, so CI pipes it in instead.
-
-```
-echo "$SPLENT_MARKETPLACE_TOKEN" | splent login --token-stdin
-```
-
----
-
-## What it does
-
-1. Prompts for e-mail and password and exchanges them for an API token
-   (`POST /api/v1/auth/tokens`, requested with a 90 day lifetime).
-2. Validates the token with `whoami` **before** anything is written, so a
-   dead credential is never persisted.
-3. Stores it per registry, together with the identity, scopes, token name
-   and expiry it just read back.
-
-Nothing is stored if step 2 fails, and the command says so.
-
-When `login` created the token from an e-mail and password, and then
-cannot validate it (step 2) or store it (step 3), it revokes that token on
-the server, best effort. Failed attempts leave no live tokens behind. If
-the revoke fails too, it says so.
-
-```
-  The token created for this login could not be revoked. Revoke it from the marketplace at <url> if it is listed there.
-```
-
-A token passed with `--token-stdin` is never revoked, because `login` did
-not create it.
-
----
-
-## Where the token is stored
-
-```
-<WORKING_DIR>/.splent/credentials.json      (mode 0600, in a 0700 directory)
-```
-
-The CLI normally runs inside `splent_cli_container`, whose home directory
-is part of the image and is recreated empty on every rebuild. The
-workspace is the only path that is reliably mounted and survives
-`make setup-rebuild`, so that is where the store lives. It is not
-`.splent_cache/` (a regenerable cache that commands are free to wipe) and
-not the workspace `.env`.
-
-| Precedence | Path |
-|------------|------|
-| 1 | `SPLENT_CREDENTIALS`, when set, overrides the path completely |
-| 2 | `<WORKING_DIR>/.splent/credentials.json`, when a workspace is visible |
-| 3 | `~/.splent/credentials.json`, for a CLI installed from PyPI outside a workspace |
-
-One entry per registry URL, so a production marketplace and a local one
-coexist without overwriting each other. The token is never printed, never
-logged and never passed on a command line.
-
-A relative `SPLENT_CREDENTIALS` path is resolved against the current
-directory. The CLI tightens the directory to 0700 and adds a `.gitignore`
-holding `*` only when it is the default `.splent` store or a directory
-the CLI created. An existing directory named by the override is left as
-it is. The store file itself is always 0600.
-
----
-
-## Environment
-
-| Variable | Effect |
-|----------|--------|
-| `SPLENT_MARKETPLACE_URL` | Default registry when `--registry` is not given. |
-| `SPLENT_MARKETPLACE_TOKEN` | A token supplied by the environment. It **wins over the stored one**, which is what CI expects. `login` warns when it is set, because the token it just stored will not be the one in use. |
-| `SPLENT_CREDENTIALS` | Path of the credential store. A relative path is resolved against the current directory. |
-
-The registry URL is normalised before it is used as a store key, so
-`https://marketplace.splent.io` and `https://marketplace.splent.io/` are
-one entry and not two. A URL carrying a user or password is refused.
-
-A URL typed without a scheme gets `https`, except for local targets,
-which get `http`. Those are `localhost`, an IP address such as
-`192.168.1.20:5818`, and a bare Docker service name with no dot such as
-`splent_marketplace_app_web:5000`. A URL that cannot be used is refused
-before anything is sent. Among the refusals are these. The others cover an
-empty URL, whitespace, a scheme other than `http` or `https`, a missing
-host and a user or password in the URL.
-
-```
-The marketplace URL has an invalid port ('<url>'). Use a number between 1 and 65535.
-The marketplace URL is malformed ('<url>', <reason>).
-The marketplace URL has an IPv6 address without brackets ('<url>'). Write it in brackets, for example http://[2001:db8::1]:5818.
-```
-
-Each one is printed indented and followed by
-`  Pass a full URL with --registry, for example http://localhost:5818`,
-and the command exits with code 1.
-
-From inside `splent_cli_container` a local marketplace answers at
-`http://splent_marketplace_app_web:5000`; from the host it is
-`http://localhost:5818`. Those are different registries as far as the
-store is concerned, which is exactly why it is keyed by URL.
+Logs in to the SPLENT marketplace and stores the token, the way `docker login` does. You need it only to publish SPL models with [`spl:publish`](/cli/spl/publish).
 
 ---
 
@@ -161,27 +33,87 @@ splent login --registry http://localhost:5818
   Stored in  /workspace/.splent/credentials.json (mode 0600)
 ```
 
+In CI, pipe an existing token in. There is no `--token` option, since a secret in `argv` ends up in the shell history and the process table.
+
+```
+echo "$SPLENT_MARKETPLACE_TOKEN" | splent login --token-stdin
+```
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--registry URL` | The marketplace. Defaults to `SPLENT_MARKETPLACE_URL`, then `https://marketplace.splent.io`. |
+| `--token-stdin` | Read an existing token from stdin instead of prompting. |
+| `--name LABEL` | The new token's label on the server. Defaults to `splent-cli@<hostname>`. Ignored with `--token-stdin`. |
+
 ---
 
-## When it refuses
+## What it does
 
-Every failure mode has one wording, and each says what to do next.
+1. Asks for e-mail and password and exchanges them for an API token (`POST /api/v1/auth/tokens`, with a 90 day lifetime).
+2. Checks the token with `whoami` before writing anything, so a dead credential is never stored.
+3. Stores it for that registry, with the identity, scopes, token name and expiry it read back.
+
+When a token it created cannot be checked or stored, it revokes that token on the server, best effort, and says so if the revoke fails too. A token passed with `--token-stdin` is never revoked.
+
+```
+  The token created for this login could not be revoked. Revoke it from the marketplace at <url> if it is listed there.
+```
+
+## Where the token is stored
+{: #where-the-token-is-stored }
+
+| Precedence | Path |
+|------------|------|
+| 1 | `SPLENT_CREDENTIALS`, when set. A relative path is resolved against the current directory |
+| 2 | `<WORKING_DIR>/.splent/credentials.json`, when a workspace is visible |
+| 3 | `~/.splent/credentials.json`, for a CLI installed from PyPI outside a workspace |
+
+The store sits in the workspace because it is the only path that survives `make setup-rebuild`. The container's home directory is recreated empty on every rebuild, and `.splent_cache/` may be wiped by commands.
+
+- The file is always written with mode 0600.
+- The CLI sets the directory to 0700 and adds a `.gitignore` holding `*` only for the default `.splent` store or a directory it created. An existing directory named by `SPLENT_CREDENTIALS` is left as it is.
+- There is one entry per registry URL. The URL is normalised first, so `https://marketplace.splent.io` and `https://marketplace.splent.io/` are one entry.
+- The token is never printed, logged or passed on a command line.
+
+## Environment
+
+| Variable | Effect |
+|----------|--------|
+| `SPLENT_MARKETPLACE_URL` | The registry when `--registry` is not given. |
+| `SPLENT_MARKETPLACE_TOKEN` | A token from the environment. It wins over the stored one, so `login` warns when it is set. |
+| `SPLENT_CREDENTIALS` | The path of the credential store. |
+
+## Registry URLs
+
+A URL without a scheme gets `https`, except local targets, which get `http`. Local targets are `localhost`, an IP address such as `192.168.1.20:5818`, and a Docker service name with no dot such as `splent_marketplace_app_web:5000`. Inside `splent_cli_container` a local marketplace is `http://splent_marketplace_app_web:5000`, and on the host `http://localhost:5818`. They are two registries for the store.
+
+A URL that cannot be used is refused before anything is sent, with exit code 1. That covers an empty URL, whitespace, a scheme other than `http` or `https`, a missing host, a user or password in the URL, and the cases below.
+
+```
+The marketplace URL has an invalid port ('<url>'). Use a number between 1 and 65535.
+The marketplace URL is malformed ('<url>', <reason>).
+The marketplace URL has an IPv6 address without brackets ('<url>'). Write it in brackets, for example http://[2001:db8::1]:5818.
+```
+
+Each is printed indented and followed by `  Pass a full URL with --registry, for example http://localhost:5818`.
+
+---
+
+## Special cases
 
 | Situation | What you get |
 |-----------|--------------|
 | Wrong e-mail or password | The marketplace rejected that e-mail and password. |
-| Account not activated yet | Accounts are created inactive until an administrator activates them. Nothing is wrong with your password. |
+| Account not activated yet | Accounts are created inactive until an administrator activates them. Your password is fine. |
 | Token expired or revoked | Run `splent login` to get a new one. |
-| Missing scope | Your token is valid but not allowed to do that. |
-| HTTP 429 | The marketplace is rate limiting this client, for instance after too many wrong passwords (see [API tokens](/cli/product/deploy#api-tokens)), reported with its `Retry-After` when the server sends one. It is never reported as a credential problem. |
+| Missing scope | The token is valid but not allowed to do that. |
+| HTTP 429 | The marketplace is rate limiting this client, for instance after too many wrong passwords (see [API tokens](/cli/product/deploy#api-tokens)), with its `Retry-After` when sent. Never reported as a credential problem. |
 | Marketplace unreachable | The URL is quoted back, with the container and host URLs above. |
-| Publishing switched off | Reported apart from a server error, because nothing is broken and retrying will not help. |
-
----
+| Publishing switched off | Reported apart from a server error, since retrying will not help. |
 
 ## See also
 
-- [`whoami`](/cli/marketplace/whoami). Who this machine is, and which
-  credential won
-- [`logout`](/cli/marketplace/logout). Revoke and remove the stored token
-- [`spl:publish`](/cli/spl/publish). The one command that needs this login
+- [`whoami`](/cli/marketplace/whoami) shows who this machine is and which credential won.
+- [`logout`](/cli/marketplace/logout) revokes and removes the stored token.

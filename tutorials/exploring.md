@@ -26,7 +26,7 @@ Use {% include splent.html %}'s inspection tools to understand how features are 
 
 You completed [Tutorial 1](/tutorials/first-product). `my_first_app` is selected and has auth, public, theme, settings, redis, session_redis and profile.
 
-Tutorial 1 ended by stopping the product. Start it again. Now that the images are built and the features are cached, it is much faster than the first run.
+Tutorial 1 stopped the product. Start it again, which is much faster now that the images are built and the features cached.
 
 ```bash
 splent product:select my_first_app
@@ -43,14 +43,14 @@ splent feature:status
 ```
 {: .e2e-cli data-e2e="t2-status"}
 
-This shows every feature and its current lifecycle state.
+Every feature and its lifecycle state.
 
 ```
   Feature status — my_first_app
   ──────────────────────────────────────────────────────────────────
   Feature                                         Mode      Progress   State
   ──────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.19.2           pinned    ●─●─●─●   active
+  splent_io/splent_feature_auth@v1.19.3           pinned    ●─●─●─●   active
   splent_io/splent_feature_profile@v1.5.7         pinned    ●─●─●─●   active
   splent_io/splent_feature_public@v1.7.3          pinned    ●─●─○─●   active
   splent_io/splent_feature_redis@v1.5.7           pinned    ●─●─○─●   active
@@ -66,9 +66,7 @@ This shows every feature and its current lifecycle state.
 ```
 {: .e2e-expect}
 
-The lifecycle runs **declared** (in pyproject.toml) → **installed** (pip-installed) → **migrated** (database tables created) → **active** (registered in Flask). All seven features are `active` because `product:derive` ran the full pipeline.
-
-Notice that `public`, `redis`, `session_redis` and `theme` show `○` for the migrated step. They have no database tables, so that step is skipped. The progress bar reflects this accurately.
+The lifecycle runs **declared** (in `pyproject.toml`) → **installed** (pip-installed) → **migrated** (tables created) → **active** (registered in Flask). All seven features are `active` because `product:derive` ran the whole pipeline. `public`, `redis`, `session_redis` and `theme` show `○` for the migrated step because they have no tables.
 
 ---
 
@@ -96,13 +94,13 @@ splent feature:order --short
 ```
 {: .e2e-expect}
 
-Load order matters because features depend on each other's models, templates and hooks. The order comes from the constraints in the SPL's UVL model. `profile => auth` means profile always loads after auth, `session_redis => redis` means the session backend loads after Redis is available, and `public => theme => settings` means the public pages load after the site shell they are drawn in. Database migrations run in the same order, so a feature's tables are always created after the tables they reference.
+Features depend on each other's models, templates and hooks, so the order comes from the constraints of the UVL model. `profile => auth` loads profile after auth, `session_redis => redis` loads the session backend after Redis, and `public => theme => settings` loads the public pages after the site shell they are drawn in. Migrations run in the same order, so a feature's tables are created after the tables they reference.
 
 ---
 
 ## Dependency impact
 
-Once you know the load order, the natural next question is *what happens if I add or remove a feature?*
+`feature:impact` answers what happens if you remove a feature.
 
 ```bash
 splent feature:impact auth
@@ -124,9 +122,7 @@ splent feature:impact auth
 ```
 {: .e2e-expect}
 
-The analysis is scoped to the features **in this product**. Of those, only `profile` depends on `auth`, so removing `auth` would break one feature. Other features in the SPL that require `auth` (such as `admin`, `confirmemail` or `reset`) are not in this product, so they do not appear here.
-
-The command reads the UVL constraints and builds a bidirectional dependency graph. **Depends on** shows what the feature needs to work; **Depended on by** shows what would break if you removed it. Dependencies are labelled as *direct* (declared in the UVL) or *transitive* (propagated through the graph).
+It reads the UVL constraints, but only for the features **in this product**. **Depends on** is what the feature needs, and **Depended on by** is what would break without it. Only `profile` depends on `auth` here. `admin`, `confirmemail` and `reset` also require `auth`, but they are not in this product. Each dependency is *direct* (declared in the UVL) or *transitive* (through another feature).
 
 Try it with a leaf feature.
 
@@ -150,7 +146,7 @@ splent feature:impact profile
 ```
 {: .e2e-expect}
 
-Profile depends on auth but nothing depends on profile, so it can be safely removed. This is useful before running `feature:remove` or when planning which features to include in a new product.
+Nothing depends on profile, so it can be removed safely. Run this before `feature:remove`, or when you plan a new product.
 
 ---
 
@@ -161,11 +157,7 @@ splent feature:xray
 ```
 {: .e2e-cli data-e2e="t2-xray"}
 
-This prints the full composition of your product.
-
-- **Product layout**. Which hooks of `base_template.html` are filled, and by which features
-- **Features**. For each feature, the hooks it shares with other features
-- **Refinements**. What has been overridden by refinement features (none yet)
+It prints the composition of your product. **Product layout** lists which hooks of `base_template.html` are filled and by which features, **Features** lists the hooks each feature shares with others, and **Refinements** lists what refinement features override (none yet).
 
 ```
   Feature X-Ray — my_first_app
@@ -206,16 +198,14 @@ This prints the full composition of your product.
 ```
 {: .e2e-expect}
 
-Add `--full` to also list every service, model, template and hook each feature declares as overridable.
-
-To validate that the composition is clean, run the same command with `--validate`.
+`--full` also lists every service, model, template and hook each feature declares as overridable. `--validate` checks the composition.
 
 ```bash
 splent feature:xray --validate
 ```
 {: .e2e-cli data-e2e="t2-xray-validate"}
 
-The composition tree is printed first (as above), followed by a validation summary.
+It prints the same tree, then a summary.
 
 ```
   ── Validation ──
@@ -224,7 +214,7 @@ The composition tree is printed first (as above), followed by a validation summa
 ```
 {: .e2e-expect}
 
-The eight checks cover service, model, route, blueprint, command and signal collisions plus hook sharing and layout coverage. If everything is green, your product is correctly composed. Shared hooks (like `layout.navbar.authenticated`, used by both auth and profile) are OK. They are additive by design.
+The eight checks cover service, model, route, blueprint, command and signal collisions, hook sharing and layout coverage. Shared hooks such as `layout.navbar.authenticated`, filled by both auth and profile, are fine, since hooks add up.
 
 ---
 
@@ -265,7 +255,7 @@ splent check:infra
 ```
 {: .e2e-expect}
 
-This validates the product's Docker setup without starting anything. It checks port conflicts between the product and its features, ports already taken by containers of *other* products, duplicate service and container names, networks, build contexts, health checks and volumes. It is useful whenever you add a feature that brings Docker services of its own.
+It checks the product's Docker setup without starting anything. It looks for port conflicts between the product and its features, ports taken by containers of *other* products, duplicate service and container names, networks, build contexts, health checks and volumes. Run it when you add a feature that brings Docker services of its own.
 
 ---
 
@@ -293,19 +283,18 @@ splent product:validate
 ```
 {: .e2e-expect}
 
-It runs independent checks, each of which you can run alone with `--only`.
+Each check can run alone with `--only`.
 
-1. **Configuration**. The feature selection satisfies every constraint of the SPL (mandatory features present, `profile => auth`, exactly one session backend…). The count of 9 includes the SPL root and the `session_type` group
-2. **Compatibility**. The features' contracts do not collide (two features claiming the same route, model or service)
-3. **Dependencies**. Every import from one feature into another is backed by a UVL constraint, so no feature silently depends on something the model does not guarantee
-
-Newer versions of the CLI run a fourth check, **Refinement**, which makes sure no two features that modify another one (refiners, the topic of [Tutorial 6](/tutorials/refinement)) collide. Your product has no refiners yet, so it reports `No refiners in this product`.
+1. **Configuration**. The selection satisfies every constraint of the SPL (mandatory features present, `profile => auth`, exactly one session backend). The count of 9 includes the SPL root and the `session_type` group
+2. **Compatibility**. No two contracts claim the same route, model or service
+3. **Dependencies**. Every import from one feature into another is backed by a UVL constraint
+4. **Refinement**. No two features that modify another one (refiners, the topic of [Tutorial 6](/tutorials/refinement)) collide. Your product has none yet, so it reports `No refiners in this product`
 
 ---
 
 ## SPL queries
 
-These commands operate on the SPL itself (the feature model), not on your product. They require **detached mode**.
+These commands work on the SPL's model, not on your product, so they need **detached mode**.
 
 ```bash
 splent product:deselect
@@ -345,7 +334,7 @@ Features : 17
 ```
 {: .e2e-expect}
 
-The `(root)` entry is the SPL itself, the top-level feature of the UVL hierarchy, and `session_type` is the group of session backends. Neither is a feature you install.
+`(root)` is the SPL itself and `session_type` is the group of session backends. Neither is a feature you install.
 
 Check what a feature depends on.
 
@@ -388,7 +377,7 @@ Reverse dependencies of 'auth' (features that require it):
 
 `spl:info sample_splent_spl` tells you where the model is read from, its DOI and version on UVLHub, and which products pin it.
 
-When you're done, re-select the product.
+Select the product again.
 
 ```bash
 splent product:select my_first_app
@@ -404,14 +393,14 @@ splent doctor --fast
 ```
 {: .e2e-cli data-e2e="t2-doctor"}
 
-Runs every health check in four groups and ends with a summary.
+It runs every health check in four groups and ends with a summary.
 
 - **Environment**. `check:env` (versions, `.env`, credentials), `check:pyproject`, `check:docker`, `check:infra`
 - **Product**. `check:product` (environment variables, links, configuration overrides, blueprints), `check:features`, `feature:status`
 - **Services**. `product:containers` and `db:status`
 - **Credentials**. `check:forge` and `check:pypi`
 
-`--fast` skips the database and credential checks, which need network access. The two credential warnings in `check:env` (forge and PyPI tokens not set) are expected unless you publish a feature for real, which Tutorial 5 makes optional. Use `doctor` whenever something feels off.
+`--fast` skips the database and credential checks, which need the network. The two credential warnings of `check:env` (forge and PyPI tokens not set) are expected until you publish a feature for real, which Tutorial 5 makes optional. Run `doctor` whenever something feels off.
 
 ---
 
@@ -421,7 +410,7 @@ Runs every health check in four groups and ends with a summary.
 |------|---------|
 | `my_first_app/pyproject.toml` | Feature declarations, SPL reference and its DOI, layout hooks |
 | `.splent_cache/spls/` | UVL models downloaded on demand from UVLHub by DOI |
-| `splent_spl_sample_splent/` | Your working copy of `sample_splent_spl`, a model you are editing yourself (wins over the cache). The directory drops the `_spl` suffix of the model name. It does not exist yet. `spl:add-feature` creates it the first time you edit the model, in [Tutorial 3, Step 7](/tutorials/create-feature#step-7-integrate-into-the-spl) |
+| `splent_spl_sample_splent/` | Your working copy of `sample_splent_spl`, which wins over the cache. The directory drops the `_spl` suffix of the model name. `spl:add-feature` creates it the first time you edit the model, in [Tutorial 3, Step 7](/tutorials/create-feature#step-7-integrate-into-the-spl) |
 | `my_first_app/splent.manifest.json` | Lifecycle state of every feature |
 | `.splent_cache/features/` | Read-only clones of pinned feature versions |
 | `my_first_app/features/splent_io/` | Symlinks to cached or editable features |

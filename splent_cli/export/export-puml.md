@@ -10,57 +10,11 @@ nav_order: 1
 # export:puml
 {: .no_toc }
 
-Generate PlantUML diagrams from the active product's feature model, database models, dependencies, and Docker topology.
-
-## Table of contents
-{: .no_toc .text-delta }
-
-1. TOC
-{:toc}
+Generates PlantUML diagrams of the active product, its feature model by default, or its database models, feature dependencies or Docker topology. The files go to `<product>/exports/puml/`.
 
 ---
 
-## Usage
-
-```bash
-splent export:puml [OPTIONS]
-```
-
-## Diagram modes
-
-By default, `export:puml` generates a **feature model** diagram. Use flags to select other modes.
-
-| Flag | Diagram | What it shows |
-|------|---------|---------------|
-| _(none)_ | Feature model | Components with contracts (routes, models, services, hooks, env vars) + UVL constraints |
-| `--classes` | UML class diagram | SQLAlchemy models with attributes, types, PKs, unique, nullable, methods, FK relationships with cardinality |
-| `--deps` | Dependency graph | Clean feature nodes (colored by mandatory, optional, alternative and or group) + `requires` arrows |
-| `--deployment` | Docker deployment | Containers, images, ports, volumes and `depends_on` links, all drawn inside one `splent_network` cloud |
-
-The modes are exclusive. Passing more than one of `--classes`, `--deps` and `--deployment` stops with a usage error and exit code 2.
-
-```
-Error: Choose one diagram mode, not --classes and --deps. Run the command once per diagram.
-```
-
-Run the command once per diagram instead.
-
-## Output options
-
-| Option | Description |
-|--------|-------------|
-| `--pdf` | Also export as PDF (requires PlantUML + rsvg-convert) |
-| `--png` | Also export as PNG |
-| `--svg` | Also export as SVG |
-| `-o`, `--output PATH` | Custom output path (without extension) |
-
-Files are saved to `<product>/exports/puml/` by default.
-
-The intermediate SVG is rendered in a temporary directory. `<base>.svg` is written, or replaced, only when `--svg` is given.
-
-The command is not purely read-only. Before drawing, it checks the editable features the product declares (those without a version, read from their checkout at the workspace root) for a stale contract. A contract is stale when a `.py` or `.html` file under the feature's `src/`, outside `tests/` and `migrations/`, is newer than its `pyproject.toml`. Pinned features are not checked. When it finds any, it lists them and asks `Update stale contracts now?`. Answering yes rewrites those features' `pyproject.toml`, the same as `feature:contract --write`. Answering no draws from the contracts as they are. The command asks only when an answer can be read, from a terminal or from input piped into it. With no input to read (`/dev/null` or an empty pipe, as in CI), or when the input ends before an answer, it prints `Run: splent feature:contract <feature> --write` instead and goes on with the contracts as they are. Resolving the UVL model can also download it into `.splent_cache/spls/` when only the DOI is known. Everything else it writes goes under `exports/puml/`.
-
-## Examples
+## Example
 
 ```bash
 # Feature model (default)
@@ -75,43 +29,66 @@ splent export:puml --deps --png
 # Docker deployment as SVG
 splent export:puml --deployment --svg
 
-# All formats at once
-splent export:puml --classes --pdf --png --svg
-
 # Custom output path
 splent export:puml --classes -o docs/diagrams/models --pdf
 ```
 
-## Feature model (default)
+## Options
 
-Generates a component diagram showing every feature of the UVL model, whether or not the product declares it in `pyproject.toml`, with the following details.
+| Option | Description |
+|--------|-------------|
+| `--classes` | UML class diagram of the models. |
+| `--deps` | Dependency graph of the features. |
+| `--deployment` | Docker deployment diagram. |
+| `--pdf` | Also export a PDF. Needs PlantUML and rsvg-convert. |
+| `--png` | Also export a PNG. |
+| `--svg` | Also export an SVG. |
+| `-o`, `--output PATH` | Output path, without extension. |
 
-- **Cardinality**. Mandatory, optional, alternative or or, taken from the UVL group the feature sits in (`<<mandatory>>`, `<<optional>>`, `<<alternative>>`, `<<or>>`). A group cardinality such as `[1..2]` counts as an or group.
-- **Contract details**. Routes, blueprints, models, services, hooks, docker, env vars (from `[tool.splent.contract]` in each feature's `pyproject.toml`)
-- **Dependencies**. `requires` arrows between features (from UVL constraints). Only simple `A => B` constraints are drawn. UVL `//` comments are ignored, and negations or compound expressions have no arrow.
-
-```
-splent export:puml
-```
-
-The output is written to `exports/puml/<product>.puml`.
-
-## Class diagram (`--classes`)
-
-Parses `models.py` from each feature and generates a UML class diagram with the following elements.
-
-- **Classes grouped by feature** (as `<<Feature>>` packages)
-- **Attributes**. Name, type (`int`, `str`, `datetime`, `bool`), stereotypes (`<<PK>>`, `<<unique>>`), nullable (`?`)
-- **Methods**. Public methods extracted from the model class
-- **Relationships**. Foreign keys with cardinality (`"1" -- "1"` when the column is unique, `"1" -- "*"` otherwise), detected from `db.ForeignKey` and `db.relationship` (handles both quoted and unquoted target names). A `db.ForeignKey("table.column")` is found with or without extra arguments such as `ondelete=`. Its target table is matched against each model's `__tablename__`, falling back to the class name in snake case. A foreign key decides the direction of the edge, so a `db.relationship` to the same class adds no second edge.
+The three modes exclude each other. Passing more than one is a usage error (exit 2).
 
 ```
-splent export:puml --classes
+Error: Choose one diagram mode, not --classes and --deps. Run the command once per diagram.
 ```
 
-The output is written to `exports/puml/<product>_classes.puml`.
+---
 
-### Example output
+## What it does
+
+1. Checks the editable features for stale contracts, and offers to update them (see [below](#stale-contracts)).
+2. Resolves the product's UVL model (see [below](#uvl-resolution)).
+3. Writes the `.puml` file of the mode under `exports/puml/`, or at `--output`.
+4. Renders the formats you asked for. The intermediate SVG is rendered in a temporary directory, and `<base>.svg` is written or replaced only with `--svg`.
+
+---
+
+## Diagram modes
+
+| Mode | File | What it shows |
+|------|------|---------------|
+| Feature model (default) | `<product>.puml` | Components with their contracts and the UVL constraints |
+| `--classes` | `<product>_classes.puml` | The models with attributes, methods and foreign keys |
+| `--deps` | `<product>_deps.puml` | Feature nodes coloured by group, with `requires` arrows |
+| `--deployment` | `<product>_deployment.puml` | Containers, images, ports, volumes and `depends_on` links inside one `splent_network` cloud |
+
+### Feature model
+
+Every feature of the UVL model, declared by the product or not, with
+
+- **its cardinality** from the UVL group it sits in, as `<<mandatory>>`, `<<optional>>`, `<<alternative>>` or `<<or>>`. A group cardinality such as `[1..2]` counts as or,
+- **its contract**, routes, blueprints, models, services, hooks, docker and env vars from `[tool.splent.contract]`,
+- **`requires` arrows** from the UVL constraints. Only plain `A => B` constraints get an arrow. UVL `//` comments are ignored, and negations or compound expressions get none.
+
+### Class diagram
+
+It parses each feature's `models.py`.
+
+- **Classes** grouped by feature, as `<<Feature>>` packages.
+- **Attributes** with name, type (`int`, `str`, `datetime`, `bool`), stereotypes (`<<PK>>`, `<<unique>>`) and nullable (`?`).
+- **Methods**, the public ones.
+- **Relationships**, foreign keys with cardinality, `"1" -- "1"` for a unique column and `"1" -- "*"` otherwise. They come from `db.ForeignKey("table.column")`, with or without extra arguments such as `ondelete=`, and `db.relationship`, with quoted or unquoted targets. The target table is matched against each model's `__tablename__`, then against the class name in snake case. A foreign key sets the edge's direction, so a `db.relationship` to the same class adds no second edge.
+
+A feature that lists `models` under `[tool.splent.refinement.extends]`, each with a `target` model and a `mixin` class, has that mixin, looked up in its own `models.py`, merged into the target, so the diagram shows the composed model. An entry without `target` or `mixin`, or whose mixin is not found, is skipped.
 
 ```plantuml
 package "auth" <<Feature>> {
@@ -139,77 +116,53 @@ package "profile" <<Feature>> {
 User "1" -- "1" UserProfile : profile
 ```
 
-## Dependency graph (`--deps`)
+### Dependency graph
 
-A clean, minimal diagram showing only feature nodes and dependency arrows. Features are color-coded.
+| Colour | Features |
+|--------|----------|
+| Dark blue (`#2E86C1`) | Mandatory |
+| Light blue (`#AED6F1`) | Optional |
+| Orange (`#F5B041`) | Alternative, pick one |
+| Green (`#82E0AA`) | Or group, pick at least one |
 
-- **Dark blue** (`#2E86C1`). Mandatory features
-- **Light blue** (`#AED6F1`). Optional features
-- **Orange** (`#F5B041`). Alternative features (pick one)
-- **Green** (`#82E0AA`). Or-group features (pick at least one)
+### Deployment diagram
 
-```
-splent export:puml --deps
-```
+It reads the product's `docker/docker-compose.dev.yml` (or `docker-compose.yml`), the same file in the `docker/` directory of every feature of the UVL model that has one, and `splent_cli/docker/docker-compose.yml`. Application containers are drawn as `node`, MariaDB, MySQL and PostgreSQL as `database`, Redis as `storage`, and mail services (MailHog) as `collections`, with their `host:container` ports, `depends_on` links and named volumes.
 
-The output is written to `exports/puml/<product>_deps.puml`.
-
-## Deployment diagram (`--deployment`)
-
-Reads the product's `docker/docker-compose.dev.yml` (or `docker-compose.yml`), the same file from the `docker/` directory of each feature in the UVL model that has one, and `splent_cli/docker/docker-compose.yml`, and generates a deployment diagram showing the following.
-
-- **Containers** with appropriate shapes.
-  - `node` for application containers
-  - `database` for MariaDB/MySQL/PostgreSQL
-  - `storage` for Redis
-  - `collections` for mail services (MailHog)
-- **Ports**. The `host:container` mappings
-- **Dependencies**. `depends_on` relationships
-- **Named volumes**. Persistent data volumes
-
-```
-splent export:puml --deployment
-```
-
-The output is written to `exports/puml/<product>_deployment.puml`.
+---
 
 ## UVL resolution
 
-The command reads `[tool.splent].spl` from the product's `pyproject.toml` and resolves that model the same way every other command does, from the working copy at `splent_spl_<core>/`, then from `.splent_cache/spls/`, then by downloading it with the DOI recorded under `[tool.splent.spl_model]`.
+It reads `[tool.splent].spl` and resolves the model as every command does, from the working copy `splent_spl_<core>/`, then `.splent_cache/spls/`, then UVLHub with the DOI under `[tool.splent.spl_model]`, which it downloads into `.splent_cache/spls/`.
 
-If the product names no SPL, it falls back to the **legacy** `[tool.splent.uvl].file` configuration.
+- **The named model is not found.** It exits 1, listing every place it looked and `splent spl:fetch <name>` when a DOI is recorded.
+- **The product names no SPL.** It reads `[tool.splent.uvl].file` under `<product>/uvl/`.
+- **Neither is configured.** It prints `❌ No UVL file found.` and exits 1.
 
-When the product names an SPL whose model cannot be found, the command stops with exit code 1. The message lists every place it looked and how to get the model, `splent spl:fetch <name>` when a DOI is recorded. The legacy fallback is never tried in that case.
+## Stale contracts
 
-When neither an SPL nor a legacy file is configured, the command prints `❌ No UVL file found.` and exits 1.
+A contract is stale when a `.py` or `.html` file under an editable feature's `src/`, outside `tests/` and `migrations/`, is newer than its `pyproject.toml`. Pinned features are not checked. The command lists the stale ones and asks `Update stale contracts now?`.
 
----
+- **Yes** rewrites those features' `pyproject.toml`, as `feature:contract --write` does.
+- **No** draws from the contracts as they are.
+- **No input to read** (`/dev/null` or an empty pipe, as in CI, or input that ends early) prints `Run: splent feature:contract <feature> --write` and goes on with the contracts as they are.
 
-## Refinement mixins
+Apart from that and a downloaded model, it writes only under `exports/puml/`.
 
-When generating class diagrams (`--classes`), features that list entries under `[tool.splent.refinement.extends]` `models` in their `pyproject.toml`, each naming a `target` model and a `mixin` class, are handled specially. The named mixin class is looked up in that feature's own `models.py` and its attributes and methods are merged into the target model in the diagram. Nothing is detected from the source; an entry without `target` or `mixin`, or whose mixin class is not found, is skipped. This means the class diagram reflects the fully composed model, not the raw source files.
+## Special cases
 
----
-
-## Error reporting
-
-When PlantUML fails to render a diagram, it prints `❌ PlantUML failed to render diagram.` followed by the actual PlantUML error output (stderr and stdout), and the command exits with code 1. That output is what you need to diagnose a syntax issue in the generated `.puml` file.
-
-When `rsvg-convert` fails or is missing, the command prints `❌ Could not export PDF.` or `❌ Could not export PNG.` with the tool output. It still tries the other requested format, and then exits with code 1. A render or conversion that runs longer than 10 minutes is aborted.
-
-Double quotes and newlines in contract descriptions and other labels are escaped (a quote becomes `&#34;`, a newline becomes `\n`), so they cannot break the diagram.
-
----
+- **PlantUML fails.** It prints `❌ PlantUML failed to render diagram.` with PlantUML's own output, which points at the syntax problem in the `.puml` file, and exits 1.
+- **rsvg-convert fails or is missing.** It prints `❌ Could not export PDF.` or `❌ Could not export PNG.` with the tool's output, tries the other format you asked for, and exits 1.
+- **A render or conversion runs over 10 minutes.** It is aborted.
+- **Quotes and newlines in labels** are escaped (`&#34;` and `\n`), so they cannot break the diagram.
 
 ## Requirements
 
-- **PlantUML**. Required for `--pdf`, `--png`, `--svg` rendering. Installed in the CLI Docker container.
-- **rsvg-convert**. Required for PDF/PNG conversion from SVG. Part of `librsvg2-bin` in the CLI container.
-- **UVL file**. The product's SPL model, named by `[tool.splent].spl` and pinned under `[tool.splent.spl_model]` in its `pyproject.toml`. It is read from the working copy `splent_spl_<name>/` or the cache `.splent_cache/spls/`, and downloaded from UVLHub by DOI when neither has it. A legacy `[tool.splent.uvl].file` (under `<product>/uvl/`) is still accepted as a fallback.
-- **Feature contracts**. For full detail in the feature model, features should have `[tool.splent.contract]` in their `pyproject.toml` (auto-generated by `feature:release`).
-
+- PlantUML for `--pdf`, `--png` and `--svg`, and rsvg-convert (`librsvg2-bin`) for PDF and PNG. The CLI container has both.
+- The product's UVL model, as in [UVL resolution](#uvl-resolution).
+- Feature contracts (`[tool.splent.contract]`, written by `feature:release`) for a detailed feature model.
 
 ## See also
 
-- [product:validate](/cli/product/validate). Validate the UVL model and check for conflicts between features
-- [feature:contract](/cli/feature/contract). Infer and write feature contracts
+- [product:validate](/cli/product/validate). Validates the UVL model and the conflicts between features
+- [feature:contract](/cli/feature/contract). Infers and writes feature contracts

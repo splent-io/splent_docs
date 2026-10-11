@@ -9,4 +9,4 @@ nav_order: 21
 
 # Utilities
 
-Miscellaneous development utility commands.
+Commands for developing the CLI itself.

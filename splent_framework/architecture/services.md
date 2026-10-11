@@ -10,7 +10,7 @@ nav_order: 2
 # Services
 {: .no_toc }
 
-Services contain business logic. They receive data, apply rules, and return results, never HTTP responses.
+Services hold a feature's business logic. A service wraps a repository, receives data, applies the rules and returns results, never HTTP responses. Routes call services and services call repositories, so the rules live in one place, testable and reusable.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -19,12 +19,6 @@ Services contain business logic. They receive data, apply rules, and return resu
 - TOC
 {:toc}
 </details>
-
----
-
-## What they do
-
-A service wraps a repository and adds domain-specific methods. Routes call services; services call repositories. This keeps business rules in one place, testable and reusable.
 
 ---
 
@@ -43,7 +37,7 @@ class NotesService(BaseService):
         return self.repository.get_by_column("user_id", user_id)
 ```
 
-The base class gives you CRUD for free.
+`BaseService` gives you CRUD, delegated to the repository.
 
 | Method | What it does |
 |--------|-------------|
@@ -58,7 +52,7 @@ The base class gives you CRUD for free.
 
 ## Real example of authentication
 
-Here is the login and registration part of `splent_feature_auth/services.py`.
+The login and registration part of `splent_feature_auth/services.py`.
 
 ```python
 # splent_feature_auth/services.py (excerpt)
@@ -81,6 +75,9 @@ class AuthenticationService(BaseService):
         try:
             email = kwargs.pop("email", None)
             password = kwargs.pop("password", None)
+            active = kwargs.pop("active", None)
+            if active is None:
+                active = not email_confirmation_installed()
 
             if not email:
                 raise ValueError("Email is required.")
@@ -90,15 +87,14 @@ class AuthenticationService(BaseService):
             user_data = {
                 "email": email,
                 "password": password,
-                "active": False,
+                "active": bool(active),
                 # Least privilege unless the caller says otherwise; public
                 # signup and SSO flows must never mint privileged accounts.
                 "role": kwargs.pop("role", None) or "user",
             }
             user = self.create(**user_data)
 
-            from flask import current_app
-
+            # Emit signal: profile, confirmemail, etc. can react
             user_registered.send(current_app._get_current_object(), user=user, **kwargs)
 
             return user
@@ -107,13 +103,13 @@ class AuthenticationService(BaseService):
             raise exc
 ```
 
-`is_email_available` asks the repository's `email_exists`, which looks at every account state. `get_by_email` filters on `active`, because login must ignore disabled accounts, and sign-up creates users inactive, so an active-only check would report a just-registered address as free and the insert would then fail on the unique index.
+An account starts inactive while an e-mail confirmation feature is installed (see [The account signals of auth](/framework/signals#the-account-signals-of-auth)). `is_email_available` asks the repository's `email_exists`, which looks at every account state. `get_by_email` filters on `active`, because login must ignore disabled accounts, so an active-only check would report an inactive account's address as free and the insert would then fail on the unique index.
 
 ---
 
 ## Real example of an account update
 
-The same service lets a person change their own account. It validates, writes and returns the user, or raises `ValueError` with a message the route can flash. No redirect, no template.
+The same service lets a person change their own account. It validates, writes and returns the user, or raises `ValueError` with a message the route can flash, with no redirect and no template.
 
 ```python
 # splent_feature_auth/services.py (excerpt)
@@ -154,20 +150,13 @@ The same service lets a person change their own account. It validates, writes an
 
 ## Why services don't handle HTTP
 
-Services need to work from anywhere.
-
-- **Routes**. HTTP responses
-- **Signal handlers**. No request context
-- **CLI commands**. No Flask app
-- **Tests**. No browser
-
-If a service returned `redirect(...)`, you couldn't call it from a signal handler. By returning data, each caller decides how to present it.
+A service is called from routes, signal handlers (no request context), CLI commands and tests (no browser). A service that returned `redirect(...)` could not serve a signal handler. Returning data lets each caller decide how to present it.
 
 ---
 
 ## Form helpers
 
-For the common form POST pattern (validate, flash, redirect or re-render), the framework ships two helpers in `splent_framework.utils.form_helpers`. The route below is illustrative; no shipped feature uses them yet.
+For the common form POST pattern (validate, flash, redirect or re-render), the framework ships two helpers in `splent_framework.utils.form_helpers`. The route below is illustrative, no shipped feature uses them.
 
 ```python
 # illustrative
@@ -192,13 +181,12 @@ def edit(note_id):
 | `form_success(endpoint, message, category="success", **url_kwargs)` | Flash `message` under `category` and redirect to `url_for(endpoint, **url_kwargs)` |
 | `form_error(template, form, errors=None, **context)` | Flash every field error as `"<field>: <message>"` under `error` and re-render `template` with `form` and `context` |
 
-Two lines instead of seven.
 
 ---
 
 ## Service locator
 
-Features register services during `init_feature(app)` so other features can discover and override them.
+Features register services in `init_feature(app)`, so other features can find and refine them by name.
 
 ```python
 # splent_feature_notes/__init__.py
@@ -208,7 +196,7 @@ def init_feature(app):
     register_service(app, "NotesService", NotesService)
 ```
 
-Routes consume them via `service_proxy`.
+Routes use them through `service_proxy`.
 
 ```python
 from splent_framework.services.service_locator import service_proxy

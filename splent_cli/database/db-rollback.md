@@ -10,57 +10,17 @@ nav_order: 3
 # db:rollback
 {: .no_toc }
 
-Roll back migrations for a specific feature, respecting UVL dependencies.
+Rolls back a feature's migrations, the last one by default. The features that depend on it, by the UVL or as its refiners, roll back first, so no foreign key is left pointing at a dropped table.
 
 ---
 
-## Usage
+## Example
 
 ```
-splent db:rollback <feature_name> [--steps N | --to-base] [--cascade]
+splent db:rollback splent_feature_auth
 ```
 
-The feature can be given as `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` or `splent-io/splent_feature_notes@v1.2.0`. All of them name the package `splent_feature_notes`.
-
-### Examples
-
-Roll back the last migration.
-
 ```
-splent db:rollback splent_feature_notes
-```
-
-Roll back with cascade (also rolls back dependent features).
-
-```
-splent db:rollback splent_feature_auth --cascade
-```
-
-Roll back every migration of a feature.
-
-```
-splent db:rollback splent_feature_notes --to-base
-```
-
----
-
-## Options
-
-| Option | Default | Description |
-|--------|---------|-------------|
-| `--steps N` | `1` | Number of migrations to roll back. Applies to the target feature and to each dependent rolled back with it |
-| `--to-base` | off | Roll back every migration of the feature, and of each dependent rolled back with it. Use it instead of `--steps`. Giving both is an error |
-| `--cascade` | off | Also rollback dependent features without asking |
-
----
-
-## Dependency awareness
-
-Before rolling back, the command checks for features that **depend on** the target feature and have applied migrations. The UVL constraints name them, and so does the refinement metadata. A refiner's migrations change its base's tables, so every refiner of the target counts as a dependent even when the UVL does not relate the two.
-
-```
-$ splent db:rollback splent_feature_auth
-
   ⚠️  These features depend on splent_feature_auth and have applied migrations:
      • splent_feature_notes
      • splent_feature_profile
@@ -68,37 +28,24 @@ $ splent db:rollback splent_feature_auth
   Roll back dependents first, then this feature? [y/N]:
 ```
 
-If you confirm, it rolls back the dependents first, then the target feature. This prevents FK constraint violations (e.g., dropping `user` table while `note` table still has a FK to it).
+## Options
 
-Only direct dependents count, the features whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`); a feature that depends on `notes` is not rolled back with `auth`. Each dependent is rolled back the same `--steps` number of migrations as the target, or to base with `--to-base`. They are processed in the reverse of the order their constraints appear in the UVL file, not in a topological order. Refiners the UVL does not name are added after the UVL dependents, so they are rolled back first.
-
----
-
-## Partial rollback
-
-There is no transaction across features. If a dependent fails to roll back, the target is left alone and the command lists the dependents already rolled back, for example `To recover, re-apply their migrations with 'splent db:upgrade splent_feature_notes', or fix the error above and re-run db:rollback.` If the target fails after its dependents, it says `The product is in a mixed state. Fix the error above and re-run db:rollback, or restore the rolled-back dependents with 'splent db:upgrade splent_feature_notes'.` In both cases the command exits 1 and shows the error alembic reported.
-
----
-
-## Orphan cleanup
-
-If the feature is no longer declared in `pyproject.toml` but still has an entry in `splent_migrations` (shown as `⚠ orphan` in `db:status`), the command detects this and offers to remove the stale database entry.
-
-```
-$ splent db:rollback splent_feature_notes
-
-  ⚠️  Feature 'splent_feature_notes' is not declared but has a DB entry (orphan).
-  Remove the orphan entry from splent_migrations? [y/N]: y
-  ✅ Removed 'splent_feature_notes' from splent_migrations.
-```
-
-This only removes the tracking entry. It does **not** drop tables. To remove the actual tables, use `splent db:console` and run `DROP TABLE` manually.
+| Option | Default | Description |
+|--------|---------|-------------|
+| `FEATURE` | | The feature. `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` and `splent-io/splent_feature_notes@v1.2.0` all name `splent_feature_notes`. |
+| `--steps N` | `1` | How many migrations to roll back, for the feature and for each dependent rolled back with it. |
+| `--to-base` | off | Roll back every migration of the feature and of each dependent. Giving it with `--steps` is an error. |
+| `--cascade` | off | Roll back the dependents without asking. |
 
 ---
 
-## Migration file cleanup
+## What it does
 
-When a rollback reaches base (all migrations undone), the command asks whether to delete the migration files.
+1. Finds the dependents that have applied migrations. A dependent is a feature whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`), or a refiner of the target, even when the UVL does not relate them. A dependent of a dependent does not count.
+2. Asks before rolling them back, unless `--cascade`.
+3. Rolls back the dependents, in the reverse of the order their constraints appear in the UVL file, with the refiners the UVL does not name first. Then the target.
+4. Moves the feature back to `installed` when it reaches base. A partial rollback leaves it `migrated`.
+5. When a feature reaches base, offers to delete its migration files, so [`db:migrate`](/cli/database/migrate) can write them again from scratch. Declined, they stay, and `db:upgrade` applies them again.
 
 ```
   ⬇️  Rolling back splent_feature_notes_tags to base...
@@ -108,32 +55,22 @@ When a rollback reaches base (all migrations undone), the command asks whether t
   deleted: 1 file(s)
 ```
 
-This is useful when you want to regenerate migrations from scratch with `db:migrate`. If you decline, the files stay and can be re-applied with `db:upgrade`.
-
-A pinned feature is never offered this. Its migration files belong to the shared cache snapshot that every product pinning that version reads, so the command prints `<feature> is pinned (read-only), so its migration files stay. Run 'splent feature:unlock <feature>' to edit them.` The rollback itself still happens.
-
 ---
 
-## Safety checks
+## Special cases
 
-- **Feature not declared (no DB entry)**. The feature name is compared with the declared packages exactly, never as a substring. If it is not declared and has no DB entry, the command exits with `Feature '<feature>' is not declared in this product.`
-- **Feature not declared (orphan)**. If the feature has a DB entry but is not declared, the command offers to clean up the orphan entry.
-- **No migrations**. If the feature has no `migrations/` directory, the command shows a warning and exits cleanly (no crash).
-- **Lifecycle state**. After rollback, the feature state regresses to `installed` (if fully rolled back) or stays at `migrated` (if partial).
-
----
+- **A step fails.** There is no transaction across features, and the command exits 1 with alembic's error. If a dependent fails, the target is left alone and the output lists the dependents already rolled back, as in `To recover, re-apply their migrations with 'splent db:upgrade splent_feature_notes', or fix the error above and re-run db:rollback.` If the target fails after its dependents, it says `The product is in a mixed state. Fix the error above and re-run db:rollback, or restore the rolled-back dependents with 'splent db:upgrade splent_feature_notes'.`
+- **An orphan**, a feature removed from `pyproject.toml` that still has a `splent_migrations` row (`⚠ orphan` in [`db:status`](/cli/database/status)). It offers to remove the row. Its tables stay, so drop them by hand from [`db:console`](/cli/database/console).
+  ```
+    ⚠️  Feature 'splent_feature_notes' is not declared but has a DB entry (orphan).
+    Remove the orphan entry from splent_migrations? [y/N]: y
+    ✅ Removed 'splent_feature_notes' from splent_migrations.
+  ```
+- **A feature neither declared nor in the database.** The name is compared exactly, never as a substring, and the command exits with `Feature '<feature>' is not declared in this product.`
+- **A pinned feature.** Its migration files belong to the shared cache snapshot, so they are never offered for deletion, with `<feature> is pinned (read-only), so its migration files stay. Run 'splent feature:unlock <feature>' to edit them.` The rollback itself still happens.
+- **No `migrations/` directory.** It warns and exits cleanly.
 
 ## Requirements
 
-- `SPLENT_APP` must be set.
-- The database must be reachable.
-- Refuses to run while the product is deployed to production (`SPLENT_ENV=prod`). The CLI then reaches the production database, and this command would change it. Go back to development first with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
-
----
-
-## See also
-
-- [db:migrate](/cli/database/migrate). Generate migration scripts
-- [db:upgrade](/cli/database/upgrade). Apply pending migrations
-- [db:status](/cli/database/status). Show migration status
-- [product:restart](/cli/product/restart). Restart the app after changes
+- `SPLENT_APP` set, and a reachable database.
+- The product is not deployed to production (`SPLENT_ENV=prod`). The CLI then reaches the production database, so the command refuses. Go back to development with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).

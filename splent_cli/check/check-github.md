@@ -10,45 +10,15 @@ nav_order: 1
 # check:forge
 {: .no_toc }
 
-Verify the forge credentials from the `.env` file.
+Checks the forge credentials in `.env` against the forge's API. It checks the forge the workspace points at, [git.splent.io](https://git.splent.io) by default or the host in `SPLENT_FORGE_HOST`, `github.com` included. `check:github` is a hidden alias.
 
 ---
 
-## Usage
+## Example
 
 ```
 splent check:forge
 ```
-
----
-
-## Description
-
-{: .note }
-It checks whatever forge the workspace points at, [git.splent.io](https://git.splent.io)
-by default, or the host in `SPLENT_FORGE_HOST` (`github.com` included). Its
-old name, `check:github`, still works as a hidden alias.
-
-Reads the forge user (`SPLENT_FORGE_USER`, falling back to `GITHUB_USER`)
-and the forge token (`SPLENT_FORGE_TOKEN`, falling back to `GITHUB_TOKEN`)
-from the environment and does the following.
-
-1. Checks both are present and non-empty.
-2. Calls `GET /user` on the forge API to verify the token is valid.
-3. Confirms the authenticated user matches the forge user (a mismatch is a
-   warning, not a failure).
-4. Displays the account's display name. On github.com it also shows the
-   plan and the remaining API rate limit, which a Forgejo forge does not
-   report.
-
-The token is masked. Shorter than 12 characters it prints as `****`.
-Longer, it keeps at most its first and last four characters, never more than
-a quarter of it, with `****` in between. The token is sent only to the forge
-and never follows a redirect to another host.
-
-### Example output
-
-On the default forge.
 
 ```
 git.splent.io Credentials Check
@@ -63,36 +33,42 @@ Contacting the git.splent.io API...
 Credentials for git.splent.io OK.
 ```
 
-With `SPLENT_FORGE_HOST=github.com` the variables are named `GITHUB_USER`
-and `GITHUB_TOKEN`, and two more lines appear after the name.
+With `SPLENT_FORGE_HOST=github.com` the variables are `GITHUB_USER` and `GITHUB_TOKEN`, and two more lines follow the name.
 
 ```
 [✔] Plan: free
 [✔] Rate limit: 4998/5000 remaining
 ```
 
-A `401` means the token is invalid or expired. A `403` means it lacks the
-`write:repository` scope (`repo` on github.com).
+---
 
-When the API answer cannot be read, the command names the reason and exits 1.
+## What it does
+
+1. Reads the user (`SPLENT_FORGE_USER`, else `GITHUB_USER`) and the token (`SPLENT_FORGE_TOKEN`, else `GITHUB_TOKEN`) and checks both are set.
+2. Calls `GET /user` on the forge API to check the token.
+3. Compares the authenticated user with the configured one. A mismatch is a warning.
+4. Shows the account's display name, plus the plan and rate limit on github.com.
+
+The token is masked. Under 12 characters it prints as `****`, and longer it keeps at most its first and last four characters, never more than a quarter of it. It is sent only to the forge and never follows a redirect to another host.
+
+## Errors
+
+| Answer | Meaning |
+|--------|---------|
+| `401` | The token is invalid or expired |
+| `403` | The token lacks `write:repository` (`repo` on github.com) |
+| Not a JSON document, not a user record, or a network error | `SPLENT_FORGE_HOST` or `SPLENT_FORGE_API` probably points at something that is not a forge. Exit 1 |
 
 ```
 [✖] No usable answer from https://git.splent.io/api/v1/user, the answer is not a JSON document
    Check SPLENT_FORGE_HOST (and SPLENT_FORGE_API if set) in .env.
 ```
 
-The other reasons are `the answer is not a user record` and
-`network error: <reason>`. This usually means `SPLENT_FORGE_HOST` or
-`SPLENT_FORGE_API` points at something that is not a forge.
-
----
-
 ## Requirements
 
 | Variable | Description |
 |----------|-------------|
-| `SPLENT_FORGE_USER` | Your username on the forge. `GITHUB_USER` is read when this is unset. |
-| `SPLENT_FORGE_TOKEN` | A forge access token. On git.splent.io (Forgejo) create it under Settings, Applications, Access Tokens, with the `write:repository` and `write:organization` scopes. On github.com, a classic token with `repo` scope. `GITHUB_TOKEN` is read when this is unset. |
+| `SPLENT_FORGE_USER` | Your username on the forge. `GITHUB_USER` is read when it is unset. |
+| `SPLENT_FORGE_TOKEN` | A forge access token. On git.splent.io create it under Settings, Applications, Access Tokens, with the `write:repository` and `write:organization` scopes. On github.com, a classic token with `repo` scope. `GITHUB_TOKEN` is read when it is unset. |
 
-Generate a token at [git.splent.io/user/settings/applications](https://git.splent.io/user/settings/applications),
-or run [`splent tokens:setup`](/cli/tokens-setup) for step by step instructions.
+Create a token at [git.splent.io/user/settings/applications](https://git.splent.io/user/settings/applications), or run [`splent tokens:setup`](/cli/tokens-setup) for step by step instructions.

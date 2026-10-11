@@ -9,9 +9,7 @@ nav_order: 11
 
 # Product Release & Deploy
 
-These commands handle building, deploying, and releasing products. Use them to generate production Docker images, deploy with the production Compose file, and publish versioned releases to the forge (git.splent.io by default), PyPI, and the image registries the product lists (the forge's container registry by default).
-
-Build compiles, deploy runs, release publishes. [Build, deploy and release](/foundations/build-deploy-release) explains the three with diagrams before you reach the reference below.
+Build compiles a product for production, deploy runs it, release publishes a version to the forge, PyPI and the image registries. [Build, deploy and release](/foundations/build-deploy-release) explains how the three fit together.
 
 ---
 
@@ -19,9 +17,9 @@ Build compiles, deploy runs, release publishes. [Build, deploy and release](/fou
 
 | Command | Description |
 |---------|-------------|
-| [`product:build`](/cli/product/build) | Build deployment configuration |
-| [`product:deploy`](/cli/product/deploy) | Deploy using the production Compose file |
-| [`product:release`](/cli/product/release) | Bump version, tag, publish to the forge, PyPI and the image registries |
+| [`product:build`](/cli/product/build) | Write the deploy bundle and build the production image |
+| [`product:deploy`](/cli/product/deploy) | Run the deploy bundle on this machine |
+| [`product:release`](/cli/product/release) | Bump the version, tag, and publish to the forge, PyPI and the image registries |
 
 {: .note }
-> `product:release` will refuse to proceed if any feature is in editable mode, in any of the three lists (`features`, `features_dev`, `features_prod`). All features must be pinned to a released version before releasing the product. Use `feature:release` followed by `feature:attach` to pin editable features first.
+> `product:release` refuses a product with an editable feature in `features`, `features_dev` or `features_prod`. Pin each one first with `feature:release` and `feature:attach`.

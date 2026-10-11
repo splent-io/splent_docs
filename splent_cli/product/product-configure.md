@@ -10,97 +10,15 @@ nav_order: 3
 # product:configure
 {: .no_toc }
 
-Interactive SPL feature configurator with constraint propagation and formal validation.
-{: .fs-4 .fw-300 }
+Walks the feature tree of the product's UVL model with you, propagating its constraints as you answer, and writes the resulting selection to `pyproject.toml`. It is fully interactive and has no options.
 
 ---
 
-## Table of contents
-{: .no_toc .text-delta }
+## Example
 
-1. TOC
-{:toc}
-
----
-
-## Usage
-
-```
+```bash
 splent product:configure
 ```
-
-No options. The command is fully interactive.
-
----
-
-## Description
-
-`product:configure` reads the UVL model of the product's SPL (working copy, cache, or UVLHub by DOI), walks the entire feature tree interactively, and writes the resulting feature selection to the product's `pyproject.toml`.
-
-The configurator respects all UVL group semantics.
-
-| Group type | Semantics | Prompt style |
-|------------|-----------|-------------|
-| **mandatory** | Always selected | Auto-selected, no prompt |
-| **optional** | User's choice | Yes/no confirmation |
-| **alternative** | Exactly one from N | Numbered list, pick one |
-| **or** | One or more from N | Yes/no per child, minimum enforced |
-| **cardinality** | [n..m] from N | Yes/no per child, min/max enforced |
-
-### What it does
-
-1. Resolves the UVL model of `[tool.splent].spl` (working copy, then `.splent_cache/spls/`, then a download by DOI) and loads it via Flamapy
-2. Computes mandatory features from the root down
-3. Walks the feature tree recursively, prompting for selections per group type
-4. Propagates constraints in real-time (implications, exclusions, parent-chain activation)
-5. Shows auto-selected and blocked features as propagation resolves them
-6. Validates the final configuration against the UVL model (SAT check via Flamapy)
-7. Resolves a version for each selected feature from the cache or PyPI
-8. Writes the new lists to `features`, `features_dev` and `features_prod` under `[tool.splent]` in `pyproject.toml`, according to the `env` each feature's contract declares (a `pyproject.toml.bak` backup is written first)
-9. Removes the old symlinks under `<product>/features/`, so `product:resolve` recreates them
-
-Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink is cleaned.
-
----
-
-## Constraint propagation
-
-The configurator propagates constraints after every user selection.
-
-| Rule | Direction | Example |
-|------|-----------|---------|
-| A selected and A => B | Forward | Selecting `confirmemail` auto-selects `mail` |
-| Child selected => parent selected | Forward | Selecting a leaf activates its ancestor chain |
-| Parent selected => mandatory children | Forward | Selecting a group parent adds mandatory children |
-| A selected and A excludes B | Exclusion | With `session_filesystem excludes redis`, selecting `session_filesystem` blocks `redis` |
-| B excluded and A => B | Contrapositive | If `redis` is blocked, `session_redis` (which requires `redis`) is also blocked |
-
-The propagation runs in a fixed-point loop until no more changes occur.
-
-### Visual feedback
-
-During configuration, the command shows real-time feedback. Mandatory features never appear as requirements, because they are selected anyway.
-
-```
-    Include confirmemail?  (requires: + mail)  [y/N]: y
-      ↳ mail  (auto-selected)
-```
-
-A feature already selected by an earlier answer is not asked again.
-
-```
-    ✓ redis  (auto-selected by dependency)
-```
-
-Blocked features are shown in red and cannot be selected.
-
-```
-    ✗ session_filesystem  (blocked by constraint)
-```
-
----
-
-## Example output
 
 With the sample line `sample_splent_spl`, whose `session_type` is a mandatory alternative group.
 
@@ -158,52 +76,73 @@ With the sample line `sample_splent_spl`, whose `session_type` is a mandatory al
      splent product:resolve
 ```
 
-The exact tree, and the order of the questions, follow the UVL model the product is pinned to.
+The tree, and the order of the questions, follow the UVL model the product pins.
 
 ---
 
-## Version resolution
+## What it does
 
-When applying the configuration, the command resolves a version for each selected feature.
+1. Loads the UVL model of `[tool.splent].spl` with Flamapy, from the working copy, then `.splent_cache/spls/`, then UVLHub by the DOI in `[tool.splent.spl_model]`.
+2. Selects the mandatory features from the root down.
+3. Walks the tree and asks for each group, as its type says (see [Groups](#groups)).
+4. Propagates the constraints after every answer and shows what they select or block (see [Constraint propagation](#constraint-propagation)).
+5. Validates the configuration against the model with Flamapy's SAT solver. An unsatisfiable one is reported and nothing is written.
+6. Resolves a version for each selected feature (see [Versions](#versions)).
+7. Writes `features`, `features_dev` and `features_prod` under `[tool.splent]`, by the `env` each feature's contract declares, after a `pyproject.toml.bak` backup.
+8. Removes the old links in `<product>/features/`, so [`product:resolve`](/cli/product/resolve) creates them again.
 
-1. **Cache first**. Looks in `.splent_cache/features/<org>/` for `<package>@<version>` directories and takes the first one in reverse name order, that is, the lexicographically greatest directory name. This is a string comparison, not a semver one, so `v1.9.0` wins over `v1.10.0`
-2. **PyPI fallback**. Queries `pip index versions <package>` if not cached
-3. **Unversioned**. If no version is found, a warning is printed and the feature is written without a version, which `product:build` rejects. Cache or publish the feature, then re-run
+Only the entries this command changes are edited. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended, and when the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any link is removed.
 
----
+### Groups
 
-## Validation
+| Group | Meaning | Prompt |
+|-------|---------|--------|
+| **mandatory** | Always selected | None |
+| **optional** | Your choice | Yes or no |
+| **alternative** | Exactly one of N | A numbered list |
+| **or** | One or more of N | Yes or no for each, minimum enforced |
+| **cardinality** | `[n..m]` of N | Yes or no for each, minimum and maximum enforced |
 
-Before applying, the configuration is validated with Flamapy's SAT solver against the full UVL model. If the configuration is unsatisfiable (e.g., conflicting constraints), the command reports the error and exits without writing.
+Feature cardinality is recognised and displayed, but clone semantics are not implemented.
+
+### Constraint propagation
+
+The rules run in a loop until nothing changes.
+
+| Rule | Example |
+|------|---------|
+| A selected and `A => B` selects B | Selecting `confirmemail` selects `mail` |
+| A selected child selects its parents | Selecting a leaf activates its ancestors |
+| A selected parent selects its mandatory children | Selecting a group parent adds its mandatory children |
+| A selected and `A excludes B` blocks B | With `session_filesystem excludes redis`, selecting `session_filesystem` blocks `redis` |
+| B blocked and `A => B` blocks A | If `redis` is blocked, `session_redis`, which requires it, is blocked too |
+
+`A <=> B` is supported as well. Mandatory features never show as requirements, a feature an earlier answer selected is not asked again, and a blocked feature is shown in red and cannot be selected.
+
+```
+    Include confirmemail?  (requires: + mail)  [y/N]: y
+      ↳ mail  (auto-selected)
+    ✓ redis  (auto-selected by dependency)
+    ✗ session_filesystem  (blocked by constraint)
+```
+
+### Versions
+{: #versions }
+
+1. **Cache.** The greatest `<package>@<version>` directory in `.splent_cache/features/<org>/`, by name. It is a string comparison, so `v1.9.0` wins over `v1.10.0`.
+2. **PyPI.** `pip index versions <package>` when the cache has none.
+3. **None.** A warning, and the feature is written without a version, which `product:build` rejects. Cache or publish the feature and run the command again.
 
 ---
 
 ## Requirements
 
-- `SPLENT_APP` must be set (a product must be selected)
-- `[tool.splent].spl` must be set in the product's `pyproject.toml`
-- The SPL model must be resolvable, meaning a working copy at `splent_spl_<core>/`, a cached copy, or a DOI recorded under `[tool.splent.spl_model]`
-- Flamapy must be installed (`pip install flamapy`)
-
----
-
-## UVL alignment
-
-The configurator is aligned with the UVL specification (Benavides et al., JSS 2025).
-
-| UVL concept | Implementation |
-|-------------|---------------|
-| Table 1 (group semantics) | mandatory, optional, alternative, or, cardinality |
-| Fig. 4-5 (metamodel) | SPLModel, SPLFeature, SPLGroup |
-| Fig. 7-9 (cross-tree constraints) | implies, excludes, equivalence (A <=> B) |
-| Section 5.2 (feature cardinality) | Recognised and displayed; clone semantics not yet implemented |
-
----
+- A selected product (`SPLENT_APP`) with `[tool.splent].spl` set.
+- The SPL model in a working copy `splent_spl_<name>/`, in the cache, or reachable by a DOI under `[tool.splent.spl_model]`.
+- Flamapy (`pip install flamapy`).
 
 ## See also
 
-- [`product:validate`](/cli/product/validate). Validate an existing configuration against UVL
-- [`product:missing`](/cli/product/missing). Show missing mandatory features
-- [`product:auto-require`](/cli/product/auto-require). Auto-complete a partial configuration
-- [`product:resolve`](/cli/product/resolve). Download and link features after configuration
-- [`product:derive`](/cli/product/derive). Full derivation pipeline (validate + build + up)
+- [`product:validate`](/cli/product/validate) validates an existing configuration.
+- [`product:auto-require`](/cli/product/auto-require) completes a partial one.
+- [`product:derive`](/cli/product/derive) runs the whole derivation.

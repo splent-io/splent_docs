@@ -10,46 +10,36 @@ nav_order: 3
 # spl:info
 {: .no_toc }
 
-Show everything the workspace knows about one SPL model.
+Shows everything the workspace knows about one SPL model, where it would be read from, what pin it has and which products derive from it. It runs in **detached mode**.
 
 ---
 
-## Usage
+## Example
 
 ```
-splent spl:info <spl_name>
+splent spl:info sample_splent_spl
 ```
-
-Requires **detached mode**.
 
 ---
 
-## Description
-
-Answers three questions at once, which is why the output is grouped the
-way it is.
+## What it shows
 
 | Group | What it tells you |
 |-------|-------------------|
-| `Editing`, `Cache`, `Reading` | Where the model would be read from **right now**, and where a download would land |
-| `Mirror`, `DOI`, `Concept DOI`, `Version`, `File`, `URL` | The pin, merged from every place that records one. Those are the working copy's `metadata.toml`, the products that pin it, the cache and, last, the pin the CLI ships for `sample_splent_spl` |
-| `Pinned by` | Which products in the workspace derive from it, and at which version |
+| `Editing`, `Cache`, `Reading` | Where the model would be read from now, and where a download would land |
+| `Mirror`, `DOI`, `Concept DOI`, `Version`, `File`, `URL` | The pin, merged from the working copy's `metadata.toml`, the products that pin it, the cache and, last, the pin the CLI ships for `sample_splent_spl` |
+| `Pinned by` | The products of the workspace that derive from it, and at which version |
+| `Description` | When one is recorded |
+| `Features` | The count parsed from the model, when the file is on disk |
 
-`Description` appears when one is recorded. `Features` is the count
-parsed out of the model, and only appears when the file is on disk.
+The last line is the status.
 
-The status line at the end is one of three things.
-
-- `available offline`. The model is there, nothing to do.
-- `not downloaded, run splent spl:fetch <spl_name>`. There is a DOI, so
-  [`spl:fetch`](/cli/spl/fetch) will get it.
-- `no model and no DOI`. Nothing can resolve it until a product records
-  the DOI with [`spl:pin`](/cli/spl/pin), or the model is created with
-  [`spl:create`](/cli/spl/create).
-
----
+| Status | Meaning |
+|--------|---------|
+| `available offline` | The model is there |
+| `not downloaded, run splent spl:fetch <spl_name>` | There is a DOI, so [`spl:fetch`](/cli/spl/fetch) will get it |
+| `no model and no DOI` | Nothing resolves it until a product records the DOI with [`spl:pin`](/cli/spl/pin) or you create the model with [`spl:create`](/cli/spl/create) |
 
 ## See also
 
-- [`spl:list`](/cli/spl/list). Every model this workspace knows
-- [`spl:pin`](/cli/spl/pin). Record the DOI in a product
+- [`spl:list`](/cli/spl/list) lists every model the workspace knows.

@@ -10,52 +10,38 @@ nav_order: 5
 # feature:info
 {: .no_toc }
 
-Show a feature's contract, dependencies and usage, without cloning it.
+Shows a feature's contract card without cloning it. The data is always the feature's real `[tool.splent.contract]`, read from the marketplace index or, failing that, from the forge.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:info FEATURE [--refresh] [--json]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `FEATURE` | Short name (`auth`), package (`splent_feature_auth`) or `org/repo`. |
-| `--refresh` | Re-fetch the index from `SPLENT_INDEX_URL` before answering. |
-| `--json` | Print the raw index entry as JSON (for scripting). |
-
-### Examples
-
-```
+```bash
 splent feature:info contact
 splent feature:info splent-io/splent_feature_events
 splent feature:info media --json
 ```
 
+## Options
+
+| Argument or option | Description |
+|-------------------|-------------|
+| `FEATURE` | A short name (`auth`), the package (`splent_feature_auth`) or `org/repo`. |
+| `--refresh` | Fetch the index from `SPLENT_INDEX_URL` again before answering. |
+| `--json` | Print the raw index entry as JSON. |
+
+---
+
 ## What it shows
 
-The full contract card, with description, archetype, category/tags, everything
-the feature **provides** (models, services, routes, hooks, signals,
-commands, translations, docker services), everything it **requires**
-(features, each marked as present or missing in the active product, env vars, signals),
-its transitive dependency closure, which features **use it** (reverse
-dependencies), refinements, PyPI publication state and the repo URL.
+- The description, archetype, category and tags.
+- What the feature **provides** (models, services, routes, hooks, signals, commands, translations, Docker services).
+- What it **requires** (features, each marked present or missing in the selected product, env vars, signals), and its transitive dependency closure.
+- Which features **use it**, its refinements, its PyPI publication state and the repository URL.
 
-When a product is selected, the card tells you whether the feature is
-already installed and prints the exact `feature:install` command if not.
+With a product selected, the card says whether the feature is installed, and prints the `feature:install` command when it is not.
 
 ## Where the data comes from
 
-1. The marketplace index (local `.splent_cache/marketplace/index.json`,
-   or `SPLENT_INDEX_URL`).
-2. Live fallback. When there is no index, or the index does not list the
-   feature, the command reads the feature's `pyproject.toml` straight from
-   the forge (`git.splent.io` by default) at its latest released tag. A bare
-   name is looked up under `splent-io` (override with `SPLENT_DEFAULT_ORG`).
-   The card then shows `source: git.splent.io (live)`, naming the forge host
-   it asked.
-
-Either way the information is the real `[tool.splent.contract]`, never a
-copy maintained by hand.
+1. The marketplace index, `.splent_cache/marketplace/index.json` or `SPLENT_INDEX_URL`.
+2. When there is no index, or it does not list the feature, the feature's `pyproject.toml` on the forge (`git.splent.io` by default) at its latest released tag. A bare name is looked up under `splent-io`, or under `SPLENT_DEFAULT_ORG` when set. The card then shows `source: <forge host> (live)`.

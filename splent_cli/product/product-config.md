@@ -10,57 +10,13 @@ nav_order: 1
 # product:config
 {: .no_toc }
 
-Show the final resolved configuration of the active product, with origin tracing for every key.
-{: .fs-4 .fw-300 }
+Shows the final configuration of the active product and where each key comes from, the product, a feature, or a default. It also warns when a feature replaces a value someone else set.
 
 ---
 
-## Table of contents
-{: .no_toc .text-delta }
+## Example
 
-1. TOC
-{:toc}
-
----
-
-## Usage
-
-```
-splent product:config [--all] [--feature <name>] [--key <substring>] [--show-secrets]
-```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--all` | Include Flask internal defaults (e.g. `SECRET_KEY`, masked unless `--show-secrets`, and `SESSION_COOKIE_NAME`). |
-| `--feature <name>` | Show only keys injected by this feature. |
-| `--key <substring>` | Filter keys by substring match (case-insensitive). |
-| `--show-secrets` (alias `--no-mask`) | Show passwords, keys, tokens and URI passwords in plain text. |
-
----
-
-## Secret values
-
-Values of keys whose name contains `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL` are masked. A value shorter than 12 characters prints as `****`. A longer one keeps at most its first and last four characters, with `****` in between. The password of any URI is replaced with `****`, for example `'mysql+pymysql://innosoft:****@db:3306/innosoft_db'`. This applies to the table and to the Overwritten keys lines.
-
-When anything was masked, the command ends with this line.
-
-```
-  Secret values are masked, use --show-secrets to reveal them.
-```
-
-Pass `--show-secrets` to print every value as it is.
-
----
-
-## Example output
-
-### Full config
-
-```
+```bash
 splent product:config
 ```
 
@@ -83,59 +39,46 @@ splent product:config
   Secret values are masked, use --show-secrets to reveal them.
 ```
 
-### Filter by feature
-
-```
+```bash
 splent product:config --feature redis
-```
-
-Shows only keys injected by `splent_feature_redis`.
-
-### Filter by key name
-
-```
 splent product:config --key session
 ```
 
-Shows only keys containing "SESSION".
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--all` | Include Flask's internal defaults, such as `SECRET_KEY` (masked) and `SESSION_COOKIE_NAME`. |
+| `--feature NAME` | Only the keys this feature injects. |
+| `--key TEXT` | Only the keys that contain `TEXT`, ignoring case. |
+| `--show-secrets` | Print secrets in plain text. `--no-mask` is the same flag. |
 
 ---
 
-## How it works
+## Where each key comes from
 
-The framework instruments the configuration pipeline to trace the origin of every key.
+The framework traces every key as it builds the configuration, in `app.extensions['splent_config_trace']`. See [Configuration](/framework/configuration).
 
-1. **Product config** (`<product>/config.py`). All keys set here are tagged with `product (<name>)`. When the product has no `config.py`, the keys loaded from the framework's `default_config.py` are tagged `framework default`.
-2. **Feature config** (`<feature>/config.py` via `inject_config(app)`). The `FeatureIntegrator` snapshots `app.config` before and after each call. New or changed keys are attributed to the feature.
-3. **Flask defaults**. Keys present in `app.config` but not in the trace are labeled `flask default`.
+| Source | Keys |
+|--------|------|
+| `product (<name>)` | Set in `<product>/config.py` |
+| `framework default` | Loaded from the framework's `default_config.py`, when the product has no `config.py` |
+| `feature (<name>)` | New or changed by the feature's `inject_config(app)`, compared before and after the call |
+| `flask default` | In `app.config` but in no trace. Flask's internal keys only show with `--all` |
 
-The trace is stored in `app.extensions['splent_config_trace']` and includes overwrite history, so the command can warn when a feature silently replaces a product-level value.
+### Overwritten keys
 
----
+When a feature replaces a key the product or another feature set, the `Overwritten keys` section shows the old value with the layer that set it, then the new one. The old layer is printed as the trace recorded it, so a feature shows by its import name, such as `splent_io.splent_feature_redis`.
 
-## Overwrite warnings
+### Secrets
 
-When a feature replaces a config key that was already set by the product or another feature, the command shows a warning section.
-
-```
-  ⚠  Overwritten keys:
-     SESSION_TYPE: 'filesystem' (product (my_first_app)) → 'redis' (feature (splent_feature_redis))
-```
-
-The first label in parentheses is the layer that set the old value. It is printed as the trace recorded it, so a product shows as `product (<name>)` and a feature shows by its import name, for example `splent_io.splent_feature_redis`. The second label is the layer that set the new value.
-
-This helps catch silent conflicts between features.
-
----
+Keys whose name contains `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL` are masked, in the table and in the overwritten keys. A value shorter than 12 characters prints as `****`, a longer one keeps at most its first and last four characters around `****`. The password of any URI becomes `****`, as in `'mysql+pymysql://innosoft:****@db:3306/innosoft_db'`.
 
 ## Requirements
 
-- A product must be selected (`splent product:select`).
-
----
+- A selected product (`SPLENT_APP`).
 
 ## See also
 
-- [Configuration](/framework/configuration). How the layered configuration system works
-- [`product:routes`](/cli/product/routes). Inspect registered routes with feature attribution
-- [`product:validate`](/cli/product/validate). Validate the product against UVL constraints
+- [`product:routes`](/cli/product/routes) lists the routes by feature.
+- [`product:validate`](/cli/product/validate) validates the product against its UVL model.

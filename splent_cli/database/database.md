@@ -9,6 +9,18 @@ nav_order: 12
 
 # Database
 
-Commands for managing per-feature database migrations.
+Commands for the active product's database. Each feature owns its Alembic migrations in its own `migrations/` directory, with its own version table `alembic_<feature>`, and the `splent_migrations` table records the last revision applied to each feature. [Per-feature migration system](/framework/database#per-feature-migration-system) explains the layout.
 
-SPLENT uses a per-feature Alembic migration system. Each feature owns its own `migrations/` directory and tracks its state independently. A central `splent_migrations` table records the last applied migration for each feature.
+| Command | What it does |
+|---------|--------------|
+| [`db:migrate`](/cli/database/migrate) | Generates migration scripts from model changes |
+| [`db:upgrade`](/cli/database/upgrade) | Applies the pending migrations |
+| [`db:rollback`](/cli/database/rollback) | Rolls back a feature's migrations |
+| [`db:status`](/cli/database/status) | Applied and latest revision of each feature |
+| [`db:reset`](/cli/database/reset) | Drops every table, or one feature's, and migrates again |
+| [`db:console`](/cli/database/console) | Opens a MariaDB console |
+| [`db:dump`](/cli/database/dump) | Writes a SQL dump |
+| [`db:seed`](/cli/database/seed) | Fills the database from the seeders |
+| [`db:restore`](/cli/database/restore) | Loads a SQL dump |
+
+`db:migrate`, `db:upgrade`, `db:reset` and `db:seed` visit the features in the UVL dependency order that [`feature:order`](/cli/feature/order) shows.

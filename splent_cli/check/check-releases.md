@@ -10,82 +10,7 @@ nav_order: 11
 # check:releases
 {: .no_toc }
 
-Report forge and PyPI divergence for every releasable package in the
-workspace.
-
----
-
-## Table of contents
-{: .no_toc .text-delta }
-
-1. TOC
-{:toc}
-
----
-
-## Usage
-
-```
-splent check:releases [--feature NAME] [--no-core] [--no-products] [--divergent-only]
-```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--feature NAME` | Check one package by name. A bare name is expanded to `splent_feature_<name>`. A name that matches no package is an error and exits 1, `No package named <name> (looked for splent_feature_<name> too).` (or `No package named <name> in the workspace.` for a full name starting with `splent_`). |
-| `--no-core` | Skip `splent_cli` and `splent_framework`. |
-| `--no-products` | Skip products, check features and core packages only. |
-| `--divergent-only` | Print only the packages that have a problem. |
-
-Every directory with a `pyproject.toml` is considered, so features, the
-two core packages and products are all covered. A product publishes to the
-same channels through the same pipeline, so leaving it out would make the
-report silently incomplete for exactly the packages
-[`release:resume`](/cli/release/resume) knows how to repair.
-
----
-
-## The three questions
-
-| Bucket | Meaning |
-|--------|---------|
-| Tagged but not on PyPI | A git tag exists that the package never reached PyPI under |
-| On PyPI with no tag | A published version whose source nobody can find |
-| Tagged with no release on the forge | The tag is there and the release on the forge was never created |
-
-The third one is answered for **every** tag from one listing of the
-releases, not sampled from the newest tag. A feature released again after
-a failure would otherwise hide the broken version behind the good one.
-
-Versions are compared on the number alone, so `v1.2.3` and `1.2.3` are the
-same release, and each channel keeps its own spelling in the output.
-
-A package that declares `channels = ["forge"]` (or the old `["github"]`) in
-`[tool.splent.release]` is only checked against the forge, and is reported as
-`forge only by declaration`.
-
-The output says "the forge" for the git side whichever host it is. Tags
-and releases are read from the configured forge,
-[git.splent.io](https://git.splent.io) by default.
-
----
-
-## It never turns a failed lookup into a finding
-
-"The forge would not answer" and "there are no tags" are different facts.
-"PyPI would not answer" and "nothing is published" are different facts.
-A report that mixes them sends someone to republish packages that are
-fine.
-
-So anything that could not be checked goes to its own bucket, is listed by
-name with its reason, and makes the run exit non zero. Not knowing is not
-the same as being in sync. A package with no `origin` remote is reported
-separately again, as having nothing to compare.
-
-The command reads. It never publishes anything.
+Reports where the forge and PyPI disagree for every releasable package in the workspace, features, `splent_cli`, `splent_framework` and products alike. It only reads, and [`release:resume`](/cli/release/resume) repairs what it finds.
 
 ---
 
@@ -114,29 +39,46 @@ splent check:releases
   Not knowing is not the same as being in sync. Fix the access and run this again.
 ```
 
-Exit status is non zero when anything diverged or could not be checked.
+It exits non zero when anything diverged or could not be checked.
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--feature NAME` | Check one package. A bare name becomes `splent_feature_<name>`. A name that matches nothing exits 1 with `No package named <name> (looked for splent_feature_<name> too).`, or `No package named <name> in the workspace.` for a full name starting with `splent_`. |
+| `--no-core` | Skip `splent_cli` and `splent_framework`. |
+| `--no-products` | Skip products. |
+| `--divergent-only` | Print only the packages with a problem. |
 
 ---
 
-## Environment
+## What it reports
 
-A token is not required, but without one the forge rate limits the
-listing quickly and private repositories are invisible. The command reads
-the token the way every forge command does, `SPLENT_FORGE_TOKEN` first and
-`GITHUB_TOKEN` as a fallback, the same resolution as
-[`check:forge`](/cli/check/github). Without a token it prints at the end of
-every run
+Every directory with a `pyproject.toml` is a package. Each lands in one bucket.
 
-```
-  Set SPLENT_FORGE_TOKEN to avoid rate limits on this command.
-```
+| Bucket | Meaning |
+|--------|---------|
+| Tagged but not on PyPI | A git tag whose version never reached PyPI |
+| On PyPI with no tag | A published version whose source nobody can find |
+| Tagged with no release on the forge | The tag exists, the forge release was never created |
+| Could not be checked | The forge or PyPI did not answer. Listed by name with the reason |
+| Nothing to compare | The package has no `origin` remote |
 
-naming `GITHUB_TOKEN` instead when `SPLENT_FORGE_HOST=github.com`.
+- The third bucket is checked for every tag, from one listing of the releases, so a broken version stays visible behind a good one released after it.
+- Versions compare on the number, so `v1.2.3` and `1.2.3` are the same release. Each channel keeps its own spelling in the output.
+- A package that declares `channels = ["forge"]` in `[tool.splent.release]` (`["github"]` means the same) is checked against the forge only and reported as `forge only by declaration`.
+- A failed lookup is never read as "no tags" or "nothing published". It goes to its own bucket and makes the run exit non zero.
 
----
+Tags and releases come from the configured forge, [git.splent.io](https://git.splent.io) by default, which the output calls "the forge" whatever the host.
+
+## Requirements
+
+- A token is optional, but without one the forge rate limits the listing quickly and private repositories are invisible. The token resolves as in [`check:forge`](/cli/check/github), `SPLENT_FORGE_TOKEN` first and `GITHUB_TOKEN` as a fallback. Without one every run ends with the line below, naming `GITHUB_TOKEN` when `SPLENT_FORGE_HOST=github.com`.
+  ```
+    Set SPLENT_FORGE_TOKEN to avoid rate limits on this command.
+  ```
 
 ## See also
 
-- [`release:resume`](/cli/release/resume). Finish what this reports
-- [`check:forge`](/cli/check/github). Whether the token works at all
+- [`release:resume`](/cli/release/resume). Finishes what this reports
 - [`check:pypi`](/cli/check/pypi). Whether the PyPI credentials work at all

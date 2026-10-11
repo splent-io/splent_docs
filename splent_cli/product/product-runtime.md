@@ -9,7 +9,7 @@ nav_order: 9
 
 # Product Runtime
 
-These commands manage the running state of a product. Use them to start and stop Docker Compose services, execute entrypoints, restart the Flask server, stream logs, open interactive shells, and inspect container status and port mappings.
+Commands for a running product. Start and stop its containers, run its entrypoint, restart Flask, follow logs, open a shell, and see its containers and port.
 
 ---
 

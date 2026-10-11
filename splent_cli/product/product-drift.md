@@ -10,44 +10,16 @@ nav_order: 8
 # product:drift
 {: .no_toc }
 
-Show which SPLENT-owned product files have drifted from the current templates.
+Shows which SPLENT-owned files of a product differ from the current templates. It is read-only, and [`product:sync-template`](/cli/product/sync-template) applies the changes.
 
 ---
 
-## Usage
+## Example
 
-```
-splent product:drift [<product_name>] [--verbose]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `<product_name>` | Optional. Product to inspect. Defaults to the active product (`SPLENT_APP`). |
-| `--verbose` / `-v` | Show the full unified diff for every changed file. |
-
----
-
-## Examples
-
-Check drift for the active product.
-
-```
+```bash
 splent product:drift
-```
-
-Check a specific product.
-
-```
-splent product:drift myapp
-```
-
-Show the full diff of changed files.
-
-```
 splent product:drift myapp --verbose
 ```
-
-### Example output
 
 ```
   Drift report for myapp   (generated with CLI v1.0.0, current CLI v1.2.1)
@@ -80,29 +52,35 @@ splent product:drift myapp --verbose
   Run 'splent product:sync-template' to apply changes.
 ```
 
+`(generated with unknown CLI version)` replaces the first parenthesis when the product does not record the CLI that created it.
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `<product_name>` | The product to inspect. Default, the active product (`SPLENT_APP`). |
+| `--verbose`, `-v` | Show the full unified diff of every changed file. |
+
 ---
 
-## Description
+## What it does
 
-Re-renders the current templates with the product's original variables (re-derived deterministically from the product name) and compares the result against what is on disk. A file a newer CLI added and the product lacks is reported as `missing`; `product:sync-template` creates it.
+It renders the current templates with the product's variables, derived again from its name, and compares them with the files on disk. A file the templates have and the product lacks is `missing`, and `product:sync-template` creates it. The ports (`web_port`, `db_port`, `redis_port`) come from `CRC32(product_name) % 1000`, as at creation.
 
-The `.forgejo/workflows/` group comes last. A product created before the CI workflows existed shows both as `missing`, and `splent product:sync-template <product> --ci` writes them. They are rendered with the product's `upgrade_schedule` and the forge host the CLI is configured for, so changing either also shows here as changed lines.
-
-**SPLENT-owned files checked**.
-
-| Group | Files |
-|-------|-------|
-| `scripts/` | 10 numbered setup/startup scripts |
+| Group | Files checked |
+|-------|---------------|
+| `scripts/` | The 10 numbered setup and startup scripts |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` |
 | `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod`, `Dockerfile.{name}.prod.dockerignore`, `.env.dev.example`, `.env.prod.example` |
 | `.forgejo/workflows/` | `splent-validate.yml`, `splent-upgrade.yml`, the [CI workflows](/cli/product/create#continuous-integration) |
 
-**Never inspected** (developer-owned).
-- `src/{name}/config.py`, `errors.py`, `logging.py`
-- `src/{name}/templates/`, `src/{name}/static/`
-- `pyproject.toml` user sections, `docker-compose.*.yml`
+The workflows group comes last. A product without them shows both as `missing`, and `splent product:sync-template <product> --ci` writes them. They are rendered with the product's `upgrade_schedule` and the CLI's forge host, so a change to either shows here as changed lines.
 
-`<product_name>` must be a product name (a lowercase identifier) for a product directly under the workspace, whose `pyproject.toml` has `[tool.splent]` and no `[tool.splent.contract]`. Paths, names of SPLENT repositories and directories that are not products are refused with one of these errors.
+Files the developer owns are never inspected. These are `src/{name}/config.py`, `errors.py`, `logging.py`, `src/{name}/templates/`, `src/{name}/static/`, the user sections of `pyproject.toml`, and `docker-compose.*.yml`.
+
+## Errors
+
+`<product_name>` must be a lowercase identifier naming a directory directly under the workspace whose `pyproject.toml` has `[tool.splent]` and no `[tool.splent.contract]`. Paths, SPLENT repositories and other directories are refused.
 
 ```
 Error: '<name>' is not a valid product name. Use lowercase letters, digits and underscores, starting with a letter or underscore, for example my_shop.
@@ -113,11 +91,3 @@ Error: '<name>' is not a SPLENT product: <reason>.
 ```
 
 The reason is one of `it has no pyproject.toml`, `its pyproject.toml cannot be read`, `its pyproject.toml has no [tool.splent] table` or `its pyproject.toml declares [tool.splent.contract], so it is a feature`.
-
----
-
-## Notes
-
-- Products generated before `cli_version` tracking was introduced show `(generated with unknown CLI version)`.
-- This command is read-only. To apply changes, use `product:sync-template`.
-- Port numbers (`web_port`, `db_port`, `redis_port`) are always re-derived from `CRC32(product_name) % 1000`, the same algorithm used at creation time.

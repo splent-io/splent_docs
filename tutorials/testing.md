@@ -9,7 +9,7 @@ permalink: /tutorials/testing
 # Testing
 {: .no_toc }
 
-Write unit, integration, and functional tests for `splent_feature_notes` using {% include splent.html %}'s layered test structure.
+Write unit, integration and functional tests for `splent_feature_notes`.
 {: .fs-5 .fw-300 }
 
 ---
@@ -30,7 +30,7 @@ You completed [Tutorial 3](/tutorials/create-feature) and have `splent_feature_n
 
 ## Test structure recap
 
-Every feature has a layered test directory.
+Every feature has one test directory per level. See [Feature testing](/foundations/feature-testing) for the whole model.
 
 ```
 tests/
@@ -97,7 +97,7 @@ def sample_note(test_client, test_app, auth_test_user):
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py"}
 
-The `from splent_framework.fixtures.fixtures import *` line imports shared fixtures provided by the framework, namely `test_app` (a configured Flask app with a test database) and `test_client` (a Flask test client). Every feature test file inherits these through `conftest.py`.
+The first line imports the framework's shared fixtures, `test_app` (a Flask app with a test database) and `test_client` (a Flask test client). Every test of the feature gets them through `conftest.py`.
 
 ---
 
@@ -153,7 +153,7 @@ def test_delete_note():
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_services.py"}
 
-Unit tests mock the repository entirely. No database, no Flask app, no HTTP. They run in milliseconds.
+Unit tests mock the repository, so they need no database, no app and no HTTP, and run in milliseconds.
 
 ---
 
@@ -208,7 +208,7 @@ def test_delete_note(test_app, auth_test_user):
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py"}
 
-Integration tests use the real test database. The `test_app` fixture builds the app once per session. The `test_client` fixture, which `auth_test_user` depends on, drops and recreates every table before each test, so every test starts from an empty database. There is no transaction rollback. Whatever a test writes stays until the next test resets the tables.
+Integration tests use the real test database. `test_app` builds the app once per session, and `test_client`, which `auth_test_user` depends on, drops and recreates every table before each test. There is no transaction rollback, so what a test writes stays until the next test resets the tables.
 
 ---
 
@@ -260,13 +260,13 @@ def test_delete_note(logged_in_client, sample_note):
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py"}
 
-Functional tests use Flask's test client to make real HTTP requests against the full application stack. Routes, templates, services, and the database are all exercised.
+Functional tests send real HTTP requests through Flask's test client, exercising routes, templates, services and the database together.
 
 ---
 
 ## Step 5. Run the tests
 
-Run each level independently.
+Run each level on its own.
 
 ```bash
 splent feature:test notes --unit
@@ -283,7 +283,7 @@ splent feature:test notes --functional
 ```
 {: .e2e-cli data-e2e="t4-functional"}
 
-Or run all three levels at once (the default).
+Or all three at once, the default.
 
 ```bash
 splent feature:test notes
@@ -315,14 +315,14 @@ splent_io/splent_feature_notes/tests/functional/test_routes.py .....     [100%]
 ```
 {: .e2e-expect}
 
-Add `-v` for verbose output showing each test name and result.
+`-v` prints each test name and result.
 
 ```bash
 splent feature:test notes -v
 ```
 {: .e2e-cli data-e2e="t4-verbose"}
 
-Use `-k` to filter by test name.
+`-k` filters by test name.
 
 ```bash
 splent feature:test notes -k test_create_note
@@ -355,20 +355,20 @@ splent product:validate
 ```
 {: .e2e-expect}
 
-The third check verifies that the Python imports in `splent_feature_notes` are consistent with the UVL constraints. Since notes imports `User` from auth, and the UVL declares `notes => auth`, the check passes. If you imported from a feature without declaring the dependency in the UVL, this command would flag it.
+The third check compares the imports of `splent_feature_notes` with the UVL constraints. Notes imports `User` from auth and the UVL declares `notes => auth`, so it passes. An import from a feature the UVL does not declare as a dependency would be flagged.
 
 ---
 
 ## Step 7. Batch test the product
 
-With the product selected, run tests across all features at once.
+With the product selected, test every feature at once.
 
 ```bash
 splent product:test --unit
 ```
 {: .e2e-cli data-e2e="t4-product-test"}
 
-This runs the unit tests of every feature in the product that has some (auth, profile, session_redis, settings, theme and notes; public and redis ship none) in a single pass.
+It runs the unit tests of every feature that has some (auth, profile, session_redis, settings, theme and notes, since public and redis ship none) in one pass.
 
 ```
 ...
@@ -391,16 +391,16 @@ splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
 
 | Concept | Summary |
 |---------|---------|
-| **Unit tests** | Mock the repository, test service logic in isolation, no DB needed |
-| **Integration tests** | Use the real test database, verify repository queries work |
-| **Functional tests** | Use Flask's test client, verify routes return correct responses |
+| **Unit tests** | Mock the repository and test service logic alone, without a database |
+| **Integration tests** | Use the real test database to check repository queries |
+| **Functional tests** | Use Flask's test client to check the routes' responses |
 | **Fixtures** | `test_app` and `test_client` from the framework, custom fixtures in `conftest.py` |
 | **feature:test** | Run tests by feature and level (`--unit`, `--integration`, `--functional`) |
-| **product:validate** | Verify Python imports match UVL dependency declarations |
-| **product:test** | Batch-run tests across all features in a product |
+| **product:validate** | Checks that Python imports match the UVL dependencies |
+| **product:test** | Runs the tests of every feature in a product |
 
 ---
 
 ## Next
 
-Continue with Tutorial 5, [Release and deploy](/tutorials/release-deploy), to rehearse the release of your feature and deploy a production build.
+Continue with Tutorial 5, [Release and deploy](/tutorials/release-deploy), to rehearse the release of your feature and deploy the product.

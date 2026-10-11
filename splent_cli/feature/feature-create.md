@@ -10,65 +10,54 @@ nav_order: 1
 # feature:create
 {: .no_toc }
 
-Scaffold a new feature at the workspace root.
-{: .fs-4 .fw-300 }
+Scaffolds a new feature at the workspace root, `<workspace>/<feature_name>/`, with only the files its type needs. It adds the feature to no product. Link it to the selected product with [`feature:add`](/cli/feature/add).
 
 ---
 
-## Table of contents
-{: .no_toc .text-delta }
+## Example
 
-1. TOC
-{:toc}
+```bash
+# Domain feature with models, UI and migrations (the default type)
+splent feature:create splent-io/splent_feature_billing
 
----
+# Infrastructure, config.py only
+splent feature:create splent-io/splent_feature_redis --type config
 
-## Usage
+# UI without models or migrations
+splent feature:create splent-io/splent_feature_sidebar --type light
 
+# Backend service without UI
+splent feature:create splent-io/splent_feature_email_queue --type service
+
+# A service that runs a server of its own, such as a broker
+splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 ```
-splent feature:create <namespace>/<feature_name> [--type TYPE] [--docker]
+
+Then link it to the product.
+
+```bash
+splent feature:add splent-io/splent_feature_billing
 ```
+
+## Options
 
 | Option | Description |
 |--------|-------------|
-| `--type` | `full` (default), `light`, `config` or `service`. See below. |
-| `--docker` | Also scaffold `docker/` for a feature that runs a server of its own. Independent of the type. |
+| `--type` | `full` (default), `light`, `config` or `service`. See [Feature types](#feature-types). |
+| `--docker` | Also scaffold `docker/`, for a feature that runs a server of its own. Works with any type. |
 
 ---
 
 ## Feature types
 
-Not every feature needs models, migrations, and a full UI. Use `--type` to scaffold only what you need.
+| Type | Use it for | What you get |
+|------|------------|--------------|
+| **`full`** (default) | Domain features with CRUD, UI and database | Models, routes, services, repositories, hooks, signals, seeders, commands, templates, assets, migrations and the full test suite |
+| **`light`** | UI without database tables of its own | Routes, hooks, templates and functional tests. No models, migrations or seeders |
+| **`config`** | Infrastructure (Redis, session backends, mail providers) | Only `config.py` with `inject_config()`, and unit tests |
+| **`service`** | Backend services without UI (queues, integrations, APIs) | Services, config, commands, signals and unit tests. No routes or templates |
 
-| Type | When to use | What you get |
-|------|-------------|-------------|
-| **`full`** (default) | Domain features with CRUD, UI, and database | Everything (models, routes, services, repositories, hooks, signals, seeders, commands, templates, assets, migrations, full test suite) |
-| **`light`** | UI features without their own database tables | Routes, hooks, templates, and functional tests, but no models, migrations, or seeders |
-| **`config`** | Infrastructure (Redis, session backends, mail providers) | Only `config.py` with `inject_config()` and unit tests, but no routes, services, or UI |
-| **`service`** | Backend services without UI (queues, integrations, APIs) | Services, config, commands, signals, and unit tests, but no routes or templates |
-
----
-
-## Examples
-
-```bash
-# Full domain feature (default)
-splent feature:create splent-io/splent_feature_billing
-
-# Infrastructure — just config and maybe docker-compose
-splent feature:create splent-io/splent_feature_redis --type config
-
-# Lightweight UI — no models or migrations
-splent feature:create splent-io/splent_feature_sidebar --type light
-
-# Backend service — no UI, has commands and signals
-splent feature:create splent-io/splent_feature_email_queue --type service
-
-# A service that runs a server of its own (e.g. a broker)
-splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
-```
-
----
+[Feature archetypes](/foundations/feature-anatomy/archetypes) explains when to pick each one.
 
 ## Generated structure
 
@@ -114,70 +103,19 @@ splent_feature_billing/
 │       └── load/locustfile.py
 ```
 
-### light
+### light, config and service
 
-```
-splent_feature_sidebar/
-├── pyproject.toml
-├── README.md
-├── MANIFEST.in
-├── COPYING.LESSER
-├── COPYING
-├── .gitignore
-├── src/<namespace>/splent_feature_sidebar/
-│   ├── __init__.py          ← Blueprint only
-│   ├── routes.py
-│   ├── hooks.py
-│   ├── templates/sidebar/
-│   │   └── index.html
-│   └── tests/
-│       ├── conftest.py
-│       ├── unit/test_services.py
-│       └── functional/test_routes.py
-```
+Every type gets the same files at the feature root as `full`, and `tests/conftest.py` and `tests/unit/test_services.py` in the package. The rest of the package is this.
 
-### config
-
-```
-splent_feature_redis/
-├── pyproject.toml
-├── README.md
-├── MANIFEST.in
-├── COPYING.LESSER
-├── COPYING
-├── .gitignore
-├── src/<namespace>/splent_feature_redis/
-│   ├── __init__.py          ← inject_config on init
-│   ├── config.py            ← inject_config(app)
-│   └── tests/
-│       ├── conftest.py
-│       └── unit/test_services.py
-```
-
-### service
-
-```
-splent_feature_email_queue/
-├── pyproject.toml
-├── README.md
-├── MANIFEST.in
-├── COPYING.LESSER
-├── COPYING
-├── .gitignore
-├── src/<namespace>/splent_feature_email_queue/
-│   ├── __init__.py          ← register_service
-│   ├── services.py          ← Business logic
-│   ├── config.py            ← Environment variables
-│   ├── signals.py           ← Signal definitions
-│   ├── commands.py          ← CLI commands
-│   └── tests/
-│       ├── conftest.py
-│       └── unit/test_services.py
-```
+| Type | `__init__.py` | Other files |
+|------|---------------|-------------|
+| `light` | The blueprint only | `routes.py`, `hooks.py`, `templates/<name>/index.html`, `tests/functional/test_routes.py` |
+| `config` | Calls `inject_config(app)` | `config.py` |
+| `service` | Registers the service with `register_service` | `services.py`, `config.py`, `signals.py`, `commands.py` |
 
 ### With `--docker`
 
-Any type can add a Docker stack of its own. `--docker` adds three files next to `pyproject.toml`, always together.
+`--docker` adds three files next to `pyproject.toml`, always together.
 
 ```
 docker/
@@ -190,7 +128,7 @@ Every product that installs the feature gets its own instance of that stack. The
 
 ### License
 
-A new feature starts under LGPL-3.0-or-later, the license of every feature in the SPLENT catalog. `COPYING.LESSER` and `COPYING` hold the texts of the GNU Lesser General Public License and of the GNU General Public License it builds on, copied verbatim, and `pyproject.toml` declares them, so a release takes them to PyPI.
+A new feature starts under LGPL-3.0-or-later, the license SPLENT's own features use. `COPYING.LESSER` and `COPYING` hold the texts of the GNU Lesser General Public License and of the GNU General Public License it builds on, and `pyproject.toml` declares them, so a release takes them to PyPI.
 
 ```toml
 [project]
@@ -198,31 +136,18 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 ```
 
-A product that uses the feature can carry any license of its own, and changes to the feature itself stay under the LGPL. The feature is yours, though. To publish it under another license, replace both files and those two lines before the first release.
-
----
-
-## What happens next
-
-The feature is created locally and is **not** automatically added to any product. Typical next steps.
-
-```bash
-splent feature:add splent-io/splent_feature_billing    # Link to product, symlink, pip install -e, reload
-```
+A product that uses the feature can carry any license of its own, and changes to the feature itself stay under the LGPL. To publish your feature under another license, replace both files and those two lines before the first release.
 
 ---
 
 ## Requirements
 
-- The `<namespace>/<feature_name>` format is mandatory.
-- The namespace uses letters, digits, `-` and `_` and starts with a letter or digit. The name is `splent_feature_<name>`, where `<name>` starts with a lowercase letter and holds only lowercase letters, digits and `_` (no hyphens, `@`, `/` or `..`). Anything else is refused before a file is written, with `Invalid namespace '...'` or `Invalid feature name '...'`.
-- The feature must not already exist at the workspace root.
-
----
+- The `<namespace>/<feature_name>` format. The namespace uses letters, digits, `-` and `_` and starts with a letter or digit. The name is `splent_feature_<name>`, where `<name>` starts with a lowercase letter and holds only lowercase letters, digits and `_`. Anything else is refused before a file is written, with `Invalid namespace '...'` or `Invalid feature name '...'`.
+- No directory of that name at the workspace root. A directory left by a failed run is not completed, so remove it first.
 
 ## See also
 
-- [`feature:add`](/cli/feature/add). Link the new feature to the active product
-- [`feature:release`](/cli/feature/release). Publish the feature and auto-update its contract
-- [Feature anatomy](/foundations/feature-anatomy). Full directory structure reference
-- [Feature archetypes](/foundations/feature-anatomy/archetypes). When to use each type
+- [`feature:add`](/cli/feature/add). Link the new feature to the selected product
+- [`feature:clean`](/cli/feature/clean). Remove the scaffold you did not use
+- [`feature:release`](/cli/feature/release). Publish the feature
+- [Feature anatomy](/foundations/feature-anatomy). The full directory structure

@@ -10,76 +10,49 @@ nav_order: 4
 # feature:hook:remove
 {: .no_toc }
 
-Remove a template hook registration from a feature's `hooks.py`.
-{: .fs-4 .fw-300 }
+Removes a template hook from an editable feature. It deletes the `register_template_hook` call from `hooks.py` and the slot from the feature's contract, and keeps the callback unless you ask for it to go too.
 
 ---
 
-## Usage
+## Example
 
+Remove the registration and keep the function, to reuse it for another slot.
+
+```bash
+splent feature:hook:remove splent_feature_notes layout.sidebar
 ```
-splent feature:hook:remove <feature_ref> <slot> [--with-function] [-y]
+
+Remove the function too, without the confirmation prompt.
+
+```bash
+splent feature:hook:remove splent_feature_notes layout.sidebar --with-function -y
 ```
-
----
-
-## Arguments
-
-| Argument | Description |
-|----------|-------------|
-| `<feature_ref>` | Editable feature, `splent_feature_notes` or `splent-io/splent_feature_notes` |
-| `<slot>` | Hook slot name to remove, e.g. `layout.sidebar` |
-
----
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `--with-function` | Also remove the callback function definition from `hooks.py`. |
+| Argument or option | Description |
+|--------------------|-------------|
+| `<feature_ref>` | An editable feature, `splent_feature_notes` or `splent-io/splent_feature_notes` |
+| `<slot>` | The hook slot to remove, such as `layout.sidebar` |
+| `--with-function` | Also remove the callback's definition, with its decorators. |
 | `-y`, `--yes` | Skip the confirmation prompt. |
 
 ---
 
-## Examples
+## What it does
 
-Remove only the registration line, keep the function.
-
-```
-splent feature:hook:remove splent_feature_notes layout.sidebar
-```
-
-Remove the registration and delete the function body.
-
-```
-splent feature:hook:remove splent_feature_notes layout.sidebar --with-function -y
-```
-
----
-
-## Description
-
-This command does the following.
-
-1. Finds the `register_template_hook("<slot>", func)` line in `hooks.py` and removes it.
-2. If `--with-function`, also removes the function definition together with its decorators. The function is kept, with the warning `Function '<name>()' kept: it is still used elsewhere in hooks.py.`, when `hooks.py` still refers to it (for example another slot registered with the same callback).
-3. Removes the slot from `[tool.splent.contract.provides].hooks` only. `[tool.splent.contract.extensible].hooks`, comments and multi-line arrays are left intact.
-
-Without `--with-function`, the callback function remains in `hooks.py`, useful if you want to repurpose it or reattach it to a different slot later.
-
----
+1. Removes the `register_template_hook("<slot>", func)` line from `hooks.py`.
+2. With `--with-function`, removes the function too, unless `hooks.py` still refers to it (for instance another slot with the same callback). Then it keeps it and warns `Function '<name>()' kept: it is still used elsewhere in hooks.py.`
+3. Removes the slot from `[tool.splent.contract.provides].hooks`. `[tool.splent.contract.extensible].hooks`, comments and multi-line arrays are left intact.
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
-- The feature must be editable (no `@version` suffix).
-- The slot must be registered in `hooks.py`.
-- The feature is looked up at the workspace root (`<workspace>/<feature_name>/`), then at the legacy location `.splent_cache/features/<namespace>/<feature_name>/`. When it is in neither place, the command stops with `Editable feature not found: <name>`, the same message as [`feature:hook:add`](/cli/feature/hook-add).
-
----
+- A selected product (`SPLENT_APP`).
+- An editable feature, without an `@version` suffix, at the workspace root or in `.splent_cache/features/<namespace>/<feature_name>/`. Otherwise the command stops with `Editable feature not found: <name>`, as [`feature:hook:add`](/cli/feature/hook-add) does.
+- The slot registered in `hooks.py`.
 
 ## See also
 
-- [`feature:hooks`](/cli/feature/hooks). List current hooks
+- [`feature:hooks`](/cli/feature/hooks). List the current hooks
 - [`feature:hook:add`](/cli/feature/hook-add). Add a hook
-- [Template system](/framework/template-system)
+- [Template system](/framework/template-system). How hooks work at runtime

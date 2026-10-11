@@ -10,113 +10,75 @@ nav_order: 1
 # feature:contract
 {: .no_toc }
 
-Infer the feature contract from source code at any time. No release required.
-{: .fs-4 .fw-300 }
+Infers a feature's contract from its source code and compares it with the `[tool.splent.contract]` in its `pyproject.toml`. It is a dry run unless you pass `--write`, and it never bumps a version, tags or publishes. [`feature:release`](/cli/feature/release) writes the contract with the same `update_contract()`.
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="fcon-fig-title">
+  <title id="fcon-fig-title">What feature:contract reads, and what a dry run and a write produce</title>
+  <defs>
+    <marker id="fcon-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">SCANNED, TESTS LEFT OUT</text>
+  <rect x="20" y="40" width="190" height="244" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">
+    <text x="40" y="70">__init__.py</text>
+    <text x="40" y="96">routes.py</text>
+    <text x="40" y="122">models.py</text>
+    <text x="40" y="148">services.py</text>
+    <text x="40" y="174">hooks.py</text>
+    <text x="40" y="200">signals.py</text>
+    <text x="40" y="226">commands.py</text>
+    <text x="40" y="252">docker/</text>
+  </g>
+  <text x="40" y="272" font-size="11.5" fill="var(--fg-muted)">and every import</text>
+
+  <line x1="212" y1="162" x2="246" y2="162" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fcon-arrow)"/>
+
+  <rect x="250" y="40" width="240" height="244" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="370" y="68" text-anchor="middle" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">feature:contract</text>
+  <circle cx="278" cy="112" r="11" fill="var(--brand)"/>
+  <text x="278" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+  <text x="298" y="108" font-size="14" font-weight="600" fill="var(--fg-strong)">Infer</text>
+  <text x="298" y="126" font-size="12" fill="var(--fg-muted)">what it provides and needs</text>
+  <circle cx="278" cy="180" r="11" fill="var(--brand)"/>
+  <text x="278" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+  <text x="298" y="176" font-size="14" font-weight="600" fill="var(--fg-strong)">Merge</text>
+  <text x="298" y="194" font-size="12" fill="var(--fg-muted)">your _manual lists</text>
+  <circle cx="278" cy="248" r="11" fill="var(--brand)"/>
+  <text x="278" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+  <text x="298" y="244" font-size="14" font-weight="600" fill="var(--fg-strong)">Compare</text>
+  <text x="298" y="262" font-size="12" fill="var(--fg-muted)">with pyproject.toml</text>
+
+  <line x1="492" y1="88" x2="526" y2="88" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fcon-arrow)"/>
+  <line x1="492" y1="216" x2="526" y2="216" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fcon-arrow)"/>
+
+  <text x="530" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">RESULT</text>
+  <rect x="530" y="40" width="210" height="96" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="546" y="66" font-size="13" font-weight="600" fill="var(--fg-strong)">Dry run, the default</text>
+  <text x="546" y="90" font-size="12" fill="var(--fg-muted)">prints the contract</text>
+  <text x="546" y="108" font-size="12" fill="var(--fg-muted)">and what would change</text>
+  <rect x="530" y="148" width="210" height="136" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <text x="546" y="174" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">--write</text>
+  <text x="546" y="198" font-size="12" fill="var(--fg)">rewrites it, and keeps</text>
+  <text x="546" y="218" font-size="12" fill="var(--fg-muted)">description, env, category,</text>
+  <text x="546" y="236" font-size="12" fill="var(--fg-muted)">tags, the _manual lists</text>
+  <text x="546" y="254" font-size="12" fill="var(--fg-muted)">and every other section</text>
+</svg>
+<figcaption>The dry run shows exactly what a write would produce. A write replaces only what the scan infers.</figcaption>
+</figure>
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:contract <feature_ref> [--write]
-```
-
----
-
-## Examples
-
-Preview what the contract would look like (dry-run).
-
-```
+```bash
 splent feature:contract splent_feature_notes
 ```
 
-With org and version.
-
-```
-splent feature:contract splent-io/splent_feature_auth@v1.2.7
-```
-
-Without version (falls back to the last `splent_feature_auth@*` directory in the cache, in name order, which is not always the highest semver).
-
-```
-splent feature:contract splent_feature_auth
-```
-
-Infer and write to `pyproject.toml`.
-
-```
-splent feature:contract splent_feature_notes --write
-```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--write` | Write the inferred contract to `pyproject.toml`. Without this flag the command is read-only. |
-
----
-
-## Description
-
-`feature:contract` scans a feature's source code and infers its contract. It uses the same logic as `feature:release`, but is available **independently at any point**.
-
-The command does the following.
-
-1. Scans the feature source code (routes, models, hooks, services, imports, env vars), leaving its tests out.
-2. Shows the full inferred contract.
-3. Highlights any differences from what is currently written in `pyproject.toml`.
-4. If `--write` is passed, rewrites `[tool.splent.contract]` in `pyproject.toml`.
-
-No version bump. No git tag. No publish.
-
-{: .note }
-After writing the contract, the command checks if `config.py` is missing or stale and offers to run `feature:inject-config` to regenerate it. Missing variables are detected whatever style `config.py` reads them in (`os.getenv`, `os.environ.get` or `os.environ[...]`). A hand-written `config.py` is not offered for regeneration, because that would discard whatever else it does. The command names the missing variables and suggests adding them by hand or running `feature:inject-config <feature> --force`. On every run it also reports settings the feature reads with `os.getenv` but does not declare under `[tool.splent.config]` (credentials and framework variables such as `SPLENT_APP` are not reported).
-
-Entries you list under `requires.features_manual` and `provides.routes_manual` are merged into the inferred `requires.features` and `provides.routes`, for dependencies and routes a source scan cannot see. A feature that gates its views only with the framework's `role_required` imports nothing from auth, yet needs the `role` that auth gives every account, so it lists `auth` under `requires.features_manual`.
-
-A rewrite keeps what you wrote by hand in the contract (its `description`, `env`, `category`, `tags` and the two `_manual` lists) and every section below it that the contract does not own, such as `[tool.splent.config]`. Preserved values may contain any character, quotes and backslashes included, and are written back escaped. If `pyproject.toml` is not valid TOML, the command stops with exit code 1 after the source scan. It shows no diff and writes nothing.
-
-```
-Error: pyproject.toml is not valid TOML (<path>):
-  <error>
-```
-
-`feature:release` and the stale-contract refresh offered by `feature:xray` and `export:puml` refuse the same file with a different message, `<path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.`
-
-### Writing to a cached copy
-
-`--write` refuses a feature that resolves to a copy in `.splent_cache`, either a pinned `name@version` snapshot or a legacy unversioned clone. Products use those copies as fetched, so they are not edited in place. The command exits 1 with this message.
-
-```
-❌ <dir> is a copy in .splent_cache, which products use as fetched and which is not edited in place.
-   Run 'splent feature:unlock <name>' to create an editable copy at the workspace root, then write its contract there.
-```
-
-The dry run still works on cached copies. A write that fails for another reason prints `❌ Could not write <path>: <error>` and exits 1.
-
-### Feature resolution
-
-The command accepts features in multiple formats.
-
-| Input | Resolves to |
-|-------|-------------|
-| `splent_feature_notes` | The editable feature at the workspace root, `<workspace>/splent_feature_notes/`, when it exists |
-| `splent_feature_auth` | Otherwise a cached copy, `.splent_cache/features/splent_io/splent_feature_auth/`, or the last `splent_feature_auth@*` directory in name order (read-only for `--write`) |
-| `splent-io/splent_feature_auth` | Same, with explicit org (read-only for `--write` when it resolves to the cache) |
-| `splent-io/splent_feature_auth@v1.2.7` | Workspace root first, then that exact version in the cache (read-only for `--write` when it resolves to the cache) |
-
-### Shared logic with feature:release
-
-`feature:release` delegates contract updates to the same `update_contract()` function used by this command. This ensures contracts are always inferred consistently, whether during development or at release time.
-
----
-
-## Example output
-
-This is the dry run for the notes feature, whose contract is current.
+The dry run for the notes feature, whose contract is current.
 
 ```
   feature:contract — splent_feature_notes
@@ -154,12 +116,7 @@ This is the dry run for the notes feature, whose contract is current.
   ✅ Contract is already up to date.
 ```
 
-With `--write`, an up-to-date contract is not rewritten, but the command records
-the check, so `feature:xray` does not offer to refresh it afterwards. That offer
-appears when a source file (`.py` or `.html` outside `tests/` and `migrations/`)
-is newer than `pyproject.toml`.
-
-When changes are detected, the output lists them after the inferred contract. Here the source gained a blueprint variable and now allows its routes to be extended.
+When the source has changed, the changes follow the inferred contract. Here the source gained a blueprint variable and lets its routes be extended.
 
 ```
   Changes detected:
@@ -169,9 +126,50 @@ When changes are detected, the output lists them after the inferred contract. He
   Dry-run — run with --write to update pyproject.toml.
 ```
 
-With `--write` the last line becomes `✅ Contract written to pyproject.toml.`
+With `--write` the last line becomes `Contract written to pyproject.toml.`
+
+```bash
+splent feature:contract splent_feature_notes --write
+```
+
+Run it after you add a route, a hook slot or a dependency, and before [`product:validate`](/cli/product/validate), so other features and the validator read an accurate contract.
+
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--write` | Write the inferred contract to `pyproject.toml`. Without it the command only reads. |
 
 ---
+
+## What it does
+
+1. **Resolves the feature**, see [Feature resolution](#feature-resolution).
+2. **Scans the source code**, leaving the tests out, see [What is scanned](#what-is-scanned).
+3. **Merges** `requires.features_manual` into `requires.features` and `provides.routes_manual` into `provides.routes`, for dependencies and routes a scan cannot see.
+4. **Prints** the inferred contract and the changes against `pyproject.toml`.
+5. **With `--write`, rewrites** `[tool.splent.contract]`. An up-to-date contract is not rewritten, but the check is recorded, so [`feature:xray`](/cli/feature/xray) does not offer to refresh it. That offer appears when a source file (`.py` or `.html` outside `tests/` and `migrations/`) is newer than `pyproject.toml`.
+6. **Checks the settings.** On every run it reports settings the feature reads with `os.getenv` but does not declare under `[tool.splent.config]`, leaving out credentials and framework variables such as `SPLENT_APP`. After a write it also checks `config.py`, see [below](#configpy).
+
+A rewrite keeps what you wrote by hand in the contract (`description`, `env`, `category`, `tags` and the two `_manual` lists) and every section the contract does not own, such as `[tool.splent.config]`. Preserved values may hold any character, quotes and backslashes included, and are written back escaped.
+
+A feature that gates its views only with the framework's `role_required` imports nothing from auth, yet needs the `role` auth gives every account, so it lists `auth` under `requires.features_manual`.
+
+### `config.py`
+{: #configpy }
+
+After a write, a missing or stale `config.py` gets an offer to run [`feature:inject-config`](/cli/feature/inject-config). Missing variables are found whatever style `config.py` reads them in (`os.getenv`, `os.environ.get` or `os.environ[...]`). A hand-written `config.py` is never offered for regeneration, since that would discard whatever else it does. The command names the missing variables and suggests adding them by hand or running `feature:inject-config <feature> --force`.
+
+## Feature resolution
+
+| Input | Resolves to |
+|-------|-------------|
+| `splent_feature_notes` | The editable copy at the workspace root, `<workspace>/splent_feature_notes/`, when it exists |
+| `splent_feature_auth` | Otherwise `.splent_cache/features/splent_io/splent_feature_auth/`, or the last `splent_feature_auth@*` directory in name order, which is not always the highest version |
+| `splent-io/splent_feature_auth` | The same, in that namespace |
+| `splent-io/splent_feature_auth@v1.2.7` | The workspace root first, then that exact version in the cache |
+
+A copy in the cache can be read but not written, see [Special cases](#special-cases).
 
 ## What is scanned
 
@@ -181,58 +179,60 @@ With `--write` the last line becomes `✅ Contract written to pyproject.toml.`
 | `provides.blueprints` | Variables assigned a `BaseBlueprint(...)`, `Blueprint(...)` or `create_blueprint(...)` call in `__init__.py` |
 | `provides.models` | `class <Name>(db.Model)` in `models.py` |
 | `provides.commands` | `@click.command("name")` decorators in `commands.py` |
-| `provides.commands_help` | For each of those commands, its usage and a one line description, read from `commands.py` without importing it. The usage lists the `@click.argument` names in the order they are declared, in click's uppercase (`[NAME]` when optional, `NAME...` for `nargs=-1`), followed by `[OPTIONS]` when the command has any `@click.option`. The description is the first line of `short_help`, of `help`, or of the docstring, in that order. It is written as the table `[tool.splent.contract.provides.commands_help]`, and the marketplace shows it next to each command |
+| `provides.commands_help` | Each command's usage and one-line description, read from `commands.py` without importing it, as the table `[tool.splent.contract.provides.commands_help]`. The marketplace shows it next to each command. The usage lists the `@click.argument` names in declaration order, in click's uppercase (`[NAME]` when optional, `NAME...` for `nargs=-1`), then `[OPTIONS]` when the command has any `@click.option`. The description is the first line of `short_help`, `help` or the docstring, in that order |
 | `provides.hooks` | `register_template_hook("slot", func)` calls in `hooks.py` |
-| `provides.services` | `class <Name>(BaseService)` definitions in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py` |
-| `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` directory |
+| `provides.services` | `class <Name>(BaseService)` in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py` |
+| `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` |
 | `provides.signals` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | Locale directories in `translations/` |
-| `requires.features` | `import` / `from` statements referencing other `splent_feature_*` packages (comments and docstrings are ignored); `service_proxy("<Service>")` calls, resolved to the feature that registers that service; `ForeignKey("<table>.<column>")` targets in `models.py`, resolved to the feature whose model owns that table |
-| `requires.features_optional` | `service_proxy("<Service>")` calls used only inside a `try:` block that tolerates the service being absent, resolved the same way. The dependency is soft (see [Optional service use](#optional-service-use)) |
+| `requires.features` | `import` and `from` statements of other `splent_feature_*` packages (comments and docstrings ignored), `service_proxy("<Service>")` calls resolved to the feature that registers that service, and `ForeignKey("<table>.<column>")` targets in `models.py` resolved to the feature whose model owns the table |
+| `requires.features_optional` | `service_proxy("<Service>")` calls used only inside a `try:` that tolerates the service being absent, resolved the same way, see [Optional service use](#optional-service-use) |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.signals` | `connect_signal()` calls in `signals.py` |
 
 A `service_proxy` or `ForeignKey` target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service or table. A name two features provide is dropped rather than guessed.
 
-`requires.features`, `requires.features_optional` and `requires.env_vars` come from the feature's own code only. Every `.py` file under a `tests/` directory is left out, so a test that imports another feature to build its scenario (auth's tests create an account that owns an SPL with `spl_registry`) does not make that feature a requirement. A real dependency that no import shows belongs in `requires.features_manual`, which every rewrite keeps.
+`requires.features`, `requires.features_optional` and `requires.env_vars` come from the feature's own code. Every `.py` file under a `tests/` directory is left out, so a test that imports another feature to build its scenario does not make it a requirement. A real dependency no import shows belongs in `requires.features_manual`.
 
 ### Optional service use
 {: #optional-service-use }
 
-`service_proxy` returns a lazy proxy. Creating it never fails. Using it looks the service up, and an absent service raises `KeyError` there. A use counts as optional only inside a `try:` whose handler catches that error and does not raise again.
+`service_proxy` returns a lazy proxy that never fails on creation. Using it looks the service up, and an absent service raises `KeyError` there. A use is optional only inside a `try:` whose handler catches that error and does not raise again.
 
 - A bare `except:`, `except Exception`, `except BaseException`, `except LookupError` and `except KeyError` tolerate it, alone or in a tuple.
 - `except ValueError`, a `try:` with only `finally:`, and a handler that ends with `raise` (`raise`, `raise e` or `raise OtherError(...) from e`) tolerate nothing, so the use is a hard requirement.
-- For a proxy bound to a name (`team = service_proxy("TeamService")`), each use of the name decides. `team is None` and `team is not None` compare identities and never look the service up, so they are not uses. `if team:` does look it up, so it is one.
-- One hard use anywhere makes the service required, whatever the other uses are.
+- For a proxy bound to a name (`team = service_proxy("TeamService")`), each use of the name decides. `team is None` and `team is not None` compare identities and never look the service up, so they are not uses. `if team:` looks it up, so it is one.
+- One hard use anywhere makes the service required.
 
 `splent_feature_editions` reaches `TeamService` only inside such blocks, after a `team is not None` check, so its contract lists `team` under `features_optional`.
 
 ---
 
-## When to use it
+## Special cases
 
-| Situation | Command |
-|-----------|---------|
-| You added a new route and want other features to see it | `feature:contract --write` |
-| You registered a new hook slot | `feature:contract --write` |
-| You added a dependency on another feature | `feature:contract --write` |
-| You want to preview the contract before releasing | `feature:contract` (dry-run) |
-| You are about to run `product:validate` and want accurate contracts | `feature:contract --write` on each feature |
-
----
+- **`--write` on a copy in `.splent_cache`**, a pinned `name@version` snapshot or an unversioned clone. Products use those copies as fetched, so the command exits 1. The dry run still works.
+  ```
+  ❌ <dir> is a copy in .splent_cache, which products use as fetched and which is not edited in place.
+     Run 'splent feature:unlock <name>' to create an editable copy at the workspace root, then write its contract there.
+  ```
+- **`pyproject.toml` is not valid TOML.** It stops with exit code 1 after the scan, with no diff and nothing written.
+  ```
+  Error: pyproject.toml is not valid TOML (<path>):
+    <error>
+  ```
+  `feature:release` and the contract refresh that `feature:xray` and `export:puml` offer refuse the same file with `<path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.`
+- **A write that fails for another reason.** It prints `Could not write <path>: <error>` and exits 1.
+- **A feature in neither place.** It stops and suggests `splent feature:clone`.
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
-- The feature must exist at the workspace root (editable) or in `.splent_cache/features/` (cloned or synced). Otherwise the command stops and suggests `splent feature:clone`.
-
----
+- A selected product (`SPLENT_APP`).
+- The feature at the workspace root or in `.splent_cache/features/`.
 
 ## See also
 
-- [`feature:release`](/cli/feature/release). Full release pipeline (delegates to `update_contract()`)
+- [`feature:release`](/cli/feature/release). The release pipeline, which writes the contract too
 - [`product:validate`](/cli/product/validate). Compare contracts between features
 - [`feature:hooks`](/cli/feature/hooks). List registered hooks
-- [`export:puml`](/cli/export/puml). Generate diagrams from contracts
-- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature). Contract format reference
+- [`export:puml`](/cli/export/puml). Diagrams from contracts
+- [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature). The contract format

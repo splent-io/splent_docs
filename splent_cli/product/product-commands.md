@@ -10,19 +10,15 @@ nav_order: 15
 # product:commands
 {: .no_toc }
 
-List all CLI commands contributed by features in the active product.
+Lists the CLI commands the active product's features contribute. It boots the app and reads `app.extensions["splent_feature_commands"]`, which the framework fills while it loads the features.
 
 ---
 
-## Usage
+## Example
 
-```
+```bash
 splent product:commands
 ```
-
----
-
-## Example output
 
 ```
   Feature Commands
@@ -35,26 +31,13 @@ splent product:commands
   2 command(s) from 1 feature(s).
 ```
 
----
-
-## Description
-
-Reads the `app.extensions["splent_feature_commands"]` registry populated by the framework during feature loading, and displays all feature-contributed CLI commands in a formatted table.
-
-The table shows the following.
-
-| Column | Description |
-|--------|-------------|
-| Feature | Short feature name (without `splent_feature_` prefix). |
-| Command | Full invocation (e.g. `feature:mail config`). |
-| Flags | Options with their expected value type. Required flags are marked with `*`. |
-| Description | Short help text from the Click command. |
+`Feature` is the short name, without `splent_feature_`. `Flags` lists each option with its value type, and `*` marks a required one.
 
 ---
 
-## How features contribute commands
+## How a feature contributes commands
 
-Features define a `commands.py` module in their package with a `cli_commands` list.
+A feature defines `commands.py` with a `cli_commands` list.
 
 ```python
 # splent_feature_mail/commands.py
@@ -77,24 +60,18 @@ def mail_config():
 cli_commands = [mail_test, mail_config]
 ```
 
-The framework auto-discovers `commands.py` during feature loading and registers the commands. The CLI exposes them as subcommands under `feature:<name>`.
+The framework finds `commands.py` when it loads the feature, and the CLI exposes the commands under `feature:<name>`. [`feature:contract --write`](/cli/feature/contract) records them in the contract.
 
-```
+```bash
 splent feature:mail test --to user@example.com
 splent feature:mail config
 ```
 
----
+## Special cases
 
-## Notes
+- **A feature the product does not declare** contributes no commands. Only the features the product loads do.
+- **While the product is deployed**, feature commands run against the production app and database (see [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed)). That is how `splent feature:auth create-user admin@example.com --role admin` creates the first user of a production database. It asks for the password twice without echo, or reads `AUTH_NEW_USER_PASSWORD`, and refuses an email that already has an account. `splent feature:auth list-users`, `set-password` and `set-role` manage the accounts.
 
-- Requires a running Flask app context (the product must be configured).
-- Commands are only available when the feature is declared and loaded in the active product.
-- While the product is deployed to production, feature commands run against the production app and database (see [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed)). That is how `splent feature:auth create-user admin@example.com --role admin` creates the first user of a production database, which starts empty. It asks for the password twice without echo (or reads `AUTH_NEW_USER_PASSWORD`), and refuses an email that already has an account. `splent feature:auth list-users`, `set-password` and `set-role` manage the accounts.
-- The feature contract (`feature:contract --write`) auto-detects commands from `commands.py`.
+## Requirements
 
----
-
-## See also
-
-- [`feature:contract`](/cli/feature/contract). Infer and update the feature contract (includes commands).
+- A selected product (`SPLENT_APP`) whose app boots.

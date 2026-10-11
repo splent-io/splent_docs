@@ -10,76 +10,49 @@ nav_order: 8
 # cache:clear
 {: .no_toc }
 
-Delete feature cache entries (total or partial) and remove broken symlinks from products.
+Deletes feature entries from the cache, all of them or those of one namespace or one feature, then removes the broken feature links in every product. Use [`cache:prune`](/cli/cache/prune) instead to delete only what no product uses.
 
 ---
 
-## Usage
+## Example
 
 ```
-splent cache:clear [--namespace NAMESPACE] [--feature FEATURE] [--yes]
+splent cache:clear --feature splent_feature_auth@v1.0.0
 ```
-
-### Examples
-
-Clear the entire feature cache.
-
-```
-splent cache:clear
-```
-
-Clear only a specific namespace.
-
-```
-splent cache:clear --namespace splent_io
-```
-
-Clear all entries for a specific feature (all versions).
-
-```
-splent cache:clear --feature splent_feature_auth
-```
-
-Clear a specific feature within a namespace.
-
-```
-splent cache:clear --namespace splent_io --feature splent_feature_auth
-```
-
----
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--namespace` | Restrict deletion to the specified namespace (e.g. `splent_io`). `splent-io` and `splent_io` name the same namespace. It must be a plain namespace name. An empty value or a path such as `..` is rejected with a usage error (exit 2). |
-| `--feature` | Delete the cache entries of one feature. Accepted forms are a bare name (`splent_feature_auth`, editable plus every version), `name@version` (that version only) and `namespace/name[@version]` (only in that namespace). An empty value or a path is rejected with a usage error (exit 2). |
-| `--yes` | Skip the confirmation prompt. |
+| `--namespace NAMESPACE` | Only this namespace, such as `splent_io`. `splent-io` and `splent_io` are the same namespace. |
+| `--feature FEATURE` | Only this feature. A bare name (`splent_feature_auth`) takes the editable entry and every version, `name@version` takes that version, and `namespace/name[@version]` limits it to one namespace. |
+| `--yes` | Do not ask for confirmation. |
+
+An empty value or a path such as `..` in either option is a usage error (exit 2).
 
 ---
 
-## Scope resolution
+## What gets deleted
 
-When multiple options are combined, `--feature` takes priority and is applied within the `--namespace` if provided. When `--feature` includes a namespace that differs from `--namespace`, the command stops with a usage error. When no options are given, the entire cache is cleared.
-
-| Options used | Scope deleted |
+| Options | Deleted |
 |---|---|
-| (none) | Entire `.splent_cache/features/` |
-| `--namespace splent_io` | All entries under `splent_io/` |
-| `--feature splent_feature_auth` | `splent_feature_auth` and every `splent_feature_auth@<version>`, across all namespaces |
-| `--feature splent_feature_auth@v1.2.0` | Only `splent_feature_auth@v1.2.0`, across all namespaces |
-| `--feature splent-io/splent_feature_auth` | `splent_feature_auth` and every version, only under `splent_io/` |
-| `--namespace splent_io --feature splent_feature_auth` | The same entries, only under `splent_io/` |
+| (none) | The whole `.splent_cache/features/` |
+| `--namespace splent_io` | Everything under `splent_io/` |
+| `--feature splent_feature_auth` | `splent_feature_auth` and every `splent_feature_auth@<version>`, in every namespace |
+| `--feature splent_feature_auth@v1.2.0` | `splent_feature_auth@v1.2.0` only, in every namespace |
+| `--feature splent-io/splent_feature_auth` | `splent_feature_auth` and every version, under `splent_io/` only |
+| `--namespace splent_io --feature splent_feature_auth` | The same, under `splent_io/` only |
 
----
+A `--feature` that names a namespace other than `--namespace` is a usage error.
 
-## Description
+## What it does
 
-Asks for confirmation (unless `--yes`) and deletes the target cache entries. It then scans the `features/` directory of every product and removes every broken feature symlink it finds. That includes links broken for another reason, such as an editable link to a workspace folder that was moved. `product:resolve` or `product:derive` recreates any link you still need.
+1. Asks for confirmation, unless `--yes`.
+2. Deletes the entries one at a time. An entry it cannot delete, such as a root-owned file a container wrote, prints `Could not delete <namespace>/<entry>: <error>` and the others go on.
+3. Removes every broken feature link in every product's `features/`, including links broken for another reason, such as an editable checkout that moved. [`product:resolve`](/cli/product/resolve) or [`product:derive`](/cli/product/derive) recreates the ones you still need.
+4. Exits 1 when an entry was left, after `<n> cache entry/entries could not be deleted. Check the filesystem permissions (files written by a container may belong to root) and remove them by hand.`
 
-Only feature entries are touched. Cached SPL models under `.splent_cache/spls/` are left alone.
-
-Entries are deleted one at a time. If one cannot be removed (for example a root-owned file written by a container), the command prints `Could not delete <namespace>/<entry>: <error>` and keeps going. It still removes broken symlinks. After the summary `<n> cache entry/entries could not be deleted. Check the filesystem permissions (files written by a container may belong to root) and remove them by hand.` it exits with status 1. A symlink is never followed. A symlinked namespace named with `--namespace` is refused, `--feature` skips it, and clearing the whole cache only unlinks it.
+It never touches `.splent_cache/spls/` and never follows a symlink. A symlinked namespace named with `--namespace` is refused, `--feature` skips it, and clearing the whole cache only unlinks it.
 
 {: .warning }
-This operation is irreversible. Run `cache:status` or `cache:usage` first to confirm what will be removed. Use `cache:prune` instead if you only want to remove entries that are no longer referenced by any product.
+The deletion cannot be undone. Check what goes with [`cache:status`](/cli/cache/status) or [`cache:usage`](/cli/cache/usage) first. [`feature:clone`](/cli/feature/clone), or `product:resolve` for everything a product declares, downloads an entry again.

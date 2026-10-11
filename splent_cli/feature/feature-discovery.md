@@ -9,7 +9,7 @@ nav_order: 2
 
 # Feature Discovery
 
-These commands help you browse and understand the features in your product. Use them to inspect what is declared, check lifecycle states, explore load order, and compare contracts across features.
+Commands to browse and understand features, in your product or on the forge. Use them to see what is declared, check lifecycle states, read the load order and compare contracts.
 
 ---
 
@@ -17,10 +17,13 @@ These commands help you browse and understand the features in your product. Use 
 
 | Command | Description |
 |---------|-------------|
-| [`feature:list`](/cli/feature/list) | List features declared in the active product's `pyproject.toml` |
-| [`feature:status`](/cli/feature/status) | Show lifecycle state of all features. Supports `--integrity`, `--fix`, and `--timeline` flags. |
-| [`feature:order`](/cli/feature/order) | Show the topological load order resolved by UVL constraints |
+| [`feature:list`](/cli/feature/list) | List the features declared in the selected product's `pyproject.toml` |
+| [`feature:status`](/cli/feature/status) | Show the lifecycle state of every feature, with `--integrity`, `--fix` and `--timeline` |
+| [`feature:order`](/cli/feature/order) | Show the load order the UVL constraints resolve to |
 | [`feature:search`](/cli/feature/search) | Search features in the marketplace index, or live on the forge |
-| [`feature:versions`](/cli/feature/versions) | List all available versions of a feature on the forge and PyPI |
-| [`feature:xray`](/cli/feature/xray) | Deep-inspect a feature's internal structure and metadata |
-| [`product:validate`](/cli/product/validate) | Compare feature contracts across the product and report conflicts |
+| [`feature:info`](/cli/feature/info) | Show a feature's contract, dependencies and usage without cloning it |
+| [`feature:versions`](/cli/feature/versions) | List the versions of a feature on the forge and PyPI |
+| [`feature:xray`](/cli/feature/xray) | Inspect a feature's internal structure and metadata |
+| [`feature:compat`](/cli/feature/compat) | Compare the contracts of two features |
+| [`feature:impact`](/cli/feature/impact) | Show what a feature depends on and what depends on it |
+| [`product:validate`](/cli/product/validate) | Check every feature contract of the product against the others |

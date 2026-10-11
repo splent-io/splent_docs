@@ -10,37 +10,16 @@ nav_order: 4
 # feature:outdated
 {: .no_toc }
 
-Check if any pinned features have newer versions tagged on the git forge.
+Compares every pinned feature of the active product with the newest version tagged on the forge. With `--upgrade` it hands the outdated ones to [`feature:upgrade`](/cli/feature/upgrade).
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:outdated [--upgrade]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--upgrade` | Upgrade all outdated features in one run of `feature:upgrade`, to the newest versions that install together. |
-
----
-
-## Examples
-
-Check for updates.
-
-```
+```bash
 splent feature:outdated
-```
-
-Check and upgrade all at once.
-
-```
 splent feature:outdated --upgrade
 ```
-
-### Example output
 
 ```
   feature:outdated
@@ -63,42 +42,35 @@ splent feature:outdated --upgrade
   splent cache:prune                          clean old cached versions
 ```
 
----
-
-## Description
-
-Queries the tags API of the configured forge (`git.splent.io` by default) for each pinned feature and compares the current version against the latest available release using proper semver sorting.
-
-Status values.
-
 | Status | Meaning |
 |--------|---------|
-| `⬆ update` | A newer version is tagged on the forge. |
-| `✔ latest` | The pinned version is already the latest. |
-| `? unreachable` | Could not read the tags of this feature from the forge (or it has none). |
+| `⬆ update` | The forge has a newer tag |
+| `✔ latest` | The pinned version is the newest |
+| `? unreachable` | The tags could not be read, or there are none |
 
-When `--upgrade` is passed, the outdated features go to a single `feature:upgrade <feature>... --yes`, run with the same CLI. pip then resolves them as one set, together with the rest of the product, and the versions it plans can be lower than the newest tags when those do not install together. Only pinned features are checked, so editable ones are never pinned this way. The plan, the migrations each upgrade adds and the validation are those of [`feature:upgrade`](/cli/feature/upgrade). When that run does not upgrade every feature, the command prints `feature:upgrade did not upgrade every feature, see its plan above.` and exits 1.
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--upgrade` | Upgrade every outdated feature in one run of `feature:upgrade`, to the newest versions that install together. |
 
 ---
 
-## Notes
+## What it does
 
-- Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) to authenticate the forge API calls and avoid anonymous rate limits.
-- Only checks pinned features (with `@version`). Editable features are skipped.
-- The forge org is always queried in its dash form (`splent-io`), whether the product declares `splent_io/...` or `splent-io/...`.
-- To upgrade a single feature, use `feature:upgrade <feature>` directly.
+1. **Reads the tags** of each pinned feature (with `@version`) from the configured forge (`git.splent.io` by default). The organization is always asked in its dash form (`splent-io`), whatever spelling the product uses. Editable features are skipped.
+2. **Compares** the pinned version with the newest tag, sorted as semver.
+3. **With `--upgrade`**, runs `feature:upgrade <feature>... --yes` on the outdated features, with the same CLI. pip resolves them as one set with the rest of the product, so the planned versions can be lower than the newest tags. The plan, the migrations and the validation are those of [`feature:upgrade`](/cli/feature/upgrade). When not every feature is upgraded, it prints `feature:upgrade did not upgrade every feature, see its plan above.` and exits 1.
 
 ---
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
+- A selected product (`SPLENT_APP`).
+- `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) is optional and avoids the anonymous rate limit.
 
----
+## See also
 
-## Pairs well with
-
-- `feature:upgrade`. Upgrade one feature, several, or the whole product.
-- `feature:pin`. Pin editable features to their latest cached version.
-- `cache:prune`. Clean up old cached versions after upgrading.
-- `product:resolve`. Update symlinks after upgrading.
+- [`feature:upgrade`](/cli/feature/upgrade). Upgrade one feature, several, or the whole product
+- [`feature:pin`](/cli/feature/pin). Pin editable features to their newest cached version
+- [`cache:prune`](/cli/cache/prune). Remove old cached versions after upgrading

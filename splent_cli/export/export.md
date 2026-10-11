@@ -10,6 +10,8 @@ nav_order: 20
 # Export
 {: .no_toc }
 
-Commands for exporting product artifacts (diagrams, documentation, and other generated assets).
+Commands that export product artifacts such as diagrams. They write to `<product>/exports/<format>/` by default.
 
-All exports are saved to `<product>/exports/<format>/` by default.
+| Command | What it does |
+|---------|--------------|
+| [`export:puml`](/cli/export/puml) | PlantUML diagrams of the feature model, the models, the dependencies or the Docker topology |

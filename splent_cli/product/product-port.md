@@ -10,68 +10,34 @@ nav_order: 8
 # product:port
 {: .no_toc }
 
-Show the real URL and port where the active product is running.
+Prints the URL and port where the active product is running, read from the port Docker actually published.
 
 ---
 
-## Usage
+## Example
 
-Inspect default environment (resolved automatically).
-
-```
+```bash
 splent product:port
-```
-
-Inspect a specific environment.
-
-```
-splent product:port --env dev
 splent product:port --env prod
 ```
 
----
+## Options
 
-## Development environment
-
-In development, SPLENT prints the URL of the running product based on the published Docker port.
-
-If running inside the official Vagrant VM (the workspace has a `.vagrant` directory), SPLENT uses this host.
-
-- `10.10.10.10`
-
-Otherwise it uses this host.
-
-- `localhost`
+| Option | Description |
+|--------|-------------|
+| `--env dev\|prod` | The environment to inspect. Without it, `SPLENT_ENV` in `<product>/docker/.env`, and `dev` when unset. Both are normalised, so `production` is `prod`. |
 
 ---
 
-## Production environment
+## What it does
 
-In production mode, the command behaves the same. It selects the compose file for `prod` and prints the actual published port.
-
----
-
-## Description
-
-This command does the following.
-
-1. Reads the active product from the `SPLENT_APP` environment variable (set by `product:select`).
-2. Loads the product env file, `<product>/docker/.env`.
-3. Resolves the environment in this order. `SPLENT_ENV` is normalised like elsewhere (`production` is `prod`), and so is `--env`.
-   - `--env`
-   - `SPLENT_ENV` in the product `.env`
-   - otherwise `dev`
-4. Chooses the compose file from these candidates.
-   - `docker-compose.<env>.yml`
-   - `docker-compose.yml` (fallback)
-5. Finds the product web service. It is `<product>_web` (or `<product>_web_deploy` in a production compose file) when the compose file has it; otherwise it is the first service whose name contains the product name.
-6. Reads the published runtime ports from Docker (`docker ps`). The container is matched by its exact name, the service name, so a deployment running next to the dev stack does not report its production port. When the container publishes several ports, the one mapped to the app port `5000` is used.
-7. Prints the final URL.
-
----
+1. Loads `<product>/docker/.env` and resolves the environment.
+2. Reads `docker-compose.<env>.yml`, or `docker-compose.yml` when there is none.
+3. Finds the web service, `<product>_web` (or `<product>_web_deploy` in a production compose file), or else the first service whose name contains the product name.
+4. Reads the published ports with `docker ps`, matching the container by its exact name, so a deployment running next to the dev stack does not report its port. With several ports it takes the one mapped to `5000`, the app port.
+5. Prints the URL. The host is `10.10.10.10` when the workspace has a `.vagrant` directory, and `localhost` otherwise.
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
-- `<product>/docker/.env` must exist.
-- The product must be running (a container must exist with published ports).
+- A selected product (`SPLENT_APP`), with `<product>/docker/.env`.
+- The product running, with published ports.

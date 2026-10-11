@@ -10,24 +10,15 @@ nav_order: 11
 # make help
 {: .no_toc }
 
-List every available Make target with a one-line description.
+Lists every Make target with a one-line description. It is the default goal, so a bare `make` prints the same list. The list comes from the `## ` comment next to each target in the Makefiles, so a documented target shows up by itself.
 
 ---
 
-## Usage
+## Example
 
 ```
 make help
 ```
-
-`help` is the **default goal**, so a bare `make` (with no target) prints the same
-list instead of silently running setup.
-
-```
-make
-```
-
-## Output
 
 ```
 SPLENT CLI — host-side Make targets
@@ -45,9 +36,3 @@ SPLENT CLI — host-side Make targets
   setup          Full setup: ensure+validate .env, start Docker, enter CLI
   setup-rebuild  Tear down, rebuild images from scratch, re-enter (DESTRUCTIVE — asks first)
 ```
-
-## How it works
-
-The list is generated from the `## ` comments next to each target in the
-`Makefile`s, so it never goes stale. Adding a documented target makes it appear
-here automatically.

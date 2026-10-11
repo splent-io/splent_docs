@@ -10,7 +10,7 @@ nav_order: 4
 # Running tests
 {: .no_toc }
 
-CLI commands for running feature and product tests.
+`feature:test` runs a feature's tests inside the product's web container, and `product:test` runs them for whole products.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -34,9 +34,7 @@ splent feature:test --e2e                    # E2E only (needs running server)
 splent feature:test --load                   # Load only (needs running server)
 ```
 
-The default with no flags is **unit + integration + functional**.
-
-The tests run inside the product's web container, so start the product first (`splent product:up --dev`). Called from the CLI container, `feature:test` re-runs itself there.
+With no flag, unit, integration and functional tests run. Start the product first (`splent product:up --dev`), since `feature:test` re-runs itself in the product's web container.
 
 ---
 
@@ -48,7 +46,7 @@ splent product:test --product my_app             # Explicit product
 splent product:test --product app_a --product app_b --unit
 ```
 
-Delegates to `feature:test` for each product.
+It runs `feature:test` for each product.
 
 ---
 
@@ -62,7 +60,7 @@ Delegates to `feature:test` for each product.
 | `--e2e` | E2E (Selenium) | Running server |
 | `--load` | Load (Locust) | Running server |
 
-Without flags, the first three run. E2E and load need explicit flags because they require external services.
+Without flags the first three run. E2E and load need their flag, because they need a running server.
 
 ---
 

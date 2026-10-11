@@ -9,10 +9,135 @@ nav_order: 3
 # Feature loading
 {: .no_toc }
 
-The feature loading subsystem is responsible for taking the raw list of feature identifiers in `pyproject.toml`, sorting them into the correct dependency order, and integrating each one into the running Flask app.
+`FeatureManager` takes the features the product declares in `pyproject.toml`, orders them by the UVL model, checks their refinements and loads each one into the Flask app. It runs once per boot, as [step 13](/framework/application-initialization#13-features) of the factory.
 {: .fs-4 .fw-300 }
 
----
+<figure class="splent-figure">
+<svg viewBox="0 0 760 410" role="img" aria-labelledby="fl-fig-title">
+  <title id="fl-fig-title">How features are discovered and loaded</title>
+  <defs>
+    <marker id="fl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">READS</text>
+  <rect x="20" y="34" width="128" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="84" y="56" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">pyproject.toml</text>
+  <text x="84" y="74" text-anchor="middle" font-size="11" fill="var(--fg-muted)">declared features</text>
+  <rect x="168" y="34" width="128" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="232" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg-strong)">UVL model</text>
+  <text x="232" y="74" text-anchor="middle" font-size="11" fill="var(--fg-muted)">its constraints</text>
+  <rect x="316" y="34" width="128" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="380" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg-strong)">Contracts</text>
+  <text x="380" y="74" text-anchor="middle" font-size="11" fill="var(--fg-muted)">refines, extensible</text>
+  <rect x="464" y="34" width="128" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <text x="528" y="56" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">features/</text>
+  <text x="528" y="74" text-anchor="middle" font-size="11" fill="var(--fg-muted)">a link per feature</text>
+
+  <line x1="84" y1="88" x2="84" y2="112" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+  <line x1="232" y1="88" x2="232" y2="112" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+  <line x1="380" y1="88" x2="380" y2="112" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+  <line x1="528" y1="88" x2="528" y2="112" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+
+  <rect x="20" y="116" width="128" height="86" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <circle cx="40" cy="140" r="11" fill="var(--brand)"/>
+  <text x="40" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1</text>
+  <text x="58" y="145" font-size="13" font-weight="600" fill="var(--fg-strong)">Read</text>
+  <text x="34" y="170" font-size="11" fill="var(--fg-muted)">the feature list,</text>
+  <text x="34" y="188" font-size="11" fill="var(--fg-muted)">registries cleared</text>
+
+  <line x1="150" y1="159" x2="166" y2="159" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+
+  <rect x="168" y="116" width="128" height="86" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <circle cx="188" cy="140" r="11" fill="var(--brand)"/>
+  <text x="188" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2</text>
+  <text x="206" y="145" font-size="13" font-weight="600" fill="var(--fg-strong)">Order</text>
+  <text x="182" y="170" font-size="11" fill="var(--fg-muted)">Kahn sort by UVL,</text>
+  <text x="182" y="188" font-size="11" fill="var(--fg-muted)">refiner after base</text>
+
+  <line x1="298" y1="159" x2="314" y2="159" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+
+  <rect x="316" y="116" width="128" height="86" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <circle cx="336" cy="140" r="11" fill="var(--brand)"/>
+  <text x="336" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3</text>
+  <text x="354" y="145" font-size="13" font-weight="600" fill="var(--fg-strong)">Check</text>
+  <text x="330" y="170" font-size="11" fill="var(--fg-muted)">refinements valid,</text>
+  <text x="330" y="188" font-size="11" fill="var(--fg-muted)">no collisions</text>
+
+  <line x1="446" y1="159" x2="462" y2="159" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+
+  <rect x="464" y="116" width="128" height="86" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.6"/>
+  <circle cx="484" cy="140" r="11" fill="var(--brand)"/>
+  <text x="484" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">4</text>
+  <text x="502" y="145" font-size="13" font-weight="600" fill="var(--fg-strong)">Load</text>
+  <text x="478" y="170" font-size="11" fill="var(--fg-muted)">each feature,</text>
+  <text x="478" y="188" font-size="11" fill="var(--fg-muted)">one at a time</text>
+
+  <line x1="594" y1="159" x2="610" y2="159" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fl-arrow)"/>
+
+  <rect x="612" y="116" width="128" height="86" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <circle cx="632" cy="140" r="11" fill="var(--brand)"/>
+  <text x="632" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">5</text>
+  <text x="650" y="145" font-size="13" font-weight="600" fill="var(--fg-strong)">Finish</text>
+  <text x="626" y="170" font-size="11" fill="var(--fg-muted)">overrides applied,</text>
+  <text x="626" y="188" font-size="11" fill="var(--fg-muted)">marked active</text>
+
+  <line x1="528" y1="204" x2="528" y2="224" stroke="var(--brand)" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <rect x="20" y="226" width="720" height="166" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="36" y="248" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">EACH FEATURE, IN LOAD ORDER</text>
+
+  <rect x="36" y="258" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="54" cy="283" r="9" fill="var(--brand)"/>
+  <text x="54" y="287" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">a</text>
+  <text x="70" y="279" font-size="12" font-weight="600" fill="var(--fg-strong)">Find the copy</text>
+  <text x="70" y="296" font-size="10.5" fill="var(--fg-muted)">its features/ link</text>
+
+  <rect x="210" y="258" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="228" cy="283" r="9" fill="var(--brand)"/>
+  <text x="228" y="287" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">b</text>
+  <text x="244" y="279" font-size="12" font-weight="600" fill="var(--fg-strong)">Check src/</text>
+  <text x="244" y="296" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">src/&lt;org&gt;/&lt;name&gt;/</text>
+
+  <rect x="384" y="258" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="402" cy="283" r="9" fill="var(--brand)"/>
+  <text x="402" y="287" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">c</text>
+  <text x="418" y="279" font-size="12" font-weight="600" fill="var(--fg-strong)">Import</text>
+  <text x="418" y="296" font-size="10.5" fill="var(--fg-muted)">package, submodules</text>
+
+  <rect x="558" y="258" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="576" cy="283" r="9" fill="var(--brand)"/>
+  <text x="576" y="287" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">d</text>
+  <text x="592" y="279" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">inject_config</text>
+  <text x="592" y="296" font-size="10.5" fill="var(--fg-muted)">from config.py</text>
+
+  <rect x="36" y="322" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="54" cy="347" r="9" fill="var(--brand)"/>
+  <text x="54" y="351" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">e</text>
+  <text x="70" y="343" font-size="12" font-weight="600" fill="var(--fg-strong)">Model mixins</text>
+  <text x="70" y="360" font-size="10.5" fill="var(--fg-muted)">when it is a refiner</text>
+
+  <rect x="210" y="322" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="228" cy="347" r="9" fill="var(--brand)"/>
+  <text x="228" y="351" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">f</text>
+  <text x="244" y="343" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">init_feature</text>
+  <text x="244" y="360" font-size="10.5" fill="var(--fg-muted)">services, hooks, nav</text>
+
+  <rect x="384" y="322" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="402" cy="347" r="9" fill="var(--brand)"/>
+  <text x="402" y="351" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">g</text>
+  <text x="418" y="343" font-size="12" font-weight="600" fill="var(--fg-strong)">Blueprints</text>
+  <text x="418" y="360" font-size="10.5" fill="var(--fg-muted)">routes registered</text>
+
+  <rect x="558" y="322" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
+  <circle cx="576" cy="347" r="9" fill="var(--brand)"/>
+  <text x="576" y="351" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">h</text>
+  <text x="592" y="343" font-size="12" font-weight="600" fill="var(--fg-strong)">Context and i18n</text>
+  <text x="592" y="360" font-size="10.5" fill="var(--fg-muted)">and CLI commands</text>
+</svg>
+<figcaption>The features are ordered and their refinements checked before any feature loads. Then each one goes through the same eight steps, in load order.</figcaption>
+</figure>
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -22,66 +147,49 @@ The feature loading subsystem is responsible for taking the raw list of feature 
 
 ---
 
-## Overview
-
-The loading pipeline has 5 phases, each handled by a dedicated class.
-
-```
-FeatureManager                ← entry point (called from create_splent_app)
-    │
-    ├── 1. Parse     FeatureEntryParser       "org/name@vX.Y.Z" → FeatureRef
-    ├── 2. Resolve   FeatureLoadOrderResolver  topological sort via UVL and refines
-    ├── 3. Validate  FeatureStructureValidator  check src/ layout
-    ├── 4. Import    FeatureImporter           add to sys.path + import
-    └── 5. Integrate FeatureIntegrator         wire into Flask app
-```
-
----
-
 ## FeatureManager
 
 **File**. `managers/feature_manager.py`
-
-The public API. Called once per app startup.
 
 ```python
 FeatureManager(app, strict=False).register_features()
 ```
 
-### What it does
-
 1. Clears the process-global registries (nav items, assets, settings schemas, file access resolvers, search sources), so a product only sees what its own features register.
-2. Reads the features for the current `SPLENT_ENV` (`[tool.splent].features` plus `features_dev` or `features_prod`) from the active product's `pyproject.toml` via `PyprojectReader`.
-3. Reads every feature's `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` once (from the feature's `pyproject.toml`, or from the product's `splent.contracts.json` in a built image).
-4. Passes the raw feature strings and what each refiner refines to `FeatureLoadOrderResolver` to get a dependency-ordered list.
-5. Validates the declarations and populates the `RefinementRegistry`.
-6. Checks the refiners against each other and against their bases with `find_conflicts` (see [Collisions between refiners](#collisions-between-refiners)), before any feature loads.
-7. Instantiates `FeatureLoader` and calls `load(ref)` for each `FeatureRef` in order.
-8. Applies refiner template overrides, then the hook replacements that waited for the load to finish, and warns about declared hook overrides nobody applied.
-9. When `splent_cli` is installed, records each loaded feature as `active` in `splent.manifest.json`, only now that the whole boot has succeeded (see [Feature state](/foundations/sources-of-truth/feature-state)).
-
-### Parameters
+2. Reads the features for the current `SPLENT_ENV` (`[tool.splent].features` plus `features_dev` or `features_prod`) from the active product's `pyproject.toml`.
+3. Reads every feature's `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` once (see [where they come from](#refinementregistry)).
+4. Orders the features with `FeatureLoadOrderResolver`, passing what each refiner refines.
+5. Validates the refinements and fills the `RefinementRegistry`.
+6. Checks the refiners against each other and their bases (see [Collisions between refiners](#collisions-between-refiners)).
+7. Loads each feature in order with `FeatureLoader.load(ref)`.
+8. Applies the refiners' template overrides, then the hook replacements that waited for the load, and warns about declared hook overrides nobody applied.
+9. When `splent_cli` is installed, records each loaded feature as `active` in `splent.manifest.json`, once the whole boot has succeeded (see [Feature state](/foundations/sources-of-truth/feature-state)).
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `app` | (required) | Flask application instance |
-| `strict` | `True` (keyword only). `create_splent_app` passes `False` unless told otherwise | If `True`, a feature without `config.py`, `inject_config(app)`, `init_feature(app)` or any Blueprint, or with a Blueprint name that collides, raises `FeatureError`. If `False`, those are skipped. |
-
-### Methods
+| `app` | (required) | The Flask application |
+| `strict` | `True`, keyword only. `create_splent_app` passes `False` unless told otherwise | Turns an incomplete feature into a `FeatureError`, see [Error handling](#error-handling) |
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `register_features()` | `None` | Load and integrate all features into the Flask app |
-| `get_features()` | `list[str]` | Return raw feature strings from `pyproject.toml` without loading |
-| `FeatureManager.read_refines(product_dir, entries)` | `dict[str, str]` | Static. `{refiner package: base package}` for the given entries, read from the same sources as the boot, for callers that order features without booting (the CLI's `feature:order`, `db:seed`, `product:up`) |
+| `register_features()` | `None` | Load and integrate every feature |
+| `get_features()` | `list[str]` | The raw feature strings from `pyproject.toml`, without loading |
+| `FeatureManager.read_refines(product_dir, entries)` | `dict[str, str]` | Static. `{refiner package: base package}`, read from the same sources as the boot, for callers that order features without booting (`feature:order`, `db:seed`, `product:up`) |
 
 ---
 
-## FeatureRef
+## Feature entries
 
-**File**. `managers/feature_loader.py`
+`FeatureEntryParser` (`managers/feature_loader.py`) turns each entry string into a `FeatureRef`.
 
-Immutable value object representing a single feature reference.
+| Entry string | org | name | version |
+|--------------|-----|------|---------|
+| `splent-io/splent_feature_auth@v1.2.7` | `splent-io` | `splent_feature_auth` | `v1.2.7` |
+| `splent_feature_auth@v1.2.7` | `splent-io` (the default) | `splent_feature_auth` | `v1.2.7` |
+| `splent-io/splent_feature_auth` | `splent-io` | `splent_feature_auth` | `None` |
+| `splent_feature_auth` | `splent-io` (the default) | `splent_feature_auth` | `None` |
+
+An entry with a version is a pinned feature, read from a snapshot in the cache. One without is the editable working copy at the workspace root. See [Editable and pinned features](/foundations/editable-and-pinned).
 
 ```python
 @dataclass(frozen=True)
@@ -92,91 +200,50 @@ class FeatureRef:
     version: str    # "v1.2.7" or None (editable)
 ```
 
-### `import_name()`
-
-Returns the fully qualified Python import path.
-
-```python
-ref.import_name()  # → "splent_io.splent_feature_auth"
-```
+`ref.import_name()` returns the import path, `"splent_io.splent_feature_auth"`.
 
 ---
 
-## Phase 1. Parse (`FeatureEntryParser`)
+## Load order
 
-**File**. `managers/feature_loader.py`
-
-Converts raw `pyproject.toml` entry strings into `FeatureRef` objects.
-
-### Accepted formats
-
-| Entry string | Parsed result |
-|-------------|---------------|
-| `splent_feature_auth@v1.2.7` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.7` |
-| `splent-io/splent_feature_auth@v1.2.7` | org=`splent-io`, name=`splent_feature_auth`, version=`v1.2.7` |
-| `splent-io/splent_feature_auth` | org=`splent-io`, name=`splent_feature_auth`, version=`None` |
-| `splent_feature_auth` | org defaults to `splent-io`, version=`None` |
-
-The default namespace (`splent-io`) is used when no org is specified. Filesystem safety (`-` to `_`) is applied automatically to the org name.
-
-An entry with a version is a pinned feature, read from a snapshot in the cache, and an entry without one is an editable working copy at the workspace root. See [Editable and pinned features](/foundations/editable-and-pinned).
-
----
-
-## Phase 2. Resolve (`FeatureLoadOrderResolver`)
-
-**File**. `managers/feature_order.py`
-
-Reorders the raw feature list so that every dependency appears before the features that require it, and every refiner after the feature it refines.
+`FeatureLoadOrderResolver` (`managers/feature_order.py`) puts every dependency before the features that require it, and every refiner after the feature it refines.
 
 ```python
 FeatureLoadOrderResolver().resolve(features, uvl_path, refines={"splent_feature_editions": "splent_feature_events"})
 ```
 
-`refines` is keyword only and optional. `FeatureManager` fills it from the refinement metadata, and so does `MigrationManager`, so migrations run in the order features load.
+`refines` is optional and keyword only. `FeatureManager` and `MigrationManager` both fill it, so migrations run in the order features load.
 
-### Algorithm
+1. Parse the UVL file for the `{short name: package}` map (from the feature attribute blocks) and the implications (`A => B`, A requires B).
+2. Build a graph with an edge `B → A` for each `A => B`, and an edge from each base to its refiner, with or without a UVL.
+3. Run a stable Kahn sort, a min-heap seeded with the zero in-degree nodes, so independent features keep their `pyproject.toml` order. A cycle raises `FeatureError`.
+4. Return the raw entries reordered. `FeatureManager` parses each one just before loading it.
 
-1. Parse the UVL file to extract two things.
-   - A `{short_name → package_name}` mapping (from feature attribute blocks)
-   - Implication constraints (`A => B` means "A requires B")
-2. Build a directed graph. If `A => B`, add edge `B → A` (B must come before A). For each refiner in `refines`, add an edge from its base to it, with or without a UVL
-3. Run **stable Kahn's topological sort**.
-   - Use a min-heap seeded with all zero-in-degree nodes to preserve original order for independent features
-   - Detect cycles and raise `FeatureError` if found
-4. Return the raw entry strings, reordered. `FeatureManager` parses each one into a `FeatureRef` just before loading it
+This is the order `splent feature:order` shows and `db:seed` uses.
 
 ### Where the UVL comes from
 
-`FeatureManager` asks `splent_framework.utils.uvl_resolver.resolve_product_uvl()` for the model, and `MigrationManager` uses the same function, so migrations run in the same order features load. It looks **on disk only**, never downloads, in the same order as the CLI.
+`resolve_product_uvl()` in `splent_framework.utils.uvl_resolver` finds the model, for `FeatureManager` and `MigrationManager` alike. It looks on disk only, never downloads, in the same order as the CLI.
 
 1. The working copy, `<workspace>/splent_spl_<name without _spl>/` (or `splent_spl_<name>/`).
-2. The cache, `<workspace>/.splent_cache/spls/<name>@<version or DOI slug>/`, keyed on the product's `[tool.splent].spl` and `[tool.splent.spl_model]` pin. A cached copy whose `metadata.toml` records a different DOI is skipped.
-3. **(Legacy)** `[tool.splent.uvl].file`, read from `<product>/uvl/<file>`.
+2. The cache, `<workspace>/.splent_cache/spls/<name>@<version or DOI slug>/`, keyed on the product's `[tool.splent].spl` and `[tool.splent.spl_model]` pin. A cached copy whose `metadata.toml` records another DOI is skipped.
+3. A product copy at `<product>/uvl/<file>`, named by `[tool.splent.uvl].file`.
 
-See [UVL feature model](/foundations/sources-of-truth/uvl#location).
+See [UVL feature model](/foundations/sources-of-truth/uvl#location). Without a model, or without applicable constraints, the `pyproject.toml` order is kept, except that a refiner still moves after its base. When the product names its SPL and no model is on disk, a WARNING says features load in `pyproject.toml` order. A production image ships the model the product pins, as [The SPL model in the image](/cli/product/build#the-spl-model-in-the-image) explains, so there the warning means the build could not stage one. `splent product:sync-template <product> --docker` adds the staging step to a Dockerfile that lacks it.
 
-### Fallback
-
-If no UVL file exists or the file contains no applicable constraints, the original `pyproject.toml` declaration order is kept, except that a refiner listed before its base still moves after it.
-
-When the product names its SPL (`[tool.splent].spl`) and no model is found on disk, nor a product copy at `<product>/uvl/<[tool.splent.uvl].file>`, the resolver logs a WARNING saying features load in `pyproject.toml` order. A production image ships the model the product pins. `product:build` stages it in `docker/spl/` and the production Dockerfile copies it into `.splent_cache/spls/`, where this lookup finds it, as [The SPL model in the image](/cli/product/build#the-spl-model-in-the-image) explains. In an image the warning therefore only appears when the build could not stage a model, or for a product whose Dockerfile predates that step, which `splent product:sync-template <product> --docker` adds.
-
-### Cycle detection
+### Errors
 
 ```
 Circular dependency detected among features: ['auth', 'profile']. Review the 'constraints' section in your .uvl file.
 ```
 
-When refinements take part in the cycle, the message adds a sentence naming them. The same feature declared twice is reported as such, not as a cycle.
+When refinements take part in the cycle, the message adds a sentence naming them. A feature declared twice is reported as such.
 
 ```
 Duplicate features in the product: <package> is declared more than once: [entries]. Keep one entry per feature in pyproject.toml.
 ```
 
 ### Example
-
-Suppose the UVL has these constraints.
 
 ```uvl
 constraints
@@ -185,13 +252,7 @@ constraints
     reset => mail
 ```
 
-And suppose `pyproject.toml` declares this order.
-
-```
-redis, public, mail, confirmemail, auth, profile, reset
-```
-
-The resolved load order follows.
+With `pyproject.toml` declaring `redis, public, mail, confirmemail, auth, profile, reset`, the load order is this.
 
 ```
 1  redis
@@ -203,95 +264,74 @@ The resolved load order follows.
 7  reset           ← after mail
 ```
 
-This is the same order shown by `splent feature:order` and used by `db:seed`.
-
 ---
 
-## Phase 3. Validate (`FeatureStructureValidator`)
+## Loading one feature
 
-For each feature, checks that the resolved directory contains the following layout.
+`FeatureLoader.load(ref)` finds the feature's copy, checks it, imports it and hands it to `FeatureIntegrator`.
 
-```
-<feature_dir>/
-└── src/
-    └── <org_safe>/
-        └── <name>/
-```
+### Find the copy
 
-Returns `(src_root, org_ns_dir, pkg_dir)`. Raises `FeatureError` if the layout is wrong.
+`FeatureLinkResolver` looks under the product's `features/<org_safe>/` for `<name>@<version>`, or `<name>` for an editable entry.
 
----
-
-## Phase 4. Import (`FeatureImporter`)
-
-1. **Resolve symlink** (`FeatureLinkResolver`). Looks for the feature directory under the product's `features/<org_safe>/` directory. With a version it expects `<name>@<version>`; without one, `<name>`. When that path does not exist it takes the first `<name>@*` entry in sorted order, logging a warning if that is a different version. A pinned entry never falls back to the bare `<name>`. When nothing matches at all, or the layout check of phase 3 fails, `FeatureLoader` does not stop. It assumes the feature is pip-installed, as in a deployed image, skips the `sys.path` step and goes straight to the import, which works because pip already placed the package in `site-packages`. If that import fails too, the error names both causes, for example `Cannot import splent_io.splent_feature_auth: No module named ... No usable local copy either: Missing src/ in feature: <link path>`. After the import the loader checks which copy ran. If the package came from a local directory other than the product link (a broken link, or another copy imported first, such as the editable checkout at the workspace root), it logs a warning that names both paths, and with `strict=True` it raises `FeatureError`. A package from `site-packages`, as in a built image, is not reported. A feature that `SPLENT_FEATURE_SOURCES` names is taken from the directory it gives instead, as [described below](#feature-sources).
-2. **Add to sys.path**. Inserts `src_root` into `sys.path` so that `import splent_io.splent_feature_auth` works. `NamespaceManager` has already inserted the same `src_root` for every declared feature at startup, before any feature was imported, so this step is normally a no-op. It remains for a loader used on its own. Undeclared features are never put on `sys.path`.
-3. **Import the package**. Imports the feature root package via `importlib.import_module(ref.import_name())`.
-4. **Import submodules**. Attempts to import conventional submodules in order (`routes`, `models`, `hooks`, `signals`). A submodule that does not exist is skipped, in either mode. A submodule that exists but fails to import (for example `routes.py` importing a package nobody installed) raises `FeatureError` naming the missing module.
+- When that path is missing it takes the first `<name>@*` entry in sorted order, with a warning if that is another version. A pinned entry never falls back to the bare `<name>`.
+- When nothing matches, or the layout check fails, the loader assumes a pip-installed package, as in a built image, and imports it directly. If that import fails too, the error names both causes, for example `Cannot import splent_io.splent_feature_auth: No module named ... No usable local copy either: Missing src/ in feature: <link path>`.
+- After the import it checks which copy ran. A package from a local directory other than the product link (a broken link, or the editable checkout imported first) logs a warning naming both paths, and with `strict=True` raises `FeatureError`. A package from `site-packages` is not reported.
 
 ### A copy named by `SPLENT_FEATURE_SOURCES`
 {: #feature-sources }
 
-`SPLENT_FEATURE_SOURCES` names, for one or more features, the directory to load instead of the product's link. Its value is a comma separated list of `name=directory` pairs, the directory being the feature's root, the one that holds `src/`.
+`SPLENT_FEATURE_SOURCES` names, for one or more features, the directory to load instead of the product's link. The value is a comma separated list of `name=directory` pairs, the directory being the feature's root, the one that holds `src/`.
 
 ```
 SPLENT_FEATURE_SOURCES=splent_feature_auth=/workspace/splent_feature_auth
 ```
 
-A feature named there skips the link lookup of step 1 and loads from that directory. A path that is not a directory is treated like a missing link. The feature is imported from wherever Python finds it, as in step 1, so a typo quietly runs another copy. The message `SPLENT_FEATURE_SOURCES names <path> for <feature>, which is not a directory` only appears, after `No usable local copy either`, when that import fails as well. Features it does not name load through their link as usual.
+A named feature skips the link lookup and loads from that directory. A path that is not a directory is treated like a missing link, and the feature is imported from wherever Python finds it, so a typo quietly runs another copy. The message `SPLENT_FEATURE_SOURCES names <path> for <feature>, which is not a directory` appears only, after `No usable local copy either`, when that import fails as well.
 
-Nobody sets it by hand. [`feature:test`](/cli/feature/test#which-copy-is-tested) sets it for the feature whose suite it runs, so the app under test imports the same copy the tests come from, usually the editable working copy, even when the product pins another version of that feature. Without it the tests of a working copy ran against the app built from the pinned snapshot, and a fix looked broken until it was released.
+Nobody sets it by hand. [`feature:test`](/cli/feature/test#which-copy-is-tested) sets it for the feature whose suite it runs, so the app under test imports the copy the tests come from, usually the editable working copy, even when the product pins another version.
 
----
+### Check the layout and import
 
-## Phase 5. Integrate (`FeatureIntegrator`)
+`FeatureStructureValidator` checks for `<feature_dir>/src/<org_safe>/<name>/` and raises `FeatureError` when it is missing. `FeatureImporter` then does three things.
 
-The integration phase wires each feature into the running Flask app. `FeatureIntegrator.integrate()` runs these steps in this fixed order.
+1. Adds `src/` to `sys.path`. [`NamespaceManager`](/framework/application-initialization#1-namespaces) already did this for every declared feature at startup, so this matters only for a loader used on its own. Undeclared features never reach `sys.path`.
+2. Imports the package, `importlib.import_module(ref.import_name())`.
+3. Imports the conventional submodules `routes`, `models`, `hooks` and `signals`. A missing one is skipped, in either mode. One that exists but fails to import raises `FeatureError` naming the missing module.
 
-### 5a. Config injection (`inject_config`)
+### Integrate
 
-Calls `<feature>.config.inject_config(app)` if a `config.py` exists. This lets features set `app.config` values before anything else runs. Every key it adds or changes is traced (`app.extensions["splent_config_trace"]`), which is what [`product:config`](/cli/product/config) shows.
+`FeatureIntegrator.integrate()` runs these steps in this order.
 
-### 5b. Model extensions
-
-When the feature being integrated is a refiner, applies the model mixins it declares in `[tool.splent.refinement.extends].models` to the base feature's models, looked up inside the base's package. Each mixin comes from the refiner's own `models` module, already imported from the copy the product pinned. This runs after the base has fully loaded and before the refiner's `init_feature`. A mixin that cannot be imported logs a warning (with `strict=True` it raises `FeatureError`). An attribute that collides with another refiner's or with the base model raises `FeatureError` and nothing of that mixin is applied. Applying the same mixin again from the same refiner is a no-op. This is how refinement features add columns or methods to models owned by other features without modifying the original code.
-
-### 5c. Feature init (`init_feature`)
-
-Calls `<feature>.init_feature(app)` if the function is present in `__init__.py`. This is the feature's main startup hook, used to register services, template hooks and navigation, and to initialize extensions.
-
-### 5d. Service overrides
-
-Logs the service overrides this feature makes when it is a refiner. The override itself already happened in 5c. The refiner's `init_feature()` calls `refine_service()` with the name of the base's service, which it must declare in `overrides.services`, and load order guarantees the refiner runs after the base.
-
-### 5e. Blueprint registration
-
-First imports the route modules that refiners declared for this feature in `[tool.splent.refinement.extends].routes`, so their routes reach the blueprint before it is registered. Then finds the feature's own `Blueprint` instances (those whose import name is the feature package or one of its submodules) in the root module and the already-imported submodules, and registers them with `app.register_blueprint(bp)`. A blueprint that `routes.py` re-imports from `__init__.py` is the same object and is registered once, so it is not a collision. A blueprint imported from another feature is left to the feature that owns it. Once the blueprint is registered, a rule a refiner added that repeats a rule of the base or of another refiner, for an overlapping HTTP method, raises `FeatureError` (`HEAD` and `OPTIONS` do not count). So does an extended blueprint that fails to register, in non-strict mode too.
-
-### 5f. Context variables, translations and commands
-
-Collects `inject_context_vars` (called later, on every render), registers the feature's `translations/` directory with Flask-Babel, and registers the CLI commands the feature contributes.
+| Step | What happens |
+|------|--------------|
+| 5a. Config injection | Calls `<feature>.config.inject_config(app)` if `config.py` exists. Every key it adds or changes is traced (`app.extensions["splent_config_trace"]`), which [`product:config`](/cli/product/config) shows |
+| 5b. Model extensions | For a refiner, applies the mixins in `[tool.splent.refinement.extends].models` to the base's models. Each mixin comes from the refiner's own `models` module. A mixin that cannot be imported logs a warning (`FeatureError` with `strict=True`). An attribute that collides with another refiner's or the base model's raises `FeatureError` and nothing of that mixin is applied. Applying the same mixin again is a no-op |
+| 5c. Feature init | Calls `<feature>.init_feature(app)` if present, the feature's main startup hook. It registers services, template hooks and navigation, and initializes extensions |
+| 5d. Service overrides | Logs the service overrides of a refiner. The override itself happened in 5c, when `init_feature` called `refine_service()` for a service declared in `overrides.services` |
+| 5e. Blueprints | Imports the route modules refiners declared for this feature in `extends.routes`, then registers the feature's own `Blueprint` instances (those whose import name is the feature package or a submodule). A blueprint `routes.py` re-imports from `__init__.py` is registered once. A refiner rule that repeats a rule of the base or another refiner, for an overlapping method (not `HEAD` or `OPTIONS`), raises `FeatureError`, and so does an extended blueprint that fails to register |
+| 5f. Context, translations, commands | Collects `inject_context_vars` (called on every render, not now), registers the feature's `translations/` with Flask-Babel and registers its CLI commands |
 
 ---
 
-## RefinementRegistry
+## Refinements
 
-The `RefinementRegistry` is populated by `FeatureManager` **after** the load order is resolved and **before** any feature is loaded, and it is read **during** the integrate phase (steps 5b, 5d and 5e) and after it (template overrides).
+### RefinementRegistry
 
-For every feature in the product, the framework reads `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` from the first source that has them.
+`FeatureManager` fills the registry after the load order is resolved and before any feature loads. The integrate phase reads it (5b, 5d, 5e), and so does the post-load step that applies template overrides. For every feature it reads `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` from the first source that has them.
 
-1. The feature's own `pyproject.toml`, through its link under `<product>/features/`. An editable (unversioned) entry with no link falls back to `<WORKING_DIR>/<name>/pyproject.toml`, while a pinned entry never does, because that directory is the editable working copy.
-2. The product snapshot `<product>/splent.contracts.json`, which `product:build` writes because a built image ships the features as installed packages without their `pyproject.toml`.
+1. The feature's own `pyproject.toml`, through its link under `<product>/features/`. An editable entry with no link falls back to `<WORKING_DIR>/<name>/pyproject.toml`. A pinned entry never does, because that directory is the editable working copy.
+2. The product's `splent.contracts.json`, which [`product:build`](/cli/product/build) writes, because a built image ships features as installed packages without their `pyproject.toml`.
 
-It then validates the refinements against the extensible contracts (see [Validation](/foundations/extensibility/validation)) and refuses to start with `FeatureError` if any rule fails. A declaration with the wrong shape is reported the same way, with the feature and the key path, for example `splent_feature_x: refinement.extends.models[0] is missing "mixin"`.
+It validates the refinements against the extensible contracts (see [Validation](/foundations/extensibility/validation)) and refuses to start with `FeatureError` when a rule fails. A declaration with the wrong shape is reported with the feature and the key path, for example `splent_feature_x: refinement.extends.models[0] is missing "mixin"`.
 
-The registry is read-only during loading. No feature can modify it at runtime. While the features load, it is in a loading state, during which hook replacements are queued and applied once the last feature has loaded.
+No feature can modify the registry. While features load, hook replacements are queued and applied once the last feature has loaded.
 
 ### Collisions between refiners
 
-With the registry filled and before the first feature loads, `FeatureManager` collects what every refiner brings (`refinement/facts.py`). Declarations come from the registry, what each mixin adds from the imported mixin class, what each base model defines from the imported model class, and the template files from the `templates/` folder found through each package. It passes them to `find_conflicts` (`refinement/conflicts.py`), the same rules the CLI runs in `product:validate`. Any conflict raises one `FeatureError` headed `The refiners of this product collide, so it cannot start.`, in strict and non-strict mode alike. The rules are listed in [Validation](/foundations/extensibility/validation#collisions-between-refiners).
+Before the first feature loads, `FeatureManager` collects what every refiner brings (`refinement/facts.py`). The declarations come from the registry, the attributes each mixin adds and each base model defines from the imported classes, and the template files from each package's `templates/`. It passes them to `find_conflicts` (`refinement/conflicts.py`), the rules `product:validate` also runs. Any conflict raises one `FeatureError` headed `The refiners of this product collide, so it cannot start.`, in strict and non-strict mode alike. The rules are in [Validation](/foundations/extensibility/validation#collisions-between-refiners).
 
-To read the mixins and models this early, the boot puts the `src/` of every declared feature on `sys.path` and imports `<refiner>.models` and `<base>.models` from the product's own copies. That runs a refiner's package `__init__` before its base has loaded. What it registers at import time stays registered, and a hook replacement it asks for waits until all features have loaded. A module that cannot be imported this early logs a WARNING and is left out of the check, and the loader reports the error in its turn.
+To read mixins and models this early, the boot imports `<refiner>.models` and `<base>.models` from the product's copies. That runs a refiner's package `__init__` before its base has loaded. What it registers at import time stays registered, and a hook replacement it asks for waits for the end of the load. A module that cannot be imported this early logs a WARNING and is left out of the check, and the loader reports the error in its turn.
 
 ### splent.contracts.json
 
@@ -306,23 +346,31 @@ To read the mixins and models this early, the boot puts the `src/` of every decl
  }}
 ```
 
-Keys are package names. `refinement` is the `[tool.splent.refinement]` table and `extensible` is the `[tool.splent.contract.extensible]` table, as JSON with the same keys (`refines`, `overrides.services`/`templates`/`hooks`, `extends.models`/`routes`). Both are optional, and a feature listed with neither declares nothing. A snapshot whose `entry` names another version than the product declares logs a warning asking to rebuild. An unknown `format`, or a file that is not valid JSON, is a `FeatureError` with `strict=True` and a warning (snapshot ignored) otherwise.
+Keys are package names. `refinement` and `extensible` are the two TOML tables as JSON, with the same keys, and both are optional.
 
-Features found in neither source are listed in one WARNING ("No refinement metadata found for N feature(s): ... product:build writes this metadata to splent.contracts.json in the product directory."). Their template overrides, hook replacements and model extensions are then not applied. With `strict=True` this is a `FeatureError`.
+| Situation | Result |
+|-----------|--------|
+| An `entry` with another version than the product declares | A warning asking to rebuild |
+| An unknown `format`, or invalid JSON | `FeatureError` with `strict=True`, otherwise a warning and the snapshot is ignored |
+| Features found in neither source | One WARNING, `No refinement metadata found for N feature(s): ... product:build writes this metadata to splent.contracts.json in the product directory.` Their template overrides, hook replacements and model extensions are not applied. `FeatureError` with `strict=True` |
+
+### Template overrides
+
+A refiner overrides a template of its base by declaring the path in `[tool.splent.refinement.overrides] templates` and shipping a file at the same relative path in its own `templates/`. Flask searches blueprint folders in registration order, and the base registers first, so once every feature has loaded the framework inserts a loader (`refinement/templates.py`) that serves only the declared paths from the refiner's `templates/`.
+
+The resulting search order is the product's templates, then the declared overrides, then Flask's blueprint loader. A file the refiner ships without declaring it follows the normal blueprint order. The boot refuses an undeclared file that the base also ships (`undeclared-template`), and a declared path the refiner does not ship (`missing-template`).
 
 ---
 
 ## Service locator
 
-The framework provides a lightweight service locator for cross-feature service resolution.
+Features register services by name in `init_feature(app)`, and other features look them up by that name, so a refiner can replace one without its callers knowing. [Service locator](/foundations/extensibility/service-locator) covers it in full.
 
 | Function | Description |
 |----------|-------------|
-| `register_service(app, name, cls)` | Register a service class under a string name |
-| `get_service_class(app, name)` | Look up the current class for a service name |
-| `service_proxy(name)` | A lazy proxy. On every attribute access it looks up the registered class again and builds a new instance, so refinement overrides apply and services must keep no state between calls. It needs an application context, not a request |
-
-Features register their services during `init_feature(app)`.
+| `register_service(app, name, cls)` | Register a service class under a name |
+| `get_service_class(app, name)` | The current class for a name |
+| `service_proxy(name)` | A lazy proxy. Every attribute access looks the class up again and builds a new instance, so refinement overrides apply and services keep no state between calls. It needs an application context, not a request |
 
 ```python
 from splent_framework.services.service_locator import register_service
@@ -331,8 +379,6 @@ def init_feature(app):
     register_service(app, "AuthenticationService", AuthenticationService)
 ```
 
-Other features (or the product) retrieve the class by name.
-
 ```python
 from flask import current_app
 from splent_framework.services.service_locator import get_service_class
@@ -340,25 +386,14 @@ from splent_framework.services.service_locator import get_service_class
 AuthService = get_service_class(current_app, "AuthenticationService")
 ```
 
-When a refinement feature overrides a service (by registering its replacement under the same name), the locator transparently returns the refined class. Callers do not need to know whether a refinement is active.
-
----
-
-## Template override
-
-A refiner overrides a template of its base by declaring the path in `[tool.splent.refinement.overrides] templates` and shipping a file at the same relative path in its own `templates/` directory.
-
-Flask searches blueprint template folders in registration order, so the first registered wins, and a refiner loads **after** its base. Once all features are loaded, the framework therefore inserts a loader (`refinement/templates.py`) that serves **only the declared paths** from the refiner's `templates/` folder, found through the refiner's package rather than a blueprint name. The resulting order is the product's own templates first, then the declared overrides, then Flask's blueprint loader. A file the refiner ships without declaring it follows the normal blueprint order. The boot refuses one that its base also ships (`undeclared-template`), and a declared path the refiner does not ship (`missing-template`).
-
 ---
 
 ## Feature hooks reference
 
-These are the hooks the framework calls during feature loading. Define them in your feature's `__init__.py` and `config.py`.
-
-### `__init__.py`
+The framework calls these during loading. They live in the feature's `__init__.py` and `config.py`.
 
 ```python
+# __init__.py
 from splent_framework.blueprints.base_blueprint import create_blueprint
 
 # Expected: at least one Blueprint (a warning without it, an error with strict=True)
@@ -376,54 +411,50 @@ def inject_context_vars(app):
     }
 ```
 
-`create_blueprint(__name__)` names the blueprint after the feature (`splent_io.splent_feature_auth` becomes `auth`), which is the name every `url_for("auth.login")` call and the `auth.assets` route rely on. Constructing `BaseBlueprint("splent_feature_auth", __name__)` by hand gives it another name and breaks both.
-
-### `config.py`
-
 ```python
-# Called before init_feature, before blueprints are registered
+# config.py, called before init_feature and before blueprints are registered
 # (required when strict=True)
 def inject_config(app):
     app.config["SESSION_TYPE"] = "redis"
     app.config["SESSION_REDIS"] = redis.from_url(os.getenv("REDIS_URL"))
 ```
 
-### Hook call order
-
-```
-inject_config(app)            ← config.py              (5a)
-model mixins applied          ← RefinementRegistry      (5b, when this feature is a refiner)
-init_feature(app)             ← __init__.py             (5c)
-service overrides logged      ← RefinementRegistry      (5d)
-refiner route modules imported ← RefinementRegistry     (5e, when this feature is a base)
-register_blueprint(bp)        ← framework, per Blueprint (5e)
-inject_context_vars(app)      ← __init__.py, called later on every render (5f)
-```
-
-`inject_context_vars` is not called during feature loading. It is collected into `app.context_processors` and called with `app` on every render as part of the context processor pipeline.
+`create_blueprint(__name__)` names the blueprint after the feature (`splent_io.splent_feature_auth` becomes `auth`), the name every `url_for("auth.login")` and the `auth.assets` route rely on. `BaseBlueprint("splent_feature_auth", __name__)` by hand gives it another name and breaks both. `inject_context_vars` is not called during loading. It joins `app.context_processors` and runs on every render.
 
 ---
 
 ## Error handling
 
-All errors during feature loading raise `FeatureError` (importable from `splent_framework.managers.feature_loader`).
+Every loading error raises `FeatureError`.
 
 ```python
 from splent_framework.managers.feature_loader import FeatureError
 ```
 
-In `strict=False` mode, `FeatureError` is raised only for hard failures (a feature that is neither linked under `features/` nor importable as a pip-installed package, an import error, an exception inside `inject_config` or `init_feature`, a refinement that fails validation, two refiners that collide, a `config.py` that imports a package that is not installed (the error names the package), a refiner route module that cannot be imported, a feature `pyproject.toml` that is not valid TOML (the error names the feature and the file)). A `commands.py` that needs a missing package logs a warning naming it, and the feature loads without its commands. A missing `config.py` or `init_feature` is skipped, and a feature with no Blueprint loads with a warning in the log.
-
-In `strict=True` mode, a missing `config.py`, `inject_config(app)`, `init_feature(app)`, a feature with no Blueprint, a Blueprint name collision (two different Blueprint objects with the same name; the feature blueprint re-imported by `routes.py` is not one), a declared model mixin that cannot be imported, or a feature package loaded from a copy other than its product link also raises `FeatureError`. A missing conventional submodule (`routes`, `models`, `hooks`, `signals`) is never an error.
+| Situation | `strict=False` | `strict=True` |
+|-----------|----------------|---------------|
+| A feature neither linked under `features/` nor importable as an installed package | `FeatureError` | `FeatureError` |
+| An import error, or an exception in `inject_config` or `init_feature` | `FeatureError` | `FeatureError` |
+| A refinement that fails validation, or two refiners that collide | `FeatureError` | `FeatureError` |
+| A `config.py` that imports a missing package (the error names it) | `FeatureError` | `FeatureError` |
+| A refiner route module that cannot be imported | `FeatureError` | `FeatureError` |
+| A feature `pyproject.toml` that is not valid TOML (the error names the feature and file) | `FeatureError` | `FeatureError` |
+| A `commands.py` that needs a missing package | Warning, the feature loads without its commands | Same |
+| A missing `config.py`, `inject_config(app)` or `init_feature(app)` | Skipped | `FeatureError` |
+| A feature with no Blueprint | Warning | `FeatureError` |
+| Two different Blueprint objects with the same name | The second is not registered | `FeatureError` |
+| A declared model mixin that cannot be imported | Warning | `FeatureError` |
+| A feature package loaded from another copy than its product link | Warning | `FeatureError` |
+| A missing `routes`, `models`, `hooks` or `signals` submodule | Skipped | Skipped |
 
 ---
 
 ## See also
 
-- [`feature:order`](/cli/feature/order). CLI command that uses `FeatureLoadOrderResolver`
-- [`feature:xray`](/cli/feature/xray). Inspect extension points, hooks, and refinements
-- [`db:seed`](/cli/database/seed). Runs seeders in the same topological order
+- [`feature:order`](/cli/feature/order). The load order, from `FeatureLoadOrderResolver`
+- [`feature:xray`](/cli/feature/xray). Extension points, hooks and refinements
+- [`db:seed`](/cli/database/seed). Runs seeders in the same order
 - [Application initialization](/framework/application-initialization). Where `FeatureManager` is called
-- [Architecture layers](/framework/architecture-layers). `BaseBlueprint` used in every feature
+- [Architecture layers](/framework/architecture-layers). `BaseBlueprint`, used by every feature
 - [Extensibility](/foundations/extensibility). Refinement features, service overrides, template hooks
-- [`feature:contract`](/cli/feature/contract). Update `inject_context_vars` and contract at any time during development
+- [`feature:contract`](/cli/feature/contract). Keep `inject_context_vars` and the contract in step during development

@@ -9,10 +9,73 @@ nav_order: 2
 # Configuration
 {: .no_toc }
 
-SPLENT uses a layered configuration system. Each layer can add or override keys, and the framework tracks the origin of every value so you can inspect exactly where a setting came from.
+A product's `app.config` is built in four layers, and a later layer overrides an earlier one. The framework records which layer set every key, and [`product:config`](/cli/product/config) shows it.
 {: .fs-4 .fw-300 }
 
----
+<figure class="splent-figure">
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="cf-fig-title">
+  <title id="cf-fig-title">How the configuration layers override each other</title>
+  <defs>
+    <marker id="cf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">LATER LAYERS OVERRIDE EARLIER ONES</text>
+
+  <rect x="20" y="36" width="165" height="136" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <circle cx="44" cy="62" r="11" fill="var(--brand)"/>
+  <text x="44" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1</text>
+  <text x="64" y="67" font-size="13" font-weight="600" fill="var(--fg-strong)">Framework</text>
+  <text x="36" y="96" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">default_config.py</text>
+  <text x="36" y="118" font-size="11" fill="var(--fg-muted)">config classes with</text>
+  <text x="36" y="134" font-size="11" fill="var(--fg-muted)">production defaults</text>
+  <text x="36" y="160" font-size="11" fill="var(--fg)">factory step 2</text>
+
+  <line x1="187" y1="104" x2="203" y2="104" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="205" y="36" width="165" height="136" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <circle cx="229" cy="62" r="11" fill="var(--brand)"/>
+  <text x="229" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2</text>
+  <text x="249" y="67" font-size="13" font-weight="600" fill="var(--fg-strong)">Product</text>
+  <text x="221" y="96" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">config.py</text>
+  <text x="221" y="118" font-size="11" fill="var(--fg-muted)">inherits the classes,</text>
+  <text x="221" y="134" font-size="11" fill="var(--fg-muted)">overrides what differs</text>
+  <text x="221" y="160" font-size="11" fill="var(--fg)">factory step 2</text>
+
+  <line x1="372" y1="104" x2="388" y2="104" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="390" y="36" width="165" height="136" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <circle cx="414" cy="62" r="11" fill="var(--brand)"/>
+  <text x="414" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3</text>
+  <text x="434" y="67" font-size="13" font-weight="600" fill="var(--fg-strong)">Features</text>
+  <text x="406" y="96" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">inject_config(app)</text>
+  <text x="406" y="118" font-size="11" fill="var(--fg-muted)">one feature after</text>
+  <text x="406" y="134" font-size="11" fill="var(--fg-muted)">another, in load order</text>
+  <text x="406" y="160" font-size="11" fill="var(--fg)">factory step 13</text>
+
+  <line x1="557" y1="104" x2="573" y2="104" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="575" y="36" width="165" height="136" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <circle cx="599" cy="62" r="11" fill="var(--brand)"/>
+  <text x="599" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">4</text>
+  <text x="619" y="67" font-size="13" font-weight="600" fill="var(--fg-strong)">Operator</text>
+  <text x="591" y="96" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">the .env</text>
+  <text x="591" y="118" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">MAX_CONTENT_LENGTH</text>
+  <text x="591" y="134" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">SPLENT_COOKIE_SECURE</text>
+  <text x="591" y="160" font-size="11" fill="var(--fg)">factory step 16</text>
+
+  <path d="M 102 172 v 14 H 657 v -14 M 287 172 v 14 M 472 172 v 14" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <line x1="380" y1="186" x2="380" y2="212" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cf-arrow)"/>
+
+  <rect x="20" y="216" width="720" height="66" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="40" y="246" font-size="15" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">app.config</text>
+  <text x="40" y="268" font-size="11" fill="var(--fg-muted)">what the running app reads</text>
+  <text x="300" y="246" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">app.extensions["splent_config_trace"]</text>
+  <text x="300" y="268" font-size="11" fill="var(--fg-muted)">the value and source of every key, shown by product:config</text>
+</svg>
+<figcaption>Each layer writes into <code>app.config</code> in turn, so a later layer overrides an earlier one, and the trace records which layer set each key.</figcaption>
+</figure>
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -24,26 +87,22 @@ SPLENT uses a layered configuration system. Each layer can add or override keys,
 
 ## Configuration hierarchy
 
-Configuration is applied in this order. Later layers override earlier ones.
+| Order | Layer | Source | Example keys |
+|-------|-------|--------|--------------|
+| 1 | Framework defaults | `splent_framework.configuration.default_config` | `SECRET_KEY`, `SQLALCHEMY_ENGINE_OPTIONS` |
+| 2 | Product config | `<product>/src/<product>/config.py` | A test database, a larger upload limit |
+| 3 | Feature config | `inject_config(app)` in each feature's `config.py` | `REDIS_URL`, `MAIL_HOST`, `SESSION_TYPE` |
+| 4 | Operator environment | The deployment's `.env` | `MAX_CONTENT_LENGTH`, `SPLENT_COOKIE_SECURE` |
 
-| Order | Layer | Source | Example |
-|-------|-------|--------|---------|
-| 1 | **Framework defaults** | `splent_framework.configuration.default_config` | `SECRET_KEY`, `SQLALCHEMY_TRACK_MODIFICATIONS` |
-| 2 | **Product config** | `<product>/src/<product>/config.py` | Database name, custom flags |
-| 3 | **Feature config** | `<feature>/config.py` → `inject_config(app)` | `REDIS_URL`, `MAIL_HOST`, `SESSION_TYPE` |
-| 4 | **Operator environment** | the deployment's `.env` | `MAX_CONTENT_LENGTH`, `SPLENT_COOKIE_SECURE` |
+Layers 1 and 2 arrive as one class. `ConfigManager` loads the product's config class, which inherits from the framework's, or the framework's own when the product has no `config.py`. It traces every key of that class as `product (<SPLENT_APP>)`, or `framework default` without a `config.py`.
 
-The fourth layer holds only two settings, the ones that describe the deployment rather than the product. Only the deployment knows whether it is served over HTTPS and how large its uploads are, so when the variable is set its value wins over the product's config and over every feature's `inject_config`. The factory applies them after the features load (the [operator settings step](/framework/application-initialization#operator-settings)). Every other variable in the `.env` reaches `app.config` through one of the first three layers.
-
-Every key set by the product config, by a feature or by the operator environment is recorded in `app.extensions["splent_config_trace"]` with its value and source. The framework defaults have no trace entry of their own. `ConfigManager` loads one config class, the product's or the framework's own when the product has no `config.py`, and traces every key of that class as `product (<SPLENT_APP>)`. Use [`product:config`](#inspecting-the-resolved-configuration) to view the trace.
+Layer 3 runs in feature load order, and every key a feature adds or changes is traced as `feature (<package>)`. Layer 4 holds only the two settings that describe the deployment. When the variable is set, the factory applies it after the features load ([operator settings](/framework/application-initialization#operator-settings)), and it is traced as `operator environment`. Every other `.env` variable reaches `app.config` through layers 1 to 3.
 
 ---
 
 ## Framework defaults
 
 **File**. `splent_framework/src/splent_framework/configuration/default_config.py`
-
-The base class `Config` provides sensible defaults. Environment-specific classes inherit from it.
 
 ```python
 class Config:
@@ -106,27 +165,24 @@ class ProductionConfig(Config):
         self.SQLALCHEMY_DATABASE_URI = _build_db_uri("MARIADB_DATABASE", "default_db")
 ```
 
-A few key points are worth noting.
-- `SECRET_KEY` defaults to a dev value in dev/test. `ProductionConfig` **raises an error** when it is not set, is blank, is still the `<SET>` placeholder from the example env files, or is the development key. A key shorter than 32 characters is accepted but logs a warning. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
-- `SESSION_TYPE` is intentionally **not set** here. It must come from a session feature (`splent_feature_session_redis` or `splent_feature_session_filesystem`).
-- Database URIs are built at instantiation time from env vars (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_DATABASE`). The user and password are percent-encoded, so a password may contain characters such as `@ / # : ? %`.
-- The connection pool, the request size limit and the cookie flags have production defaults, described in the next section. Each config instance gets its own copy of `SQLALCHEMY_ENGINE_OPTIONS`, so a product or a feature that edits the options in place changes its own app and not the default every other app starts from.
+- **`SECRET_KEY`** has a development value in dev and test. `ProductionConfig` refuses to start when it is unset, blank, the `<SET>` placeholder of the example env files or the development key, and logs a warning when it is shorter than 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- **`SESSION_TYPE`** is not set. A session feature sets it (`splent_feature_session_redis` or `splent_feature_session_filesystem`).
+- **Database URIs** are built when the class is instantiated, from `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME` and `MARIADB_DATABASE`. The user and password are percent-encoded, so a password may contain `@ / # : ? %`.
+- **`SQLALCHEMY_ENGINE_OPTIONS`** is copied per instance, so a product or feature that edits it in place changes only its own app.
 
 ---
 
 ## Production defaults
 
-A product built with `create_splent_app` gets these without writing any code. Each one can be changed, by the product in its `config.py` or by the deployment in its `.env`, as each subsection says. The scaffolded `docker/.env.prod.example`, and the `deploy/.env.example` and `deploy/.env` that [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy) write, list the ones an operator is most likely to touch, commented out with their explanation.
+A product built with `create_splent_app` gets these with no code. The product changes them in its `config.py`, the deployment in its `.env`, as each subsection says. The scaffolded `docker/.env.prod.example`, and the `deploy/.env.example` and `deploy/.env` that [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy) write, list the ones an operator is most likely to touch, commented out with their explanation.
 
 ### Database connections
-
-MariaDB closes a connection that has been idle for `wait_timeout` seconds (eight hours by default) and forgets every connection when it restarts. A pooled connection does not find out until it is used, so each gunicorn worker used to answer its first request after a database restart, or after a quiet night, with a 500.
 
 ```python
 SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 3600}
 ```
 
-`pool_pre_ping` tests a connection when it leaves the pool and replaces it when it is dead. `pool_recycle` retires a connection after an hour, well before the server would drop it, so the ping rarely has anything to replace. To change one option and keep the others, spread the default in the product's `config.py`.
+MariaDB closes a connection idle for `wait_timeout` seconds (eight hours by default) and forgets every connection when it restarts. `pool_pre_ping` tests a connection when it leaves the pool and replaces a dead one, so the first request after a restart or a quiet night does not fail. `pool_recycle` retires a connection after an hour, well before the server drops it. To change one option and keep the others, spread the default.
 
 ```python
 class ProductionConfig(BaseProd):
@@ -135,15 +191,16 @@ class ProductionConfig(BaseProd):
 
 ### Request size
 
-`MAX_CONTENT_LENGTH` is the largest request body the app reads, 16 MB by default. Werkzeug refuses anything bigger with 413 before a view sees it, so a stranger cannot make a worker hold an arbitrary upload in memory. The [413 handler](/framework/application-initialization#request-body-too-large) answers JSON to an API client and the product's `413.html` (or the plain page) to a browser.
+`MAX_CONTENT_LENGTH` is the largest request body the app reads, 16 MB by default. Werkzeug refuses anything bigger with 413 before a view sees it, and the [413 handler](/framework/application-initialization#request-body-too-large) answers JSON to an API client and the product's `413.html` (or the plain page) to a browser.
 
-A product whose features take larger files raises it in its `config.py`. A deployment raises or lowers it with the `MAX_CONTENT_LENGTH` variable, which wins over the product and over any feature. The variable takes a number of bytes or a size with `K`, `M` or `G` (`16777216`, `16M`, `64MB`), and `0`, `none` or `unlimited` removes the limit. A value it cannot read stops the app at start with an error, instead of silently removing the limit.
+| Who | How |
+|-----|-----|
+| The product | `MAX_CONTENT_LENGTH` in its `config.py` |
+| The deployment | The `MAX_CONTENT_LENGTH` variable, which wins over the product and any feature. Bytes or a size with `K`, `M` or `G` (`16777216`, `16M`, `64MB`). `0`, `none` or `unlimited` removes the limit. An unreadable value stops the app at start |
 
 ### Cookies
 
-The session cookie and Flask-Login's remember-me cookie are `HttpOnly`, so no script can read them, and `SameSite=Lax`, so a browser leaves them off a cross site POST, in every config.
-
-Every cookie the app sets, those two and any a feature sets, is `Secure` when the request arrived over HTTPS, directly or through a [trusted proxy](/framework/application-initialization#reverse-proxies), and not when it arrived over plain HTTP. That is `auto`, what an unset `SPLENT_COOKIE_SECURE` means and the default in every config. In the `.env` only `true` and `false` are read, and any other value is ignored with a warning. A browser drops a `Secure` cookie that arrives over plain HTTP, so following the request is what lets the same image work everywhere. The production tutorial on `localhost` and a local rehearsal sign in without any setting, and a deployment behind TLS gets `Secure` cookies once the proxy is trusted.
+The session cookie and Flask-Login's remember-me cookie are `HttpOnly` and `SameSite=Lax` in every config. Every cookie the app sets is `Secure` when the request arrived over HTTPS, directly or through a [trusted proxy](/framework/application-initialization#reverse-proxies), and not over plain HTTP, where a browser would drop it. That is `auto`, the default, so the same image works on `localhost` and behind TLS.
 
 | `SPLENT_COOKIE_SECURE` | Cookies | Links built outside a request |
 |------------------------|---------|-------------------------------|
@@ -151,39 +208,39 @@ Every cookie the app sets, those two and any a feature sets, is `Secure` when th
 | `true` | always `Secure` | `https` |
 | `false` | never `Secure` | `http` |
 
-Links built outside a request are those of a CLI command that sends a mail, for example. Inside a request a link takes the scheme the request arrived on. The variable is read only in production, and it wins over the product's config and over any feature. A product can also set `SPLENT_COOKIE_SECURE = True` in its `config.py`.
+A link built outside a request is one in a mail a CLI command sends, for example. Inside a request a link takes the scheme the request arrived on. In the `.env` the variable is read only in production, only `true` and `false` count (anything else is ignored with a warning), and it wins over the product and any feature. A product can also set `SPLENT_COOKIE_SECURE = True` in its `config.py`.
 
-Behind the proxy, set `SPLENT_TRUSTED_PROXIES=1` (see [Reverse proxies](/framework/application-initialization#reverse-proxies)). Without it the app does not believe the `https` the proxy reports, so the cookies are not `Secure`, the links it builds start with `http://` and HSTS is never sent. The auth feature's [login throttle](/cli/product/deploy#failed-logins) also counts every visitor as the proxy's one address, so the failed logins of everyone together spend the budget of that address.
+Behind a proxy, set `SPLENT_TRUSTED_PROXIES=1`. Without it the app does not believe the `https` the proxy reports, so cookies are not `Secure`, links start with `http://`, HSTS is never sent, and the auth feature's [login throttle](/cli/product/deploy#failed-logins) counts every visitor as the proxy's one address.
 
-Two steps of the factory do the marking. The [cookie security step](/framework/application-initialization#cookie-security) marks every cookie of the response, and the [session cookies step](/framework/application-initialization#session-cookies) makes the session interface follow the request too, because the session cookie is written after every other hook.
+The [cookie security step](/framework/application-initialization#cookie-security) marks the cookies of each response, and the [session cookies step](/framework/application-initialization#session-cookies) makes the session cookie, written after every other hook, follow the request too.
 
 ### Security headers
 
-Every response carries these headers unless a view or a feature already set them. Each setting is read from the product's `config.py` first and the environment second, so a product can fix a value and an operator can set the rest in the `.env`.
+Every response carries these headers unless a view or a feature already set them. Each setting is read from the product's `config.py` first and the environment second.
 
 | Variable | Default | What it does |
 |----------|---------|--------------|
-| `SPLENT_SECURITY_HEADERS` | `true` | Sends the policy below. `false` sends none of it, for a proxy that already does. |
-| (none) | always | `X-Content-Type-Options: nosniff`. A file is what its `Content-Type` says, never what a browser guesses from its bytes. |
-| `SPLENT_FRAME_OPTIONS` | `SAMEORIGIN` | The product's own pages may frame each other (a preview in the admin panel), no other site may. `DENY` forbids it entirely, `off` sends nothing. |
+| `SPLENT_SECURITY_HEADERS` | `true` | `false` sends none of the policy below, for a proxy that already does. |
+| (none) | always | `X-Content-Type-Options: nosniff`. A file is what its `Content-Type` says. |
+| `SPLENT_FRAME_OPTIONS` | `SAMEORIGIN` | The product's pages may frame each other (an admin preview), no other site may. `DENY` forbids it, `off` sends nothing. |
 | `SPLENT_REFERRER_POLICY` | `strict-origin-when-cross-origin` | Another site learns which site a visitor came from, not which page. Any Referrer-Policy value. |
-| `SPLENT_PERMISSIONS_POLICY` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` | The whole Permissions-Policy value. Under the default an embedded map loses its location button and still works. A product that needs one of them allows it here, for example `geolocation=(self "https://www.google.com")`. |
-| `SPLENT_NO_STORE_SIGNED_IN` | `true` | `Cache-Control: no-store` and `Vary: Cookie` on every page for a signed-in user, so a page with their data is not kept by the browser or by anything in between. Assets are left alone, and so is a response whose view chose its own caching (`public`, `private`, a `max-age`). |
+| `SPLENT_PERMISSIONS_POLICY` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` | The whole Permissions-Policy value. An embedded map loses its location button and still works. Allow one, for example `geolocation=(self "https://www.google.com")`. |
+| `SPLENT_NO_STORE_SIGNED_IN` | `true` | `Cache-Control: no-store` and `Vary: Cookie` on every page for a signed-in user. Assets are left alone, and so is a response whose view chose its own caching. |
 | `SPLENT_HSTS_MAX_AGE` | `31536000` (a year) | `Strict-Transport-Security`, sent only over HTTPS, directly or through a trusted proxy. `0` turns it off. |
-| `SPLENT_HSTS_INCLUDE_SUBDOMAINS`, `SPLENT_HSTS_PRELOAD` | `false` | The two optional HSTS directives. They stay off by default because they bind every other host of the same domain too. `preload` is only sent together with `includeSubDomains`, which the browsers' preload lists require as well, so `SPLENT_HSTS_PRELOAD=true` on its own changes nothing. |
-| `SPLENT_CONTENT_SECURITY_POLICY` | none | A Content-Security-Policy to send. It is opt in, since templates written before this policy carry inline scripts and styles that a strict policy would block. |
+| `SPLENT_HSTS_INCLUDE_SUBDOMAINS`, `SPLENT_HSTS_PRELOAD` | `false` | The optional HSTS directives, off because they bind every host of the domain. `preload` is sent only together with `includeSubDomains`, as the preload lists require. |
+| `SPLENT_CONTENT_SECURITY_POLICY` | none | A Content-Security-Policy to send. Opt in, since templates with inline scripts and styles break under a strict policy. |
 | `SPLENT_CSP_REPORT_ONLY` | `false` | Sends that policy as `Content-Security-Policy-Report-Only`, which reports what would break without breaking it. Try a policy this way first. |
 
 ### Versioned assets
 
-Every asset URL the app builds carries `?v=<mtime>`, the modification time of the file behind it, so the URL changes whenever the file does. A response whose version matches the file it serves is sent with `Cache-Control: public, max-age=31536000, immutable`, and a returning visitor fetches no stylesheet or script at all. Any other URL is revalidated as before.
+Every asset URL the app builds carries `?v=<mtime>`, the modification time of the file. A response whose version matches the file is sent with `Cache-Control: public, max-age=31536000, immutable`. Any other URL is revalidated on every request.
 
 | Variable | Default | What it does |
 |----------|---------|--------------|
 | `SPLENT_ASSET_MAX_AGE` | `31536000` (a year) | Seconds a versioned asset may be cached. `0` turns the long caching off. |
 | `SPLENT_ASSET_VERSIONING` | `true` | `false` stops adding `?v=` to the URLs `url_for` builds. The asset registry still versions what it renders. |
 
-Assets stay inside the feature that ships them, and the asset route never serves what only exists to build them (source maps, bundler and package manifests, dotfiles, `node_modules/`). See [Asset routes](/framework/architecture-layers/blueprints#asset-routes).
+The asset route never serves what only exists to build the assets (source maps, bundler and package manifests, dotfiles, `node_modules/`). See [Asset routes](/framework/architecture-layers/blueprints#asset-routes).
 
 ---
 
@@ -191,7 +248,7 @@ Assets stay inside the feature that ships them, and the asset route never serves
 
 **File**. `<product>/src/<product>/config.py`
 
-A product config extends the framework's environment-specific classes. The scaffold generates a minimal file. Only override what your product actually needs.
+The scaffold extends the framework's classes and overrides nothing. `ConfigManager` imports this module and picks the class for the profile ([step 2](/framework/application-initialization#2-configuration)).
 
 ```python
 from splent_framework.configuration.default_config import (
@@ -213,18 +270,7 @@ class ProductionConfig(BaseProd):
     pass
 ```
 
-### How it's loaded
-
-1. `ConfigManager` reads `SPLENT_APP` (e.g., `my_first_app`).
-2. It imports `my_first_app.config`.
-3. It selects the class matching the environment (`DevelopmentConfig`, `TestingConfig`, or `ProductionConfig`).
-4. All uppercase attributes are injected into `app.config`.
-
-If a product does not provide a `config.py`, the framework falls back to its own defaults.
-
-### What to customize
-
-Override only what differs from the framework defaults.
+Override only what differs from the defaults.
 
 ```python
 import os
@@ -260,12 +306,7 @@ class ProductionConfig(BaseProd):
     MAX_CONTENT_LENGTH = 64 * 1024 * 1024
 ```
 
-Quote the user and password with `quote(..., safe="")` (not `quote_plus`, which SQLAlchemy would read back with a literal `+` for each space), otherwise a password containing `@`, `/`, `#`, `:` or `?` moves part of itself into the host name.
-
-{: .warning }
-> Do not import `_build_db_uri` from the framework. It is an internal helper (underscore prefix). If you need a custom database URI, build it directly as shown above, or just inherit the default from the framework.
-
-### What NOT to do
+Quote the user and password with `quote(..., safe="")`, not `quote_plus`, which SQLAlchemy reads back with a literal `+` for each space. Unquoted, a password with `@`, `/`, `#`, `:` or `?` moves part of itself into the host name. Do not import `_build_db_uri`, which is internal.
 
 ```python
 # BAD: repeating what the framework already provides
@@ -291,7 +332,7 @@ class TestingConfig(BaseTest):
 
 **File**. `<feature>/src/<namespace>/<feature>/config.py`
 
-Features inject configuration via an `inject_config(app)` function. This runs **after** the product config, so features can add keys or override product-level values.
+A feature sets configuration in `inject_config(app)`, which runs after the product config, so it can add keys or override the product's.
 
 ```python
 import os
@@ -302,20 +343,29 @@ def inject_config(app):
     })
 ```
 
-### Real examples
+### Rules
 
-**splent_feature_redis** provides `REDIS_URL` for other features.
+1. **Read from environment variables**, with `os.getenv()` and a working default. Never hardcode secrets or host-specific values.
+2. **Read what another feature set with `app.config.get()`.** That is how `session_redis` reads `REDIS_URL` from `redis`.
+3. **Load order is override order.** If the UVL says `session_redis` requires `redis`, redis's `inject_config` runs first. `app.config.update()` overwrites what an earlier layer set, `setdefault()` only fills gaps.
+4. **Leave `SESSION_TYPE` to a session feature**, never the product config.
 
-```python
-import os
+A feature that calls `os.getenv()` in its services or routes and has no `config.py` gives the framework nothing to trace. [`feature:inject-config`](/cli/feature/inject-config) scans those calls and generates the `config.py`.
 
-def inject_config(app):
-    app.config.update({
-        "REDIS_URL": os.getenv("REDIS_URL", "redis://redis:6379"),
-    })
+```bash
+splent feature:inject-config splent_feature_notes
 ```
 
-**splent_feature_session_redis** reads `REDIS_URL` (set by the redis feature) and configures Flask-Session. It also gives each product its own Redis key prefix and session cookie name. Two products served from the same host (localhost on different ports, for example) share cookies, and with one Redis store they would otherwise overwrite each other's sessions. A new session backend should do the same. Here is its `config.py` without the module docstring.
+### Real examples
+
+| Feature | What its `inject_config` sets |
+|---------|-------------------------------|
+| `splent_feature_redis` | `REDIS_URL`, default `redis://redis:6379`, for other features |
+| `splent_feature_session_redis` | `SESSION_TYPE` `redis`, the Redis client from `REDIS_URL`, and a per-product key prefix and cookie name |
+| `splent_feature_session_filesystem` | `SESSION_TYPE` `cachelib` with a `SessionFileCache` on disk |
+| `splent_feature_mail` | The SMTP settings, with `setdefault`, so the product or its `.env` wins |
+
+`splent_feature_session_redis` gives each product its own key prefix and session cookie name, because two products on the same host (localhost on two ports) share cookies and would overwrite each other's sessions in one Redis. A new session backend should do the same. This is its `config.py` without the module docstring.
 
 ```python
 import os
@@ -346,20 +396,21 @@ def inject_config(app):
 
 `product:config` hides `SESSION_COOKIE_NAME` with Flask's other internal keys. Pass `--all` to see it.
 
-**splent_feature_session_filesystem** keeps sessions as files on disk, for a product whose workers all run on one host. Its `inject_config` sets `SESSION_TYPE` to `cachelib` and hands Flask-Session a `SessionFileCache`, a cachelib `FileSystemCache` that keeps signed-in members when the store fills up. Every setting has a default that works in production, and all four are declared in the feature's `[tool.splent.config]`.
+`splent_feature_session_filesystem` keeps sessions as files, for a product whose workers all run on one host. Its `SessionFileCache` is a cachelib `FileSystemCache` that keeps signed-in members when the store fills up. All four settings are declared in its `[tool.splent.config]`.
 
 | Variable | Default | What it does |
 |----------|---------|--------------|
-| `SESSION_FILE_DIR` | `/tmp/flask_sessions` | Where the session files are written. In production, a path on a named volume (see below). |
-| `SESSION_FILE_THRESHOLD` | `100000` | How many sessions are kept before some are evicted. `0` means no limit. |
+| `SESSION_FILE_DIR` | `/tmp/flask_sessions` | Where the session files go. In production, a path on a named volume. |
+| `SESSION_FILE_THRESHOLD` | `100000` | Sessions kept before some are evicted. `0` means no limit. |
 | `SESSION_FILE_ANONYMOUS_LIFETIME` | `86400` (a day) | Seconds a session nobody signed in to is kept. `0` gives it a member's lifetime, Flask's `PERMANENT_SESSION_LIFETIME`. |
-| `SESSION_FILE_CLEANUP_INTERVAL` | `3600` (an hour) | Least seconds between two sweeps for expired sessions, counted for the whole directory, not per worker. `0` sweeps only when the store is over its threshold. |
+| `SESSION_FILE_CLEANUP_INTERVAL` | `3600` (an hour) | Least seconds between two sweeps for expired sessions, for the whole directory. `0` sweeps only when the store is over its threshold. |
 
-A value that is not a whole number of zero or more stops the app at start with an error that names the variable. A blank line in the `.env` means the default.
+A value that is not a whole number of zero or more stops the app with an error naming the variable, and a blank line means the default.
 
-Every page with a form, `/login` included, puts a CSRF token in the session, so every anonymous visit to one leaves a file. With cachelib's own limit of 500 files, a few hundred visits from a crawler evicted the signed-in members, whose sessions were the oldest. Now a visitor's session lives for a day and a member's for Flask's 31 days, so a full store evicts visitors first. A full store is pruned in one scan, down to a tenth below the threshold, and expired sessions are swept once per interval. Both scans run in a background thread of the worker, so no request waits on the directory. Keep `SESSION_FILE_ANONYMOUS_LIFETIME` at least as long as `WTF_CSRF_TIME_LIMIT` (an hour by default), or a slow visitor's form fails with "The CSRF session token is missing". The app logs a warning at start when the two disagree.
-
-Under `/tmp` the sessions live inside the container, so every deploy of a new image signs everybody out. In production point `SESSION_FILE_DIR` at a named volume that every worker of the product sees.
+- Every page with a form, `/login` included, puts a CSRF token in the session, so every anonymous visit leaves a file. A visitor's session lives a day and a member's 31 days, so a full store evicts visitors first.
+- A full store is pruned in one scan to a tenth below the threshold, and expired sessions are swept once per interval, both in a background thread of the worker.
+- Keep `SESSION_FILE_ANONYMOUS_LIFETIME` at least as long as `WTF_CSRF_TIME_LIMIT` (an hour by default), or a slow visitor's form fails with "The CSRF session token is missing". The app warns at start when they disagree.
+- Under `/tmp` the sessions live in the container, so every deploy signs everybody out. In production use a named volume that every worker sees.
 
 ```yaml
 services:
@@ -372,24 +423,11 @@ volumes:
   sessions:
 ```
 
-Workers on more than one host each with a directory of their own would sign people out whenever a load balancer moved them. That case is what `splent_feature_session_redis` is for. The file format is the same as in earlier versions of the feature, which used Flask-Session's deprecated `filesystem` type, so existing sessions survive the upgrade.
+Workers on more than one host need `splent_feature_session_redis` instead.
 
-**splent_feature_mail** injects SMTP settings from env vars with `setdefault`, so anything the product or its `.env` already set is respected and only the gaps are filled. The defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works out of the box. Here is its `config.py`.
+`splent_feature_mail` fills gaps with `setdefault`, and its defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works with no setting. For a real SMTP server, set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in the `.env`. There is no separate MailHog feature.
 
 ```python
-"""mail feature configuration.
-
-Injects SMTP/email environment variables into Flask app.config so the
-MailService can send mail through any SMTP server. Defaults target MailHog
-(host=localhost, port=1025, no TLS/auth) so development works out of the box;
-set real values in the product's .env for production.
-
-To regenerate from source code: splent feature:inject-config splent_feature_mail
-"""
-
-import os
-
-
 def inject_config(app):
     # setdefault: respect anything the product/.env already set; only fill gaps.
     app.config.setdefault("MAIL_HOST", os.getenv("MAIL_HOST", "localhost"))
@@ -405,38 +443,15 @@ def inject_config(app):
     app.config.setdefault("MAIL_FROM", os.getenv("MAIL_FROM", "no-reply@localhost"))
 ```
 
-There is no separate MailHog feature. Because mail already points at MailHog and only fills gaps, a product that needs a real SMTP server sets `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in its `.env` and nothing else changes.
-
-### Key rules for feature config
-
-1. **Always read from env vars.** Use `os.getenv()` with sensible defaults. Never hardcode secrets or host-specific values.
-2. **Use `app.config.get()` to read values set by other features.** This is how `session_redis` reads `REDIS_URL` from `redis`.
-3. **Feature load order determines override order.** UVL constraints control which feature loads first. If the UVL declares that `session_redis` requires `redis`, then redis's `inject_config` runs first and session_redis can read `REDIS_URL` from `app.config`. A feature that writes a key with `app.config.update()` overwrites whatever an earlier layer set; one that uses `setdefault()`, like mail, only fills gaps.
-4. **Do not set `SESSION_TYPE` from a product config.** Session configuration is the responsibility of a session feature.
-
-### Auto-generating config.py
-
-If a feature uses `os.getenv()` directly in services or routes but lacks a `config.py`, the framework cannot trace those values. Use [`feature:inject-config`](/cli/feature/inject-config) to auto-generate `config.py` from your source code.
-
-```bash
-splent feature:inject-config splent_feature_notes
-```
-
-This scans all `os.getenv()` calls in the feature's source and generates a `config.py` with the appropriate `inject_config(app)` function.
-
 ---
 
 ## Inspecting the resolved configuration
-
-### product:config
-
-Shows the final resolved configuration with full origin tracing.
 
 ```bash
 splent product:config
 ```
 
-Each key shows its current value and which layer set it. Flask's own keys (including `SECRET_KEY` and the `SESSION_COOKIE_*` family) are hidden unless you pass `--all`.
+Each key shows its value and the layer that set it. Flask's own keys (including `SECRET_KEY` and the `SESSION_COOKIE_*` family) are hidden unless you pass `--all`.
 
 ```
   my_first_app  [dev]  4 feature(s) injecting config
@@ -450,14 +465,12 @@ Each key shows its current value and which layer set it. Flask's own keys (inclu
   TIMEZONE                 'Europe/Madrid'           product (my_first_app)
 ```
 
-A key the deployment's `.env` fixed (`MAX_CONTENT_LENGTH`, and `SPLENT_COOKIE_SECURE` in production) shows the source `operator environment`. If a feature overwrites a key an earlier layer set, a warning is displayed.
+A key the `.env` fixed shows `operator environment`. A feature that overwrites a key an earlier layer set gets a warning.
 
 ```
   ⚠  Overwritten keys:
      REDIS_URL: 'redis://localhost:6379' (product (my_first_app)) → 'redis://redis:6379' (feature (splent_feature_redis))
 ```
-
-Filter by feature or key name.
 
 ```bash
 splent product:config --all                 # Include Flask's internal keys
@@ -465,62 +478,41 @@ splent product:config --feature redis       # Only keys set by redis-related fea
 splent product:config --key session         # Only keys containing "session"
 ```
 
-### check:env
-
-Validates the workspace environment, that is `.env`, `SPLENT_APP`, tool versions and credentials.
-
-```bash
-splent check:env
-```
-
-### product:validate
-
-Runs a comprehensive validation including configuration consistency.
-
-```bash
-splent product:validate
-```
+[`check:env`](/cli/check/env) validates the workspace environment (`.env`, `SPLENT_APP`, tool versions, credentials), and [`product:validate`](/cli/product/validate) the whole product.
 
 ---
 
 ## Environment variables
 
-The framework and features read configuration from environment variables defined in the `.env` file. Key variables are listed below.
+The variables the framework and the core features read. [Env files](/foundations/sources-of-truth/env-files) explains where each one is set. The `.env` is generated and git-ignored, so never commit credentials.
 
 | Variable | Default | Used by |
 |----------|---------|---------|
-| `SPLENT_APP` | (none, required) | `ConfigManager` (imports `<SPLENT_APP>.config`, or the framework defaults when that module is missing) and `FeatureManager` (refuses to load features without it) |
-| `SPLENT_ENV` | (none, `DevelopmentConfig`) | Picks the config class when `create_app()` is called without a name. `dev` or `development` loads `DevelopmentConfig`, `prod` or `production` loads `ProductionConfig`, and `test` or `testing` loads `TestingConfig`. Any other value, or none, falls back to `FLASK_ENV` (same values), then to `DevelopmentConfig`. It also picks the feature list. The long spellings count as the short ones, so `production` reads `features_prod`. `FLASK_ENV` only affects the config class and never selects a feature list. Not in the workspace `.env`. It is injected by `product:env --merge` (dev) or `product:build` and `product:deploy` (prod). `product:containers` detects it from the running web container. |
-| `SECRET_KEY` | dev fallback | `Config` base class |
-| `MARIADB_USER` | `default_user` | Database URI builder |
-| `MARIADB_PASSWORD` | `default_password` | Database URI builder |
-| `MARIADB_HOSTNAME` | `localhost` | Database URI builder |
-| `MARIADB_DATABASE` | `default_db` | Dev/prod database name |
+| `SPLENT_APP` | (none, required) | `ConfigManager` (imports `<SPLENT_APP>.config`) and `FeatureManager` (refuses to load features without it) |
+| `SPLENT_ENV` | (none) | The config class when `create_app()` gets no name (see [step 2](/framework/application-initialization#2-configuration)), and the feature list (`features_dev` or `features_prod`, the long spellings counting as the short ones). `FLASK_ENV` only picks the config class. Not in the workspace `.env`. `product:env --merge` injects it in dev, `product:build` and `product:deploy` in prod, and `product:containers` reads it from the running web container |
+| `SECRET_KEY` | dev fallback | `Config` |
+| `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME` | `default_user`, `default_password`, `localhost` | Database URI |
+| `MARIADB_DATABASE` | `default_db` | Dev and prod database name |
 | `MARIADB_TEST_DATABASE` | `default_test_db` | Test database name |
-| `TIMEZONE` | `Europe/Madrid` | `Config` base class |
-| `BABEL_DEFAULT_LOCALE` | `en` (also when set but blank) | `Config` base class, `LocaleManager` |
-| `BABEL_SUPPORTED_LOCALES` | the default locale | `Config` base class (comma separated; the default is always included, first) |
-| `BABEL_NEGOTIATE_FROM_HEADER` | off | `Config` base class (`1`/`true`/`yes`/`on` lets the browser's `Accept-Language` pick the language) |
-| `SPLENT_TRUSTED_PROXIES` | `0` | `ProxyManager` (number of reverse proxies in front of the app) |
-| `SPLENT_TRUSTED_PROXY_HEADERS` | (none) | `ProxyManager`. A comma separated list of `prefix` and `port` that trusts `X-Forwarded-Prefix` and `X-Forwarded-Port` from the proxy. Read only when `SPLENT_TRUSTED_PROXIES` is 1 or more. The scaffolded `docker/.env.prod.example` carries it commented out (`# SPLENT_TRUSTED_PROXY_HEADERS=prefix`). Uncomment it only behind a proxy that sets `X-Forwarded-Prefix`, such as an app mounted under a path. |
-| `SPLENT_COOKIE_SECURE` | `auto` | `CookieSecurityManager`, `ProductionConfig` and the [operator settings step](/framework/application-initialization#operator-settings). Left unset, a cookie is `Secure` when the request arrived over HTTPS. `true` forces it, `false` never sets it. See [Cookies](#cookies) |
-| `MAX_CONTENT_LENGTH` | `16M` | `Config` and the operator settings step. Bytes or a size with `K`, `M`, `G`, `0` for no limit. See [Request size](#request-size) |
+| `TIMEZONE` | `Europe/Madrid` | `Config` |
+| `BABEL_DEFAULT_LOCALE`, `BABEL_SUPPORTED_LOCALES`, `BABEL_NEGOTIATE_FROM_HEADER` | `en`, the default locale, off | `Config` and `LocaleManager`, see [i18n](/framework/i18n#product-configuration) |
+| `SPLENT_TRUSTED_PROXIES` | `0` | `ProxyManager`, the number of reverse proxies in front of the app |
+| `SPLENT_TRUSTED_PROXY_HEADERS` | (none) | `ProxyManager`. `prefix` and `port`, comma separated, trust `X-Forwarded-Prefix` and `X-Forwarded-Port`. Read only when `SPLENT_TRUSTED_PROXIES` is 1 or more. The scaffolded `docker/.env.prod.example` carries `# SPLENT_TRUSTED_PROXY_HEADERS=prefix`. Uncomment it only behind a proxy that sets the header |
+| `SPLENT_COOKIE_SECURE` | `auto` | `CookieSecurityManager`, `ProductionConfig` and the operator settings step. See [Cookies](#cookies) |
+| `MAX_CONTENT_LENGTH` | `16M` | `Config` and the operator settings step. See [Request size](#request-size) |
 | `SPLENT_SECURITY_HEADERS`, `SPLENT_FRAME_OPTIONS`, `SPLENT_REFERRER_POLICY`, `SPLENT_PERMISSIONS_POLICY`, `SPLENT_NO_STORE_SIGNED_IN`, `SPLENT_HSTS_*`, `SPLENT_CONTENT_SECURITY_POLICY`, `SPLENT_CSP_REPORT_ONLY` | see [Security headers](#security-headers) | `SecurityHeadersManager` |
 | `SPLENT_ASSET_MAX_AGE`, `SPLENT_ASSET_VERSIONING` | `31536000`, `true` | `StaticCacheManager`. See [Versioned assets](#versioned-assets) |
 | `SPLENT_FEATURE_SOURCES` | (none) | `FeatureLinkResolver`. Set by `feature:test`, never by hand. See [Feature loading](/framework/feature-loading#feature-sources) |
 | `REDIS_URL` | `redis://redis:6379` | `splent_feature_redis` |
-| `MAIL_HOST` | `localhost` | `splent_feature_mail` (with `MAIL_PORT` `1025`, `MAIL_USE_TLS` `0`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` `no-reply@localhost`) |
-| `SESSION_FILE_DIR`, `SESSION_FILE_THRESHOLD`, `SESSION_FILE_ANONYMOUS_LIFETIME`, `SESSION_FILE_CLEANUP_INTERVAL` | `/tmp/flask_sessions`, `100000`, `86400`, `3600` | `splent_feature_session_filesystem` (see [Real examples](#real-examples)) |
-
-{: .important }
-> The `.env` file is git-ignored and generated from `.env.example`. Never commit credentials. See [Environment files](/foundations/sources-of-truth/env-files) for the full variable reference.
+| `MAIL_HOST` | `localhost` | `splent_feature_mail`, with `MAIL_PORT` `1025`, `MAIL_USE_TLS` `0`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` `no-reply@localhost` |
+| `SESSION_FILE_DIR`, `SESSION_FILE_THRESHOLD`, `SESSION_FILE_ANONYMOUS_LIFETIME`, `SESSION_FILE_CLEANUP_INTERVAL` | `/tmp/flask_sessions`, `100000`, `86400`, `3600` | `splent_feature_session_filesystem`, see [Real examples](#real-examples) |
 
 ---
 
 ## See also
 
 - [Feature anatomy (config.py)](/foundations/feature-anatomy/key-files#configpy). How features define `inject_config`
-- [`feature:inject-config`](/cli/feature/inject-config). Auto-generate config.py from source code
-- [`product:config`](/cli/product/config). Inspect resolved configuration
+- [`feature:inject-config`](/cli/feature/inject-config). Generate `config.py` from source code
+- [`product:config`](/cli/product/config). Inspect the resolved configuration
 - [`check:env`](/cli/check/env). Validate environment variables
 - [Application initialization](/framework/application-initialization). The full startup sequence

@@ -10,7 +10,7 @@ nav_order: 3
 # Key files
 {: .no_toc }
 
-What each file in a feature does, with real code from the codebase.
+What each file of a feature does, with real code from the shipped features.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -24,7 +24,7 @@ What each file in a feature does, with real code from the codebase.
 
 ## `__init__.py`
 
-The entry point. Defines the blueprint, registers services, and provides framework hooks.
+The entry point. It defines the blueprint, registers services and gives the framework its hooks.
 
 ```python
 # splent_feature_auth/__init__.py
@@ -45,7 +45,7 @@ def inject_context_vars(app):
 
 ## `config.py`
 
-Injects environment variables into `app.config`. This is how the framework tracks env vars, and how a product changes what a feature reads by setting the variable instead of editing the feature. `splent_feature_mail` does it like this.
+Puts environment variables into `app.config`, so a product changes what a feature reads by setting a variable instead of editing the feature. Here is `splent_feature_mail`.
 
 ```python
 import os
@@ -67,13 +67,13 @@ def inject_config(app):
 ```
 
 {: .important }
-> Without `config.py`, env vars used via `os.getenv()` are invisible to the framework. Use `feature:inject-config` to auto-generate it.
+> Without `config.py`, variables read with `os.getenv()` are invisible to the framework. [`feature:inject-config`](/cli/feature/inject-config) generates it.
 
 ---
 
 ## `models.py`
 
-SQLAlchemy models. Each model is self-contained. It must not import models from other features.
+SQLAlchemy models. A model imports models only from features this one depends on.
 
 ```python
 from splent_framework.db import db
@@ -86,13 +86,13 @@ class User(db.Model):
 ```
 
 {: .warning }
-> If `profile => auth` in UVL, then profile may import from auth, but auth must never import from profile.
+> With `profile => auth` in the UVL, profile may import from auth, and auth never imports from profile. See [Dependency rules](/foundations/feature-anatomy/contract#dependency-rules).
 
 ---
 
 ## `services.py`
 
-Business logic. Extends `BaseService`. Can emit signals for cross-feature communication.
+Business logic, on `BaseService`. It may emit signals for other features.
 
 ```python
 from splent_framework.services.BaseService import BaseService
@@ -115,7 +115,7 @@ See [Services](/framework/architecture-layers/services) for the full pattern.
 
 ## `repositories.py`
 
-Data access layer. One repository per model.
+Data access, one repository per model.
 
 ```python
 from splent_framework.repositories.BaseRepository import BaseRepository
@@ -135,7 +135,7 @@ See [Repositories](/framework/architecture-layers/repositories) for the full pat
 
 ## `routes.py`
 
-Flask routes. Handle HTTP only and delegate logic to services.
+Flask routes. They handle HTTP and delegate logic to services, resolved with `service_proxy`.
 
 ```python
 from splent_io.splent_feature_auth import auth_bp
@@ -152,7 +152,7 @@ def login():
 
 ## `hooks.py`
 
-Registers template hooks, the named slots where this feature injects HTML. `auth` adds its log out link to the sidebar that signed-in users see.
+Registers template hook callbacks, the HTML this feature puts into named slots. `auth` adds its log out link to the sidebar signed-in users see.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -166,7 +166,7 @@ def logout_item():
 register_template_hook("layout.authenticated_sidebar", logout_item)
 ```
 
-The slot name must be one that a template renders, such as `layout.authenticated_sidebar` or `layout.anonymous_sidebar` in the product's base template. A hook registered under a name no template renders shows nowhere.
+The slot must be one a template renders, such as `layout.authenticated_sidebar` or `layout.anonymous_sidebar` in the product's base template. A callback registered under a name no template renders shows nowhere.
 
 See [Template hooks](/foundations/extensibility/template-hooks).
 
@@ -174,7 +174,7 @@ See [Template hooks](/foundations/extensibility/template-hooks).
 
 ## `commands.py`
 
-CLI commands exposed as `splent feature:<name> <command>`. `auth` ships four, and `splent feature:auth list-users` runs the one below.
+CLI commands, run as `splent feature:<name> <command>`. `auth` ships four, and `splent feature:auth list-users` runs the one below.
 
 ```python
 import click
@@ -192,13 +192,13 @@ def list_users():
 cli_commands = [set_password, list_users, create_user, set_role]
 ```
 
-The commands run inside the active product's Flask app context, so they reach its database directly.
+They run inside the active product's app context, so they reach its database directly.
 
 ---
 
 ## `signals.py`
 
-Listens to signals from upstream features. A listener connects by the signal's name and never imports the producer.
+Listens to signals from features this one depends on. A listener connects by the signal's name and never imports the producer.
 
 ```python
 # splent_feature_profile/signals.py (illustrative)
@@ -210,26 +210,26 @@ def on_user_registered(sender, user, **kwargs):
     ...  # create the default profile
 ```
 
-The framework imports `signals.py` itself when it loads the feature, so `__init__.py` does not import it. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
+The framework imports `signals.py` when it loads the feature, so `__init__.py` does not. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
 
 ---
 
 ## `decorators.py`
 
-Feature-specific decorators that other features import.
+Decorators that other features import.
 
 ```python
 from flask_login import login_required  # noqa: F401
 # Other features: from splent_io.splent_feature_auth.decorators import login_required
 ```
 
-Makes the dependency explicit for `product:validate`.
+The import makes the dependency visible to `product:validate`.
 
 ---
 
 ## `seeders.py`
 
-Database seeder for development/test data.
+Seeds development and test data.
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
@@ -246,7 +246,7 @@ See [Seeders](/framework/architecture-layers/seeders).
 
 ## `migrations/`
 
-Per-feature Alembic migrations. Each feature has its own `alembic_<feature>` version table. Generated with `splent db:migrate`, applied with `splent db:upgrade`.
+Alembic migrations of this feature only, tracked in its own `alembic_<feature>` version table. `splent db:migrate` generates them and `splent db:upgrade` applies them.
 
 ---
 

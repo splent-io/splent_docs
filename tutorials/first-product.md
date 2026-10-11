@@ -54,9 +54,9 @@ splent spl:list
 ```
 {: .e2e-expect}
 
-An **SPL** (Software Product Line) is a reusable feature model that defines which features exist, which are mandatory, which are optional, and how they depend on each other. Think of it as a blueprint for an entire family of applications.
+An **SPL** (Software Product Line) is a feature model for a family of applications. It says which features exist, which are mandatory or optional, and how they depend on each other.
 
-`sample_splent_spl` is the product line every tutorial uses. Its model is published on [UVLHub](https://www.uvlhub.io), and `not fetched` means it has not been downloaded yet. The next step downloads it.
+`sample_splent_spl` is the line every tutorial uses. Its model is published on [UVLHub](https://www.uvlhub.io), and `not fetched` means it is not downloaded yet. The next step downloads it.
 
 ---
 
@@ -67,7 +67,7 @@ splent product:create my_first_app
 ```
 {: .e2e-cli data-e2e="t1-create"}
 
-The command lists the SPL models it knows and asks which one to derive from. Press **Enter** to accept `sample_splent_spl`.
+The command asks which SPL to derive from. Press **Enter** to accept `sample_splent_spl`.
 
 ```
   Available SPL models:
@@ -81,18 +81,60 @@ The command lists the SPL models it knows and asks which one to derive from. Pre
 ```
 {: .e2e-expect}
 
-{% include splent.html %} generates a full project directory at `/workspace/my_first_app/` containing the following.
+It writes the project at `/workspace/my_first_app/`.
 
-- `pyproject.toml`. Project metadata, feature declarations and the SPL the product derives from (its DOI on UVLHub)
-- `src/`. The Flask application factory (`src/my_first_app/`)
-- `scripts/`. Numbered startup scripts (install deps, migrate DB, run server)
-- `docker/`. Dockerfiles and Compose files for dev and prod
-- `entrypoints/`. Shell entrypoints for dev and prod containers
+| Path | Holds |
+|------|-------|
+| `pyproject.toml` | Project metadata, feature declarations and the SPL the product derives from, with its DOI on UVLHub |
+| `src/my_first_app/` | The Flask application factory |
+| `scripts/` | Numbered startup scripts (install dependencies, migrate, run the server) |
+| `docker/` | Dockerfiles and Compose files for dev and prod |
+| `entrypoints/` | Shell entrypoints for the dev and prod containers |
 
 {: .warning }
-> **`product:create` only scaffolds. It does not build or run anything.**
-> At this point you have an empty project skeleton with **no features selected**, **no dependencies installed**, **no database**, and **no containers**. It is *not* a runnable product yet.
-> The product only becomes a working application after you **select** it (Step 3), **configure** its features (Step 4), **resolve** them (Step 5) and finally **derive** it (Step 6). `product:derive` is the command that actually builds the images, sets up the database and launches the server.
+> **`product:create` only scaffolds.** The skeleton has **no features**, **no dependencies**, **no database** and **no containers**. The next steps add them.
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 166" role="img" aria-labelledby="t1-fig-title">
+  <title id="t1-fig-title">What each step of this tutorial writes</title>
+  <defs>
+    <marker id="t1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="102.5" y="22" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">STEP 2</text>
+  <rect x="20" y="32" width="165" height="116" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="102.5" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">product:create</text>
+  <text x="102.5" y="100" text-anchor="middle" font-size="12" fill="var(--fg-muted)">the project skeleton,</text>
+  <text x="102.5" y="118" text-anchor="middle" font-size="12" fill="var(--fg-muted)">no features yet</text>
+
+  <line x1="187" y1="90" x2="203" y2="90" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t1-arrow)"/>
+
+  <text x="287.5" y="22" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">STEP 4</text>
+  <rect x="205" y="32" width="165" height="116" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="287.5" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">product:configure</text>
+  <text x="287.5" y="100" text-anchor="middle" font-size="12" fill="var(--fg-muted)">the feature selection</text>
+  <text x="287.5" y="118" text-anchor="middle" font-size="12" fill="var(--fg-muted)">in pyproject.toml</text>
+
+  <line x1="372" y1="90" x2="388" y2="90" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t1-arrow)"/>
+
+  <text x="472.5" y="22" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">STEP 5</text>
+  <rect x="390" y="32" width="165" height="116" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="472.5" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">product:resolve</text>
+  <text x="472.5" y="100" text-anchor="middle" font-size="12" fill="var(--fg-muted)">cached releases and</text>
+  <text x="472.5" y="118" text-anchor="middle" font-size="12" fill="var(--fg-muted)">the features/ links</text>
+
+  <line x1="557" y1="90" x2="573" y2="90" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t1-arrow)"/>
+
+  <text x="657.5" y="22" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">STEP 6</text>
+  <rect x="575" y="32" width="165" height="116" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="657.5" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">product:derive</text>
+  <text x="657.5" y="100" text-anchor="middle" font-size="12" fill="var(--fg-muted)">env files, containers,</text>
+  <text x="657.5" y="118" text-anchor="middle" font-size="12" fill="var(--fg-muted)">database and server</text>
+</svg>
+<figcaption>Each command adds one layer. Step 3, <code>product:select</code>, only makes the product the active one.</figcaption>
+</figure>
 
 ---
 
@@ -103,13 +145,13 @@ splent product:select my_first_app
 ```
 {: .e2e-cli data-e2e="t1-select"}
 
-The prompt changes to show the active product.
+The prompt shows the active product.
 
 ```
 (my_first_app) /workspace$
 ```
 
-From now on, every `splent` command targets this product.
+Every `splent` command now targets it.
 
 ---
 
@@ -120,24 +162,21 @@ splent product:configure
 ```
 {: .e2e-cli data-e2e="t1-configure"}
 
-An interactive configurator walks the SPL feature tree. Mandatory features are selected for you and cannot be removed, namely `auth`, `public`, `theme` and `settings`. Then comes `session_type`, an **alternative** group, where you must pick exactly one session backend.
+The configurator walks the SPL's feature tree. The mandatory features `auth`, `public`, `theme` and `settings` are selected and locked. Then comes `session_type`, an **alternative** group where you pick exactly one session backend, **session_redis** (Redis, requires redis) or **session_filesystem** (files). Then it asks about each optional feature (`y` or `N`).
 
-- **session_redis**. Server-side session storage with Redis (requires redis)
-- **session_filesystem**. File-based session storage
-
-Then it asks about the optional features one by one (answer `y` or `N`).
-
-- **mail**. Email sending infrastructure
-- **confirmemail**. Email verification (requires mail and auth)
-- **profile**. User profile management
-- **reset**. Password reset (requires mail and auth)
-- **admin**. Admin panel (requires auth)
-- **mailhog**. Local email testing server (requires mail)
-- **phpmyadmin**. Database admin UI
-- **nginx**. Reverse proxy
+| Feature | What it adds | Requires |
+|---------|--------------|----------|
+| **mail** | Email sending | |
+| **confirmemail** | Email verification | mail, auth |
+| **profile** | User profile management | |
+| **reset** | Password reset | mail, auth |
+| **admin** | Admin panel | auth |
+| **mailhog** | Local email testing server | mail |
+| **phpmyadmin** | Database admin UI | |
+| **nginx** | Reverse proxy | |
 
 {: .important }
-> For this tutorial, at the `session_type` prompt pick **session_redis** (option 1, the default). Picking it selects **redis** for you (its dependency), so `redis` is never asked about. Among the optional features enable only **profile** (answer `N` to the rest). Finally answer **`y`** to *Apply this configuration?*. Its default is `N`, so pressing Enter cancels.
+> Pick **session_redis** (option 1, the default), which selects **redis** for you. Enable only **profile** and answer `N` to the rest. Then answer **`y`** to *Apply this configuration?*, whose default `N` cancels.
 
 ```
   SPL Configurator — sample_splent_spl
@@ -191,7 +230,7 @@ Then it asks about the optional features one by one (answer `y` or `N`).
 
   Apply this configuration? (attach features to product) [y/N]: y
 
-    splent-io/splent_feature_auth@v1.19.2
+    splent-io/splent_feature_auth@v1.19.3
     splent-io/splent_feature_profile@v1.5.7
     splent-io/splent_feature_public@v1.7.3
     splent-io/splent_feature_redis@v1.5.7
@@ -206,9 +245,9 @@ Then it asks about the optional features one by one (answer `y` or `N`).
 ```
 {: .e2e-expect}
 
-Watch what happens. When you pick `session_redis`, the configurator already knows it requires `redis` and selects it for you. Answering `y` to a feature that needs another one, such as `confirmemail`, likewise pulls in `mail` (the prompt announces it with `requires: + mail`). These constraints come from the UVL model of the SPL, and the configuration is checked against all of them before anything is written.
+Picking `session_redis` selected `redis`, and answering `y` to `confirmemail` would pull in `mail` (the prompt says `requires: + mail`). These constraints come from the SPL's UVL model, and the configuration is checked against all of them before anything is written.
 
-Each feature is pinned to the newest version already in your cache (`.splent_cache/features/`). Only when the cache has no copy of a feature does the configurator ask PyPI for its latest release. After you confirm, {% include splent.html %} writes the selection to `pyproject.toml`.
+Each feature is pinned to the newest version in your cache (`.splent_cache/features/`), or to its latest PyPI release when the cache has none. After you confirm, the selection goes into `pyproject.toml`.
 
 ---
 
@@ -226,19 +265,19 @@ splent product:resolve
     (none)
 
   Pinned features (7)
-⬇️ Cloning splent-io/splent_feature_auth@v1.19.2
-✅ Feature 'splent-io/splent_feature_auth@v1.19.2' cloned successfully (ssh://git@git.splent.io:2223/splent-io/splent_feature_auth.git).
-🔒 Cached (read-only) at: /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.19.2
-    ✓  auth           v1.19.2  cloned
+⬇️ Cloning splent-io/splent_feature_auth@v1.19.3
+✅ Feature 'splent-io/splent_feature_auth@v1.19.3' cloned successfully (ssh://git@git.splent.io:2223/splent-io/splent_feature_auth.git).
+🔒 Cached (read-only) at: /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.19.3
+    ✓  auth           v1.19.3  cloned
 ...
   Synced 7 features.
 ```
 {: .e2e-expect}
 
-This downloads each pinned feature into `.splent_cache/` and creates the `features/` directory inside the product, with one link per feature pointing at its location (the workspace root for an editable feature, `.splent_cache/` for a pinned one). After this step, the product has all its dependencies resolved and ready for the build.
+It downloads each pinned feature into `.splent_cache/` and creates the product's `features/` directory, with one link per feature (to the workspace root for an editable feature, to `.splent_cache/` for a pinned one).
 
 {: .note }
-> **Network step.** Pinned features are cloned from [git.splent.io](https://git.splent.io) into `.splent_cache/` the first time they are resolved, over SSH if your key is registered there and over HTTPS otherwise. The `cloned successfully (...)` line shows the URL that was used, `ssh://...` or `https://...`, and both are fine. It needs network access and can take a little while on the first run. Already-cached versions resolve instantly.
+> **Network step.** Pinned features are cloned from [git.splent.io](https://git.splent.io) the first time, over SSH if your key is registered there and over HTTPS otherwise. The `cloned successfully (...)` line shows which URL was used, and both are fine. Cached versions resolve at once.
 
 ---
 
@@ -250,9 +289,9 @@ splent product:derive --dev
 {: .e2e-cli data-e2e="t1-derive" data-timeout="3600"}
 
 {: .warning }
-> **Heavy step. This can take several minutes.** `product:derive` builds the web image, pulls the images of the services the product runs next to it (MariaDB, Redis and a Selenium grid for browser tests), installs every feature, runs migrations and starts the server. On a first run (cold Docker cache, images to download) expect a long wait; later runs are much faster thanks to layer caching. If the terminal seems stuck mid-build, it is still working, so let it finish.
+> **This can take several minutes the first time.** It builds the web image, pulls MariaDB, Redis and a Selenium grid, installs every feature, runs migrations and starts the server. Later runs reuse the Docker cache. If the terminal looks stuck, it is still working.
 
-This is the main build command. It performs these steps.
+`product:derive` runs these steps.
 
 1. **Pre-flight**. Validates the feature selection against the UVL model, checks feature contracts for conflicts and checks that the product's ports are free
 2. **Resolve**. Makes sure every feature is downloaded and linked (Step 5)
@@ -261,7 +300,7 @@ This is the main build command. It performs these steps.
 5. **Application**. Inside the web container, installs the features, compiles their frontend assets, waits for the database, runs migrations in UVL order, **seeds the database** the first time, and starts Flask with auto-reload
 6. **Port**. Prints where the product is listening
 
-When it finishes you see this.
+At the end it prints the URL.
 
 ```
   Product:  my_first_app
@@ -277,21 +316,21 @@ When it finishes you see this.
 The port is derived from the product name, so `my_first_app` is always on `5591`.
 
 {: .note }
-> If a derive is interrupted (for example, the network drops while images are downloading), run the same command again. It picks up where it left off.
+> If a derive is interrupted, for example by a network drop, run it again. It picks up where it left off.
 
 ---
 
 ## Step 7. Open the browser
 
-Open [http://localhost:5591](http://localhost:5591). You land on the public home page, provided by `splent_feature_public` inside the site shell of `splent_feature_theme`. Click **Log in** (or go to `/login`, provided by `splent_feature_auth`) and sign in with the test user the derive seeded.
+Open [http://localhost:5591](http://localhost:5591). The home page comes from `splent_feature_public`, drawn in the site shell of `splent_feature_theme`. Click **Log in** (`/login`, from `splent_feature_auth`) and sign in with the seeded test user.
 
 - Email is `user1@example.com`
 - Password is `1234`
 
-The authentication system, public pages, session management, and profile editing (`/profile/edit`) are all working, composed from independent features.
+Login, the public pages, sessions and profile editing (`/profile/edit`) all work, each from its own feature.
 
 {: .note }
-> The seed runs automatically the first time the database is created. To wipe the data and seed again at any point, run `splent db:seed --reset -y`.
+> The seed runs the first time the database is created. `splent db:seed --reset -y` wipes the data and seeds again.
 
 ---
 
@@ -302,9 +341,7 @@ splent product:down --dev
 ```
 {: .e2e-cli data-e2e="t1-down"}
 
-This stops all Docker containers for the product. Your data stays in the database volume, so the next start picks up where you left it.
-
-To bring the product back later, run `splent product:derive --dev` again. With the images already built and the features cached, it is much faster than the first run.
+It stops the product's containers. Your data stays in the database volume. Run `splent product:derive --dev` to start it again, which is much faster now.
 
 ---
 
@@ -321,4 +358,4 @@ To bring the product back later, run `splent product:derive --dev` again. With t
 
 ## Next
 
-Continue with Tutorial 2, [Exploring your product](/tutorials/exploring), to learn the inspection tools that show you exactly how your product is composed.
+Continue with Tutorial 2, [Exploring your product](/tutorials/exploring), to see how your product is composed.

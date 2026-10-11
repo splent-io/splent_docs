@@ -10,11 +10,11 @@ nav_order: 6
 # db:console
 {: .no_toc }
 
-Open an interactive MariaDB console using the credentials from the product's `docker/.env`.
+Opens an interactive MariaDB console on the active product's database, with the credentials of its environment, so you never type the connection parameters.
 
 ---
 
-## Usage
+## Example
 
 ```
 splent db:console
@@ -22,20 +22,18 @@ splent db:console
 
 ---
 
-## Description
+## What it does
 
-Reads the database credentials (`MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_DATABASE`) from the environment and opens a `mariadb` interactive session directly (`mysql` when `mariadb` is not on the `PATH`). Useful for quick database inspection without needing to remember connection parameters. With a product selected, the CLI loads those variables from `<product>/docker/.env`, or from `<product>/deploy/.env` while production is deployed (`<product>/docker/.env.deploy` for a deployment made before the deploy bundle that has not been moved yet). The workspace `.env` only fills in what the product file does not set, and a variable exported in your shell wins over both files.
+1. Reads `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME` and `MARIADB_DATABASE` from the environment the CLI loads, the product's `docker/.env`, or `deploy/.env` while production is deployed. See [Precedence in the CLI](/foundations/sources-of-truth/env-files#precedence-in-the-cli).
+2. Opens `mariadb`, or `mysql` when `mariadb` is not on the `PATH`, passing the password in `MYSQL_PWD` so it never shows on the command line or in the process list.
 
-`WORKING_DIR`, `SPLENT_APP` and `SPLENT_HOST_PROJECT_DIR` are the exception. They keep the value they already have, from your shell or the workspace `.env`, because a product `.env` carries the container's paths. Inside the CLI container your shell exports the workspace `.env` when you enter it, so there its values count as shell values.
+## Special cases
 
-The password is passed to the client in the `MYSQL_PWD` environment variable, as in db:dump and db:restore, so it never appears on the command line or in the process list.
-
-If any of the four variables is missing, it lists them and points you at `splent product:env --merge --dev` to load the product's `.env`. If the client exits with an error, it prints `❌ Could not open the MariaDB console (mariadb exited N).` (or `mysql exited N`), tells you which host and user it tried, suggests `splent product:up` and exits 1.
-
----
+- **A variable is missing.** It lists the missing ones and points you at `splent product:env --merge --dev`.
+- **The client fails.** It prints `❌ Could not open the MariaDB console (mariadb exited N).` (or `mysql exited N`), names the host and user it tried, suggests `splent product:up` and exits 1.
 
 ## Requirements
 
-- An active product (`SPLENT_APP`). Without one the command prints `No product selected. Run: splent product:select <name>` and exits 1.
-- The database must be reachable.
-- The `mariadb` client (or `mysql`) must be available where the command runs. `mariadb-client` is installed in the CLI image and in the production image.
+- An active product. Without one it prints `No product selected. Run: splent product:select <name>` and exits 1.
+- A reachable database.
+- The `mariadb` or `mysql` client where the command runs. The CLI image and the production image both install `mariadb-client`.

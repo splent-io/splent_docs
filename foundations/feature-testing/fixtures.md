@@ -10,7 +10,7 @@ nav_order: 2
 # Fixtures
 {: .no_toc }
 
-Framework-provided fixtures, custom feature fixtures, scope rules, and patterns for creating test data.
+The framework's fixtures create the app and reset the database. A feature adds its own on top, for its test data.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -24,17 +24,17 @@ Framework-provided fixtures, custom feature fixtures, scope rules, and patterns 
 
 ## Framework fixtures
 
-Provided by `splent_framework.fixtures.fixtures`. Import them in your `conftest.py`.
+`splent_framework.fixtures.fixtures` provides them. Import them in your `conftest.py`.
 
 ```python
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 ```
 
-All fixtures share a `_reset_db()` helper that drops and recreates all tables with FK checks disabled.
+They share a `_reset_db()` helper that drops and recreates every table with foreign key checks off.
 
 ### `test_app` (session scope)
 
-Creates the Flask app once and initializes the schema.
+Creates the Flask app once and initialises the schema.
 
 ```python
 @pytest.fixture(scope="session")
@@ -45,11 +45,11 @@ def test_app():
     yield app
 ```
 
-**Use it when** you need the app object for data fixtures or config access.
+Use it when a data fixture needs the app, or a test needs its config.
 
 ### `test_client` (function scope)
 
-Flask test client with **clean DB per test**.
+A Flask test client with a **clean database for every test**.
 
 ```python
 @pytest.fixture(scope="function")
@@ -60,26 +60,24 @@ def test_client(test_app):
         yield client
 ```
 
-**Use it for** most tests. Each starts with a clean slate.
+Use it for most tests.
 
 ### `test_client_module` (module scope)
 
-Same but scoped to the file. Tests share DB state within the module.
-
-**Use it when** tests form a sequence (create → update → delete).
+The same, scoped to the file, so its tests share the database. Use it when tests form a sequence (create, update, delete).
 
 {: .warning }
 > Module-scoped tests are order-dependent. Default to function scope.
 
 ### `clean_database` (function scope)
 
-Manually resets DB within a test. Combine with `test_client_module` for selective resets.
+Resets the database inside a test. Combine it with `test_client_module` to reset only where you choose.
 
 ---
 
 ## Custom fixtures
 
-Add feature-specific fixtures after the framework import.
+Add the feature's fixtures after the framework import.
 
 ```python
 # splent_feature_auth/tests/conftest.py
@@ -106,7 +104,7 @@ def logged_in_client(test_client, auth_test_user):
 
 ### Why `db.session.expunge()`
 
-Detaches the object from the session so it can be returned to test functions without `DetachedInstanceError`. Always expunge objects you `return` from a fixture.
+It detaches the object from the session, so a test can use it without `DetachedInstanceError`. Expunge every object a fixture returns.
 
 ### Composing fixtures
 
@@ -118,17 +116,17 @@ test_app (session)
             └─ sample_note (function) ─── creates note
 ```
 
-pytest resolves the chain automatically.
+pytest resolves the chain.
 
 ### Cross-feature data
 
-Import upstream models directly.
+Import the models of features this one depends on.
 
 ```python
 from splent_io.splent_feature_auth.models import User
 ```
 
-Works because `feature:test` sets `PYTHONPATH` to include all features.
+It works because `feature:test` puts every feature on `PYTHONPATH`.
 
 ---
 
@@ -140,11 +138,10 @@ Works because `feature:test` sets `PYTHONPATH` to include all features.
 | `module` | Per file | Tests in same file | Sequential flows |
 | `session` | Once | All tests | App creation only |
 
-Four **golden rules** apply.
-1. Default to function scope
-2. Module scope only for sequential flows
-3. Never create data at session scope
-4. Match fixture scope to client scope
+1. Default to function scope.
+2. Use module scope only for sequential flows.
+3. Never create data at session scope.
+4. Match the fixture's scope to the client's.
 
 ---
 

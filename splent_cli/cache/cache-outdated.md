@@ -10,17 +10,15 @@ nav_order: 6
 # cache:outdated
 {: .no_toc }
 
-Show products that are using an older feature version than the latest one available in the local cache.
+Lists the products that use an older version of a feature than the newest one in the local cache. It only reads. To move a product to another version, use [`feature:attach`](/cli/feature/attach).
 
 ---
 
-## Usage
+## Example
 
 ```
 splent cache:outdated
 ```
-
-### Example output
 
 ```
 Outdated features (2):
@@ -32,14 +30,10 @@ Outdated features (2):
 
 ---
 
-## Description
+## What it does
 
-Compares the version each product declares in `[tool.splent].features`, `features_dev` or `features_prod` against all versioned snapshots available in `.splent_cache/features/`. If a newer version exists locally, the product is listed as outdated. Each line shows the feature as `namespace/name`.
+It compares the version each product declares in `features`, `features_dev` or `features_prod` with the versioned snapshots in `.splent_cache/features/` of the same namespace, so a fork under another namespace is never judged against `splent_io`.
 
-Only snapshots from the same namespace are compared, so a fork pinned under another namespace is never judged against `splent_io` snapshots.
-
-Version comparison uses semantic versioning (`v` prefix is stripped before comparing). If a version string cannot be parsed as semver, equality comparison is used as a fallback. Versions in the `also cached` line are listed in semver order.
-
-Products that reference a feature in editable mode (no version) are also shown, since versioned snapshots already exist in cache.
-
-This command is read-only. To update a product's feature version, use `feature:attach`.
+- Versions compare as semver, with the `v` prefix stripped. A version that does not parse only compares for equality.
+- A product that declares a feature editable (no version) is listed too, with `(editable)`, whenever snapshots of it are cached.
+- `also cached` lists the other cached versions, in semver order.

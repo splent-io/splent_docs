@@ -10,34 +10,11 @@ nav_order: 4
 # spl:features
 {: .no_toc }
 
-List all features defined in an SPL's UVL model.
+Lists every feature of an SPL's UVL model, sorted, with the root marked `(root)`. Use it to see what a line offers before configuring a product from it. The model is resolved as described in [Where a model lives](/cli/spl#where-a-model-lives). It runs in **detached mode** (no product selected).
 
 ---
 
-## Usage
-
-```
-splent spl:features <spl_name> [--no-root]
-```
-
-Requires **detached mode** (no product selected).
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--no-root` | Do not print the root feature. |
-
----
-
-## Description
-
-Resolves the model (working copy, then cache, then UVLHub by DOI, see
-[Where a model lives](/cli/spl#where-a-model-lives)), parses it and prints
-every feature name in the model, sorted alphabetically, the root marked `(root)`. Use this
-to explore what features a line offers before configuring a product from it.
+## Example
 
 ```
 $ splent spl:features sample_splent_spl
@@ -57,9 +34,13 @@ Features : <n>
 ...
 ```
 
----
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--no-root` | Do not print the root feature. |
 
 ## See also
 
-- [`spl:info`](/cli/spl/info). Where the model lives
-- [`spl:deps`](/cli/spl/deps). What a feature requires
+- [`spl:info`](/cli/spl/info) shows where the model lives.
+- [`spl:deps`](/cli/spl/deps) shows what a feature requires.

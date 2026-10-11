@@ -10,112 +10,58 @@ nav_order: 1
 # marketplace:index
 {: .no_toc }
 
-Build the marketplace index from feature contracts and the SPL models.
+Builds the marketplace index, one `index.json` with every released feature's contract and every published SPL model. [`marketplace:search`](/cli/marketplace/search), [`feature:info`](/cli/feature/info) and the marketplace web app read it. Run it with `--local` during development to index your workspace offline.
 
 ---
 
-## Usage
+## Example
 
-```
-splent marketplace:index [--org ORG]... [--repo ORG/REPO]... [--registry FILE] [--local] [--output PATH] [--no-pypi]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--org` | Forge organisation to index. Repeatable. Defaults to `SPLENT_DEFAULT_ORG`, then `splent-io`. |
-| `--repo` | Extra `org/repo` to index explicitly (third-party features outside the orgs). Repeatable. |
-| `--registry` | Path to a `registry.toml` listing curated orgs/repos to index. |
-| `--local` | Index the editable features and SPL models in the workspace instead of the forge and the marketplace. SPL models missing from disk are downloaded by DOI when possible and skipped with a warning otherwise. No network needed for features. |
-| `--output` | Write the index to this path. Defaults to `.splent_cache/marketplace/index.json`. |
-| `--no-pypi` | Skip the PyPI publication check (faster). |
-
-### Examples
-
-Index the default org from the forge (git.splent.io unless `SPLENT_FORGE_HOST` says otherwise).
+Index the default organisation from the forge.
 
 ```
 splent marketplace:index
 ```
 
-Index the workspace offline (instant, great during development).
+Index the workspace offline.
 
 ```
 splent marketplace:index --local
 ```
 
-Build the published index in CI from a curated source list.
+Build the published index in CI from a curated list of sources.
 
 ```
 splent marketplace:index --registry registry.toml --output ./public/index.json
 ```
 
-## How it works
+## Options
 
-For every `splent_feature_*` repo reachable from the sources, the command
-resolves the **latest semver tag**, downloads `pyproject.toml` at that tag,
-and turns `[tool.splent.contract]` into an index entry. The entry also
-lists the settings the feature declares under `[tool.splent.config]`, each
-with its default, whether only the deployment can supply it (`<SET>`) and
-the comment written above it, so the marketplace can show them (see
-[Architecture](/marketplace/architecture#features)). Repos without a
-released tag are reported and skipped. Releasing (`feature:release`) is
-what publishes a feature. The forge is the one the CLI is configured for
-(git.splent.io by default, see [Tokens](/cli/tokens-setup)); set
-`SPLENT_FORGE_TOKEN` (or the legacy `GITHUB_TOKEN`) to raise the API rate
-limit and reach private repos. A rate limit or a refused request aborts the
-build **before** anything is written, so a partial build never overwrites
-a good index.
+| Option | Description |
+|--------|-------------|
+| `--org ORG` | Forge organisation to index. Repeatable. Defaults to `SPLENT_DEFAULT_ORG`, then `splent-io`. |
+| `--repo ORG/REPO` | An extra repository to index, such as a third-party feature outside the organisations. Repeatable. |
+| `--registry FILE` | A `registry.toml` that lists the organisations and repositories to index. |
+| `--local` | Index the editable features and SPL models of the workspace instead of the forge and the marketplace. Features need no network. |
+| `--output PATH` | Where to write the index. Defaults to `.splent_cache/marketplace/index.json`. |
+| `--no-pypi` | Skip the PyPI check, which is faster. |
 
-A requested org that is not found, or that your token cannot see, aborts
-the build the same way, with exit code 1. An index without a whole org
-would be a truncated catalog.
+---
 
-```
-  ❌ Org 'splent_io' not found or not accessible.
-  Check the org name and that your token can see it.
-  Index NOT written.
-```
+## What it does
 
-Org names are not normalised, so `splent_io` fails where `splent-io`
-works.
+1. **Features.** For every `splent_feature_*` repository it reaches, it takes the latest semver tag, downloads `pyproject.toml` at that tag and turns `[tool.splent.contract]` into an entry. The entry also lists the settings declared under `[tool.splent.config]`, each with its default, whether only the deployment can supply it (`<SET>`) and its comment (see [Architecture](/marketplace/architecture#features)). A repository without a released tag is reported and skipped.
+2. **SPL lines.** It reads every line from the marketplace's public `GET /api/v1/spls` at `SPLENT_MARKETPLACE_URL` (`https://marketplace.splent.io` by default) and indexes each at the DOI it publishes. The model is read by that DOI, from `.splent_cache/spls/` or UVLHub, so unpublished edits in a working copy never reach the index. The line's version fills `uvl.version`.
+3. **Models.** It parses each model (mandatory and optional features, alternative groups, constraints). A model that cannot be fetched is indexed without one, with a warning, and never fails the build.
+4. **Relations.** It computes `used_by` (reverse dependencies) and the collisions, features that provide the same route, service or model.
+5. **Writes** the index atomically, so an interrupted write leaves the previous index readable.
 
-The product lines come from the marketplace, which is where an SPL is
-published ([`spl:publish`](/cli/spl/publish)). The command reads every line
-from the marketplace's public `GET /api/v1/spls`, at `SPLENT_MARKETPLACE_URL`
-(`https://marketplace.splent.io` by default), and indexes each one at the
-DOI it publishes now. The model is read by that DOI, from
-`.splent_cache/spls/` or downloaded from UVLHub, so a working copy with
-unpublished edits never leaks into the index. If the marketplace cannot be
-read, the build stops before anything is written, as it does for the forge.
+The forge is the one the CLI is configured for, `git.splent.io` by default (see [Tokens](/cli/tokens-setup)). Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the API rate limit and reach private repositories.
 
-Each line's version fills `uvl.version` in its index entry. A published
-line whose name is not lowercase letters, digits and underscores is
-skipped with a warning, because the name becomes part of a cache path.
+### With `--local`
 
-```
-  skipped an SPL line with an invalid name 'Bad-Name' (expected lowercase letters, digits and underscores)
-```
+It indexes every SPL model the workspace knows, meaning the working copies in `splent_spl_*/`, the models in `.splent_cache/spls/`, the ones products pin by DOI, and the one the CLI ships a pin for (`sample_splent_spl`). A model missing from disk is downloaded by DOI when possible. When that fails the SPL is indexed without its parsed model and `  could not fetch UVL for <name>: <reason>` is printed. An SPL with no DOI is indexed without a model and without a warning.
 
-With `--local`, every SPL model the workspace knows is indexed instead.
-That means the working copies at `splent_spl_*/`, the models in
-`.splent_cache/spls/`, the ones the products pin by DOI and the one the CLI
-ships a pin for (`sample_splent_spl`). A model missing from disk is
-downloaded by DOI when possible. When it cannot be, the SPL is still
-indexed, only without its parsed model. A failed download prints
-`  could not fetch UVL for <name>: <reason>`, and an SPL with no DOI is
-indexed without a model and without a warning.
-
-Either way each model is parsed (mandatory/optional, alternative groups,
-constraints) so index consumers can reason about variability. A model that
-cannot be fetched is indexed without one and warned about, never silently
-dropped and never a build failure. Finally the command computes `used_by`
-(reverse dependencies) and **collisions** (features providing the same
-route/service/model).
-
-The index file is replaced atomically. An interrupted write leaves the
-previous index readable.
-
-The registry file passed to `--registry` is plain TOML.
+### The registry file
 
 ```toml
 [registry]
@@ -123,16 +69,24 @@ orgs  = ["splent-io"]
 repos = ["some-org/splent_feature_billing"]
 ```
 
-Third-party authors get listed by adding their line here through a
-reviewed pull request; the marketplace never accepts pushed data.
+Third-party authors are listed by adding their line here through a reviewed pull request. The marketplace never accepts pushed data.
 
-## Consumers
+---
 
-`marketplace:search` (alias `feature:search`) and `feature:info` read the local index automatically.
-The marketplace web app serves the same file, and the published build lives at
-`https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json`.
-Set `SPLENT_INDEX_URL` to that URL to consume it without building locally.
-The local copy in `.splent_cache/marketplace/index.json` wins whenever it
-exists; the URL is fetched only when there is no copy or the consumer is run
-with `--refresh`, and each fetch replaces the copy. See
-[Marketplace](/cli/marketplace#the-model).
+## Special cases
+
+- **A rate limit, a refused request or an unreadable marketplace.** The build stops before writing anything, so a partial build never replaces a good index.
+- **An organisation that is not found or your token cannot see.** The build stops the same way and exits 1. Names are not normalised, so `splent_io` fails where `splent-io` works.
+  ```
+    ❌ Org 'splent_io' not found or not accessible.
+    Check the org name and that your token can see it.
+    Index NOT written.
+  ```
+- **An SPL line with a name that is not lowercase letters, digits and underscores.** It is skipped with a warning, since the name becomes part of a cache path.
+  ```
+    skipped an SPL line with an invalid name 'Bad-Name' (expected lowercase letters, digits and underscores)
+  ```
+
+## See also
+
+- [Marketplace](/cli/marketplace#the-model) explains how consumers pick the local copy or `SPLENT_INDEX_URL`.

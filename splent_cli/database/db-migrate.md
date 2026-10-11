@@ -10,126 +10,83 @@ nav_order: 1
 # db:migrate
 {: .no_toc }
 
-Generate Alembic migration scripts for all features or a single one.
+Generates Alembic migration scripts from model changes, for every editable feature or for one. It never applies them. Review the files, then run [`db:upgrade`](/cli/database/upgrade).
 
 ---
 
-## Usage
-
-```
-splent db:migrate [FEATURE] [-m MESSAGE]
-```
-
-`FEATURE` can be given as `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` or `splent-io/splent_feature_notes@v1.2.0`. All of them name the package `splent_feature_notes`.
-
-### Options
-
-| Option | Description |
-|--------|-------------|
-| `-m` | Migration message (defaults to feature name). |
-| `--empty` | Generate a blank migration and keep it for manual editing (data migrations or hand-written changes). Requires a `FEATURE` argument. |
-
-### Examples
-
-Migrate all features.
-
-```
-splent db:migrate
-```
-
-Migrate a single feature with a descriptive message.
+## Example
 
 ```
 splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 ```
 
-Create a blank migration to edit by hand (a data migration).
+A blank migration to write by hand, such as a data migration.
 
 ```
 splent db:migrate splent_feature_notes --empty -m "backfill note titles"
 ```
 
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `FEATURE` | Optional. Only this feature. `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` and `splent-io/splent_feature_notes@v1.2.0` all name `splent_feature_notes`. |
+| `-m MESSAGE` | The migration message. Defaults to the feature name. |
+| `--empty` | Write a blank migration and keep it for editing. Needs `FEATURE`. |
+
 ---
 
-## Description
+## What it does
 
-For each feature (or the specified one), this command does the following.
+1. Visits the features in the UVL dependency order that [`feature:order`](/cli/feature/order) shows, so `auth` comes before `profile` when the UVL says `profile => auth`, and a refiner after the feature it refines.
+2. Skips a pinned feature with a dimmed `skipping <feature> (pinned, ...)` line. Its migrations ship with its release.
+3. Runs `alembic revision --autogenerate` in the feature's `migrations/`, found through the product's `features/` links, or through `importlib` for a pip-installed feature.
+4. Deletes a generated script that has no schema change, so no stub with only `pass` piles up.
 
-1. Generates new migration scripts by comparing the current models against the database schema (`alembic revision --autogenerate`).
-2. **Detects empty migrations** (no schema changes) and removes them automatically, preventing accumulation of stub files with only `pass`.
+Each feature writes to its own version table, `alembic_<feature>`, and reports one line.
 
-Each feature uses an isolated Alembic version table named `alembic_<feature_name>`, so migrations never interfere with each other.
+| Line | Meaning |
+|------|---------|
+| `✔ <feature>: up to date` | No change |
+| `📝 <feature>: new migration generated` | A script was written |
+| `📝 <feature>: blank migration generated — edit upgrade()/downgrade() and run 'splent db:upgrade'` | With `--empty` |
+| `❌ <feature>: migration generation failed (<alembic error>)` | The others still run. The command ends with `Error: Migration generation failed for: <features>` and exits 1 |
 
-Pinned (versioned, read-only) features are skipped with a quiet, dimmed `skipping <feature> (pinned, ...)` line, not an error. Their migrations ship with the release, and only an editable feature can get new ones.
-
-Each feature reports one line, `✔ <feature>: up to date`, `📝 <feature>: new migration generated`, or, with `--empty`, `📝 <feature>: blank migration generated — edit upgrade()/downgrade() and run 'splent db:upgrade'`, or `❌ <feature>: migration generation failed (<alembic error>)`. A failing feature does not stop the others. When any failed, the command ends with `Error: Migration generation failed for: <features>` and exits 1.
-
-A product `pyproject.toml` that cannot be read (invalid TOML, a feature list that is not a list, one package declared with two versions) stops the command with `Error: Cannot read the features of <product>/pyproject.toml: <reason>`.
-
-Migration directories are resolved via the product's `features/` symlinks first, falling back to `importlib` for pip-installed features.
-
-{: .important }
-> `db:migrate` only **generates** migration files. It does not apply them. Use `db:upgrade` to apply pending migrations after reviewing the generated files.
+[Per-feature migration system](/framework/database#per-feature-migration-system) describes the `migrations/` layout and the `splent_migrations` table.
 
 ---
 
 ## Refinement features
 
-Refinement features add columns to a base feature's table through a mixin that is injected **at runtime** (`refine_model`). At startup the mixin columns become part of the base model, so autogenerate does see them. The framework tags every injected column with the refiner that added it. The base feature's autogenerate leaves out those columns and their indexes, unique constraints and foreign keys, both when it alters an existing table and when it creates the table from scratch. Running `db:migrate` on the base therefore never adds a refiner column, and never drops one that is already in the database. Those columns belong to the refiner's own migrations.
+A refiner adds columns to its base feature's table through a mixin injected at runtime (`refine_model`). The framework tags every injected column with the refiner that added it, so the two features' migrations never step on each other.
 
-Run on a refiner, `db:migrate` generates only the columns its mixins inject into the base table, with their indexes and foreign keys, plus the refiner's own tables. It never creates the base table and never adds or drops the base's own columns. The base table has to exist in the database, so run `db:upgrade` for the base feature first.
+| Run on | What autogenerate writes |
+|--------|--------------------------|
+| The base feature | Its own columns. It leaves out every refiner column with its indexes, unique constraints and foreign keys, so it never adds one and never drops one already in the database |
+| A refiner | The columns its mixins inject into the base table, with their indexes and foreign keys, plus the refiner's own tables. Never the base table or the base's own columns |
+
+The base table has to exist first, so upgrade the base before you migrate the refiner.
 
 ```
 splent db:upgrade splent_feature_notes
 splent db:migrate splent_feature_notes_tags -m "add tags column to notes"
 ```
 
-Review the generated file in `migrations/versions/` before applying it with `db:upgrade`. See [Tutorial 6 (Extend with refinement)](/tutorials/refinement) for the full walkthrough.
-
-If you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration. Autogenerate no longer sees it as the refiner's column, so the refiner's `db:migrate` leaves it alone, while the base feature's `db:migrate` would drop it. Review the base feature's next migration and take that drop out of it.
+To remove a column from a mixin, write its `drop_column` by hand in the refiner's migration. Autogenerate then stops counting it as the refiner's, so the refiner's `db:migrate` leaves it alone and the base's next `db:migrate` would drop it. Take that drop out of the base's migration. [Tutorial 6 (Extend with refinement)](/tutorials/refinement) walks through the whole case.
 
 ---
 
-## Migration order
+## Special cases
 
-`db:migrate` walks the features in the UVL dependency order, the order [`feature:order`](/cli/feature/order) shows, when it generates scripts. A refiner comes after the feature it refines. For example, if `profile => auth` is declared in the UVL file, `auth` is handled before `profile`. Applying the scripts is the job of [`db:upgrade`](/cli/database/upgrade), which uses the same order and retries a feature whose migration needs a table of a feature the UVL does not declare as its dependency.
-
----
-
-## Migration system
-
-SPLENT uses a per-feature migration layout.
-
-```
-src/splent_io/<feature>/
-└── migrations/
-    ├── alembic.ini
-    ├── env.py
-    ├── script.py.mako
-    └── versions/
-```
-
-The central tracking table.
-
-```sql
-CREATE TABLE splent_migrations (
-    feature        VARCHAR(255) NOT NULL,
-    last_migration VARCHAR(255) DEFAULT NULL,
-    PRIMARY KEY (feature)
-);
-```
-
----
+- **An unreadable `pyproject.toml`** (invalid TOML, a feature list that is not a list, one package with two versions) stops it with `Error: Cannot read the features of <product>/pyproject.toml: <reason>`.
 
 ## Requirements
 
-- `SPLENT_APP` must be set.
-- The database must be reachable.
-- The feature must have a `migrations/` directory.
+- `SPLENT_APP` set, and a reachable database.
+- A `migrations/` directory in the feature.
 
 ## See also
 
-- [db:upgrade](/cli/database/upgrade). Apply pending migrations
-- [db:status](/cli/database/status). Show current migration status
-- [db:rollback](/cli/database/rollback). Roll back migrations
-- [db:reset](/cli/database/reset). Drop all tables and re-apply migrations
+- [db:status](/cli/database/status). Migration status of each feature
+- [db:rollback](/cli/database/rollback). Rolls back migrations
+- [db:reset](/cli/database/reset). Drops the tables and migrates again

@@ -10,30 +10,15 @@ nav_order: 6
 # check:features
 {: .no_toc }
 
-Validate every declared feature (location, symlinks, pip install, and git state).
+Checks every feature the active product declares, where it lives, its link in `features/`, whether it is installed and, for an editable one, its git state. [`splent doctor`](/cli/doctor) runs it in its Product section.
 
 ---
 
-## Usage
+## Example
 
 ```
 splent check:features
 ```
-
-A product must be selected (`splent product:select`). Without one the command prints `❌ SPLENT_APP not set.` and exits 1.
-
-It checks the features in `[tool.splent].features` and, on top of them, the features of the current environment. That is `features_<env>` for the normalised `SPLENT_ENV`. So `prod` or `production` reads `features_prod`, `test` or `testing` reads `features_test`, and an unset `SPLENT_ENV` means `features_dev`.
-
-## What it checks per feature
-
-| Check | Pinned features | Editable features |
-|-------|----------------|-------------------|
-| Location | Exists in `.splent_cache/` with `src/` structure | Exists at workspace root with `src/` structure |
-| Symlink | Relative symlink in `features/` → cache | Relative symlink in `features/` → workspace root |
-| Install | Installed (or further) in the product manifest, which the dev container's install script updates, or package metadata found in the CLI's own Python | Same |
-| Git state | not checked | Clean working tree or warns about uncommitted changes |
-
-## Example output
 
 ```
   splent_io/splent_feature_auth@v1.2.7
@@ -50,11 +35,26 @@ It checks the features in `[tool.splent].features` and, on top of them, the feat
   All features OK (5 checks passed).
 ```
 
-Warnings do not fail the command. If any check fails (`[✖]`), it ends with `N check(s) failed.` and exits 1.
+Warnings do not fail it. A failed check (`[✖]`) ends the run with `N check(s) failed.` and exit 1.
 
-Also part of [`splent doctor`](/cli/doctor), in its Product section.
+---
+
+## What it checks
+
+It reads `[tool.splent].features` plus the list of the current environment, `features_<env>` for the normalised `SPLENT_ENV`. `prod` or `production` reads `features_prod`, `test` or `testing` reads `features_test`, and an unset `SPLENT_ENV` reads `features_dev`.
+
+| Check | Pinned feature | Editable feature |
+|-------|----------------|------------------|
+| Location | In `.splent_cache/`, with `src/` | At the workspace root, with `src/` |
+| Symlink | Relative link in `features/` to the cache | Relative link in `features/` to the workspace root |
+| Install | Installed or further in the product manifest, which the dev container's install script updates, or package metadata in the CLI's own Python | The same |
+| Git state | Not checked | A clean working tree, or a warning |
+
+## Requirements
+
+- A selected product. Without one it prints `❌ SPLENT_APP not set.` and exits 1.
 
 ## See also
 
-- [feature:status](/cli/feature/status). Lifecycle state (declared → active) and mode (pinned/editable)
-- [product:resolve](/cli/product/resolve). Fix missing cache entries and symlinks
+- [feature:status](/cli/feature/status). Lifecycle state and mode of each feature
+- [product:resolve](/cli/product/resolve). Fixes missing cache entries and links

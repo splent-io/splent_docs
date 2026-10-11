@@ -10,7 +10,7 @@ nav_order: 3
 # Signal-based decoupling
 {: .no_toc }
 
-Features communicate business events through [blinker](https://pypi.org/project/blinker/) signals. The emitting feature has zero knowledge of who listens.
+Features announce business events through [blinker](https://pypi.org/project/blinker/) signals. The emitting feature does not know who listens, so a listener can be added or removed without touching it.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -24,15 +24,13 @@ Features communicate business events through [blinker](https://pypi.org/project/
 
 ## The problem
 
-When a user registers through `splent_feature_auth`, other features may need to react. A feature that keeps a profile per user must create one. A feature that confirms addresses must send the verification email. (Neither ships in the workspace today; they stand in for any listener.)
-
-Without signals, `auth` would have to import and call those features directly, creating hard coupling.
+When a user registers through `splent_feature_auth`, other features may need to react. A feature that keeps a profile per user creates one, and a feature that confirms addresses sends the verification email. Neither ships in the workspace, they stand for any listener. Without signals, `auth` would have to import and call them.
 
 ---
 
 ## The pattern
 
-### Emitter defines the signal
+### The emitter defines the signal
 
 ```python
 # splent_feature_auth/signals.py
@@ -41,9 +39,9 @@ from splent_framework.signals.signal_utils import define_signal
 user_registered = define_signal("user-registered", "splent_feature_auth")
 ```
 
-`define_signal` creates the signal in the framework's shared blinker namespace and records its provider in the framework's signal registry. Signal names use hyphens, and `feature:contract` lists them under `provides.signals` (`user-registered` in auth's contract).
+`define_signal` creates the signal in the framework's shared blinker namespace and records its provider. Signal names use hyphens, and `feature:contract` lists them under `provides.signals`.
 
-### Emitter sends when the event occurs
+### The emitter sends it when the event happens
 
 ```python
 # splent_feature_auth/services.py
@@ -72,28 +70,20 @@ def on_user_registered(sender, user, **kwargs):
     ...
 ```
 
-`connect_signal` connects by name, so the listener never imports the producer. If the producer has not loaded yet, the handler is kept aside and connected when its `define_signal` runs, so load order does not matter. If the producer is not installed in the product, the handler simply never fires.
+`connect_signal` connects by name, so the listener never imports the producer. A handler whose producer has not loaded yet is kept aside and connected when its `define_signal` runs, so load order does not matter. If the producer is not installed, the handler never fires.
 
 ---
 
-## Key properties
+## Signals or template hooks
 
-- **Auth has zero knowledge** of listeners. It emits; it never imports downstream features.
-- **Adding or removing a listener** requires no changes to the emitting feature.
-- **Signals are for business logic** (user created, order placed). For **presentation-layer** integration, use [template hooks](/foundations/extensibility/template-hooks).
-
----
-
-## Signals vs template hooks
-
-| Mechanism | Layer | Use case |
-|-----------|-------|----------|
-| Blinker signals | Business logic (services) | React to domain events |
-| Template hooks | Presentation (Jinja) | Inject HTML into templates |
+| Mechanism | Layer | Use it to |
+|-----------|-------|-----------|
+| Blinker signals | Business logic (services) | React to domain events, such as a user created or an order placed |
+| [Template hooks](/foundations/extensibility/template-hooks) | Presentation (Jinja) | Put HTML into another feature's templates |
 
 ---
 
 ## See also
 
-- [Template hooks](/foundations/extensibility/template-hooks). Presentation-layer integration
-- [Signals framework page](/framework/signals). API reference
+- [Template hooks](/foundations/extensibility/template-hooks). Integration in the presentation layer
+- [Signals](/framework/signals). The API reference

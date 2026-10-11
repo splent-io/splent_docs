@@ -9,10 +9,7 @@ permalink: /tutorials/feature-with-claude-code
 # Build a feature with Claude Code
 {: .no_toc }
 
-In [Tutorial 3](./create-feature) you built a feature by hand. Here you'll build
-the same kind of feature, a list of bookmarks owned by the user, by **describing it**. The
-[Claude Code plugin](../claude-code) does the scaffolding, writes the code and
-tests, wires it into the SPL and product, migrates, and verifies.
+In [Tutorial 3](./create-feature) you built a feature by hand. Here you build the same kind of feature, a list of bookmarks owned by the user, by **describing it**. The [Claude Code plugin](../claude-code) scaffolds it, writes the code and tests, wires it into the SPL and the product, migrates and verifies.
 {: .fs-5 .fw-300 }
 
 <details open markdown="block">
@@ -24,34 +21,24 @@ tests, wires it into the SPL and product, migrates, and verifies.
 
 ## Prerequisites
 
-- The Claude Code plugin installed. See
-  [Claude Code → Installation](../claude-code/installation).
-- A product to build into. Use `my_first_app` as [Tutorial 3](./create-feature)
-  leaves it, or as [Tutorial 7](./frontend-refinement) leaves it if you went on,
-  with the SPLENT CLI container running. Tutorial 1 alone is not enough, since
-  the product needs `splent_feature_notes` installed.
-- A feature name that is still free. `my_first_app` already has
-  `splent_feature_notes` from Tutorial 3, which is why this tutorial builds
-  bookmarks instead of notes.
+- The Claude Code plugin installed. See [Installation](../claude-code/installation).
+- `my_first_app` as [Tutorial 3](./create-feature) or [Tutorial 7](./frontend-refinement) leaves it, with `splent_feature_notes` installed and the CLI container running.
+- A feature name that is still free. The product already has `splent_feature_notes`, so this tutorial builds bookmarks.
 
 ## Step 1. Describe what you want
 
-You don't type CLI commands. In Claude Code, just say what the feature is.
+In Claude Code, say what the feature is.
 
 ```text
 add a bookmarks feature with a title and a URL, owned by the user
 ```
 {: .e2e-claude data-e2e="t8-describe" data-timeout="3600"}
 
-Claude recognises this as SPLENT feature work and runs the **feature** skill. It
-infers a name (`splent_feature_bookmarks`), an archetype (`full`, because it has a
-model), and that "owned by the user" means a foreign key to the auth `user`
-table, so it depends on `auth`. It states that plan in a couple of lines before
-it starts.
+Claude runs the **feature** skill. It infers a name (`splent_feature_bookmarks`), an archetype (`full`, since it has a model), and that "owned by the user" means a foreign key to auth's `user` table, so it depends on `auth`. It states that plan in a couple of lines before it starts.
 
 ## Step 2. What Claude does
 
-The skill drives the CLI end-to-end, writing real code at each step.
+The skill drives the CLI from start to end and writes the code at each step.
 
 ```bash
 # scaffold the package at the workspace root (spl:* below needs the product deselected)
@@ -81,12 +68,10 @@ splent db:migrate splent_feature_bookmarks
 splent db:upgrade
 ```
 
-This is the same flow you followed in Tutorial 3, with two things made explicit. `--type full` names the archetype that Tutorial 3 got by default, and the contract is written with `feature:contract --write` before migrating, where Tutorial 3 refreshed it later through the `feature:xray` prompt.
+It is the flow of Tutorial 3, with two things explicit. `--type full` names the archetype Tutorial 3 got by default, and `feature:contract --write` writes the contract before migrating, where Tutorial 3 refreshed it later through the `feature:xray` prompt.
 
 {: .note }
-> Claude follows two rules throughout. The **CLI owns the mechanics** (it never
-> hand-edits pyproject feature lists, the `.uvl` model, or migration tables), and
-> **you own the logic** (models, services, routes, templates, tests).
+> The **CLI owns the mechanics**, so Claude never hand-edits the feature lists in `pyproject.toml`, the `.uvl` model or the migration tables. The **logic** (models, services, routes, templates, tests) is the code it writes for you to review.
 
 ## Step 3. Verify
 
@@ -98,8 +83,7 @@ splent product:routes | grep bookmarks
 ```
 {: .e2e-cli data-e2e="t8-verify"}
 
-`product:routes` prints one line per route and method, in the same shape as
-the notes routes you built by hand.
+`product:routes` prints one line per route and method, shaped like the notes routes you built by hand.
 
 ```
   /notes/                              GET     splent_feature_notes       notes.index
@@ -109,40 +93,25 @@ the notes routes you built by hand.
   /notes/create                        POST    splent_feature_notes       notes.create
 ```
 
-The `assets` route is not one you wrote. A feature with an `assets/` folder,
-which the scaffold creates, serves its JavaScript and CSS from it under its prefix.
+The `assets` route comes from the scaffold's `assets/` folder, whose JavaScript and CSS the feature serves under its prefix.
 
-Open [http://localhost:5591/login](http://localhost:5591/login), log in, and go
-to the new page (`/bookmarks/`, or whatever route Claude reported). Its sidebar
-has a **Bookmarks** link next to **Notes**, and the page lists the current
-user's bookmarks and lets them add and delete their own. Claude writes the code
-afresh each time, so names and details can differ from this description; the
-summary it prints at the end says what it built.
+Open [http://localhost:5591/login](http://localhost:5591/login), log in and go to the new page (`/bookmarks/`, or the route Claude reported). The sidebar has a **Bookmarks** link next to **Notes**, and the page lists the user's bookmarks and lets them add and delete their own. Claude writes the code afresh each time, so names and details can differ. The summary it prints at the end says what it built.
 
 ## When the app won't boot
 
-If `product:derive` fails with `ValueError: Unrecognized value for
-SESSION_TYPE: null`, the product has no session backend selected. Ask Claude for help.
+If `product:derive` fails with `ValueError: Unrecognized value for SESSION_TYPE: null`, the product has no session backend. Ask Claude.
 
 ```text
 /splent:doctor the app won't start, SESSION_TYPE is null
 ```
 
-The **doctor** skill diagnoses it and adds a session feature
-(`splent_feature_session_filesystem` or `_redis`) to the SPL and product, then
-re-derives.
+The **doctor** skill adds a session feature (`splent_feature_session_filesystem` or `_redis`) to the SPL and the product, then derives again.
 
 ## What you end up with
 
-A complete, tested feature, `splent_feature_bookmarks`, added to the SPL with a
-`bookmarks => auth` constraint, installed and migrated into your product, and
-serving a login-protected page. The same kind of result as
-[Tutorial 3](./create-feature), reached by describing the feature instead of
-writing every file.
+A tested feature, `splent_feature_bookmarks`, in the SPL with a `bookmarks => auth` constraint, installed and migrated into your product, serving a login-protected page. The result of [Tutorial 3](./create-feature), reached by describing the feature instead of writing every file.
 
 ## Tips
 
-- Prefer describing intent; the right skill (`feature`, `product`, `doctor`)
-  triggers automatically. See the [Skills reference](../claude-code/skills).
-- Review the diff like any change. Claude writes idiomatic SPLENT code, but it's
-  your feature.
+- Describe intent, and the right skill (`feature`, `product`, `doctor`) triggers on its own. See the [Skills reference](../claude-code/skills).
+- Review the diff like any change. It is your feature.

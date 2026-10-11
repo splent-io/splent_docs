@@ -10,74 +10,82 @@ nav_order: 7
 # product:derive
 {: .no_toc }
 
-Full SPL product derivation pipeline. Validates the product configuration, then syncs, configures, builds and launches it in one command.
-{: .fs-4 .fw-300 }
+Derives the product in one command. It checks that the configuration is valid, then resolves, configures, builds and starts the product, in development or in production. A product that does not pass the checks is never derived.
 
 {: .warning }
-> **Heavy command. Expect several minutes on a first run.** `product:derive` builds the web Docker image, pulls the database image (`mariadb`, it is not built), installs every feature, runs migrations and starts the server. The first derivation (cold Docker cache, base images to download) is slow; subsequent runs reuse cached layers and are much faster.
+> The first run takes several minutes. It builds the web image, pulls `mariadb`, installs every feature, runs the migrations and starts the server. Later runs reuse Docker's cache and are much faster.
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 282" role="img" aria-labelledby="pdv-fig-title">
+  <title id="pdv-fig-title">The pre-flight checks, then the dev or the prod pipeline</title>
+  <defs>
+    <marker id="pdv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="26" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">PRE-FLIGHT</text>
+  <rect x="20" y="38" width="165" height="230" rx="12" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+  <g font-size="12.5" fill="var(--fg-strong)">
+    <text x="34" y="70">pyproject sanity</text>
+    <text x="34" y="108">SAT on the model</text>
+    <text x="34" y="146">contracts, refiners</text>
+    <text x="34" y="184">feature readiness</text>
+    <text x="34" y="240">ports</text>
+  </g>
+  <text x="34" y="201" font-size="11" fill="var(--fg-muted)">with --prod only</text>
+
+  <path d="M 187 153 H 199 V 70 H 211" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+  <path d="M 187 153 H 199 V 220 H 211" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+
+  <text x="215" y="26" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">WITH --dev</text>
+  <g text-anchor="middle">
+    <rect x="215" y="38" width="95" height="64" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="262" y="66" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">resolve</text>
+    <text x="262" y="86" font-size="11" fill="var(--fg-muted)">link features</text>
+    <rect x="324" y="38" width="95" height="64" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="371" y="66" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">env</text>
+    <text x="371" y="86" font-size="11" fill="var(--fg-muted)">write the .env</text>
+    <rect x="433" y="38" width="95" height="64" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="480" y="66" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">up</text>
+    <text x="480" y="86" font-size="11" fill="var(--fg-muted)">start stacks</text>
+    <rect x="542" y="38" width="95" height="64" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="589" y="66" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">run</text>
+    <text x="589" y="86" font-size="11" fill="var(--fg-muted)">entrypoint</text>
+    <rect x="651" y="38" width="95" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="698" y="66" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">port</text>
+    <text x="698" y="86" font-size="11" fill="var(--fg-muted)">print the URL</text>
+  </g>
+  <line x1="312" y1="70" x2="321" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+  <line x1="421" y1="70" x2="430" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+  <line x1="530" y1="70" x2="539" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+  <line x1="639" y1="70" x2="648" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+
+  <text x="215" y="176" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">WITH --prod</text>
+  <g text-anchor="middle">
+    <rect x="215" y="188" width="168" height="64" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="299" y="216" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">resolve --prod</text>
+    <text x="299" y="236" font-size="11" fill="var(--fg-muted)">the pinned releases</text>
+    <rect x="397" y="188" width="168" height="64" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="481" y="216" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">build</text>
+    <text x="481" y="236" font-size="11" fill="var(--fg-muted)">bundle and image</text>
+    <rect x="579" y="188" width="168" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="663" y="216" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">deploy</text>
+    <text x="663" y="236" font-size="11" fill="var(--fg-muted)">the image just built</text>
+  </g>
+  <line x1="385" y1="220" x2="393" y2="220" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+  <line x1="567" y1="220" x2="575" y2="220" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
+</svg>
+<figcaption>Each box on the right is a product command. A failed check or step stops the derivation.</figcaption>
+</figure>
 
 ---
 
-## Usage
+## Example
 
-```
+```bash
 splent product:derive --dev
 ```
-
----
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--dev` | Derive in development mode. |
-| `--prod` | Derive in production mode. Runs `product:resolve --prod`, `product:build` and `product:deploy --image <product>:latest`. |
-
----
-
-## Description
-
-`product:derive` is the super-command for product derivation in the SPLENT Software Product Line methodology.
-
-Before running the derivation pipeline, the command executes **pre-flight checks**. If any check fails, the pipeline is aborted. A product that is not configuration-valid is never derived.
-
-For both `--dev` and `--prod`, the pre-flight phase includes a **port conflict check**. If a port is already in use by another container, the command lists the blocking containers, tags each as `dev` or `prod`, suggests a fix (e.g., `run 'splent product:down --prod' to stop the production deployment first`) and offers to stop and remove them. Declining aborts the derivation.
-
-In `--dev` mode the product's own stacks (the `<product>_dev` project and its per-product feature projects) are not conflicts. Compose reuses them, so re-deriving a product that is already up, or one whose previous derive was interrupted halfway, does not stop on its own containers. In `--prod` mode the ports of `deploy/docker-compose.yml` (or `docker/docker-compose.prod.yml` before the first build) are read with `deploy/.env` and checked against every running container except the product's own deployment (the `<product>_deploy` project), which Compose replaces on a redeploy. When neither compose file exists yet, the check prints `ports    no compose file yet, product:build will generate it` and moves on.
-
-### Pre-flight checks
-
-`product:derive` runs a 4-phase pre-flight sequence. Phase 0 aborts early if it fails, and later phases are skipped.
-
-| Phase | Name | What it validates | Runs when |
-|-------|------|-------------------|-----------|
-| 0 | **pyproject sanity** | Duplicate features across `features`/`features_dev`/`features_prod`, inconsistent namespaces (`splent_io` vs `splent-io`), and SPL existence (`[tool.splent].spl` or legacy `[tool.splent.uvl]`). | Always |
-| 1 | **SAT** | The selection of the mode being derived (base plus `features_dev` for `--dev`, base plus `features_prod` for `--prod`) is satisfiable under the UVL variability model (resolved from the working copy, the cache, or UVLHub by the DOI in `[tool.splent.spl_model]`, with legacy fallback). | Always |
-| 2 | **Contracts and refiners** | No ERROR-level conflicts exist between the contracts of the declared features (route or blueprint name collisions). Then the product part of the [refinement phase](/cli/product/validate#phase-4-refinement) of `product:validate`, for the selection of the mode being derived. Refiners that collide with each other or with their bases would stop the product at boot, so they stop the derivation here. | Always |
-| 3 | **Feature readiness** | Every prod feature is versioned, and each version is on PyPI or tagged on the forge (the production image falls back to the git tag). | `--prod` and `product:build` |
-
-{: .note }
-`product:derive --prod` runs all four phases, including feature readiness. It then invokes [`product:build`](/cli/product/build) with its pre-flight skipped, since the derive has just run them. `product:derive --dev` does not run Phase 3.
-
-{: .warning }
-`product:derive` will **not** proceed if any pre-flight phase fails. Warnings and info findings do not block derivation.
-
-### Derivation pipeline
-
-| Step | Command | Description |
-|------|---------|-------------|
-| 1 | `product:resolve --dev --strict` | Link the base and `features_dev` features, cloning any pinned feature that is not cached yet. |
-| 2 | `product:env --generate --all --dev` | Generate `.env` files for the product and all its features. |
-| 3 | `product:env --merge --dev` | Merge feature environment variables into the product `.env`. |
-| 4 | `product:up --dev` | Start all Docker Compose stacks (features + product). |
-| 5 | `product:run --dev` | Run the product entrypoint inside its main container. |
-| 6 | `product:port` | Display the running service ports and URLs. |
-
-If any pipeline step fails, the pipeline stops at that point, prints `Derivation stopped: <command> failed.` (for example `Derivation stopped: product:resolve failed.`) and exits with that step's code. `product:resolve` fails when a pinned feature cannot be cloned or an editable feature is not found.
-
----
-
-## Example output
 
 ```
   Deriving my_first_app (dev)
@@ -104,44 +112,85 @@ If any pipeline step fails, the pipeline stops at that point, prints `Derivation
   my_first_app (dev) derived successfully.
 ```
 
-If a pre-flight check fails, the output looks like this.
+## Options
 
-```
-  validate UVL configuration is NOT satisfiable
-           run 'splent product:validate' to inspect
+| Option | Description |
+|--------|-------------|
+| `--dev` | Derive for development. |
+| `--prod` | Derive for production, with `product:resolve --prod`, `product:build` and `product:deploy --image <product>:latest`. |
 
-  Pre-flight checks failed. Fix the issues above before deriving.
-```
-
-Colliding refiners print one line per conflict, with its code.
-
-```
-  refiners [attribute-twice] splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
-           run 'splent product:validate' to inspect
-```
-
-A refinement declaration the boot would reject prints `  refiners <error>` the same way. A feature with no local copy is not checked and is named in `  refiners not checked, no local copy of <names>`, which does not stop the derivation. If the check itself fails, the line is `  refiners check crashed: <error>` and the derivation stops.
+One of them is required.
 
 ---
+
+## What it does
+
+1. **Runs the pre-flight checks** (see [below](#pre-flight-checks)). Errors stop the derivation, warnings and info findings do not.
+2. **Checks the ports** (see [below](#port-check)).
+3. **Runs the pipeline** of the mode, one product command per step. A failed step prints `Derivation stopped: <command> failed.` and exits with that step's code.
+
+| Step | `--dev` | `--prod` |
+|------|---------|----------|
+| 1 | `product:resolve --dev --strict` links the base and `features_dev` features, cloning a pinned one that is not cached | `product:resolve --prod --strict` clones the pinned releases into the cache and links them |
+| 2 | `product:env --generate --all --dev` writes the `.env` files of the product and its features | [`product:build`](/cli/product/build) writes the bundle and builds the image, with its pre-flight skipped since the derive just ran it |
+| 3 | `product:env --merge --dev` merges them into the product's `.env` | [`product:deploy --image <product>:latest`](/cli/product/deploy#running-a-published-image) starts production on the image the build just made, even when the bundle names a published one |
+| 4 | `product:up --dev` starts every stack | |
+| 5 | `product:run --dev` runs the entrypoint in the main container | |
+| 6 | `product:port` prints the ports and the URL | |
+
+`product:resolve` fails when a pinned feature cannot be cloned or an editable one is not found. In prod it comes before the build because the build [refuses releases that are not resolved](/cli/product/build#pre-flight-checks).
+
+### Pre-flight checks
+{: #pre-flight-checks }
+
+| Phase | Checks | Runs |
+|-------|--------|------|
+| 0. pyproject sanity | No feature twice across `features`, `features_dev` and `features_prod`, consistent namespaces (`splent_io` against `splent-io`), and an SPL named by `[tool.splent].spl` or `[tool.splent.uvl]`. A failure here skips the other phases | Always |
+| 1. SAT | The selection of the mode (base plus `features_dev` or `features_prod`) satisfies the UVL model | Always |
+| 2. Contracts and refiners | No ERROR-level collision between the features' contracts (routes, blueprint names), then the product part of the [refinement phase](/cli/product/validate#phase-4-refinement) of `product:validate`, since colliding refiners would stop the app at boot | Always |
+| 3. Feature readiness | Every prod feature is versioned, and on PyPI or tagged on the forge | `--prod` |
+
+`splent product:validate` shows the same checks without deriving.
+
+### Port check
+{: #port-check }
+
+When a port is taken by another container, the command lists the blocking containers, tags each as `dev` or `prod`, suggests a fix (such as `run 'splent product:down --prod' to stop the production deployment first`) and offers to stop and remove them. Declining stops the derivation.
+
+| Mode | Ports read from | Not a conflict |
+|------|-----------------|----------------|
+| `--dev` | The product's dev stacks | The product's own `<product>_dev` project and its feature projects, which Compose reuses, so re-deriving a running or half-derived product works |
+| `--prod` | `deploy/docker-compose.yml` with `deploy/.env`, or `docker/docker-compose.prod.yml` while the bundle does not exist | The product's own `<product>_deploy` project, which a redeploy replaces |
+
+With neither compose file the check prints `ports    no compose file yet, product:build will generate it` and moves on.
+
+---
+
+## Special cases
+
+- **A failed pre-flight.**
+  ```
+    validate UVL configuration is NOT satisfiable
+             run 'splent product:validate' to inspect
+
+    Pre-flight checks failed. Fix the issues above before deriving.
+  ```
+- **Colliding refiners.** One line per conflict, with its code.
+  ```
+    refiners [attribute-twice] splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+             run 'splent product:validate' to inspect
+  ```
+  A refinement declaration the boot would reject prints `  refiners <error>` the same way.
+- **A feature with no local copy** is not checked, and named in `  refiners not checked, no local copy of <names>`, which does not stop the derivation.
+- **The refiner check crashes.** It prints `  refiners check crashed: <error>` and the derivation stops.
 
 ## Requirements
 
-- `SPLENT_APP` must be set.
-- Docker must be available.
-- The product must contain `pyproject.toml` and a `docker/` directory.
-- The product's SPL model must be available. That is a working copy (`splent_spl_<name>/`), a cache entry (`.splent_cache/spls/`), or a DOI pinned in `[tool.splent.spl_model]`, from which the pre-flight downloads it from UVLHub (see [`spl:pin`](/cli/spl/pin)). The legacy `[tool.splent.uvl]` location still works.
-
----
-
-## Notes
-
-- In `--prod` mode, the pipeline runs `product:resolve --prod --strict` (clone the pinned releases into the cache and link them), then `product:build` (write the deploy bundle and build the Docker image) and `product:deploy --image <product>:latest` (start production containers) instead of the dev-oriented steps. The `--image` makes the deploy run the image the build just made, even when the bundle names a published one, so a derive rehearses what the workspace has before any release (see [Running a published image](/cli/product/deploy#running-a-published-image)). The build [refuses releases that are not resolved](/cli/product/build#pre-flight-checks), so the resolve comes first, as in dev. All four pre-flight phases, feature readiness included, and the port check run first.
-- Individual steps can always be run separately if you need finer control.
-- To inspect pre-flight results without running the pipeline use `splent product:validate` directly.
-
----
+- A selected product (`SPLENT_APP`) with `pyproject.toml` and a `docker/` directory.
+- Docker.
+- The product's SPL model, in a working copy (`splent_spl_<name>/`), in the cache (`.splent_cache/spls/`), or pinned by DOI in `[tool.splent.spl_model]`, from which the pre-flight downloads it (see [`spl:pin`](/cli/spl/pin)). `[tool.splent.uvl]` is accepted too.
 
 ## See also
 
-- [`product:validate`](/cli/product/validate). Validate the feature selection against the UVL model, and compare feature contracts for conflicts
-- [`product:resolve`](/cli/product/resolve). Step 1 of the pipeline, run independently
+- [`product:validate`](/cli/product/validate) runs the checks without deriving.
+- Each step can be run on its own for finer control.

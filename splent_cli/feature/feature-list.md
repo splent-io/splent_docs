@@ -10,19 +10,15 @@ nav_order: 1
 # feature:list
 {: .no_toc }
 
-List all features declared in the active product, grouped by environment.
+Lists the features the active product declares in its `pyproject.toml`, grouped by the environment that loads them.
 
 ---
 
-## Usage
+## Example
 
-```
+```bash
 splent feature:list
 ```
-
----
-
-## Example output
 
 ```
   All environments — [tool.splent.features] (5):
@@ -41,30 +37,18 @@ splent feature:list
   Total: 7 features
 ```
 
----
-
-## Description
-
-Reads the active product's `pyproject.toml` and displays features from three groups.
-
-| Group | pyproject.toml key | When loaded |
-|-------|-------------------|-------------|
+| Group | Key | Loaded |
+|-------|-----|--------|
 | **All environments** | `[tool.splent].features` | Always |
-| **Dev only** | `[tool.splent].features_dev` | Only when the product runs in dev (`SPLENT_ENV=dev`, or `--dev` on `product:up`) |
-| **Prod only** | `[tool.splent].features_prod` | Only when the product runs in prod (`SPLENT_ENV=prod`, or `--prod` on `product:up`) |
+| **Dev only** | `[tool.splent].features_dev` | When the product runs in dev (`SPLENT_ENV=dev`, or `product:up --dev`) |
+| **Prod only** | `[tool.splent].features_prod` | When the product runs in prod (`SPLENT_ENV=prod`, or `product:up --prod`) |
 
-Empty groups are hidden from the output. When no group has any feature, the command prints `ℹ️  No features declared in pyproject.toml.` instead.
+Empty groups are hidden. With no feature at all, it prints `ℹ️  No features declared in pyproject.toml.` A malformed `pyproject.toml` exits 1 with a clean error, such as `Error: Invalid TOML in <path>: <detail>` or `Error: [tool.splent.features_dev] in <path> must be a list, got str`.
 
-A malformed `pyproject.toml` stops the command with a clean error and exit 1, for example `Error: Invalid TOML in <path>: <detail>` or `Error: [tool.splent.features_dev] in <path> must be a list, got str`.
-
----
-
-## Requirements
-
-- A product must be selected (`SPLENT_APP` set).
+The command needs a selected product (`SPLENT_APP`).
 
 ## See also
 
-- [feature:status](/cli/feature/status). Show lifecycle state of each feature
-- [feature:order](/cli/feature/order). Show UVL-based load order
-- [pyproject.toml reference](/foundations/sources-of-truth/pyproject). Feature group format
+- [`feature:status`](/cli/feature/status). The lifecycle state of each feature
+- [`feature:order`](/cli/feature/order). The load order
+- [pyproject.toml](/foundations/sources-of-truth/pyproject). The format of the feature lists

@@ -10,7 +10,7 @@ nav_order: 0
 # Refine, extend or compose
 {: .no_toc }
 
-When your feature has to change what another feature shows or does, there are three ways to do it. Compose works through what the other feature already offers. Extend adds data or URLs to it. Refine replaces part of it. Pick the first one that works, because each step down the list ties your feature closer to the other one and leaves less room for a third feature to do the same.
+There are three ways for your feature to change what another feature shows or does. Compose works through what the other feature already offers, extend adds data or URLs to it, and refine replaces part of it. Pick the first that works, because each step down the list ties your feature closer to the other and leaves less room for a third feature to do the same.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -34,8 +34,8 @@ When your feature has to change what another feature shows or does, there are th
     </marker>
   </defs>
 
-  <rect x="20" y="16" width="380" height="40" rx="20" fill="var(--fg-strong)"/>
-  <text x="210" y="41" text-anchor="middle" font-size="14" font-weight="600" fill="var(--bg)">Your feature has to change another feature</text>
+  <rect x="20" y="16" width="380" height="40" rx="20" fill="var(--brand)"/>
+  <text x="210" y="41" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Your feature has to change another feature</text>
 
   <line x1="210" y1="56" x2="210" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rec-arrow-1)"/>
 
@@ -73,12 +73,12 @@ When your feature has to change what another feature shows or does, there are th
 
   <rect x="20" y="344" width="380" height="72" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.5"/>
   <text x="210" y="374" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg-strong)">Could the base open a slot for it instead?</text>
-  <text x="210" y="396" text-anchor="middle" font-size="12" fill="var(--fg-muted)">a hook slot or a setting, as events did for editions</text>
+  <text x="210" y="396" text-anchor="middle" font-size="12" fill="var(--fg-muted)">a hook slot or a setting, as events does for editions</text>
 
   <line x1="400" y1="380" x2="458" y2="380" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rec-arrow-1)"/>
   <text x="428" y="371" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">Yes</text>
 
-  <rect x="460" y="344" width="270" height="72" rx="10" fill="var(--bg-soft)" stroke="var(--fg-muted)" stroke-opacity="0.7" stroke-dasharray="5 4"/>
+  <rect x="460" y="344" width="270" height="72" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.7" stroke-dasharray="5 4"/>
   <text x="595" y="374" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg-strong)">Open the slot in the base</text>
   <text x="595" y="396" text-anchor="middle" font-size="12" fill="var(--fg-muted)">then compose</text>
 
@@ -116,7 +116,7 @@ Composition is the default. Your feature has its own models, routes and template
 - **Services.** `service_proxy("EventsService")` gives you the base's service, refined or not. Wrap the call in `try` when the other feature is optional, and the contract lists it under `features_optional`.
 - **Signals.** `connect_signal` reacts to what the base emits without the base knowing who listens.
 
-Nothing about composition needs a refinement section, and nothing about it can collide with another feature that composes the same base. `events` filling `home.section` on the `public` homepage is composition, and so is everything `editions` adds to the events pages.
+Composition needs no refinement section and cannot collide with another feature that composes the same base. `events` filling `home.section` on the `public` homepage is composition, and so is everything `editions` adds to the events pages.
 
 ---
 
@@ -147,7 +147,7 @@ Refine only when something the base does has to be **replaced**, and the base ca
 
 An override is exclusive. A template path or a service name has one replacement for the whole product, and a hook slot has one replacement among the refiners of the same base. Two refiners claiming the same target collide. Keep the override in one of them, or tell the SPL that they never go together with a UVL constraint such as `!(editions & seasons)`.
 
-A template override also costs upkeep. Your copy must follow every change the base makes to its own template, and it hides every slot the base opens there. That is why the third question asks whether the base could open a slot instead. Opening a slot is a small change to the base that every future feature benefits from, while an override serves only yours.
+A template override also costs upkeep. Your copy must follow every change the base makes to its template, and it hides every slot the base opens there. That is why the third question asks whether the base could open a slot instead. A slot is a small change to the base that every later feature can use, while an override serves only yours.
 
 ---
 
@@ -161,15 +161,7 @@ A template override also costs upkeep. Your copy must follow every change the ba
 
 ## How SPLENT keeps it safe
 
-The same rules run in three places, from the shared module `splent_framework.refinement.conflicts`.
-
-| Where | When | What happens on a collision |
-|-------|------|-----------------------------|
-| [`feature:refine`](/cli/feature/refine) | While you configure a refiner | Refiners are not offered as a base, and a target another refiner already overrides is shown as taken and cannot be chosen |
-| [`product:validate`](/cli/product/validate) | Before boot, and in the pre-flight of `product:derive` and `product:build` | Phase 4 fails the product. Across the SPL, two refiners the UVL allows together and that collide get a warning with the `!(a & b)` constraint to add |
-| The boot | When the product starts | `FeatureError` listing every collision, before any mixin is applied, in strict and non-strict mode alike |
-
-The rules and their messages are described in [Validation](/foundations/extensibility/validation#collisions-between-refiners).
+The same rules run in [`feature:refine`](/cli/feature/refine) while you configure a refiner, in [`product:validate`](/cli/product/validate) before boot, and at boot, from the shared module `splent_framework.refinement.conflicts`. A collision makes the wizard refuse the target, fails validation, and stops the app from starting. [Validation](/foundations/extensibility/validation#collisions-between-refiners) lists the rules and their messages.
 
 ---
 
@@ -179,7 +171,7 @@ The rules and their messages are described in [Validation](/foundations/extensib
 
 1. **Can it work through what `events` offers?** Its own `Edition` model, public archive and admin screens need nothing from `events`, so they are composition. So is what it shows on the events pages, once `events` opens slots there.
 2. **Does it need the data of `events`?** Yes. An event has to know its edition, so `editions` extends `Event` with `edition_id` through `EventEditionMixin`.
-3. **Could `events` open slots instead of being overridden?** Yes, and it did. Earlier versions of `editions` overrode `events/list.html`, `events/detail.html`, `events/admin/list.html` and `events/admin/form.html` with near copies. `events` now opens seven slots on those pages, and `editions` fills them from its `hooks.py`.
+3. **Could `events` open slots instead of being overridden?** Yes. `events` opens seven slots on `events/list.html`, `events/detail.html`, `events/admin/list.html` and `events/admin/form.html`, and `editions` fills them from its `hooks.py`.
 
 | Page of `events` | Slot | What `editions` puts there |
 |------------------|------|----------------------------|
@@ -189,7 +181,7 @@ The rules and their messages are described in [Validation](/foundations/extensib
 | `events/admin/list.html` | `events.admin.list.event_meta` (called with each event) | The edition of each event as a badge |
 | `events/admin/form.html` | `events.admin.form.fields` (called with the event, `None` on create) | The edition selector |
 
-Its refinement section now holds only the extension.
+Its refinement section holds only the extension.
 
 ```toml
 [tool.splent.refinement]
@@ -199,7 +191,7 @@ refines = "splent_feature_events"
 models = [{ target = "Event", mixin = "EventEditionMixin" }]
 ```
 
-The rendered pages did not change. What changed is that `editions` no longer claims any template of `events`, so another feature can add to the same pages through the same slots, and a change to the events templates no longer has to be copied into `editions`.
+`editions` claims no template of `events`, so another feature can add to the same pages through the same slots, and a change to the events templates needs nothing from `editions`.
 
 ---
 

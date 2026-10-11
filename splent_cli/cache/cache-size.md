@@ -10,17 +10,15 @@ nav_order: 5
 # cache:size
 {: .no_toc }
 
-Show disk usage of the feature cache, broken down by namespace and entry.
+Shows the disk usage of `.splent_cache/features/`, per namespace and per entry. Run it to find the snapshots worth removing with [`cache:prune`](/cli/cache/prune) or [`cache:clear`](/cli/cache/clear).
 
 ---
 
-## Usage
+## Example
 
 ```
 splent cache:size
 ```
-
-### Example output
 
 ```
   splent_io  142.3 MB
@@ -33,10 +31,4 @@ splent cache:size
   Total: 142.3 MB
 ```
 
----
-
-## Description
-
-Recursively calculates the size of every directory inside `.splent_cache/features/`, grouped by namespace. Entries without a version suffix are shown as `editable`; entries with `@version` are shown as versioned snapshots.
-
-Useful for identifying which old versioned snapshots are consuming the most disk space before running `cache:prune` or `cache:clear`.
+An entry with a version suffix shows as `@<version>`, and one without as `editable`.

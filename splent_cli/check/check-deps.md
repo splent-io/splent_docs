@@ -10,48 +10,15 @@ nav_order: 7
 # check:deps
 {: .no_toc }
 
-Validate that the features' code only depends on the features the UVL
-model says it may depend on.
+Checks that each feature's code only uses the features the UVL model says it may depend on. A constraint `A => B` lets `A` use `B`.
 
 ---
 
-## Usage
+## Example
 
 ```
 splent check:deps
 ```
-
-Needs an active product. The UVL is the product's SPL model
-(`[tool.splent].spl`, resolved from the working copy or the cache, and
-fetched from UVLHub when it is pinned but not on disk yet), or the legacy
-`[tool.splent.uvl].file` under the product's `uvl/` directory.
-
-## What it checks
-
-A constraint `A => B` in the UVL means `A` depends on `B`, so `A` may use
-`B`. For every feature of the model that is present under the product's
-`features/` directory, the command scans the feature's source for uses of
-other features of the model.
-
-| Scanned | What counts as a use |
-|---------|----------------------|
-| `.py` files | `from splent_io.splent_feature_<x> ...` or `import splent_io.splent_feature_<x>` |
-| `.html` templates | `url_for('<x>.endpoint', ...)`, where `<x>` is another feature's short name |
-
-Each use is then classified.
-
-| Result | Meaning |
-|--------|---------|
-| `[✔]` allowed | The UVL has `A => B` |
-| `[✖]` INVERTED | The UVL says the opposite, `B => A` |
-| `[✖]` UNDECLARED | No UVL constraint between the two |
-
-A feature of the model that is not in the product's `features/` directory
-is listed as `(not in cache, skipped)`.
-A feature directory with no `src/` (for example after an interrupted
-clone) is listed as `(no src/, skipped)`.
-
-## Example output
 
 ```
   admin  (not in cache, skipped)
@@ -62,15 +29,33 @@ clone) is listed as `(no src/, skipped)`.
   1 violation(s) found. Fix the code or update the UVL.
 ```
 
-Exit code is `1` when there is any violation. With none it ends with
+With no violation it ends with `✅ All cross-feature imports are consistent with UVL (<n> checks passed).` Any violation exits 1.
 
-```
-  ✅ All cross-feature imports are consistent with UVL (<n> checks passed).
-```
+---
+
+## What it checks
+
+For every feature of the model under the product's `features/`, it scans the source for uses of the other features of the model.
+
+| Scanned | What counts as a use |
+|---------|----------------------|
+| `.py` files | `from splent_io.splent_feature_<x> ...` or `import splent_io.splent_feature_<x>` |
+| `.html` templates | `url_for('<x>.endpoint', ...)`, where `<x>` is another feature's short name |
+
+| Result | Meaning |
+|--------|---------|
+| `[✔]` allowed | The UVL has `A => B` |
+| `[✖]` INVERTED | The UVL says the opposite, `B => A` |
+| `[✖]` UNDECLARED | No UVL constraint between the two |
+
+A feature of the model that is not in `features/` is listed as `(not in cache, skipped)`, and one with no `src/`, as after an interrupted clone, as `(no src/, skipped)`.
+
+## Requirements
+
+- An active product. The model is the product's SPL (`[tool.splent].spl`), from the working copy or the cache, fetched from UVLHub when it is pinned but not on disk. A product that names no SPL can point at a file under its `uvl/` directory with `[tool.splent.uvl].file`.
 
 ## See also
 
 - [check:contracts](/cli/check/contracts). Contracts and UVL constraints tell the same story
 - [spl:add-constraints](/cli/spl/add-constraints). Add the missing constraints interactively
-- [check:features](/cli/check/features). Validates cache, symlinks, and install state
-- [feature:order](/cli/feature/order). Topological install order based on dependencies
+- [feature:order](/cli/feature/order). The install order the dependencies give

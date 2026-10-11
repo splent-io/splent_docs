@@ -10,31 +10,15 @@ nav_order: 4
 # cache:usage
 {: .no_toc }
 
-Show which products declare each feature in their `pyproject.toml`.
+Shows which products declare each feature in their `pyproject.toml`, the reverse of [`cache:orphans`](/cli/cache/orphans). Run it before removing an entry, or to see which products a new version of a feature would affect.
 
 ---
 
-## Usage
-
-```
-splent cache:usage [--feature FEATURE]
-```
-
-### Examples
-
-Show all feature-to-product mappings.
+## Example
 
 ```
 splent cache:usage
 ```
-
-Filter by partial feature name.
-
-```
-splent cache:usage --feature auth
-```
-
-### Example output
 
 ```
 Feature usage across 3 feature(s):
@@ -50,18 +34,8 @@ Feature usage across 3 feature(s):
     └── sample_splent_app
 ```
 
----
-
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--feature` | Filter results to features whose name contains this string (case-insensitive). |
-
----
-
-## Description
-
-Reads every product's `pyproject.toml` in the workspace and builds a map of each feature reference to the product(s) that declare it. This is the reverse view of `cache:orphans`. Instead of showing what is unused, it shows what is used and by whom.
-
-Useful when deciding whether it is safe to remove a cache entry, or when tracking which products would be affected by updating a feature version.
+| `--feature TEXT` | Only the features whose name contains this text, ignoring case, as in `--feature auth`. |

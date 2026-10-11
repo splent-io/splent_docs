@@ -10,83 +10,66 @@ nav_order: 3
 # product:validate
 {: .no_toc }
 
-Validate the product's UVL selection, contracts, imports and refiners.
-{: .fs-4 .fw-300 }
+Checks that the product is a valid configuration of its SPL. It runs four phases, the UVL selection, the contracts, the imports and the refiners, and gives one verdict. It exits 0 when the product is valid and 2 when it is not, so a pipeline can gate on it.
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 230" role="img" aria-labelledby="pv-fig-title">
+  <title id="pv-fig-title">The four phases of product:validate and its verdict</title>
+  <defs>
+    <marker id="pv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="26" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">PHASES, EACH ALONE WITH --only</text>
+  <g text-anchor="middle">
+    <rect x="20" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="90" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">1. Configuration</text>
+    <text x="90" y="88" font-size="11.5" fill="var(--fg-muted)">UVL satisfiable</text>
+    <text x="90" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">config</text>
+    <rect x="176" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="246" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">2. Compatibility</text>
+    <text x="246" y="88" font-size="11.5" fill="var(--fg-muted)">contracts agree</text>
+    <text x="246" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">compat</text>
+    <rect x="332" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="402" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">3. Dependencies</text>
+    <text x="402" y="88" font-size="11.5" fill="var(--fg-muted)">imports allowed</text>
+    <text x="402" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">deps</text>
+    <rect x="488" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="558" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">4. Refinement</text>
+    <text x="558" y="88" font-size="11.5" fill="var(--fg-muted)">refiners agree</text>
+    <text x="558" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">refinement</text>
+    <rect x="650" y="40" width="90" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="695" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">Verdict</text>
+    <text x="695" y="90" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">exit 0</text>
+    <text x="695" y="108" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">or 2</text>
+  </g>
+  <line x1="162" y1="82" x2="172" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="318" y1="82" x2="328" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="474" y1="82" x2="484" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="630" y1="82" x2="646" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+
+  <path d="M 558 126 V 140 H 500 V 152" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <path d="M 558 126 V 140 H 668 V 152" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <g text-anchor="middle">
+    <rect x="428" y="156" width="144" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="500" y="180" font-size="12.5" font-weight="600" fill="var(--fg-strong)">This product</text>
+    <text x="500" y="198" font-size="11.5" fill="var(--fg-muted)">a collision fails it</text>
+    <rect x="596" y="156" width="144" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="668" y="180" font-size="12.5" font-weight="600" fill="var(--fg-strong)">The whole SPL</text>
+    <text x="668" y="198" font-size="11.5" fill="var(--fg-muted)">a collision only warns</text>
+  </g>
+</svg>
+<figcaption>All four phases must pass. The pre-flight of product:derive and product:build runs phases 1 and 2 and the product part of phase 4.</figcaption>
+</figure>
 
 ---
 
-## Table of contents
-{: .no_toc .text-delta }
+## Example
 
-1. TOC
-{:toc}
-
----
-
-## Usage
-
+```bash
+splent product:validate
 ```
-splent product:validate [--only config|compat|deps|refinement] [--pyproject PATH] [--print-config] [--features "feat1,feat2,..."]
-```
-
----
-
-## Description
-
-Runs four validation phases and gives a single verdict.
-
-| Phase | What it checks | Fails when |
-|-------|---------------|------------|
-| **1. Configuration (UVL)** | Is the feature selection satisfiable? | Mandatory features missing, mutual exclusions violated, cross-tree constraints broken |
-| **2. Compatibility (contracts)** | Route, blueprint, model, or service collisions between features | Two features register the same route or blueprint name |
-| **3. Dependencies (imports)** | Do Python imports in feature code respect UVL constraints? | A feature imports another without a UVL dependency declaration |
-| **4. Refinement (refiners)** | Do the product's refiners collide with each other or with their bases? | A refinement declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
-
-All four phases must pass for the product to be valid.
-
-The configuration phase checks the base `[tool.splent].features` list plus the `features_dev` or `features_prod` list of the current `SPLENT_ENV` (`dev` when it is unset).
-
-The compatibility phase reads the contract of every declared feature. Pinned entries are checked against the contract of the pinned version (the product's feature symlink or the exact cache snapshot), not against an editable checkout of the same feature at the workspace root.
-
-### Phase 4. Refinement
-
-The refinement phase applies to the product the rules the framework applies at boot (see [Collisions between refiners](/foundations/extensibility/validation#collisions-between-refiners)), without importing any feature. It reads each feature the product loads (`features` plus the list of the current `SPLENT_ENV`, `dev` by default) from the same copy the boot would use, the editable clone or the snapshot of the pinned version.
-
-- Declarations come from the feature's `pyproject.toml`.
-- What each mixin adds and what each base model defines are read from the source, following imports between modules of the feature.
-- Template files come from a walk of `templates/`.
-
-Besides the shared rules, it reports two collisions the framework only finds while applying a mixin. Two columns that map to the same table column under different attribute names, and a method marked `@typing.override` over a column or relationship of the base. Any conflict, and any declaration error the boot would raise, fails the product.
-
-The outputs below are illustrative. `seasons` and `festival` are hypothetical refiners of `events`, and `editions` overrides no template of `events`.
-
-```
-  4. Refinement  (refiners, splent product:validate --only refinement)
-     ❌ [duplicate-override] splent_feature_festival and splent_feature_seasons both override the template events/list.html of splent_feature_events. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(festival & seasons).
-     ❌ [attribute-twice] splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
-     ✅ No other pair of refiners the UVL model allows together collides (3 refiners)
-
-  ❌ Product validation failed.
-```
-
-A feature with no local copy cannot be read, so it is listed as `⚠️  <names> was not checked, there is no local copy of it`.
-
-Then the phase checks the **whole SPL**. Every pair of refiners of the SPL that has a local copy is run through the rules. For each pair that collides, the same SAT machinery as phase 1 asks the UVL model whether a product may select both. If it may, the phase prints a warning with the constraint that would rule the pair out. A warning never fails the product, which may not select the pair at all.
-
-```
-  4. Refinement  (refiners, splent product:validate --only refinement)
-     ✅ No collisions between the refiners of this product (1 refiner)
-     ⚠️  The UVL model allows festival and seasons in one product, and they collide. Add !(festival & seasons) to its constraints.
-         splent_feature_festival and splent_feature_seasons both override the template events/list.html of splent_feature_events. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(festival & seasons).
-```
-
-Pairs already in the product are reported once, as errors of the product part. The SPL part compares refiner with refiner (`duplicate-override` and `attribute-twice`). A problem of a single refiner the product does not select (a chain, a shadowed base attribute, a template rule) shows when a product that selects it is validated. Other lines it may print are `✅ The SPL has one refiner, so no pair of refiners can collide`, `✅ The SPL has no refiners`, `ℹ️  <names> were not checked across the SPL, there is no local copy of them`, `⚠️  <a> and <b> collide, and whether the UVL model allows them in one product could not be checked (<reason>). If it does, add !(a & b) to its constraints.` when the SAT check cannot decide and, without a UVL model, `ℹ️  The SPL was not checked, its UVL model is not available`.
-
-The source is read, not run. A class body is read as if every branch of an `if` in it ran, so an attribute a mixin adds only under a runtime condition can be reported as a collision the boot would not raise. A decorator the check does not know is taken to keep the `@typing.override` mark.
-
----
-
-## Example output
 
 ```
   Validating my_first_app...
@@ -108,18 +91,14 @@ The source is read, not run. A class body is read as if every branch of an `if` 
   ✅ Product is valid.
 ```
 
----
-
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--only` | Run a single phase, `config` (UVL SAT), `compat` (contracts), `deps` (imports) or `refinement` (refiners). |
-| `--pyproject` | Override the `pyproject.toml` path. |
-| `--print-config` | Print the resolved feature configuration (0/1 assignment). |
-| `--features` | Validate a comma-separated list of features instead of reading from `pyproject.toml`. |
-
-### Running a single phase
+| `--only PHASE` | Run one phase, `config`, `compat`, `deps` or `refinement`. |
+| `--pyproject PATH` | Read this `pyproject.toml` instead of the product's. |
+| `--print-config` | Print the resolved configuration as a 0/1 assignment. |
+| `--features "a,b,..."` | Validate this comma-separated list instead of the features in `pyproject.toml`. |
 
 ```bash
 splent product:validate --only config   # Only UVL satisfiability
@@ -130,18 +109,73 @@ splent product:validate --only refinement   # Only collisions between refiners
 
 ---
 
-## When to use
+## What it does
 
-- After adding or removing features from a product
-- Before running `product:derive` or `product:build` (both run the configuration and compatibility phases, and the product part of the refinement phase, as pre-flight). When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`
-- In CI/CD pipelines to catch configuration issues early. The command exits with code 2 when any phase fails, the refinement phase included (`Product validation failed.`), and with 0 when the product is valid, so a pipeline can gate on it. SPL warnings of the refinement phase do not change the exit code
+| Phase | Checks | Fails when |
+|-------|--------|------------|
+| **1. Configuration** | The selection satisfies the UVL model | A mandatory feature is missing, an exclusion or a cross-tree constraint is broken |
+| **2. Compatibility** | Route, blueprint, model and service collisions between the features' contracts | Two features register the same route or blueprint name |
+| **3. Dependencies** | The Python imports of the features respect the UVL constraints | A feature imports another without a UVL dependency |
+| **4. Refinement** | The product's refiners against each other and their bases | A declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
+
+The selection is `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset). The compatibility phase checks a pinned feature against the contract of its pinned version (the product's link, or the exact cache snapshot), never against an editable checkout of the same feature.
+
+`product:derive` and `product:build` run phases 1, 2 and the product part of phase 4 as their pre-flight. When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`.
+
+### Phase 4. Refinement
+{: #phase-4-refinement }
+
+The phase applies the rules the framework applies at boot (see [Collisions between refiners](/foundations/extensibility/validation#collisions-between-refiners)), without importing any feature. It reads each feature the product loads from the copy the boot would use, the editable clone or the snapshot of the pinned version. Declarations come from the feature's `pyproject.toml`, what each mixin adds and each base model defines from the source (following imports between the feature's modules), and the templates from a walk of `templates/`.
+
+It also reports two collisions the framework only finds while applying a mixin. These are two columns that map to the same table column under different attribute names, and a method marked `@typing.override` over a column or relationship of the base. Any conflict, and any declaration error the boot would raise, fails the product.
+
+In the outputs below, `seasons` and `festival` are hypothetical refiners of `events`, and `editions` overrides no template of `events`.
+
+```
+  4. Refinement  (refiners, splent product:validate --only refinement)
+     ❌ [duplicate-override] splent_feature_festival and splent_feature_seasons both override the template events/list.html of splent_feature_events. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(festival & seasons).
+     ❌ [attribute-twice] splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+     ✅ No other pair of refiners the UVL model allows together collides (3 refiners)
+
+  ❌ Product validation failed.
+```
+
+A feature with no local copy is listed as `⚠️  <names> was not checked, there is no local copy of it`.
+
+#### The whole SPL
+
+Then the phase runs every pair of the SPL's refiners that has a local copy through the rules. For each pair that collides, the SAT machinery of phase 1 asks whether the UVL model lets a product select both. If it does, the phase warns with the constraint that would rule the pair out. A warning never fails the product.
+
+```
+  4. Refinement  (refiners, splent product:validate --only refinement)
+     ✅ No collisions between the refiners of this product (1 refiner)
+     ⚠️  The UVL model allows festival and seasons in one product, and they collide. Add !(festival & seasons) to its constraints.
+         splent_feature_festival and splent_feature_seasons both override the template events/list.html of splent_feature_events. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(festival & seasons).
+```
+
+Pairs the product already has are reported once, as errors of the product part. The SPL part compares refiner with refiner (`duplicate-override` and `attribute-twice`), so a problem of a single refiner the product does not select shows when a product that selects it is validated. It may also print these lines.
+
+| Line | When |
+|------|------|
+| `✅ The SPL has one refiner, so no pair of refiners can collide` | One refiner |
+| `✅ The SPL has no refiners` | None |
+| `ℹ️  <names> were not checked across the SPL, there is no local copy of them` | Refiners without a local copy |
+| `⚠️  <a> and <b> collide, and whether the UVL model allows them in one product could not be checked (<reason>). If it does, add !(a & b) to its constraints.` | The SAT check cannot decide |
+| `ℹ️  The SPL was not checked, its UVL model is not available` | No UVL model |
+
+#### Limits
+
+The source is read, not run. A class body is read as if every branch of an `if` in it ran, so an attribute a mixin adds only under a runtime condition can be reported as a collision the boot would not raise. A decorator the check does not know is taken to keep the `@typing.override` mark.
+
+## Requirements
+
+- A selected product (`SPLENT_APP`).
 
 ---
 
 ## See also
 
-- [`feature:compat`](/cli/feature/compat). Compare two specific features
-- [`feature:xray`](/cli/feature/xray). Visualize refinements and hook usage
-- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose). Why refiners are kept few and shallow
-- [`product:derive`](/cli/product/derive). Full derivation pipeline (runs validate as pre-flight)
-- [`product:missing`](/cli/product/missing). List features required but not declared
+- [`feature:compat`](/cli/feature/compat) compares two features.
+- [`feature:xray`](/cli/feature/xray) shows refinements and hook usage.
+- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose) explains why refiners are kept few and shallow.
+- [`product:missing`](/cli/product/missing) lists the features the model requires and the product does not declare.

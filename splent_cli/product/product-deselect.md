@@ -10,60 +10,42 @@ nav_order: 3
 # product:deselect
 {: .no_toc }
 
-Deselect the active product and enter **detached mode**.
+Clears the active product and enters **detached mode**. Some commands, such as `product:create` and most `spl:*` commands, only run detached.
 
 ---
 
-## Usage
+## Example
 
-```
+```bash
 splent product:deselect
 ```
 
-The prompt changes from `(sample_splent_app) /workspace$` to `(detached) /workspace$`.
+It removes `SPLENT_APP` from the workspace `.env`, and the prompt changes from `(sample_splent_app) /workspace$` to `(detached) /workspace$`. Run `unset SPLENT_APP` to clear the variable from the current shell. Already detached, it changes nothing and prints `Already in detached mode.`
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--shell` | Print `unset SPLENT_APP` instead of the human-readable messages, so a script or shell prompt can `eval` the output. The workspace `.env` file is updated in both cases. |
+| `--shell` | Print `unset SPLENT_APP` instead of the messages, so a script or a prompt can `eval` it. The workspace `.env` is updated either way. |
 
-```
+```bash
 eval "$(splent product:deselect --shell)"
 ```
 
 ---
 
-## How it works
+## Commands that need detached mode
 
-1. Removes `SPLENT_APP=...` from the workspace `.env` file.
-2. The prompt updates automatically (via `PROMPT_COMMAND`).
+| Command | What it does |
+|---------|--------------|
+| `product:create` | Creates a new product |
+| `spl:create` | Creates a new SPL |
+| `spl:list` | Lists SPLs |
+| `spl:features`, `spl:deps`, `spl:configurations`, `spl:fetch`, `spl:info`, `spl:publish` and the like | Query and maintain SPL models |
 
-If already in detached mode, the command changes nothing (idempotent). It prints `Already in detached mode.`, or `unset SPLENT_APP` with `--shell`.
-
-{: .note }
-> After deselecting, run `unset SPLENT_APP` in your shell to clear the variable from the current session.
-
----
-
-## When to use it
-
-Some commands require **detached mode** (no product selected).
-
-| Command | Why detached |
-|---------|-------------|
-| `product:create` | Creating a new product |
-| `spl:create` | Creating a new SPL |
-| `spl:list` | Listing SPLs |
-| `spl:features`, `spl:deps`, `spl:configurations`, `spl:fetch`, `spl:info`, `spl:publish`, etc. | Querying and maintaining SPL models |
-
----
-
-[`product:test --product <name>`](/cli/product/test) works in both modes, so it is the way to test products other than the active one without deselecting.
-
----
+[`product:test --product <name>`](/cli/product/test) works in both modes, so you can test another product without deselecting.
 
 ## See also
 
-- [product:select](/cli/product/select). Select a product
-- [product:list](/cli/product/list). List available products
+- [`product:select`](/cli/product/select) selects a product.
+- [`product:list`](/cli/product/list) lists the products.

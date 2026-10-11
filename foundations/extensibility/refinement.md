@@ -10,7 +10,7 @@ nav_order: 2
 # Refinement
 {: .no_toc }
 
-A refinement feature modifies another feature (overriding services, templates, hooks, extending models, or adding routes) without forking.
+A refinement feature changes another feature without forking it. It can override services, templates and hooks, extend models, and add routes. It declares all of it in `[tool.splent.refinement]`, and the framework checks the declarations before anything loads.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -24,17 +24,65 @@ A refinement feature modifies another feature (overriding services, templates, h
 
 ## How it works
 
-A refinement feature declares `[tool.splent.refinement]` in its `pyproject.toml`, specifying exactly what it overrides, extends, or adds. At startup the framework orders every refiner after the feature it refines, checks the declarations against the base's [extension points](/foundations/extensibility/extension-points), checks that no two refiners collide, and only then loads the features and applies the changes.
+<figure class="splent-figure">
+<svg viewBox="0 0 760 312" role="img" aria-labelledby="ref-fig-title">
+  <title id="ref-fig-title">What the framework does with refiners when the app starts</title>
+  <defs>
+    <marker id="ref-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
 
-Refinement is the last of three ways to change another feature. Before writing a refiner, read [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose). Most changes are better done by composing (filling the base's hook slots, calling its services), and a base that lacks a slot can usually open one.
+  <rect x="20" y="20" width="520" height="276" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
+  <text x="40" y="46" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">AT STARTUP, IN THIS ORDER</text>
 
-A refiner refines a base that refines nothing. Chains of refiners are not supported, and a feature that other features refine cannot refine anything itself.
+  <circle cx="50" cy="78" r="11" fill="var(--brand)"/>
+  <text x="50" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+  <text x="74" y="76" font-size="14" font-weight="600" fill="var(--fg-strong)">Order</text>
+  <text x="74" y="93" font-size="12" fill="var(--fg-muted)">Each refiner loads after the feature it refines</text>
+
+  <circle cx="50" cy="124" r="11" fill="var(--brand)"/>
+  <text x="50" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+  <text x="74" y="122" font-size="14" font-weight="600" fill="var(--fg-strong)">Validate</text>
+  <text x="74" y="139" font-size="12" fill="var(--fg-muted)">Each declaration against the base's extension points</text>
+
+  <circle cx="50" cy="170" r="11" fill="var(--brand)"/>
+  <text x="50" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+  <text x="74" y="168" font-size="14" font-weight="600" fill="var(--fg-strong)">Check collisions</text>
+  <text x="74" y="185" font-size="12" fill="var(--fg-muted)">Every refiner against every other, before any feature loads</text>
+
+  <circle cx="50" cy="216" r="11" fill="var(--brand)"/>
+  <text x="50" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4</text>
+  <text x="74" y="214" font-size="14" font-weight="600" fill="var(--fg-strong)">Load</text>
+  <text x="74" y="231" font-size="12" fill="var(--fg-muted)">Mixins applied, routes added, init_feature runs</text>
+
+  <circle cx="50" cy="262" r="11" fill="var(--brand)"/>
+  <text x="50" y="266" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">5</text>
+  <text x="74" y="260" font-size="14" font-weight="600" fill="var(--fg-strong)">Finish</text>
+  <text x="74" y="277" font-size="12" fill="var(--fg-muted)">Template overrides and hook replacements take effect</text>
+
+  <rect x="580" y="106" width="160" height="128" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+  <text x="660" y="142" text-anchor="middle" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">FeatureError</text>
+  <text x="660" y="170" text-anchor="middle" font-size="12" fill="var(--fg)">lists every problem,</text>
+  <text x="660" y="188" text-anchor="middle" font-size="12" fill="var(--fg)">and the app</text>
+  <text x="660" y="206" text-anchor="middle" font-size="12" fill="var(--fg)">does not start</text>
+
+  <line x1="508" y1="130" x2="576" y2="130" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ref-arrow)"/>
+  <line x1="508" y1="176" x2="576" y2="176" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ref-arrow)"/>
+  <line x1="508" y1="216" x2="576" y2="216" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ref-arrow)"/>
+</svg>
+<figcaption>Steps 2 to 4 stop the start on any problem, in strict and non-strict mode alike. <code>product:validate</code> runs the checks of steps 2 and 3 before boot.</figcaption>
+</figure>
+
+Refinement is the last of three ways to change another feature. Read [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose) first. Most changes are better made by composing, through the base's hook slots and services, and a base that lacks a slot can usually open one.
+
+A refiner refines a base that refines nothing. Chains of refiners are not supported, and a feature that others refine cannot refine anything itself.
 
 ---
 
 ## Illustrative example of notes_tags refining notes
 
-`notes_tags` is not a shipped feature. It is the smallest shape a refinement can take, a `tags` column added to `Notes` and `NotesService` overridden. For a refinement you can open in the workspace, see [editions refining events](#shipped-example-of-editions-refining-events) below.
+`notes_tags` is not a shipped feature. It shows the smallest refinement, a `tags` column added to `Notes` and `NotesService` overridden. For a refinement you can open in the workspace, see [editions refining events](#shipped-example-of-editions-refining-events).
 
 ```toml
 # splent_feature_notes_tags/pyproject.toml
@@ -66,7 +114,7 @@ class NotesTagsMixin:
         return tag.lower() in [t.lower() for t in self.get_tags_list()]
 ```
 
-At startup, `FeatureIntegrator._apply_model_extensions()` injects `tags`, `get_tags_list()`, and `has_tag()` into the `Notes` model. No changes to `splent_feature_notes` needed.
+At startup, `FeatureIntegrator._apply_model_extensions()` injects `tags`, `get_tags_list()` and `has_tag()` into `Notes`. `splent_feature_notes` does not change.
 
 ### The service override
 
@@ -81,13 +129,13 @@ def init_feature(app):
     refine_service(app, "NotesService", NotesServiceWithTags)
 ```
 
-Routes using `service_proxy("NotesService")` automatically get the merged class.
+Routes that use `service_proxy("NotesService")` get the merged class.
 
 ---
 
 ## Illustrative example of auth_2fa refining auth
 
-`auth_2fa` is not shipped either. It shows every kind of override at once.
+`auth_2fa` is not shipped either. It uses every kind of override at once.
 
 ```toml
 # splent_feature_auth_2fa/pyproject.toml
@@ -104,7 +152,9 @@ models = [{ target = "User", mixin = "User2FAMixin" }]
 routes = [{ blueprint = "auth", module = "routes_2fa" }]
 ```
 
-The module named in `routes` (here `routes_2fa.py` in the refiner package) is imported right before the base feature registers its blueprint, because Flask accepts no new routes on a registered blueprint. It should import only the base blueprint (`from splent_io.splent_feature_auth import auth_bp`) and decorate it with `@auth_bp.route(...)`. If the module is missing or fails to import, startup stops with `FeatureError` naming it. A rule it adds that repeats a URL of the base blueprint, or of another refiner, for an overlapping HTTP method also stops startup (`duplicate-route`), since Flask would answer with the first one and never reach the other. The framework applies every mixin declared under `extends.models` when the refiner loads, from the refiner's own `models.py`, before its `init_feature`. Also calling `refine_model()` in `init_feature` does no harm, because applying the same mixin again from the same refiner is a silent no-op.
+**Routes.** The module named in `routes` (`routes_2fa.py` in the refiner package) is imported right before the base registers its blueprint, because Flask accepts no new routes on a registered blueprint. It imports only the base blueprint (`from splent_io.splent_feature_auth import auth_bp`) and decorates it with `@auth_bp.route(...)`. Startup stops with `FeatureError` when the module is missing or fails to import, and with `duplicate-route` when a rule repeats a URL of the base blueprint, or of another refiner, for an overlapping HTTP method.
+
+**Models.** The framework applies every mixin declared under `extends.models` when the refiner loads, from its `models.py`, before its `init_feature`. Calling `refine_model()` in `init_feature` as well does no harm, since the same mixin from the same refiner is applied once.
 
 ### Override service
 
@@ -114,23 +164,22 @@ def init_feature(app):
     refine_service(app, "AuthenticationService", AuthenticationService2FA)
 ```
 
-`refine_service` builds a merged class inheriting from both, so `super()` works.
-
-A feature that calls `refine_service` must declare the service in `[tool.splent.refinement.overrides] services`, otherwise startup stops with `FeatureError` asking for the declaration. Two refiners of the same service are an error too, whether they declared it or not. Calls made outside any feature package (a test, a script, an app without a refinement registry) are not checked and keep working.
+`refine_service` builds a class that inherits from both, so `super()` works. The service must be declared in `[tool.splent.refinement.overrides] services`, or startup stops with `FeatureError` asking for the declaration. Two refiners of the same service are an error too, declared or not. Calls from outside any feature package (a test, a script) are not checked. See [Service locator](/foundations/extensibility/service-locator#refiner-overrides) for the class shapes it accepts.
 
 ### Override template
 
-Place the replacement at the same path, and declare it in `overrides.templates`.
+Put the replacement at the same path and declare it in `overrides.templates`.
 
 ```
 splent_feature_auth_2fa/templates/auth/login_form.html
 ```
 
-Flask searches blueprint template folders in registration order, so the first blueprint registered wins, and a refiner registers after its base. Left to Flask, the base template would win. Once every feature has loaded, the framework therefore puts a loader in front of the blueprints' that serves **only the declared paths**, from the `templates/` folder of the refiner's package (found through the package, not through a blueprint name). The product's own templates still come first, so a product can always override a refiner. Every other file the refiner ships is resolved the usual Flask way.
+Flask searches blueprint template folders in registration order, and a refiner registers after its base, so left to Flask the base's template would win. Once every feature has loaded, the framework puts a loader in front that serves **only the declared paths** from the refiner's `templates/` folder, found through the package. The product's own templates still come first, so a product can override a refiner. Every other file the refiner ships resolves the usual Flask way.
 
-Two rules keep this honest. A refiner that ships a file at a path its base also ships, without declaring it, stops startup (`undeclared-template`), so a stray copy cannot shadow the base by accident. A refiner that declares an override it does not ship stops startup too (`missing-template`).
+- A refiner that ships a file at a path its base also ships, without declaring it, stops startup (`undeclared-template`).
+- A refiner that declares an override it does not ship stops startup (`missing-template`).
 
-Prefer a slot over a template override when you can. Your copy has to follow every change the base makes to its template, and it hides every slot the base opens there. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#refine).
+Prefer a slot to a template override when you can. Your copy must follow every change the base makes, and it hides every slot the base opens there. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#refine).
 
 ### Override hook
 
@@ -141,7 +190,7 @@ from splent_framework.hooks.template_hooks import replace_template_hook
 replace_template_hook("layout.navbar.authenticated", navbar_with_2fa_badge)
 ```
 
-`replace_template_hook` takes **the base's own callbacks** out of the slot and adds yours. Callbacks other features registered in the same slot stay. The slot must be declared in `overrides.hooks`, otherwise startup stops with `FeatureError`. A replacement asked for while the features are still loading waits until all of them have loaded, so the base's callbacks are always there to replace, and the new callback takes the place of the call in the render order. A declared hook override that the refiner never applies logs a WARNING at startup, because the base's callbacks then stay in the slot. See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
+`replace_template_hook` takes **the base's own callbacks** out of the slot and adds yours. Other features' callbacks in the slot stay. The slot must be declared in `overrides.hooks`, or startup stops with `FeatureError`. A declared override the refiner never applies logs a WARNING, since the base's callbacks then stay. See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
 
 ### Extend model
 
@@ -160,15 +209,15 @@ class User2FAMixin:
 
 - `db.Column`, and `mapped_column(...)` with an explicit type
 - `relationship(...)`
-- `@declared_attr` returning any of those
-- methods, `@property`, `@classmethod` and `@staticmethod` (bound to the model, so `Model.make()` returns a model instance)
+- `@declared_attr` returning either
+- methods, `@property`, `@classmethod` and `@staticmethod`, bound to the model, so `Model.make()` returns a model instance
 
-Anything else (a plain constant, a nested class, a bare `Mapped[...]` annotation without a value) is skipped with a warning in the log. Injected columns and relationships carry `info["splent_refiner"]` with the refiner's package name. Pass `refiner=` to `apply_model_mixin` to set it explicitly.
+Anything else (a plain constant, a nested class, a bare `Mapped[...]` annotation) is skipped with a warning in the log. Injected columns and relationships carry `info["splent_refiner"]` with the refiner's package name. Pass `refiner=` to `apply_model_mixin` to set it explicitly.
 
-The framework records, per model, which refiner injected each attribute. Applying the same mixin again from the same refiner, for example from `init_feature` and from the loader, is a silent no-op. Anything else that would overwrite an attribute stops startup with `FeatureError`, and nothing of that mixin is applied.
+The framework records which refiner injected each attribute. Applying the same mixin again from the same refiner is a silent no-op. Anything else that would overwrite an attribute stops startup with `FeatureError`, and nothing of that mixin is applied.
 
 - **Another refiner already added it** (`attribute-twice`). Two refiners of one base cannot add an attribute of the same name to the same model, nor two columns that map to the same table column. Rename it in one mixin, or declare the two features incompatible in the UVL with `!(a & b)`.
-- **The base model already defines it** (`shadows-base`). A refiner cannot replace a column, relationship or plain attribute of its base. A method, property, classmethod or staticmethod may replace the base's one only when marked with the standard `@typing.override` decorator. For a property, put `@override` right above the `def`, below `@property`, because a property object cannot carry the mark. Not even a marked method may replace a column or relationship of the base.
+- **The base model defines it** (`shadows-base`). A refiner cannot replace a column, relationship or plain attribute of its base. A method, property, classmethod or staticmethod may replace the base's only when marked with `@typing.override`. For a property, put `@override` right above the `def`, below `@property`, because a property object cannot carry the mark. Even a marked method cannot replace a column or relationship.
 
 ```python
 from typing import override
@@ -184,21 +233,21 @@ class User2FAMixin:
         return "2FA" if self.totp_enabled else ""
 ```
 
-A declared refiner's model is looked up inside its base's package, so two features with a model of the same name do not confuse it. A `refine_model` call that no refinement declares looks the model up by class name across the product, fails when two mapped models share that name, and logs a WARNING asking to declare the refinement.
+A declared refiner's model is looked up inside its base's package, so two features with a model of the same name do not confuse it. A `refine_model` call that no refinement declares looks the model up by class name across the product, fails when two mapped models share the name, and logs a WARNING asking to declare the refinement.
 
 ### Migrations for extended models
 
-The refiner owns the migrations of the columns it injects. Migrate the base feature first (`db:upgrade`), then run `db:migrate` on the refiner. It generates the `add_column`, index and foreign key of each injected column. Review the generated file before applying it.
+The refiner owns the migrations of the columns it injects. Migrate the base first, then run `db:migrate` on the refiner, which generates the `add_column`, index and foreign key of each injected column. Review the file before applying it.
 
 ```
 splent db:upgrade splent_feature_auth
 splent db:migrate splent_feature_auth_2fa
 ```
 
-`FEATURE_TABLES = set()` covers the tables of the feature's own models and, for a refiner, the columns its mixins inject into the base table, with their indexes and foreign keys. The refiner never creates or drops the base table and never touches the base table's own columns. An explicit set is added to that scope. It does not replace it. Own models are matched by package (`<org>.<feature>`, matched exactly, so `splent_feature_auth` does not claim the tables of `splent_feature_auth_2fa`). The columns a mixin adds to the base table are tagged with the refiner, so the base feature's autogenerate never includes them, not even in the `create_table` of a fresh database.
+`FEATURE_TABLES = set()` covers the tables of the feature's own models and, for a refiner, the columns its mixins inject into the base table, with their indexes and foreign keys. The refiner never creates or drops the base table and never touches its own columns. An explicit set is added to that scope, not substituted for it. Own models are matched by package, exactly, so `splent_feature_auth` does not claim the tables of `splent_feature_auth_2fa`. The columns a mixin adds are tagged with the refiner, so the base feature's autogenerate never includes them, not even in the `create_table` of a fresh database.
 
 {: .note }
-> If you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration. Autogenerate no longer sees it as the refiner's column, so the refiner's `db:migrate` leaves it alone, while the base feature's `db:migrate` would drop it. Review the base feature's next migration and take that drop out of it.
+> When you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration. Autogenerate no longer sees it as the refiner's, so the refiner's `db:migrate` leaves it alone, while the base feature's `db:migrate` would drop it. Take that drop out of the base feature's next migration.
 
 ### UVL constraint
 
@@ -206,17 +255,17 @@ splent db:migrate splent_feature_auth_2fa
 auth_2fa => auth
 ```
 
-UVL names features by their short name. The package name lives in the feature's `package` attribute, as in `auth_2fa {org 'splent-io', package 'splent_feature_auth_2fa'}`, so the constraint uses `auth_2fa` and `auth`. The constraint keeps the SPL honest, so no product selects the refiner without its base.
+UVL names features by their short name, and the package lives in the `package` attribute (`auth_2fa {org 'splent-io', package 'splent_feature_auth_2fa'}`), so the constraint uses `auth_2fa` and `auth`. It keeps the SPL honest, so no product selects the refiner without its base.
 
-The load order does not depend on it. The framework adds an edge from each refiner to its base, read from the refinement metadata (the feature's `pyproject.toml` in development, `splent.contracts.json` in a built image), on top of the UVL constraints. A refiner listed before its base in the product's `pyproject.toml` still loads, migrates and seeds after it, with or without a UVL model. [`feature:order`](/cli/feature/order) shows the result.
+The load order does not depend on it. The framework adds an edge from each refiner to its base, read from the refinement metadata (the feature's `pyproject.toml` in development, `splent.contracts.json` in a built image), on top of the UVL constraints. A refiner listed before its base in `pyproject.toml` still loads, migrates and seeds after it, with or without a UVL model. [`feature:order`](/cli/feature/order) shows the result.
 
 ---
 
 ## Collisions between refiners
 
-Several refiners of one base are fine as long as they do not claim the same thing. Before any feature loads, the framework collects what every refiner declares and brings (the mixin classes, the base models, the template files) and runs the shared conflict rules on it. Any collision stops startup with one `FeatureError` that lists them all, in strict and non-strict mode alike.
+Several refiners of one base are fine as long as they do not claim the same thing. Before any feature loads, the framework collects what each refiner declares and brings (the mixin classes, the base models, the template files) and runs the shared conflict rules on it. Any collision stops startup with one `FeatureError` that lists them all.
 
-In the output below `seasons` and `festival` are hypothetical refiners of `events`. `editions` overrides no template of `events`, it fills the slots `events` opens.
+`seasons` and `festival` below are hypothetical refiners of `events`.
 
 ```
 The refiners of this product collide, so it cannot start.
@@ -224,19 +273,15 @@ The refiners of this product collide, so it cannot start.
   - splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
 ```
 
-The same rules run before boot in [`product:validate`](/cli/product/validate) (phase 4), which also warns about pairs of refiners the SPL allows together, and in the pre-flight of `product:derive` and `product:build`. The list of rules is in [Validation](/foundations/extensibility/validation#collisions-between-refiners).
+[`product:validate`](/cli/product/validate) runs the same rules before boot (phase 4), and so does the pre-flight of `product:derive` and `product:build`. The rules are listed in [Validation](/foundations/extensibility/validation#collisions-between-refiners).
 
-To run the check this early, the framework imports each refiner's and each base's `models` module before the features load. A refiner's package `__init__` therefore runs before its base has loaded. Keep it free of work that needs the base, and do that work in `init_feature`, which still runs in load order.
+To check this early, the framework imports each refiner's and each base's `models` module before the features load, so a refiner's package `__init__` runs before its base has loaded. Keep it free of work that needs the base, and do that work in `init_feature`, which still runs in load order.
 
 ---
 
 ## Shipped example of editions refining events
 
-`splent_feature_editions` is a full content feature (its own `Edition` model,
-public archive at `/editions`, admin screen) that also refines
-`splent_feature_events`, so a recurring event gets a memory without the
-events feature knowing about editions. It refines as little as it can. The
-only refinement is a model extension.
+`splent_feature_editions` is a full content feature (its own `Edition` model, a public archive at `/editions`, an admin screen) that also refines `splent_feature_events`, so a recurring event gets a memory without the events feature knowing about editions. Its only refinement is a model extension.
 
 ```toml
 [tool.splent.refinement]
@@ -246,32 +291,15 @@ refines = "splent_feature_events"
 models = [{ target = "Event", mixin = "EventEditionMixin" }]
 ```
 
-Everything it shows on the events pages goes through slots that `events`
-opens (`events.list.title`, `events.list.hero`, `events.list.content`,
-`events.detail.before_meta`, `events.admin.list.actions`,
-`events.admin.list.event_meta` and `events.admin.form.fields`), filled from
-the `hooks.py` of `editions`. Earlier versions overrode the four events
-templates with near copies. [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-events-and-editions)
-walks through the change.
+Everything it shows on the events pages goes through the slots `events` opens (`events.list.title`, `events.list.hero`, `events.list.content`, `events.detail.before_meta`, `events.admin.list.actions`, `events.admin.list.event_meta` and `events.admin.form.fields`), filled from its `hooks.py`. [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-events-and-editions) walks through the choice.
 
 Three details are worth copying.
 
-- **The mixin adds a nullable FK** (`edition_id`, ON DELETE SET NULL). A
-  product with events and no editions never sees the column, and a product
-  that removes an edition keeps its events.
-- **The base admin form maps by model columns.** `events` builds the saved
-  data by iterating `Event.__table__.columns`, so the selector `editions`
-  puts in the `events.admin.form.fields` slot is persisted with no route
-  change in the refiner (`projects` does the same for `research_projects`).
-- **Callbacks share one context per request.** `current_context()` builds
-  one `EditionsContext` per request, which the slot callbacks and
-  `inject_context_vars` both use. It answers the current edition, its
-  programme grouped by day or the edition of an event, and each answer costs
-  a query only when something asks. With no current edition the callbacks
-  return an empty string and `events` renders its own markup.
+- **The mixin adds a nullable foreign key** (`edition_id`, `ON DELETE SET NULL`). A product with events and no editions never sees the column, and a product that removes an edition keeps its events.
+- **The base admin form maps by model columns.** `events` builds the saved data from `Event.__table__.columns`, so the selector `editions` puts in the `events.admin.form.fields` slot is saved with no route in the refiner (`projects` does the same for `research_projects`).
+- **Callbacks share one context per request.** `current_context()` builds one `EditionsContext` per request, which the slot callbacks and `inject_context_vars` share. It answers the current edition, its programme by day or the edition of an event, and runs a query only when something asks. With no current edition the callbacks return an empty string and `events` renders its own markup.
 
-The hand-written migration creates `edition` and alters `event`, because
-autogenerate for the refiner only sees its own table.
+Its first migration, `ed0001_editions`, creates `edition` and adds `edition_id` to `event`.
 
 ---
 

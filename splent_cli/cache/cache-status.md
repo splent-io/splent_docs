@@ -10,17 +10,15 @@ nav_order: 1
 # cache:status
 {: .no_toc }
 
-Show all feature entries (pinned snapshots in the cache and editable features at the workspace root).
+Lists every feature entry, the pinned snapshots in `.splent_cache/features/` and the editable checkouts at the workspace root, grouped by feature. Run it for an overview before pruning or clearing the cache.
 
 ---
 
-## Usage
+## Example
 
 ```
 splent cache:status
 ```
-
-### Example output
 
 ```
 Feature cache — 7 feature(s), 8 total entries:
@@ -36,14 +34,12 @@ Feature cache — 7 feature(s), 8 total entries:
     └── @v1.2.7 (pinned)
 ```
 
----
+## Labels
 
-## Description
+| Label | Entry |
+|-------|-------|
+| `@<version> (pinned)` | A read-only snapshot in the cache |
+| `editable (workspace root)` | A writable checkout at the workspace root |
+| `editable (cache)` | A cache entry without a version suffix, which the CLI does not create |
 
-Reads both `.splent_cache/features/` (pinned snapshots) and the workspace root (editable features matching `splent_feature_*`). Entries are grouped under their base feature name and labelled. Within each feature, a legacy editable cache copy comes first, then pinned snapshots in semver order, then the workspace root copy.
-
-- **`@version (pinned)`**. Read-only versioned snapshot in the cache
-- **`editable (workspace root)`**. Writable development copy at the workspace root
-- **`editable (cache)`**. Legacy editable copy in the cache (from older workflow)
-
-Useful as a quick overview before running `cache:prune`, `cache:clear`, or `cache:outdated`.
+Within a feature, `editable (cache)` comes first, then the snapshots in semver order, then the workspace root checkout.

@@ -10,41 +10,13 @@ nav_order: 5
 # feature:versions
 {: .no_toc }
 
-List all available versions of a feature from its git tags on the forge and its PyPI releases.
+Lists the versions of a feature, from its git tags on the forge and its releases on PyPI. It also compares them with the version the product pins, and tells which versions one source has and the other lacks.
 
 ---
 
-## Table of contents
-{: .no_toc .text-delta }
+## Example
 
-1. TOC
-{:toc}
-
----
-
-## Usage
-
-```
-splent feature:versions [<feature_name>] [--forge] [--pypi] [--latest] [--status] [--diff] [--all]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `<feature_name>` | Feature name (`splent_feature_auth`) or namespaced form (`splent-io/splent_feature_auth`). A version suffix is ignored if present. Required unless `--all` is used. |
-| `--forge` | Show only the forge's git tags. `--github` is the old name of this flag and still works. |
-| `--pypi` | Show only PyPI releases. |
-| `--latest` | Show only the latest available version from each source. |
-| `--status` | Compare the version declared in `pyproject.toml` against the latest tag on the forge. |
-| `--diff` | Show versions missing from one source or the other. |
-| `--all` | Check all features declared in the active product. |
-
----
-
-## Examples
-
-### List all versions
-
-```
+```bash
 splent feature:versions splent_feature_auth
 ```
 
@@ -71,11 +43,25 @@ splent feature:versions splent_feature_auth
   💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.
 ```
 
-### Show only the latest version (`--latest`)
+## Options
 
-```
-splent feature:versions splent_feature_auth --latest
-```
+| Argument / Option | Description |
+|-------------------|-------------|
+| `<feature_name>` | `splent_feature_auth` or `splent-io/splent_feature_auth`. A version suffix is ignored. Required unless `--all`. |
+| `--forge`, `--github` | Only the forge's git tags. |
+| `--pypi` | Only the PyPI releases. |
+| `--latest` | Only the latest version of each source. |
+| `--status` | Compare the version the product declares with the latest tag. |
+| `--diff` | One table of both sources, marking the versions one of them lacks. |
+| `--all` | `--status` for every feature in the product's `features` list. |
+
+---
+
+## What it does
+
+It reads the tags of `<namespace>/<feature_name>` on the configured forge (`git.splent.io` by default), every page, newest first, and the releases at `pypi.org/pypi/<feature_name>/json`, newest first. A leading `v` is ignored when comparing, so `v1.2.7` and `1.2.7` are the same version.
+
+### `--latest`
 
 ```
   Versions for splent-io/splent_feature_auth
@@ -85,13 +71,7 @@ splent feature:versions splent_feature_auth --latest
   PyPI:      1.2.7
 ```
 
-### Compare against declared version (`--status`)
-
-Shows the version pinned in `pyproject.toml` and how many tags behind it is.
-
-```
-splent feature:versions splent_feature_auth --status
-```
+### `--status`
 
 ```
   Versions for splent-io/splent_feature_auth
@@ -102,15 +82,9 @@ splent feature:versions splent_feature_auth --status
   Status:      ⚠  4 behind
 ```
 
-`--status` looks for the feature in `features`, `features_dev` and `features_prod`. A feature the product does not declare shows `Declared:    (not declared)` and `Status:      not declared`. `(editable)` means it is declared without a version.
+The feature is looked up in `features`, `features_dev` and `features_prod`. One the product does not declare shows `Declared:    (not declared)` and `Status:      not declared`, and `(editable)` means it is declared without a version.
 
-### Check forge/PyPI sync (`--diff`)
-
-Shows a unified table with all versions from both sources, with arrows and colors indicating the status of each one.
-
-```
-splent feature:versions splent_feature_auth --diff
-```
+### `--diff`
 
 ```
   Version     Forge                 PyPI
@@ -126,20 +100,9 @@ splent feature:versions splent_feature_auth --diff
   ↔  in sync   →  only on the forge   ←  only on PyPI
 ```
 
-| Symbol | Meaning |
-|--------|---------|
-| `↔` green | Version present in both sources, in sync |
-| `→` yellow | Tagged on the forge but not published on PyPI |
-| `←` yellow | Published on PyPI but no tag on the forge |
+`↔` (green) is in both sources, `→` (yellow) only tagged, `←` (yellow) only on PyPI. A version found only as a tag is checked against PyPI's per-version endpoint before it is marked as missing, since PyPI's CDN can lag right after a release.
 
-{: .note }
-`--diff` avoids false positives caused by PyPI CDN caching. If a version appears only as a tag, it is verified directly against the PyPI per-version endpoint before marking it as absent.
-
-### Check all product features (`--all`)
-
-```
-splent feature:versions --all
-```
+### `--all`
 
 ```
   Feature                                Declared        Latest (GH)     Status
@@ -151,31 +114,16 @@ splent feature:versions --all
   💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.
 ```
 
-A feature whose repository is not on the forge (for example an unpushed local feature) shows `(not on forge)` in the Status column, and any other forge error shows `unknown`. The table carries on with the remaining features.
+It makes one forge request per feature. A repository that is not on the forge, such as an unpushed local feature, shows `(not on forge)`, any other forge error shows `unknown`, and the table goes on.
 
 ---
 
-## Description
+## Requirements
 
-Queries the forge and PyPI independently.
+- A selected product, for `--status` and `--all`.
+- `SPLENT_FORGE_TOKEN` is optional (`GITHUB_TOKEN` is read as a fallback). Without it the forge is queried anonymously, which works for public repositories, and the command prints `💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.`
 
-- **Tags**. Paginates through all tags of `<namespace>/<feature_name>` on the configured forge (`git.splent.io` by default), newest first as the forge returns them.
-- **PyPI releases**. Fetches `pypi.org/pypi/<feature_name>/json`, newest first.
+## See also
 
-Version strings are normalised before comparison (leading `v` is stripped), so `v1.2.7` and `1.2.7` are treated as the same version.
-
-`--diff` merges both version lists into a single sorted table and verifies "only tagged" candidates against PyPI's per-version endpoint to avoid false positives caused by CDN caching lag after a fresh release.
-
-`--all` reads the `features` group from the active product's `pyproject.toml` and makes one forge API call per feature.
-
----
-
-## Notes
-
-- The tags come from the configured forge, and the command authenticates with `SPLENT_FORGE_TOKEN` (`GITHUB_TOKEN` is read as a fallback). Without a token it prints `💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.` and queries anonymously, which works for public repositories.
-- `--all` makes one forge request per feature.
-- To pin a specific version to the active product, use `feature:attach`.
-
-  ```
-  splent feature:attach splent_feature_auth v1.2.7
-  ```
+- [`feature:attach`](/cli/feature/attach). Pin a version, as in `splent feature:attach splent_feature_auth v1.2.7`
+- [`feature:outdated`](/cli/feature/outdated). Every pinned feature against its latest tag

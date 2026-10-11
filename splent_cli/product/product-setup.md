@@ -9,7 +9,7 @@ nav_order: 8
 
 # Product Setup
 
-These commands handle discovering, creating, selecting, and configuring products in the workspace. Use them to bootstrap a new product, choose which product is active, synchronise feature symlinks, and manage environment variables before starting any containers.
+Commands to create a product, choose the active one, pick its features, link them and write its environment files, before any container starts.
 
 ---
 

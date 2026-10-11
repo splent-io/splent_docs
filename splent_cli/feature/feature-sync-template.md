@@ -10,45 +10,16 @@ nav_order: 8
 # feature:sync-template
 {: .no_toc }
 
-Apply template updates to SPLENT-owned feature scaffold files without touching developer code.
+Brings a feature's SPLENT-owned scaffold files up to date with the current templates, without touching your code. It renders the templates again and overwrites only the files that differ.
 
 ---
 
-## Usage
+## Example
 
-```
-splent feature:sync-template <feature_name> [--dry-run] [--yes]
-```
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `<feature_name>` | Feature to update (`splent_feature_auth` or `splent-io/splent_feature_auth`). |
-| `--dry-run` | Show what would change without writing any files. |
-| `--yes` | Skip the confirmation prompt. |
-
----
-
-## Examples
-
-Update scaffold files (with confirmation).
-
-```
+```bash
+splent feature:sync-template splent_feature_auth --dry-run
 splent feature:sync-template splent_feature_auth
 ```
-
-Preview changes without applying.
-
-```
-splent feature:sync-template splent_feature_auth --dry-run
-```
-
-Non-interactive.
-
-```
-splent feature:sync-template splent_feature_auth --yes
-```
-
-### Example output
 
 ```
   Files to update (1):
@@ -62,38 +33,42 @@ splent feature:sync-template splent_feature_auth --yes
   Done.
 ```
 
----
+## Options
 
-## Description
-
-Re-renders the current scaffold templates and overwrites only the files that have changed.
-
-**Files that can be updated**.
-
-| File | Location |
-|------|----------|
-| `.gitignore` | Feature root |
-| `MANIFEST.in` | Feature root |
-| `webpack.config.js` | `src/{org}/{name}/assets/js/` |
-
-**Never touched**.
-- `routes.py`, `models.py`, `services.py`, `repositories.py`, `forms.py`, `seeders.py`
-- `templates/`, `assets/js/scripts.js`
-- `pyproject.toml`. Use `feature:contract` to update the contract sections
-
-The command updates the editable copy at the workspace root (`<workspace>/<feature_name>/`), or a legacy editable copy in `.splent_cache`. A versioned snapshot (`<feature_name>@<version>`) is never modified. The command stops with `<feature_name>@<version> is a pinned snapshot in .splent_cache, which is never modified.` followed by `Run 'splent feature:unlock <feature_name>' to get an editable copy at the workspace root, then sync that copy.`
-
-The feature name and the namespace must be plain names. An identifier with `..` or an extra `/` is reported as not found (`Feature '<feature_name>' not found at the workspace root or in .splent_cache.`). A copy that resolves anywhere else, for example a root copy that is a symlink into a snapshot, is refused with `Refusing to write to <path>: it is not an editable feature copy at the workspace root or in .splent_cache.` A file that cannot be written is reported as `Could not write <file>: <reason>`. In all these cases the command exits with status 1.
+| Argument / Option | Description |
+|-------------------|-------------|
+| `<feature_name>` | `splent_feature_auth` or `splent-io/splent_feature_auth`. |
+| `--dry-run` | Show what would change and write nothing. |
+| `--yes` | Skip the confirmation prompt. |
 
 ---
+
+## What it does
+
+| Updated | Never touched |
+|---------|---------------|
+| `.gitignore` and `MANIFEST.in` at the feature root | `routes.py`, `models.py`, `services.py`, `repositories.py`, `forms.py`, `seeders.py` |
+| `src/{org}/{name}/assets/js/webpack.config.js` | `templates/` and `assets/js/scripts.js` |
+| | `pyproject.toml`. Use [`feature:contract`](/cli/feature/contract) for the contract |
+
+It updates the editable copy at the workspace root (`<workspace>/<feature_name>/`), or an unversioned copy in `.splent_cache`. A pinned snapshot is never modified.
+
+---
+
+## Special cases
+
+All of these exit 1.
+
+- **A pinned snapshot.** `<feature_name>@<version> is a pinned snapshot in .splent_cache, which is never modified.`, then `Run 'splent feature:unlock <feature_name>' to get an editable copy at the workspace root, then sync that copy.`
+- **A name with `..` or an extra `/`.** Reported as not found, `Feature '<feature_name>' not found at the workspace root or in .splent_cache.`
+- **A copy that resolves elsewhere**, such as a root copy that links into a snapshot. `Refusing to write to <path>: it is not an editable feature copy at the workspace root or in .splent_cache.`
+- **A file that cannot be written.** `Could not write <file>: <reason>`.
 
 ## Requirements
 
-- A product must be selected (`SPLENT_APP` set).
+- A selected product (`SPLENT_APP`).
 
----
+## See also
 
-## Pairs well with
-
-- `feature:drift`. Inspect what has drifted before syncing.
-- `product:sync-template`. Same workflow for products.
+- [`feature:drift`](/cli/feature/drift). See what drifted before syncing
+- [`product:sync-template`](/cli/product/sync-template). The same for products
