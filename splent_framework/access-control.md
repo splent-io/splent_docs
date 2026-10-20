@@ -117,16 +117,34 @@ A feature that brings finer rules for another feature's screens registers a poli
 ```python
 from splent_framework.decorators.decorators import register_access_policy
 
+# The screens this feature has decided, each with its per-edition check.
+STAFF_ENDPOINTS = {
+    "events.admin_index": any_edition_role,
+    "events.admin_edit": on_the_event("edit_event"),
+    "editions.admin_edit": on_the_edition("manage_edition"),
+}
 
-def _edition_staff(user, endpoint, view_args):
-    # Their own editions are narrowed further by the enforcer.
-    return True if staff_service.editions_for(user) else None
+
+def staff_of_some_edition(user, endpoint, view_args):
+    if staff_service.is_admin(user):
+        return None  # the roles decide, before any query
+    if endpoint not in STAFF_ENDPOINTS:
+        return None  # a screen this feature has not decided
+    return bool(staff_service.editions_for(user))
 
 
 def init_feature(app):
-    register_access_policy("events.admin", _edition_staff)
-    register_access_policy("editions.admin", _edition_staff)
+    register_access_policy("events.admin", staff_of_some_edition)
+    register_access_policy("editions.admin", staff_of_some_edition)
 ```
+
+Three habits keep a policy safe.
+
+- **Pass the accounts the roles already handle**, first and without a query. A policy that raises refuses, so a failing query would otherwise lock the site admin out.
+- **Answer only for the screens the feature has decided.** A new screen added later stays with its roles until someone decides it.
+- **Say False to an account the feature knows it must keep out**, so the sidebar link disappears for it instead of opening a page that answers 403.
+
+The per-edition checks in `STAFF_ENDPOINTS` run in a `before_request` hook of the same feature, which reads the same table, so the policy and the narrowing cannot drift apart.
 
 `policy(user, endpoint, view_args)` answers for every endpoint whose name starts with the prefix. The prefix starts with the blueprint's name and a dot (`events.admin`, or `events.` for the whole blueprint), so it never covers another blueprint whose name merely starts the same way.
 
