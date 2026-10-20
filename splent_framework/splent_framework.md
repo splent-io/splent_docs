@@ -137,7 +137,7 @@ splent_framework/
 ├── context/
 │   └── context_manager.py         Jinja context builder
 ├── decorators/
-│   └── decorators.py              role_required, has_role, pass_or_abort
+│   └── decorators.py              role_required, has_role, register_access_policy
 ├── markdown/
 │   └── render.py                  render_markdown
 ├── migrations/
@@ -235,5 +235,6 @@ splent_framework/
 | [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars` |
 | [Signals](/framework/signals) | `define_signal`, `connect_signal`, the signal registry, `product:signals` |
 | [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |
+| [Access control](/framework/access-control) | `role_required`, `has_role`, `register_access_policy`, the panel role conventions |
 | [Theme system](/framework/theme-system) | `splent_feature_theme`, the public and admin shells, design tokens, skins, `SITE_*` config |
 | [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |
