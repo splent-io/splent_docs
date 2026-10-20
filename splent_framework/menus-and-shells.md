@@ -43,15 +43,15 @@ A product renders through two shells, the signed-in application and the public w
 
   <rect x="280" y="34" width="250" height="182" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <rect x="294" y="46" width="222" height="26" rx="13" fill="var(--bg-panel)"/>
-  <text x="405" y="63" text-anchor="middle" font-size="11.5" fill="var(--fg)">the section admits the account</text>
+  <text x="405" y="63" text-anchor="middle" font-size="11.5" fill="var(--fg)">not hidden by the product</text>
   <rect x="294" y="80" width="222" height="26" rx="13" fill="var(--bg-panel)"/>
-  <text x="405" y="97" text-anchor="middle" font-size="11.5" fill="var(--fg)">roles, and the endpoint's policy</text>
+  <text x="405" y="97" text-anchor="middle" font-size="11.5" fill="var(--fg)">the section admits the account</text>
   <rect x="294" y="114" width="222" height="26" rx="13" fill="var(--bg-panel)"/>
-  <text x="405" y="131" text-anchor="middle" font-size="11.5" fill="var(--fg)">not hidden by the product</text>
+  <text x="405" y="131" text-anchor="middle" font-size="11.5" fill="var(--fg)">a URL from the endpoint</text>
   <rect x="294" y="148" width="222" height="26" rx="13" fill="var(--bg-panel)"/>
-  <text x="405" y="165" text-anchor="middle" font-size="11.5" fill="var(--fg)">a URL from the endpoint</text>
-  <rect x="294" y="182" width="222" height="26" rx="13" fill="var(--brand)"/>
-  <text x="405" y="199" text-anchor="middle" font-size="11.5" fill="#ffffff">the current entry, then badges</text>
+  <text x="405" y="165" text-anchor="middle" font-size="11.5" fill="var(--fg)">roles, and the endpoint's policy</text>
+  <rect x="294" y="182" width="222" height="26" rx="13" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+  <text x="405" y="199" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--fg-strong)">the current entry, then badges</text>
 
   <line x1="532" y1="125" x2="556" y2="125" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ms-arrow)"/>
 
@@ -94,26 +94,27 @@ from splent_framework.nav.menu_registry import (
     register_menu_item,
     register_user_menu_item,
 )
+from splent_framework.services.service_locator import service_proxy
 
-# Who reviews datasets in the panel. The review screen asks for the same roles.
-PANEL_ROLES = ("admin", "staff")
+dataset_service = service_proxy("DatasetService")
 
 
 def _pending_reviews():
-    return DatasetService().count_pending()
+    return dataset_service.count_pending()
 
 
 def init_feature(app):
     register_menu_item(
         "explore", _l("Explore"), endpoint="explore.index", icon="search"
     )
+    # dataset.admin_review is gated with role_required("admin", "staff"),
+    # and the entry takes those roles from the screen.
     register_menu_item(
         "dataset_review",
         _l("Review"),
         endpoint="dataset.admin_review",
         icon="check-circle",
         section="admin",
-        roles=PANEL_ROLES,
         badge=_pending_reviews,
     )
     register_user_menu_item(
@@ -129,7 +130,7 @@ The application shell draws what the account sees.
 
 {% for section in menu_sections() %}
   <p class="sidebar-header">{{ section.label }}</p>
-  {% for item in section['items'] %}
+  {% for item in section.entries %}
     <a href="{{ item.url }}" class="{{ 'active' if item.active }}"
        {% if item.aria_current %}aria-current="{{ item.aria_current }}"{% endif %}>
       {{ item.label }}
@@ -160,15 +161,18 @@ Each entry belongs to a section, and the section says who it is for. The roles n
 
 | The entry has | Shown to |
 |---------------|----------|
-| No roles | Everyone the section is for, unless a policy covering the endpoint refuses the account |
-| `roles` | The accounts `has_role(*roles, endpoint=endpoint)` lets in, the same answer `role_required` gives the screen |
-| An `href` and no endpoint | As above, and no policy is asked, because no endpoint is there for one to cover |
+| No roles, and its screen is gated by `role_required` | The accounts `has_role(*the screen's roles, endpoint=endpoint)` lets in, the answer the screen gives |
+| No roles, and its screen is not | Everyone the section is for, unless a policy covering the endpoint refuses the account |
+| `roles` | The accounts `has_role(*roles, endpoint=endpoint)` lets in. These roles replace the screen's |
+| An `href` and no endpoint | Everyone the section is for, or the accounts with one of its `roles`. No policy is asked, because no endpoint is there for one to cover |
 
-Pass the roles the screen asks for, so the menu never offers a door that answers 403. Policies are only asked about a signed-in, active account.
+The menu never offers a door that answers 403, and a feature does not repeat the roles of its screens. `role_required` leaves the roles it asks for on the view, and `required_roles(view)` in `splent_framework.decorators.decorators` reads them. Name `roles` only for an entry that must be narrower than its screen. Policies are only asked about a signed-in, active account, and never about an endpoint the product does not have, because the entry's URL is built first.
 
 ### The current entry
 
 At most one entry of the sidebar is current, and one of the user menu. An entry matches when the request's endpoint starts with its endpoint, and the longest match of the whole menu wins, so `admin.users` beats an Admin entry that matches every `admin.` screen. Among equal matches the first one drawn wins. `match` sets the prefix, or several, when the endpoint is not the right one.
+
+A whole blueprint is its name and a dot. `match="admin."` covers every screen of the admin blueprint, while `match="admin"` would also cover `admin_tools.index`, so a `match` without a dot logs a warning once.
 
 ```python
 register_menu_item(
@@ -237,7 +241,17 @@ The framework reads the table when the app starts and keeps it in `app.config["S
 | `public` | `public_base.html` | `SPLENT_SHELL_PUBLIC` names another template |
 | `login` | The application shell | `AUTH_LOGIN_LAYOUT` names a template |
 
-The settings are read from the app config first and the environment second, so a product sets them in `[tool.splent.config]`. `AUTH_LOGIN_LAYOUT` is splent_feature_auth's setting for the sign-in pages, and those pages keep reading it themselves, so `shell('login')` and the auth templates always agree.
+The settings are read from the app config first and the environment second, so a product sets them in `[tool.splent.config]`.
+
+`SPLENT_SHELL_APP` and `SPLENT_SHELL_PUBLIC` only move the pages that extend `shell(...)`. A page that names a file, `{% raw %}{% extends "base_template.html" %}{% endraw %}`, stays in that file.
+
+| Page | Extends | Follows |
+|------|---------|---------|
+| A page written with `shell('app')` or `shell('public')` | The shell's template | `SPLENT_SHELL_APP` or `SPLENT_SHELL_PUBLIC` |
+| The framework's 403 page | `shell('app')` | `SPLENT_SHELL_APP` |
+| splent_feature_auth's login and splent_feature_signup's sign-up | `config.AUTH_LOGIN_LAYOUT or "base_template.html"` | `AUTH_LOGIN_LAYOUT` only |
+
+`shell('login')` agrees with the sign-in pages while `SPLENT_SHELL_APP` is empty. With it set and `AUTH_LOGIN_LAYOUT` empty, `shell('login')` names the new layout and the sign-in pages stay in `base_template.html`, so a product that moves its application shell sets `AUTH_LOGIN_LAYOUT` too.
 
 ---
 
@@ -260,7 +274,7 @@ register_asset(
 | `"app"` | The application shell |
 | `"both"` | Both shells |
 
-A shell asks for its own with `get_assets("css", shell="app")`. `get_assets("css")` is the public shell's answer, which is every asset registered without a shell. `shell` is keyword only in both functions and never reaches `url_for`.
+A shell asks for its own with `get_assets("css", shell="app")`, which returns the assets registered for that shell and those registered for `"both"`. `get_assets("css")` is the public shell's answer, which includes every asset registered without a shell. Registering an asset again for the other shell makes it serve both. `shell` is keyword only in both functions and never reaches `url_for`.
 
 ---
 
@@ -275,6 +289,8 @@ A shell asks for its own with `get_assets("css", shell="app")`. `get_assets("css
 {% endraw %}
 
 The `Content-Security-Policy` header does not carry the nonce. `SPLENT_CONTENT_SECURITY_POLICY` is sent exactly as written (see [security headers](/framework/configuration#security-headers)), so the attribute changes nothing today, and a tag that carries it is ready for a policy that asks for it.
+
+Once a directive carries a nonce, browsers ignore `'unsafe-inline'` in it, and every inline script or style without the nonce stops running. So the nonce will only ever be added to a policy that asks for it, never to one that relies on `'unsafe-inline'`.
 
 ---
 
@@ -293,9 +309,9 @@ The `Content-Security-Policy` header does not carry the nonce. `SPLENT_CONTENT_S
 | `icon` | `None` | A feather icon name |
 | `section` | `"main"` | The section it belongs to |
 | `order` | `100` | Lower first within the section, ties by key |
-| `roles` | `None` | The roles that see it. One role may be a string |
+| `roles` | `None` | The roles that see it, in place of the roles of its screen's `role_required`. One role may be a string |
 | `badge` | `None` | A value or a zero-argument callable |
-| `match` | the endpoint | Keyword only. The endpoint prefix, or a tuple of prefixes, that make it current |
+| `match` | the endpoint | Keyword only. The endpoint prefix, or a tuple of prefixes, that make it current. A whole blueprint ends with a dot, `"admin."` |
 
 ### register_menu_section
 
@@ -311,12 +327,13 @@ The `Content-Security-Policy` header does not carry the nonce. `SPLENT_CONTENT_S
 | Function | Returns |
 |----------|---------|
 | `menu(section="main")` | The entries of one sidebar section the account sees |
-| `menu_sections()` | `[{"key", "label", "items"}]`, the sidebar's sections with something to show, in order |
+| `menu_sections()` | `[{"key", "label", "entries"}]`, the sidebar's sections with something to show, in order. A template reads `section.entries`, because `section.items` is the dict's method |
 | `user_menu()` | Every user menu entry the account sees, sections in order |
 | `user_menu_sections()` | The user menu grouped by section, for a dropdown with dividers |
 | `unknown_menu_keys(app=None, layout=None)` | The keys of the product's table that no entry has |
 | `parse_layout_menu(raw)` | The table checked and normalized, or `ValueError` |
 | `clear_menus()` | Empties both menus and restores the default sections, for tests |
+| `required_roles(view)` | The roles `role_required` asks for on `view`, `()` for none, or `None` when it does not gate the view. In `splent_framework.decorators.decorators` |
 
 Each entry is a dict.
 
@@ -339,10 +356,10 @@ Each entry is a dict.
 
 | Setting | Where | Default | Effect |
 |---------|-------|---------|--------|
-| `SPLENT_SHELL_APP` | `[tool.splent.config]` or the environment | empty | The template `shell('app')` resolves to |
+| `SPLENT_SHELL_APP` | `[tool.splent.config]` or the environment | empty | The template `shell('app')` resolves to, which the framework's 403 page extends too |
 | `SPLENT_SHELL_PUBLIC` | `[tool.splent.config]` or the environment | empty | The template `shell('public')` resolves to |
 | `AUTH_LOGIN_LAYOUT` | `[tool.splent.config]` or the environment | empty | The template of the sign-in pages, `shell('login')` |
-| `[tool.splent.layout.menu]` | The product's `pyproject.toml` | absent | `hide` and `order`, kept in `app.config["SPLENT_LAYOUT_MENU"]` |
+| `[tool.splent.layout.menu]` | The product's `pyproject.toml` | absent | `hide` and `order`, read when the app starts |
 
 ---
 
@@ -350,15 +367,19 @@ Each entry is a dict.
 
 | Case | Behaviour |
 |------|-----------|
-| The endpoint is not in this product | The entry is left out, as when its feature is not installed |
+| The endpoint is not in this product | The entry is left out, as when its feature is not installed, and no access policy is asked about it |
 | The endpoint needs URL arguments | The entry is left out. Give an `href` instead |
 | The same key registered twice | The later entry replaces the earlier one, which is how a refiner changes its base's |
 | An entry registered in a module body | It is lost when the next app is built, because the menus are cleared before the features load. Register from `init_feature` |
+| Two apps built in one process, as in a test session | The registries are process-wide, so the last app built wins and both serve its entries |
 | An entry names a section nobody registered | It is left out, with one warning in the log |
 | `roles` on an entry of the `anonymous` section | `ValueError`, because a visitor who is not signed in has no role |
-| `roles=()` | Nobody sees it unless an access policy covering the endpoint lets the account in |
+| `roles=()`, or a screen gated by `role_required()` with no roles | Nobody sees it unless an access policy covering the endpoint lets the account in |
+| A screen gated by a decorator that drops the view's attributes | The entry no longer knows the screen's roles and is shown as an entry without roles. Write the decorator with `functools.wraps`, or name `roles` |
+| A `match` without a dot | One warning in the log, because it also matches every blueprint whose name starts with it |
 | Both `endpoint` and `href`, or neither | `ValueError` |
-| An inactive account | Sees the entries without roles and none of the entries with roles |
+| An inactive account | Sees no entry with roles and no entry whose screen is gated by `role_required`, only the rest |
+| Outside a request, as in an email | Nobody is signed in and nothing is current. An endpoint entry is left out unless `SERVER_NAME` is set, and outside any app context the menus are empty |
 | A malformed `[tool.splent.layout.menu]` | The app does not start, and the error names the option and the file |
 | A key in `hide` or `order` that no entry has | Ignored when drawing, and listed by `unknown_menu_keys` |
 | The table changed | Read when the app starts, so restart it |
@@ -366,6 +387,7 @@ Each entry is a dict.
 | `get_assets(kind, shell="both")` | `ValueError`. A page renders in one shell, so it asks for `"public"` or `"app"` |
 | The same asset registered for each shell | One asset that serves both |
 | `shell('admin')` | `ValueError` naming the shells |
+| The template a shell setting names extends that same shell | It extends itself, and the page fails with `RecursionError`. That template extends the file, for example `{% raw %}{% extends "base_template.html" %}{% endraw %}` |
 | `csp_nonce()` outside any app context | `RuntimeError`, as for `flask.g` |
 | Several requests inside one app context, as in tests | Each request still gets its own nonce and resolves its own menu |
 

@@ -96,11 +96,11 @@ def init_feature(app):
 | `shell`    | no  | Keyword only. The shell that loads it, `"public"` (the default), `"app"` or `"both"`. See [Assets per shell](/framework/menus-and-shells#assets-per-shell). |
 | `**params` | no  | `url_for` parameters for the asset route, such as `subfolder="css"` and `filename="slider.css"`. |
 
-A registration is idempotent. The registry keys it by `(kind, endpoint, params)`, so registering the same asset twice emits one tag.
+A registration is idempotent. The registry keys it by `(kind, endpoint, params)`, so registering the same asset twice emits one tag. The first registration keeps its order, and registering the asset again for the other shell makes it serve both.
 
 Two companion functions exist, and you rarely call them yourself.
 
-- `get_assets(kind, shell="public")` returns the URLs of one kind registered for that shell, deduplicated and ordered by `(order, endpoint)`. Each carries a `?v=<file mtime>` suffix, so an edited stylesheet is fetched again. `url_for` already adds that suffix to every asset URL, and the registry leaves such a URL as it is. A versioned asset is cached by the browser for a year (see [Versioned assets](/framework/configuration#versioned-assets)). `url_for` runs when it is called, so call it from a template, inside a request. An asset whose route cannot be resolved is skipped without an error. It is a Jinja global, and the theme uses it.
+- `get_assets(kind, shell="public")` returns the URLs of one kind registered for that shell and those registered for `"both"`, deduplicated and ordered by `(order, endpoint)`. `shell` is keyword only and takes `"public"` or `"app"`, the shell rendering the page. Each carries a `?v=<file mtime>` suffix, so an edited stylesheet is fetched again. `url_for` already adds that suffix to every asset URL, and the registry leaves such a URL as it is. A versioned asset is cached by the browser for a year (see [Versioned assets](/framework/configuration#versioned-assets)). `url_for` runs when it is called, so call it from a template, inside a request. An asset whose route cannot be resolved is skipped without an error. It is a Jinja global, and the theme uses it.
 - `clear_assets()` empties the registry. The framework calls it per app (see [Cleared per app](#cleared-per-app)).
 
 ## Order
