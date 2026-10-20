@@ -149,7 +149,7 @@ Register policies from `init_feature`. The registry is filled at startup and onl
 | A prefix without the blueprint and a dot | `register_access_policy` raises `ValueError` |
 | A policy raises | The request is refused with 403 and the error is logged |
 | A view with only `login_required` | Policies are not asked. Gate it with `role_required` first |
-| Tests that register policies | Call `clear_access_policies()` in the teardown. The registry belongs to the process, not to one app |
+| Tests of a feature's own gate | Use the `no_access_policies` fixture, or `with isolated_access_policies():`. Policies other features registered at startup come back when the test ends. The registry belongs to the process, not to one app |
 
 ## See also
 
