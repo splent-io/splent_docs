@@ -10,7 +10,7 @@ nav_order: 5
 # feature:remove
 {: .no_toc }
 
-Takes an editable feature out of the active product. It refuses while another feature depends on it or its migrations are applied, and the running app picks up the change with no restart. For a pinned feature use [`feature:detach`](/cli/feature/detach).
+Takes a feature out of the active product, pinned or editable. It refuses while another feature depends on it or its migrations are applied, and the running app picks up the change with no restart. To keep the feature and only unpin its release, use [`feature:detach`](/cli/feature/detach).
 {: .fs-4 .fw-300 }
 
 ---
@@ -90,6 +90,6 @@ A feature not declared under that namespace prints `<short> not found in pyproje
 
 ## See also
 
-- [`feature:detach`](/cli/feature/detach). Remove a pinned feature
+- [`feature:detach`](/cli/feature/detach). Unpin a release and keep the feature as editable
 - [`db:rollback`](/cli/database/rollback). Roll back a feature's migrations first
 - [`feature:status`](/cli/feature/status). The lifecycle state of each feature

@@ -500,6 +500,7 @@ The variables the framework and the core features read. [Env files](/foundations
 | `SPLENT_TRUSTED_PROXY_HEADERS` | (none) | `ProxyManager`. `prefix` and `port`, comma separated, trust `X-Forwarded-Prefix` and `X-Forwarded-Port`. Read only when `SPLENT_TRUSTED_PROXIES` is 1 or more. The scaffolded `docker/.env.prod.example` carries `# SPLENT_TRUSTED_PROXY_HEADERS=prefix`. Uncomment it only behind a proxy that sets the header |
 | `SPLENT_COOKIE_SECURE` | `auto` | `CookieSecurityManager`, `ProductionConfig` and the operator settings step. See [Cookies](#cookies) |
 | `MAX_CONTENT_LENGTH` | `16M` | `Config` and the operator settings step. See [Request size](#request-size) |
+| `PROTECTED_UPLOADS_DIR` | the app's `instance/protected_uploads` | `protected_uploads_dir()` in `splent_framework.utils.path_utils`, where features keep the files the app serves behind an access check. The production compose mounts it as a named volume, so its contents survive a redeploy |
 | `SPLENT_SECURITY_HEADERS`, `SPLENT_FRAME_OPTIONS`, `SPLENT_REFERRER_POLICY`, `SPLENT_PERMISSIONS_POLICY`, `SPLENT_NO_STORE_SIGNED_IN`, `SPLENT_HSTS_*`, `SPLENT_CONTENT_SECURITY_POLICY`, `SPLENT_CSP_REPORT_ONLY` | see [Security headers](#security-headers) | `SecurityHeadersManager` |
 | `SPLENT_ASSET_MAX_AGE`, `SPLENT_ASSET_VERSIONING` | `31536000`, `true` | `StaticCacheManager`. See [Versioned assets](#versioned-assets) |
 | `SPLENT_FEATURE_SOURCES` | (none) | `FeatureLinkResolver`. Set by `feature:test`, never by hand. See [Feature loading](/framework/feature-loading#feature-sources) |

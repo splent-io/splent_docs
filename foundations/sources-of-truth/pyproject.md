@@ -94,7 +94,7 @@ dev = ["watchdog"]
 core = ["splent_framework"]
 
 [tool.splent]
-cli_version = "1.34.1"
+cli_version = "1.35.0"
 spl = "sample_splent_spl"
 
 # Features active in ALL environments
@@ -129,8 +129,8 @@ file = "sample_splent_spl.uvl"
 
 # What the production image installs besides the features.
 [tool.splent.runtime]
-splent_framework = "1.18.2"
-splent_cli = "1.34.1"
+splent_framework = "1.19.0"
+splent_cli = "1.35.0"
 gunicorn = ">=23,<24"
 ```
 
@@ -361,7 +361,7 @@ The CLI and the framework are packages with their own `pyproject.toml` in the wo
 ```toml
 [project]
 name = "splent_cli"
-version = "1.34.1"
+version = "1.35.0"
 ```
 
 | Consumer | Reads | Why |

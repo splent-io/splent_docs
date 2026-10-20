@@ -55,6 +55,7 @@ Without `--dev` or `--prod` it uses `SPLENT_ENV`, and `dev` when that is unset.
 2. Removes links in `<product>/features/` that no declared feature matches, such as another `@version`.
 3. Links each **editable** feature (no `@version`) as `<product>/features/<namespace>/<feature>`, pointing at the workspace root, or marks it `not found`.
 4. Makes sure each **pinned** feature (`feature@version`) is in `.splent_cache/features/<namespace>/<feature>@<version>/`, cloning it from the forge with [`feature:clone`](/cli/feature/clone) when missing, and links it.
+   A snapshot already in the cache is compared with its tag. Tracked files that differ, in content or in mode (a script that lost its exec bit), are restored from git, made read-only again and listed as `restored N file(s) to the release`. Untracked files, such as the `docker/.env` a product generates, are left alone.
 5. Drops the manifest entries of features that are not declared, and records new ones as `declared`.
 
 A feature `not found` or whose clone failed is a failure. Every other feature is still linked, and the command lists every failure, then prints `X of N features synced, K failed.` instead of `Synced N features.` The exit code is 0 unless `--strict` is passed.

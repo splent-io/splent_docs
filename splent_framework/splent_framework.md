@@ -137,13 +137,13 @@ splent_framework/
 ├── context/
 │   └── context_manager.py         Jinja context builder
 ├── decorators/
-│   └── decorators.py              role_required, pass_or_abort
+│   └── decorators.py              role_required, has_role, pass_or_abort
 ├── markdown/
 │   └── render.py                  render_markdown
 ├── migrations/
 │   └── feature_env.py             run_feature_migrations (called from every feature's env.py)
 ├── utils/
-│   ├── path_utils.py              PathUtils
+│   ├── path_utils.py              PathUtils, protected_uploads_dir
 │   ├── pyproject_reader.py        PyprojectReader
 │   ├── feature_utils.py           get_features_from_pyproject
 │   ├── form_helpers.py            form_success, form_error

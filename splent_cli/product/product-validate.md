@@ -114,7 +114,7 @@ splent product:validate --only refinement   # Only collisions between refiners
 | Phase | Checks | Fails when |
 |-------|--------|------------|
 | **1. Configuration** | The selection satisfies the UVL model | A mandatory feature is missing, an exclusion or a cross-tree constraint is broken |
-| **2. Compatibility** | Route, blueprint, model and service collisions between the features' contracts | Two features register the same route or blueprint name |
+| **2. Compatibility** | Route, blueprint, model and service collisions between the features' contracts, the list each feature is in, and the network its services join | Two features register the same route or blueprint name. A feature whose contract says `env = "dev"` sits in `features` or `features_prod`, so the production image would install it, or one that says `env = "prod"` sits in `features_dev`. A feature's compose file puts its services on the shared `splent_network` instead of `name: ${SPLENT_NETWORK:-splent_network}`, where the product's app cannot reach them. A feature named after a product (`auth_uvlhub`) is a warning |
 | **3. Dependencies** | The Python imports of the features respect the UVL constraints | A feature imports another without a UVL dependency |
 | **4. Refinement** | The product's refiners against each other and their bases | A declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
 

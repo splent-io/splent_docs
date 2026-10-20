@@ -23,8 +23,8 @@ splent version
 ```
 SPLENT workspace snapshot
 ────────────────────────────────────────────────────────
-  CLI            1.34.1
-  Framework      1.18.2      ✔ compatible
+  CLI            1.35.0
+  Framework      1.19.0      ✔ compatible
   Python         3.13.12
   Product        my_first_app  0.0.1
 
@@ -49,8 +49,8 @@ splent version --json
 
 ```json
 {
-  "cli": "1.34.1",
-  "framework": "1.18.2",
+  "cli": "1.35.0",
+  "framework": "1.19.0",
   "python": "3.13.12",
   "compatible": true,
   "product": {

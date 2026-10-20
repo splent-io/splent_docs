@@ -57,6 +57,8 @@ Without a group flag it updates every group.
 
 It renders the current templates, lists the files that differ, asks, and writes only those, atomically, so an interrupted sync never leaves a half-written file. A SPLENT-owned file the product lacks is created and listed as `(new file)`.
 
+A full sync, with no group flag, also sets `[tool.splent].cli_version` to the running CLI, the version [`product:drift`](/cli/product/drift) reports the product as generated with. A partial sync leaves it, because the other groups may still be older.
+
 | Group | Files | Flag |
 |-------|-------|------|
 | `scripts/` | The 10 numbered setup and startup scripts | `--scripts` |

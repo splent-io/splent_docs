@@ -140,6 +140,10 @@ A product that uses the feature can carry any license of its own, and changes to
 
 ---
 
+## Naming
+
+A feature is named for what it does, never for a product. The command refuses a name that ends in a product's brand, the name of a product in the workspace without its generic words (`uvlhub` for `uvlhub_splent`, `innosoft` for `innosoft_app`): `splent_feature_auth_uvlhub` is refused, `splent_feature_marketplace` is not, since there the brand is the whole name. What only one product wants goes in the product, its templates, seeders and `[tool.splent.config]`. What several want goes in the base feature, as a slot, a registry or a setting. [`feature:refine`](/cli/feature/refine) refuses such a refiner, and [`product:validate`](/cli/product/validate) warns about the ones a product already has.
+
 ## Requirements
 
 - The `<namespace>/<feature_name>` format. The namespace uses letters, digits, `-` and `_` and starts with a letter or digit. The name is `splent_feature_<name>`, where `<name>` starts with a lowercase letter and holds only lowercase letters, digits and `_`. Anything else is refused before a file is written, with `Invalid namespace '...'` or `Invalid feature name '...'`.

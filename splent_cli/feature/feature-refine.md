@@ -313,6 +313,7 @@ A `hooks.py` that already has a top-level `register_template_hook(` or `replace_
 
 ## Special cases
 
+- **A refiner named after a product** (`auth_uvlhub`). Refused before any question, as [`feature:create`](/cli/feature/create#naming) refuses the name: what only one product wants goes in the product, and what several want is a slot or a setting the base should open.
 - **The refiner already has `[tool.splent.refinement]`.** The wizard asks `Overwrite?` before doing anything.
 - **The refiner is itself refined.** A feature that other features of the product refine cannot become a refiner. The wizard stops with exit code 1.
   ```

@@ -24,3 +24,5 @@ Commands for the active product's database. Each feature owns its Alembic migrat
 | [`db:restore`](/cli/database/restore) | Loads a SQL dump |
 
 `db:migrate`, `db:upgrade`, `db:reset` and `db:seed` visit the features in the UVL dependency order that [`feature:order`](/cli/feature/order) shows.
+
+`db:migrate`, `db:upgrade`, `db:rollback`, `db:status`, `db:reset` and `db:seed` build the product's app, which imports every feature and the packages they declare. Those packages are installed in the product's image, and the CLI's has only the framework's. When a feature's package is missing in the CLI container, these commands, and the commands a feature contributes (`feature:<name> ...`), run in the product's web container and print there. With the web container stopped, the message names the missing package and asks to start the product first.

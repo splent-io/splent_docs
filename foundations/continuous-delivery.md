@@ -94,7 +94,7 @@ SPLENT and DevOps serve each other in two ways.
 
 | Workflow | When | What it does |
 |----------|------|--------------|
-| `splent-validate.yml` | Every push to `main`, every pull request | `product:resolve --prod --strict`, then `product:validate`, then `product:build --no-image`. A product that fails is not a valid product of its line |
+| `splent-validate.yml` | Every push to `main`, every pull request | `product:resolve --prod --strict`, then `product:validate`, then `product:build --no-image`, and it fails when the build changes the versioned `deploy/`, `docker/requirements.lock`, `splent.contracts.json` or `docker/spl/`. A product that fails is not a valid product of its line |
 | `splent-upgrade.yml` | On a schedule, Mondays at 06:00 UTC unless `upgrade_schedule` under `[tool.splent.ci]` says otherwise | `feature:upgrade --yes`. When the pins change it pushes them to the branch `splent/feature-upgrades` and opens a pull request with the upgrade plan |
 
 Neither workflow releases or deploys. The features are public, so the runner clones them anonymously and over HTTPS (`SPLENT_CLONE_TRANSPORT=https`).
