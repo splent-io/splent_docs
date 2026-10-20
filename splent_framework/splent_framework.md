@@ -67,6 +67,7 @@ nav_order: 5
     <text x="516" y="242">search</text>
     <text x="636" y="242">file access</text>
     <text x="516" y="262">admin resources</text>
+    <text x="636" y="262">menus</text>
   </g>
 </svg>
 <figcaption>The product hands its app to the framework's pipeline. One step loads the features, which register what they offer in the framework's registries.</figcaption>
@@ -95,7 +96,7 @@ splent_framework/
 │   ├── locale_manager.py          LocaleManager
 │   ├── logging_manager.py         LoggingManager
 │   ├── proxy_manager.py           ProxyManager
-│   ├── security_headers_manager.py SecurityHeadersManager
+│   ├── security_headers_manager.py SecurityHeadersManager, csp_nonce
 │   ├── cookie_security_manager.py CookieSecurityManager
 │   ├── static_cache_manager.py    StaticCacheManager
 │   └── csrf_manager.py            CSRFManager
@@ -127,11 +128,14 @@ splent_framework/
 ├── settings/
 │   └── settings_schema.py         register_settings, get_config, setting_value
 ├── nav/
-│   └── nav_registry.py            register_nav_item, get_nav_items
+│   ├── nav_registry.py            register_nav_item, get_nav_items
+│   └── menu_registry.py           register_menu_item, register_user_menu_item, menu_sections
+├── layout/
+│   └── shells.py                  shell (the layout a page extends, by shell)
 ├── search/
 │   └── search_registry.py         register_search_source, get_search_sources
 ├── assets/
-│   └── asset_registry.py          register_asset, get_assets
+│   └── asset_registry.py          register_asset, get_assets (per shell)
 ├── i18n/
 │   └── text.py                    localized, parse_localized
 ├── context/
@@ -204,7 +208,7 @@ splent_framework/
 | `CSRFManager` | `managers/csrf_manager.py` | Flask-WTF `CSRFProtect` for every form, off when `WTF_CSRF_ENABLED` is false |
 | `LoggingManager` | `managers/logging_manager.py` | Log handlers, with a product `logging.py` override |
 | `JinjaManager` | `managers/jinja_manager.py` | Context processor and Jinja globals, template hooks among them |
-| `SecurityHeadersManager` | `managers/security_headers_manager.py` | nosniff, frame, referrer and permissions policies, `no-store` for signed-in users, HSTS over HTTPS, opt-in CSP |
+| `SecurityHeadersManager` | `managers/security_headers_manager.py` | nosniff, frame, referrer and permissions policies, `no-store` for signed-in users, HSTS over HTTPS, opt-in CSP, the request's nonce (`csp_nonce`) |
 | `CookieSecurityManager` | `managers/cookie_security_manager.py` | Marks every cookie `Secure` when the request arrived over HTTPS (`SPLENT_COOKIE_SECURE` unset), the session cookie included |
 | `StaticCacheManager` | `managers/static_cache_manager.py` | `?v=<mtime>` on every asset URL, a year of caching for a matching version |
 | `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400, 401, 403, 404, 413 and 500 handlers with product override, the 403 page inside the product's shell |
@@ -236,5 +240,6 @@ splent_framework/
 | [Signals](/framework/signals) | `define_signal`, `connect_signal`, the signal registry, `product:signals` |
 | [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |
 | [Access control](/framework/access-control) | `role_required`, `has_role`, `register_access_policy`, the panel role conventions |
+| [Menus and shells](/framework/menus-and-shells) | `register_menu_item`, the menus a shell draws, `shell()`, assets per shell, `csp_nonce()` |
 | [Theme system](/framework/theme-system) | `splent_feature_theme`, the public and admin shells, design tokens, skins, `SITE_*` config |
 | [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |

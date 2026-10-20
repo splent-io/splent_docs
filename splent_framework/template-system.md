@@ -320,10 +320,13 @@ register_template_hook("layout.scripts", auth_scripts)
 | `SPLENT_APP` | `str` | Base context in `create_splent_app()` |
 | `get_template_hooks(name)` | `function` | `JinjaManager` global. The callbacks of a slot, sorted by `order` |
 | `render_template_hooks(name)` | `function` | `JinjaManager` global. The joined output of a slot as `Markup` |
-| `get_assets(kind)` | `function` | `JinjaManager` global. Resolved URLs of the registered `"css"` or `"js"` assets, ordered and deduplicated |
+| `get_assets(kind, shell="public")` | `function` | `JinjaManager` global. Resolved URLs of the `"css"` or `"js"` assets registered for that shell, ordered and deduplicated |
 | `localized(raw, default="")` | `function` | `JinjaManager` global. A product-supplied string resolved against the active locale |
 | `feature_setting(feature, key)`, `feature_settings(feature)` | `function` | `JinjaManager` global. Admin-editable settings, panel value first, then the environment |
 | `has_endpoint(name)` | `function` | `JinjaManager` global. Whether an endpoint exists in this product |
+| `menu(section)`, `menu_sections()`, `user_menu()`, `user_menu_sections()` | `function` | `JinjaManager` global. The menu entries the account sees, see [Menus and shells](/framework/menus-and-shells) |
+| `shell(name)` | `function` | `JinjaManager` global. The layout of the `"app"`, `"public"` or `"login"` shell, for `{% raw %}{% extends shell('app') %}{% endraw %}` |
+| `csp_nonce()` | `function` | `JinjaManager` global. The request's Content-Security-Policy nonce |
 | `html_lang`, `current_locale`, `supported_locales` | `str`, `str`, `list` | `LocaleManager` context processor |
 | Everything each feature's `inject_context_vars(app)` returns | varies | Feature context processors |
 | Standard Flask globals | varies | `request`, `session`, `g`, `url_for`, `config`, ... |

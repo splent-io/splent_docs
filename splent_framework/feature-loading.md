@@ -155,8 +155,8 @@ nav_order: 3
 FeatureManager(app, strict=False).register_features()
 ```
 
-1. Clears the process-global registries (nav items, assets, settings schemas, file access resolvers, search sources), so a product only sees what its own features register.
-2. Reads the features for the current `SPLENT_ENV` (`[tool.splent].features` plus `features_dev` or `features_prod`) from the active product's `pyproject.toml`.
+1. Clears the process-global registries (nav items, menus, assets, settings schemas, file access resolvers, search sources), so a product only sees what its own features register.
+2. Reads the features for the current `SPLENT_ENV` (`[tool.splent].features` plus `features_dev` or `features_prod`) from the active product's `pyproject.toml`, and its `[tool.splent.layout.menu]` into `app.config["SPLENT_LAYOUT_MENU"]` (see [Menus and shells](/framework/menus-and-shells#the-products-hide-and-order)).
 3. Reads every feature's `[tool.splent.contract.extensible]` and `[tool.splent.refinement]` once (see [where they come from](#refinementregistry)).
 4. Orders the features with `FeatureLoadOrderResolver`, passing what each refiner refines.
 5. Validates the refinements and fills the `RefinementRegistry`.

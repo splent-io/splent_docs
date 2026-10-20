@@ -176,7 +176,7 @@ Each key becomes a CSS custom property, `--brand-<key>` with `_` as `-` (`primar
 
 A skin replaces `THEME_TOKENS` whole in its `init_feature`, which runs after the product's config, so with a skin installed the product's own `THEME_TOKENS` are discarded. Such a product adjusts its colours through the Appearance settings.
 
-`tokens_to_css` renders the merged tokens as a `:root { --brand-*: ... }` block. The shell loads the brand font when there is one, emits that block inline in `<head>`, then every stylesheet from the asset registry by `order`. The theme registers `public.css` at order 0, feature stylesheets sit around 100 and skins at 200, so the cascade is deterministic.
+`tokens_to_css` renders the merged tokens as a `:root { --brand-*: ... }` block. The shell loads the brand font when there is one, emits that block inline in `<head>`, then every stylesheet the asset registry holds for the public shell, by `order`. The theme registers `public.css` at order 0, feature stylesheets sit around 100 and skins at 200, so the cascade is deterministic.
 
 ```python
 def init_feature(app):
