@@ -42,7 +42,7 @@ A feature gates its screens with `role_required`, hides the links to them with `
   <rect x="360" y="140" width="240" height="70" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="376" y="164" font-size="13" font-weight="600" fill="var(--fg-strong)">A policy covers the endpoint?</text>
   <text x="376" y="184" font-size="11" fill="var(--fg)">True lets in, False answers 403</text>
-  <text x="376" y="200" font-size="11" fill="var(--fg)">None, or no policy, goes on</text>
+  <text x="376" y="200" font-size="11" fill="var(--fg)">None asks a shorter prefix, then goes on</text>
 
   <line x1="358" y1="175" x2="276" y2="175" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ac-arrow)"/>
 
@@ -128,13 +128,13 @@ def init_feature(app):
     register_access_policy("editions.admin", _edition_staff)
 ```
 
-`policy(user, endpoint, view_args)` answers for every endpoint whose name starts with the prefix.
+`policy(user, endpoint, view_args)` answers for every endpoint whose name starts with the prefix. The prefix starts with the blueprint's name and a dot (`events.admin`, or `events.` for the whole blueprint), so it never covers another blueprint whose name merely starts the same way.
 
 | Answer | Effect |
 |--------|--------|
 | `True` | The account gets in, whatever the screen's roles |
 | `False` | The account gets 403, whatever its role |
-| `None` | The screen's roles decide, as if no policy existed |
+| `None` | The policy passes. The next shorter prefix decides, or the screen's roles when none is left |
 
 Register policies from `init_feature`. The registry is filled at startup and only read while serving.
 
@@ -144,11 +144,12 @@ Register policies from `init_feature`. The registry is filled at startup and onl
 |------|-----------|
 | Anonymous visitor | Sent to the login page. No policy is asked |
 | Inactive account | 403, even when a policy would answer True |
-| Several prefixes match | The longest one decides |
-| The same prefix registered twice | The later policy replaces the earlier one |
+| Several prefixes match | Asked from the longest to the shortest, and the first answer that is not `None` decides |
+| The same prefix registered twice | The later policy replaces the earlier one, with a warning in the log |
+| A prefix without the blueprint and a dot | `register_access_policy` raises `ValueError` |
 | A policy raises | The request is refused with 403 and the error is logged |
 | A view with only `login_required` | Policies are not asked. Gate it with `role_required` first |
-| Tests that register policies | Call `clear_access_policies()` in the teardown |
+| Tests that register policies | Call `clear_access_policies()` in the teardown. The registry belongs to the process, not to one app |
 
 ## See also
 
