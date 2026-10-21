@@ -262,7 +262,7 @@ Here is `templates/events/list.html`.
 ```
 {% endraw %}
 
-`templates/events/detail.html` does the same for one record, with the theme's `hero` block and a `prose` container for the rich-text `description`.
+`templates/events/detail.html` does the same for one record, with the theme's `hero` block and a `prose` container for the rich-text `description`. The description is stored HTML, so it goes through the [`rich_text` filter](/framework/template-system#stored-rich-text), which cuts it down to an allowlist, and never through `| safe`, which would run any script stored in it.
 
 {% raw %}
 ```jinja
@@ -274,7 +274,7 @@ Here is `templates/events/list.html`.
 
 {% block content %}
 <article class="container section">
-    <div class="prose">{{ event.description | safe }}</div>
+    <div class="prose">{{ event.description | rich_text }}</div>
     <p><a href="{{ url_for('events.index') }}">← {{ _('Back to events') }}</a></p>
 </article>
 {% endblock %}

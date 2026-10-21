@@ -308,7 +308,7 @@ A browser gets the product's `413.html` when it ships one, otherwise the plain 4
 
 ### 11. Jinja context
 
-`JinjaManager` registers a context processor that merges the base context (`SPLENT_APP` plus `extra_context`) with each feature's `inject_context_vars(app)`, and adds the Jinja globals `get_template_hooks`, `render_template_hooks`, `get_assets`, `localized`, `feature_setting`, `feature_settings`, `has_endpoint`, `menu`, `menu_sections`, `user_menu`, `user_menu_sections`, `shell` and `csp_nonce`. See [Template system](/framework/template-system).
+`JinjaManager` registers a context processor that merges the base context (`SPLENT_APP` plus `extra_context`) with each feature's `inject_context_vars(app)`, and adds the Jinja globals `get_template_hooks`, `render_template_hooks`, `get_assets`, `localized`, `feature_setting`, `feature_settings`, `has_endpoint`, `menu`, `menu_sections`, `user_menu`, `user_menu_sections`, `shell` and `csp_nonce`, and the `rich_text` filter for stored HTML. See [Template system](/framework/template-system).
 
 ### 12. CSRF preparation
 

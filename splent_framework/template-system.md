@@ -77,10 +77,65 @@ SPLENT adds two mechanisms to Flask's Jinja2. **Context processors** put each fe
 
 **File**. `managers/jinja_manager.py`
 
-[Step 11](/framework/application-initialization#11-jinja-context) of the factory, after the locale and before the features. It does two things.
+[Step 11](/framework/application-initialization#11-jinja-context) of the factory, after the locale and before the features. It does three things.
 
 1. **Registers a context processor.** On every render it starts from the base context (`{"SPLENT_APP": ...}` plus `extra_context`) and merges each feature's `inject_context_vars(app)`. A feature whose function returns something other than a dict logs a warning, and one that raises logs an error with the traceback. Either way that feature's contribution is skipped and the request goes on.
 2. **Registers the Jinja globals** listed in the [summary](#summary-of-variables-available-in-every-template).
+3. **Registers the `rich_text` filter**, which every template showing stored HTML uses. See [Stored rich text](#stored-rich-text).
+
+---
+
+## Stored rich text
+
+**File**. `rich_text/sanitize.py`
+
+HTML a feature stores and shows again, such as an event's description, an about section, a legal page or a post, is rendered with the `rich_text` filter and never with `| safe`. `| safe` runs whatever the value contains, so anyone who can edit it could put a script on a public page.
+
+{% raw %}
+```jinja
+<div class="prose">{{ event.description | rich_text }}</div>
+```
+{% endraw %}
+
+The filter is `sanitize_html` from `splent_framework.rich_text`, for Python code that needs the same result.
+
+```python
+from splent_framework.rich_text import sanitize_html
+
+excerpt = sanitize_html(post.excerpt)
+```
+
+It returns `Markup`, so the output is not escaped again, and `None` renders as nothing. Cleaning a cleaned body changes nothing, so a value cleaned when it is saved and again when it is shown loses nothing. A value that is already `Markup` is cleaned all the same.
+
+### What the allowlist keeps
+
+Every element in the table keeps `lang` and `title`, and the second column names what else it keeps.
+
+| Elements | Attributes besides `lang` and `title` |
+|----------|---------------------------------------|
+| `p`, `h2` to `h6`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `br`, `hr` | None |
+| `strong`, `em`, `b`, `i`, `u`, `s`, `span`, `div` | None |
+| `figure`, `figcaption` | None |
+| `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr` | None |
+| `th`, `td` | `colspan`, `rowspan`, and `scope` on `th` |
+| `a` | `href` with an `http`, `https`, `mailto` or relative address, and `target` only as `_blank` |
+| `img` | `src` with an `http`, `https` or relative address, `alt`, `width`, `height` |
+
+Every link gets `rel="noopener noreferrer"` in place of any `rel` the body wrote, so a page a link opens cannot reach back through `window.opener`.
+
+### What it takes away
+
+- `style`, every event handler (`onclick`, `onerror` and the rest), `class` and `id`, on every element.
+- A link or image address with `javascript:`, `data:` or any scheme the table does not name. The attribute goes and the element stays. An image loses a `mailto:` source too.
+- `script`, `style`, `iframe`, `noscript` and `template`, with everything inside them.
+- Any other element outside the list, `h1`, `form`, `object` and `font` among them. The tag goes and its text stays.
+- HTML comments.
+
+`class` goes because nothing in the catalog styles the classes stored bodies carry, and a class would let a body borrow the site's own stylesheet, a fixed full screen overlay for instance. `id` goes because it names a property on `window` that a script may read. The page's title is its `h1`, so an `h1` inside a body keeps its words and loses the tag.
+
+### Rich text, markdown and `| safe`
+
+A body stored as markdown goes through [`render_markdown`](/foundations/markdown) instead, which has its own allowlist. `| safe` stays for markup the code built itself, such as a template hook's output, and never for a value read from the database.
 
 ---
 
@@ -327,6 +382,7 @@ register_template_hook("layout.scripts", auth_scripts)
 | `menu(section)`, `menu_sections()`, `user_menu()`, `user_menu_sections()` | `function` | `JinjaManager` global. The menu entries the account sees, see [Menus and shells](/framework/menus-and-shells) |
 | `shell(name)` | `function` | `JinjaManager` global. The layout of the `"app"`, `"public"` or `"login"` shell, for `{% raw %}{% extends shell('app') %}{% endraw %}` |
 | `csp_nonce()` | `function` | `JinjaManager` global. The request's Content-Security-Policy nonce |
+| `value \| rich_text` | filter | `JinjaManager` filter. Stored HTML cut down to the [rich text allowlist](#stored-rich-text), as `Markup` |
 | `html_lang`, `current_locale`, `supported_locales` | `str`, `str`, `list` | `LocaleManager` context processor |
 | Everything each feature's `inject_context_vars(app)` returns | varies | Feature context processors |
 | Standard Flask globals | varies | `request`, `session`, `g`, `url_for`, `config`, ... |

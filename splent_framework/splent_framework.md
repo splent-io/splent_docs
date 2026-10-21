@@ -144,6 +144,8 @@ splent_framework/
 │   └── decorators.py              role_required, has_role, register_access_policy
 ├── markdown/
 │   └── render.py                  render_markdown
+├── rich_text/
+│   └── sanitize.py                sanitize_html (the rich_text filter)
 ├── migrations/
 │   └── feature_env.py             run_feature_migrations (called from every feature's env.py)
 ├── utils/
@@ -207,7 +209,7 @@ splent_framework/
 | `ProxyManager` | `managers/proxy_manager.py` | Werkzeug `ProxyFix` for `SPLENT_TRUSTED_PROXIES` (prefix and port only with `SPLENT_TRUSTED_PROXY_HEADERS`) |
 | `CSRFManager` | `managers/csrf_manager.py` | Flask-WTF `CSRFProtect` for every form, off when `WTF_CSRF_ENABLED` is false |
 | `LoggingManager` | `managers/logging_manager.py` | Log handlers, with a product `logging.py` override |
-| `JinjaManager` | `managers/jinja_manager.py` | Context processor and Jinja globals, template hooks among them |
+| `JinjaManager` | `managers/jinja_manager.py` | Context processor, Jinja globals (template hooks among them) and the `rich_text` filter |
 | `SecurityHeadersManager` | `managers/security_headers_manager.py` | nosniff, frame, referrer and permissions policies, `no-store` for signed-in users, HSTS over HTTPS, opt-in CSP, the request's nonce (`csp_nonce`) |
 | `CookieSecurityManager` | `managers/cookie_security_manager.py` | Marks every cookie `Secure` when the request arrived over HTTPS (`SPLENT_COOKIE_SECURE` unset), the session cookie included |
 | `StaticCacheManager` | `managers/static_cache_manager.py` | `?v=<mtime>` on every asset URL, a year of caching for a matching version |

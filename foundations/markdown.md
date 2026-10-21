@@ -33,7 +33,7 @@ def page(slug):
     return render_template("page.html", body_html=render_markdown(page.body_md))
 ```
 
-The return value is `Markup`, so a template renders it with `{% raw %}{{ body_html }}{% endraw %}` and no filter. Never mark a stored body safe any other way. `| safe` on raw `body_md` runs whatever it contains.
+The return value is `Markup`, so a template renders it with `{% raw %}{{ body_html }}{% endraw %}` and no filter. Never mark a stored body safe any other way. `| safe` on raw `body_md` runs whatever it contains. A body stored as HTML, written in a rich text editor, goes through the [`rich_text` filter](/framework/template-system#stored-rich-text) instead.
 
 ---
 
