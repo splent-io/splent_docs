@@ -52,7 +52,7 @@ One entry per feature, keyed by `id` (`org/repo`) with a `short` name. Each entr
 |-------|--------|
 | Identity | `id`, `org`, `repo`, `short`, `version` (latest tag), `project_version`, `source` (`"github"` for a contract read at a released tag on the forge, whatever the host, `"workspace"` with `--local`) |
 | Presentation | `description`, `archetype`, `category`, `tags`, `env` |
-| Contract | `provides` (routes, blueprints, models, services, hooks, signals, commands, commands_help, translations, docker), `requires` (features, features_optional, env_vars, signals), `extensible`, `docker`, `refinement` |
+| Contract | `provides` (routes, blueprints, models, services, hooks, signals, commands, commands_help, translations, docker), `requires` (features, features_manual and features_optional by name, `feature_versions` with the version specifier any of them carries, env_vars, signals), `extensible`, `docker`, `refinement` |
 | Settings | `config`, the variables the feature declares under `[tool.splent.config]` (see below) |
 | Tooling | `cli_version`, `requires_python`, `dependencies` |
 | Computed | `used_by` (reverse dependencies across the whole index), `pypi` (`published`, `latest`, `has_current`), `github` (the forge repository's `url`, `description`, `pushed_at`, `stars` and `private`, under that key whatever the forge) |

@@ -269,7 +269,7 @@ routes    = true
 | `provides.translations` | Language directories under `translations/` |
 | `provides.commands` | `@click.command("name")` decorators in `commands.py`. Only commands given an explicit string name are found |
 | `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` |
-| `requires.features` | Imports of other `splent_feature_*` packages, plus bare `service_proxy("XService")` calls resolved against the services other features register |
+| `requires.features` | Imports of other `splent_feature_*` packages, plus bare `service_proxy("XService")` calls resolved against the services other features register. An entry may carry a PEP 440 specifier written by hand (`"auth>=1.20.0"`), which a rewrite keeps and [`product:validate`](/cli/product/validate#version-floors) checks |
 | `requires.features_optional` | What the feature uses only when installed. `service_proxy(...)` or `importlib.import_module(...)` calls wrapped in a tolerant `try`, signals of other features it connects to and their slots it fills, added to the entries written by hand. The marketplace shows them, and `feature:install` never enforces them |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.signals` | `connect_signal("name", ...)` calls in `signals.py` |

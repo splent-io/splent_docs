@@ -114,13 +114,31 @@ splent product:validate --only refinement   # Only collisions between refiners
 | Phase | Checks | Fails when |
 |-------|--------|------------|
 | **1. Configuration** | The selection satisfies the UVL model | A mandatory feature is missing, an exclusion or a cross-tree constraint is broken |
-| **2. Compatibility** | Route, blueprint, model and service collisions between the features' contracts, the list each feature is in, and the network its services join | Two features register the same route or blueprint name. A feature whose contract says `env = "dev"` sits in `features` or `features_prod`, so the production image would install it, or one that says `env = "prod"` sits in `features_dev`. A feature's compose file puts its services on the shared `splent_network` instead of `name: ${SPLENT_NETWORK:-splent_network}`, where the product's app cannot reach them. A feature named after a product (`auth_uvlhub`) is a warning |
+| **2. Compatibility** | Route, blueprint, model and service collisions between the features' contracts, the version of each required feature against the specifier its contract gives, the list each feature is in, and the network its services join | Two features register the same route or blueprint name. The product pins a release of a feature below the floor another feature requires (see [Version floors](#version-floors)). A feature whose contract says `env = "dev"` sits in `features` or `features_prod`, so the production image would install it, or one that says `env = "prod"` sits in `features_dev`. A feature's compose file puts its services on the shared `splent_network` instead of `name: ${SPLENT_NETWORK:-splent_network}`, where the product's app cannot reach them. A feature named after a product (`auth_uvlhub`) is a warning |
 | **3. Dependencies** | The Python imports of the features respect the UVL constraints | A feature imports another without a UVL dependency |
 | **4. Refinement** | The product's refiners against each other and their bases | A declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
 
 The selection is `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset). The compatibility phase checks a pinned feature against the contract of its pinned version (the product's link, or the exact cache snapshot), never against an editable checkout of the same feature.
 
 `product:derive` and `product:build` run phases 1, 2 and the product part of phase 4 as their pre-flight. When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`.
+
+### Version floors
+{: #version-floors }
+
+A contract may give a PEP 440 specifier after the name of a feature it requires, `requires.features = ["auth>=1.20.0"]`, when it calls an API that release added (see [Version floors in a contract](/cli/feature/contract#version-floors)). The compatibility phase checks every such entry in `features`, `features_manual` and `features_optional` against the copy of that feature the product loads.
+
+| The product has the required feature | Result |
+|--------------------------------------|--------|
+| Pinned at a version that meets the specifier | Nothing to report |
+| Pinned at a version that does not meet it | An error, so the product fails |
+| Editable, with a `[project].version` that does not meet it, or none | A warning, since the working copy is not released yet |
+| Not at all | Nothing here. A missing hard requirement is reported as missing, a missing optional one is fine |
+
+A specifier that is not PEP 440 is an error. A version is compared with its leading `v` dropped, and pre-releases count.
+
+```
+     ❌ [requires] profile requires auth>=1.20.0, but the product pins auth at v1.19.0. Pin a release of auth that satisfies it.
+```
 
 ### Phase 4. Refinement
 {: #phase-4-refinement }

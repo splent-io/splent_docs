@@ -158,6 +158,26 @@ An entry of `requires.features_optional` stays until you delete it, unless the f
 
 A feature that gates its views only with the framework's `role_required` imports nothing from auth, yet needs the `role` auth gives every account, so it lists `auth` under `requires.features_manual`.
 
+### Version floors
+{: #version-floors }
+
+An entry of `requires.features`, `requires.features_manual` or `requires.features_optional` may carry a PEP 440 specifier after the short name, for a feature that calls an API another feature added in a given release.
+
+```toml
+[tool.splent.contract.requires]
+features = ["auth>=1.20.0", "media"]
+features_optional = ["signup~=1.3"]
+```
+
+The scan finds names only, so you write the specifier by hand. A rewrite keeps it on that name while the name stays, and drops it with the name. When `features_manual` and `features` give the same name different specifiers, the one in `features_manual` wins. A specifier that is not PEP 440 (`auth>=soon`) stops the dry run and the write with exit code 1, and stops [`feature:release`](/cli/feature/release) before it changes anything.
+
+```
+  ❌ These requirements are not valid, so the contract cannot be written:
+     requires.features: 'auth>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
+```
+
+[`product:validate`](/cli/product/validate#version-floors) checks each specifier against the version the product pins, an error when it is not met, or against an editable working copy's `[project].version`, a warning. Everything else that reads these lists (`feature:install`, `feature:remove`, `check:contracts`, `feature:info` and the marketplace index) compares the name alone. The index lists names under `requires.features` and keeps the specifiers under `requires.feature_versions`, by name.
+
 ### `config.py`
 {: #configpy }
 
