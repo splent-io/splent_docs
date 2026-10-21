@@ -127,6 +127,12 @@ When the source has changed, the changes follow the inferred contract. Here the 
   Dry-run — run with --write to update pyproject.toml.
 ```
 
+A command whose usage or help line changed, because its arguments or the first line of its docstring did, shows up the same way, field by field, since `provides.commands_help` is part of the contract.
+
+```
+      ~ provides.commands_help.greet.help: 'Greet somebody.' → 'Say hello to WHO.'
+```
+
 With `--write` the last line becomes `Contract written to pyproject.toml.`
 
 ```bash
@@ -173,7 +179,7 @@ features_optional = ["signup~=1.3"]
 
 The scan finds names only, so you write the specifier by hand. A rewrite keeps it on that name while the name stays, and drops it with the name. An optional entry that becomes a hard requirement takes its specifier with it to `requires.features`. When the lists give the same name different specifiers, `features_manual` wins over `features`, and `features` over `features_optional`.
 
-A specifier that is not PEP 440 (`auth>=soon`) stops the dry run and the write with exit code 1.
+A specifier that is not PEP 440 (`auth>=soon`) stops the dry run and the write with exit code 1. Each such entry is reported once, under the list it is written in.
 
 ```
   ❌ These requirements are not valid, so the contract cannot be written:
