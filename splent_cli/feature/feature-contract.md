@@ -154,7 +154,9 @@ Run it after you add a route, a hook slot or a dependency, and before [`product:
 
 A rewrite keeps what you wrote by hand in the contract (`description`, `env`, `category`, `tags`, the two `_manual` lists and `requires.features_optional`) and every section the contract does not own, such as `[tool.splent.config]`. Preserved values may hold any character, quotes and backslashes included, and are written back escaped.
 
-An entry of `requires.features_optional` stays until you delete it, unless the feature comes to require it, and then it moves to `requires.features`. An entry of `requires.features` the code no longer shows goes on the next write, unless `requires.features_manual` lists it.
+An entry of `requires.features_optional` stays until you delete it, unless the feature comes to require it, and then it moves to `requires.features`. That holds for the entries the scan added as much as for the ones you wrote. Once written, an inferred optional entry never expires, even after the code stops using that feature. To remove one, delete it from `requires.features_optional` in `pyproject.toml` and run `feature:contract --write`. While the code still uses that feature where its absence is tolerated, the write adds it back.
+
+An entry of `requires.features` the code no longer shows goes on the next write, unless `requires.features_manual` lists it.
 
 A feature that gates its views only with the framework's `role_required` imports nothing from auth, yet needs the `role` auth gives every account, so it lists `auth` under `requires.features_manual`.
 
@@ -169,14 +171,28 @@ features = ["auth>=1.20.0", "media"]
 features_optional = ["signup~=1.3"]
 ```
 
-The scan finds names only, so you write the specifier by hand. A rewrite keeps it on that name while the name stays, and drops it with the name. When `features_manual` and `features` give the same name different specifiers, the one in `features_manual` wins. A specifier that is not PEP 440 (`auth>=soon`) stops the dry run and the write with exit code 1, and stops [`feature:release`](/cli/feature/release) before it changes anything.
+The scan finds names only, so you write the specifier by hand. A rewrite keeps it on that name while the name stays, and drops it with the name. An optional entry that becomes a hard requirement takes its specifier with it to `requires.features`. When the lists give the same name different specifiers, `features_manual` wins over `features`, and `features` over `features_optional`.
+
+A specifier that is not PEP 440 (`auth>=soon`) stops the dry run and the write with exit code 1.
 
 ```
   ❌ These requirements are not valid, so the contract cannot be written:
      requires.features: 'auth>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
 ```
 
+[`feature:release`](/cli/feature/release) checks the contract it would write before it asks for the version, so it stops with exit code 1 and changes nothing. Its dry run reports the same problem in its contract step.
+
+```
+  error: these requirements of the contract are not valid, so the release did not start:
+    requires.features: 'auth>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
+  Write a short name with an optional PEP 440 specifier, such as "auth>=1.20.0", in pyproject.toml.
+  Nothing was changed. No version bump, no commit, no tag, no release.
+```
+
 [`product:validate`](/cli/product/validate#version-floors) checks each specifier against the version the product pins, an error when it is not met, or against an editable working copy's `[project].version`, a warning. Everything else that reads these lists (`feature:install`, `feature:remove`, `check:contracts`, `feature:info` and the marketplace index) compares the name alone. The index lists names under `requires.features` and keeps the specifiers under `requires.feature_versions`, by name.
+
+{: .warning }
+> **Release a specifier only once every reader understands it.** A CLI up to 1.35 reads `"auth>=1.20.0"` as the name of a feature, so `feature:install` looks for a feature by that name, `feature:remove` and `check:contracts` miss the dependency, and the index builder lists it as a feature nobody has. Publish a feature whose contract carries a specifier only after the workspaces that install it, the marketplace's index builder and the `splent_cli` pin under `[tool.splent.runtime]` of the products that use it run CLI 1.36.0 or later.
 
 ### `config.py`
 {: #configpy }
@@ -231,9 +247,9 @@ A feature that works without another one, and uses it when the product has it, l
 | A signal of another feature it listens to | `@connect_signal("signup-submitting", ...)` in any source file | The feature whose `define_signal` (or `provides.signals`) defines it |
 | A slot of another feature it fills | `register_template_hook("signup.form_fields", ...)` in any source file | The feature whose templates open the slot |
 
-`connect_signal` never fails when the producer is absent, its handler simply never runs, and a hook in a slot nobody opens never renders, so both are optional by nature. The module given to `import_module` may be a literal or a module-level constant. The product's own `layout.*` slots, which its base template opens, name no feature. A slot several features open belongs to the one its first segment names (`auth.login.providers` is auth's). A feature already in `requires.features` is not listed again.
+`connect_signal` never fails when the producer is absent, its handler simply never runs, and a hook in a slot nobody opens never renders, so both are optional by nature. The module given to `import_module` may be a literal or a module-level constant. Only a tolerant `try:` makes the import optional. An `import_module` under an `if` on `importlib.util.find_spec(...)` counts as hard, so a feature written that way gets the other one in `requires.features`, and an entry you wrote for it in `requires.features_optional` moves there. Put the import in a tolerant `try:` to make it optional. The product's own `layout.*` slots, which its base template opens, name no feature. A slot several features open belongs to the one its first segment names (`auth.login.providers` is auth's). A feature already in `requires.features` is not listed again.
 
-A handler that ends with `raise` tolerates nothing, unless something before that `raise` returns, breaks or continues, as profile does when the missing module is the one it asked for.
+A handler that ends with `raise` tolerates nothing, unless something before that `raise` returns, breaks or continues, as profile does when the missing module is the one it asked for. A `break` or `continue` inside a loop of the handler only leaves that loop, so it does not count. A `return` inside one does.
 
 ```python
 try:

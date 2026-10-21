@@ -125,16 +125,17 @@ The selection is `[tool.splent].features` plus `features_dev` or `features_prod`
 ### Version floors
 {: #version-floors }
 
-A contract may give a PEP 440 specifier after the name of a feature it requires, `requires.features = ["auth>=1.20.0"]`, when it calls an API that release added (see [Version floors in a contract](/cli/feature/contract#version-floors)). The compatibility phase checks every such entry in `features`, `features_manual` and `features_optional` against the copy of that feature the product loads.
+A contract may give a PEP 440 specifier after the name of a feature it requires, `requires.features = ["auth>=1.20.0"]`, when it calls an API that release added (see [Version floors in a contract](/cli/feature/contract#version-floors)). The compatibility phase checks every such entry in `features`, `features_manual` and `features_optional` against the copy of that feature the product loads. The features are those of the selection, `features` plus `features_dev` or `features_prod` for `SPLENT_ENV` (`dev` when unset), so a floor a development feature sets, or one set on it, is checked too. The pre-flight of `product:derive` and `product:build` checks the selection of the environment it derives or builds.
 
 | The product has the required feature | Result |
 |--------------------------------------|--------|
 | Pinned at a version that meets the specifier | Nothing to report |
 | Pinned at a version that does not meet it | An error, so the product fails |
+| Pinned at a version that cannot be compared with the specifier (not a PEP 440 version, such as `main`) | A warning, `profile requires auth>=1.20.0, and the product pins auth at main, which is not a version that can be compared.` |
 | Editable, with a `[project].version` that does not meet it, or none | A warning, since the working copy is not released yet |
 | Not at all | Nothing here. A missing hard requirement is reported as missing, a missing optional one is fine |
 
-A specifier that is not PEP 440 is an error. A version is compared with its leading `v` dropped, and pre-releases count.
+A specifier that is not PEP 440 is an error. A version is compared with its leading `v` dropped, and pre-releases count. A CLI up to 1.35 reads a specifier as part of the feature's name, so release a contract that carries one only once everything that reads it runs CLI 1.36.0 or later (see [Version floors in a contract](/cli/feature/contract#version-floors)).
 
 ```
      ❌ [requires] profile requires auth>=1.20.0, but the product pins auth at v1.19.0. Pin a release of auth that satisfies it.

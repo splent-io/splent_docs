@@ -178,17 +178,18 @@ splent feature:release splent_feature_auth --attach
 
 ## What it does
 
-1. **Checks the channels.** The credentials each channel needs must be set, and the [channel gate](/cli/release#the-channel-gate) proves that the forge and PyPI would accept this exact version. A new PyPI project also checks the [new-project budget](#pypi-new-project-limits).
-2. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test). A failure stops the release with nothing changed. `--skip-checks` skips this step.
-3. **Checks the channels again**, so the verdict acted on is seconds old.
-4. **Writes the version** to `[project].version`, and nothing else. A `pyproject.toml` with no version under `[project]` is refused with `error: no version under [project] in <path>, so there is nothing to bump.`
-5. **Refreshes the contract** from the source code (see [The contract](#the-contract)) and **compiles the frontend assets** (see [The compile step](#the-compile-step)).
-6. **Commits** every change of the working tree, locally.
-7. **Uploads to PyPI.** `dist/`, `build/`, `*.egg-info`, `.pytest_cache`, `__pycache__` and stray `.pyc` files are removed first, so nothing from an earlier build reaches the package.
-8. **Publishes on the forge.** It pushes `main`, creates and pushes the tag, and creates the release page. Pushes and fetches never wait for a password prompt and give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`).
-9. **Snapshots the tag** in `.splent_cache` (see [The cache snapshot](#the-cache-snapshot)).
-10. **Asks the marketplace index to rebuild**, best effort, since the release is already done.
-11. **Offers to attach** the new version to the active product, defaulting to yes. The product's `pyproject.toml` pins it and `splent.manifest.json` records it as `declared`.
+1. **Checks the contract's requirements.** The contract it will write, inferred from the source and merged with what the written one keeps, must have no requirement whose version specifier is not PEP 440 (see [Version floors](/cli/feature/contract#version-floors)). Before it asks for the version, so a refusal changes nothing.
+2. **Checks the channels.** The credentials each channel needs must be set, and the [channel gate](/cli/release#the-channel-gate) proves that the forge and PyPI would accept this exact version. A new PyPI project also checks the [new-project budget](#pypi-new-project-limits).
+3. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test). A failure stops the release with nothing changed. `--skip-checks` skips this step.
+4. **Checks the channels again**, so the verdict acted on is seconds old.
+5. **Writes the version** to `[project].version`, and nothing else. A `pyproject.toml` with no version under `[project]` is refused with `error: no version under [project] in <path>, so there is nothing to bump.`
+6. **Refreshes the contract** from the source code (see [The contract](#the-contract)) and **compiles the frontend assets** (see [The compile step](#the-compile-step)).
+7. **Commits** every change of the working tree, locally.
+8. **Uploads to PyPI.** `dist/`, `build/`, `*.egg-info`, `.pytest_cache`, `__pycache__` and stray `.pyc` files are removed first, so nothing from an earlier build reaches the package.
+9. **Publishes on the forge.** It pushes `main`, creates and pushes the tag, and creates the release page. Pushes and fetches never wait for a password prompt and give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`).
+10. **Snapshots the tag** in `.splent_cache` (see [The cache snapshot](#the-cache-snapshot)).
+11. **Asks the marketplace index to rebuild**, best effort, since the release is already done.
+12. **Offers to attach** the new version to the active product, defaulting to yes. The product's `pyproject.toml` pins it and `splent.manifest.json` records it as `declared`.
 
 If a step after the upload fails, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
 
@@ -316,6 +317,7 @@ A new version of an existing project never waits. If PyPI still refuses a creati
 - **No terminal to ask in** (CI, a pipe). The attach step prints `splent feature:attach <ref> <tag>` instead of asking, and the run exits 0.
 - **The forge is off** (`--no-forge`, or a package whose [declared channels](/cli/release#declaring-channels) leave out `forge`). The attach step is skipped, since `feature:attach` clones the tag from the forge, and `--attach` is ignored with a warning. With `--no-forge` the command prints the `feature:attach` to run once `splent release:resume <feature>` has pushed the tag.
 - **No product selected.** A real release stops with `No product selected. Run: splent product:select <name>`.
+- **A requirement whose specifier is not PEP 440** (`auth>=soon`). A real release stops before it asks for the version, with `error: these requirements of the contract are not valid, so the release did not start:` and the requirement, and changes nothing. The dry run reports it in its contract step.
 
 ## Requirements
 
