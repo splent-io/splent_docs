@@ -46,7 +46,7 @@ Infers a feature's contract from its source code and compares it with the `[tool
   <circle cx="278" cy="180" r="11" fill="var(--brand)"/>
   <text x="278" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
   <text x="298" y="176" font-size="14" font-weight="600" fill="var(--fg-strong)">Merge</text>
-  <text x="298" y="194" font-size="12" fill="var(--fg-muted)">your _manual lists</text>
+  <text x="298" y="194" font-size="12" fill="var(--fg-muted)">what you wrote by hand</text>
   <circle cx="278" cy="248" r="11" fill="var(--brand)"/>
   <text x="278" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
   <text x="298" y="244" font-size="14" font-weight="600" fill="var(--fg-strong)">Compare</text>
@@ -64,8 +64,9 @@ Infers a feature's contract from its source code and compares it with the `[tool
   <text x="546" y="174" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">--write</text>
   <text x="546" y="198" font-size="12" fill="var(--fg)">rewrites it, and keeps</text>
   <text x="546" y="218" font-size="12" fill="var(--fg-muted)">description, env, category,</text>
-  <text x="546" y="236" font-size="12" fill="var(--fg-muted)">tags, the _manual lists</text>
-  <text x="546" y="254" font-size="12" fill="var(--fg-muted)">and every other section</text>
+  <text x="546" y="236" font-size="12" fill="var(--fg-muted)">tags, the _manual lists,</text>
+  <text x="546" y="254" font-size="12" fill="var(--fg-muted)">features_optional and</text>
+  <text x="546" y="272" font-size="12" fill="var(--fg-muted)">every other section</text>
 </svg>
 <figcaption>The dry run shows exactly what a write would produce. A write replaces only what the scan infers.</figcaption>
 </figure>
@@ -146,12 +147,14 @@ Run it after you add a route, a hook slot or a dependency, and before [`product:
 
 1. **Resolves the feature**, see [Feature resolution](#feature-resolution).
 2. **Scans the source code**, leaving the tests out, see [What is scanned](#what-is-scanned).
-3. **Merges** `requires.features_manual` into `requires.features` and `provides.routes_manual` into `provides.routes`, for dependencies and routes a scan cannot see.
+3. **Merges** `requires.features_manual` into `requires.features` and `provides.routes_manual` into `provides.routes`, for dependencies and routes a scan cannot see. It keeps the written `requires.features_optional` and adds what the scan infers to it. The dry run names the entries kept that the scan does not find.
 4. **Prints** the inferred contract and the changes against `pyproject.toml`.
 5. **With `--write`, rewrites** `[tool.splent.contract]`. An up-to-date contract is not rewritten, but the check is recorded, so [`feature:xray`](/cli/feature/xray) does not offer to refresh it. That offer appears when a source file (`.py` or `.html` outside `tests/` and `migrations/`) is newer than `pyproject.toml`.
 6. **Checks the settings.** On every run it reports settings the feature reads with `os.getenv` but does not declare under `[tool.splent.config]`, leaving out credentials and framework variables such as `SPLENT_APP`. After a write it also checks `config.py`, see [below](#configpy).
 
-A rewrite keeps what you wrote by hand in the contract (`description`, `env`, `category`, `tags` and the two `_manual` lists) and every section the contract does not own, such as `[tool.splent.config]`. Preserved values may hold any character, quotes and backslashes included, and are written back escaped.
+A rewrite keeps what you wrote by hand in the contract (`description`, `env`, `category`, `tags`, the two `_manual` lists and `requires.features_optional`) and every section the contract does not own, such as `[tool.splent.config]`. Preserved values may hold any character, quotes and backslashes included, and are written back escaped.
+
+An entry of `requires.features_optional` stays until you delete it, unless the feature comes to require it, and then it moves to `requires.features`. An entry of `requires.features` the code no longer shows goes on the next write, unless `requires.features_manual` lists it.
 
 A feature that gates its views only with the framework's `role_required` imports nothing from auth, yet needs the `role` auth gives every account, so it lists `auth` under `requires.features_manual`.
 
@@ -185,22 +188,47 @@ A copy in the cache can be read but not written, see [Special cases](#special-ca
 | `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` |
 | `provides.signals` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | Locale directories in `translations/` |
-| `requires.features` | `import` and `from` statements of other `splent_feature_*` packages (comments and docstrings ignored), `service_proxy("<Service>")` calls resolved to the feature that registers that service, and `ForeignKey("<table>.<column>")` targets in `models.py` resolved to the feature whose model owns the table |
-| `requires.features_optional` | `service_proxy("<Service>")` calls used only inside a `try:` that tolerates the service being absent, resolved the same way, see [Optional service use](#optional-service-use) |
+| `requires.features` | `import` and `from` statements of other `splent_feature_*` packages (comments and docstrings ignored), `importlib.import_module("<namespace>.splent_feature_<name>...")` outside a `try:` that tolerates its absence, `service_proxy("<Service>")` calls resolved to the feature that registers that service, and `ForeignKey("<table>.<column>")` targets in `models.py` resolved to the feature whose model owns the table |
+| `requires.features_optional` | What the feature uses only when the product has it, see [Optional dependencies](#optional-dependencies). Added to the entries already written |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.signals` | `connect_signal()` calls in `signals.py` |
 
-A `service_proxy` or `ForeignKey` target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service or table. A name two features provide is dropped rather than guessed.
+A `service_proxy`, `ForeignKey`, signal or slot target becomes a dependency only when exactly one feature in reach (workspace root or `.splent_cache`) provides that service, table, signal or slot. A name two features provide is dropped rather than guessed.
 
 `requires.features`, `requires.features_optional` and `requires.env_vars` come from the feature's own code. Every `.py` file under a `tests/` directory is left out, so a test that imports another feature to build its scenario does not make it a requirement. A real dependency no import shows belongs in `requires.features_manual`.
+
+### Optional dependencies
+{: #optional-dependencies }
+
+A feature that works without another one, and uses it when the product has it, lists it under `requires.features_optional`. The scan finds four forms of it.
+
+| Form | Example | Resolved to |
+|------|---------|-------------|
+| A service used only where its absence is tolerated | `service_proxy("TeamService")` inside a tolerant `try:`, see [below](#optional-service-use) | The feature that registers the service |
+| A feature imported by name where its absence is tolerated | `importlib.import_module("splent_io.splent_feature_signup.forms")` inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything | The feature the module path names |
+| A signal of another feature it listens to | `@connect_signal("signup-submitting", ...)` in any source file | The feature whose `define_signal` (or `provides.signals`) defines it |
+| A slot of another feature it fills | `register_template_hook("signup.form_fields", ...)` in any source file | The feature whose templates open the slot |
+
+`connect_signal` never fails when the producer is absent, its handler simply never runs, and a hook in a slot nobody opens never renders, so both are optional by nature. The module given to `import_module` may be a literal or a module-level constant. The product's own `layout.*` slots, which its base template opens, name no feature. A slot several features open belongs to the one its first segment names (`auth.login.providers` is auth's). A feature already in `requires.features` is not listed again.
+
+A handler that ends with `raise` tolerates nothing, unless something before that `raise` returns, breaks or continues, as profile does when the missing module is the one it asked for.
+
+```python
+try:
+    return importlib.import_module(_SIGNUP_FORMS)
+except ModuleNotFoundError as e:
+    if e.name and _SIGNUP_FORMS.startswith(e.name):
+        return None
+    raise
+```
 
 ### Optional service use
 {: #optional-service-use }
 
-`service_proxy` returns a lazy proxy that never fails on creation. Using it looks the service up, and an absent service raises `KeyError` there. A use is optional only inside a `try:` whose handler catches that error and does not raise again.
+`service_proxy` returns a lazy proxy that never fails on creation. Using it looks the service up, and an absent service raises `KeyError` there. A use is optional only inside a `try:` whose handler catches that error and carries on.
 
 - A bare `except:`, `except Exception`, `except BaseException`, `except LookupError` and `except KeyError` tolerate it, alone or in a tuple.
-- `except ValueError`, a `try:` with only `finally:`, and a handler that ends with `raise` (`raise`, `raise e` or `raise OtherError(...) from e`) tolerate nothing, so the use is a hard requirement.
+- `except ValueError`, a `try:` with only `finally:`, and a handler that ends with `raise` (`raise`, `raise e` or `raise OtherError(...) from e`) with no `return`, `break` or `continue` before it tolerate nothing, so the use is a hard requirement.
 - For a proxy bound to a name (`team = service_proxy("TeamService")`), each use of the name decides. `team is None` and `team is not None` compare identities and never look the service up, so they are not uses. `if team:` looks it up, so it is one.
 - One hard use anywhere makes the service required.
 
