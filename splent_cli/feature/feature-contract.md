@@ -165,12 +165,14 @@ After a write, a missing or stale `config.py` gets an offer to run [`feature:inj
 
 ## Feature resolution
 
+`notes`, `splent_feature_notes`, `splent-io/notes` and `splent_io/splent_feature_notes` name the same feature. The namespace defaults to `splent_io`, and may be written with a dash or an underscore.
+
 | Input | Resolves to |
 |-------|-------------|
-| `splent_feature_notes` | The editable copy at the workspace root, `<workspace>/splent_feature_notes/`, when it exists |
-| `splent_feature_auth` | Otherwise `.splent_cache/features/splent_io/splent_feature_auth/`, or the last `splent_feature_auth@*` directory in name order, which is not always the highest version |
-| `splent-io/splent_feature_auth` | The same, in that namespace |
-| `splent-io/splent_feature_auth@v1.2.7` | The workspace root first, then that exact version in the cache |
+| `notes` | The editable copy at the workspace root, `<workspace>/splent_feature_notes/`, when it exists |
+| `auth` | Otherwise a legacy editable copy, `.splent_cache/features/splent_io/splent_feature_auth/`, then a snapshot `splent_feature_auth@<version>`. The one the selected product pins comes first, else the highest version (`v1.10.0` before `v1.9.0`) |
+| `splent-io/auth` | The same, in that namespace |
+| `splent-io/auth@v1.2.7` | That exact snapshot in the cache |
 
 A copy in the cache can be read but not written, see [Special cases](#special-cases).
 
@@ -250,7 +252,12 @@ except ModuleNotFoundError as e:
   ```
   `feature:release` and the contract refresh that `feature:xray` and `export:puml` offer refuse the same file with `<path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.`
 - **A write that fails for another reason.** It prints `Could not write <path>: <error>` and exits 1.
-- **A feature in neither place.** It stops and suggests `splent feature:clone`.
+- **A feature in neither place.** It stops, names the feature and where it looked, and suggests `splent feature:clone`.
+  ```
+  ❌ Feature not found: splent_feature_ghost
+     Looked for it at the workspace root and in .splent_cache/features/splent_io/.
+     Run: splent feature:clone splent-io/splent_feature_ghost
+  ```
 
 ## Requirements
 
