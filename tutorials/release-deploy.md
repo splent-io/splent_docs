@@ -134,7 +134,7 @@ It ends with the plan and with what stands in the way.
   A real release would
   version  0.0.1 -> 1.0.0 in [project].version of pyproject.toml
   contract refreshed from the source in pyproject.toml
-  commit   "chore: release splent-io/splent_feature_notes to v1.0.0", locally
+  commit   "chore: release splent-io/splent_feature_notes to v1.0.0", locally, with <n> uncommitted change(s)
   pypi     upload splent_feature_notes 1.0.0 to PyPI (splent_feature_notes-1.0.0-py3-none-any.whl, splent_feature_notes-1.0.0.tar.gz), permanent
   forge    push main to https://git.splent.io/splent-io/splent_feature_notes
   tag      create v1.0.0 and push it to origin
