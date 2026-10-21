@@ -289,7 +289,7 @@ SPLENT_FEATURE_SOURCES=splent_feature_auth=/workspace/splent_feature_auth
 
 A named feature skips the link lookup and loads from that directory. A path that is not a directory is treated like a missing link, and the feature is imported from wherever Python finds it, so a typo quietly runs another copy. The message `SPLENT_FEATURE_SOURCES names <path> for <feature>, which is not a directory` appears only, after `No usable local copy either`, when that import fails as well.
 
-Nobody sets it by hand. [`feature:test`](/cli/feature/test#which-copy-is-tested) sets it for the feature whose suite it runs, so the app under test imports the copy the tests come from, usually the editable working copy, even when the product pins another version.
+Nobody sets it by hand. [`feature:test`](/cli/feature/test#which-copy-is-tested) sets it for the feature whose suite it runs, so the app under test imports the copy the tests come from, usually the editable working copy, even when the product pins another version. Its `--with` option adds the working copies of [other features](/cli/feature/test#testing-two-features-together) to the list.
 
 ### Check the layout and import
 

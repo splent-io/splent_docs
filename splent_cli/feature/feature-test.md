@@ -22,6 +22,7 @@ splent feature:test auth                       # one feature
 splent feature:test --unit                     # unit tests only, the fastest
 splent feature:test profile --integration -v   # one level of one feature, verbose
 splent feature:test -k test_login              # a keyword across every feature
+splent feature:test profile --with auth         # profile's tests against auth's working copy
 ```
 
 ```
@@ -52,6 +53,7 @@ The summary counts pytest runs, one per feature and level. The test counts are p
 | `--load` | Only `test_*.py` files under `tests/load`. The scaffolded `locustfile.py` is not a pytest file. Run it with `splent locust <feature>`. |
 | `-k KEYWORD` | Only tests whose name matches the keyword, passed to pytest. |
 | `-v` | Verbose pytest output. |
+| `--with FEATURE` | Repeatable. Load `FEATURE` from its working copy at the workspace root too, instead of the version the product pins. See [Testing two features together](#testing-two-features-together). |
 
 With no level flag, the levels are `--unit --integration --functional`.
 
@@ -107,9 +109,31 @@ So a feature you are editing is tested from its working copy, even when the prod
   my_first_app pins splent_feature_auth at v1.18.0. This run tests the working copy in splent_feature_auth/ instead.
 ```
 
-The app under test loads that same copy. `feature:test` sets `SPLENT_FEATURE_SOURCES=<feature>=<copy>` for pytest, and the framework (1.18.0 or later) [loads the feature from that directory](/framework/feature-loading#feature-sources) instead of through the link. The other features load through their links, at the versions the product declares. To test the pinned version, the feature must have no working copy at the workspace root.
+The app under test loads that same copy. `feature:test` sets `SPLENT_FEATURE_SOURCES=<feature>=<copy>` for pytest, and the framework (1.18.0 or later) [loads the feature from that directory](/framework/feature-loading#feature-sources) instead of through the link. The other features load through their links, at the versions the product declares, unless `--with` names them. To test the pinned version, the feature must have no working copy at the workspace root.
 
 The `PYTHONPATH` of every run includes the `src/` of every feature, at the workspace root and in the cache, so tests that import another feature's models resolve.
+
+### Testing two features together
+{: #testing-two-features-together }
+
+A test that crosses into another feature, such as profile's tests creating accounts through auth, runs against the version of auth the product pins. When you change both features together, name the other one with `--with`, once per feature.
+
+```bash
+splent feature:test profile --with auth --with mail
+```
+
+Each one loads from its working copy at the workspace root, and the command says so.
+
+```
+  Loading splent_feature_auth from its working copy in splent_feature_auth/ instead of v1.20.0, the version my_first_app pins.
+```
+
+`SPLENT_FEATURE_SOURCES` then lists them after the feature under test, `splent_feature_profile=<copy>,splent_feature_auth=<copy>,...`. A feature the product does not declare is refused, since the app would never load it, and so is one without a working copy at the workspace root.
+
+```
+❌ --with auth, but splent_feature_auth has no working copy at the workspace root.
+   Run 'splent feature:unlock auth' to make one.
+```
 
 ### Safety checks
 
