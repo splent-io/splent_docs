@@ -152,7 +152,7 @@ A service the CLI cannot run leaves the test job out, because without the server
   If they need splent_feature_ldap, add [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
 ```
 
-A feature that is not in the workspace yet is not such a case. Its compose files cannot be read until [`product:resolve`](/cli/product/resolve) fetches it, so no workflow is written for it, see [below](#keeping-the-workflows-in-step).
+A feature that is not in the workspace yet is not such a case. Its compose files cannot be read until it is there, fetched by [`product:resolve`](/cli/product/resolve) when it is pinned or cloned at the workspace root when it is editable, so no workflow is written for it, see [below](#keeping-the-workflows-in-step).
 
 `tests = true` puts the job back, without the service. A service declared under `[tool.splent.ci.services.<service>]` runs in the job under that name, with its `image`, and optionally `env` (its container's environment) and `options` (`docker create` options, such as a health check). It is provided, so it no longer leaves the job out, and it replaces what the CLI would run for a compose service of that name. The job's environment still gets the variables of `docker/.env.example` that name it. No service may be called `db`.
 
@@ -169,11 +169,18 @@ options = "--health-cmd \"ldapsearch -x -H ldap://localhost\" --health-retries 3
 ### Keeping the workflows in step
 {: #keeping-the-workflows-in-step }
 
-The workflows depend on the product's features, so the commands that change the selection or the pins write again, once they succeed, each workflow whose rendering they changed, exactly as `product:sync-template --ci` would. These are [`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), [`product:derive`](/cli/product/derive), [`product:auto-require`](/cli/product/auto-require), and `feature:add`, `feature:remove`, `feature:attach`, `feature:detach`, `feature:upgrade`, `feature:pin`, `feature:unlock` and `feature:rename`. A file that changes gets one line, and it is committed with the change that brought it. A command that changes nothing there, such as a dry run or a feature without servers, writes nothing, so a newer CLI's templates reach the workflows through `product:sync-template --ci` alone.
+The workflows depend on the product's features, so the commands that change the selection or the pins write again, once they succeed, each workflow whose rendering they changed, exactly as `product:sync-template --ci` would. These are [`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), [`product:derive`](/cli/product/derive), [`product:auto-require`](/cli/product/auto-require), and [`feature:install`](/cli/feature/install), `feature:add`, `feature:remove`, `feature:attach`, `feature:detach`, `feature:upgrade`, `feature:pin`, `feature:unlock` and `feature:rename`. A file that changes gets one line, and it is committed with the change that brought it. When the test job is left out, or runs without a server, the lines `product:sync-template --ci` prints about it follow.
 
 ```
   Updated .forgejo/workflows/splent-validate.yml for the product's features.
+  The test job is left out of splent-validate.yml. splent_feature_ldap runs ldap (image osixia/openldap:1.5.0), a service the CI does not know how to run.
+  To run the tests anyway, set tests = true under [tool.splent.ci].
+  If they need ldap, add [tool.splent.ci.services.ldap] with image = "osixia/openldap:1.5.0".
 ```
+
+A command that runs another one says each line once. Inside `product:derive` the line comes from `product:resolve`, which writes the file, and `product:derive` does not repeat it. `feature:install` runs `feature:add` or `feature:attach` in a process of its own with the output captured, so that command writes the file without a word and `feature:install` prints the line when it is done.
+
+The file is written whole, with the templates of the CLI that runs the command. A command that changes nothing there, such as a dry run or a feature without servers, writes nothing, even when that CLI's templates differ from the file. A command that does change the rendering brings the CLI's templates along with the servers. On a fresh clone that is the first `product:resolve`, because the features were not there to read before it. When `splent-validate.yml` is as SPLENT wrote it, that resolve writes it again with the templates of the CLI on that machine. With the CLI that wrote it nothing changes, and with a newer or an older one more than the servers does. Look at the diff before committing it.
 
 Only a file SPLENT wrote and nobody edited since is rewritten. Its first line, which `product:create` and `product:sync-template --ci` write, holds the sha256 of the rest of the file.
 
@@ -195,7 +202,13 @@ A pinned feature that is not in the workspace yet, as after `product:configure` 
   .forgejo/workflows/splent-validate.yml is updated once splent product:resolve fetches splent_feature_auth, splent_feature_profile and 5 more.
 ```
 
-`product:sync-template --ci` stops there with exit code 1 and asks for `product:resolve`, and [`product:drift`](/cli/product/drift) does not compare `splent-validate.yml` until then. The settings under `[tool.splent.ci]` are not part of the features, so after editing them run `splent product:sync-template <product> --ci`.
+An editable feature that is not at the workspace root is not something `product:resolve` fetches, since it only links editable features from there. The line names the command that clones it, `feature:install <namespace>/<feature> --editable`, which writes the workflow once the copy is there.
+
+```
+  .forgejo/workflows/splent-validate.yml is updated once splent feature:install splent-io/splent_feature_notes --editable clones splent_feature_notes at the workspace root.
+```
+
+`product:sync-template --ci` stops there with exit code 1, writes nothing and names the same commands. Without a group flag the other groups are synced and `.forgejo/workflows/` is left as it is, with the same message and exit code 1. [`product:drift`](/cli/product/drift) does not compare `splent-validate.yml` until then, and says so instead of reporting every file up to date. The settings under `[tool.splent.ci]` are not part of the features, so after editing them run `splent product:sync-template <product> --ci`.
 
 The pull request of `splent-upgrade.yml` commits `pyproject.toml` alone, so a new pin that brings a server reaches `splent-validate.yml` when somebody next runs `product:resolve` and commits the workflow.
 

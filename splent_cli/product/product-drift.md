@@ -76,7 +76,14 @@ It renders the current templates with the product's variables, derived again fro
 
 The workflows group comes last. A product without them shows both as `missing`, and `splent product:sync-template <product> --ci` writes them. They are rendered with the product's `upgrade_schedule`, `tests` and `services`, the servers its features' compose files run, and the CLI's forge host, so a change to any of them shows here as changed lines.
 
-While a pinned feature is not in the workspace, the servers of the tests job are not known, so `splent-validate.yml` is not compared and shows `⚠  run splent product:resolve to compare`.
+While a feature is not in the workspace, the servers of the tests job are not known, so `splent-validate.yml` is not compared. Its row names what brings the feature in, `⚠  run splent product:resolve to compare` for a pinned one and `⚠  run splent feature:install <namespace>/<feature> --editable to compare` for an editable one, which `product:resolve` only links from the workspace root. The report then does not end with `All SPLENT-owned files are up to date`, but says what was not compared.
+
+```
+  The other SPLENT-owned files are up to date.
+  splent-validate.yml was not compared, because splent_feature_redis is not in the workspace. Run splent product:resolve, then splent product:drift myapp again.
+```
+
+The exit code is 0 whether files drifted, were not compared or are up to date.
 
 Files the developer owns are never inspected. These are `src/{name}/config.py`, `errors.py`, `logging.py`, `src/{name}/templates/`, `src/{name}/static/`, the user sections of `pyproject.toml`, and `docker-compose.*.yml`.
 

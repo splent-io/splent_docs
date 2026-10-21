@@ -91,10 +91,16 @@ When a feature runs a server the tests job cannot provide, the job is left out, 
   If they need splent_feature_ldap, add [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
 ```
 
-A pinned feature that is not in the workspace has compose files nobody can read yet. Then `--ci`, and a sync without a group flag, stop with exit code 1 and write nothing.
+A feature that is not in the workspace has compose files nobody can read yet. Then `--ci` stops with exit code 1 and writes nothing. A sync without a group flag syncs the other groups as usual, leaves `.forgejo/workflows/` as it is, and ends with the same message and exit code 1, also with `--dry-run`. The product's `cli_version` is not recorded then.
 
 ```
-Error: splent_feature_redis is not in the workspace, so the servers splent-validate.yml has to run for their tests are not known. Run splent product:resolve, then splent product:sync-template myapp --ci again.
+Error: splent_feature_redis is not in the workspace, so the servers splent-validate.yml has to run for their tests are not known, and .forgejo/workflows/ was left as it is. Run splent product:resolve, then splent product:sync-template myapp --ci again.
+```
+
+`product:resolve` fetches a pinned feature but only links an editable one from the workspace root, so for an editable feature the message names [`feature:install --editable`](/cli/feature/install), which clones it there.
+
+```
+Error: splent_feature_notes is not in the workspace, so the servers splent-validate.yml has to run for their tests are not known, and .forgejo/workflows/ was left as it is. splent_feature_notes is editable, and product:resolve does not fetch an editable feature. Run splent feature:install splent-io/splent_feature_notes --editable, then splent product:sync-template myapp --ci again.
 ```
 
 ## Errors

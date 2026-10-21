@@ -115,6 +115,8 @@ Without `--editable` or `--pinned`, a feature that already exists at the workspa
 | **4. Env merge** | `product:env --generate` and `--merge`, so the new variables (ports, upstream hosts) are available. | The same. |
 | **5. Services** | Starts the feature's own Docker services, when it has a compose file. The product is not restarted. | The same. |
 
+Once the install succeeds, the product's forge workflows follow the new feature, as after any command that changes the features (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)). `feature:attach` and `feature:add` run with their output captured, so they write the workflow and `feature:install` prints the line, `Updated .forgejo/workflows/splent-validate.yml for the product's features.`
+
 A version whose tag does not exist is refused with `<feature> has no version <version> on the forge, so nothing was installed.` and exit 1, and nothing is cached or pinned. An editable clone that cannot switch to `main` prints `Could not switch <short> to its main branch.` and the install goes on, at the release it was cloned from.
 
 ### Dependency resolution
