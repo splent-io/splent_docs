@@ -94,7 +94,7 @@ dev = ["watchdog"]
 core = ["splent_framework"]
 
 [tool.splent]
-cli_version = "1.35.0"
+cli_version = "1.36.0"
 spl = "sample_splent_spl"
 
 # Features active in ALL environments
@@ -129,8 +129,8 @@ file = "sample_splent_spl.uvl"
 
 # What the production image installs besides the features.
 [tool.splent.runtime]
-splent_framework = "1.19.0"
-splent_cli = "1.35.0"
+splent_framework = "1.20.0"
+splent_cli = "1.36.0"
 gunicorn = ">=23,<24"
 ```
 

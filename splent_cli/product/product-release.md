@@ -131,7 +131,7 @@ splent product:release
 
 🐳 Generating deploy/docker-compose.yml...
 ✅ Created: /workspace/my_first_app/deploy/docker-compose.yml
-✅ Pinned splent_framework 1.19.0, splent_cli 1.35.0, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
+✅ Pinned splent_framework 1.20.0, splent_cli 1.36.0, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
 ✅ Created: /workspace/my_first_app/splent.contracts.json
 ✅ Staged the UVL model: /workspace/my_first_app/docker/spl/sample_splent_spl/sample_splent_spl.uvl
   lock     resolving the third-party packages...
@@ -270,7 +270,7 @@ A clone of the tag has to deploy with `docker compose` alone and build the image
     splent_feature_apikeys@v0.2.1  not in .splent_cache
   Run splent product:resolve and release again.
 
-  Cannot release: PyPI does not serve splent_framework==1.19.0, and the image installs it from there. Release it first.
+  Cannot release: PyPI does not serve splent_framework==1.20.0, and the image installs it from there. Release it first.
 
   Cannot release: docker/Dockerfile.my_first_app.prod comes from an older CLI, it installs docker/requirements.prod.txt, which [tool.splent.runtime] in pyproject.toml replaces. Run splent product:sync-template my_first_app --docker, commit it and release again.
 
