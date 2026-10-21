@@ -79,7 +79,14 @@ After syncing `--scripts` or `--docker`, rebuild the containers with `product:de
 splent product:sync-template myapp --ci
 ```
 
-They are rendered from `upgrade_schedule` and `tests` under `[tool.splent.ci]` (`0 6 * * 1`, Mondays at 06:00 UTC, and the tests job, when unset) and the forge host `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features and open the pull request. Run `--ci` again after changing any of them.
+They are rendered from `upgrade_schedule`, `tests` and `services` under `[tool.splent.ci]` (`0 6 * * 1`, Mondays at 06:00 UTC, and the tests job, when unset), from the compose files of the product's features, whose servers the tests job runs, and from the forge host `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features and open the pull request. Run `--ci` again after changing any of them, or after adding a feature that brings a server.
+
+When a feature runs a server the tests job cannot provide, the job is left out, and every run of `--ci` names the feature, the service and how to put the job back (see [The servers the features need](/foundations/continuous-delivery#the-servers-the-features-need)).
+
+```
+  The test job is left out of splent-validate.yml. splent_feature_ldap runs splent_feature_ldap (image osixia/openldap:1.5.0), a service the CI does not know how to run.
+  To run the tests anyway, set tests = true under [tool.splent.ci]. If they need the service, add it too, under [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
+```
 
 ## Errors
 

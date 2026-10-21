@@ -177,7 +177,7 @@ Features are cloned anonymously, so they must be readable without a token. Both 
 
 Neither workflow releases or deploys. Merging the pull request and running [`splent product:release`](/cli/product/release) stay a person's decision.
 
-The schedule is a cron expression in `pyproject.toml`, `0 6 * * 1` when unset, read when the workflow is written. `tests = false` leaves the tests job out, for a product whose features' tests need services the runner does not have.
+The schedule is a cron expression in `pyproject.toml`, `0 6 * * 1` when unset, read when the workflow is written. The tests job runs the servers the features declare in their compose files, and is left out when one of them is a server it cannot run (see [The servers the features need](/foundations/continuous-delivery#the-servers-the-features-need)). `tests = false` leaves it out in any case, and `tests = true` keeps it in.
 
 ```toml
 [tool.splent.ci]

@@ -104,14 +104,14 @@ Neither workflow releases or deploys. The features are public, so the runner clo
 
 A feature's tests passed when it was released, in whatever product it was released from. The `test` job runs them again in this product, against the releases it pins, the refiners it selects and its own configuration, which is where a combination of features breaks.
 
-The job stands in for the product's web container. `SPLENT_CONTAINER=product` makes [`feature:test`](/cli/feature/test) run in the job instead of delegating to `<product>_web`, and a MariaDB 11.4 service, `db`, holds the test database `<product>_db_test`.
+The job stands in for the product's web container. `SPLENT_CONTAINER=product` makes [`feature:test`](/cli/feature/test) run in the job instead of delegating to `<product>_web`, and a MariaDB 11.4 service, `db`, holds the test database `<product>_db_test`. The servers the features run next to the product run here too, see [below](#the-servers-the-features-need).
 
 1. **Install what the product runs.** The framework and CLI versions `[tool.splent.runtime]` pins, as the production image installs them, with the framework's `dev` extra for pytest. Third-party packages follow `docker/requirements.lock` through `PIP_CONSTRAINT`. A product with no runtime pins gets the newest releases.
 2. **Resolve the features**, `product:resolve --dev --strict`, the selection `feature:test` reads with `SPLENT_ENV=dev`.
 3. **Install the features and their dependencies**, [`feature:pip-install`](/cli/feature/pip-install), the same path the production image takes.
 4. **Run the tests**, `feature:test` at its default levels, unit, integration and functional.
 
-A product whose features have no tests passes, since `feature:test` exits 0 when nothing ran. A product whose features need a service of their own in their tests, such as Elasticsearch, can leave the job out.
+A product whose features have no tests passes, since `feature:test` exits 0 when nothing ran. `tests = false` leaves the job out.
 
 ```toml
 [tool.splent.ci]
@@ -119,6 +119,49 @@ tests = false
 ```
 
 Run `splent product:sync-template <product> --ci` after changing it.
+
+### The servers the features need
+{: #the-servers-the-features-need }
+
+A feature that brings a server, such as `redis` or `elasticsearch`, declares it in its docker compose file, and the code that uses it reaches it by the compose service's name, through a URL in the feature's `docker/.env.example` (`REDIS_URL=redis://splent_feature_redis:6379`). When the workflow is written, the CLI reads the development compose file (`docker-compose.dev.yml`, else `docker-compose.yml`) of every feature in `features` and `features_dev`, and decides for each service.
+
+| The service runs | In the test job |
+|------------------|-----------------|
+| `redis`, `elasticsearch` or `mailhog` (by the image name) | A service with the compose service's name and image, the literal values of its compose `environment` and a health check. The variables of the feature's `docker/.env.example` that name the service go into the job's environment, `REDIS_URL` and `ELASTICSEARCH_URL` when the file has none |
+| `nginx` or `phpmyadmin` | Nothing, since no test reaches a reverse proxy or a database UI |
+| Anything else | Nothing, and the test job is left out, see below |
+
+A feature whose compose files are all for production, such as `autodeploy`, runs nothing in the job. So `diversolab_app` and `innosoft_app` get `splent_feature_redis` with `REDIS_URL`, `egc_wiki` and `isia_wiki` get `splent_feature_elasticsearch` with `ELASTICSEARCH_URL`, and `uvlhub_splent` gets both and `splent_feature_mailhog`.
+
+```yaml
+      splent_feature_redis:
+        image: redis:7.4
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 5s --health-retries 30
+    env:
+      ...
+      REDIS_URL: redis://splent_feature_redis:6379
+```
+
+A service the CLI cannot run, or a feature that is not in the workspace, so its compose files cannot be read, leaves the test job out, because without the server the job would be red for no fault of the product. The workflow says so where the job would be, and `product:sync-template --ci` prints the same.
+
+```
+  The test job is left out of splent-validate.yml. splent_feature_ldap runs splent_feature_ldap (image osixia/openldap:1.5.0), a service the CI does not know how to run.
+  To run the tests anyway, set tests = true under [tool.splent.ci]. If they need the service, add it too, under [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
+```
+
+`tests = true` puts the job back, without the service. A service declared under `[tool.splent.ci.services.<service>]` runs in the job under that name, with its `image`, and optionally `env` (its container's environment) and `options` (`docker create` options, such as a health check). It is provided, so it no longer leaves the job out, and it replaces what the CLI would run for a compose service of that name. The job's environment still gets the variables of `docker/.env.example` that name it. No service may be called `db`.
+
+```toml
+[tool.splent.ci]
+tests = true
+
+[tool.splent.ci.services.splent_feature_ldap]
+image = "osixia/openldap:1.5.0"
+env = { LDAP_ORGANISATION = "Test" }
+options = "--health-cmd \"ldapsearch -x -H ldap://localhost\" --health-retries 30"
+```
 
 ## The release channel
 
