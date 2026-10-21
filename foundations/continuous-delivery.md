@@ -210,7 +210,7 @@ An editable feature that is not at the workspace root is not something `product:
 
 `product:sync-template --ci` stops there with exit code 1, writes nothing and names the same commands. Without a group flag the other groups are synced and `.forgejo/workflows/` is left as it is, with the same message and exit code 1. [`product:drift`](/cli/product/drift) does not compare `splent-validate.yml` until then, and says so instead of reporting every file up to date. The settings under `[tool.splent.ci]` are not part of the features, so after editing them run `splent product:sync-template <product> --ci`.
 
-The pull request of `splent-upgrade.yml` commits `pyproject.toml` alone, so a new pin that brings a server reaches `splent-validate.yml` when somebody next runs `product:resolve` and commits the workflow.
+The pull request of `splent-upgrade.yml` commits `pyproject.toml` alone. A new pin that brings a server reaches `splent-validate.yml` when `product:resolve` has to fetch that release. When the release is already in the machine's cache, the rendering does not change and nothing is written, so `product:drift` shows the difference and `product:sync-template <product> --ci` writes it.
 
 ## The release channel
 
