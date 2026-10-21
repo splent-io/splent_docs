@@ -81,7 +81,7 @@ SPLENT adds two mechanisms to Flask's Jinja2. **Context processors** put each fe
 
 1. **Registers a context processor.** On every render it starts from the base context (`{"SPLENT_APP": ...}` plus `extra_context`) and merges each feature's `inject_context_vars(app)`. A feature whose function returns something other than a dict logs a warning, and one that raises logs an error with the traceback. Either way that feature's contribution is skipped and the request goes on.
 2. **Registers the Jinja globals** listed in the [summary](#summary-of-variables-available-in-every-template).
-3. **Registers the `rich_text` filter**, which every template showing stored HTML uses. See [Stored rich text](#stored-rich-text).
+3. **Registers the `rich_text` and `safe_url` filters**, which every template showing stored HTML or a stored address uses. See [Stored rich text](#stored-rich-text) and [Stored addresses](#stored-addresses).
 
 ---
 
@@ -192,6 +192,26 @@ The sandbox lets the player run its scripts with its own cookies, open a window,
 - **List each host as the address writes it.** `www.youtube.com` and `www.youtube-nocookie.com` are two entries. Subdomains are not included, because a provider that gives every account its own subdomain would let anyone with an account in.
 - **Never list the product's own host.** A frame from the page's own origin with `allow-scripts` and `allow-same-origin` can lift its own sandbox.
 - **A Content-Security-Policy needs the hosts too.** A product that sends `SPLENT_CONTENT_SECURITY_POLICY` with a `frame-src` lists the same hosts there, or the browser blocks the frame the filter kept.
+
+### Stored addresses
+
+An address a feature stores, such as an event's link or a tool's website, goes into `href` or `src` through the `safe_url` filter.
+
+{% raw %}
+```jinja
+<a href="{{ event.link | safe_url }}">More info</a>
+```
+{% endraw %}
+
+| Address | Result |
+|---------|--------|
+| `https://`, `http://` or `mailto:` | Kept as written |
+| A path on the site (`/events/2026`, `#map`) | Kept as written |
+| `javascript:`, `data:` or any other scheme | An empty string |
+
+The scheme is read the way a browser reads it, so spaces or control characters at the ends, tabs or newlines inside and any case do not get a `javascript:` past it. The result is plain text, and the template still escapes it.
+
+A form that stores an address refuses a bad one with `is_safe_url(value)` from `splent_framework.rich_text`, so the filter only has to catch what was stored before the form checked it.
 
 ### Rich text, markdown and `| safe`
 
