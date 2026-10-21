@@ -17,7 +17,7 @@ Shows which of the scaffold files SPLENT owns in a feature differ from what the 
 ## Example
 
 ```bash
-splent feature:drift splent_feature_auth
+splent feature:drift auth
 ```
 
 ```
@@ -37,7 +37,7 @@ splent feature:drift splent_feature_auth
 
 | Argument or option | Description |
 |-------------------|-------------|
-| `<feature_name>` | The feature, `splent_feature_auth` or `splent-io/splent_feature_auth`, optionally with `@<version>`. |
+| `<feature_name>` | The feature, by its short name (`auth`) or its package name (`splent_feature_auth`), either one under a namespace (`splent-io/auth`), optionally with `@<version>`. |
 | `--verbose`, `-v` | Show the full unified diff of every changed file. |
 
 ---

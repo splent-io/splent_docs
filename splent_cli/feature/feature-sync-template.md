@@ -37,7 +37,7 @@ splent feature:sync-template splent_feature_auth
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | `splent_feature_auth` or `splent-io/splent_feature_auth`. |
+| `<feature_name>` | The feature, by its short name (`auth`) or its package name (`splent_feature_auth`), either one under a namespace (`splent-io/auth`). |
 | `--dry-run` | Show what would change and write nothing. |
 | `--yes` | Skip the confirmation prompt. |
 
