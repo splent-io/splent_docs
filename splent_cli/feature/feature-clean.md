@@ -99,7 +99,7 @@ Only what `feature:create` writes is considered. A file the archetype does not u
 | `tests/integration/`, `tests/e2e/`, `tests/load/` | The archetype is not `full` and the directory holds only the files `feature:create` wrote |
 | `tests/functional/` | The archetype is `config` or `service` and the directory holds only the files `feature:create` wrote |
 
-Apart from `models.py` and `routes.py`, a file exactly as `feature:create` generated it also counts as a stub, so the sample `hello` command of an untouched `commands.py` goes.
+Apart from `models.py` and `routes.py`, a file exactly as `feature:create` generated it also counts as a stub, so the sample `hello` command of an untouched `commands.py` goes. That holds for a file an earlier release of the CLI generated too, before the scaffold's wording changed.
 
 Never removed are `__init__.py`, `tests/conftest.py`, `tests/unit/`, any module `feature:create` never writes (form helpers, `decorators.py`, `seed_media/` and so on) and everything outside the package (`pyproject.toml`, `.gitignore`, `MANIFEST.in`, `docker/`).
 
