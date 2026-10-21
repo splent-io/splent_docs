@@ -10,7 +10,7 @@ nav_order: 1
 # feature:create
 {: .no_toc }
 
-Scaffolds a new feature at the workspace root, `<workspace>/<feature_name>/`, with only the files its type needs. It adds the feature to no product. Link it to the selected product with [`feature:add`](/cli/feature/add).
+Scaffolds a new feature at the workspace root, `<workspace>/<feature_name>/`, with only the files its type needs, and makes it a git repository with the scaffold as its first commit. It adds the feature to no product. Link it to the selected product with [`feature:add`](/cli/feature/add).
 
 ---
 
@@ -33,6 +33,14 @@ splent feature:create splent-io/splent_feature_email_queue --type service
 splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 ```
 
+The output says where the feature is and what became of its repository.
+
+```
+  ✅ Feature 'splent-io/splent_feature_billing' created (full)
+     /workspace/splent_feature_billing
+     git  a repository on main, the scaffold its first commit (3f9c2ab)
+```
+
 Then link it to the product.
 
 ```bash
@@ -45,6 +53,7 @@ splent feature:add splent-io/splent_feature_billing
 |--------|-------------|
 | `--type` | `full` (default), `light`, `config` or `service`. See [Feature types](#feature-types). |
 | `--docker` | Also scaffold `docker/`, for a feature that runs a server of its own. Works with any type. |
+| `--no-git` | Leave the feature without a git repository. |
 
 ---
 
@@ -139,6 +148,19 @@ license-files = ["COPYING", "COPYING.LESSER"]
 A product that uses the feature can carry any license of its own, and changes to the feature itself stay under the LGPL. To publish your feature under another license, replace both files and those two lines before the first release.
 
 ---
+
+## Git repository
+
+A release commits the version bump, tags it and pushes both, so a feature needs a repository of its own. `feature:create` runs `git init -b main` in the new feature, stages every file the scaffold wrote (the generated `.gitignore` applies) and commits them as `feat: scaffold <feature_name> with splent feature:create`.
+
+The commit uses the identity git is configured with, `user.name` and `user.email` or the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` variables. Git is never left to guess one from the user and host names. What remains for the first release is a repository on the forge, added as `origin`.
+
+| Situation | Result |
+|-----------|--------|
+| Git has an identity | A repository on `main` with one commit, the scaffold |
+| Git has no identity, or the commit fails | A repository on `main` with the scaffold staged. The output says why and shows the `git -C <feature> commit` to run |
+| The workspace is itself inside a git repository | No repository of its own. The output names the one it is in |
+| Git is not installed, or `--no-git` | No repository |
 
 ## Naming
 

@@ -90,8 +90,9 @@ Then it goes through the gates of a real release, in the same order.
 
 ```
   Git
-  git      not a git repository of its own
-           A release commits the version bump, tags it and pushes both. Initialise it with git init, commit, and add the forge repository as origin.
+  git      no 'origin' remote
+           The release pushes main and the tag to origin. Add it with: git remote add origin ssh://git@git.splent.io:2223/splent-io/splent_feature_notes.git
+  git      <n> uncommitted change(s), the release commit would include them all
 
   Release gate (channels), read-only
   forge    blocked, SPLENT_FORGE_TOKEN is not set
@@ -122,7 +123,7 @@ Then it goes through the gates of a real release, in the same order.
 
 | Gate | What it checks |
 |------|----------------|
-| **Git** | A release commits the version bump, tags it and pushes both, so the feature must be a git repository with the forge repository as `origin`. Yours is not one yet |
+| **Git** | A release commits the version bump, tags it and pushes both, so the feature must be a git repository with the forge repository as `origin`. `feature:create` made yours a repository with the scaffold as its first commit, and what you changed since is not committed. It has no `origin` yet |
 | **Release gate** | Read-only checks. Who the forge token belongs to and whether it can push, whether PyPI accepts the credentials and the name, and whether the previous release finished. Without credentials it is blocked, and the rehearsal adds what it can find out anyway, here that the repository is not on the forge and the PyPI name is free |
 | **Pre-release checks** | `ruff` and your tests, as a real release runs them. A failure here stops the release before anything changes |
 | **Contract and package** | The version bump and the contract go into a temporary copy, where the package is built. The wheel and the sdist are the files a real release would upload. Your `splent_feature_notes/` is not touched |
@@ -143,7 +144,7 @@ It ends with the plan and with what stands in the way.
 
   Dry run. Nothing was changed: no file, no commit, no tag, nothing pushed or uploaded.
   A real release would be refused right now:
-    - the feature is not a git repository
+    - the repository has no 'origin' remote
     - forge: SPLENT_FORGE_TOKEN is not set
     - pypi: PyPI credentials are not set
 ```
@@ -160,12 +161,11 @@ A real release publishes to PyPI **before** it pushes anything, because a PyPI v
 >
 > 1. **Accounts and tokens.** You need an account on [git.splent.io](https://git.splent.io), where registration is closed, so ask the SPLENT maintainers for one. Create a repository `<you>/splent_feature_notes` in your namespace. You also need a PyPI account with an API token. `splent tokens:setup` explains where to get both tokens. Put `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN`, `TWINE_USERNAME` and `TWINE_PASSWORD` in the workspace `.env`, and check them with `splent check:forge` and `splent check:pypi`.
 > 2. **A PyPI name of your own.** PyPI names are global, and the first upload of `splent_feature_notes` owns that name forever. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a name nobody else has, such as `splent-feature-notes-<you>`. Only the distribution name changes. The import package stays `splent_io.splent_feature_notes`, and the product keeps calling the feature `splent_feature_notes`.
-> 3. **The repository.** Put the feature under git and point `origin` at your repository.
+> 3. **The repository.** `feature:create` made the feature a git repository. Commit your work and point `origin` at your repository.
 >    ```bash
 >    cd /workspace/splent_feature_notes
->    git init -b main
 >    git add .
->    git commit -m "splent_feature_notes"
+>    git commit -m "feat: the notes feature"
 >    git remote add origin ssh://git@git.splent.io:2223/<you>/splent_feature_notes.git
 >    git push -u origin main
 >    cd /workspace

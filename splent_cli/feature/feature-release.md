@@ -278,7 +278,7 @@ What it checks, in the order a real release does it.
 
   Dry run. Nothing was changed: no file, no commit, no tag, nothing pushed or uploaded.
   A real release would be refused right now:
-    - the feature is not a git repository
+    - the repository has no 'origin' remote
     - forge: SPLENT_FORGE_TOKEN is not set
     - pypi: PyPI credentials are not set
 ```

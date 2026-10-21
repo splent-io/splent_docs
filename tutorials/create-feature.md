@@ -47,10 +47,11 @@ splent feature:create splent-io/splent_feature_notes
 ```
   ✅ Feature 'splent-io/splent_feature_notes' created (full)
      /workspace/splent_feature_notes
+     git  a repository on main, the scaffold its first commit (<hex>)
 ```
 {: .e2e-expect}
 
-The scaffold at `/workspace/splent_feature_notes/` looks like this.
+The feature is also a git repository, with the scaffold as its first commit on `main`. The scaffold at `/workspace/splent_feature_notes/` looks like this.
 
 ```
 splent_feature_notes/
