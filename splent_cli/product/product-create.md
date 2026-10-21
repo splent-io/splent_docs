@@ -187,6 +187,8 @@ tests = false                    # no tests job
 
 After changing either, run `splent product:sync-template <product> --ci` to write it into the workflows (see [`product:sync-template`](/cli/product/sync-template#continuous-integration)).
 
+A new product has no features yet, so its tests job starts with the database alone. Each workflow's first line, `# splent-generated sha256 <hash>`, marks it as written by SPLENT, and while it stays as written the commands that change the features ([`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), `feature:add` and the others) write it again when the servers change. An edited workflow is left alone (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)).
+
 ### License
 
 `product:create` chooses no license, and nothing it writes carries one, so add the `LICENSE` you choose. The framework and the features of the SPLENT catalog are LGPL-3.0-or-later, which lets a product built on them carry any license, a closed one included.

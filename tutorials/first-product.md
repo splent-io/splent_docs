@@ -242,12 +242,16 @@ The configurator walks the SPL's feature tree. The mandatory features `auth`, `p
 
   Next: download and link features with:
      splent product:resolve
+
+  .forgejo/workflows/splent-validate.yml is updated once splent product:resolve fetches splent_feature_auth, splent_feature_profile and 5 more.
 ```
 {: .e2e-expect}
 
 Picking `session_redis` selected `redis`, and answering `y` to `confirmemail` would pull in `mail` (the prompt says `requires: + mail`). These constraints come from the SPL's UVL model, and the configuration is checked against all of them before anything is written.
 
 Each feature is pinned to the newest version in your cache (`.splent_cache/features/`), or to its latest PyPI release when the cache has none. After you confirm, the selection goes into `pyproject.toml`.
+
+The last line is about the product's continuous integration, `.forgejo/workflows/splent-validate.yml`, whose test job runs the servers the features need. It is written again once the features are downloaded, in the next step.
 
 ---
 
@@ -271,10 +275,12 @@ splent product:resolve
     ✓  auth           v1.19.4  cloned
 ...
   Synced 7 features.
+
+  Updated .forgejo/workflows/splent-validate.yml for the product's features.
 ```
 {: .e2e-expect}
 
-It downloads each pinned feature into `.splent_cache/` and creates the product's `features/` directory, with one link per feature (to the workspace root for an editable feature, to `.splent_cache/` for a pinned one).
+It downloads each pinned feature into `.splent_cache/` and creates the product's `features/` directory, with one link per feature (to the workspace root for an editable feature, to `.splent_cache/` for a pinned one). The CI workflow now runs Redis next to the tests, as `splent_feature_redis` declares (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)).
 
 {: .note }
 > **Network step.** Pinned features are cloned from [git.splent.io](https://git.splent.io) the first time, over SSH if your key is registered there and over HTTPS otherwise. The `cloned successfully (...)` line shows which URL was used, and both are fine. Cached versions resolve at once.

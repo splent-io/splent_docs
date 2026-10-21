@@ -79,13 +79,22 @@ After syncing `--scripts` or `--docker`, rebuild the containers with `product:de
 splent product:sync-template myapp --ci
 ```
 
-They are rendered from `upgrade_schedule`, `tests` and `services` under `[tool.splent.ci]` (`0 6 * * 1`, Mondays at 06:00 UTC, and the tests job, when unset), from the compose files of the product's features, whose servers the tests job runs, and from the forge host `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features and open the pull request. Run `--ci` again after changing any of them, or after adding a feature that brings a server.
+They are rendered from `upgrade_schedule`, `tests` and `services` under `[tool.splent.ci]` (`0 6 * * 1`, Mondays at 06:00 UTC, and the tests job, when unset), from the compose files of the product's features, whose servers the tests job runs, and from the forge host `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features and open the pull request. Each one starts with `# splent-generated sha256 <hash>`, the hash of the rest of the file.
 
-When a feature runs a server the tests job cannot provide, the job is left out, and every run of `--ci` names the feature, the service and how to put the job back (see [The servers the features need](/foundations/continuous-delivery#the-servers-the-features-need)).
+The commands that change the features write the group again on their own while the files stay as written (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)). Run `--ci` after changing `[tool.splent.ci]` or the forge host, after a CLI upgrade, and to bring back a workflow that was edited or that an older CLI wrote.
+
+When a feature runs a server the tests job cannot provide, the job is left out, and every run of `--ci` names the feature, the service and how to put the job back, with a line for each such service (see [The servers the features need](/foundations/continuous-delivery#the-servers-the-features-need)).
 
 ```
   The test job is left out of splent-validate.yml. splent_feature_ldap runs splent_feature_ldap (image osixia/openldap:1.5.0), a service the CI does not know how to run.
-  To run the tests anyway, set tests = true under [tool.splent.ci]. If they need the service, add it too, under [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
+  To run the tests anyway, set tests = true under [tool.splent.ci].
+  If they need splent_feature_ldap, add [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
+```
+
+A pinned feature that is not in the workspace has compose files nobody can read yet. Then `--ci`, and a sync without a group flag, stop with exit code 1 and write nothing.
+
+```
+Error: splent_feature_redis is not in the workspace, so the servers splent-validate.yml has to run for their tests are not known. Run splent product:resolve, then splent product:sync-template myapp --ci again.
 ```
 
 ## Errors

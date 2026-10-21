@@ -90,7 +90,7 @@ SPLENT and DevOps serve each other in two ways.
 
 ## Continuous integration
 
-[`product:create`](/cli/product/create#continuous-integration) gives a product two Forgejo workflows, and [`product:sync-template --ci`](/cli/product/sync-template) adds them to a product that lacks them.
+[`product:create`](/cli/product/create#continuous-integration) gives a product two Forgejo workflows, and [`product:sync-template --ci`](/cli/product/sync-template) adds them to a product that lacks them. The commands that change the features keep them in step, see [below](#keeping-the-workflows-in-step).
 
 | Workflow | When | What it does |
 |----------|------|--------------|
@@ -127,11 +127,11 @@ A feature that brings a server, such as `redis` or `elasticsearch`, declares it 
 
 | The service runs | In the test job |
 |------------------|-----------------|
-| `redis`, `elasticsearch` or `mailhog` (by the image name) | A service with the compose service's name and image, the literal values of its compose `environment` and a health check. The variables of the feature's `docker/.env.example` that name the service go into the job's environment, `REDIS_URL` and `ELASTICSEARCH_URL` when the file has none |
+| `redis`, `elasticsearch` or `mailhog` (by the image name) | A service with the compose service's name and image, the literal values of its compose `environment` and a health check. The variables of the feature's `docker/.env.example` that name the service go into the job's environment, `REDIS_URL` and `ELASTICSEARCH_URL` when the file has none. For `mailhog` the job also gets `MAIL_HOST` (the service), `MAIL_PORT=1025` and `MAIL_USE_TLS=false`, which `splent_feature_mail` sends through |
 | `nginx` or `phpmyadmin` | Nothing, since no test reaches a reverse proxy or a database UI |
 | Anything else | Nothing, and the test job is left out, see below |
 
-A feature whose compose files are all for production, such as `autodeploy`, runs nothing in the job. So `diversolab_app` and `innosoft_app` get `splent_feature_redis` with `REDIS_URL`, `egc_wiki` and `isia_wiki` get `splent_feature_elasticsearch` with `ELASTICSEARCH_URL`, and `uvlhub_splent` gets both and `splent_feature_mailhog`.
+A feature whose compose files are all for production, such as `autodeploy`, runs nothing in the job. So `diversolab_app` and `innosoft_app` get `splent_feature_redis` with `REDIS_URL`, `egc_wiki` and `isia_wiki` get `splent_feature_elasticsearch` with `ELASTICSEARCH_URL`, and `uvlhub_splent` gets both and `splent_feature_mailhog`, with the mail settings that point `splent_feature_mail` at it.
 
 ```yaml
       splent_feature_redis:
@@ -144,12 +144,15 @@ A feature whose compose files are all for production, such as `autodeploy`, runs
       REDIS_URL: redis://splent_feature_redis:6379
 ```
 
-A service the CLI cannot run, or a feature that is not in the workspace, so its compose files cannot be read, leaves the test job out, because without the server the job would be red for no fault of the product. The workflow says so where the job would be, and `product:sync-template --ci` prints the same.
+A service the CLI cannot run leaves the test job out, because without the server the job would be red for no fault of the product. The workflow says so where the job would be, and `product:sync-template --ci` prints the same, with a line for each such service.
 
 ```
   The test job is left out of splent-validate.yml. splent_feature_ldap runs splent_feature_ldap (image osixia/openldap:1.5.0), a service the CI does not know how to run.
-  To run the tests anyway, set tests = true under [tool.splent.ci]. If they need the service, add it too, under [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
+  To run the tests anyway, set tests = true under [tool.splent.ci].
+  If they need splent_feature_ldap, add [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
 ```
+
+A feature that is not in the workspace yet is not such a case. Its compose files cannot be read until [`product:resolve`](/cli/product/resolve) fetches it, so no workflow is written for it, see [below](#keeping-the-workflows-in-step).
 
 `tests = true` puts the job back, without the service. A service declared under `[tool.splent.ci.services.<service>]` runs in the job under that name, with its `image`, and optionally `env` (its container's environment) and `options` (`docker create` options, such as a health check). It is provided, so it no longer leaves the job out, and it replaces what the CLI would run for a compose service of that name. The job's environment still gets the variables of `docker/.env.example` that name it. No service may be called `db`.
 
@@ -162,6 +165,39 @@ image = "osixia/openldap:1.5.0"
 env = { LDAP_ORGANISATION = "Test" }
 options = "--health-cmd \"ldapsearch -x -H ldap://localhost\" --health-retries 30"
 ```
+
+### Keeping the workflows in step
+{: #keeping-the-workflows-in-step }
+
+The workflows depend on the product's features, so the commands that change the selection or the pins write again, once they succeed, each workflow whose rendering they changed, exactly as `product:sync-template --ci` would. These are [`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), [`product:derive`](/cli/product/derive), [`product:auto-require`](/cli/product/auto-require), and `feature:add`, `feature:remove`, `feature:attach`, `feature:detach`, `feature:upgrade`, `feature:pin`, `feature:unlock` and `feature:rename`. A file that changes gets one line, and it is committed with the change that brought it. A command that changes nothing there, such as a dry run or a feature without servers, writes nothing, so a newer CLI's templates reach the workflows through `product:sync-template --ci` alone.
+
+```
+  Updated .forgejo/workflows/splent-validate.yml for the product's features.
+```
+
+Only a file SPLENT wrote and nobody edited since is rewritten. Its first line, which `product:create` and `product:sync-template --ci` write, holds the sha256 of the rest of the file.
+
+```yaml
+# splent-generated sha256 <hash>
+# Written by splent (product:create, product:sync-template --ci). While
+```
+
+An edited workflow, or one an older CLI wrote without that line, is left as it is, and the command says so.
+
+```
+  .forgejo/workflows/splent-validate.yml was edited by hand, so it is left as it is. splent product:drift myapp -v shows what SPLENT would write.
+  .forgejo/workflows/splent-validate.yml was written by an older CLI or by hand, so it is left as it is. splent product:sync-template myapp --ci rewrites it.
+```
+
+A pinned feature that is not in the workspace yet, as after `product:configure` in a new workspace, has compose files nobody can read, so the workflow cannot be computed. Nothing is written, one line says so, and `product:resolve` writes the workflow once it has fetched the features.
+
+```
+  .forgejo/workflows/splent-validate.yml is updated once splent product:resolve fetches splent_feature_auth, splent_feature_profile and 5 more.
+```
+
+`product:sync-template --ci` stops there with exit code 1 and asks for `product:resolve`, and [`product:drift`](/cli/product/drift) does not compare `splent-validate.yml` until then. The settings under `[tool.splent.ci]` are not part of the features, so after editing them run `splent product:sync-template <product> --ci`.
+
+The pull request of `splent-upgrade.yml` commits `pyproject.toml` alone, so a new pin that brings a server reaches `splent-validate.yml` when somebody next runs `product:resolve` and commits the workflow.
 
 ## The release channel
 
