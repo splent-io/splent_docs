@@ -79,7 +79,7 @@ After syncing `--scripts` or `--docker`, rebuild the containers with `product:de
 splent product:sync-template myapp --ci
 ```
 
-They are rendered from `upgrade_schedule` under `[tool.splent.ci]` (`0 6 * * 1`, Mondays at 06:00 UTC, when unset) and the forge host `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features and open the pull request. Run `--ci` again after changing either.
+They are rendered from `upgrade_schedule` and `tests` under `[tool.splent.ci]` (`0 6 * * 1`, Mondays at 06:00 UTC, and the tests job, when unset) and the forge host `SPLENT_FORGE_HOST` (git.splent.io by default), which the jobs use to clone the features and open the pull request. Run `--ci` again after changing any of them.
 
 ## Errors
 

@@ -74,7 +74,7 @@ It renders the current templates with the product's variables, derived again fro
 | `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.dev.dockerignore`, `Dockerfile.{name}.prod`, `Dockerfile.{name}.prod.dockerignore`, `.env.dev.example`, `.env.prod.example` |
 | `.forgejo/workflows/` | `splent-validate.yml`, `splent-upgrade.yml`, the [CI workflows](/cli/product/create#continuous-integration) |
 
-The workflows group comes last. A product without them shows both as `missing`, and `splent product:sync-template <product> --ci` writes them. They are rendered with the product's `upgrade_schedule` and the CLI's forge host, so a change to either shows here as changed lines.
+The workflows group comes last. A product without them shows both as `missing`, and `splent product:sync-template <product> --ci` writes them. They are rendered with the product's `upgrade_schedule` and `tests` and the CLI's forge host, so a change to any of them shows here as changed lines.
 
 Files the developer owns are never inspected. These are `src/{name}/config.py`, `errors.py`, `logging.py`, `src/{name}/templates/`, `src/{name}/static/`, the user sections of `pyproject.toml`, and `docker-compose.*.yml`.
 

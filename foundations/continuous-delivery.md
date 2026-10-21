@@ -85,7 +85,7 @@ A product of a line is a configuration of released features, and SPLENT delivers
 
 SPLENT and DevOps serve each other in two ways.
 
-- **DevOps for the line.** On every push, continuous integration resolves the releases the product pins, checks the selection against the line's UVL model, and checks that the features' contracts, refiners and dependencies agree. A new feature release arrives as a pull request with the newer combination resolved by pip, checked against the model, and the migrations it brings listed.
+- **DevOps for the line.** On every push, continuous integration resolves the releases the product pins, checks the selection against the line's UVL model, checks that the features' contracts, refiners and dependencies agree, lints the product's code and runs the features' tests in that configuration. A new feature release arrives as a pull request with the newer combination resolved by pip, checked against the model, and the migrations it brings listed.
 - **The line for DevOps.** Deploying itself is a feature of the line. A product that selects `autodeploy` gets the agent, its settings and a Deployments page in its admin panel. A product that does not is deployed by hand. The UVL decides, as it does for everything else a product has.
 
 ## Continuous integration
@@ -94,10 +94,31 @@ SPLENT and DevOps serve each other in two ways.
 
 | Workflow | When | What it does |
 |----------|------|--------------|
-| `splent-validate.yml` | Every push to `main`, every pull request | `product:resolve --prod --strict`, then `product:validate`, then `product:build --no-image`, and it fails when the build changes the versioned `deploy/`, `docker/requirements.lock`, `splent.contracts.json` or `docker/spl/`. A product that fails is not a valid product of its line |
+| `splent-validate.yml` | Every push to `main`, every pull request | Three jobs. `validate` runs `product:resolve --prod --strict`, then `product:validate`, then `product:build --no-image`, and fails when the build changes the versioned `deploy/`, `docker/requirements.lock`, `splent.contracts.json` or `docker/spl/`. A product that fails is not a valid product of its line. `lint` runs [`splent lint --target app`](/cli/testing/linter) on the product's own code with the Ruff the CLI pins. `test` runs the features' tests in this configuration once `validate` passes, see [below](#the-features-tests) |
 | `splent-upgrade.yml` | On a schedule, Mondays at 06:00 UTC unless `upgrade_schedule` under `[tool.splent.ci]` says otherwise | `feature:upgrade --yes`. When the pins change it pushes them to the branch `splent/feature-upgrades` and opens a pull request with the upgrade plan |
 
 Neither workflow releases or deploys. The features are public, so the runner clones them anonymously and over HTTPS (`SPLENT_CLONE_TRANSPORT=https`).
+
+### The features' tests
+{: #the-features-tests }
+
+A feature's tests passed when it was released, in whatever product it was released from. The `test` job runs them again in this product, against the releases it pins, the refiners it selects and its own configuration, which is where a combination of features breaks.
+
+The job stands in for the product's web container. `SPLENT_CONTAINER=product` makes [`feature:test`](/cli/feature/test) run in the job instead of delegating to `<product>_web`, and a MariaDB 11.4 service, `db`, holds the test database `<product>_db_test`.
+
+1. **Install what the product runs.** The framework and CLI versions `[tool.splent.runtime]` pins, as the production image installs them, with the framework's `dev` extra for pytest. Third-party packages follow `docker/requirements.lock` through `PIP_CONSTRAINT`. A product with no runtime pins gets the newest releases.
+2. **Resolve the features**, `product:resolve --dev --strict`, the selection `feature:test` reads with `SPLENT_ENV=dev`.
+3. **Install the features and their dependencies**, [`feature:pip-install`](/cli/feature/pip-install), the same path the production image takes.
+4. **Run the tests**, `feature:test` at its default levels, unit, integration and functional.
+
+A product whose features have no tests passes, since `feature:test` exits 0 when nothing ran. A product whose features need a service of their own in their tests, such as Elasticsearch, can leave the job out.
+
+```toml
+[tool.splent.ci]
+tests = false
+```
+
+Run `splent product:sync-template <product> --ci` after changing it.
 
 ## The release channel
 
