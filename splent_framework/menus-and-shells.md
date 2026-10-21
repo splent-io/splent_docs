@@ -122,22 +122,43 @@ def init_feature(app):
     )
 ```
 
-The application shell draws what the account sees.
+The application shell draws what the account sees. This excerpt of `base_template.html`, the layout `shell('app')` names, fills its sidebar. The shell is a whole page and extends nothing, and the pages of the application extend it.
+
+{% raw %}
+```html
+<nav id="sidebar" class="sidebar">
+  <ul class="sidebar-nav">
+    {% for section in menu_sections() %}
+      <li class="sidebar-header">{{ section.label }}</li>
+      {% for item in section.entries %}
+        <li class="sidebar-item{{ ' active' if item.active else '' }}">
+          <a class="sidebar-link" href="{{ item.url }}"
+             {% if item.aria_current %}aria-current="{{ item.aria_current }}"{% endif %}>
+            {% if item.icon %}<i data-feather="{{ item.icon }}"></i>{% endif %}
+            <span>{{ item.label }}</span>
+            {% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    {% endfor %}
+  </ul>
+</nav>
+
+<main class="content">
+  {% block content %}{% endblock %}
+</main>
+```
+{% endraw %}
+
+A page fills `content` and gets the sidebar with it.
 
 {% raw %}
 ```html
 {% extends shell('app') %}
 
-{% for section in menu_sections() %}
-  <p class="sidebar-header">{{ section.label }}</p>
-  {% for item in section.entries %}
-    <a href="{{ item.url }}" class="{{ 'active' if item.active }}"
-       {% if item.aria_current %}aria-current="{{ item.aria_current }}"{% endif %}>
-      {{ item.label }}
-      {% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}
-    </a>
-  {% endfor %}
-{% endfor %}
+{% block content %}
+  <h1>Datasets</h1>
+{% endblock %}
 ```
 {% endraw %}
 
@@ -333,7 +354,7 @@ Once a directive carries a nonce, browsers ignore `'unsafe-inline'` in it, and e
 | `unknown_menu_keys(app=None, layout=None)` | The keys of the product's table that no entry has |
 | `parse_layout_menu(raw)` | The table checked and normalized, or `ValueError` |
 | `clear_menus()` | Empties both menus and restores the default sections, for tests |
-| `required_roles(view)` | The roles `role_required` asks for on `view`, `()` for none, or `None` when it does not gate the view. In `splent_framework.decorators.decorators` |
+| `required_roles(view)` | The roles `role_required` asks for on `view`, only those both accept when two are stacked, `()` for none, or `None` when it does not gate the view. In `splent_framework.decorators.decorators` |
 
 Each entry is a dict.
 
@@ -374,7 +395,9 @@ Each entry is a dict.
 | Two apps built in one process, as in a test session | The registries are process-wide, so the last app built wins and both serve its entries |
 | An entry names a section nobody registered | It is left out, with one warning in the log |
 | `roles` on an entry of the `anonymous` section | `ValueError`, because a visitor who is not signed in has no role |
+| An entry of a section for visitors, `anonymous` or one registered with `audience="anonymous"`, with no roles and a screen gated by `role_required` | Never shown, because a visitor has no role, and one warning per key in the log. Point it at a screen visitors can open, or move it to a section for signed-in accounts |
 | `roles=()`, or a screen gated by `role_required()` with no roles | Nobody sees it unless an access policy covering the endpoint lets the account in |
+| A screen gated by two stacked `role_required` | The entry takes the roles both accept, the only ones the screen lets in |
 | A screen gated by a decorator that drops the view's attributes | The entry no longer knows the screen's roles and is shown as an entry without roles. Write the decorator with `functools.wraps`, or name `roles` |
 | A `match` without a dot | One warning in the log, because it also matches every blueprint whose name starts with it |
 | Both `endpoint` and `href`, or neither | `ValueError` |
