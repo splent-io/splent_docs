@@ -105,7 +105,29 @@ from splent_framework.rich_text import sanitize_html
 excerpt = sanitize_html(post.excerpt)
 ```
 
-It returns `Markup`, so the output is not escaped again, and `None` renders as nothing. Cleaning a cleaned body changes nothing, so a value cleaned when it is saved and again when it is shown loses nothing. A value that is already `Markup` is cleaned all the same.
+It returns `Markup`, so the output is not escaped again, and `None` renders as nothing. A value that is already `Markup` is cleaned all the same.
+
+### Where the filter goes
+
+The filter goes in element content only, where the markup it returns is read as elements. Never put it inside an attribute, where a quote in that markup closes the attribute and the rest of the body is read as more attributes. Never put it in a raw text element such as `textarea`, `script`, `style` or `noscript`, where nothing is read as markup.
+
+| Where the stored value goes | What to write |
+|-----------------------------|---------------|
+| An element's content, such as `<div class="prose">` | `x \| rich_text` |
+| An attribute, such as a `title` or a description `meta` | `x \| striptags`, which autoescaping then escapes |
+| A `textarea` where the HTML itself is edited | `x` alone, escaped by autoescaping |
+| `script`, `style`, `noscript` | Never a stored body |
+
+### Cleaning twice
+
+The result is settled. Cleaning it again gives it back unchanged, so a body cleaned when it is saved and again when it is shown loses nothing the second time.
+
+One pass of nh3 is not enough for that, for two reasons.
+
+- nh3 unwraps an element it does not keep and leaves its children where it stood. Some of those elements, `object`, `applet`, `button` and `marquee`, are boundaries the HTML parser does not cross, so `<p><object><p>x</p></object></p>` comes out as a `p` inside a `p`, which the next parse splits into three paragraphs.
+- The parser drops the newline right after `<pre>`, and nh3 does not write it back, so a `pre` whose text starts with a newline would lose one on every pass.
+
+So nh3 runs again on its own output until nothing changes, at most four times (`MAX_PASSES`), and a `pre` whose text starts with a newline gets back the one the parser drops. Every body tried settles within three passes. A body still changing after four, which takes markup no editor writes, is reduced to its text, which is settled.
 
 ### What the allowlist keeps
 
@@ -126,12 +148,50 @@ Every link gets `rel="noopener noreferrer"` in place of any `rel` the body wrote
 ### What it takes away
 
 - `style`, every event handler (`onclick`, `onerror` and the rest), `class` and `id`, on every element.
-- A link or image address with `javascript:`, `data:` or any scheme the table does not name. The attribute goes and the element stays. An image loses a `mailto:` source too.
-- `script`, `style`, `iframe`, `noscript` and `template`, with everything inside them.
+- A link or image address with `javascript:`, `data:` or any scheme the table does not name, `tel:`, `ftp:`, `sms:`, `irc:` and `xmpp:` among them. The attribute goes and the element stays. An image loses a `mailto:` source too.
+- `script`, `style`, `iframe`, `noscript` and `template`, with everything inside them. An `iframe` from a host the product lists is the one exception, see [Embedded players](#embedded-players).
 - Any other element outside the list, `h1`, `form`, `object` and `font` among them. The tag goes and its text stays.
 - HTML comments.
 
 `class` goes because nothing in the catalog styles the classes stored bodies carry, and a class would let a body borrow the site's own stylesheet, a fixed full screen overlay for instance. `id` goes because it names a property on `window` that a script may read. The page's title is its `h1`, so an `h1` inside a body keeps its words and loses the tag.
+
+### Embedded players
+
+Bodies imported from the old sites embed videos and puzzles in iframes. None is kept unless the product lists the host it comes from in `RICH_TEXT_EMBED_HOSTS`, which is empty by default.
+
+```toml
+[tool.splent.config]
+# Hosts whose players a stored body may embed, as their addresses write them.
+RICH_TEXT_EMBED_HOSTS = ["www.youtube.com", "player.vimeo.com"]
+```
+
+`product:env` writes the list into the environment as `RICH_TEXT_EMBED_HOSTS=www.youtube.com,player.vimeo.com`, which is also how a deployment's env file sets it. A product's `config.py` may set it in `app.config` instead, as a list or as one comma separated string, and `app.config` is read first. The filter reads the setting every time it runs, and `sanitize_html(value, embed_hosts=[...])` replaces it for one call.
+
+An iframe is kept when its `src` is an `https` address on one of the listed hosts, compared in any case. A kept iframe
+
+- keeps `src`, `width`, `height`, `title`, `allow` and `allowfullscreen`, and nothing else,
+- keeps in `allow` only `fullscreen`, `picture-in-picture` and `encrypted-media`, without any origin written after them,
+- gets `sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"`, `loading="lazy"` and `referrerpolicy="strict-origin-when-cross-origin"`, in place of any the body wrote,
+- loses whatever was written inside it.
+
+The sandbox lets the player run its scripts with its own cookies, open a window, which stays sandboxed, and present on a cast device. It leaves out navigating the page, submitting forms, dialogs and downloads. Every other iframe goes with its content.
+
+| `src`, with `www.youtube.com` listed | Kept |
+|--------------------------------------|------|
+| `https://www.youtube.com/embed/abc` | Yes |
+| `HTTPS://WWW.YOUTUBE.COM/embed/abc` | Yes, the host is compared in any case |
+| `http://www.youtube.com/embed/abc` | No, only `https` |
+| `//www.youtube.com/embed/abc`, `/embed/abc` | No, an address with no scheme |
+| `https://youtube.com/embed/abc`, `https://m.www.youtube.com/embed/abc` | No, an entry names one host and none of its subdomains |
+| `https://www.youtube.com.evil.example/embed/abc` | No, another host |
+| `https://user@www.youtube.com/embed/abc`, `https://www.youtube.com@evil.example/` | No, an address with userinfo |
+| `https://www.youtube.com./embed/abc`, `https://www.youtube.com:443/embed/abc` | No, a trailing dot or a port |
+| A host holding a backslash, a space, a tab, a percent escape or a letter outside ASCII | No |
+| `javascript:` and `data:` addresses | No |
+
+- **List each host as the address writes it.** `www.youtube.com` and `www.youtube-nocookie.com` are two entries. Subdomains are not included, because a provider that gives every account its own subdomain would let anyone with an account in.
+- **Never list the product's own host.** A frame from the page's own origin with `allow-scripts` and `allow-same-origin` can lift its own sandbox.
+- **A Content-Security-Policy needs the hosts too.** A product that sends `SPLENT_CONTENT_SECURITY_POLICY` with a `frame-src` lists the same hosts there, or the browser blocks the frame the filter kept.
 
 ### Rich text, markdown and `| safe`
 
@@ -382,7 +442,7 @@ register_template_hook("layout.scripts", auth_scripts)
 | `menu(section)`, `menu_sections()`, `user_menu()`, `user_menu_sections()` | `function` | `JinjaManager` global. The menu entries the account sees, see [Menus and shells](/framework/menus-and-shells) |
 | `shell(name)` | `function` | `JinjaManager` global. The layout of the `"app"`, `"public"` or `"login"` shell, for `{% raw %}{% extends shell('app') %}{% endraw %}` |
 | `csp_nonce()` | `function` | `JinjaManager` global. The request's Content-Security-Policy nonce |
-| `value \| rich_text` | filter | `JinjaManager` filter. Stored HTML cut down to the [rich text allowlist](#stored-rich-text), as `Markup` |
+| `value \| rich_text` | filter | `JinjaManager` filter. Stored HTML cut down to the [rich text allowlist](#stored-rich-text), as `Markup`, for element content only |
 | `html_lang`, `current_locale`, `supported_locales` | `str`, `str`, `list` | `LocaleManager` context processor |
 | Everything each feature's `inject_context_vars(app)` returns | varies | Feature context processors |
 | Standard Flask globals | varies | `request`, `session`, `g`, `url_for`, `config`, ... |

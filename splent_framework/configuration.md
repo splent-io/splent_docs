@@ -502,6 +502,7 @@ The variables the framework and the core features read. [Env files](/foundations
 | `MAX_CONTENT_LENGTH` | `16M` | `Config` and the operator settings step. See [Request size](#request-size) |
 | `PROTECTED_UPLOADS_DIR` | the app's `instance/protected_uploads` | `protected_uploads_dir()` in `splent_framework.utils.path_utils`, where features keep the files the app serves behind an access check. The production compose mounts it as a named volume, so its contents survive a redeploy |
 | `SPLENT_SECURITY_HEADERS`, `SPLENT_FRAME_OPTIONS`, `SPLENT_REFERRER_POLICY`, `SPLENT_PERMISSIONS_POLICY`, `SPLENT_NO_STORE_SIGNED_IN`, `SPLENT_HSTS_*`, `SPLENT_CONTENT_SECURITY_POLICY`, `SPLENT_CSP_REPORT_ONLY` | see [Security headers](#security-headers) | `SecurityHeadersManager` |
+| `RICH_TEXT_EMBED_HOSTS` | (none) | The `rich_text` filter. The hosts, comma separated, whose iframes a stored body may embed. See [Embedded players](/framework/template-system#embedded-players) |
 | `SPLENT_ASSET_MAX_AGE`, `SPLENT_ASSET_VERSIONING` | `31536000`, `true` | `StaticCacheManager`. See [Versioned assets](#versioned-assets) |
 | `SPLENT_FEATURE_SOURCES` | (none) | `FeatureLinkResolver`. Set by `feature:test`, never by hand. See [Feature loading](/framework/feature-loading#feature-sources) |
 | `REDIS_URL` | `redis://redis:6379` | `splent_feature_redis` |
