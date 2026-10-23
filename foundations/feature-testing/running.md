@@ -10,7 +10,7 @@ nav_order: 4
 # Running tests
 {: .no_toc }
 
-`feature:test` runs a feature's tests inside the product's web container, and `product:test` runs them for whole products.
+`feature:test` runs a feature's tests inside the product's web container, and `product:test` runs them for whole products, followed by each product's own tests.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -46,7 +46,7 @@ splent product:test --product my_app             # Explicit product
 splent product:test --product app_a --product app_b --unit
 ```
 
-It runs `feature:test` for each product.
+It runs `feature:test` for each product, then the tests the product keeps under its own `tests/`, which run only without a level flag (see [The product's own tests](/cli/product/test#the-products-own-tests)).
 
 ---
 

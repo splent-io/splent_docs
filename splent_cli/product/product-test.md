@@ -10,7 +10,7 @@ nav_order: 7
 # product:test
 {: .no_toc }
 
-Runs [`feature:test`](/cli/feature/test) for every feature a product declares, for one or more products. It works with or without a selected product, so you can test another product without selecting it.
+Runs a product's tests, for one or more products: [`feature:test`](/cli/feature/test) for every feature it declares, then the [product's own tests](#the-products-own-tests) under `tests/`, when it has any. It works with or without a selected product, so you can test another product without selecting it.
 
 ---
 
@@ -32,6 +32,25 @@ $ splent product:test --product sample_splent_app --unit
   ▶  splent_feature_profile
      unit
   4 passed in 0.16s
+
+✅ All 1 product(s) passed.
+```
+
+A level flag asks for a quick, partial run, so the product's own tests wait for a run without one.
+
+```
+$ splent product:test --product my_first_app
+
+🧪 product:test — 1 product(s)
+
+  ▶  my_first_app  (7 features)
+  ...
+
+  ▶  my_first_app  its own tests (1 file(s) in tests/)
+  ...
+tests/test_urls.py ....                                                  [100%]
+
+============================== 4 passed in 1.02s ===============================
 
 ✅ All 1 product(s) passed.
 ```
@@ -65,14 +84,32 @@ splent product:test --product app_a --product app_b --product app_c --unit
 | `--functional` | Functional tests only. |
 | `-v` | Verbose output. |
 
-Without a level flag it runs all three, as `feature:test` does.
+Without a level flag it runs all three, as `feature:test` does, and then the product's own tests.
 
 ---
 
 ## What it does
 
 1. Checks every product of the run for a production deployment before any test starts (see [below](#production-safety)).
-2. For each product, runs `feature:test` with `SPLENT_APP` set to that product. The tests run in the product's web container, one run at a time, and stop when the command stops, as [`feature:test`](/cli/feature/test#requirements) describes. [`product:release`](/cli/product/release) runs this command as one of its checks.
+2. For each product, runs `feature:test` with `SPLENT_APP` set to that product. The tests run in the product's web container, one run at a time, and stop when the command stops, as [`feature:test`](/cli/feature/test#requirements) describes. A product that declares no features says `ℹ️  <product>: no features declared.` and goes on.
+3. Then, without a level flag, runs the product's own tests, see [below](#the-products-own-tests).
+
+A product fails when either part fails, and the next product is tested all the same. [`product:release`](/cli/product/release) runs this command as one of its checks, and so does the test job of the product's [CI](/foundations/continuous-delivery#the-features-tests).
+
+### The product's own tests
+{: #the-products-own-tests }
+
+A product may keep tests of its own under `tests/`, in files named `test_*.py` or `*_test.py`. They check the configuration the product is, which no feature's tests can, such as the URLs it promises to keep serving through the features it pins. Running them here means they run wherever the features' tests run: from the CLI, in the checks of `product:release` and in the CI.
+
+- **Where.** They build the product's app, so from the CLI container they run in the product's web container, as `feature:test` does, one test run at a time on the test database, stopped when the command stops, and after the same [safety checks](/cli/feature/test#safety-checks).
+- **Which features.** The ones the product's app loads, at the version it pins, or from the working copy an editable feature is linked to. A working copy named in `SPLENT_FEATURE_SOURCES` is not used, so `feature:test --with` has no counterpart here.
+- **The product's package.** Its `src/` goes on `PYTHONPATH` after the features, so a test can import it in the CI job too, which does not install the product.
+- **Levels.** They are not split by level. With a level flag the run says `<product>'s own tests (tests/) run only without a level flag.` and leaves them out.
+- **Nothing collected.** The run says `no tests collected in tests/`, and the product passes.
+
+A product without a `tests/` folder runs its features' tests alone.
+
+They run through the hidden `product:test --own-tests`, which runs only the own tests of one product, the one `--product` names or else the active one. It refuses a second `--product` with `❌ --own-tests runs one product's tests. Pass one --product at most.`
 
 ### Production safety
 

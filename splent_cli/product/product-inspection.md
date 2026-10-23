@@ -22,7 +22,7 @@ Commands that show the state of a product. They print its configuration and rout
 | [`product:validate`](/cli/product/validate) | Validate product configuration against the SPL |
 | [`product:missing`](/cli/product/missing) | List features required by UVL but not declared |
 | [`product:auto-require`](/cli/product/auto-require) | Add missing required features to pyproject |
-| [`product:test`](/cli/product/test) | Run all feature tests for one or more products |
+| [`product:test`](/cli/product/test) | Run the features' tests, then the product's own, for one or more products |
 | [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
 | [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |
 | [`product:signals`](/cli/product/signals) | Show all feature signals and their listeners |

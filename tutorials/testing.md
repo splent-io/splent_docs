@@ -397,7 +397,7 @@ splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
 | **Fixtures** | `test_app` and `test_client` from the framework, custom fixtures in `conftest.py` |
 | **feature:test** | Run tests by feature and level (`--unit`, `--integration`, `--functional`) |
 | **product:validate** | Checks that Python imports match the UVL dependencies |
-| **product:test** | Runs the tests of every feature in a product |
+| **product:test** | Runs the tests of every feature in a product, then the product's own under `tests/` |
 
 ---
 

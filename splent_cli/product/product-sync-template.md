@@ -91,6 +91,8 @@ When a feature runs a server the tests job cannot provide, the job is left out, 
   If they need splent_feature_ldap, add [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
 ```
 
+When the product keeps tests under `tests/` and `[tool.splent.runtime]` pins a `splent_cli` up to 1.36.0, whose `product:test` runs only the features' tests, every run of `--ci` says that the product's own tests never run in the job (see [The features' tests](/foundations/continuous-delivery#the-features-tests)).
+
 A feature that is not in the workspace has compose files nobody can read yet. Then `--ci` stops with exit code 1 and writes nothing. A sync without a group flag syncs the other groups as usual, leaves `.forgejo/workflows/` as it is, and ends with the same message and exit code 1, also with `--dry-run`. The product's `cli_version` is not recorded then.
 
 ```

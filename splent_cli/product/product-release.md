@@ -185,7 +185,7 @@ Steps 1 to 5 change nothing, so a refusal there leaves the product as it was.
 1. **Guards.** Refuses a product with an editable feature ([pinning guard](#feature-pinning-guard)) or one a clone could not deploy ([deployable guard](#deployable-guard)).
 2. **Credentials.** Checks that the variables in [Requirements](#requirements) are set, and lists the missing ones under `Missing required environment variables`. A mirror's are never required.
 3. **[Channel gate](/cli/release#the-channel-gate).** Checks that the forge, PyPI and every registry would accept this version. When the upload creates the PyPI project, it checks the [new-project budget](#pypi-new-project-limits) too.
-4. **Lint and tests.** `ruff`, then `splent product:test --product <product>`, so the released product is tested even when another one is selected. `--skip-checks` skips this step.
+4. **Lint and tests.** `ruff`, then `splent product:test --product <product>`, which runs the features' tests and then the product's own under `tests/`, so the released product is tested even when another one is selected. `--skip-checks` skips this step.
 5. **Channel gate again**, with the budget, right before publishing. This pass is the one the release acts on.
 6. **Bumps the version.** Only `[project].version` in `pyproject.toml` is written. See [The version bump](/cli/release#the-version-bump).
 7. **Writes the deploy bundle, the pins and the lock** for the new version. See [The release commit](#the-release-commit).
