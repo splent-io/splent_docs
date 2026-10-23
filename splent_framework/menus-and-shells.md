@@ -60,7 +60,7 @@ A product renders through two shells, the signed-in application and the public w
   <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">
     <text x="576" y="84">label, url, icon</text>
     <text x="576" y="102">active, aria_current</text>
-    <text x="576" y="120">badge, section</text>
+    <text x="576" y="120">badge, section, external</text>
   </g>
   <text x="576" y="152" font-size="11" fill="var(--fg-muted)">from menu_sections()</text>
   <text x="576" y="170" font-size="11" fill="var(--fg-muted)">and user_menu(), which</text>
@@ -105,7 +105,11 @@ def _pending_reviews():
 
 def init_feature(app):
     register_menu_item(
-        "explore", _l("Explore"), endpoint="explore.index", icon="search"
+        "explore",
+        _l("Explore"),
+        endpoint="explore.index",
+        icon="search",
+        section="site",
     )
     # dataset.admin_review is gated with role_required("admin", "staff"),
     # and the entry takes those roles from the screen.
@@ -118,7 +122,7 @@ def init_feature(app):
         badge=_pending_reviews,
     )
     register_user_menu_item(
-        "profile", _l("Profile"), endpoint="profile.edit", icon="user"
+        "user_profile", _l("Profile"), endpoint="profile.edit", icon="user"
     )
 ```
 
@@ -129,11 +133,14 @@ The application shell draws what the account sees. This excerpt of `base_templat
 <nav id="sidebar" class="sidebar">
   <ul class="sidebar-nav">
     {% for section in menu_sections() %}
-      <li class="sidebar-header">{{ section.label }}</li>
+      {% if section.label %}
+        <li class="sidebar-header">{{ section.label }}</li>
+      {% endif %}
       {% for item in section.entries %}
         <li class="sidebar-item{{ ' active' if item.active else '' }}">
           <a class="sidebar-link" href="{{ item.url }}"
-             {% if item.aria_current %}aria-current="{{ item.aria_current }}"{% endif %}>
+             {% if item.aria_current %}aria-current="{{ item.aria_current }}"{% endif %}
+             {% if item.external %}target="_blank" rel="noopener"{% endif %}>
             {% if item.icon %}<i data-feather="{{ item.icon }}"></i>{% endif %}
             <span>{{ item.label }}</span>
             {% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}
@@ -167,7 +174,7 @@ The product hides and reorders entries by key, without touching any feature.
 ```toml
 [tool.splent.layout.menu]
 hide = ["explore"]
-order = { dataset_review = 10, profile = 5 }
+order = { dataset_review = 10, user_profile = 5 }
 ```
 
 The framework only resolves the menu. Drawing it is the shell's job, and a `base_template.html` that never calls `menu_sections()` shows none of these entries. A feature that needs its entry in such a shell keeps its `layout.authenticated_sidebar` hook as well.
@@ -217,13 +224,16 @@ A label is translated when the menu is resolved, so it follows the language swit
 
 | Key | Heading | Order | For |
 |-----|---------|-------|-----|
+| `site` | No heading | 50 | Everyone, signed in or not |
 | `main` | Menu | 100 | Signed-in accounts |
 | `admin` | Administration | 200 | Signed-in accounts |
 | `developer` | Developer | 300 | Signed-in accounts |
 | `account` | Account | 400 | Signed-in accounts |
 | `anonymous` | Get started | 500 | Visitors who are not signed in |
 
-A feature adds a section with `register_menu_section(key, label, order)`. `audience="everyone"` makes one for everybody, signed in or not.
+`site` holds the entries of the site itself, such as Home, Explore or Team, which visitors and accounts both see. It comes first and has no heading, so the sidebar opens with those entries. The default sections use the orders 50 to 500, and a feature's section fits between them.
+
+A feature adds a section with `register_menu_section(key, label, order)`. `audience="everyone"` makes one for everybody, signed in or not. A `label` of `""`, `None` or a lazy string of `""` gives a section without a heading, whose `label` is `""` when the shell reads it.
 
 ```python
 from splent_framework.nav.menu_registry import register_menu_section
@@ -231,7 +241,7 @@ from splent_framework.nav.menu_registry import register_menu_section
 register_menu_section("research", _l("Research"), 150)
 ```
 
-The headings ship in the framework's catalog, in Spanish too.
+The headings ship in the framework's catalog, in Spanish too. `site` has no heading, so there is nothing of it to translate.
 
 ### The product's hide and order
 
@@ -241,6 +251,8 @@ The headings ship in the framework's catalog, in Spanish too.
 |--------|-------|--------|
 | `hide` | A list of keys | Those entries are never shown, and their badges are never asked |
 | `order` | A table of key to whole number | That number replaces the order the feature gave |
+
+Since both options apply to both menus, a sidebar entry and a user menu entry with the same key are hidden or moved together. So a key is lowercase words joined by underscores, and a user menu entry's key starts with `user_`, as in `user_login` and `user_profile` next to the sidebar's `login` and `profile`. A key is published API. Renaming it leaves every product that hides or orders the entry naming a key no entry has.
 
 The framework reads the table when the app starts and keeps it in `app.config["SPLENT_LAYOUT_MENU"]`. `unknown_menu_keys(app)` lists the keys it names that no entry has, once every feature has loaded, which is how a check warns about a typo or a feature that left the product.
 
@@ -333,13 +345,14 @@ Once a directive carries a nonce, browsers ignore `'unsafe-inline'` in it, and e
 | `roles` | `None` | The roles that see it, in place of the roles of its screen's `role_required`. One role may be a string |
 | `badge` | `None` | A value or a zero-argument callable |
 | `match` | the endpoint | Keyword only. The endpoint prefix, or a tuple of prefixes, that make it current. A whole blueprint ends with a dot, `"admin."` |
+| `external` | `False` | Keyword only. True for an entry that opens in a new tab, such as the API docs or a tool outside the application. The shell draws its link with `target="_blank"` and `rel="noopener"`, and the URL does not change |
 
 ### register_menu_section
 
 | Argument | Default | Meaning |
 |----------|---------|---------|
 | `key` | required | The name entries use in `section` |
-| `label` | required | The heading, translated like an entry's label |
+| `label` | required | The heading, translated like an entry's label. `""`, `None` or a lazy string of `""` give a section without a heading |
 | `order` | `100` | Lower first |
 | `audience` | `"signed_in"` | Keyword only. `"signed_in"`, `"anonymous"` or `"everyone"` |
 
@@ -348,9 +361,9 @@ Once a directive carries a nonce, browsers ignore `'unsafe-inline'` in it, and e
 | Function | Returns |
 |----------|---------|
 | `menu(section="main")` | The entries of one sidebar section the account sees |
-| `menu_sections()` | `[{"key", "label", "entries"}]`, the sidebar's sections with something to show, in order. A template reads `section.entries`, because `section.items` is the dict's method |
+| `menu_sections()` | `[{"key", "label", "entries"}]`, the sidebar's sections with something to show, in order. A template reads `section.entries`, because `section.items` is the dict's method. `label` is `""` for a section without a heading, such as `site` |
 | `user_menu()` | Every user menu entry the account sees, sections in order |
-| `user_menu_sections()` | The user menu grouped by section, for a dropdown with dividers |
+| `user_menu_sections()` | The user menu grouped by section, for a dropdown with dividers. Its sections have the same shape, `site` with `""` too, so a dropdown draws a section's heading only when `label` is not empty |
 | `unknown_menu_keys(app=None, layout=None)` | The keys of the product's table that no entry has |
 | `parse_layout_menu(raw)` | The table checked and normalized, or `ValueError` |
 | `clear_menus()` | Empties both menus and restores the default sections, for tests |
@@ -368,6 +381,7 @@ Each entry is a dict.
 | `aria_current` | `"page"` on the current entry, else `None` |
 | `badge` | The badge value or `None` |
 | `section` | The section's key |
+| `external` | True for an entry the shell opens in a new tab, `target="_blank"` and `rel="noopener"` |
 
 ### Jinja globals
 
