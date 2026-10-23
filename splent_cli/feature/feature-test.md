@@ -100,10 +100,10 @@ tests/
 The tests come from the first copy found.
 
 1. The working copy at the workspace root, `<workspace>/<feature>/`.
-2. The product's link under `features/`.
-3. The cache, `.splent_cache/features/`.
+2. The product's link under `features/` to the version it declares, the one the app loads. For an editable feature that link leads to the working copy.
+3. That version in the cache, `.splent_cache/features/<namespace>/<feature>@<version>`, when the product has no link to it yet.
 
-So a feature you are editing is tested from its working copy, even when the product pins a released version, and the command says so.
+Never another version that happens to be in the cache, which keeps every release any product of the workspace has used. So a feature you are editing is tested from its working copy, even when the product pins a released version, and the command says so.
 
 ```
   my_first_app pins splent_feature_auth at v1.18.0. This run tests the working copy in splent_feature_auth/ instead.
@@ -111,7 +111,13 @@ So a feature you are editing is tested from its working copy, even when the prod
 
 The app under test loads that same copy. `feature:test` sets `SPLENT_FEATURE_SOURCES=<feature>=<copy>` for pytest, and the framework (1.18.0 or later) [loads the feature from that directory](/framework/feature-loading#feature-sources) instead of through the link. The other features load through their links, at the versions the product declares, unless `--with` names them. To test the pinned version, the feature must have no working copy at the workspace root.
 
-The `PYTHONPATH` of every run includes the `src/` of every feature, at the workspace root and in the cache, so tests that import another feature's models resolve.
+The `PYTHONPATH` of a run holds one copy of each feature, the copy the app under test loads, so a test that imports another feature's models gets the code the app runs.
+
+1. The copy whose tests run.
+2. The working copies `--with` names.
+3. Every other feature the product declares for `SPLENT_ENV`, through the product's link, so at the version it pins, or from the working copy of an editable one.
+
+No other version from the cache and no working copy the product does not declare. When the product has no link to the version it declares but links another one, that one is used, as the framework's loader falls back to it. pytest imports `conftest.py`, and every feature it names, before the app exists, so with every cached version on the path an old release could be imported ahead of the one the product pins, and the app would then fail on a module only the pinned release has.
 
 ### Testing two features together
 {: #testing-two-features-together }

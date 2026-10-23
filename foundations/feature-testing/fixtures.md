@@ -126,7 +126,7 @@ Import the models of features this one depends on.
 from splent_io.splent_feature_auth.models import User
 ```
 
-It works because `feature:test` puts every feature on `PYTHONPATH`.
+It works because `feature:test` puts on `PYTHONPATH` every feature the product declares, at the version it pins (see [Which copy is tested](/cli/feature/test#which-copy-is-tested)). A feature the product does not declare cannot be imported.
 
 ---
 
