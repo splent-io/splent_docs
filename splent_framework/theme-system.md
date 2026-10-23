@@ -117,7 +117,7 @@ nav_order: 8
 | A skin feature | Palette and fonts through `THEME_TOKENS`, and its own stylesheet at order 200 |
 | `splent_feature_public` | A home page any product reuses unchanged |
 | Content features | Their nav entry, and the sections of the home through `home.hero` and `home.section` |
-| The admin panel | Appearance (name, tagline, logo, `brand_*` colours) and Menus, which win over config at render time |
+| The admin panel | Appearance (name, tagline, logo, `brand_*` colours) and Menus, which win over config at render time. From theme 0.14.0 they are the entries `theme_appearance` and `theme_menus` of the Administration section of the [menu registry](/framework/menus-and-shells#menu-entries) |
 
 ---
 
@@ -173,6 +173,15 @@ Each key becomes a CSS custom property, `--brand-<key>` with `_` as `-` (`primar
 | The admin Appearance settings `brand_primary`, `brand_accent`, `brand_bg`, `brand_surface`, `brand_text`, `brand_heading` | Those six colours | The value is not empty |
 | `app.config["THEME_TOKENS"]` | Any token | The value is not `None` |
 | `DEFAULT_TOKENS` | All | Always, as the base |
+
+A product without a skin gives its tokens in `[tool.splent.config]`, from theme 0.14.0, as a JSON object of token name to CSS value. It names only the tokens it changes, and the defaults fill the rest. An empty `font_url` loads no web font, so the fonts `font_body`, `font_heading` and `font_display` name come from the reader's system.
+
+```toml
+[tool.splent.config]
+THEME_TOKENS = '{"primary": "#287FB9", "font_url": "", "font_body": "system-ui, sans-serif", "font_heading": "system-ui, sans-serif"}'
+```
+
+The theme checks it when the app starts. A `THEME_TOKENS` that is not valid JSON, is not an object, names a token `DEFAULT_TOKENS` does not have, or gives a token a value that is not a string stops the boot with a message that says which, instead of leaving the default palette with nothing in the log. A product's own `config.py` that sets `THEME_TOKENS` wins over the environment.
 
 A skin replaces `THEME_TOKENS` whole in its `init_feature`, which runs after the product's config, so with a skin installed the product's own `THEME_TOKENS` are discarded. Such a product adjusts its colours through the Appearance settings.
 
@@ -326,13 +335,20 @@ def init_feature(app):
 
 ## 6. Site config
 
-The theme builds one `site` object for templates. The name, tagline and logo come from the admin Appearance settings first (`site_name`, `site_tagline`, `site_logo`), then from `app.config["SITE_*"]`. The theme's own `config.py` fills `SITE_NAME`, `SITE_TAGLINE`, `SITE_BRAND_MODE`, `SITE_LOGO_SIZE` and `SITE_BREADCRUMBS` from the `.env`. The rest is read from `app.config`.
+The theme builds one `site` object for templates. The name, tagline and logo come from the admin Appearance settings first (`site_name`, `site_tagline`, `site_logo`), then from `app.config["SITE_*"]`. The theme's own `config.py` fills `SITE_NAME`, `SITE_TAGLINE`, `SITE_LOGO`, `SITE_BRAND_MODE`, `SITE_LOGO_SIZE`, `SITE_BREADCRUMBS` and `THEME_TOKENS` from the environment, so a product sets them in `[tool.splent.config]`, and a value its own `config.py` sets wins. `SITE_LOGO` and `THEME_TOKENS` are read there from theme 0.14.0, and before it only a `config.py` could set them. The rest is read from `app.config`.
+
+```toml
+[tool.splent.config]
+SITE_NAME = "uvlhub"
+SITE_LOGO = "media/logos/default.svg"
+SITE_BRAND_MODE = "logo"
+```
 
 | Config key | `site.*` | Used for |
 |------------|----------|----------|
 | `SITE_NAME` | `site.name` | Brand name, title, footer. Falls back to `SPLENT_APP`, then `Site` |
 | `SITE_TAGLINE` | `site.tagline` | Meta description, hero subtitle |
-| `SITE_LOGO` | `site.logo` | Brand logo `<img>` |
+| `SITE_LOGO` | `site.logo` | Brand logo `<img>`, a path inside the product's static folder such as `media/logos/logo.svg`. Empty draws no logo |
 | `SITE_SOCIAL` | `site.social` | Footer social links |
 | `SITE_HERO_EYEBROW`, `SITE_HERO_ACTIONS` | `site.hero_eyebrow`, `site.hero_actions` | The line above the hero title, and its buttons |
 | `SITE_HIGHLIGHTS_TITLE`, `SITE_HIGHLIGHTS` | `site.highlights_title`, `site.highlights` | Highlight grid on the home |
