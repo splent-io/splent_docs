@@ -118,6 +118,8 @@ hooks = [
 | `layout.footer` | Footer | Footer links |
 | `layout.scripts` | Before `</body>` | Feature JavaScript bundles |
 
+The six slots of the sidebar and the navbar are menu slots, on their way out. Features declare their entries in the [menu registry](/framework/menus-and-shells#menu-entries) and keep these hooks for one more minor, and a shell draws the registry or the menu slots, never both (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)). A shell that draws the registry keeps `layout.head.css`, `layout.footer` and `layout.scripts`, and adds `layout.header.menu`, `layout.navbar.items` and `layout.navbar.user` (see [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides)).
+
 ### Rendering a slot
 
 {% raw %}

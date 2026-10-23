@@ -332,19 +332,23 @@ See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement)
 
 ## Product layout hooks
 
-The product's `base_template.html` defines 9 standard hook slots. Features fill them to contribute to the shared layout.
+The `base_template.html` that `product:create` scaffolds defines 9 standard hook slots. Features fill them to contribute to the shared layout.
 
 | Hook name | Purpose |
 |-----------|---------|
 | `layout.head.css` | Extra stylesheets in `<head>` |
-| `layout.sidebar.top` | Sidebar, above the first section |
-| `layout.anonymous_sidebar` | Sidebar items shown to unauthenticated users |
-| `layout.authenticated_sidebar` | Sidebar items shown to authenticated users |
-| `layout.sidebar.authenticated.items` | Individual menu items inside the authenticated sidebar |
-| `layout.navbar.anonymous` | Navbar content for unauthenticated users |
-| `layout.navbar.authenticated` | Navbar content for authenticated users |
+| `layout.sidebar.top` | Menu slot. Sidebar, above the first section |
+| `layout.anonymous_sidebar` | Menu slot. Sidebar items shown to unauthenticated users |
+| `layout.authenticated_sidebar` | Menu slot. Sidebar items shown to authenticated users |
+| `layout.sidebar.authenticated.items` | Menu slot. Individual menu items inside the authenticated sidebar |
+| `layout.navbar.anonymous` | Menu slot. Navbar content for unauthenticated users |
+| `layout.navbar.authenticated` | Menu slot. Navbar content for authenticated users |
 | `layout.footer` | Footer content |
 | `layout.scripts` | Extra `<script>` tags before `</body>` |
+
+The six menu slots are on their way out. A feature declares its entries in the [menu registry](/framework/menus-and-shells#menu-entries), keeps its menu hooks for one more minor while shells that draw these slots remain, and then drops them. A shell draws the registry or the menu slots, never both (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)).
+
+A shell that draws the registry keeps the other three and adds `layout.header.menu`, `layout.navbar.items` and `layout.navbar.user`. Those six are the widget slots every application shell provides, listed with its blocks in [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides).
 
 The public website has its own shell with its own slots, see [Theme system](/framework/theme-system#4-hook-slots-in-the-public-shell).
 
@@ -353,14 +357,14 @@ from flask import url_for
 from splent_framework.hooks.template_hooks import register_template_hook
 
 def init_feature(app):
-    register_template_hook("layout.anonymous_sidebar", render_login_link)
-    register_template_hook("layout.scripts", render_auth_scripts)
+    register_template_hook("layout.footer", render_terms_link)
+    register_template_hook("layout.scripts", render_legal_scripts)
 
-def render_login_link():
-    return f'<li><a href="{url_for("auth.login")}">Login</a></li>'
+def render_terms_link():
+    return f'<a href="{url_for("legal.terms")}">Terms of use</a>'
 
-def render_auth_scripts():
-    src = url_for("auth.assets", subfolder="dist", filename="auth.bundle.js")
+def render_legal_scripts():
+    src = url_for("legal.assets", subfolder="dist", filename="legal.bundle.js")
     return f'<script src="{src}"></script>'
 ```
 

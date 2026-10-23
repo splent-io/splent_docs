@@ -177,7 +177,7 @@ hide = ["explore"]
 order = { dataset_review = 10, user_profile = 5 }
 ```
 
-The framework only resolves the menu. Drawing it is the shell's job, and a `base_template.html` that never calls `menu_sections()` shows none of these entries. A feature that needs its entry in such a shell keeps its `layout.authenticated_sidebar` hook as well.
+The framework only resolves the menu. Drawing it is the shell's job, and a `base_template.html` that never calls `menu_sections()` shows none of these entries. Many shells still draw the menu slots instead, so a feature moves its entries to the registry in two minors, see [From menu slots to the registry](#from-menu-slots-to-the-registry).
 
 ---
 
@@ -256,6 +256,18 @@ Since both options apply to both menus, a sidebar entry and a user menu entry wi
 
 The framework reads the table when the app starts and keeps it in `app.config["SPLENT_LAYOUT_MENU"]`. `unknown_menu_keys(app)` lists the keys it names that no entry has, once every feature has loaded, which is how a check warns about a typo or a feature that left the product.
 
+### From menu slots to the registry
+{: #from-menu-slots-to-the-registry }
+
+Before the registry, each feature drew its entries as markup in the shell's menu slots, `layout.sidebar.top`, `layout.anonymous_sidebar`, `layout.authenticated_sidebar`, `layout.sidebar.authenticated.items`, `layout.navbar.anonymous` and `layout.navbar.authenticated`, and many products' shells still draw them. A feature of the catalog moves over in two minors.
+
+1. A minor registers the entries and keeps its menu hooks as they were. A product whose shell draws the slots shows what it showed, and one whose shell draws the registry gets the entries.
+2. The next minor drops the hooks.
+
+A shell draws the registry or the menu slots, never both, or it shows twice every entry of a feature in its first minor. A product moves its shell to the registry in the same change that pins the minors that register, once every feature it pins has one. A feature only one product uses may drop its hooks in the minor that registers, when that product pins it in the change that moves its shell.
+
+The other slots of the shell are not menus and stay, see [What the application shell provides](#what-the-application-shell-provides).
+
 ---
 
 ## Layouts by shell
@@ -282,9 +294,57 @@ The settings are read from the app config first and the environment second, so a
 |------|---------|---------|
 | A page written with `shell('app')` or `shell('public')` | The shell's template | `SPLENT_SHELL_APP` or `SPLENT_SHELL_PUBLIC` |
 | The framework's 403 page | `shell('app')` | `SPLENT_SHELL_APP` |
-| splent_feature_auth's login and splent_feature_signup's sign-up | `config.AUTH_LOGIN_LAYOUT or "base_template.html"` | `AUTH_LOGIN_LAYOUT` only |
+| splent_feature_auth's login from 1.21.0 and splent_feature_signup's sign-up from 0.4.0 | `shell('login')` | `AUTH_LOGIN_LAYOUT`, else `SPLENT_SHELL_APP` |
+| The same pages in earlier releases | `config.AUTH_LOGIN_LAYOUT or "base_template.html"` | `AUTH_LOGIN_LAYOUT` only |
 
-`shell('login')` agrees with the sign-in pages while `SPLENT_SHELL_APP` is empty. With it set and `AUTH_LOGIN_LAYOUT` empty, `shell('login')` names the new layout and the sign-in pages stay in `base_template.html`, so a product that moves its application shell sets `AUTH_LOGIN_LAYOUT` too.
+The earlier sign-in pages agree with `shell('login')` while `SPLENT_SHELL_APP` is empty. With it set and `AUTH_LOGIN_LAYOUT` empty, `shell('login')` names the new layout and those pages stay in `base_template.html`, so a product that moves its application shell and pins them sets `AUTH_LOGIN_LAYOUT` too.
+
+---
+
+## What the application shell provides
+{: #what-the-application-shell-provides }
+
+A feature's page extends `shell('app')` without knowing which template is behind it, so every template a product puts there provides the same blocks and slots, and the pages of the catalog's features rely on them.
+
+| Block | Holds |
+|-------|-------|
+| `title` | The page's name, from which the shell writes `<title>` with the site's name. Its default is the variable `title`, so a page that sets `{% raw %}{% set title = ... %}{% endraw %}` instead of filling the block is named too |
+| `head_extra` and `head` | Tags the page adds to `<head>`, such as a stylesheet of its own. Pages of the catalog use both names |
+| `breadcrumb` | The page's trail, above its content |
+| `content` | The page |
+| `scripts` | Scripts the page adds at the end of `<body>`, after the shell's own and after `layout.scripts` |
+
+The shell draws the sidebar from `menu_sections()` and the account menu from `user_menu_sections()`, and opens these slots for the features' widgets. None of them is a menu.
+
+| Slot | Where | For example |
+|------|-------|-------------|
+| `layout.head.css` | `<head>`, after the shell's stylesheets | A feature's stylesheet |
+| `layout.header.menu` | The header bar, before its buttons | A search box |
+| `layout.navbar.items` | The header's buttons, before the account menu | A button that downloads every dataset |
+| `layout.navbar.user` | The top of the account menu, for a signed-in account, inside `.dropdown-menu` and before the entries of `user_menu_sections()` | Who is signed in, which splent_feature_profile fills with the initials, the name and the address |
+| `layout.footer` | The footer | Links and credits |
+| `layout.scripts` | The end of `<body>`, before the `scripts` block | A feature's script bundle |
+
+The button that opens the account menu is the shell's, and so is the divider under `layout.navbar.user`, drawn only when the slot renders something. A feature that fills the slot draws neither.
+
+{% raw %}
+```html
+<div class="dropdown-menu dropdown-menu-end">
+  {% set who = render_template_hooks("layout.navbar.user") %}
+  {% if who %}{{ who }}<div class="dropdown-divider"></div>{% endif %}
+  {% for section in user_menu_sections() %}
+    {% if not loop.first %}<div class="dropdown-divider"></div>{% endif %}
+    {% if section.label %}<h6 class="dropdown-header">{{ section.label }}</h6>{% endif %}
+    {% for item in section.entries %}
+      <a class="dropdown-item" href="{{ item.url }}"
+         {% if item.external %}target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
+  {% endfor %}
+</div>
+```
+{% endraw %}
+
+The `base_template.html` that [`product:create`](/cli/product/create) writes does not provide all of this yet. It draws the menu slots instead of the registry, its `title` block does not read the variable `title`, and it has neither `head_extra` nor the slots `layout.header.menu`, `layout.navbar.items` and `layout.navbar.user`. A product whose shell draws the registry writes those itself. The slots of that template are listed in the [template system](/framework/template-system#product-layout-hooks).
 
 ---
 
