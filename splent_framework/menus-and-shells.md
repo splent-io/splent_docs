@@ -254,7 +254,7 @@ The headings ship in the framework's catalog, in Spanish too. `site` has no head
 
 Since both options apply to both menus, a sidebar entry and a user menu entry with the same key are hidden or moved together. So a key is lowercase words joined by underscores, and a user menu entry's key starts with `user_`, as in `user_login` and `user_profile` next to the sidebar's `login` and `profile`. A key is published API. Renaming it leaves every product that hides or orders the entry naming a key no entry has.
 
-The framework reads the table when the app starts and keeps it in `app.config["SPLENT_LAYOUT_MENU"]`. `unknown_menu_keys(app)` lists the keys it names that no entry has, once every feature has loaded, which is how a check warns about a typo or a feature that left the product.
+The framework reads the table when the app starts and keeps it in `app.config["SPLENT_LAYOUT_MENU"]`. `unknown_menu_keys(app)` lists the keys it names that no entry has, once every feature has loaded. [`product:validate`](/cli/product/validate#phase-5-menus) asks it in its fifth phase, which builds the product's app to warn about a typo or a feature that left the product.
 
 ### From menu slots to the registry
 {: #from-menu-slots-to-the-registry }

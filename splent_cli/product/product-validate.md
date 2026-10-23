@@ -10,11 +10,11 @@ nav_order: 3
 # product:validate
 {: .no_toc }
 
-Checks that the product is a valid configuration of its SPL. It runs four phases, the UVL selection, the contracts, the imports and the refiners, and gives one verdict. It exits 0 when the product is valid and 2 when it is not, so a pipeline can gate on it.
+Checks that the product is a valid configuration of its SPL. It runs five phases, the UVL selection, the contracts, the imports, the refiners and the menu keys, and gives one verdict. It exits 0 when the product is valid and 2 when it is not, so a pipeline can gate on it.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 230" role="img" aria-labelledby="pv-fig-title">
-  <title id="pv-fig-title">The four phases of product:validate and its verdict</title>
+  <title id="pv-fig-title">The five phases of product:validate and its verdict</title>
   <defs>
     <marker id="pv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
@@ -23,44 +23,53 @@ Checks that the product is a valid configuration of its SPL. It runs four phases
 
   <text x="20" y="26" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">PHASES, EACH ALONE WITH --only</text>
   <g text-anchor="middle">
-    <rect x="20" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-    <text x="90" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">1. Configuration</text>
-    <text x="90" y="88" font-size="11.5" fill="var(--fg-muted)">UVL satisfiable</text>
-    <text x="90" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">config</text>
-    <rect x="176" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-    <text x="246" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">2. Compatibility</text>
-    <text x="246" y="88" font-size="11.5" fill="var(--fg-muted)">contracts agree</text>
-    <text x="246" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">compat</text>
-    <rect x="332" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-    <text x="402" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">3. Dependencies</text>
-    <text x="402" y="88" font-size="11.5" fill="var(--fg-muted)">imports allowed</text>
-    <text x="402" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">deps</text>
-    <rect x="488" y="40" width="140" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-    <text x="558" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">4. Refinement</text>
-    <text x="558" y="88" font-size="11.5" fill="var(--fg-muted)">refiners agree</text>
-    <text x="558" y="110" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">refinement</text>
-    <rect x="650" y="40" width="90" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
-    <text x="695" y="68" font-size="13" font-weight="600" fill="var(--fg-strong)">Verdict</text>
-    <text x="695" y="90" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">exit 0</text>
-    <text x="695" y="108" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">or 2</text>
+    <rect x="20" y="40" width="116" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="78" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">1. Configuration</text>
+    <text x="78" y="88" font-size="11" fill="var(--fg-muted)">UVL satisfiable</text>
+    <text x="78" y="110" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">config</text>
+    <rect x="148" y="40" width="116" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="206" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">2. Compatibility</text>
+    <text x="206" y="88" font-size="11" fill="var(--fg-muted)">contracts agree</text>
+    <text x="206" y="110" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">compat</text>
+    <rect x="276" y="40" width="116" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="334" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">3. Dependencies</text>
+    <text x="334" y="88" font-size="11" fill="var(--fg-muted)">imports allowed</text>
+    <text x="334" y="110" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">deps</text>
+    <rect x="404" y="40" width="116" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="462" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">4. Refinement</text>
+    <text x="462" y="88" font-size="11" fill="var(--fg-muted)">refiners agree</text>
+    <text x="462" y="110" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">refinement</text>
+    <rect x="532" y="40" width="116" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <text x="590" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">5. Menus</text>
+    <text x="590" y="88" font-size="11" fill="var(--fg-muted)">menu keys exist</text>
+    <text x="590" y="110" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">menus</text>
+    <rect x="664" y="40" width="76" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="702" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">Verdict</text>
+    <text x="702" y="90" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">exit 0</text>
+    <text x="702" y="108" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">or 2</text>
   </g>
-  <line x1="162" y1="82" x2="172" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
-  <line x1="318" y1="82" x2="328" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
-  <line x1="474" y1="82" x2="484" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
-  <line x1="630" y1="82" x2="646" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="138" y1="82" x2="145" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="266" y1="82" x2="273" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="394" y1="82" x2="401" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="522" y1="82" x2="529" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="650" y1="82" x2="661" y2="82" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
 
-  <path d="M 558 126 V 140 H 500 V 152" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
-  <path d="M 558 126 V 140 H 668 V 152" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <path d="M 462 126 V 140 H 330 V 152" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <path d="M 462 126 V 140 H 474 V 152" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <path d="M 590 126 V 140 H 640 V 152" fill="none" stroke="var(--fg-muted)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#pv-arrow)"/>
   <g text-anchor="middle">
-    <rect x="428" y="156" width="144" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
-    <text x="500" y="180" font-size="12.5" font-weight="600" fill="var(--fg-strong)">This product</text>
-    <text x="500" y="198" font-size="11.5" fill="var(--fg-muted)">a collision fails it</text>
-    <rect x="596" y="156" width="144" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
-    <text x="668" y="180" font-size="12.5" font-weight="600" fill="var(--fg-strong)">The whole SPL</text>
-    <text x="668" y="198" font-size="11.5" fill="var(--fg-muted)">a collision only warns</text>
+    <rect x="262" y="156" width="136" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="330" y="180" font-size="12" font-weight="600" fill="var(--fg-strong)">This product</text>
+    <text x="330" y="198" font-size="11" fill="var(--fg-muted)">a collision fails it</text>
+    <rect x="406" y="156" width="136" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="474" y="180" font-size="12" font-weight="600" fill="var(--fg-strong)">The whole SPL</text>
+    <text x="474" y="198" font-size="11" fill="var(--fg-muted)">a collision only warns</text>
+    <rect x="560" y="156" width="160" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
+    <text x="640" y="180" font-size="12" font-weight="600" fill="var(--fg-strong)">A key with no entry</text>
+    <text x="640" y="198" font-size="11" fill="var(--fg-muted)">warns, fails with --strict</text>
   </g>
 </svg>
-<figcaption>All four phases must pass. The pre-flight of product:derive and product:build runs phases 1 and 2 and the product part of phase 4.</figcaption>
+<figcaption>The first four phases must pass, and the fifth too with --strict. The pre-flight of product:derive and product:build runs phases 1 and 2 and the product part of phase 4.</figcaption>
 </figure>
 
 ---
@@ -88,6 +97,9 @@ splent product:validate
      ✅ No refiners in this product
      ✅ The SPL has no refiners
 
+  5. Menus  (layout keys, splent product:validate --only menus)
+     ✅ [tool.splent.layout.menu] names no keys
+
   ✅ Product is valid.
 ```
 
@@ -95,7 +107,8 @@ splent product:validate
 
 | Option | Description |
 |--------|-------------|
-| `--only PHASE` | Run one phase, `config`, `compat`, `deps` or `refinement`. |
+| `--only PHASE` | Run one phase, `config`, `compat`, `deps`, `refinement` or `menus`. |
+| `--strict` | Fail on what phase 5 warns about, a menu key no entry has and keys it could not check. It changes nothing in the other phases. |
 | `--pyproject PATH` | Read this `pyproject.toml` instead of the product's. |
 | `--print-config` | Print the resolved configuration as a 0/1 assignment. |
 | `--features "a,b,..."` | Validate this comma-separated list instead of the features in `pyproject.toml`. |
@@ -105,6 +118,8 @@ splent product:validate --only config   # Only UVL satisfiability
 splent product:validate --only compat   # Only contract compatibility
 splent product:validate --only deps     # Only import constraints
 splent product:validate --only refinement   # Only collisions between refiners
+splent product:validate --only menus    # Only the keys of [tool.splent.layout.menu]
+splent product:validate --strict        # The menu keys must pass too
 ```
 
 ---
@@ -117,6 +132,7 @@ splent product:validate --only refinement   # Only collisions between refiners
 | **2. Compatibility** | Route, blueprint, model and service collisions between the features' contracts, the version of each required feature against the specifier its contract gives, the list each feature is in, and the network its services join | Two features register the same route or blueprint name. The product pins a release of a feature below the floor another feature requires (see [Version floors](#version-floors)). A feature whose contract says `env = "dev"` sits in `features` or `features_prod`, so the production image would install it, or one that says `env = "prod"` sits in `features_dev`. A feature's compose file puts its services on the shared `splent_network` instead of `name: ${SPLENT_NETWORK:-splent_network}`, where the product's app cannot reach them. A feature named after a product (`auth_uvlhub`) is a warning |
 | **3. Dependencies** | The Python imports of the features respect the UVL constraints | A feature imports another without a UVL dependency |
 | **4. Refinement** | The product's refiners against each other and their bases | A declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
+| **5. Menus** | Every key `hide` and `order` name in `[tool.splent.layout.menu]` has a menu entry | A table the boot refuses. With `--strict`, also a key no feature registers and keys that could not be checked (see [below](#phase-5-menus)) |
 
 The selection is `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset). The compatibility phase checks a pinned feature against the contract of its pinned version (the product's link, or the exact cache snapshot), never against an editable checkout of the same feature.
 
@@ -186,9 +202,38 @@ Pairs the product already has are reported once, as errors of the product part. 
 
 The source is read, not run. A class body is read as if every branch of an `if` in it ran, so an attribute a mixin adds only under a runtime condition can be reported as a collision the boot would not raise. A decorator the check does not know is taken to keep the `@typing.override` mark.
 
+### Phase 5. Menus
+{: #phase-5-menus }
+
+`[tool.splent.layout.menu]` hides and orders [menu entries](/framework/menus-and-shells#the-products-hide-and-order) by key, and the shell ignores a key no entry has. So a typo, or a feature that left the product, hides nothing and nobody is told. The phase finds those keys.
+
+The entries exist only once every feature's `init_feature` has run, so the phase builds the product's app, as the boot does, in a process of its own, and asks the framework's `unknown_menu_keys`. It reads the table the command read, so `--pyproject` applies here too. A table that names no key passes without building anything.
+
+```
+  5. Menus  (layout keys, splent product:validate --only menus)
+     ℹ️  Checked in my_first_app_web, where the product's features are installed
+     ℹ️  mailhog has an entry in dev only, from splent_feature_mailhog (features_dev)
+     ⚠️  explroe (hide) has no entry: no feature of the product registers it
+     ✅ No errors (the warnings above fail with --strict)
+```
+
+| Finding | Without `--strict` | With `--strict` |
+|---------|--------------------|-----------------|
+| Every key has an entry | `✅ Every key [tool.splent.layout.menu] names has an entry (<n> keys)` | The same |
+| A key no feature of the product registers | A warning, `<key> (hide) has no entry` | An error |
+| A key only the features of `features_dev`, or only those of `features_prod`, register | A note, `<key> has an entry in dev only, from <features> (features_dev)`, never counted against the product, since that is what it declares | The same |
+| A key no feature read registers, while a feature that may register it has no local copy | A warning, `<key> (hide) was not checked: no feature read registers it, and <feature> has no local copy to read` | An error |
+| The app could not be built | A warning, `The menu keys were not checked, <why>` | An error |
+| A table the boot refuses, such as `hide` that is not a list of keys | An error, `[tool.splent.layout.menu]: <reason>`, since the product would not start | The same |
+
+The app is built for the current `SPLENT_ENV`, so the features of the other environment's list are read from their source instead, for the keys their `register_menu_item` and `register_user_menu_item` calls name. That is how a key of mailhog, a development feature, is told apart from a typo.
+
+Building the app imports every feature, and the CLI container does not install the features' packages. When the app cannot be built there for a package it lacks, the phase runs again in the product's web container, `<product>_web`, if it is up, and says so with `Checked in <product>_web`. If it is not, the warning names the package and asks for `splent product:up --dev`. The CLI installed in that container has to be 1.37.0 or later, or the warning says it cannot check the keys, and a build that takes longer than five minutes is given up with a warning too.
+
 ## Requirements
 
 - A selected product (`SPLENT_APP`).
+- For phase 5, when the product's table names keys, an app that builds: where the command runs, or in the product's web container.
 
 ---
 
