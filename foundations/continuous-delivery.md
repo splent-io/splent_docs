@@ -85,7 +85,7 @@ A product of a line is a configuration of released features, and SPLENT delivers
 
 SPLENT and DevOps serve each other in two ways.
 
-- **DevOps for the line.** On every push, continuous integration resolves the releases the product pins, checks the selection against the line's UVL model, checks that the features' contracts, refiners and dependencies agree, lints the product's code and runs the features' tests in that configuration. A new feature release arrives as a pull request with the newer combination resolved by pip, checked against the model, and the migrations it brings listed.
+- **DevOps for the line.** On every push, continuous integration resolves the releases the product pins, checks the selection against the line's UVL model, checks that the features' contracts, refiners and dependencies agree, looks for Keenthemes code in the product and its features, lints the product's code and runs the features' tests in that configuration. A new feature release arrives as a pull request with the newer combination resolved by pip, checked against the model, and the migrations it brings listed.
 - **The line for DevOps.** Deploying itself is a feature of the line. A product that selects `autodeploy` gets the agent, its settings and a Deployments page in its admin panel. A product that does not is deployed by hand. The UVL decides, as it does for everything else a product has.
 
 ## Continuous integration
@@ -94,10 +94,12 @@ SPLENT and DevOps serve each other in two ways.
 
 | Workflow | When | What it does |
 |----------|------|--------------|
-| `splent-validate.yml` | Every push to `main`, every pull request | Three jobs. `validate` runs `product:resolve --prod --strict`, then `product:validate`, then `product:build --no-image`, and fails when the build changes the versioned `deploy/`, `docker/requirements.lock`, `splent.contracts.json` or `docker/spl/`. A product that fails is not a valid product of its line. `lint` runs [`splent lint --target app`](/cli/testing/linter) on the product's own code with the Ruff the CLI pins. `test` runs the features' tests in this configuration once `validate` passes, see [below](#the-features-tests) |
+| `splent-validate.yml` | Every push to `main`, every pull request | Three jobs. `validate` runs `product:resolve --prod --strict`, then `product:validate`, then `product:build --no-image`, and fails when the build changes the versioned `deploy/`, `docker/requirements.lock`, `splent.contracts.json` or `docker/spl/`. Then it resolves the features of development too, `product:resolve --dev --strict`, after the build so that the build sees the production set alone, and runs [`check:vendor`](/cli/check/vendor), which fails on Keenthemes (Metronic) code in the product or in any feature it pins. A product that fails is not a valid product of its line. `lint` runs [`splent lint --target app`](/cli/testing/linter) on the product's own code with the Ruff the CLI pins. `test` runs the features' tests in this configuration once `validate` passes, see [below](#the-features-tests) |
 | `splent-upgrade.yml` | On a schedule, Mondays at 06:00 UTC unless `upgrade_schedule` under `[tool.splent.ci]` says otherwise | `feature:upgrade --yes`. When the pins change it pushes them to the branch `splent/feature-upgrades` and opens a pull request with the upgrade plan |
 
 Neither workflow releases or deploys. The features are public, so the runner clones them anonymously and over HTTPS (`SPLENT_CLONE_TRANSPORT=https`).
+
+The fifth phase of `product:validate` builds the product's app to check the keys of `[tool.splent.layout.menu]`, and the validate job installs no feature's packages, so there the app usually does not build. When the table names keys, the phase then warns that they were not checked, which does not fail the job. Check them where the product runs, with `splent product:validate --only menus --strict` (see [Phase 5. Menus](/cli/product/validate#phase-5-menus)).
 
 ### The features' tests
 {: #the-features-tests }

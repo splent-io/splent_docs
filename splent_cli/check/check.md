@@ -24,3 +24,4 @@ Read-only checks of credentials, services, infrastructure and the active product
 | [check:deps](/cli/check/deps) | Feature imports against the UVL constraints |
 | [check:contracts](/cli/check/contracts) | Contracts and UVL constraints tell the same story |
 | [check:releases](/cli/check/releases) | Forge and PyPI divergence across the workspace |
+| [check:vendor](/cli/check/vendor) | No Keenthemes (Metronic) code in the product or its features |
