@@ -30,7 +30,7 @@ The framework's fixtures create the app and reset the database. A feature adds i
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 ```
 
-They share a `_reset_db()` helper that drops and recreates every table with foreign key checks off.
+They share a `_reset_db()` helper that, with foreign key checks off, drops every table of the test database, then creates the app's. The test database is shared by the product's tests and by the [neutral app](/cli/feature/test#the-neutral-app) of a feature, which loads only a few features, so a table only the product knows would otherwise keep the rows its last test left, pointing at ids the reset hands out again. `splent_migrations` stays. Before framework 1.23 only the app's own tables were reset.
 
 ### `test_app` (session scope)
 

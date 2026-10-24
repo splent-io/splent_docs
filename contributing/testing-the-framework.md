@@ -36,7 +36,7 @@ Import all fixtures in your feature's `conftest.py`.
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 ```
 
-All fixtures share a `_reset_db()` helper that disables MariaDB FK checks during drop, so cross-feature FK references don't block table cleanup.
+All fixtures share a `_reset_db()` helper that disables MariaDB FK checks during drop, so cross-feature FK references don't block table cleanup. It drops every table of the test database, not only the app's: the database is shared with apps that load other features (a product, a feature's neutral app), and a table the app does not know would keep rows pointing at the ids the reset hands out again.
 
 ```python
 def _reset_db():
@@ -44,6 +44,10 @@ def _reset_db():
     with db.engine.connect() as conn:
         conn.execute(text("SET FOREIGN_KEY_CHECKS=0"))
         db.metadata.drop_all(bind=conn)
+        quote = conn.dialect.identifier_preparer.quote
+        for name in inspect(conn).get_table_names():
+            if name != SPLENT_MIGRATIONS_TABLE:
+                conn.execute(text(f"DROP TABLE {quote(name)}"))
         conn.execute(text("SET FOREIGN_KEY_CHECKS=1"))
         db.metadata.create_all(bind=conn)
         conn.commit()
