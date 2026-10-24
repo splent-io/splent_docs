@@ -51,12 +51,12 @@ The app is the product's, built with its testing configuration, and it keeps its
 
 | What | In the test app |
 |------|-----------------|
-| `PROTECTED_UPLOADS_DIR` | `<store>/protected_uploads`, whatever the product's `.env` or the container's environment says. A folder the app's config names for it is replaced too |
+| `PROTECTED_UPLOADS_DIR` | `<store>/protected_uploads`, whatever the product's `.env` or the container's environment says. The app's config for it is left empty, as in development, so the environment decides when a file is written |
 | `UPLOADS_DIR` | `<store>/uploads`, where uploads wait (auth's `temp/<user id>`) |
 | The instance folder | `<store>/instance`, where protected uploads go when `PROTECTED_UPLOADS_DIR` is empty |
 | The static folder | `<store>/static`, whose entries link to the product's, but for `uploads`, which is empty |
 
-Before framework 1.23 the test app kept the product's: a test that removed a dataset sent the development app's files of the same id to the trash, since the test database repeats the ids. A test that wants a folder of its own still sets the variable (`monkeypatch.setenv("PROTECTED_UPLOADS_DIR", str(tmp_path))`).
+Before framework 1.23 the test app kept the product's: a test that removed a dataset sent the development app's files of the same id to the trash, since the test database repeats the ids. The store is a default. A test that wants a folder of its own sets the variable (`monkeypatch.setenv("PROTECTED_UPLOADS_DIR", str(tmp_path))`), per test against the session's app, or before it builds an app, and that folder wins: one set before the app is built, to a value neither the process started with nor the product's `.env` gave, is kept, and the app's config says it.
 
 ### `test_client` (function scope)
 
