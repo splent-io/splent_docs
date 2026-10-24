@@ -190,7 +190,7 @@ When the signal is not defined yet (the producer loads later, or is not installe
 
 ## The account signals of auth
 
-`splent_feature_auth` defines two signals through which other features take part in an account's life without auth knowing about them.
+`splent_feature_auth` defines five signals through which other features take part in an account's life without auth knowing about them.
 
 ### `user-registered` and e-mail confirmation
 
@@ -249,6 +249,38 @@ Deactivate the account instead, or remove those records first.
 ```
 
 The admin panel's generic delete gives the same advice for any record with an `active` column. Deactivating keeps the account's records readable, which is what most cases want.
+
+### `user-password-changed`, `user-disabled` and `user-enabled`
+
+Sent like `user-deleting`, from a `before_flush` listener on the database session, with `user` and `session`, so every way the change is made counts: a reset link, My account, the accounts screen, the admin panel's generic CRUD, the terminal. They need auth 1.25.0. A bulk `query.update()` bypasses the session and is not announced.
+
+| Signal | Sent when | Not sent |
+|--------|-----------|----------|
+| `user-password-changed` | An account that had a password of its own gets a new hash, or loses it (`set_unusable_password`) | A first password on an account whose password nobody knew (a provider opened it, `has_usable_password` was false), which is no sign an old one leaked. The same hash written back by a form that posts every column |
+| `user-disabled` | `disabled_at` goes from nothing to a time | An account created switched off. A switched-off account stamped again |
+| `user-enabled` | `disabled_at` goes from a time back to nothing | |
+
+A receiver writes through `session` and never commits, so its rows go in the same transaction as the change and a rollback undoes both. Work outside the database, a mail, waits for the commit: a task enqueued there with `splent_framework.tasks.enqueue` waits for it and is dropped on a rollback.
+
+### Service accounts
+
+`User.is_service_account` (auth 1.25.0) marks an account a program signs in with, a marketplace's client or a CI job, rather than a person. Only an administrator sets it, on the accounts screen or the admin panel's generic CRUD, or the terminal (`splent feature:auth set-service-account EMAIL [--off]`).
+
+auth treats it like any other account and announces what happens to it like any other. A receiver that would cut a program off spares it, since a password reset or a switch off meant for the person who runs the program must not break the program.
+
+```python
+from splent_framework.signals.signal_utils import connect_signal
+
+from splent_io.splent_feature_apikeys.models import ApiToken, utcnow
+
+
+@connect_signal("user-password-changed", "splent_feature_apikeys")
+def revoke_tokens(sender, user, session, **kwargs):
+    if user.is_service_account:
+        return
+    for token in session.query(ApiToken).filter_by(user_id=user.id, revoked_at=None):
+        token.revoked_at = utcnow()
+```
 
 ---
 
