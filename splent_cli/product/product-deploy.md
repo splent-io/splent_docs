@@ -192,6 +192,51 @@ The deploy reads whether the product deploys the nginx feature (`features` or `f
 
 An nginx feature older than v1.4.0 still adds the TLS front to `X-Forwarded-For`, so behind one the app takes the front for the client, and the deploy says to upgrade it. Without the nginx feature a number above `1` is left alone.
 
+### One canonical host
+{: #one-canonical-host }
+
+A site reached by more than one name should answer by one, so that the links it mails, the OAuth callbacks and the addresses a search engine keeps all name the same host, and so that a forged `Host` never gets into a reset link. Three settings in `deploy/.env` do it.
+
+| Variable | Set by | Does |
+|----------|--------|------|
+| `NGINX_SERVER_NAME` | the [nginx feature](https://git.splent.io/splent-io/splent_feature_nginx) | The name nginx serves the site by. A `default_server` closes the connection of any other `Host` (444) |
+| `NGINX_REDIRECT_SERVER_NAMES` | the nginx feature, after 1.4.0 | The site's other names (the bare domain of a `www.` site), sent with a 301 to the first name of `NGINX_SERVER_NAME`, path and query included |
+| `SERVER_NAME` | the product | The public host in the app. Flask builds every absolute link with it, inside a request too |
+
+nginx forwards the `Host` the request matched, never an `X-Forwarded-Host` a client sent through the TLS front, so the app only hears a name of `NGINX_SERVER_NAME`. The app can check again with Flask's `TRUSTED_HOSTS`: a request with any other `Host` gets a 400 and no page. Since Flask 3.1, `SERVER_NAME` no longer limits which hosts are routed, so it takes both. The framework sets neither, and a product sets them in the production class of its `config.py`. `uvlhub_splent` takes them from the environment, with `TRUSTED_HOSTS` defaulting to `SERVER_NAME` and `localhost`, which `product:deploy`'s own probe uses inside the container:
+
+```python
+class ProductionConfig(BaseProd):
+    def __init__(self):
+        super().__init__()
+        self.SERVER_NAME = os.environ["SERVER_NAME"]
+        self.TRUSTED_HOSTS = [self.SERVER_NAME, "localhost"]
+```
+
+`/healthz` and `/readyz` are answered before Flask and take any `Host`, so Docker's healthcheck and the autodeploy agent are not affected.
+
+### Backups
+{: #backups }
+
+[`splent_feature_backup`](https://git.splent.io/splent-io/splent_feature_backup) takes the backups a deployment needs to survive the loss of its host: a consistent `mariadb-dump` of the database and a tar of every storage root (`BACKUP_PATHS`, the protected uploads directory by default), with one stamp, each part encrypted with [age](https://age-encryption.org) to public keys whose private halves never reach the server, sent to a directory mounted from another machine or to an S3-compatible bucket (`BACKUP_DESTINATION`), and pruned by `BACKUP_RETENTION_DAYS`. Its commands run in the web container, as the app's user.
+
+```bash
+docker exec -u splent <product>_web_deploy splent feature:backup run --tag daily
+docker exec -u splent <product>_web_deploy splent feature:backup verify
+ssh <server> 'docker exec -i -u splent <product>_web_deploy splent feature:backup restore latest --identity-file -' < backup.key
+```
+
+`verify` checks every row that names a file (`BACKUP_VERIFY_FILES`, such as `Hubfile.get_full_path:size`) against the disk. `restore` is the drill: it restores into a scratch database and directory, runs the same check there, and removes both. Over the live database and files it takes `--live --yes`, in a one-off container of the web service with the web container stopped. A cron line on the host takes the daily backup, and the autodeploy agent takes one before every deploy. Elasticsearch is not backed up: it is derived from the database and the files, and is rebuilt after a restore.
+
+Every storage root has to be the target of a named volume, or its files live in the container's layer and go with it on the next deploy. The product's `docker-compose.prod.yml` gives the app the path from the same expression as the mount, so the two cannot disagree:
+
+```yaml
+environment:
+  PROTECTED_UPLOADS_DIR: ${PROTECTED_UPLOADS_DIR:-/workspace/<product>/protected_uploads}
+volumes:
+  - <product>_web_deploy_protected_uploads:${PROTECTED_UPLOADS_DIR:-/workspace/<product>/protected_uploads}
+```
+
 ### HTTPS and cookies
 {: #https-and-cookies }
 

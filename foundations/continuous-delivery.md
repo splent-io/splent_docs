@@ -66,8 +66,8 @@ A product of a line is a configuration of released features, and SPLENT delivers
 
   <rect x="628" y="24" width="112" height="128" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
   <text x="684" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="var(--fg-strong)">Running</text>
-  <text x="684" y="108" text-anchor="middle" font-size="12" fill="var(--fg-muted)">Migrations</text>
-  <text x="684" y="126" text-anchor="middle" font-size="12" fill="var(--fg-muted)">applied at start</text>
+  <text x="684" y="108" text-anchor="middle" font-size="12" fill="var(--fg-muted)">Migrated once,</text>
+  <text x="684" y="126" text-anchor="middle" font-size="12" fill="var(--fg-muted)">ready on /readyz</text>
 
   <path d="M 520 156 v 30 H 564 v -26" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#cd-arrow-1)"/>
   <text x="542" y="208" text-anchor="middle" font-size="12" fill="var(--fg)">Does not start, so the previous</text>
@@ -236,15 +236,16 @@ With it, `docker compose up` on the host, or `product:deploy`, pulls the image i
 
 ## Automatic deployment
 
-`splent_feature_autodeploy` adds an agent container to the production stack. It holds the Docker socket, publishes no port, and answers only on the deployment's own network, to requests that carry the shared secret. Every few minutes it checks the channel, and when `stable` points to a new image it deploys it.
+`splent_feature_autodeploy` adds an agent container to the production stack. It holds the Docker socket, the only container of the product that does, publishes no port, and answers only on the deployment's own network, to requests that carry the shared secret. Every few minutes it checks the channel, and when `stable` points to a new image it deploys it.
 
-1. **Pull** the channel image. When it is the image the web container already runs there is nothing to do.
+1. **Pull** the channel image. When it is the image the web container already runs there is nothing to do. Otherwise the image is named by its digest from now on, which no push can move. The agent refuses to follow `:latest`, or a name without a tag.
 2. **Skip** an image that failed before, until the channel points elsewhere. Honour the pause switch and the update window.
-3. **Back up** the database with `mariadb-dump`, inside the database container, with the credentials that container holds. No complete dump, no deploy.
-4. **Swap** the web container for one on the new image, with the same name, environment, labels, mounts, ports, networks, restart policy and healthcheck. The old one is renamed and stopped, not removed.
-5. **Wait** for the new container to be healthy. It applies every new migration of every feature as it starts, so the healthcheck covers the migrations too.
-6. **Keep** it when it is healthy, and record which features changed version.
-7. **Roll back** when it is not. The new container goes, the database is dropped and restored from the backup, the previous container is renamed back and started, and the image is held so it is never tried again.
+3. **Back up.** When the product has `splent_feature_backup`, its encrypted off-host backup runs in the web container first. Then the agent dumps the database with `mariadb-dump`, inside the database container, with the credentials that container holds: that dump is the one a rollback restores. No complete backup, no deploy.
+4. **Swap** the web container for one on the new image's digest, with the same name, environment, labels, mounts, ports, networks, restart policy and healthcheck. The old one is renamed and stopped, not removed.
+5. **Migrate**, once, in a one-off container of the new image with the web container's environment and mounts, while neither version serves.
+6. **Wait** for the new container's `/readyz` to answer 200, asked by its name on the product network. An image whose framework has no `/readyz` (before 1.22.0) is judged by its healthcheck.
+7. **Keep** it when it is ready, and record which features changed version.
+8. **Roll back** when the migration fails or the new version is not ready. The new container goes, the previous one is renamed back and started, and the image is held so it is never tried again. The database goes back to the dump when the migration failed (MariaDB commits DDL as it goes, so a failed migration can leave half of it behind) or when it changed the schema, which the agent tells by a fingerprint of every table's columns and every migration revision taken before the deploy. An unchanged schema stays, so nothing written while the new version tried to start is lost.
 
 The agent records each step, so an agent stopped in the middle of a deploy finishes or undoes it when it starts again.
 
@@ -267,8 +268,11 @@ The feature declares its settings in `[tool.splent.config]`, so they reach `depl
 | `AUTODEPLOY_IMAGE` | empty, `SPLENT_IMAGE` is used | The channel to follow |
 | `AUTODEPLOY_INTERVAL` | `300` | Seconds between checks, 30 at least |
 | `AUTODEPLOY_WINDOW` | empty, any time | `HH:MM-HH:MM` in UTC. A window may wrap past midnight |
-| `AUTODEPLOY_HEALTH_TIMEOUT` | `600` | Seconds a new version has to become healthy, migrations included |
-| `AUTODEPLOY_KEEP_BACKUPS` | `5` | Database backups kept |
+| `AUTODEPLOY_HEALTH_TIMEOUT` | `600` | Seconds the migrations get, and then the new version to become ready |
+| `AUTODEPLOY_MIGRATE_COMMAND` | `splent db:upgrade` | What the one-off migration container runs. `off` leaves the migrations to the new container's start, and a rollback then always restores the database |
+| `AUTODEPLOY_READY_PATH` | `/readyz` | The readiness probe, on `AUTODEPLOY_WEB_PORT` (`5000`). `off` waits for the healthcheck alone |
+| `AUTODEPLOY_BACKUP_COMMAND` | `auto` | The off-host backup before a deploy: `splent_feature_backup`'s when the product has it, `off`, or a command of your own |
+| `AUTODEPLOY_KEEP_BACKUPS` | `5` | Rollback dumps kept, on the host |
 | `AUTODEPLOY_REGISTRY_USER`, `AUTODEPLOY_REGISTRY_TOKEN` | empty | For a private registry |
 | `AUTODEPLOY_SECRET` | empty, required | Shared by the web container and the agent. `docker compose up` refuses to start until it is set. `product:deploy` offers a random one, and `--ci` generates it |
 
@@ -292,7 +296,7 @@ Whoever holds the Docker socket is root on the host. The agent runs no code it i
 | Accepting them | A person merges the pull request |
 | Publishing a version | A person runs `product:release` |
 | Deploying it | The agent, inside the update window, or at once when somebody asks |
-| Undoing a version that does not start | The agent, database included |
+| Undoing a version that does not start | The agent, database included when the deploy changed it |
 
 ## See also
 
