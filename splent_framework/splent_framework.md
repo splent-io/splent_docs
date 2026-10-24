@@ -125,6 +125,12 @@ splent_framework/
 │   └── model_extender.py          apply_model_mixin
 ├── admin/
 │   └── registry.py                register_admin_resource, AdminResource
+├── audit/
+│   └── __init__.py                record_event, register_audit_recorder
+├── observability/
+│   └── __init__.py                report_degraded, register_degradation_reporter, request_id
+├── health/
+│   └── __init__.py                register_readiness_check, register_readiness_listener
 ├── settings/
 │   └── settings_schema.py         register_settings, get_config, setting_value
 ├── nav/
