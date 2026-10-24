@@ -47,6 +47,17 @@ def test_app():
 
 Use it when a data fixture needs the app, or a test needs its config.
 
+The app is the product's, built with its testing configuration, and it keeps its files in a temporary store of the test process, removed when the process ends, never where the product keeps them:
+
+| What | In the test app |
+|------|-----------------|
+| `PROTECTED_UPLOADS_DIR` | `<store>/protected_uploads`, whatever the product's `.env` or the container's environment says. A folder the app's config names for it is replaced too |
+| `UPLOADS_DIR` | `<store>/uploads`, where uploads wait (auth's `temp/<user id>`) |
+| The instance folder | `<store>/instance`, where protected uploads go when `PROTECTED_UPLOADS_DIR` is empty |
+| The static folder | `<store>/static`, whose entries link to the product's, but for `uploads`, which is empty |
+
+Before framework 1.23 the test app kept the product's: a test that removed a dataset sent the development app's files of the same id to the trash, since the test database repeats the ids. A test that wants a folder of its own still sets the variable (`monkeypatch.setenv("PROTECTED_UPLOADS_DIR", str(tmp_path))`).
+
 ### `test_client` (function scope)
 
 A Flask test client with a **clean database for every test**.
