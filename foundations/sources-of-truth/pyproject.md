@@ -193,6 +193,17 @@ splent_feature_notes = "splent-feature-notes-alice"
 
 [`feature:attach`](/cli/feature/attach) writes the entry when the attached version's `[project].name` differs. [`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) remove it.
 
+### What the product's own tests are handed
+
+`[tool.splent.test]` names the variables of the caller's environment the product's own tests need, such as the address of a server the caller started for them. [`product:test`](/cli/product/test#what-the-own-tests-are-handed) hands them over, into the web container too.
+
+```toml
+[tool.splent.test]
+env = ["MIGRATION_V2_TEST_*"]
+```
+
+Each entry is a variable's name or a prefix ending in `*`. `SPLENT_*` and `MARIADB_*` are never handed over.
+
 ### Commands that edit it
 
 [`feature:add`](/cli/feature/add), [`feature:attach`](/cli/feature/attach), [`feature:detach`](/cli/feature/detach), [`feature:remove`](/cli/feature/remove), [`feature:pin`](/cli/feature/pin), [`feature:unlock`](/cli/feature/unlock), [`feature:rename`](/cli/feature/rename), [`product:configure`](/cli/product/configure) and [`product:auto-require`](/cli/product/auto-require) write the product's `pyproject.toml` for you. [`feature:upgrade`](/cli/feature/upgrade) writes its pins, and [`product:build`](/cli/product/build) writes `[tool.splent.runtime]`. None of them rewrites the file. Each one edits only the entries it changes. Comments, blank lines, key order and quote style stay as they were, so the comments that explain each value of `[tool.splent.config]` survive any number of commands.
@@ -383,6 +394,7 @@ version = "1.35.0"
 | `[tool.splent.runtime]` | The production Dockerfile, `product:build`, `product:release` | The framework, CLI and gunicorn the image installs. `product:release` refuses a pin PyPI does not serve |
 | `[tool.splent.distributions]` | `feature:pip-install` | The PyPI name of a pinned feature published under another name |
 | `[tool.splent.config]` | `product:env --merge`, `product:build` | [Feature settings](/foundations/feature-settings) the product decides |
+| `[tool.splent.test]` | `product:test` | The variables of the caller's environment the product's own tests are handed |
 | `[tool.splent.contract]` | `feature:install`, `feature:remove`, `feature:detach`, `product:validate`, `product:build`, `export:puml` | The feature's public interface |
 | `[tool.splent.refinement]` | The framework, `product:validate`, `product:build` | What a refiner extends and overrides |
 | `[tool.setuptools]` | pip | Package discovery in the `src/` layout |

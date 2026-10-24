@@ -111,6 +111,34 @@ A product without a `tests/` folder runs its features' tests alone.
 
 They run through the hidden `product:test --own-tests`, which runs only the own tests of one product, the one `--product` names or else the active one. It refuses a second `--product` with `❌ --own-tests runs one product's tests. Pass one --product at most.`
 
+### What the own tests are handed
+{: #what-the-own-tests-are-handed }
+
+The exec into the web container carries `SPLENT_APP` and what pytest reads (`PYTEST_ADDOPTS`, `PYTHONDONTWRITEBYTECODE`), not the rest of your environment. A test that needs something only you have, such as a throwaway database server you started for it, names its variables in the product's `pyproject.toml`:
+
+```toml
+[tool.splent.test]
+# The migrator's tests use a server of their own, never the test database.
+env = ["MIGRATION_V2_TEST_*"]
+```
+
+```bash
+export MIGRATION_V2_TEST_DB_HOST=migv2_db MIGRATION_V2_TEST_DB_ROOT_PASSWORD=...
+splent product:test --own-tests
+```
+
+```
+     handing the tests MIGRATION_V2_TEST_DB_HOST, MIGRATION_V2_TEST_DB_ROOT_PASSWORD ([tool.splent.test] env)
+```
+
+- **Entries.** A variable's name, or a prefix ending in `*`. Anything else stops the run with `[tool.splent.test] env names '<entry>', which is neither a variable's name nor a prefix ending in *`.
+- **What goes.** The variables set in your environment that an entry matches, by name: Docker reads each value from the CLI's environment, so a password is not an argument of the exec. The run says their names, never their values.
+- **What never goes.** `SPLENT_*`, which the run sets itself, and `MARIADB_*`: the tests use the web container's database settings, so a variable of yours cannot point them at another database.
+- **Elsewhere.** In the web container and in the CI job that stands in for it, the tests already run in the whole environment.
+- **Nothing is started.** `product:test` hands over what you set. It starts no server, so a test that finds none skips or fails as it was written to.
+
+`feature:test`, and the features' half of `product:test`, are not handed them.
+
 ### Production safety
 
 A product counts as in production when `SPLENT_ENV=prod` is in its `docker/.env` or its running web container (`<product>_web`). One such product stops the whole run. The selected product does not matter unless it is one of those being tested.
