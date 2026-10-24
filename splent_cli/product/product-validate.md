@@ -133,16 +133,41 @@ splent product:validate --strict        # The menu keys must pass too
 
 | Phase | Checks | Fails when |
 |-------|--------|------------|
-| **1. Configuration** | The selection satisfies the UVL model | A mandatory feature is missing, an exclusion or a cross-tree constraint is broken |
+| **1. Configuration** | The selection, with the nodes the product's parameters select, satisfies the UVL model | A mandatory feature is missing, an exclusion or a cross-tree constraint is broken, a child is selected without its parent, or a parameter's value needs a feature the product lacks (see [below](#phase-1-configuration)) |
 | **2. Compatibility** | Route, blueprint, model and service collisions between the features' contracts, the version of each required feature against the specifier its contract gives, the list each feature is in, and the network its services join | Two features register the same route or blueprint name. The product pins a release of a feature below the floor another feature requires (see [Version floors](#version-floors)). A feature whose contract says `env = "dev"` sits in `features` or `features_prod`, so the production image would install it, or one that says `env = "prod"` sits in `features_dev`. A feature's compose file puts its services on the shared `splent_network` instead of `name: ${SPLENT_NETWORK:-splent_network}`, where the product's app cannot reach them. A feature named after a product (`auth_uvlhub`) is a warning |
 | **3. Dependencies** | The Python imports of the features respect the UVL constraints | A feature imports another without a UVL dependency |
 | **4. Refinement** | The product's refiners against each other and their bases | A declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
 | **5. Menus** | Every key `hide` and `order` name in `[tool.splent.layout.menu]` has a menu entry | A table the boot refuses. With `--strict`, also a key no feature registers and keys that could not be checked (see [below](#phase-5-menus)) |
-| **6. Parameters** | Every key of the product's `[tool.splent.config]` against the features that declare it | A value a feature's `[tool.splent.config_schema]` refuses, a required key left unset, a secret in the pyproject, a declaration that cannot be used, or a key no feature declares when every feature has a schema (see [below](#phase-6-parameters)) |
+| **6. Parameters** | Every key of the product's `[tool.splent.config]` against the features that declare it, and the model's parameter nodes against their schemas | A value a feature's `[tool.splent.config_schema]` refuses, a required key left unset, a secret in the pyproject, a declaration that cannot be used, or a key no feature declares when every feature has a schema. Where the model and the schemas disagree is a warning (see [below](#phase-6-parameters)) |
 
-The selection is `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset). The compatibility phase checks a pinned feature against the contract of its pinned version (the product's link, or the exact cache snapshot), never against an editable checkout of the same feature.
+The selection is `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset), and the nodes their parameters select. The compatibility phase checks a pinned feature against the contract of its pinned version (the product's link, or the exact cache snapshot), never against an editable checkout of the same feature.
 
 `product:derive` and `product:build` run phases 1, 2, the product part of phase 4 and the errors of phase 6 as their pre-flight. When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`.
+
+### Phase 1. Configuration
+{: #phase-1-configuration }
+
+The solver gets a full assignment: each node of the model is 1 or 0. A node is 1 when it is
+
+- the root, or a feature the product lists;
+- a node without a package that a parameter selects from the product's value (CLI 1.40.0 and later, see [In the feature model](/foundations/feature-settings#in-the-feature-model)). `captcha_on_signup {param 'CAPTCHA_PROTECTED_FORMS', value 'signup'}` is 1 when the product's `CAPTCHA_PROTECTED_FORMS` holds `signup`, or when it sets nothing and the default does;
+- an ancestor without a package of any of these, such as an abstract group (`session`, `plataforma`).
+
+An ancestor with a package is a feature like any other, and is 1 only when the product lists it. Up to CLI 1.39 one was added for its child, so a product that listed `orcid` and not `identities` passed, and could not load. Now the solver sees the child without its parent and the selection is not satisfiable.
+
+`--print-config` shows the assignment, the parameter nodes included.
+
+```
+     ✅ Feature selection is satisfiable (47 features)
+
+     captcha=1
+     captcha_image=1
+     captcha_on_login=0
+     captcha_on_reset=0
+     captcha_on_signup=1
+```
+
+A CLI that does not select parameter nodes leaves them at 0, so a model with a mandatory one, or with a constraint such as an `or` group under `captcha`, makes every product that selects the feature unsatisfiable. Release the CLI before publishing such a model.
 
 ### Version floors
 {: #version-floors }
@@ -253,12 +278,26 @@ A product decides values for its features in `[tool.splent.config]`. Before this
 | A key no selected feature declares (in its schema, its `[tool.splent.config]`, its contract or its `docker/.env.example`), that the framework does not read and the product's own source does not name | An error when every feature has a schema, a warning otherwise, since a feature without one may read it without declaring it |
 | A key of a feature without a schema | One note for all of them, never a failure |
 
+With the product's model at hand, the phase also compares the model's [parameter nodes](/foundations/feature-settings#in-the-feature-model) with the schemas of the product's features. The nodes of a feature the product does not select are left alone, since its schema is not read.
+
+| Finding | Result |
+|---------|--------|
+| A `uvl = true` parameter with no node in the model | A warning, `<KEY> (<feature>) has uvl = true and the model has no node for it` |
+| A choice of a `uvl = true` enum with no node | A warning: a product that chooses it selects nothing in the alternative |
+| A choice of a `uvl = true` list with no node | A note: a product naming it is not constrained by the model |
+| A node for a key its feature does not declare, declares without `uvl = true`, or a value the key does not accept | A warning naming the node |
+| A node with `value` and no `param` on itself or its parent, a parameter node with a package, or a bool's node with a `value` | A warning naming the node |
+| The nodes the product's values select | A note, `The parameters select captcha_on_signup (CAPTCHA_PROTECTED_FORMS = signup) in the model` |
+| No model, while a feature has a `uvl = true` parameter | A note that they were not compared |
+
 ```
   6. Parameters  ([tool.splent.config], splent product:validate --only params)
      ❌ MEDIA_MAX_UPLOAD_SIZE (media): expected a size (100M, 1G or a number of bytes), got '20 megas'
      ❌ CAPTCHA_PROTECTED_FORMS (captcha): expected a list of strings among signup, login, reset, contact, comment, careers, got 'newsletter' (not among the choices)
      ⚠️  MEDIA_PUBLIC_GALERY is declared by no feature of this product: a misspelt key, or one a feature without a schema reads without declaring it
      ℹ️  18 values not checked, their features have no [tool.splent.config_schema]: theme, auth, public, identities, apikeys, dataset and team
+     ℹ️  The model has no node for contact, comment and careers of CAPTCHA_PROTECTED_FORMS, so a product naming them is not constrained by it
+     ℹ️  The parameters select captcha_on_signup (CAPTCHA_PROTECTED_FORMS = signup) in the model
 ```
 
 The pre-flight of `product:derive` and `product:build` checks the features of the environment it derives or builds, and stops on the errors, which would stop the app at boot. It prints `params   <n> values fit the features' schemas`.

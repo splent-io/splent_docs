@@ -208,7 +208,7 @@ The table is read without building the app, by the framework at boot and by the 
 | `required` | `true` when a value has to be supplied. It has no default then, and `"<SET>"` in `[tool.splent.config]` reads as none |
 | `bind` | When the value is decided: `derivation` (the default), `deploy` (the default of a `secret`) or `runtime` |
 | `items` | What the items of a `list` or the values of a `map` are: `str` (the default), `int`, `float`, `bool` or `url` |
-| `uvl` | `true` for a `bool`, an `enum` or a `list` with choices a feature model may select. Read and kept, not yet used |
+| `uvl` | `true` for a `bool`, an `enum` or a `list` with choices whose value constrains other features, so the SPL's model reflects it, see [In the feature model](#in-the-feature-model) |
 | `label`, `help` | What the settings panel shows |
 
 A field the table does not know, a type that does not exist, `choices` on an `int` or a default the type refuses stops the boot and fails `product:validate`, naming the key.
@@ -257,6 +257,17 @@ splent_feature_media cannot start with these values:
 
 Only a `runtime` key's environment value is logged and passed over instead, since the panel can still correct it. A `required` key that nobody sets stops the start too, except a `runtime` one. In a built image the schema comes from [`splent.contracts.json`](/cli/product/build#splentcontractsjson).
 
+### Adding a schema to a feature
+{: #adding-a-schema-to-a-feature }
+
+Since the boot puts the resolved value in `app.config` after `inject_config`, three things in a feature's own code change meaning once it has a schema.
+
+- **A value worked out from another.** `inject_config` reads the environment, and the product's value may differ from it (a `docker/.env` merged before the product changed). Work the second value out in `init_feature`, from `app.config`: media raises `MAX_CONTENT_LENGTH` to the resolved `MEDIA_MAX_UPLOAD_SIZE` there, and auth sets `REMEMBER_COOKIE_DURATION` from `AUTH_REMEMBER_DAYS`. A framework without schemas runs `init_feature` after `inject_config` too, so the same code serves both.
+- **Every key is in `app.config`.** A key `inject_config` set only when the environment had it is now there with its default, so `config.get('KEY', 'both')` gets the default, not `'both'`. Write the real default in `[tool.splent.config]` (theme's `SITE_BRAND_MODE = "both"`), or read it with `or` (`config.get('KEY') or 'both'`). An empty string is not a valid `enum`, `int` or `bool`, so a key whose empty value meant "the default" gets that default written out.
+- **The value is the one the product wrote.** A trailing slash `inject_config` used to strip, or a word it used to lower, reaches `app.config` as written. Normalise where it is read (identities strips the slash of `OAUTH_REDIRECT_BASE_URL` when it builds a link), or let a `pattern` refuse it.
+
+A key whose unset value means something no default can say, such as auth's `AUTH_REQUIRE_VERIFIED_EMAIL` (unset: ask whether a feature that confirms addresses is installed), is declared in the schema alone, without a line in `[tool.splent.config]`. A `bool` has no default then, and `app.config` holds None until the product or the environment sets it.
+
 ### Reading a parameter
 
 ```python
@@ -282,6 +293,52 @@ A key of `type = "secret"` is a credential whatever it is called.
 - A product that writes one in its `[tool.splent.config]` fails `product:validate`, and the app refuses to start with it. Set it in the deployment's `.env`.
 - It cannot be bound at `runtime`, where the panel would show it.
 - [`product:config`](/cli/product/config#secrets) masks it like a key whose name says `SECRET` or `TOKEN`, and `splent.contracts.json` carries its declaration without a default.
+
+### In the feature model
+{: #in-the-feature-model }
+
+Most parameters are the product's business alone. A few constrain the rest of the line: captcha on the sign-up form needs a product with a sign-up. A feature marks those with `uvl = true`, and the SPL's model gets nodes without a package that stand for their values. The nodes are matched by two attributes, never by their names, so the model's author names them for the reader.
+
+| Attribute | On | Means |
+|-----------|----|-------|
+| `param 'KEY'` | Any node without a package | The node belongs to the parameter KEY. For a `bool` it stands for `true`. For an `enum` or a `list`, a node with `param` and no `value` holds the choices, which are its children |
+| `value 'C'` | A node with `param`, or a child of one | The node is the choice C of that parameter |
+
+```uvl
+captcha {org 'splent-io', package 'splent_feature_captcha'}
+    alternative
+        recaptcha {org 'splent-io', package 'splent_feature_recaptcha'}
+        captcha_image {org 'splent-io', package 'splent_feature_captcha_image'}
+    or
+        captcha_on_signup {param 'CAPTCHA_PROTECTED_FORMS', value 'signup'}
+        captcha_on_login {param 'CAPTCHA_PROTECTED_FORMS', value 'login'}
+dataset {org 'splent-io', package 'splent_feature_dataset'}
+    mandatory
+        dataset_home_order {param 'DATASET_HOME_ORDER'}
+            alternative
+                home_newest {value 'newest'}
+                home_most_items {value 'items'}
+                home_most_rated {value 'rating'}
+
+constraints
+    captcha_on_signup => signup
+    home_most_rated => rating
+```
+
+A `list` is usually an `or` group, at least one of its choices, or an `optional` one; an `enum` is an `alternative`, exactly one; a `bool` is an `optional` child. A choice the line has no feature for can be left out of the model: a product naming it is not constrained by the model, and `product:validate` says so. An enum needs a node for every choice, since a product that chooses one without a node selects nothing in its alternative.
+
+Before the solver runs, [`product:validate`](/cli/product/validate#phase-1-configuration) (and the pre-flight of `product:derive` and `product:build`) selects the nodes the product's values select, from its `[tool.splent.config]`, else the feature's default:
+
+- a `bool`'s node when the value is `true`;
+- the `enum` choice that is the value, and the node that holds the choices with it;
+- each `list` choice the list holds.
+
+A parameter of a feature the product does not select selects nothing, and neither does a value the schema refuses, which phase 6 reports. Phase 6 also says where the model and the schemas disagree: a `uvl = true` parameter with no node, a node for a key or a value no schema declares.
+
+{: .important }
+> A CLI that does not read these nodes (up to 1.39) selects packages only and leaves every parameter node at 0, which makes a product with captcha unsatisfiable under the model above. Release splent_cli 1.40.0 before publishing a model with parameter nodes, and pin it in the products only after that.
+
+Strings, numbers and sizes stay out of the model. The SAT solver the CLI uses drops arithmetic constraints, so a range belongs in the schema, where phase 6 checks it.
 
 ### Changing a schema
 

@@ -200,13 +200,15 @@ constraints
 
 **Constraints.** Cross-tree constraints are dependencies between features. `profile => auth` means selecting `profile` requires `auth`. `product:validate` enforces them before derivation.
 
+**Parameter nodes.** A node with a `param` attribute and no package stands for a value of a feature's parameter, `captcha_on_signup {param 'CAPTCHA_PROTECTED_FORMS', value 'signup'}`. `product:validate` selects it from the product's `[tool.splent.config]` before solving, so `captcha_on_signup => signup` holds a product that protects its sign-up to having one. Only the parameters a feature marks `uvl = true` get nodes, and a model with them needs splent_cli 1.40.0 or later. See [In the feature model](/foundations/feature-settings#in-the-feature-model).
+
 ---
 
 ## Who reads the UVL
 
 | Consumer | Reads | Why |
 |----------|-------|-----|
-| `product:validate` | The whole model | Checks the selection against every constraint with [Flamapy](https://www.flamapy.org), then checks contracts in load order |
+| `product:validate` | The whole model | Checks the selection, with the nodes the parameters select, against every constraint with [Flamapy](https://www.flamapy.org), then checks contracts in load order and the parameter nodes against the features' schemas |
 | `feature:order` | The tree and the constraints | Shows the topological load order, dependencies first |
 | `db:seed` | The tree and the constraints | Runs seeders in that order |
 | `splent_framework` (`FeatureLoadOrderResolver`) | The tree and the constraints | Orders feature registration at runtime |
