@@ -10,7 +10,7 @@ nav_order: 15
 # product:commands
 {: .no_toc }
 
-Lists the CLI commands the active product's features contribute. It boots the app and reads `app.extensions["splent_feature_commands"]`, which the framework fills while it loads the features.
+Lists the CLI commands the active product's features contribute, and the product's own. It boots the app and reads `app.extensions["splent_feature_commands"]`, which the framework fills while it loads the features, then the product's `commands` module (see [below](#how-a-product-contributes-commands)).
 
 ---
 
@@ -29,6 +29,14 @@ splent product:commands
            feature:mail test     --to EMAIL *      Send a test email to verify SMTP...
 
   2 command(s) from 1 feature(s).
+
+  Product Commands
+
+  Product   Command            Flags              Description
+  --------  -----------------  -----------------  ------------------------------
+  my_shop   product:reprice    --dry-run          Recompute every price from...
+
+  1 command(s) of my_shop's own.
 ```
 
 `Feature` is the short name, without `splent_feature_`. `Flags` lists each option with its value type, and `*` marks a required one.
@@ -66,6 +74,36 @@ The framework finds `commands.py` when it loads the feature, and the CLI exposes
 splent feature:mail test --to user@example.com
 splent feature:mail config
 ```
+
+## How a product contributes commands
+{: #how-a-product-contributes-commands }
+
+A product declares its own commands as a feature does: a `commands.py` in its package, `<product>/src/<product>/commands.py`, with a `cli_commands` list. Name them without a prefix. The CLI runs each one as `product:<name>`, in the product's app context, as a feature's.
+
+```python
+# my_shop/src/my_shop/commands.py
+import click
+
+
+@click.command("reprice")
+@click.option("--dry-run", is_flag=True, help="Say what would change.")
+def reprice(dry_run):
+    """Recompute every price from the catalogue."""
+    ...
+
+
+cli_commands = [reprice]
+```
+
+```bash
+splent product:reprice --dry-run
+```
+
+- **Built-ins win.** A product command named like one of the CLI's (`test` would be `product:test`) cannot be reached. `product:commands` says `⚠ my_shop has a command product:test, which is the CLI's own and wins: rename it to reach it.`, so a CLI release that adds a built-in never takes a product's command away unnoticed. A feature's `feature:<name>` works the other way round, because the CLI does not get to reserve a feature's name.
+- **When they are found.** Once the product's app is built, like a feature's commands. Asking for a built-in `product:*` command never imports the product's `commands.py`.
+- **From the CLI container.** Where the app does not build (a feature needs a package only the product's image has), a `product:<name>` the CLI cannot see runs in the product's web container, as `feature:<name>` does.
+- **A module that fails to import.** Its commands are missing, built-ins work, and `product:commands` says why: `⚠ my_shop's own commands are not available: my_shop.commands: No module named '...'`.
+- **`splent --help`** lists them under `Product Commands`.
 
 ## Special cases
 
