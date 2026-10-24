@@ -175,6 +175,8 @@ splent product:env --merge --dev
 
 A product that decides forty things about its features has usually copied defaults it agrees with.
 
+For the keys a feature declares in its schema, [`product:params`](/cli/product/params) shows the value each one resolves to and whether the default, the product or the environment decided it, without building the app.
+
 ---
 
 ## Typed parameters
@@ -334,6 +336,8 @@ Before the solver runs, [`product:validate`](/cli/product/validate#phase-1-confi
 - each `list` choice the list holds.
 
 A parameter of a feature the product does not select selects nothing, and neither does a value the schema refuses, which phase 6 reports. Phase 6 also says where the model and the schemas disagree: a `uvl = true` parameter with no node, a node for a key or a value no schema declares.
+
+[`product:missing`](/cli/product/missing), [`product:auto-require`](/cli/product/auto-require) and [`product:configure`](/cli/product/configure) select them the same way. None of them offers a parameter node as a feature: one that a constraint asks for is a value to set in `[tool.splent.config]`, and they say which. [`product:params`](/cli/product/params) shows the values in force and where each one comes from.
 
 {: .important }
 > A CLI that does not read these nodes (up to 1.39) selects packages only and leaves every parameter node at 0, which makes a product with captcha unsatisfiable under the model above. Release splent_cli 1.40.0 before publishing a model with parameter nodes, and pin it in the products only after that.

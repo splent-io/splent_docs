@@ -18,6 +18,7 @@ Commands that show the state of a product. They print its configuration and rout
 | Command | Description |
 |---------|-------------|
 | [`product:config`](/cli/product/config) | Show the resolved configuration with origin tracing |
+| [`product:params`](/cli/product/params) | Show each parameter of the product's features, its value and the layer it comes from |
 | [`product:routes`](/cli/product/routes) | Show all HTTP routes with feature attribution |
 | [`product:validate`](/cli/product/validate) | Validate product configuration against the SPL |
 | [`product:missing`](/cli/product/missing) | List features required by UVL but not declared |

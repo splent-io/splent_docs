@@ -86,10 +86,11 @@ The tree, and the order of the questions, follow the UVL model the product pins.
 2. Selects the mandatory features from the root down.
 3. Walks the tree and asks for each group, as its type says (see [Groups](#groups)).
 4. Propagates the constraints after every answer and shows what they select or block (see [Constraint propagation](#constraint-propagation)).
-5. Validates the configuration against the model with Flamapy's SAT solver. An unsatisfiable one is reported and nothing is written.
-6. Resolves a version for each selected feature (see [Versions](#versions)).
-7. Writes `features`, `features_dev` and `features_prod` under `[tool.splent]`, by the `env` each feature's contract declares, after a `pyproject.toml.bak` backup.
-8. Removes the old links in `<product>/features/`, so [`product:resolve`](/cli/product/resolve) creates them again.
+5. Selects the nodes of parameters the product's values select, and what they imply (see [Parameters](#parameters)).
+6. Validates the configuration against the model with Flamapy's SAT solver. An unsatisfiable one is reported and nothing is written.
+7. Resolves a version for each selected feature (see [Versions](#versions)).
+8. Writes `features`, `features_dev` and `features_prod` under `[tool.splent]`, by the `env` each feature's contract declares, after a `pyproject.toml.bak` backup.
+9. Removes the old links in `<product>/features/`, so [`product:resolve`](/cli/product/resolve) creates them again.
 
 Only the entries this command changes are edited. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended, and when the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any link is removed.
 
@@ -125,6 +126,19 @@ The rules run in a loop until nothing changes.
     ✓ redis  (auto-selected by dependency)
     ✗ session_filesystem  (blocked by constraint)
 ```
+
+### Parameters
+{: #parameters }
+
+A node with a `param` or a `value` attribute stands for a parameter of a feature, or one of its values, not for a feature ([In the feature model](/foundations/feature-settings#in-the-feature-model)). It has no package and is never asked about: a group of the values of a parameter gets no prompt, and a constraint never selects one, since only a value does. After the walk, the nodes the product's values select are selected, as [`product:validate`](/cli/product/validate) selects them: the product's `[tool.splent.config]`, else each feature's default, read from the feature's working copy or its newest release in the cache. What they imply comes with them (a home ordered by rating selects `rating`), and the summary marks them with the value that selected them.
+
+```
+    ✓ dataset
+      ✓ dataset_home_order
+        ✓ home_newest  (DATASET_HOME_ORDER = newest)
+```
+
+The command asks for no value. Change one in `[tool.splent.config]` and run it again; [`product:params`](/cli/product/params) shows the values in force. When the solver finds the configuration unsatisfiable, a value may need a feature the configuration leaves out, or a feature a value the product does not set.
 
 ### Versions
 {: #versions }

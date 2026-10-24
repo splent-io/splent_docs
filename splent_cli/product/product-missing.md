@@ -20,7 +20,19 @@ Lists the features the UVL model requires, through its `=>` constraints, that `p
 splent product:missing
 ```
 
-The selection it checks is the one `product:validate` checks, `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset).
+The selection it checks is the one `product:validate` checks, `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset), and the nodes of parameters the product's values select ([In the feature model](/foundations/feature-settings#in-the-feature-model)), so their constraints count too.
+
+A node of a parameter that a constraint asks for is a value to set, never a feature to add: it has no package.
+
+```
+Selected : app, auth, captcha, signup
+Values   : captcha_on_signup (CAPTCHA_PROTECTED_FORMS = signup)
+
+Missing dependencies detected:
+- signup requires captcha_on_login
+
+Values to set in [tool.splent.config]: CAPTCHA_PROTECTED_FORMS includes login
+```
 
 ## Options
 

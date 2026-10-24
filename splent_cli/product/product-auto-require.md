@@ -35,7 +35,7 @@ splent product:auto-require --yes
 ## What it does
 
 1. Reads the selection, `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset), as [`product:validate`](/cli/product/validate) does.
-2. Computes every feature the selection requires through `=>` constraints.
+2. Computes every feature the selection requires through `=>` constraints. The nodes of parameters the product's values select count as selected, as `product:validate` counts them. A node of a parameter the constraints ask for is not added, since it has no package: `Not added, values to set in [tool.splent.config]: CAPTCHA_PROTECTED_FORMS includes login` names the value instead.
 3. Builds each entry from the UVL metadata (`org`, `package`) as `org/package`, without a version. Pin it later with [`feature:attach`](/cli/feature/attach).
 4. Asks, unless `--yes`, backs up `pyproject.toml.bak`, and adds the entries to `[tool.splent].features`.
 
