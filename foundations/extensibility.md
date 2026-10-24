@@ -18,6 +18,7 @@ Features are self-contained, and products still need to change them. These mecha
 | [Refinement](/foundations/extensibility/refinement) | A feature that overrides services, templates or hooks of another, extends its models or adds routes |
 | [Admin resources](/foundations/extensibility/admin-resources) | A registry where a feature describes how its model appears in the admin panel |
 | [Service locator](/foundations/extensibility/service-locator) | Replaceable service classes, resolved at request time |
+| [Service interfaces](/foundations/extensibility/service-interfaces) | An interface a concrete parent declares and its providers implement: captcha's `CaptchaService`, dataset's `DepositionProvider` |
 | [Extension points](/foundations/extensibility/extension-points) | What a feature declares safe to override |
 | [Validation](/foundations/extensibility/validation) | The checks that stop invalid or colliding refinements, at startup and before it |
 
