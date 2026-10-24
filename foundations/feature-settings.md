@@ -283,7 +283,16 @@ if param("media", "MEDIA_PUBLIC_GALLERY"):
 {% raw %}{% if param('media', 'MEDIA_PUBLIC_GALLERY') %}…{% endif %}{% endraw %}
 ```
 
-The feature is its short name or its package name. `param()` returns the value the boot resolved, typed, and for a `runtime` key what the panel stored, when it holds something valid. A key the feature does not declare raises `LookupError`, so a misspelt parameter fails where it is read. `config.MEDIA_PUBLIC_GALLERY` and `app.config` keep working and hold the same value, without the panel.
+The feature is its short name or its package name. `param()` returns the value the boot resolved, typed, and for a `runtime` key what an administrator stored, when it holds something valid. A key the feature does not declare raises `LookupError`, so a misspelt parameter fails where it is read. `config.MEDIA_PUBLIC_GALLERY` and `app.config` keep working and hold the same value, without the panel.
+
+A `runtime` value reaches `SettingsService` two ways, and `param()` reads it whichever stored it, in this order:
+
+| Stored by | Under | Example |
+|-----------|-------|---------|
+| The settings panel, for a schema registered with `register_settings` | `<feature>_<field>`, the panel's key for the field that shadows the parameter | media's `MEDIA_PUBLIC_GALLERY`, field `public_gallery`: `media_public_gallery` |
+| An editor of the feature's own, through `SettingsService` | The parameter's key in small letters | The theme's Appearance editor keeps `SITE_NAME` as `site_name` |
+
+A field derived from the parameter is its key without the feature's prefix, so for a key that starts with its feature's name the two are one key. A feature with an editor of its own stores its parameters under their keys in small letters, and `param()` sees them without the feature registering a schema. Nothing stored, or an empty value, is the boot's value; a value the parameter refuses is logged and passed over.
 
 `register_settings("media", "Media", icon="folder")`, without fields, builds the panel from the `runtime` parameters: one field per key, named after it without the feature's prefix (`MEDIA_PUBLIC_GALLERY` is `public_gallery`), shadowing it, with its label, help and default. A `bool` is a switch, an `int` a number, an `enum` a select and the rest a line of text. Lists and maps have no field.
 

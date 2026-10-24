@@ -335,7 +335,7 @@ def init_feature(app):
 
 ## 6. Site config
 
-The theme builds one `site` object for templates. The name, tagline and logo come from the admin Appearance settings first (`site_name`, `site_tagline`, `site_logo`), then from `app.config["SITE_*"]`. The theme's own `config.py` fills `SITE_NAME`, `SITE_TAGLINE`, `SITE_LOGO`, `SITE_BRAND_MODE`, `SITE_LOGO_SIZE`, `SITE_BREADCRUMBS` and `THEME_TOKENS` from the environment, so a product sets them in `[tool.splent.config]`, and a value its own `config.py` sets wins. `SITE_LOGO` and `THEME_TOKENS` are read there from theme 0.14.0, and before it only a `config.py` could set them. The rest is read from `app.config`.
+The theme builds one `site` object for templates. The name, tagline and logo come from the admin Appearance settings first (`site_name`, `site_tagline`, `site_logo`), then from `app.config["SITE_*"]`. The Appearance editor stores each `runtime` parameter under its key in small letters, so `param('theme', 'SITE_NAME')` returns what it stored too (framework 1.23). The theme's own `config.py` fills `SITE_NAME`, `SITE_TAGLINE`, `SITE_LOGO`, `SITE_BRAND_MODE`, `SITE_LOGO_SIZE`, `SITE_BREADCRUMBS` and `THEME_TOKENS` from the environment, so a product sets them in `[tool.splent.config]`, and a value its own `config.py` sets wins. `SITE_LOGO` and `THEME_TOKENS` are read there from theme 0.14.0, and before it only a `config.py` could set them. The rest is read from `app.config`.
 
 ```toml
 [tool.splent.config]
