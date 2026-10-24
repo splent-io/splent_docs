@@ -463,6 +463,7 @@ register_template_hook("layout.scripts", auth_scripts)
 | `localized(raw, default="")` | `function` | `JinjaManager` global. A product-supplied string resolved against the active locale |
 | `feature_setting(feature, key)`, `feature_settings(feature)` | `function` | `JinjaManager` global. Admin-editable settings, panel value first, then the environment |
 | `has_endpoint(name)` | `function` | `JinjaManager` global. Whether an endpoint exists in this product |
+| `has_role(*roles, endpoint=None)` | `function` | `JinjaManager` global. Whether the signed-in account is active and has one of `roles`, or an access policy for `endpoint` lets it in, as `role_required` would. See [Access control](/framework/access-control#hide-a-link) |
 | `menu(section)`, `menu_sections()`, `user_menu()`, `user_menu_sections()` | `function` | `JinjaManager` global. The menu entries the account sees, see [Menus and shells](/framework/menus-and-shells) |
 | `shell(name)` | `function` | `JinjaManager` global. The layout of the `"app"`, `"public"` or `"login"` shell, for `{% raw %}{% extends shell('app') %}{% endraw %}` |
 | `csp_nonce()` | `function` | `JinjaManager` global. The request's Content-Security-Policy nonce |

@@ -110,6 +110,16 @@ def courses_sidebar_link():
 
 Pass the `endpoint` the link opens. Without it `has_role` reads the roles alone, and a link to a screen some policy opens to other accounts would be missing for them.
 
+A template asks the same function, a global of every template:
+
+{% raw %}
+```html
+{% if has_role('staff', 'admin', endpoint='courses.admin_courses') %}
+  <a href="{{ url_for('courses.admin_courses') }}">Courses</a>
+{% endif %}
+```
+{% endraw %}
+
 An entry of the [menu registry](/framework/menus-and-shells#who-sees-an-entry) needs none of this. `role_required` leaves the roles it asks for on the view, `required_roles(view)` reads them, and the menu asks `has_role` with them and the endpoint for every entry that names no roles of its own.
 
 ## Access policies
