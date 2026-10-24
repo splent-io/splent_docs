@@ -160,6 +160,46 @@ CREATE TABLE splent_migrations (
 
 It backs `db:status` and the other `db:*` commands. It is not the lifecycle state. `feature:status` and the migration guard of `feature:remove` and `feature:detach` read the state from `splent.manifest.json`, which `db:upgrade` and `db:rollback` keep in step with this table. A feature without a `migrations/` directory, such as `splent_feature_redis`, never appears here.
 
+### Taking over another feature's tables
+
+When one feature takes another's place, two merged into one or a product's
+feature brought into the catalog, the new one keeps the old one's tables as
+they are, with no data migration, and a database the old feature migrated
+stays at head. Each feature has its own version table, so the new one starts
+from an empty `alembic_<new feature>`: what keeps its first `db:upgrade` from
+creating the tables a second time is its first revision.
+
+- **Keep the revision id** of the old feature's revision that created them,
+  and its `down_revision` (`None` for a first revision). The new feature's
+  history then reads the same as the old one's.
+- **Make the script find what is there.** It creates a table, a column, an
+  index or a constraint only when the database lacks it (`sa.inspect(bind)`),
+  and records the revision either way. A database the old feature migrated
+  goes through it with no DDL; a new database gets the schema from it.
+- **Let the downgrade drop only what holds nothing.** When the upgrade
+  found the tables it recorded nothing, so the downgrade cannot tell a table
+  it created from one the old feature created and filled. It drops them when
+  they are empty and otherwise keeps them, with a warning.
+- **Declare the columns it adds to a third feature's table** as a model
+  extension (`[tool.splent.refinement.extends]`), as the old feature should
+  have, so the framework tags them and only the new feature's migrations
+  touch them.
+
+academic_profile kept `pu0001`, profile_uvlhub's revision of
+`user_profile.affiliation`, and uvl keeps `846acdf9eed2`, featuremodel's of
+`feature_model` and `hubfiles.feature_model_id`: both scripts check the
+schema first, and their tests run the upgrade on a database that has it and
+on one that does not.
+
+A product moves over in one change: it removes the old feature (its
+migrations are applied, so `feature:remove` asks for `--force`; **never**
+`db:rollback` the old feature while it is declared, since its downgrade drops
+the tables and their rows), declares the new one and runs `db:upgrade`. The
+old feature's row in `splent_migrations` is then an orphan, which
+`db:status` shows and `db:status --check` does not count; `db:rollback` of
+the undeclared feature removes that row and runs no downgrade. Its version
+table stays behind, harmless.
+
 ---
 
 ## Migration commands
