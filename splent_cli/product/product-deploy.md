@@ -84,7 +84,7 @@ splent product:deploy
   deploying my_first_app (prod)...
 
   health   waiting for app to respond...
-  health   HTTP 200
+  health   ready
 
   URL: http://localhost:5591
   done.
@@ -203,7 +203,7 @@ A site reached by more than one name should answer by one, so that the links it 
 | `NGINX_REDIRECT_SERVER_NAMES` | the nginx feature, after 1.4.0 | The site's other names (the bare domain of a `www.` site), sent with a 301 to the first name of `NGINX_SERVER_NAME`, path and query included |
 | `SERVER_NAME` | the product | The public host in the app. Flask builds every absolute link with it, inside a request too |
 
-nginx forwards the `Host` the request matched, never an `X-Forwarded-Host` a client sent through the TLS front, so the app only hears a name of `NGINX_SERVER_NAME`. The app can check again with Flask's `TRUSTED_HOSTS`: a request with any other `Host` gets a 400 and no page. Since Flask 3.1, `SERVER_NAME` no longer limits which hosts are routed, so it takes both. The framework sets neither, and a product sets them in the production class of its `config.py`. `uvlhub_splent` takes them from the environment, with `TRUSTED_HOSTS` defaulting to `SERVER_NAME` and `localhost`, which `product:deploy`'s own probe uses inside the container:
+nginx forwards the `Host` the request matched, never an `X-Forwarded-Host` a client sent through the TLS front, so the app only hears a name of `NGINX_SERVER_NAME`. The app can check again with Flask's `TRUSTED_HOSTS`: a request with any other `Host` gets a 400 and no page. Since Flask 3.1, `SERVER_NAME` no longer limits which hosts are routed, so it takes both. The framework sets neither, and a product sets them in the production class of its `config.py`. `uvlhub_splent` takes them from the environment, with `TRUSTED_HOSTS` defaulting to `SERVER_NAME` and `localhost`:
 
 ```python
 class ProductionConfig(BaseProd):
@@ -213,7 +213,7 @@ class ProductionConfig(BaseProd):
         self.TRUSTED_HOSTS = [self.SERVER_NAME, "localhost"]
 ```
 
-`/healthz` and `/readyz` are answered before Flask and take any `Host`, so Docker's healthcheck and the autodeploy agent are not affected.
+`/healthz` and `/readyz` are answered before Flask and take any `Host`, so Docker's healthcheck, the wait of `product:deploy` and the autodeploy agent, which all ask `/readyz`, are not affected. `/` is: with `TRUSTED_HOSTS` set it answers 400 to a request for `127.0.0.1`, which is why no probe asks it any more.
 
 ### Backups
 {: #backups }

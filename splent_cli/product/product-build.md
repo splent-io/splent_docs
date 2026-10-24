@@ -179,7 +179,7 @@ The product's `docker-compose.prod.yml` (or `docker-compose.yml`) merged with ev
 - **Ports as settings.** The web port becomes `${SPLENT_WEB_PORT:-<port>}` and the database port `${SPLENT_DB_PORT:-<port>}`, bound to loopback unless `SPLENT_DB_BIND_HOST` says otherwise.
 - **Web image.** When the product's releases publish an image, the web service runs `${SPLENT_IMAGE:-<registry>/<org>/<product>:stable}`. Otherwise it builds the image from the repository (`build:` with `..` as context). See [Running a published image](/cli/product/deploy#running-a-published-image).
 - **Required settings.** Each `# required` key is listed under `x-required`, so `docker compose up` refuses to start until it is set, and says which one is missing.
-- **Restart and health.** Every service without a restart policy gets `unless-stopped`. The web service gets a healthcheck (any answer below 500 on port 5000, after a 180 second start period), and a MariaDB service gets `SELECT 1`.
+- **Restart and health.** Every service without a restart policy gets `unless-stopped`. The web service gets a healthcheck, after a 180 second start period: the framework's `/readyz` on port 5000 answers 200, which it does when the database and the services the product declares answer (an app on a framework before 1.21, without `/readyz`, passes with any answer below 500 at `/`). A web healthcheck an older CLI wrote, which asked `/`, is replaced by this one; one the product wrote itself is kept. A MariaDB service gets `SELECT 1`.
 
 ```yaml
 name: my_first_app_deploy
