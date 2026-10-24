@@ -172,14 +172,24 @@ Every release comes from the forge, and is cloned into `.splent_cache` when it i
 
 The tests get nothing of the product's environment but its test database: `PATH` and the locale, `PYTEST_ADDOPTS`, the `MARIADB_*` settings of the database, and `SPLENT_ENV`. `WORKING_DIR` is the temporary directory and `SPLENT_APP` is `splent_neutral_app`. The `PYTHONPATH` holds the app and one copy of each feature, the feature under test first.
 
-Before any test runs, the command checks that the image of the product's container installs what every feature of the app asks for in `[project].dependencies`, since the image was built for the product's own features.
+The tests run in the product's web container, whose image installs the dependencies of the product's own features. When a feature of the app asks in `[project].dependencies` for a package the image does not have, or not at the version asked for (a feature the product does not declare yet, or a release that added one), the run installs it in a virtual environment of its own, in the same temporary directory, and runs pytest with it. The environment sees the image's packages, so pip adds only what is missing, and it is removed with the app. The image's `site-packages` is never written to, and the product's own tests never see what a neutral run installed.
 
 ```
-❌ The neutral app needs packages that uvlhub_splent's image does not
-   have at the version asked for:
-     stripe>=5 (payments needs it, not installed)
-   Install them in the container, or run the tests in a product
-   that declares the feature.
+  uvlhub_splent's image lacks what these need, so the run installs it in a
+  virtual environment of its own, removed after it:
+    pyrage>=1.2.0 (backup needs it, not installed)
+    boto3>=1.34 (backup needs it, not installed)
+```
+
+The install needs the package index, as the image build does; when pip cannot install them, the command stops with what pip said. SPLENT's own packages are never installed this way: the container has the workspace's copies of the framework, the CLI and the features, and one from the index would replace the copy under test. A feature that asks for a newer framework than the container's stops the run instead.
+
+```
+❌ The neutral app needs SPLENT packages that uvlhub_splent's container
+   does not have at the version asked for:
+     splent_framework>=1.23.0 (payments needs it, 1.22.0 is installed)
+   The container has the workspace's copies of them. Update the
+   working copy, or run the tests in a product that declares the
+   feature.
 ```
 
 A test of the neutral app that needs a feature it does not hold fails, or skips when the test says so (`pytest.skip("the product does not install signup")`). Add the feature to the contract when the feature cannot work without it, or name its working copy with `--with` for the run.

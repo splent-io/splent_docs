@@ -232,7 +232,7 @@ With `--neutral` and a product that declares the feature, the product's run come
   checks   tests OK
 ```
 
-The neutral app needs a running product all the same: the tests run in its web container, against its test database.
+The neutral app needs a running product all the same: the tests run in its web container, against its test database. A Python package the feature needs and the product's image lacks is installed for the run only, in a virtual environment of the run's own, so a new feature passes the gate before any product pins it.
 
 ### Choosing the version
 
