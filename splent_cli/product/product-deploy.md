@@ -164,12 +164,33 @@ The [optional settings](/foundations/sources-of-truth/env-files#optional-setting
 ### Behind a proxy
 {: #the-trusted-proxies-warning }
 
-Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies in front (`1` usually, `2` with the nginx feature behind a TLS front). Without it the app takes the proxy for the caller. Every visitor shares one address, so the login throttle counts them together, and the app does not see the `https` the proxy reports, so it builds `http://` links and leaves cookies without `Secure`. The deploy warns at the end while it is unset. `0` says nothing is in front and silences the warning. The deploy never sets it for you, since trusting a proxy that is not there lets any client forge its address.
+Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies whose `X-Forwarded` values reach the app, each proxy adding one. Without it the app takes the proxy for the caller. Every visitor shares one address, so the login throttle counts them together, and the app does not see the `https` the proxy reports, so it builds `http://` links and leaves cookies without `Secure`. `0` says nothing is in front. The deploy never sets it for you, since trusting a proxy that is not there lets any client forge its address.
+
+| In front of the app | `SPLENT_TRUSTED_PROXIES` |
+|---------------------|--------------------------|
+| The [nginx feature](https://git.splent.io/splent-io/splent_feature_nginx), as the edge | `1` |
+| The nginx feature behind a TLS front on the host (nginx, Caddy, Traefik) | `1` |
+| A TLS front on the host that forwards to the app's port, without the nginx feature | `1` |
+| Several proxies, each adding its value to `X-Forwarded-For` and `X-Forwarded-Proto`, without the nginx feature | one per proxy |
+| Nothing | `0` |
+
+With the nginx feature the number stays `1` whatever is in front of nginx. From `splent_feature_nginx` 1.4.0, nginx is the only hop the app talks to: it decides with `NGINX_TRUSTED_PROXY_CIDRS` whether to believe the TLS front, and forwards one `X-Forwarded-For` (the client), one `X-Forwarded-Proto` and one `X-Forwarded-Host`. With `2` the app looks for two values in each header, finds one and ignores them all, so the links are `http://`, the cookies lack `Secure` and HSTS is never sent. The feature's README says how to set nginx behind a TLS front.
+
+The deploy reads whether the product deploys the nginx feature (`features` or `features_prod`) and says what to set, before the compose run and again at the end, while the value is unset, and, with the nginx feature, while it is above `1`.
 
 ```
   SPLENT_TRUSTED_PROXIES is not set in deploy/.env, so the app believes no X-Forwarded header.
-  Uncomment '# SPLENT_TRUSTED_PROXIES=1' there (2 with the nginx feature behind the TLS front, 0 when nothing is in front) and run product:deploy again.
+  Behind a reverse proxy set it to the number of proxies in front (1 behind the usual TLS front). Set it to 0 when nothing is in front.
+  Change it in deploy/.env and run product:deploy again.
 ```
+
+```
+  SPLENT_TRUSTED_PROXIES is 2 in deploy/.env, and the app talks to nginx alone, which forwards one value of each X-Forwarded header.
+  The app looks for 2, finds one and ignores them all: http:// links, cookies without Secure, no HSTS. Set it to 1.
+  Change it in deploy/.env and run product:deploy again.
+```
+
+An nginx feature older than v1.4.0 still adds the TLS front to `X-Forwarded-For`, so behind one the app takes the front for the client, and the deploy says to upgrade it. Without the nginx feature a number above `1` is left alone.
 
 ### HTTPS and cookies
 {: #https-and-cookies }

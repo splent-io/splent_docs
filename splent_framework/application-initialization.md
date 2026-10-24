@@ -219,7 +219,7 @@ A product without `config.py` runs on the framework's `default_config.py`, and [
 ### 3. Reverse proxies
 {: #reverse-proxies }
 
-`ProxyManager` installs Werkzeug's `ProxyFix` when `SPLENT_TRUSTED_PROXIES` (from `app.config` or the environment) is greater than `0`, the number of proxies in front of the app. With the default `0`, `request.remote_addr` is the peer. Behind a proxy that peer is the proxy, so everything that counts per client sees one visitor, the auth feature's [login throttle](/cli/product/deploy#failed-logins) included.
+`ProxyManager` installs Werkzeug's `ProxyFix` when `SPLENT_TRUSTED_PROXIES` (from `app.config` or the environment) is greater than `0`, the number of proxies in front of the app whose values reach it in the `X-Forwarded` headers. `ProxyFix` takes the value that many places from the right of each header and ignores a header with fewer values, so a number above the real count leaves the app on plain `http` (behind the nginx feature it is `1`, see [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning)). With the default `0`, `request.remote_addr` is the peer. Behind a proxy that peer is the proxy, so everything that counts per client sees one visitor, the auth feature's [login throttle](/cli/product/deploy#failed-logins) included.
 
 | Header | Trusted when |
 |--------|--------------|

@@ -150,7 +150,7 @@ SPLENT_TRUSTED_PROXIES=1
 # MAX_CONTENT_LENGTH=64M
 ```
 
-`SPLENT_TRUSTED_PROXIES=1` is live and marked `# user-tunable`, so the operator owns it. The web port is bound to `127.0.0.1`, so only a proxy on the same host reaches the app, and one proxy (nginx, Caddy, Traefik) is the usual TLS front. Add one for each proxy inside the stack, `2` when the product also runs the nginx feature behind that front. `0` means nothing is in front and no `X-Forwarded` header is believed. Never set it higher than the real number of proxies, or a caller can choose the client address the app sees.
+`SPLENT_TRUSTED_PROXIES=1` is live and marked `# user-tunable`, so the operator owns it. The web port is bound to `127.0.0.1`, so only a proxy on the same host reaches the app, and one proxy (nginx, Caddy, Traefik) is the usual TLS front. It stays `1` when the product runs the nginx feature, behind that front or as the edge, since nginx is the only hop the app talks to and forwards one value of each `X-Forwarded` header. With `2` the app ignores them (see [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning)). Add one only for a proxy that adds its own value to the headers the app receives. `0` means nothing is in front and no `X-Forwarded` header is believed. Never set it higher than the real number of proxies, or a caller can choose the client address the app sees.
 
 The other four lines are commented out with their explanation. None is needed to sign in, over HTTPS or plain HTTP, because the cookies follow the request (see [Cookies](/framework/configuration#cookies)). [`product:sync-template --docker`](/cli/product/sync-template) brings these lines into a product whose template lacks them.
 
