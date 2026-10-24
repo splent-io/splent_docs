@@ -152,6 +152,7 @@ The real settings of a deployment, `deploy/.env`, are written by [`product:deplo
 | pyproject | A feature appears twice across `features`, `features_dev` and `features_prod`, or `spl` names a model that is not available |
 | Satisfiability | The prod selection (`features` plus `features_prod`) does not satisfy the UVL model |
 | Contracts and refiners | Two features collide on a route or blueprint, or two refiners of the prod selection collide |
+| Parameters | A value of the product's `[tool.splent.config]` that a feature's schema refuses, or a required key left unset ([phase 6](/cli/product/validate#phase-6-parameters)) |
 | Feature readiness | A prod feature has no version, or its version is neither on PyPI nor tagged on the forge |
 
 A feature that is only tagged on the forge passes with a warning, and the image installs it from its tag. The first failed check stops the build.
@@ -263,6 +264,8 @@ Every third-party package the image installs, read back from the image with `pip
 ### `splent.contracts.json`
 
 Features installed with pip carry no `pyproject.toml`, so the build copies each feature's refinement and extensibility contract into this file for the framework in the image to read.
+
+It copies each feature's [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) too, as `config_schema`, with every default filled in from `[tool.splent.config]`, except a secret's. The image resolves and checks the parameters from it.
 
 ### The SPL model in the image
 {: #the-spl-model-in-the-image }

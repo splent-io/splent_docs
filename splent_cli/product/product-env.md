@@ -88,7 +88,7 @@ With `--all`, a feature whose env file cannot be created makes the command print
 2. Starts from the product template, `.env.<env>.example`, else `.env.example`, else the existing `.env`. Values edited by hand in `docker/.env` are replaced, so change the template instead.
 3. For each declared feature, creates its `docker/.env` from its template when missing, and replaces `__FEATURE_HOST_DIR__` in it with the real host path, for the bind mounts.
 4. Adds the feature variables the product's file does not have, shifting port variables by the product's [port offset](/foundations/port-offset).
-5. Applies the features' `[tool.splent.config]`, then the product's.
+5. Applies the features' `[tool.splent.config]`, then the product's. A key a feature declares in its [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) is checked against it and written the way the framework reads it back: a list item with a comma, or a map, as JSON. A value the schema refuses stops the merge, naming the key and the file. A table, a list of tables or a list item with a comma that no schema declares stops it too.
 6. Sets `SPLENT_ENV` to the environment and `SPLENT_NETWORK` to the product's own Docker network, derived from its name.
 7. Replaces `__PRODUCT__` with the product name, and writes the file.
 

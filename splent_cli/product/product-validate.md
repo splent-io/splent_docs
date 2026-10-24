@@ -10,11 +10,11 @@ nav_order: 3
 # product:validate
 {: .no_toc }
 
-Checks that the product is a valid configuration of its SPL. It runs five phases, the UVL selection, the contracts, the imports, the refiners and the menu keys, and gives one verdict. It exits 0 when the product is valid and 2 when it is not, so a pipeline can gate on it.
+Checks that the product is a valid configuration of its SPL. It runs six phases, the UVL selection, the contracts, the imports, the refiners, the menu keys and the parameters, and gives one verdict. It exits 0 when the product is valid and 2 when it is not, so a pipeline can gate on it.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 230" role="img" aria-labelledby="pv-fig-title">
-  <title id="pv-fig-title">The five phases of product:validate and its verdict</title>
+  <title id="pv-fig-title">The phases of product:validate and its verdict</title>
   <defs>
     <marker id="pv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
@@ -69,7 +69,7 @@ Checks that the product is a valid configuration of its SPL. It runs five phases
     <text x="640" y="198" font-size="11" fill="var(--fg-muted)">warns, fails with --strict</text>
   </g>
 </svg>
-<figcaption>The first four phases must pass, and the fifth too with --strict. The pre-flight of product:derive and product:build runs phases 1 and 2 and the product part of phase 4.</figcaption>
+<figcaption>The first four phases must pass, and the fifth too with --strict. The sixth, the parameters, runs after them and must pass too. The pre-flight of product:derive and product:build runs phases 1 and 2, the product part of phase 4 and the errors of phase 6.</figcaption>
 </figure>
 
 ---
@@ -100,6 +100,10 @@ splent product:validate
   5. Menus  (layout keys, splent product:validate --only menus)
      ✅ [tool.splent.layout.menu] names no keys
 
+  6. Parameters  ([tool.splent.config], splent product:validate --only params)
+     ✅ Every value checked fits its feature's schema (3 values)
+     ℹ️  4 values not checked, their features have no [tool.splent.config_schema]: theme and auth
+
   ✅ Product is valid.
 ```
 
@@ -107,7 +111,7 @@ splent product:validate
 
 | Option | Description |
 |--------|-------------|
-| `--only PHASE` | Run one phase, `config`, `compat`, `deps`, `refinement` or `menus`. |
+| `--only PHASE` | Run one phase, `config`, `compat`, `deps`, `refinement`, `menus` or `params`. |
 | `--strict` | Fail on what phase 5 warns about, a menu key no entry has and keys it could not check. It changes nothing in the other phases. |
 | `--pyproject PATH` | Read this `pyproject.toml` instead of the product's. |
 | `--print-config` | Print the resolved configuration as a 0/1 assignment. |
@@ -119,6 +123,7 @@ splent product:validate --only compat   # Only contract compatibility
 splent product:validate --only deps     # Only import constraints
 splent product:validate --only refinement   # Only collisions between refiners
 splent product:validate --only menus    # Only the keys of [tool.splent.layout.menu]
+splent product:validate --only params   # Only the values of [tool.splent.config]
 splent product:validate --strict        # The menu keys must pass too
 ```
 
@@ -133,10 +138,11 @@ splent product:validate --strict        # The menu keys must pass too
 | **3. Dependencies** | The Python imports of the features respect the UVL constraints | A feature imports another without a UVL dependency |
 | **4. Refinement** | The product's refiners against each other and their bases | A declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
 | **5. Menus** | Every key `hide` and `order` name in `[tool.splent.layout.menu]` has a menu entry | A table the boot refuses. With `--strict`, also a key no feature registers and keys that could not be checked (see [below](#phase-5-menus)) |
+| **6. Parameters** | Every key of the product's `[tool.splent.config]` against the features that declare it | A value a feature's `[tool.splent.config_schema]` refuses, a required key left unset, a secret in the pyproject, a declaration that cannot be used, or a key no feature declares when every feature has a schema (see [below](#phase-6-parameters)) |
 
 The selection is `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset). The compatibility phase checks a pinned feature against the contract of its pinned version (the product's link, or the exact cache snapshot), never against an editable checkout of the same feature.
 
-`product:derive` and `product:build` run phases 1, 2 and the product part of phase 4 as their pre-flight. When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`.
+`product:derive` and `product:build` run phases 1, 2, the product part of phase 4 and the errors of phase 6 as their pre-flight. When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`.
 
 ### Version floors
 {: #version-floors }
@@ -229,6 +235,33 @@ The entries exist only once every feature's `init_feature` has run, so the phase
 The app is built for the current `SPLENT_ENV`, so the features of the other environment's list are read from their source instead, for the keys their `register_menu_item` and `register_user_menu_item` calls name. That is how a key of mailhog, a development feature, is told apart from a typo.
 
 Building the app imports every feature, and the CLI container does not install the features' packages. When the app cannot be built there for a package it lacks, the phase runs again in the product's web container, `<product>_web`, if it is up, and says so with `Checked in <product>_web`. If it is not, the warning names the package and asks for `splent product:up --dev`. The CLI installed in that container has to be 1.37.0 or later, or the warning says it cannot check the keys, and a build that takes longer than five minutes is given up with a warning too.
+
+### Phase 6. Parameters
+{: #phase-6-parameters }
+
+A product decides values for its features in `[tool.splent.config]`. Before this phase nothing compared them with what the features read: a misspelt key went to the environment where nobody read it, and a value of the wrong type reached a feature that kept its default. The phase reads each selected feature's `[tool.splent.config_schema]` (see [Typed parameters](/foundations/feature-settings#typed-parameters)) from the copy the product uses, without building the app. It reads the features of every list, `features`, `features_dev` and `features_prod`.
+
+| Finding | Result |
+|---------|--------|
+| A value the feature's schema refuses: the type, the range, the choices, the pattern | An error naming the key, the feature, what was expected and what came |
+| A `template` value that neither the product nor any of its features ships | An error |
+| A `required` key bound at `derivation` that the product does not set | An error |
+| A `required` key bound at `deploy` that neither the product nor its `docker/.env.*.example` sets | A warning: the deployment's `.env` must, or the app does not start |
+| A `secret` in the product's pyproject | An error, without the value |
+| A schema that cannot be used | An error, `<feature>: [tool.splent.config_schema] <key>: <why>` |
+| A key of a feature's `[tool.splent.config]` its schema leaves out | A warning |
+| A key no selected feature declares (in its schema, its `[tool.splent.config]`, its contract or its `docker/.env.example`), that the framework does not read and the product's own source does not name | An error when every feature has a schema, a warning otherwise, since a feature without one may read it without declaring it |
+| A key of a feature without a schema | One note for all of them, never a failure |
+
+```
+  6. Parameters  ([tool.splent.config], splent product:validate --only params)
+     ❌ MEDIA_MAX_UPLOAD_SIZE (media): expected a size (100M, 1G or a number of bytes), got '20 megas'
+     ❌ CAPTCHA_PROTECTED_FORMS (captcha): expected a list of strings among signup, login, reset, contact, comment, careers, got 'newsletter' (not among the choices)
+     ⚠️  MEDIA_PUBLIC_GALERY is declared by no feature of this product: a misspelt key, or one a feature without a schema reads without declaring it
+     ℹ️  18 values not checked, their features have no [tool.splent.config_schema]: theme, auth, public, identities, apikeys, dataset and team
+```
+
+The pre-flight of `product:derive` and `product:build` checks the features of the environment it derives or builds, and stops on the errors, which would stop the app at boot. It prints `params   <n> values fit the features' schemas`.
 
 ## Requirements
 

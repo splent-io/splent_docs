@@ -238,6 +238,30 @@ The neutral app needs a running product all the same: the tests run in its web c
 
 The wizard and `--bump` start from the highest version among the forge's tags, the local clone's tags and `pyproject.toml`. When none of them knows a version, they start from `v0.0.0` and offer `v0.0.1`, `v0.1.0` and `v1.0.0`. When the forge cannot be asked and nothing local knows a version, the command refuses rather than guess. The wizard's `cancel` stops at once, and `Proceed?` asks before anything irreversible.
 
+### Parameters
+{: #parameters }
+
+Once the version is known, and before anything is bumped, the release compares the feature's [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) with the one in `pyproject.toml` at the latest `vX.Y.Z` tag of its repository. A change that breaks a product that sets a parameter needs a major version, or a minor one below 1.0.0.
+
+| Change | Breaks a product |
+|--------|------------------|
+| A key removed | Yes |
+| A type, or the items of a list or a map, changed | Yes |
+| A choice dropped, choices added to a list that had none | Yes |
+| `min` raised, `max` lowered | Yes |
+| A pattern added or changed | Yes |
+| A key made `required` | Yes |
+| A key added, a range widened, a choice added, a default, label or help changed | No |
+
+```
+  error: since v1.4.0 the parameters of splent_feature_media changed in a way that breaks a product that sets them:
+     MEDIA_GALLERY_VIEW no longer accepts mosaic
+     v1.5.0 keeps the major version of v1.4.0. Release it with --bump major, or keep the old declaration compatible.
+  Nothing was changed. No version bump, no commit, no tag, no release.
+```
+
+A feature never tagged has nothing to compare. The [dry run](#dry-run) reports the same under `Parameters`.
+
 ### Feature reference
 {: #feature-reference }
 
@@ -304,7 +328,8 @@ What it checks, in the order a real release does it.
 2. **Git.** Whether the feature is a repository of its own, its `origin`, the uncommitted changes the commit would include, and a local tag that already exists.
 3. **[Channel gate](/cli/release#the-channel-gate).** The same read-only calls. Without a credential it still tells whether the repository exists on the forge and whether the PyPI name is free.
 4. **Lint and tests.** Both run even when the first fails, the tests where [Where the tests run](#where-the-tests-run) says, `--neutral` included. `--skip-checks` skips them.
-5. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
+5. **Parameters.** The schema against the latest release tag, see [Parameters](#parameters). A breaking change without the bump it needs is a refusal.
+6. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
 
 ```
   A real release would

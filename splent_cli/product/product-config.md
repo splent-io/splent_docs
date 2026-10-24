@@ -64,15 +64,27 @@ The framework traces every key as it builds the configuration, in `app.extension
 | `product (<name>)` | Set in `<product>/config.py` |
 | `framework default` | Loaded from the framework's `default_config.py`, when the product has no `config.py` |
 | `feature (<name>)` | New or changed by the feature's `inject_config(app)`, compared before and after the call |
+| `feature (<name>) default` | A parameter the feature declares in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters), at its default |
+| `product pyproject ([tool.splent.config])` | A parameter the product decides in its pyproject |
+| `operator environment` | A value the environment decided, against the product and the defaults |
 | `flask default` | In `app.config` but in no trace. Flask's internal keys only show with `--all` |
 
 ### Overwritten keys
 
 When a feature replaces a key the product or another feature set, the `Overwritten keys` section shows the old value with the layer that set it, then the new one. The old layer is printed as the trace recorded it, so a feature shows by its import name, such as `splent_io.splent_feature_redis`.
 
+### Drift
+
+A key whose value the environment decided against what the product chose, in its `config.py` or, for a `derivation` parameter, in its `[tool.splent.config]` or the feature's default, is listed under `Drift`, with the value it overrode and where that came from. The value stands. It usually means the deployment's `.env` forces something, or a `docker/.env` that `product:env --merge` has not rebuilt since the product changed its mind.
+
+```
+  ⚠  Drift, the environment overrides what the product decided:
+     CAPTCHA_PROTECTED_FORMS: ['signup'] (product pyproject ([tool.splent.config])) → ['contact'] (operator environment)
+```
+
 ### Secrets
 
-Keys whose name contains `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL` are masked, in the table and in the overwritten keys. A value shorter than 12 characters prints as `****`, a longer one keeps at most its first and last four characters around `****`. The password of any URI becomes `****`, as in `'mysql+pymysql://innosoft:****@db:3306/innosoft_db'`.
+Keys whose name contains `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL` are masked, and so is a key a feature's `[tool.splent.config_schema]` marks `type = "secret"`, whatever it is called, in the table and in the overwritten keys. A value shorter than 12 characters prints as `****`, a longer one keeps at most its first and last four characters around `****`. The password of any URI becomes `****`, as in `'mysql+pymysql://innosoft:****@db:3306/innosoft_db'`.
 
 ## Requirements
 

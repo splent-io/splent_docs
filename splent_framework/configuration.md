@@ -350,6 +350,8 @@ def inject_config(app):
 3. **Load order is override order.** If the UVL says `session_redis` requires `redis`, redis's `inject_config` runs first. `app.config.update()` overwrites what an earlier layer set, `setdefault()` only fills gaps.
 4. **Leave `SESSION_TYPE` to a session feature**, never the product config.
 
+A key the feature declares in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) is resolved by the framework right after `inject_config`, whatever `inject_config` wrote for it: the default, then a value another feature set first, then the product's `[tool.splent.config]` or `config.py`, then the environment, typed and checked. A value of the wrong type stops the start, and the environment overriding a `derivation` key is traced as drift. Read it with `param("feature", "KEY")`, or from `app.config` as before.
+
 A feature that calls `os.getenv()` in its services or routes and has no `config.py` gives the framework nothing to trace. [`feature:inject-config`](/cli/feature/inject-config) scans those calls and generates the `config.py`.
 
 ```bash

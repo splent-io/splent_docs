@@ -96,7 +96,8 @@ SEARCH_PLACEHOLDER = ""
 - The value is the default, so the block is also the list of what the feature reads. Keep it in step with `config.py`, or the setting behaves differently depending on whether the merge has run.
 - Declare a variable even when its default is empty. It tells a reader the setting exists.
 - The comment right above a key documents it. [`marketplace:index`](/cli/marketplace/index) copies each key into the feature's index entry with its default and that comment as help, and the marketplace shows them on the feature's page. Write it for someone deciding whether to change the value, and keep it touching the key, since a blank line in between leaves the key without help.
-- A value of `"<SET>"` means only the deployment can supply it, and the index marks the setting as required.
+- A value of `"<SET>"` means only the deployment can supply it, and the index marks the setting as required. With a [schema](#typed-parameters), `required = true` says it, and `"<SET>"` only means "no default".
+- What a value may be (a bool, a size, one of a few words) goes in the sibling table `[tool.splent.config_schema]`, see [Typed parameters](#typed-parameters).
 
 ---
 
@@ -149,6 +150,8 @@ An env file has no types, so values become strings.
 
 `true` and `false` are the words every SPLENT `config.py` parses (`splent_feature_mail` from v1.4.4).
 
+A table, a list of tables and a list item with a comma stop the merge, since no environment variable can carry them. A key the feature declares as a `list` or a `map` in its [schema](#typed-parameters) is carried as JSON instead (`["a, b", "c"]`, `{"upload": 10}`), which the framework reads back typed.
+
 ---
 
 ## Ports
@@ -171,6 +174,118 @@ splent product:env --merge --dev
 ```
 
 A product that decides forty things about its features has usually copied defaults it agrees with.
+
+---
+
+## Typed parameters
+{: #typed-parameters }
+
+`[tool.splent.config]` says what a feature reads and what it falls back to, not what a value may be. A product that wrote `MEDIA_MAX_UPLOAD_SIZE = "20Q"` found out from a feature that quietly kept its default. A feature declares the type and the limits of each key in a sibling table, and the values stay where they were.
+
+```toml
+# splent_feature_media/pyproject.toml
+
+[tool.splent.config]
+MEDIA_PUBLIC_GALLERY = true
+MEDIA_MAX_UPLOAD_SIZE = "100M"
+
+[tool.splent.config_schema]
+MEDIA_PUBLIC_GALLERY = { type = "bool", bind = "runtime", label = "Public gallery" }
+MEDIA_MAX_UPLOAD_SIZE = { type = "size", bind = "deploy" }
+```
+
+The table is read without building the app, by the framework at boot and by the CLI in [`product:validate`](/cli/product/validate#phase-6-parameters), [`product:env`](/cli/product/env), [`product:build`](/cli/product/build) and [`feature:release`](/cli/feature/release#parameters). It needs splent_framework 1.22.0 and splent_cli 1.39.0. An older framework ignores the table, and a feature without one behaves exactly as before.
+
+### Fields
+
+| Field | Means |
+|-------|-------|
+| `type` | Required. One of the types below |
+| `default` | The value when nobody decides one. Left out, it is the key's value in `[tool.splent.config]` |
+| `choices` | The words an `enum` may be, or the items a `list` may hold |
+| `min`, `max` | The range of an `int`, a `float` or a `size` (`max = "1G"`) |
+| `pattern` | A regular expression a string, or each item of a list of strings, must match whole. An empty string is not held to it |
+| `required` | `true` when a value has to be supplied. It has no default then, and `"<SET>"` in `[tool.splent.config]` reads as none |
+| `bind` | When the value is decided: `derivation` (the default), `deploy` (the default of a `secret`) or `runtime` |
+| `items` | What the items of a `list` or the values of a `map` are: `str` (the default), `int`, `float`, `bool` or `url` |
+| `uvl` | `true` for a `bool`, an `enum` or a `list` with choices a feature model may select. Read and kept, not yet used |
+| `label`, `help` | What the settings panel shows |
+
+A field the table does not know, a type that does not exist, `choices` on an `int` or a default the type refuses stops the boot and fails `product:validate`, naming the key.
+
+### Types
+
+| Type | A value | Read from the environment |
+|------|---------|---------------------------|
+| `bool` | `true`, `false` | `true`, `yes`, `on`, `1` and their opposites, in any case |
+| `int`, `float` | A number, never a bool | The number written out |
+| `str` | Any string | As is |
+| `text` | A string a reader sees, which may be [per language](/framework/i18n), `es:Hola\|en:Hello` | As is |
+| `enum` | One of `choices` | As is |
+| `list` | A list | Comma separated, or a JSON array |
+| `map` | A table | A JSON object |
+| `url` | `http` or `https` with a host, or a path from `/` | As is |
+| `template` | A path under `templates/`, without `..` | As is. `product:validate` checks that the product or a feature ships it |
+| `endpoint` | `blueprint.view` | As is |
+| `size` | `100M`, `1G`, `524288` | The same. The app reads bytes, and `0`, `none` or `unlimited` as None, no limit |
+| `secret` | A credential | As is. Never in a committed file, see [Secrets](#secrets) |
+
+### Bind
+
+| `bind` | Decided by | When the environment changes it |
+|--------|-----------|---------------------------------|
+| `derivation` | The product, in its `[tool.splent.config]`, when it picks its features | Accepted, and marked as drift in the trace |
+| `deploy` | The deployment, in its `.env` | Normal |
+| `runtime` | An administrator, in the settings panel | Normal, and the panel wins over it |
+
+### At boot
+
+Right after a feature's `inject_config`, the framework resolves each key it declares and puts the typed value in `app.config`, whatever `inject_config` wrote for it. Weakest first:
+
+1. The default.
+2. A value another feature set before this one loaded, as a provider handing over a setting it used to own.
+3. The product, its `[tool.splent.config]`, else its `config.py`.
+4. The environment. One equal to the product's value is the product's, and one equal to the default is the default `product:env --merge` wrote, which the product's value beats.
+5. The settings panel, for a `runtime` key, read on every call of `param()`.
+
+Each key is traced with the layer that decided it (`splent product:config`), and a value the environment changed against a `derivation` key carries `drift`. A value the parameter refuses stops the start, naming the key, where the value came from, what was expected and what came, in strict and lenient mode alike.
+
+```
+splent_feature_media cannot start with these values:
+  - MEDIA_MAX_UPLOAD_SIZE: the environment: expected a size (100M, 1G or a number of bytes), got '20Q'
+```
+
+Only a `runtime` key's environment value is logged and passed over instead, since the panel can still correct it. A `required` key that nobody sets stops the start too, except a `runtime` one. In a built image the schema comes from [`splent.contracts.json`](/cli/product/build#splentcontractsjson).
+
+### Reading a parameter
+
+```python
+from splent_framework.params import param
+
+if param("media", "MEDIA_PUBLIC_GALLERY"):
+    ...
+```
+
+```jinja
+{% raw %}{% if param('media', 'MEDIA_PUBLIC_GALLERY') %}…{% endif %}{% endraw %}
+```
+
+The feature is its short name or its package name. `param()` returns the value the boot resolved, typed, and for a `runtime` key what the panel stored, when it holds something valid. A key the feature does not declare raises `LookupError`, so a misspelt parameter fails where it is read. `config.MEDIA_PUBLIC_GALLERY` and `app.config` keep working and hold the same value, without the panel.
+
+`register_settings("media", "Media", icon="folder")`, without fields, builds the panel from the `runtime` parameters: one field per key, named after it without the feature's prefix (`MEDIA_PUBLIC_GALLERY` is `public_gallery`), shadowing it, with its label, help and default. A `bool` is a switch, an `int` a number, an `enum` a select and the rest a line of text. Lists and maps have no field.
+
+### Secrets
+
+A key of `type = "secret"` is a credential whatever it is called.
+
+- Its default is empty. A non-empty one fails the declaration.
+- A product that writes one in its `[tool.splent.config]` fails `product:validate`, and the app refuses to start with it. Set it in the deployment's `.env`.
+- It cannot be bound at `runtime`, where the panel would show it.
+- [`product:config`](/cli/product/config#secrets) masks it like a key whose name says `SECRET` or `TOKEN`, and `splent.contracts.json` carries its declaration without a default.
+
+### Changing a schema
+
+A product that sets a parameter breaks when a release removes the key, changes its type or its items, narrows its choices or range, adds or changes a pattern, or makes it required. [`feature:release`](/cli/feature/release#parameters) refuses such a release unless it bumps the major version, or the minor below 1.0.0. Adding a key, widening a range and adding choices are compatible.
 
 ---
 
@@ -200,6 +315,8 @@ register_settings(
 ```
 
 `env` names the variable the field shadows. Left out, it is `<FEATURE>_<KEY>` uppercased, so state it whenever the variable is named otherwise. The theme's `site_name` field shadows `SITE_NAME`, not `THEME_SITE_NAME`.
+
+A feature that declares its parameters in a [schema](#typed-parameters) can leave the fields out, `register_settings("search", "Search", icon="search")`, and gets one field per `bind = "runtime"` parameter. A value the panel cannot read as its type now says so in the log instead of falling back without a word.
 
 ### Which value wins
 
