@@ -10,7 +10,7 @@ nav_order: 5
 # feature:test
 {: .no_toc }
 
-Runs the tests of one feature, or of every feature of the active product, at the levels you choose. The tests run in the product's web container, where the features and their dependencies are installed.
+Runs the tests of one feature, or of every feature of the active product, at the levels you choose. The tests run in the product's web container, where the features and their dependencies are installed, against the product's app, or against a [neutral app](#the-neutral-app) that holds the feature and nothing of the product.
 
 ---
 
@@ -23,6 +23,8 @@ splent feature:test --unit                     # unit tests only, the fastest
 splent feature:test profile --integration -v   # one level of one feature, verbose
 splent feature:test -k test_login              # a keyword across every feature
 splent feature:test profile --with auth         # profile's tests against auth's working copy
+splent feature:test recaptcha                  # not in the product: a neutral app
+splent feature:test theme --neutral            # in the product, tested without it
 ```
 
 ```
@@ -54,6 +56,7 @@ The summary counts pytest runs, one per feature and level. The test counts are p
 | `-k KEYWORD` | Only tests whose name matches the keyword, passed to pytest. |
 | `-v` | Verbose pytest output. |
 | `--with FEATURE` | Repeatable. Load `FEATURE` from its working copy at the workspace root too, instead of the version the product pins. See [Testing two features together](#testing-two-features-together). |
+| `--neutral` | Run the tests in a [neutral app](#the-neutral-app) instead of the product's. Automatic for a feature the product does not declare. Needs `<feature_name>`. |
 
 With no level flag, the levels are `--unit --integration --functional`.
 
@@ -62,12 +65,17 @@ With no level flag, the levels are `--unit --integration --functional`.
 ## What it does
 
 1. **Moves into the product's web container**, `<product>_web`, when run from the CLI container, and runs there with the same arguments (see [Requirements](#requirements)).
-2. **Checks the feature argument.** A feature the product does not declare is refused before anything runs.
+2. **Chooses the app.** A feature the product declares is tested in the product's app. One it does not declare, or any with `--neutral`, is tested in a [neutral app](#the-neutral-app), which the command puts together and prints first, from the CLI container, so every release it needs is in the cache before the run.
    ```
-   ❌ Feature 'splent_feature_careers' is not declared in my_app.
-      The app loads only the features its pyproject.toml declares.
-      Declare it first, for example with
-        splent feature:add <namespace>/splent_feature_careers
+     splent_feature_recaptcha is not declared in uvlhub_splent, so its tests run in a neutral app.
+     Neutral app: the framework, these features and their default configuration.
+     Nothing of uvlhub_splent reaches it but its test database.
+       splent_feature_session_filesystem  v1.2.0        platform: where the sessions live
+       splent_feature_auth                v1.22.0       platform: who is signed in
+       splent_feature_settings            v0.5.0        required by recaptcha
+       splent_feature_theme               v0.14.0       platform: the shells and the error pages
+       splent_feature_captcha             v0.1.0        required by recaptcha
+       splent_feature_recaptcha           working copy  under test
    ```
 3. **Checks the test environment.** It refuses to run against production or a database that is not a test database (see [Safety checks](#safety-checks)).
 4. **Runs pytest** once per feature and level, from the copy described in [Which copy is tested](#which-copy-is-tested).
@@ -141,6 +149,41 @@ Each one loads from its working copy at the workspace root, and the command says
    Run 'splent feature:unlock auth' to make one.
 ```
 
+### The neutral app
+{: #the-neutral-app }
+
+The product's app is the right test of the product, and the wrong gate for a feature of the catalogue. A template of the same name, an error handler or a setting of one product (`MEDIA_PUBLIC_GALLERY=false`) fails the tests of a feature other products use, and a feature the product does not declare cannot be tested in it at all. The neutral app is a new product, written to a temporary directory for the run and removed after it.
+
+| What | Where it comes from |
+|------|---------------------|
+| The app | The files [`product:create`](/cli/product/create) writes for a new product's package: `__init__.py`, `config.py`, `base_template.html`, the 400 and 401 pages. Its `pyproject.toml` declares the features below in their load order, with no SPL |
+| The feature | The copy whose tests run: its working copy at the workspace root, or the release `<feature_name>@<version>` names, from the cache |
+| What it requires | `requires.features` and `requires.features_manual` of its contract, and the base it refines, at the newest release on the forge that meets the specifier (`auth>=1.20.0`), and what those require in turn. `features_optional` is left out |
+| What its tests import | A feature named in an `import` of its tests (`from splent_io.splent_feature_auth.repositories import UserRepository`), at its newest release. Read from the source, nothing runs |
+| The platform | What the framework leaves to a feature and cannot do without, unless a feature above already is it: a session store (`splent_feature_session_filesystem`, unless a `splent_feature_session_*` is there), auth (the login manager `login_required` and `role_required` ask, and the `User` the roles live on) and the theme (`public_base.html`, the public shell, and the 404 and 500 pages) |
+| `--with FEATURE` | Its working copy at the workspace root, in place of the release, or in addition when nothing requires it. The feature need not be declared anywhere |
+| The configuration | The framework's defaults and each feature's `[tool.splent.config]`, the later feature winning, as [`product:env --merge`](/cli/product/env) writes them for a new product |
+
+Every release comes from the forge, and is cloned into `.splent_cache` when it is not there. When the forge does not answer, the newest release in the cache that meets the specifier is used, and the command says so. A requirement no release meets stops the command, and so does a feature whose specifier the release chosen for another one does not meet.
+
+```
+❌ The neutral app cannot be put together: media requires auth>=2.0, and the release the neutral app loads is v1.22.0.
+```
+
+The tests get nothing of the product's environment but its test database: `PATH` and the locale, `PYTEST_ADDOPTS`, the `MARIADB_*` settings of the database, and `SPLENT_ENV`. `WORKING_DIR` is the temporary directory and `SPLENT_APP` is `splent_neutral_app`. The `PYTHONPATH` holds the app and one copy of each feature, the feature under test first.
+
+Before any test runs, the command checks that the image of the product's container installs what every feature of the app asks for in `[project].dependencies`, since the image was built for the product's own features.
+
+```
+❌ The neutral app needs packages that uvlhub_splent's image does not
+   have at the version asked for:
+     stripe>=5 (payments needs it, not installed)
+   Install them in the container, or run the tests in a product
+   that declares the feature.
+```
+
+A test of the neutral app that needs a feature it does not hold fails, or skips when the test says so (`pytest.skip("the product does not install signup")`). Add the feature to the contract when the feature cannot work without it, or name its working copy with `--with` for the run.
+
 ### Safety checks
 
 | Check | Refuses when |
@@ -148,6 +191,8 @@ Each one loads from its working copy at the workspace root, and the command says
 | **Production** | `SPLENT_ENV=prod` is in the product's `docker/.env` (read as a `.env` file, so quotes, `export` and any letter case count), in the running web container, or in the command's own environment inside that container |
 | **TESTING** | `TESTING` is not `True` in the Flask configuration |
 | **Test database** | The database name in `SQLALCHEMY_DATABASE_URI` lacks `test`, or is the development database (`MARIADB_DATABASE`). User, password and host are not checked |
+
+In a neutral app the checks are the same, read from the environment the tests get: production refuses, and the database is `MARIADB_TEST_DATABASE`, which must be set, contain `test` and not be `MARIADB_DATABASE`. The product's app is never built.
 
 Messages show the URI with the password masked (`mysql+pymysql://user:***@host:3306/name`).
 
@@ -166,7 +211,9 @@ Messages show the URI with the password masked (`mysql+pymysql://user:***@host:3
 ## Special cases
 
 - **A level with no tests.** A level whose directory has no `test_*.py` files prints `<level>  skipped, no test_*.py files` (for `load`, followed by `. Run the Locust file with splent locust <feature>`). A level with no directory is skipped quietly. When nothing ran, the command prints `⚠️  No tests ran. No test_*.py files at the selected levels.` and exits 0.
-- **A feature not on disk** is skipped with a warning.
+- **A feature not on disk** is skipped with a warning. One the product does not declare and the workspace holds no copy of stops the command with `There is no copy of <feature> in the workspace to test`.
+- **End-to-end tests in a neutral app.** `--e2e` is refused there, since those tests drive the product's running server and the neutral app is never served.
+- **`--neutral` without a feature** is a usage error. The neutral app is built for one feature.
 - **A failing suite** makes the command exit 1, for CI.
 
 ## Requirements

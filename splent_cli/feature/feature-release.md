@@ -171,6 +171,7 @@ splent feature:release splent_feature_auth --attach
 | `--no-pypi` | Publish to the forge only. The version does not exist on PyPI, and a production build cannot install it. |
 | `--allow-unfinished` | Release even though the previous version never finished publishing. That version stays broken. |
 | `--wait` | When this upload would create a new PyPI project and the [new-project budget](#pypi-new-project-limits) is spent, wait however long it takes instead of stopping. |
+| `--neutral` | Gate on the tests in a [neutral app](/cli/feature/test#the-neutral-app), and run them in the active product as a check that does not block. Automatic, without the product's check, when the product does not declare the feature. See [Where the tests run](#where-the-tests-run). |
 
 `--no-forge` and `--no-pypi` ask you to confirm, since the version then exists on one channel only.
 
@@ -180,7 +181,7 @@ splent feature:release splent_feature_auth --attach
 
 1. **Checks the contract's requirements.** The contract it will write, inferred from the source and merged with what the written one keeps, must have no requirement whose version specifier is not PEP 440 (see [Version floors](/cli/feature/contract#version-floors)). Before it asks for the version, so a refusal changes nothing.
 2. **Checks the channels.** The credentials each channel needs must be set, and the [channel gate](/cli/release#the-channel-gate) proves that the forge and PyPI would accept this exact version. A new PyPI project also checks the [new-project budget](#pypi-new-project-limits).
-3. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test). A failure stops the release with nothing changed. `--skip-checks` skips this step.
+3. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test), in the app [Where the tests run](#where-the-tests-run) describes. A failure stops the release with nothing changed. `--skip-checks` skips this step.
 4. **Checks the channels again**, so the verdict acted on is seconds old.
 5. **Writes the version** to `[project].version`, and nothing else. A `pyproject.toml` with no version under `[project]` is refused with `error: no version under [project] in <path>, so there is nothing to bump.`
 6. **Refreshes the contract** from the source code (see [The contract](#the-contract)) and **compiles the frontend assets** (see [The compile step](#the-compile-step)).
@@ -192,6 +193,46 @@ splent feature:release splent_feature_auth --attach
 12. **Offers to attach** the new version to the active product, defaulting to yes. The product's `pyproject.toml` pins it and `splent.manifest.json` records it as `declared`.
 
 If a step after the upload fails, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
+
+### Where the tests run
+{: #where-the-tests-run }
+
+The gate runs the tests of the working copy being released. Where depends on the active product.
+
+| The active product | Without `--neutral` | With `--neutral` |
+|--------------------|---------------------|------------------|
+| declares the feature | In the product's app. A failure stops the release | In a neutral app, which gates the release. Then in the product's app, as a check that never stops it |
+| does not declare it | In a neutral app, which gates the release | The same |
+
+The [neutral app](/cli/feature/test#the-neutral-app) holds the framework, the feature, the newest releases of what it requires and of what its tests import, the platform every product has (a session store, auth, the theme) and their default configuration, and nothing of the product but its test database. So a feature of the catalogue that the product does not use can be released from it, and a template, an error handler or a setting of the product no longer stops the release of a feature other products use.
+
+```
+  checks   tests...
+  splent_feature_recaptcha is not declared in uvlhub_splent, so its tests run in a neutral app.
+  Neutral app: the framework, these features and their default configuration.
+  Nothing of uvlhub_splent reaches it but its test database.
+    splent_feature_session_filesystem  v1.2.0        platform: where the sessions live
+    splent_feature_auth                v1.22.0       platform: who is signed in
+    splent_feature_settings            v0.5.0        required by recaptcha
+    splent_feature_theme               v0.14.0       platform: the shells and the error pages
+    splent_feature_captcha             v0.1.0        required by recaptcha
+    splent_feature_recaptcha           working copy  under test
+  ...
+  checks   tests OK
+```
+
+With `--neutral` and a product that declares the feature, the product's run comes after a pass in the neutral app. When it fails, the release goes on and says what to look at before the product pins the new version.
+
+```
+  checks   tests in my_first_app too, as a check that does not block...
+  warning: the tests of splent_feature_media pass in the neutral app and fail in my_first_app.
+           The release goes on: the difference is my_first_app's (a template, a setting,
+           an error handler of its own, the versions it pins). Look at my_first_app before it
+           pins this release.
+  checks   tests OK
+```
+
+The neutral app needs a running product all the same: the tests run in its web container, against its test database.
 
 ### Choosing the version
 
@@ -262,7 +303,7 @@ What it checks, in the order a real release does it.
 1. **Version.** From `<version>`, `--bump` or the wizard, which needs a terminal.
 2. **Git.** Whether the feature is a repository of its own, its `origin`, the uncommitted changes the commit would include, and a local tag that already exists.
 3. **[Channel gate](/cli/release#the-channel-gate).** The same read-only calls. Without a credential it still tells whether the repository exists on the forge and whether the PyPI name is free.
-4. **Lint and tests.** Both run even when the first fails. `--skip-checks` skips them.
+4. **Lint and tests.** Both run even when the first fails, the tests where [Where the tests run](#where-the-tests-run) says, `--neutral` included. `--skip-checks` skips them.
 5. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
 
 ```

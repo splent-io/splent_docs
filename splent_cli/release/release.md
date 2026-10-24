@@ -196,7 +196,7 @@ Before any irreversible step, every release command lints and tests what it rele
 | Command | Lint | Tests |
 |---------|------|-------|
 | `release:cli`, `release:framework` | `ruff check` and `ruff format --check`, as [`splent lint`](/cli/testing/linter) | `pytest` in the package directory |
-| `feature:release` | the same | [`feature:test`](/cli/feature/test) |
+| `feature:release` | the same | [`feature:test`](/cli/feature/test), in a [neutral app](/cli/feature/test#the-neutral-app) when the active product does not declare the feature or with `--neutral` (see [Where the tests run](/cli/feature/release#where-the-tests-run)) |
 | `product:release` | the same | [`product:test`](/cli/product/test) |
 
 Fix the issues (`splent lint --fix` handles formatting) and run it again.
