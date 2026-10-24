@@ -28,7 +28,7 @@ splent feature:compile splent_feature_auth --release
 
 | Option | Description |
 |--------|-------------|
-| `<feature_name>` | Compile only this feature. Without it, every feature declared in `pyproject.toml`. |
+| `<feature_name>` | Compile only this feature, `auth`, `splent_feature_auth` or `splent-io/splent_feature_auth`. Without it, every feature declared in `pyproject.toml`. |
 | `--watch` | Recompile on every change. Ignored in production mode. |
 | `--dev` | Run webpack in the development container. Does not change the webpack mode. |
 | `--prod` | Run webpack in the production container, in production mode (minified, no source maps). |
@@ -42,7 +42,7 @@ Without `--dev` or `--prod`, the container follows `SPLENT_ENV` (default `dev`).
 
 1. **Finds the config** of each feature, `src/<namespace>/<feature>/assets/js/webpack.config.js` in the copy at the workspace root. A pinned feature is skipped (`<feature> is pinned (<version>), skipping.`), since its release tag already carries the compiled bundle (see [The bundle](/cli/feature/release#the-bundle)), and so is a feature without the file, with a warning.
 2. **Finds the web container** of the product, the `<product>_web` service (`<product>_web_deploy` in production) or the one with `/workspace` mounted.
-3. **Runs webpack** there with `docker exec`. Inside the product container itself, as during the image build, it runs webpack directly.
+3. **Runs webpack** there with `docker exec`, as the uid and gid that own the workspace, as [`feature:test`](/cli/feature/test) does, so the files it writes in `assets/dist` are yours and not root's. Inside the product container itself, as during the image build, it runs webpack directly.
 4. **Reports the failures** at the end. Every feature is attempted, and when any fails it prints `Compilation failed for N feature(s): <features>` and exits 1, except with `--watch`.
 
 ### From the host
