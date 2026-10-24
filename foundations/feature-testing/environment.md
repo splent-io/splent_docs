@@ -49,6 +49,7 @@ class TestingConfig(Config):
 | `MARIADB_USER` | `default_user` | Database username |
 | `MARIADB_PASSWORD` | `default_password` | Database password |
 | `MARIADB_HOSTNAME` | `localhost` | Database host |
+| `MARIADB_PORT` | `3306` | Database port, for the app and the test database |
 | `MARIADB_TEST_DATABASE` | `default_test_db` | Test database name |
 
 {: .important }

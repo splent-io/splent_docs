@@ -208,6 +208,7 @@ The framework's config classes build `SQLALCHEMY_DATABASE_URI` from these variab
 | `MARIADB_USER` | Database username |
 | `MARIADB_PASSWORD` | Database password |
 | `MARIADB_HOSTNAME` | Database host (`db` inside Docker) |
+| `MARIADB_PORT` | Database port, `3306` when unset or blank. Anything but a port number stops the app with a `ValueError` |
 | `MARIADB_DATABASE` | Main database name |
 | `MARIADB_TEST_DATABASE` | Test database name, used by `TestingConfig` |
 

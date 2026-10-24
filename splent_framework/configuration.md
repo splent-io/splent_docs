@@ -167,7 +167,7 @@ class ProductionConfig(Config):
 
 - **`SECRET_KEY`** has a development value in dev and test. `ProductionConfig` refuses to start when it is unset, blank, the `<SET>` placeholder of the example env files or the development key, and logs a warning when it is shorter than 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 - **`SESSION_TYPE`** is not set. A session feature sets it (`splent_feature_session_redis` or `splent_feature_session_filesystem`).
-- **Database URIs** are built when the class is instantiated, from `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME` and `MARIADB_DATABASE`. The user and password are percent-encoded, so a password may contain `@ / # : ? %`.
+- **Database URIs** are built when the class is instantiated, from `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_PORT` (`3306` when unset or blank) and `MARIADB_DATABASE`. The user and password are percent-encoded, so a password may contain `@ / # : ? %`. A `MARIADB_PORT` that is not a port number raises `ValueError` when the class is instantiated.
 - **`SQLALCHEMY_ENGINE_OPTIONS`** is copied per instance, so a product or feature that edits it in place changes only its own app.
 
 ---
@@ -296,7 +296,8 @@ class TestingConfig(BaseTest):
         password = quote(os.getenv("MARIADB_PASSWORD", "default_password"), safe="")
         self.SQLALCHEMY_DATABASE_URI = (
             f"mysql+pymysql://{user}:{password}@"
-            f"{os.getenv('MARIADB_HOSTNAME', 'localhost')}:3306/"
+            f"{os.getenv('MARIADB_HOSTNAME', 'localhost')}:"
+            f"{os.getenv('MARIADB_PORT') or 3306}/"
             f"{os.getenv('MARIADB_TEST_DATABASE', 'my_product_test_db')}"
         )
 
@@ -494,6 +495,7 @@ The variables the framework and the core features read. [Env files](/foundations
 | `SPLENT_ENV` | (none) | The config class when `create_app()` gets no name (see [step 2](/framework/application-initialization#2-configuration)), and the feature list (`features_dev` or `features_prod`, the long spellings counting as the short ones). `FLASK_ENV` only picks the config class. Not in the workspace `.env`. `product:env --merge` injects it in dev, `product:build` and `product:deploy` in prod, and `product:containers` reads it from the running web container |
 | `SECRET_KEY` | dev fallback | `Config` |
 | `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME` | `default_user`, `default_password`, `localhost` | Database URI |
+| `MARIADB_PORT` | `3306` | Database URI of every config class, the test one too. Blank is the default, and anything but a port number raises `ValueError` |
 | `MARIADB_DATABASE` | `default_db` | Dev and prod database name |
 | `MARIADB_TEST_DATABASE` | `default_test_db` | Test database name |
 | `TIMEZONE` | `Europe/Madrid` | `Config` |

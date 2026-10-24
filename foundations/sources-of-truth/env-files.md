@@ -234,6 +234,7 @@ A `# user-tunable` key missing from `deploy/.env` counts as removed on purpose a
 | `SPLENT_ENV` | Developer, CI | CLI (which feature lists apply), startup scripts |
 | `WORKING_DIR` | Docker | CLI, framework (path resolution) |
 | `MARIADB_HOSTNAME` | Product env | Framework (database URI), startup scripts |
+| `MARIADB_PORT` | Product env, operator | Framework (database URI, `3306` when unset). The startup scripts still wait on 3306 |
 | `MARIADB_DATABASE` | Product env | Framework, migration scripts |
 | `MARIADB_USER`, `MARIADB_PASSWORD` | Product env | Framework, health checks, startup scripts |
 | `REDIS_URL` | Redis feature | Framework (session store), app code |
