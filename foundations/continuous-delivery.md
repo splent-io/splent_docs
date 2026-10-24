@@ -99,6 +99,16 @@ SPLENT and DevOps serve each other in two ways.
 
 Neither workflow releases or deploys. The features are public, so the runner clones them anonymously and over HTTPS (`SPLENT_CLONE_TRANSPORT=https`).
 
+Left to itself, the forge cancels a run of a workflow when the next push to the same branch starts one, so a push to `main` stopped the test job of the commit before it halfway. `splent-validate.yml` sets `concurrency`: the runs of `main` queue and each runs to the end, while a newer push to a pull request still cancels that pull request's previous run.
+
+{% raw %}
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+{% endraw %}
+
 The fifth phase of `product:validate` builds the product's app to check the keys of `[tool.splent.layout.menu]`, and the validate job installs no feature's packages, so there the app usually does not build. When the table names keys, the phase then warns that they were not checked, which does not fail the job. Check them where the product runs, with `splent product:validate --only menus --strict` (see [Phase 5. Menus](/cli/product/validate#phase-5-menus)).
 
 ### The features' tests
@@ -111,7 +121,9 @@ The job stands in for the product's web container. `SPLENT_CONTAINER=product` ma
 1. **Install what the product runs.** The framework and CLI versions `[tool.splent.runtime]` pins, as the production image installs them, with the framework's `dev` extra for pytest. Third-party packages follow `docker/requirements.lock` through `PIP_CONSTRAINT`. A product with no runtime pins gets the newest releases.
 2. **Resolve the features**, `product:resolve --dev --strict`, the selection `feature:test` reads with `SPLENT_ENV=dev`.
 3. **Install the features and their dependencies**, [`feature:pip-install`](/cli/feature/pip-install), the same path the production image takes.
-4. **Run the tests**, [`product:test`](/cli/product/test), which runs `feature:test` at its default levels, unit, integration and functional, and then [the product's own tests](/cli/product/test#the-products-own-tests) when it has any. The product's `src/` goes on `PYTHONPATH` for them, since the job does not install the product.
+4. **Fetch the line's model**, [`spl:fetch <spl>`](/cli/spl/fetch) with no product selected, when `[tool.splent].spl` names one. The model orders the features, and so their migrations, seeders and hooks, as in development and in the image, which ships `docker/spl/`. Without it they load in `pyproject.toml` order, and a migration that names a table of a feature loaded later fails.
+5. **Apply every migration** to an empty database, `db:upgrade`, as the first start of a deployment does.
+6. **Run the tests**, [`product:test`](/cli/product/test), which runs `feature:test` at its default levels, unit, integration and functional, and then [the product's own tests](/cli/product/test#the-products-own-tests) when it has any. The product's `src/` goes on `PYTHONPATH` for them, since the job does not install the product.
 
 A product whose features have no tests passes, since `feature:test` exits 0 when nothing ran, and so does one that declares no features. `tests = false` leaves the job out.
 
@@ -137,7 +149,7 @@ A feature that brings a server, such as `redis` or `elasticsearch`, declares it 
 
 | The service runs | In the test job |
 |------------------|-----------------|
-| `redis`, `elasticsearch` or `mailhog` (by the image name) | A service with the compose service's name and image, the literal values of its compose `environment` and a health check. The variables of the feature's `docker/.env.example` that name the service go into the job's environment, `REDIS_URL` and `ELASTICSEARCH_URL` when the file has none. For `mailhog` the job also gets `MAIL_HOST` (the service), `MAIL_PORT=1025` and `MAIL_USE_TLS=false`, which `splent_feature_mail` sends through |
+| `redis`, `elasticsearch` or `mailhog` (by the image name) | A service with the compose service's name and image, `docker.elastic.co/elasticsearch/elasticsearch:<tag>` pulled as Docker Hub's official `elasticsearch:<tag>` (the same image, which a runner that reaches Docker Hub alone can pull), the literal values of its compose `environment` and a health check. The variables of the feature's `docker/.env.example` that name the service go into the job's environment, `REDIS_URL` and `ELASTICSEARCH_URL` when the file has none. For `mailhog` the job also gets `MAIL_HOST` (the service), `MAIL_PORT=1025` and `MAIL_USE_TLS=false`, which `splent_feature_mail` sends through |
 | `nginx` or `phpmyadmin` | Nothing, since no test reaches a reverse proxy or a database UI |
 | Anything else | Nothing, and the test job is left out, see below |
 

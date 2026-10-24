@@ -21,6 +21,7 @@ splent feature:compile
 splent feature:compile splent_feature_auth
 splent feature:compile --watch
 splent feature:compile --prod
+splent feature:compile splent_feature_auth --release
 ```
 
 ## Options
@@ -31,14 +32,15 @@ splent feature:compile --prod
 | `--watch` | Recompile on every change. Ignored in production mode. |
 | `--dev` | Run webpack in the development container. Does not change the webpack mode. |
 | `--prod` | Run webpack in the production container, in production mode (minified, no source maps). |
+| `--release` | Build the bundle a release ships: production mode, in the container `--dev`, `--prod` or `SPLENT_ENV` selects, into an emptied `assets/dist` (webpack's `--output-clean`). A feature that would be skipped, pinned or without a webpack config, is a failure. [`feature:release`](/cli/feature/release#the-bundle) runs it. Not with `--watch`. |
 
-Without `--dev` or `--prod`, the container follows `SPLENT_ENV` (default `dev`). The webpack mode is `production` with `--prod` or `FLASK_ENV=production`, and `development`, with source maps, otherwise.
+Without `--dev` or `--prod`, the container follows `SPLENT_ENV` (default `dev`). The webpack mode is `production` with `--prod`, `--release` or `FLASK_ENV=production`, and `development`, with source maps, otherwise.
 
 ---
 
 ## What it does
 
-1. **Finds the config** of each feature, `src/<namespace>/<feature>/assets/js/webpack.config.js` in the copy at the workspace root. A pinned feature is skipped (`<feature> is pinned (<version>), skipping.`), since its release already carries the compiled assets, and so is a feature without the file, with a warning.
+1. **Finds the config** of each feature, `src/<namespace>/<feature>/assets/js/webpack.config.js` in the copy at the workspace root. A pinned feature is skipped (`<feature> is pinned (<version>), skipping.`), since its release tag already carries the compiled bundle (see [The bundle](/cli/feature/release#the-bundle)), and so is a feature without the file, with a warning.
 2. **Finds the web container** of the product, the `<product>_web` service (`<product>_web_deploy` in production) or the one with `/workspace` mounted.
 3. **Runs webpack** there with `docker exec`. Inside the product container itself, as during the image build, it runs webpack directly.
 4. **Reports the failures** at the end. Every feature is attempted, and when any fails it prints `Compilation failed for N feature(s): <features>` and exits 1, except with `--watch`.

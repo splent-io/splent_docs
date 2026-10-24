@@ -140,7 +140,7 @@ If the package has an `assets/` directory, the blueprint registers one route wit
 - Any other subfolder answers 404.
 - Files are served as they are on disk, with the content type guessed from the extension (`application/octet-stream` when unknown), so a vendored font, image or SVG arrives intact.
 - Path traversal protection covers nested paths, so the resolved file must stay inside `assets/<subfolder>/`.
-- A file missing next to the imported package is also looked up in the working copy at the workspace root (`<WORKING_DIR>/<feature>/src/<org>/<feature>/assets/<subfolder>/`), with a debug line each time. That only matters for a pinned snapshot, whose gitignored `dist/` is never built, so in development it serves the bundle compiled in the working copy.
+- A file missing next to the imported package is also looked up in the working copy at the workspace root (`<WORKING_DIR>/<feature>/src/<org>/<feature>/assets/<subfolder>/`), with a debug line each time. That only matters for a pinned snapshot of a tag whose commit has no bundle, from before [`feature:release` committed it](/cli/feature/release#the-bundle): in development it serves the bundle compiled in the working copy. The forge CI and a production image have no working copy, so such a tag needs a patch release.
 - Every URL `url_for` builds for the route carries `?v=<mtime>`, and a response whose version matches the file is cached for a year (see [Versioned assets](/framework/configuration#versioned-assets)).
 
 Files that exist only to build the assets answer 404, as if they were not there, in development too.
@@ -164,13 +164,14 @@ The served files must travel inside the built package, or a production image has
 recursive-include src/<org>/<feature>/assets *.css *.js *.map *.json
 recursive-include src/<org>/<feature>/assets *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico
 recursive-include src/<org>/<feature>/assets *.woff *.woff2 *.ttf *.eot
+recursive-include src/<org>/<feature>/assets/dist *.LICENSE.txt
 prune src/<org>/<feature>/assets/node_modules
 recursive-include src/<org>/<feature>/templates *.html
 recursive-include src/<org>/<feature>/translations *.mo *.po *.pot
 recursive-include src/<org>/<feature>/migrations *.py *.ini *.mako
 ```
 
-Shipping `assets/dist` alone leaves out every stylesheet in `assets/css` and every library in `assets/vendor`. Development still looks fine, since it reads the files off disk, but the production image comes up unstyled.
+Shipping `assets/dist` alone leaves out every stylesheet in `assets/css` and every library in `assets/vendor`. Development still looks fine, since it reads the files off disk, but the production image comes up unstyled. The `*.LICENSE.txt` beside a production bundle holds the licenses webpack took out of it, and the bundle's first line points to it. [`feature:sync-template`](/cli/feature/sync-template) brings that line to a feature scaffolded before it.
 
 ---
 

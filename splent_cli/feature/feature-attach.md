@@ -100,7 +100,7 @@ Without either, `[tool.splent.contract].env` in the feature's `pyproject.toml` d
    ```
 5. **Links** `<product>/features/<namespace>/<feature_name>@<version>` to the cached copy.
 6. **Records** the feature in `splent.manifest.json` as `declared`, mode `pinned`.
-7. **Reinstalls** it with `pip install -e` in the web container, which reloads Flask.
+7. **Reinstalls** it with `pip install -e` in the web container, which reloads Flask. pip runs as the image's user, root in a development image, since the image's site-packages are root's, and writes the egg-info into the snapshot. Every file root then owns under the feature's link is given to the uid and gid that own the workspace, so you can still release the feature or remove the snapshot. A workspace that root owns is left as it is, and a failure only warns.
 
 Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended.
 

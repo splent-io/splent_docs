@@ -29,8 +29,8 @@ Publishes a new version of an editable feature. It refreshes the feature's contr
   <text x="64" y="98" font-size="11.5" fill="var(--fg-muted)">forge and PyPI accept it</text>
   <circle cx="44" cy="162" r="11" fill="var(--brand)"/>
   <text x="44" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
-  <text x="64" y="158" font-size="14" font-weight="600" fill="var(--fg-strong)">Lint and tests</text>
-  <text x="64" y="176" font-size="11.5" fill="var(--fg-muted)">ruff and feature:test</text>
+  <text x="64" y="158" font-size="14" font-weight="600" fill="var(--fg-strong)">Bundle, lint, tests</text>
+  <text x="64" y="176" font-size="11.5" fill="var(--fg-muted)">webpack, ruff, feature:test</text>
   <circle cx="44" cy="240" r="11" fill="var(--brand)"/>
   <text x="44" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
   <text x="64" y="236" font-size="14" font-weight="600" fill="var(--fg-strong)">Channel gate</text>
@@ -46,8 +46,8 @@ Publishes a new version of an editable feature. It refreshes the feature's contr
   <text x="306" y="98" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">[project].version</text>
   <circle cx="286" cy="162" r="11" fill="var(--brand)"/>
   <text x="286" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">5</text>
-  <text x="306" y="158" font-size="14" font-weight="600" fill="var(--fg-strong)">Contract, assets</text>
-  <text x="306" y="176" font-size="11.5" fill="var(--fg-muted)">from the source code</text>
+  <text x="306" y="158" font-size="14" font-weight="600" fill="var(--fg-strong)">Contract, bundle</text>
+  <text x="306" y="176" font-size="11.5" fill="var(--fg-muted)">written and staged</text>
   <circle cx="286" cy="240" r="11" fill="var(--brand)"/>
   <text x="286" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">6</text>
   <text x="306" y="236" font-size="14" font-weight="600" fill="var(--fg-strong)">Commit</text>
@@ -115,6 +115,8 @@ Without a version, the wizard reads the current one and offers the three bumps.
   Release gate (channels)
   forge    ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
   pypi     ready, credentials accepted, splent_feature_auth exists so this is a new version
+  bundle   building assets/dist in production mode...
+  bundle   built, 2 file(s) in assets/dist
 
   Pre-release checks (lint + tests)
   checks   ruff (lint + format)...
@@ -129,8 +131,7 @@ Without a version, the wizard reads the current one and offers the three bumps.
   version  1.2.7 written to pyproject.toml
   contract updating from source code...
   contract written to pyproject.toml
-  compile  building frontend assets...
-  compile  done
+  bundle   assets/dist goes into the release commit
   commit   changes committed locally
   pypi     building package...
   pypi     uploading...
@@ -181,16 +182,17 @@ splent feature:release splent_feature_auth --attach
 
 1. **Checks the contract's requirements.** The contract it will write, inferred from the source and merged with what the written one keeps, must have no requirement whose version specifier is not PEP 440 (see [Version floors](/cli/feature/contract#version-floors)). Before it asks for the version, so a refusal changes nothing.
 2. **Checks the channels.** The credentials each channel needs must be set, and the [channel gate](/cli/release#the-channel-gate) proves that the forge and PyPI would accept this exact version. A new PyPI project also checks the [new-project budget](#pypi-new-project-limits).
-3. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test), in the app [Where the tests run](#where-the-tests-run) describes. A failure stops the release with nothing changed. `--skip-checks` skips this step.
-4. **Checks the channels again**, so the verdict acted on is seconds old.
-5. **Writes the version** to `[project].version`, and nothing else. A `pyproject.toml` with no version under `[project]` is refused with `error: no version under [project] in <path>, so there is nothing to bump.`
-6. **Refreshes the contract** from the source code (see [The contract](#the-contract)) and **compiles the frontend assets** (see [The compile step](#the-compile-step)).
-7. **Commits** every change of the working tree, locally.
-8. **Uploads to PyPI.** `dist/`, `build/`, `*.egg-info`, `.pytest_cache`, `__pycache__` and stray `.pyc` files are removed first, so nothing from an earlier build reaches the package.
-9. **Publishes on the forge.** It pushes `main`, creates and pushes the tag, and creates the release page. Pushes and fetches never wait for a password prompt and give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`).
-10. **Snapshots the tag** in `.splent_cache` (see [The cache snapshot](#the-cache-snapshot)).
-11. **Asks the marketplace index to rebuild**, best effort, since the release is already done.
-12. **Offers to attach** the new version to the active product, defaulting to yes. The product's `pyproject.toml` pins it and `splent.manifest.json` records it as `declared`.
+3. **Builds the frontend bundle**, for a feature with `assets/js/webpack.config.js`, in production mode (see [The bundle](#the-bundle)). A build that fails stops the release with nothing versioned changed. `--skip-checks` does not skip it.
+4. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test), in the app [Where the tests run](#where-the-tests-run) describes, against the bundle just built. A failure stops the release with nothing changed. `--skip-checks` skips this step.
+5. **Checks the channels again**, so the verdict acted on is seconds old.
+6. **Writes the version** to `[project].version`, and nothing else. A `pyproject.toml` with no version under `[project]` is refused with `error: no version under [project] in <path>, so there is nothing to bump.`
+7. **Refreshes the contract** from the source code (see [The contract](#the-contract)) and **stages the bundle**, which `.gitignore` keeps out of every other commit.
+8. **Commits** every change of the working tree, locally.
+9. **Uploads to PyPI.** `dist/`, `build/`, `*.egg-info`, `.pytest_cache`, `__pycache__` and stray `.pyc` files are removed first, so nothing from an earlier build reaches the package.
+10. **Publishes on the forge.** It pushes `main`, creates and pushes the tag, and creates the release page. Pushes and fetches never wait for a password prompt and give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`).
+11. **Snapshots the tag** in `.splent_cache` (see [The cache snapshot](#the-cache-snapshot)).
+12. **Asks the marketplace index to rebuild**, best effort, since the release is already done.
+13. **Offers to attach** the new version to the active product, defaulting to yes. The product's `pyproject.toml` pins it and `splent.manifest.json` records it as `declared`.
 
 If a step after the upload fails, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command that finishes the job without bumping the version.
 
@@ -282,17 +284,35 @@ The rewrite keeps `description`, `category`, `tags`, `env`, `requires.features_m
 <path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.
 ```
 
-### The compile step
-{: #the-compile-step }
+### The bundle
+{: #the-bundle }
 
-The package ships `assets/dist`, so the bundles are built before the package. The step runs [`feature:compile`](/cli/feature/compile) with the same CLI, and webpack runs in the active product's web container, also when you release from the host. The bundles are built in development mode, with source maps. A feature that tracks its bundles in git, as `splent_feature_auth` does, commits the new bundle in its release commit.
+Every channel installs what the tag holds. The [cache snapshot](#the-cache-snapshot) is a clone of it, a production image that does not find the version on PyPI builds it from the tag with `git+`, and the wheel is built from the same tree. `assets/dist` is gitignored, so a tag without the bundle in its commit served no bundle from a snapshot, the forge CI or a `git+` image, and development hid it by serving the file from the working copy at the workspace root. The release therefore builds the bundle and commits it with the code.
 
-A compile that fails or cannot run never stops the release. The line says why, and the package ships the bundle the working tree already had.
+1. **Before the tests**, it runs [`feature:compile <feature> --release`](/cli/feature/compile) with the same CLI. webpack runs in the active product's web container, also when you release from the host, in production mode (minified, no source maps unless the feature's `webpack.config.js` asks for them), into an emptied `assets/dist`, so nothing an earlier build left there ships.
+2. **Before the commit**, it adds every file of `assets/dist` to the release commit with `git add -f`. A file the build no longer writes, such as an old source map, is removed from the commit. So the tag, the sdist, the wheel and the snapshot carry the same bundle.
+
+A feature without `assets/js/webpack.config.js` has no bundle and skips both. For one that has it, a bundle that cannot be built stops the release:
 
 ```
-  compile  skipped, No running container found for my_first_app (dev). Start it with splent product:up --dev
-  compile  timed out (120s)
+  error: the frontend bundle of splent_io/splent_feature_notes was not built: feature:compile --release failed.
+     ERROR in ./scripts.js
+     Module not found: Error: Can't resolve 'mustache'
+  The release tags the bundle with the code, so it does not go on without one.
+  webpack runs in the product's web container (splent product:up --dev starts it).
+  Try the build on its own with: splent feature:compile splent_io/splent_feature_notes --release
+  No version bump, no commit, no tag, no release.
 ```
+
+The same refusal names a web container that is not running, a build that took more than 10 minutes, and a build that wrote no `.js` to `assets/dist`. When something rewrites `assets/dist` between the build and the commit, such as a `feature:compile --watch` of the same working copy, the commit would carry another bundle, and the release stops there, with the version bumped but not committed:
+
+```
+  error: assets/dist changed after the release built it, so the release commit would carry another bundle.
+  Stop whatever rebuilds it (feature:compile --watch) and release again.
+  The version was bumped but not committed.
+```
+
+Once a release has committed the bundle, git tracks it, so a development build of the working copy shows it modified until the next release builds it again.
 
 ### The cache snapshot
 {: #the-cache-snapshot }
@@ -316,7 +336,7 @@ An existing clone of that tag is reused. Anything else at that path stops the ru
 ## Dry run
 {: #dry-run }
 
-`--dry-run` goes through every step before the first irreversible one, then prints what a real run would do and every reason it would be refused today. It needs no credentials and no selected product.
+`--dry-run` goes through every step before the first irreversible one, then prints what a real run would do and every reason it would be refused today. It needs no credentials, and no selected product unless the feature has a [bundle](#the-bundle) to build.
 
 ```bash
 splent feature:release splent-io/splent_feature_notes --dry-run --bump major
@@ -327,9 +347,10 @@ What it checks, in the order a real release does it.
 1. **Version.** From `<version>`, `--bump` or the wizard, which needs a terminal.
 2. **Git.** Whether the feature is a repository of its own, its `origin`, the uncommitted changes the commit would include, and a local tag that already exists.
 3. **[Channel gate](/cli/release#the-channel-gate).** The same read-only calls. Without a credential it still tells whether the repository exists on the forge and whether the PyPI name is free.
-4. **Lint and tests.** Both run even when the first fails, the tests where [Where the tests run](#where-the-tests-run) says, `--neutral` included. `--skip-checks` skips them.
-5. **Parameters.** The schema against the latest release tag, see [Parameters](#parameters). A breaking change without the bump it needs is a refusal.
-6. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
+4. **Frontend bundle.** For a feature with a webpack config, whether the product's web container is there to [build the bundle](#the-bundle) in. Nothing is built, since the build rewrites `assets/dist`. No container, or no product selected, is a refusal.
+5. **Lint and tests.** Both run even when the first fails, the tests where [Where the tests run](#where-the-tests-run) says, `--neutral` included. `--skip-checks` skips them.
+6. **Parameters.** The schema against the latest release tag, see [Parameters](#parameters). A breaking change without the bump it needs is a refusal.
+7. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
 
 ```
   A real release would
