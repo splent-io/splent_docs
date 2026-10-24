@@ -182,10 +182,20 @@ Three scripts of the product's Docker startup handle migrations, in order.
 | Script | What it does |
 |--------|--------------|
 | `02_2_db_create_splent_migrations.sh` | Creates `splent_migrations` with `CREATE TABLE IF NOT EXISTS`, safe on every start |
-| `03_initialize_migrations.sh` | Records whether the database is fresh (no table but `splent_migrations`) before anything creates a table, then runs `splent db:upgrade` |
-| `04_handle_migrations.sh` | Runs `splent db:upgrade` for pending migrations. On a fresh database with `RUN_DB_SEED=true` (the dev default) it then runs `splent db:seed -y`. An existing database is never seeded again |
+| `03_initialize_migrations.sh` | Runs `splent db:upgrade --fresh-marker`, the one migration of the start. It holds a lock of the database server (`GET_LOCK`), so a second replica starting at the same time waits and then finds nothing to apply, and it records under that lock whether the database had no table but `splent_migrations` |
+| `04_handle_migrations.sh` | Migrates nothing. On a database 03 found fresh, with `RUN_DB_SEED=true` (the dev default), it runs `splent db:seed -y`, outside production only. An existing database is never seeded again |
 
 Afterwards every feature with a `migrations/` directory is `migrated` in `splent.manifest.json`.
+
+`SPLENT_MIGRATE_ON_START`, read from the container's environment, says whether the start migrates at all:
+
+| Value | The start |
+|-------|-----------|
+| `upgrade` (the default, also when unset) | Applies what is pending, as above |
+| `check` | Migrates nothing, and refuses to start unless every feature's schema is at the head of its migrations ([`db:status --check`](/cli/database/status)). For a deploy agent that migrates in a step of its own before it starts the container, as [autodeploy](/foundations/continuous-delivery#automatic-deployment) does in a one-off container: the web container then never migrates, and never serves on a schema its code is ahead of. A CLI older than `db:status --check` cannot tell, and the start is refused |
+| `off` | Migrates nothing and checks nothing |
+
+Neither `check` nor `off` seeds. Any other value stops the start, naming the three.
 
 ---
 

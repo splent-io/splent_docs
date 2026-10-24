@@ -240,6 +240,7 @@ A `# user-tunable` key missing from `deploy/.env` counts as removed on purpose a
 | `REDIS_HOST_PORT` | Redis feature | Compose (port mapping) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Mail feature | Mail feature (`config.py` puts them in `app.config`, `MailService` sends through them) |
 | `RUN_DB_SEED` | Product env | `04_handle_migrations.sh`, which seeds only a database that `03_initialize_migrations.sh` found empty |
+| `SPLENT_MIGRATE_ON_START` | Operator, deploy agent | `03_initialize_migrations.sh`: `upgrade` (the default) migrates, `check` migrates nothing and refuses to start on a schema that is not at head, `off` does neither. See [Startup script integration](/framework/database#startup-script-integration) |
 | `GUNICORN_WORKERS` | Operator | Production entrypoint (default `2*nproc+1`) |
 | `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default `120`) |
 | `SPLENT_TRUSTED_PROXIES` | Product env (`1` in the scaffold), operator | Framework (`ProxyFix`, HTTPS detection for HSTS and links) |

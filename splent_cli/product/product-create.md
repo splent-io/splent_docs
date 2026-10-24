@@ -138,8 +138,8 @@ They run in numbered order. The dev entrypoint runs `00` to `05_0`. The prod ent
 | `02_0_db_wait_connection.sh` | Wait for MariaDB |
 | `02_1_db_create_db_test.sh` | Create the test database |
 | `02_2_db_create_splent_migrations.sh` | Create the `splent_migrations` table |
-| `03_initialize_migrations.sh` | Record whether the database is fresh (no tables besides `splent_migrations`), then run `splent db:upgrade` |
-| `04_handle_migrations.sh` | Run `splent db:upgrade` (state `migrated`), and on a fresh database with `RUN_DB_SEED=true`, `splent db:seed -y` |
+| `03_initialize_migrations.sh` | Run `splent db:upgrade` once, under a lock of the database server (state `migrated`), recording whether the database was fresh. `SPLENT_MIGRATE_ON_START=check` migrates nothing and refuses to start on a schema that is not at head, `off` does neither ([Startup script integration](/framework/database#startup-script-integration)) |
+| `04_handle_migrations.sh` | On a fresh database with `RUN_DB_SEED=true`, outside production, `splent db:seed -y` |
 | `05_0_start_app_dev.sh` | Start the Flask dev server. Features reach `active` when the framework loads them, not in this script |
 | `05_1_start_app_prod.sh` | Start the production server |
 

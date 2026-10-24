@@ -51,6 +51,12 @@ When any feature is `⚠ pending`, `⚠ not applied` or `⚠ no files`, the tabl
 
 The latest revision comes from the `revision` and `down_revision` lines of each script, the typed (`revision: str = ...`) and merge (`down_revision = ('a', 'b')`) forms included. A feature with two heads is synced when the database is at either of them.
 
+## Options
+
+| Option | Description |
+|--------|-------------|
+| `--check` | Exit 1 when a feature is `⚠ pending`, `⚠ not applied` or `⚠ no files`, after the table. An orphan does not count. The product's start runs it with `SPLENT_MIGRATE_ON_START=check`, so a web container never serves on a schema its code is ahead of. See [Startup script integration](/framework/database#startup-script-integration) |
+
 ## Special cases
 
 - **An unreadable `pyproject.toml`** stops it with `Error: Cannot read the features of <product>/pyproject.toml: <reason>`.
