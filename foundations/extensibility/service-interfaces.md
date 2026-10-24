@@ -30,6 +30,7 @@ A provider is a feature of an `alternative` or `or` group in the product line's 
 |-------|--------|-----------|-----------|------------------------------|
 | `captcha` (alternative) | `splent_feature_captcha` | `CaptchaService` | recaptcha, cloudflare, captcha_image | One |
 | `publicacion` (or) | `splent_feature_dataset` | `DepositionProvider` | zenodo, local_publication | One or more, chosen per deposit |
+| `curation` (optional) | `splent_feature_dataset` | `PublicationReviewer` | curation | None, or one when the publication policy is `curated` |
 
 ---
 
@@ -93,9 +94,58 @@ For an alternative, the provider is the one registered. For an or-group, the par
 
 ---
 
+## An optional provider that a setting needs
+
+Some interfaces have no provider most of the time and need one only for a
+value of a parameter. dataset publishes without anybody looking first unless
+`DATASET_PUBLISH_POLICY` is `curated`; then an account the reviewer does not
+trust sends its dataset to review instead, and a reviewer approves it. The
+reviewer is the provider of `PublicationReviewer`, which curation implements:
+
+```python
+# splent_feature_dataset/policy.py
+class PublicationReviewer(ABC):
+    @abstractmethod
+    def is_trusted(self, user) -> bool: ...  # publishes without review
+
+    @abstractmethod
+    def may_review(self, user) -> bool: ...  # reads what waits for review
+
+
+# splent_feature_curation/__init__.py
+def init_feature(app):
+    register_publication_reviewer(app, CurationReviewer)
+```
+
+A setting that cannot work without its provider stops the start with a
+message that says what to install, rather than letting the product run and
+fail on the first request. Here every publication would wait for a review
+nobody makes. The provider loads after the parent, which it requires, so the
+parent cannot ask for it while it loads itself; it reads what the product
+declares instead (`get_features_from_pyproject`). And it still refuses at a
+request if no provider registered, rather than act as if there were one.
+
+The model says the same, so `product:validate` catches it before any start:
+the values of the parameter are nodes of the model (`uvl = true` in the
+schema, P7), and the value that needs the provider requires it.
+
+```
+dataset_publish_policy {param 'DATASET_PUBLISH_POLICY'}
+    alternative
+        publish_open {value 'open'}
+        publish_verified {value 'verified'}
+        publish_curated {value 'curated'}
+
+publish_curated => curation
+```
+
+---
+
 ## Testing
 
-The parent's tests register a fake provider of their own and put the app's registry back afterwards, so they run the same with any provider installed, or none. dataset's is `tests/providers.py`, whose records live in memory and which fails where a test says.
+The parent's tests register a fake provider of their own and put the app's registry back afterwards, so they run the same with any provider installed, or none. dataset's is `tests/providers.py`, whose records live in memory and which fails where a test says, and whose `FakeReviewer` trusts and lets review the accounts a test names. They also pin the settings a product may change underneath them: dataset's run on an open hub (an autouse fixture) whatever policy the product chose, and the policy's own tests set it themselves.
+
+A provider's tests cannot import the parent's: the `tests` package is left out of a feature's wheel, so the neutral app of a release gate does not have it. curation brings its own fake provider and mail service.
 
 ```python
 def test_a_failure_before_the_publish_step_deletes_the_draft(draft, provider):
