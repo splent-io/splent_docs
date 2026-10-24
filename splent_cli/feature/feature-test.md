@@ -230,6 +230,8 @@ Messages show the URI with the password masked (`mysql+pymysql://user:***@host:3
 
 The tests run where the product runs. From the CLI container, `feature:test` runs itself again inside the product's web container with `docker exec`, and exits with that run's exit code. If the container is not running, it stops.
 
+The exec runs as the user who owns the workspace (its files' uid and gid), not as the image's user, which is root in a development image. Whatever the run writes into the working copies, `__pycache__`, `.pytest_cache` and what the tests leave, is that user's, so a release can rewrite it. When the image has no account for that uid, Docker runs the bare uid, and the exec names it in `USER` and `LOGNAME` with `HOME` under `/tmp`. A workspace root owns runs as root, as before. `product:test` and the release gate run the same way.
+
 ```
   my_first_app_web is not running, so the tests would run against the CLI's own
   environment, where the features' dependencies are not installed.
