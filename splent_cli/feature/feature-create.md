@@ -120,7 +120,7 @@ Every type gets the same files at the feature root as `full`, and `tests/conftes
 |------|---------------|-------------|
 | `light` | The blueprint only | `routes.py`, `hooks.py`, `templates/<name>/index.html`, `tests/functional/test_routes.py` |
 | `config` | Calls `inject_config(app)` | `config.py` |
-| `service` | Registers the service with `register_service` | `services.py`, `config.py`, `signals.py`, `commands.py` |
+| `service` | Registers the service with `register_service` | `services.py` (a plain class: with no models there is no repository for `BaseService` to wrap), `config.py`, `signals.py`, `commands.py` |
 
 ### With `--docker`
 
