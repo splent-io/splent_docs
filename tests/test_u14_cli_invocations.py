@@ -22,7 +22,9 @@ a ``#`` or after a run of three spaces is a comment or the description
 column of printed help, not an argument. The roadmap describes commands that
 do not exist yet, so it is not read. Feature-contributed groups such as ``feature:mail`` only exist at
 runtime, so ``feature:<short>`` is accepted when ``splent_feature_<short>``
-exists in the workspace.
+exists in the workspace. A product's own commands (``product:<name>``) only
+exist at runtime too, so one is accepted on a page whose code declares it
+with ``click.command("<name>")``.
 
 The check runs in a subprocess, because importing ``splent_cli`` loads the
 workspace ``.env`` into the environment. Nothing is executed. Click only
@@ -244,6 +246,20 @@ def _feature_group_exists(name: str) -> bool:
     return cache.is_dir() and any(cache.glob(f"*/{package}*"))
 
 
+def _product_command_on_page(name: str, page: str) -> bool:
+    """product:<name> is a command a product's commands.py contributes at
+    runtime. A page that runs one shows its definition, so the name counts
+    where the page's own code declares it."""
+    if not name.startswith("product:"):
+        return False
+    short = re.escape(name.split(":", 1)[1])
+    body = BODIES.get(page, "")
+    return re.search(r"click\.command\(\s*[\"']" + short + r"[\"']", body) is not None
+
+
+BODIES = {page.rel: page.body for page in PAGES}
+
+
 def test_invocations_were_found():
     found = collect_invocations()
     assert len(found) > 300, f"only {len(found)} splent invocations found"
@@ -257,6 +273,8 @@ def test_documented_invocations_parse(parsed):
         if kind == "ok":
             continue
         if kind == "unknown" and _feature_group_exists(argv[0]):
+            continue
+        if kind == "unknown" and _product_command_on_page(argv[0], page):
             continue
         if kind == "missing" and not complete:
             continue

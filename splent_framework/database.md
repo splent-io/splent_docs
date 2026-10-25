@@ -275,7 +275,7 @@ Three scripts of the product's Docker startup handle migrations, in order.
 | Script | What it does |
 |--------|--------------|
 | `02_2_db_create_splent_migrations.sh` | Creates `splent_migrations` with `CREATE TABLE IF NOT EXISTS`, safe on every start |
-| `03_initialize_migrations.sh` | Runs `splent db:upgrade --fresh-marker`, the one migration of the start. It holds a lock of the database server (`GET_LOCK`), so a second replica starting at the same time waits and then finds nothing to apply, and it records under that lock whether the database had no table but `splent_migrations` |
+| `03_initialize_migrations.sh` | Runs `splent db:upgrade --fresh-marker "$FRESH_DB_MARKER"`, the one migration of the start. It holds a lock of the database server (`GET_LOCK`), so a second replica starting at the same time waits and then finds nothing to apply, and it records under that lock whether the database had no table but `splent_migrations` |
 | `04_handle_migrations.sh` | Migrates nothing. On a database 03 found fresh, with `RUN_DB_SEED=true` (the dev default), it runs `splent db:seed -y`, outside production only. An existing database is never seeded again |
 
 Afterwards every feature with a `migrations/` directory is `migrated` in `splent.manifest.json`.
