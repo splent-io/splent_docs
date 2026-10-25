@@ -31,6 +31,9 @@ splent feature:create splent-io/splent_feature_email_queue --type service
 
 # A service that runs a server of its own, such as a broker
 splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
+
+# A feature with a JavaScript bundle of its own
+splent feature:create splent-io/splent_feature_charts --js
 ```
 
 The output says where the feature is and what became of its repository.
@@ -53,6 +56,7 @@ splent feature:add splent-io/splent_feature_billing
 |--------|-------------|
 | `--type` | `full` (default), `light`, `config` or `service`. See [Feature types](#feature-types). |
 | `--docker` | Also scaffold `docker/`, for a feature that runs a server of its own. Works with any type. |
+| `--js` | Also scaffold `assets/js/`, for a feature with a JavaScript bundle of its own. Works with any type. See [With `--js`](#with---js). |
 | `--no-git` | Leave the feature without a git repository. |
 
 ---
@@ -61,7 +65,7 @@ splent feature:add splent-io/splent_feature_billing
 
 | Type | Use it for | What you get |
 |------|------------|--------------|
-| **`full`** (default) | Domain features with CRUD, UI and database | Models, routes, services, repositories, hooks, signals, seeders, commands, templates, assets, migrations and the full test suite |
+| **`full`** (default) | Domain features with CRUD, UI and database | Models, routes, services, repositories, hooks, signals, seeders, commands, templates, migrations and the full test suite |
 | **`light`** | UI without database tables of its own | Routes, hooks, templates and functional tests. No models, migrations or seeders |
 | **`config`** | Infrastructure (Redis, session backends, mail providers) | Only `config.py` with `inject_config()`, and unit tests |
 | **`service`** | Backend services without UI (queues, integrations, APIs) | Services, config, commands, signals and unit tests. No routes or templates |
@@ -94,9 +98,6 @@ splent_feature_billing/
 │   ├── seeders.py           ← Dev/test data
 │   ├── templates/billing/
 │   │   └── index.html
-│   ├── assets/js/
-│   │   ├── scripts.js
-│   │   └── webpack.config.js
 │   ├── migrations/
 │   │   ├── env.py
 │   │   ├── alembic.ini
@@ -134,6 +135,20 @@ docker/
 ```
 
 Every product that installs the feature gets its own instance of that stack. The command reminds you to replace every `CHANGEME` and then run [`check:infra`](/cli/check/infra). See [Feature Docker services](/foundations/feature-docker-services).
+
+### With `--js`
+{: #with---js }
+
+`--js` adds the entry point webpack compiles into `assets/dist/<feature>.bundle.js`, and its config, to a feature of any type.
+
+```
+src/<namespace>/splent_feature_charts/
+└── assets/js/
+    ├── scripts.js
+    └── webpack.config.js
+```
+
+Without it the feature has no `assets/` and nothing compiles a bundle for it. Every `webpack.config.js` is a webpack that runs, a watcher at each development start of a product with the feature editable ([`feature:compile --watch`](/cli/feature/compile)) and a build in each image, so a feature with no JavaScript pays for neither. A plain stylesheet or a vendored library needs no bundle, and the feature registers it with `register_asset` (see [Assets per shell](/framework/menus-and-shells#assets-per-shell)). Up to CLI 1.36 every `full` feature got both files, `scripts.js` holding only a comment. [`feature:clean`](/cli/feature/clean) and [`feature:refine`](/cli/feature/refine) still recognise them as scaffold.
 
 ### License
 
