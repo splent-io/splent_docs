@@ -408,7 +408,7 @@ def inject_config(app):
 ### Rules
 
 1. **Read from environment variables**, with `os.getenv()` and a working default. Never hardcode secrets or host-specific values.
-2. **Read what another feature set with `app.config.get()`.** That is how `session_redis` reads `REDIS_URL` from `redis`.
+2. **Read what another feature set with `app.config.get()`.** That is how `session_redis` reads `REDIS_SESSION_URL` from `redis`, and refuses to start without it rather than guess a default.
 3. **Among features, load order is override order.** If the UVL says `session_redis` requires `redis`, redis's `inject_config` runs first. `app.config.update()` overwrites what an earlier feature set, `setdefault()` only fills gaps. Neither replaces what the product's `config.py` chose, which the framework puts back.
 4. **Leave `SESSION_TYPE` to a session feature**, never the product config.
 
@@ -424,10 +424,10 @@ splent feature:inject-config splent_feature_notes
 
 | Feature | What its `inject_config` sets |
 |---------|-------------------------------|
-| `splent_feature_redis` | `REDIS_URL`, default `redis://redis:6379`, for other features |
-| `splent_feature_session_redis` | `SESSION_TYPE` `redis`, the Redis client from `REDIS_URL`, and a per-product key prefix and cookie name |
+| `splent_feature_redis` | `REDIS_URL` with `REDIS_PASSWORD` in it, and a URL per use on a logical database of its own: `REDIS_SESSION_URL` (0), `REDIS_TASKS_URL` (1) and `REDIS_CACHE_URL` (2). Two uses on one database stop the app |
+| `splent_feature_session_redis` | `SESSION_TYPE` `redis`, the Redis client of `REDIS_SESSION_URL`, and a per-product key prefix and cookie name |
 | `splent_feature_session_filesystem` | `SESSION_TYPE` `cachelib` with a `SessionFileCache` on disk |
-| `splent_feature_mail` | The SMTP settings, with `setdefault`, so the product or its `.env` wins |
+| `splent_feature_mail` | The SMTP settings, with `setdefault`, so the product or its `.env` wins, typed by its schema |
 
 `splent_feature_session_redis` gives each product its own key prefix and session cookie name, because two products on the same host (localhost on two ports) share cookies and would overwrite each other's sessions in one Redis. A new session backend should do the same. This is its `config.py` without the module docstring.
 
@@ -436,11 +436,20 @@ import os
 import redis
 
 
-def inject_config(app):
-    redis_url = app.config.get("REDIS_URL") or os.getenv(
-        "REDIS_URL", "redis://redis:6379"
-    )
+def session_url(config) -> str:
+    """Where the sessions live, as splent_feature_redis states it."""
+    url = config.get("REDIS_SESSION_URL") or config.get("REDIS_URL")
+    if not url:
+        raise RuntimeError(
+            "No REDIS_SESSION_URL or REDIS_URL in the app's configuration. "
+            "splent_feature_session_redis keeps sessions in the Redis that "
+            "splent_feature_redis configures, so add that feature to the "
+            "product."
+        )
+    return url
 
+
+def inject_config(app):
     # Isolate sessions per product. Two products served from the same host
     # (e.g. localhost on different ports) share cookies, and a shared Redis
     # store would otherwise mix their sessions. A per-product key prefix and
@@ -451,7 +460,7 @@ def inject_config(app):
         {
             "SESSION_TYPE": "redis",
             "SESSION_PERMANENT": False,
-            "SESSION_REDIS": redis.from_url(redis_url),
+            "SESSION_REDIS": redis.from_url(session_url(app.config)),
             "SESSION_KEY_PREFIX": f"{product}:",
             "SESSION_COOKIE_NAME": f"{product}_session",
         }
@@ -489,22 +498,22 @@ volumes:
 
 Workers on more than one host need `splent_feature_session_redis` instead.
 
-`splent_feature_mail` fills gaps with `setdefault`, and its defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works with no setting. For a real SMTP server, set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in the `.env`. There is no separate MailHog feature.
+`splent_feature_mail` fills gaps with `setdefault`, and its defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works with no setting, and `splent_feature_mailhog` points it at its own container. For a real SMTP server, set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS` or `MAIL_USE_SSL`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in the deployment's `.env`. Each key also has its type in the feature's `[tool.splent.config_schema]`, which the framework resolves right after `inject_config`, so a port that is not a number stops the start, naming the key. See [mail](/catalog/mail).
 
 ```python
 def inject_config(app):
     # setdefault: respect anything the product/.env already set; only fill gaps.
     app.config.setdefault("MAIL_HOST", os.getenv("MAIL_HOST", "localhost"))
     app.config.setdefault("MAIL_PORT", int(os.getenv("MAIL_PORT", "1025")))
-    # product:env writes TOML booleans as "true"/"false"; accept those and the
-    # usual spellings, like every other SPLENT feature does.
-    app.config.setdefault(
-        "MAIL_USE_TLS",
-        os.getenv("MAIL_USE_TLS", "0").strip().lower() in ("1", "true", "yes", "on"),
-    )
+    # STARTTLS on a plain connection, the submission port 587.
+    app.config.setdefault("MAIL_USE_TLS", _flag(os.getenv("MAIL_USE_TLS"), False))
+    # TLS from the first byte, port 465. Not together with MAIL_USE_TLS.
+    app.config.setdefault("MAIL_USE_SSL", _flag(os.getenv("MAIL_USE_SSL"), False))
+    app.config.setdefault("MAIL_TLS_VERIFY", _flag(os.getenv("MAIL_TLS_VERIFY"), True))
     app.config.setdefault("MAIL_USERNAME", os.getenv("MAIL_USERNAME", ""))
     app.config.setdefault("MAIL_PASSWORD", os.getenv("MAIL_PASSWORD", ""))
     app.config.setdefault("MAIL_FROM", os.getenv("MAIL_FROM", "no-reply@localhost"))
+    ...
 ```
 
 ---
@@ -520,13 +529,13 @@ Each key shows its value and the layer that set it. Flask's own keys (including 
 ```
   my_first_app  [dev]  4 feature(s) injecting config
 
-  KEY                      VALUE                     SOURCE
-  ──────────────────────────────────────────────────────────────────────────────
-  MAIL_HOST                'localhost'               feature (splent_feature_mail)
-  REDIS_URL                'redis://redis:6379'      feature (splent_feature_redis)
-  SESSION_TYPE             'redis'                   feature (splent_feature_session_redis)
-  SQLALCHEMY_DATABASE_URI  'mysql+pymysql://…'       product (my_first_app)
-  TIMEZONE                 'Europe/Madrid'           product (my_first_app)
+  KEY                      VALUE                                SOURCE
+  ─────────────────────────────────────────────────────────────────────────────────────────
+  MAIL_HOST                'localhost'                          feature (splent_feature_mail)
+  REDIS_URL                'redis://splent_feature_redis:6379'  feature (splent_feature_redis)
+  SESSION_TYPE             'redis'                              feature (splent_feature_session_redis)
+  SQLALCHEMY_DATABASE_URI  'mysql+pymysql://…'                  framework default
+  TIMEZONE                 'Europe/Madrid'                      framework default
 ```
 
 A key the `.env` fixed shows `operator environment`. A feature that overwrites a key another feature set gets a warning, and the environment overriding what the product chose is listed under `Drift` (see [`product:config`](/cli/product/config#drift)).
@@ -575,8 +584,8 @@ The variables the framework and the core features read. [Env files](/foundations
 | `RICH_TEXT_EMBED_HOSTS` | (none) | The `rich_text` filter. The hosts, comma separated, whose iframes a stored body may embed. See [Embedded players](/framework/template-system#embedded-players) |
 | `SPLENT_ASSET_MAX_AGE`, `SPLENT_ASSET_VERSIONING` | `31536000`, `true` | `StaticCacheManager`. See [Versioned assets](#versioned-assets) |
 | `SPLENT_FEATURE_SOURCES` | (none) | `FeatureLinkResolver`. Set by `feature:test`, never by hand. See [Feature loading](/framework/feature-loading#feature-sources) |
-| `REDIS_URL` | `redis://redis:6379` | `splent_feature_redis` |
-| `MAIL_HOST` | `localhost` | `splent_feature_mail`, with `MAIL_PORT` `1025`, `MAIL_USE_TLS` `0`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` `no-reply@localhost` |
+| `REDIS_URL`, `REDIS_PASSWORD` | `redis://localhost:6379`, none | `splent_feature_redis`, whose `docker/.env.example` points it at its container, `redis://splent_feature_redis:6379`. `REDIS_SESSION_DB`, `REDIS_TASKS_DB` and `REDIS_CACHE_DB` (`0`, `1`, `2`) choose the database of each use |
+| `MAIL_HOST` | `localhost` | `splent_feature_mail`, with `MAIL_PORT` `1025`, `MAIL_USE_TLS` and `MAIL_USE_SSL` off, `MAIL_TLS_VERIFY` on, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` `no-reply@localhost`, `MAIL_TIMEOUT` and `MAIL_OUTBOX_KEEP_DAYS`. See [mail](/catalog/mail#parameters) |
 | `SESSION_FILE_DIR`, `SESSION_FILE_THRESHOLD`, `SESSION_FILE_ANONYMOUS_LIFETIME`, `SESSION_FILE_CLEANUP_INTERVAL` | `/tmp/flask_sessions`, `100000`, `86400`, `3600` | `splent_feature_session_filesystem`, see [Real examples](#real-examples) |
 
 ---
