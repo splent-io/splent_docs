@@ -84,14 +84,19 @@ The feature brings no webpack, no loader and no `webpack.config.js`: the toolcha
 | Field | What it is |
 |-------|------------|
 | `dependencies` | What the bundle imports and ships, at exact versions. [`feature:npm`](/cli/feature/npm) adds them. |
-| `peerDependencies` | A singleton the shell provides, imported and never bundled. Bootstrap is the one SPLENT knows: `import { Modal } from "bootstrap"` becomes `window.bootstrap`, and a path inside it (`bootstrap/js/dist/modal`) stops the build. A singleton put under `dependencies` stops it too. |
+| `peerDependencies` | A singleton the shell provides, imported and never bundled. The registry of singletons names the shell's: `bootstrap`, so `import { Modal } from "bootstrap"` becomes `window.bootstrap`, and `feather-icons`, `window.feather`. A path inside one (`bootstrap/js/dist/modal`) stops the build, and so does one put under `dependencies`. The registry also names singletons a feature provides, such as `dropzone`: one feature may bundle it, and [`product:validate`](/cli/product/validate#phase-7-frontend) refuses a product where two do. |
 | `splent.entries` | Each entry, relative to `assets/`, gives `dist/<name>.bundle.js`. A string is a classic script; `{"import": "./js/scripts.js", "type": "module"}` is an ES module, loaded with `<script type="module">`. All the entries of a feature have the same type. Without the key, `{"<feature>": "./js/scripts.js"}`; `{}` builds no bundle, for a feature whose `webpack.extra.js` only copies files. |
+| `splent.shell` | What the templates take from the shell without importing it, `{"bootstrap": "^5.2.0", "bootstrap-css": "^5.2.0", "icons": "feather"}`: its data API and JS global, its CSS and `--bs-*` variables, and its icon set. A peer counts as its capability already. |
+| `splent.provides` | What the feature puts on the page for others, `{"<name>": {"kind": "lib", "global": "<window global>", "version": "<semver>"}}`, or `kind` `api` for one under `window.SPLENT.<feature>`. |
+| `splent.consumes` | What it takes from another feature's `provides`, `{"<name>": {"feature": "<provider>", "range": "^1"}}`. The provider has to be one its contract requires. |
+| `splent.vendored` | `[{"name", "version", "license", "source", "path", "sha256"}]`, files of others the feature ships that come from no npm package, such as a LaTeX package or a Python wheel, `path` relative to `assets/`. The release checks each hash and lists them in `third_party.json` and the SBOM, with the licence files beside them. |
+| `splent.licenseTexts` | `{"<package>": "<path in frontend/>"}`, the licence file of a package published without one, which the build puts in `third_party.json` as that package's text. The licence id is still the package's: one without an id still needs an exception. |
 | `splent.licenseExceptions` | `[{"package", "reason", "expires"}]`, what the [licence gate](/cli/feature/release#licences-and-audit) lets through until a date. |
 | `version`, `scripts` | Not used. The version is `[project].version`, and install scripts never run. |
 
 ### The toolchain
 
-The image is built here from `docker/images/Dockerfile.frontend` and `docker/images/frontend/` in the CLI, the first time a command needs it, and tagged `splent-frontend:<hash>` after the sha256 of those files, so the same inputs always give the same image and any change gives a new one. It carries Node 24.22.1 (the base image is pinned by digest), npm 11.19.1, webpack 5 with `webpack-merge`, `terser-webpack-plugin`, `css-loader`, `style-loader`, `mini-css-extract-plugin` and `copy-webpack-plugin`, locked by its own `package-lock.json`, the SPLENT preset and the registry of singletons. It is not published to any registry yet, and a CLI installed from PyPI does not carry its build context: it ships with the CLI's source checkout.
+The image is built here from `splent_cli/toolchain/Dockerfile.frontend` and `splent_cli/toolchain/frontend/`, the first time a command needs it, and tagged `splent-frontend:<hash>` after the sha256 of those files, so the same inputs always give the same image and any change gives a new one. Both are package data of the CLI, so a CLI installed from PyPI builds the same image as a checkout of its sources, named after the same digest. It carries Node 24.22.1 (the base image is pinned by digest), npm 11.19.1, webpack 5 with `webpack-merge`, `terser-webpack-plugin`, `css-loader`, `style-loader`, `mini-css-extract-plugin` and `copy-webpack-plugin`, locked by its own `package-lock.json`, the SPLENT preset and the registry of singletons. It is not published to any registry yet.
 
 The preset gives every feature the same build. `[name].bundle.js`, chunks with their content hash, a `uniqueName` and a chunk loading global of its own (two features never collide on one page), CSS in a file of its own (a `<style>` a script injects has no nonce), modules resolved from the feature's own `frontend/node_modules` and nowhere above it, inline source maps in development and none in production, and the licence comments of a production bundle in `<bundle>.LICENSE.txt`. `frontend/webpack.extra.js`, an object or a function of `(preset, {mode, feature})`, is merged over it, and may `require` the toolchain's plugins by name.
 
@@ -116,11 +121,19 @@ Starting it again replaces the one that was running.
 
 ### Verify
 
-`--verify` builds nothing and needs no Docker. For each feature with `frontend/` it checks that every file `assets/meta/manifest.json` lists is in `assets/dist` with that sha256, that nothing else is there, and that `frontend/package-lock.json`, when the copy has one, is the lock the build installed. A pinned feature is checked in the copy the product links. It exits 1 when any does not match:
+`--verify` builds nothing and needs no Docker. For each feature with `frontend/` it checks that every file `assets/meta/manifest.json` lists is in `assets/dist` with that sha256, that nothing else is there, and that `frontend/package-lock.json`, when the copy has one, is the lock the build installed. A pinned feature is checked in the copy the product links, and where there is none, as in the production image, in the package pip installed, whose bundle has to be a production build. It exits 1 when any does not match:
 
 ```
 ❌ splent_io/splent_feature_my_feature: the bundle does not match its manifest
      assets/dist/my_feature.bundle.js changed after the build
+```
+
+When the product has [`docker/frontend.lock.json`](/cli/product/build#dockerfrontendlockjson), every feature it lists is checked too, against it: the manifest has to be the one the lock names, pip has to have installed the version it names, and a feature it lists that is neither linked nor installed fails. One installed without its bundle is named with the way pip installed it, from a wheel or from its git tag. The production Dockerfile runs it once the features are installed, so an image never serves another bundle than the one its release built:
+
+```
+❌ splent-io/splent_feature_my_feature@v0.6.0: the bundle does not match its manifest
+     assets/meta/manifest.json is not the one docker/frontend.lock.json names: run splent product:build
+     pip installed 0.5.0, and docker/frontend.lock.json names 0.6.0
 ```
 
 ---
