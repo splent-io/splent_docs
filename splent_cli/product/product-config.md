@@ -21,13 +21,13 @@ splent product:config
 ```
 
 ```
-  my_first_app  [dev]  1 feature(s) injecting config
+  my_first_app  [dev]  2 feature(s) injecting config
 
   KEY                             VALUE                                       SOURCE
   ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-  REDIS_URL                       'redis://redis:6379'                        feature (splent_feature_redis)
-  SESSION_PERMANENT               False                                       feature (splent_feature_redis)
-  SESSION_TYPE                    'redis'                                     feature (splent_feature_redis)
+  REDIS_URL                       'redis://splent_feature_redis:6379'         feature (splent_feature_redis)
+  SESSION_PERMANENT               False                                       feature (splent_feature_session_redis)
+  SESSION_TYPE                    'redis'                                     feature (splent_feature_session_redis)
   SQLALCHEMY_DATABASE_URI         'mysql+pymysql://user:****@db:3306/app_db'  framework default
   SQLALCHEMY_TRACK_MODIFICATIONS  False                                       framework default
   TIMEZONE                        'Europe/Madrid'                             framework default
