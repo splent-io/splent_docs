@@ -59,6 +59,8 @@ An upload under way has an id and a row (`upload_session`), and each file staged
 
 A ZIP is unpacked into its files, its folders kept, unless the product sets `HUBFILE_UNPACK_ARCHIVES = false`: a `.zip` is then a file like any other, which a type has to take (the generic one with `["*"]` does).
 
+The zone also imports a file, or the files of a folder, from a GitHub repository, through `/hubfile/upload-github` and `/hubfile/list-github-files`. A product that sets `HUBFILE_GITHUB_IMPORT = false` has neither the routes nor that part of the zone.
+
 An upload lasts `HUBFILE_UPLOAD_EXPIRY_HOURS` after its last file. `uploads-cleanup` removes the expired ones, and runs from cron.
 
 ```text
@@ -95,13 +97,15 @@ A renamed file keeps its addresses. `hubfile_alias` holds the folder and the nam
 
 | Address | What it answers |
 |---------|-----------------|
-| `/hubfiles/raw/<id>/<name>` | Its content as text, open to every site |
+| `/hubfiles/raw/<id>/<name>` | Its content |
 | `/hubfiles/download/<id>` | Its content, as a download |
 | `/doi/<doi>/files/<name>`, `/doi/<doi>/files/raw/<path>/` | Its page and its content, for a dataset with a DOI |
 | `/records/<public_id>/files/<name>`, `/records/<public_id>/files/raw/<path>` | The same under the canonical landing, for any published dataset |
 | `/datasets/unsynchronized/<id>/files/<file id>` | A draft's file, for whoever may read the draft |
 
 A file's page is under its dataset's landing: `/doi/<doi>/files/` for a DOI, the addresses uvlhub froze, and `/records/<public_id>/files/` for an identifier of the hub's own, as [local_publication](/catalog/local-publication) gives. The workbench puts that page in the address bar, so a reader who opens a file of a published dataset can share it, with or without a session. A draft has no landing, and its owner reads its files at the draft's address.
+
+A raw address answers a file on the hub's own origin, whatever its owner uploaded, so nothing a file holds runs there. A PDF, a PNG, a JPEG, a GIF or a WebP goes out as what it is, and any other file as `text/plain`, an HTML page or an SVG drawing included. Every answer says `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`. A public file of a published dataset is open to every site without credentials (`Access-Control-Allow-Origin: *`) at its three raw addresses, which is how flamapyIDE and FactLabel read a UVL model, as text, from their own sites; a draft's file is not.
 
 The endpoints are `raw_file` and `view_file_by_doi`. `raw_uvl` and `view_uvl_with_doi`, their names up to 0.9.0, still build and answer the same addresses until the next minor.
 
@@ -141,8 +145,9 @@ hubfile fills dataset's `dataset.form.upload`, `dataset.form.scripts` and `datas
 | `HUBFILE_MAX_UNZIPPED_BYTES` | int | `536870912` | derivation | Most bytes the ZIPs of one upload may unpack to. At least `1`. |
 | `HUBFILE_MAX_FILES` | int | `20000` | derivation | Most files the ZIPs of one upload may hold. At least `1`. |
 | `HUBFILE_MAX_ZIP_RATIO` | int | `200` | derivation | Most a file of more than 1 MiB may grow from its compressed size. At least `1`. |
+| `HUBFILE_GITHUB_IMPORT` | bool | `true` | derivation | Whether the upload zone imports files from GitHub. False leaves out its part of the zone and its routes. |
 
-A ZIP over any of the last three limits is refused with the reason, and leaves nothing unpacked.
+A ZIP over `HUBFILE_MAX_UNZIPPED_BYTES`, `HUBFILE_MAX_FILES` or `HUBFILE_MAX_ZIP_RATIO` is refused with the reason, and leaves nothing unpacked.
 
 ## Commands
 

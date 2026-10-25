@@ -87,7 +87,7 @@ Most constraints put a feature after the one it imports or extends, since the lo
 | `dataset => auth`, `dataset => apikeys` | dataset carries the REST API, which takes tokens, until `dataset_api` splits it out. [dataset_api's patch](https://git.splent.io/splent-io/splent_feature_dataset_api/src/branch/main/docs/openhubs_spl.uvl.patch) replaces the second with `dataset_api => apikeys`, `auth` and `dataset`, and adds `dataset_api` to `repositorio`, optional |
 | `hubfile => dataset`, `uvl => dataset`, `uvl => hubfile` | uvl extends hubfile's `Hubfile` and asks dataset who may read a model |
 | `zenodo => dataset`, `local_publication => dataset`, `curation => dataset` | They implement dataset's interfaces (`DepositionProvider`, `PublicationReviewer`) |
-| `explore => dataset`, `explore => hubfile`, `explore => elasticsearch`, `search => elasticsearch` | The index holds datasets and files, in Elasticsearch |
+| `explore => dataset`, `explore => hubfile`, `explore => elasticsearch`, `search => elasticsearch` | The index holds datasets and files, in Elasticsearch. [explore's patch](https://git.splent.io/splent-io/splent_feature_explore/src/branch/main/docs/openhubs_spl.uvl.patch) drops `explore => elasticsearch`: without it, explore answers from the database |
 | `statistics => dataset`, `citation => dataset`, `rating => dataset` | They count, cite and rate datasets |
 | `factlabel => hubfile`, `factlabel => dataset`, `team => media` | factlabel reads the models' files, team draws media's images |
 

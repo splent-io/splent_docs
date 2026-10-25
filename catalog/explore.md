@@ -9,11 +9,11 @@ feature: splent_feature_explore
 # explore
 {: .no_toc }
 
-The hub's search: an Elasticsearch index with one document per dataset lineage and the files of the version it shows, the explore page, the header search box and `/api/v1/search`. It names no artifact type and no vote. What a hub narrows and orders by comes from the features that know its files, through a registry of facets.
+The hub's search: an Elasticsearch index with one document per dataset lineage and the files of the version it shows, or the same answer from the database on a hub without Elasticsearch, the explore page, the header search box and `/api/v1/search`. It names no artifact type and no vote. What a hub narrows and orders by comes from the features that know its files, through a registry of facets.
 
 - **Package** [`splent-io/splent_feature_explore`](https://git.splent.io/splent-io/splent_feature_explore)
-- **Requires** dataset 0.10.0 or later, hubfile, elasticsearch
-- **Works with** rating
+- **Requires** dataset 0.10.0 or later, hubfile
+- **Works with** elasticsearch, rating
 - **In the OpenHubs line** optional, in `repositorio`
 
 ## Table of contents
@@ -31,6 +31,17 @@ What anyone may read: the datasets dataset's access policy calls public, and the
 A dataset is one document per lineage. Its versions collapse into the newest one anyone may read: the document holds that version's metadata, lists every public version, and is `dataset-<id of the first version>`. A version published, edited or withdrawn indexes its lineage again, so withdrawing the newest version shows the one before it. Up to 0.4.0 the index held a document per version: run `splent feature:explore reset` once after upgrading.
 
 A document names its identifier whatever it is: `doi` holds a DOI and nothing else, `pid` and `pid_scheme` the identifier in any scheme (`doi`, or `local` for [local_publication](/catalog/local-publication)'s), and `identifier_label` what the pages call it, DOI or ID, which the result cards and the header search show. It holds the path of its landing, never an address: a dataset's `url` and the landing a file's `dataset_doi` names are built as the search answers, at the host it is asked at. An index filled by 0.5.0 answers the same until `splent feature:explore reindex` gives its documents `pid`, `pid_scheme` and `identifier_label`.
+
+## Without Elasticsearch
+
+elasticsearch is optional. explore asks for its service by name and imports nothing of it, so a product without it, or with `ELASTICSEARCH_ENABLED = false`, has no index, and the explore page, the header search box and `/api/v1/search` answer from the database with the same keys and values: each result is the document the index would hold.
+
+- A dataset is found by the words of its title, its description, its tags and its authors, every word in one of them, and a file by its name.
+- The publication type, the tags, the dates, the year and `only_with_authors` narrow the datasets and leave the files out, as the index does.
+- The orders are explore's own: the newest, the oldest, and the best match, the datasets whose title holds every word first. The datasets come before the files.
+- The facets' ranges and the orders a feature registers are values of the documents: the page offers none of them, and the API answers a 400 naming each one asked for.
+
+Nothing is indexed then, and `reindex` and `reset` say there is no index. With Elasticsearch, an index nothing has created yet answers no result rather than an error.
 
 ## Facets
 {: #facets }

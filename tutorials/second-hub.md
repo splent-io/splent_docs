@@ -31,6 +31,7 @@ Derive a second product from a line that already has one, next to it in the same
 | What a dataset holds | UVL models (`uvl`, `factlabel`, `generator`) | Files of any kind (hubfile's generic type) |
 | Where it is published | Zenodo, with a DOI (`zenodo`) | On the hub, with an identifier of its own (`local_publication`) |
 | Sessions | `session_redis` | `session_filesystem` |
+| Search | explore on Elasticsearch | explore on its database, with no search node (`elasticsearch` left out) |
 | Configuration | parameters, no refinement | parameters, no refinement |
 
 Nothing in the second product is a copy or a refinement of the first. It differs only in which features it selects and in the values of their parameters.
@@ -112,4 +113,4 @@ The product's own tests walk the hub as a person does: sign up and confirm, uplo
 
 ## What the second hub found
 
-Deriving it showed where the catalog still assumes the first hub: Zenodo in the wording of dataset's pages, models in hubfile's workbench, DOIs in explore's results, a UVL-only upload in API v1, and two features declaring `/records/<pid>`. The product keeps the list, with a fix for each, in `docs/catalog-assumptions.md`, for the releases that remove them.
+Deriving it showed where the catalog still assumes the first hub: Zenodo in the wording of dataset's pages, models in hubfile's workbench, DOIs in explore's results, a search that needed Elasticsearch, a UVL-only upload in API v1, and two features declaring `/records/<pid>`. The product keeps the list, with a fix for each, in `docs/catalog-assumptions.md`, for the releases that remove them.
