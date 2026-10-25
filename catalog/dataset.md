@@ -72,10 +72,28 @@ def init_feature(app):
 | `delete_unpublished(record_id)`, `discard(record_id)` | Drop a draft never published, or the changes of a published record |
 | `update_metadata(record_id, deposit)` | Send a published record's new metadata |
 | `landing_url(pid)`, `record_url(record_id)` | Where the record is read, on the hub and at the provider |
+| `deposition_id(record_id)` | The record id as the number API v1's `deposition_id` holds (zenodo's), or None |
+| `health()`, `health_url()` | Whether it answers now, and where a page asks: `/datasets/providers/<name>/health` by default, which calls `health()` |
+| `syncs_metadata` | Whether its records keep a copy of the metadata elsewhere, which a change on the hub has to reach. By default a provider of DOIs does (zenodo) and one of the hub's own identifiers does not (local_publication) |
 
 A provider is handed a neutral `Deposit`, built from the same fields as the DataCite record the landing serves, and a `DepositPackage`, the ZIP hubfile writes from the dataset's rows. It raises one of four errors, each with the status a route answers: `ProviderValidationError` (422), `ProviderAuthError` (502), `ProviderUnavailable` and `ProviderRateLimited` (503). A dataset keeps the provider it reached, its new versions included; a new publication takes the one its request names, else `DATASET_PUBLICATION_PROVIDER`, else the only one installed.
 
 `PublishDataset` is the one orchestrator, for the web, API v1 and the retries. The request claims the dataset, hands the work to the framework's [task runner](/framework/tasks) and waits for it at most `DATASET_PUBLISH_WAIT` seconds. A failure before the publish step deletes the draft it opened; one that cannot say whether it minted leaves the record named, and the next attempt asks the provider first, so a record is never minted twice. `splent feature:dataset publication-reconcile`, run from cron, settles what a restart cut short.
+
+## What the pages say
+
+The words of the pages come from what the product installs, never from a product's copy of a template, and each one is translatable.
+
+| What | Comes from | uvlhub | A hub of files (filehub) |
+|------|------------|--------|--------------------------|
+| Publishing a draft | The provider the publish dialog names first: its `label`, and whether it `syncs_metadata` | "Sync to Zenodo and make public", "Synchronized datasets", "This dataset is local" | "Publish", "Publish on this hub", "Published datasets", "Drafts", "This dataset is a draft" |
+| The identifier | Whether every provider installed mints DOIs (`publication_mints_dois()`), and each dataset's own (`identifier_label()`) | "Dataset DOI", "mints its DOI for good" | "Identifier", "mints its identifier for good" |
+| The files | `dataset.files.nouns`, which the feature that knows them fills | "3 models" (uvl) | "3 files" |
+| Retrying a metadata change | Only a dataset whose provider syncs metadata, asked at its `health_url()` | "Retry sync to Zenodo" | never offered |
+
+A draft's page is `/datasets/<id>/draft/`, and uvlhub's `/datasets/unsynchronized/<id>/` answers the same. The publish step answers at `/datasets/<id>/publish` and at uvlhub's `/datasets/sync/<id>`, which My datasets posts to while nginx gives only that one the long timeout of a publication. The upload's `dataset_type` is `draft`, `anonymous` or `published`, uvlhub's `zenodo` and `zenodo_anonymous` taken as the last two.
+
+`splent db:seed` makes four sample datasets: on a hub of DOIs, uvlhub's published records with the sample DOIs whose files uvl seeds; on any other, drafts, with no false DOI and no published dataset without a file.
 
 ## Who publishes
 
@@ -101,7 +119,7 @@ Every dataset keeps its sequential id and has three more.
 | `lineage_root_id` | The first version of its lineage, so a lineage is one query away |
 | `concept_pid` | The identifier of every version, Zenodo's concept DOI. `/doi/<concept>/` answers 302 to the newest published version |
 
-What a dataset was published under is `pid` and `pid_scheme`: a DOI (`doi`), or an identifier of the hub's own (`local`).
+What a dataset was published under is `pid` and `pid_scheme`: a DOI (`doi`), or an identifier of the hub's own (`local`). `DataSet.landing_url()` and `landing_path()` are its landing, `/doi/<doi>/` or `/records/<public_id>/`; uvlhub's names for them, `get_uvlhub_doi()` and `get_uvlhub_doi_path()`, stay for one minor. `DataSet.deposition_id()` reads the record id through its provider. `DSMetrics` holds uvlhub 2.12's UVL metrics for its rows, and dataset reads none of them: uvl and factlabel give explore its facets.
 
 ## Authors and credits
 
@@ -119,6 +137,7 @@ dataset requires none of the features stacked on it. It reaches them through the
 | `dataset.form.upload`, `dataset.form.scripts` | hubfile, its upload zone and bundle |
 | `dataset.view.meta`, `dataset.view.workbench`, `dataset.view.scripts` | hubfile (the file tree and the workbench), rating |
 | `dataset.view.actions` | citation's Cite, curation's request to withdraw |
+| `dataset.files.nouns` | uvl, which calls a dataset's files models on a hub of UVL models |
 
 The upload step asks only `window.SPLENT.dataset.uploads`, the upload contract the feature that draws the zone implements, so dataset never names it. `register_home_order` adds an order of the home section (rating's best rated), `fair_metadata.register_format` says what a file type is in the FAIR metadata, and `register_format_label` names the folders of the download menus.
 

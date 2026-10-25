@@ -12,7 +12,7 @@ feature: splent_feature_dataset_api
 The REST API of the datasets and their files, out of [dataset](/catalog/dataset): `/api/v1/datasets*`, `/api/v1/me/datasets` and `/api/v1/files*`, at the addresses dataset served them at, with the same methods and answers. A client of uvlhub 2.12, the marketplace's first, notices nothing; what is new comes beside what it reads.
 
 - **Package** [`splent-io/splent_feature_dataset_api`](https://git.splent.io/splent-io/splent_feature_dataset_api)
-- **Requires** apikeys 0.10.0, auth, dataset 0.11.0
+- **Requires** apikeys 0.10.0, auth, dataset 0.12.0
 - **Works with** hubfile (the files), audit (the trail of its writes), apidocs (its OpenAPI)
 - **In the OpenHubs line** optional, in `repositorio`, with `dataset_api => apikeys`, `auth` and `dataset`
 
@@ -39,6 +39,10 @@ Each kind of call asks for its own scope, registered with [apikeys](/catalog/api
 The two scopes of uvlhub 2.12's keys, one to read datasets and one to write them, are [aliases](/catalog/apikeys#scopes) of these: a key carried over with the second keeps uploading, publishing, transferring and deleting, and a product whose `APIKEYS_SCOPES` names the two old ones offers the five.
 
 What is published is read without a token, a number of calls a minute per address (`APIKEYS_PUBLIC_READS_PER_MINUTE`, 60 by default). A token can be limited to some of its owner's datasets, a lineage at a time, on the token form or with `"resources": {"dataset": [4]}` on `POST /api/v1/auth/tokens`: it acts on those alone, and reads the rest only where anyone may.
+
+## The upload of any file
+
+On a hub with the UVL layer, `POST /api/v1/datasets/upload` takes a UVL model, as uvlhub's always did: `uvl_file` or `file`, or its text as `uvl_content` or `content`, checked by uvl before the draft exists when a token sends it, and answered with `feature_models_created`. On a hub without it, it takes a file of any kind the hub takes: `file` or `uvl_file`, or its text as `content` with its `filename`. Its bytes and its name are kept as they came, and hubfile's ingest takes or refuses it, as it does every file that comes in: its type by its name (`HUBFILE_FILE_EXTENSIONS`), its size (413 past what its type takes) and the type's check. `uvl_content` there is a 400. Both answer `files_created` too.
 
 ## How a route is written
 

@@ -49,7 +49,7 @@ flamapyIDE saves a model to the hub with the user's session, from its own site. 
 
 ## What explore and statistics get
 
-With explore 0.4.0 or later, uvl registers two [facets](/catalog/explore#facets): the number of UVL models of a dataset, a range of the explore page, and the feature model of each file. With statistics 0.5.0 or later it fills the dashboard's [slots](/catalog/statistics#slots): the number of feature models, also on the home card, the models per dataset, and the datasets with the most models.
+On dataset's pages, a dataset's files are models ("3 models", through [`dataset.files.nouns`](/catalog/dataset#what-the-pages-say), dataset 0.12.0 or later). With explore 0.4.0 or later, uvl registers two [facets](/catalog/explore#facets): the number of UVL models of a dataset, a range of the explore page, and the feature model of each file. With statistics 0.5.0 or later it fills the dashboard's [slots](/catalog/statistics#slots): the number of feature models, also on the home card, the models per dataset, and the datasets with the most models.
 
 ## Taking over featuremodel and flamapy
 
