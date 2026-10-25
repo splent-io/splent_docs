@@ -160,9 +160,28 @@ The product's app is the right test of the product, and the wrong gate for a fea
 | What it requires | `requires.features` and `requires.features_manual` of its contract, and the base it refines, at the newest release on the forge that meets the specifier (`shop>=1.20.0`), and what those require in turn. `features_optional` is left out |
 | What its tests import | A feature named in an `import` of its tests (`from splent_io.splent_feature_shop.repositories import ShopRepository`), or in an `importlib.import_module` or `__import__` call that spells out the module, at its newest release. Read from the source, nothing runs. `pytest.importorskip` does not count, since its test skips without the feature |
 | What its tests name | The features its `[tool.splent.test] features` lists, for the ones its tests reach in a way no scan reads, such as a module name built at run time. Short names with an optional specifier, as in the contract (CLI 1.45 and later) |
-| The platform | What the framework leaves to a feature and cannot do without, unless a feature above already is it: a session store, the accounts (the login manager `login_required` and `role_required` ask, and the `User` the roles live on) and a theme (`public_base.html`, the public shell, and the 404 and 500 pages). The CLI takes the catalog's feature for each |
+| The platform | What the framework leaves to a feature and cannot do without, unless a feature above already is it: where the sessions live, who is signed in, and the shells. Each is found by what the framework asks of the feature, never by its name, see [The platform](#the-platform) |
 | `--with FEATURE` | Its working copy at the workspace root, in place of the release, or in addition when nothing requires it. The feature need not be declared anywhere |
 | The configuration | The framework's defaults and each feature's `[tool.splent.config]`, the later feature winning, as [`product:env --merge`](/cli/product/env) writes them for a new product |
+
+#### The platform
+{: #the-platform }
+
+Three things a product cannot start or render without are left to features, and the neutral app holds one feature for each.
+
+| Capability | A feature is it when | Why the app needs it |
+|------------|----------------------|----------------------|
+| Where the sessions live | its `config.py` or `__init__.py` sets `SESSION_TYPE` | `SessionManager` stops the app without it |
+| Who is signed in | it sets up Flask-Login's `LoginManager` | `login_required` and `role_required` ask it who the user is |
+| The shells | it ships `templates/public_base.html` | the public shell resolves to it, and the 404 and 500 pages a new product leaves to it come with it |
+
+A feature of the app that is one already is it, whether the feature under test requires it, its tests import it or `--with` gives it, so a feature tested with another session store gets that one. A missing one is a release in `.splent_cache`, each feature asked at its newest release there and a refinement left out, since it is its base's. When several are, the one that requires the fewest other features wins, then the first by name, so the app holds as little as it can and the same every time. The release loaded is then the newest on the forge, as for any other member. When none is (CLI 1.49 and later), the command stops and says which one is missing.
+
+```
+❌ The neutral app cannot be put together: no release in .splent_cache provides sessions (a feature that sets SESSION_TYPE), and the app does not start without one. Name one in [tool.splent.test] features, or give a working copy with --with.
+```
+
+Up to CLI 1.48 the CLI named the three features itself.
 
 Every release comes from the forge, and is cloned into `.splent_cache` when it is not there. When the forge does not answer, the newest release in the cache that meets the specifier is used, and the command says so. A requirement no release meets stops the command, and so does a feature whose specifier the release chosen for another one does not meet.
 

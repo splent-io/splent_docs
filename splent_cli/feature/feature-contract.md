@@ -235,7 +235,7 @@ A copy in the cache can be read but not written, see [Special cases](#special-ca
 | `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` |
 | `provides.signals` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | Locale directories in `translations/` |
-| `requires.features` | `import` and `from` statements of other `splent_feature_*` packages outside a `try:` that tolerates their absence (comments and docstrings ignored), `importlib.import_module("<namespace>.splent_feature_<name>...")` outside a `try:` that tolerates its absence, `service_proxy("<Service>")` calls resolved to the feature that registers that service, and `ForeignKey("<table>.<column>")` targets in `models.py` resolved to the feature whose model owns the table |
+| `requires.features` | `import` and `from` statements of other `splent_feature_*` packages, and `importlib.import_module("<namespace>.splent_feature_<name>...")` calls, outside a `try:` that tolerates their absence and outside an `if` that asks whether the product has that feature (comments and docstrings ignored), `service_proxy("<Service>")` calls resolved to the feature that registers that service, and `ForeignKey("<table>.<column>")` targets in `models.py` resolved to the feature whose model owns the table |
 | `requires.features_optional` | What the feature uses only when the product has it, see [Optional dependencies](#optional-dependencies). Added to the entries already written |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.config_keys` | The keys read from `app.config` (`current_app.config.get(...)`, `app.config[...]`) and with `param("feature", "KEY")`, in Python and in templates, that the feature sets nowhere itself. A key it declares in `[tool.splent.config_schema]` is its own, and so is a key another feature sets or declares |
@@ -248,16 +248,44 @@ A `service_proxy`, `ForeignKey`, signal or slot target becomes a dependency only
 ### Optional dependencies
 {: #optional-dependencies }
 
-A feature that works without another one, and uses it when the product has it, lists it under `requires.features_optional`. The scan finds four forms of it. An import statement inside a tolerant `try:` counts as optional since CLI 1.45; before, it made the other feature a hard requirement.
+A feature that works without another one, and uses it when the product has it, lists it under `requires.features_optional`. The scan finds five forms of it. An import statement inside a tolerant `try:` counts as optional since CLI 1.45; before, it made the other feature a hard requirement. A link under `has_endpoint`, and an import under an `if` that asks for the feature, count since CLI 1.49.
 
 | Form | Example | Resolved to |
 |------|---------|-------------|
 | A service used only where its absence is tolerated | `service_proxy("ReviewsService")` inside a tolerant `try:`, see [below](#optional-service-use) | The feature that registers the service |
-| A feature imported where its absence is tolerated | `from splent_io.splent_feature_reviews.services import ReviewsService`, or `importlib.import_module("splent_io.splent_feature_gallery.forms")`, inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything | The feature the module path names |
+| A feature imported where its absence is tolerated | `from splent_io.splent_feature_reviews.services import ReviewsService`, or `importlib.import_module("splent_io.splent_feature_gallery.forms")`, inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything, or under an `if` that asks whether the product has it, see [below](#imports-under-a-guard) | The feature the module path names |
+| A page of another feature a template links to only where it is served | `url_for("reviews.index")` inside `{% if has_endpoint("reviews.index") %}`, or inside a `has_endpoint` on another page of the same blueprint | The feature the blueprint is named after |
 | A signal of another feature it listens to | `@connect_signal("note-submitting", ...)` in any source file | The feature whose `define_signal` (or `provides.signals`) defines it |
 | A slot of another feature it fills | `register_template_hook("shop.admin.form.fields", ...)` in any source file | The feature whose templates open the slot |
 
-`connect_signal` never fails when the producer is absent, its handler simply never runs, and a hook in a slot nobody opens never renders, so both are optional by nature. The module given to `import_module` may be a literal or a module-level constant. Only a tolerant `try:` makes the import optional. An `import_module` under an `if` on `importlib.util.find_spec(...)` counts as hard, so a feature written that way gets the other one in `requires.features`, and an entry you wrote for it in `requires.features_optional` moves there. Put the import in a tolerant `try:` to make it optional. The product's own `layout.*` slots, which its base template opens, name no feature. A slot several features open belongs to the one its first segment names (`shop.checkout.form_footer` is shop's). A feature already in `requires.features` is not listed again.
+`connect_signal` never fails when the producer is absent, its handler simply never runs, and a hook in a slot nobody opens never renders, so both are optional by nature. The product's own `layout.*` slots, which its base template opens, name no feature. A slot several features open belongs to the one its first segment names (`shop.checkout.form_footer` is shop's). A feature already in `requires.features` is not listed again.
+
+The module given to `import_module` may be a literal, a constant of the module or of the function around the call, or a name built from them at run time, as long as the feature's own segment is spelled out: `f"splent_io.splent_feature_gallery.{module}"` and `f"splent_io.{_GALLERY}"`, with `_GALLERY = "splent_feature_gallery"`, name gallery, and so does `"splent_io.splent_feature_gallery." + module`. A module whose feature is only known at run time, such as `f"splent_io.splent_feature_{name}.models"`, names none, so a dependency written that way belongs in `requires.features_manual`, or in [`[tool.splent.test] features`](/cli/feature/test#the-neutral-app) when only the tests need it. Up to CLI 1.48 only a literal or a module-level constant was read.
+
+### Imports under a guard
+{: #imports-under-a-guard }
+
+An `import` or an `import_module` under an `if` that asks whether the product has the feature, by its package name, runs only where the feature is there, so the feature is optional.
+
+```python
+if "splent_feature_gallery" in current_app.extensions:
+    gallery = importlib.import_module("splent_io.splent_feature_gallery.services")
+```
+
+The name may be spelled out or come from a constant, and the container is whatever the code asks, the app's extensions or the registry of the features the framework loaded. `not in` guards the `else`. `and` guards with both sides, `or` with neither side alone, so `if "splent_feature_gallery" in features or ready:` proves nothing. A guard on another feature proves nothing either. An `if` on `importlib.util.find_spec(...)` is not a guard: it says the package is installed, which a feature the product does not load may well be. Such an import counts as hard, and an entry you wrote for it in `requires.features_optional` moves to `requires.features`. Put it in a tolerant `try:`, or under a guard, to make it optional. One hard use of the feature anywhere still makes it required.
+
+### Links under `has_endpoint`
+{: #links-under-has_endpoint }
+
+A template that links to another feature's page only where the product serves it works without that feature.
+
+```html
+{% if has_endpoint("reviews.index") %}
+  <a href="{{ url_for('reviews.index') }}">{{ _("Reviews") }}</a>
+{% endif %}
+```
+
+The templates are parsed with Jinja, so the guard holds in the body of the `if`, in an `elif` after it and in the `else` of `{% if not has_endpoint(...) %}`, and in the inline `url_for(...) if has_endpoint(...) else "#"`. A `has_endpoint` on any page of a blueprint guards every `url_for` to that blueprint, and `or` guards nothing. A blueprint is named after its feature (`create_blueprint`), so `reviews.index` is the feature reviews, when reviews is in reach (the workspace root or `.splent_cache`). A link to the feature's own pages, to the product's or to a blueprint no feature in reach is named after adds nothing, and so does a `url_for` no guard covers. A template that does not parse is left out. [`product:validate`](/cli/product/validate) needs no UVL constraint for a feature under `requires.features_optional`.
 
 A handler that ends with `raise` tolerates nothing, unless something before that `raise` returns, breaks or continues, as the handler below does when the missing module is the one it asked for. A `break` or `continue` inside a loop of the handler only leaves that loop, so it does not count. A `return` inside one does.
 
@@ -298,6 +326,13 @@ The shop of [Content features](/foundations/feature-anatomy/content-features#the
   ```
   `feature:release` and the contract refresh that `feature:xray` and `export:puml` offer refuse the same file with `<path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.`
 - **A write that fails for another reason.** It prints `Could not write <path>: <error>` and exits 1.
+- **A revision id longer than 32 characters.** `alembic_version.version_num` is `varchar(32)`: the upgrade to a longer id runs the migration and then cannot record it, and MariaDB does not roll the tables back, so no product can apply that release. The dry run and the write stop with exit code 1 before anything is written, and [`feature:release`](/cli/feature/release#migrations) refuses it too.
+  ```
+  ❌ These revision ids are longer than the 32 characters alembic_version.version_num holds:
+     notes0011_entries_handed_over_all.py: 'notes0011_entries_handed_over_all' is 33 characters
+     The upgrade would run the migration and then fail to record it.
+     Shorten the revision id, and every down_revision that names it.
+  ```
 - **A feature in neither place.** It stops, names the feature and where it looked, and suggests `splent feature:clone`.
   ```
   ❌ Feature not found: splent_feature_ghost

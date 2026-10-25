@@ -30,6 +30,8 @@ splent_workspace/
 
 The commands follow the layers. `spl:*` works on product lines, `feature:*` on features, `product:*` on products and their containers, and the release commands on delivery. `splent doctor` checks the whole workspace.
 
+What the CLI writes into a product or a feature (`product:create`, `feature:create`, the deploy bundle) comes from the templates of the CLI that runs, the package itself: the checkout `splent_cli/` for the editable install the container makes, the package in `site-packages` for a CLI installed from PyPI. A checkout of `splent_cli` in the workspace that is not the running CLI is never read for them (CLI 1.49 and later; before, it won whenever it was there).
+
 ## Sources of truth
 
 Four files hold the state of a product, and the CLI reads and writes them for you.

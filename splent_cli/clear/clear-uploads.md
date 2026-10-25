@@ -23,7 +23,7 @@ splent clear:uploads
 It names the directory and asks first, since nothing it deletes can be recovered.
 
 ```
-Delete every file in /workspace/my_product/src/instance/protected_uploads? The datasets and documents the app serves from it cannot be recovered. [y/N]:
+Delete every file in /workspace/my_product/src/instance/protected_uploads? What the features stored there, and the app serves from it, cannot be recovered. [y/N]:
 ```
 
 ```

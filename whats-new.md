@@ -21,6 +21,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_framework
 
+### Not released yet
+
+- **An editable product's version is its checkout's.** `get_app_version()` reads the `[project].version` an editable install's checkout declares, not the version pip recorded the day the container was built. See [The product's version](/framework/configuration#the-products-version).
+- **The framework names what a feature does, not which feature does it.** `SessionManager` asks for a feature whose `inject_config` sets `SESSION_TYPE`, and rq mode for one that sets `REDIS_TASKS_URL` or `REDIS_URL`. See [Framework defaults](/framework/configuration#framework-defaults).
+
 ### 1.28
 
 - **A feature's bundle, drawn from its manifest.** `feature_script(feature, entry)` and `feature_style(feature, entry)` draw what the toolchain built, with `?v=` its content hash, `integrity` from a production build, the request's nonce, and the bundles of the features it consumes from first; `window.SPLENT.ready(feature)` settles once that feature's bundles have run. A legacy feature keeps the tag it had. See [A feature's bundle](/cli/feature/assets#a-features-bundle).
@@ -72,9 +77,17 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
-- **`F-CSP-UNAPPROVED` gives one line per directive** to approve, as `[tool.splent.csp]` is written. See [Phase 7. Frontend](/cli/product/validate#phase-7-frontend).
+- **A revision id longer than 32 characters is refused** by `feature:release`, its dry run and `feature:contract`, before anyone releases a migration no database can record. See [Migrations](/cli/feature/release#migrations).
+- **`feature:contract`**: a link under `has_endpoint` makes its feature optional, and so does an import under an `if` that asks whether the product has the feature; `import_module` reads a name built at run time when the feature's own segment is spelled out. See [Optional dependencies](/cli/feature/contract#optional-dependencies).
+- **The neutral app finds its platform by what each piece does**: the feature that sets `SESSION_TYPE`, the one that sets up the login manager, and the one that ships the public shell, never a name the CLI knows. See [The platform](/cli/feature/test#the-platform).
+- **`feature:translate` works on any working copy**, declared by the product or not, with no product selected when a feature is named. See [`feature:translate`](/cli/feature/translate).
+- **`product:deploy`'s proxy advice** reads `SPLENT_TRUSTED_PROXIES` from the `[tool.splent.config]` of the proxy feature in front of the app. See [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning).
+- **A command that moves to the web container** prints nothing of the build that failed in the CLI's container first. See [Database commands](/cli/database).
+- **The templates of the CLI that runs.** A CLI installed from PyPI writes from its own templates, never from a checkout of `splent_cli` in the workspace. See [The CLI](/overview/workspace-and-cli#the-cli).
 
 ### 1.48
+
+- **`F-CSP-UNAPPROVED` gives one line per directive** to approve, as `[tool.splent.csp]` is written (1.48.2). See [Phase 7. Frontend](/cli/product/validate#phase-7-frontend).
 
 - **Every build lints the feature's own code** with eslint's `no-undef`, against the globals of the page it declared (its peers, its shell capabilities, what it provides and consumes, `SPLENT`), and a line `// splent-global: <name> <why>` for any other. An undeclared global stops the build at `feature:compile` and at the release. See [Globals of the page](/cli/feature/compile#globals-of-the-page).
 - **Vendored wheels are fetched and checked.** An entry of `splent.vendored` served from `dist/` is fetched with `pip download`, from PyPI or the URL its source gives, for the platform its tags name, checked against its sha256 and copied into `assets/dist` by the build; one the feature keeps in `frontend/` names it in `from`. The release fetches them again. See [Vendored wheels](/cli/feature/compile#vendored-wheels).

@@ -192,7 +192,10 @@ class ProductionConfig(Config):
 - **`SECRET_KEY`** has a development value in dev and test. `ProductionConfig` refuses to start when it is unset, blank, the `<SET>` placeholder of the example env files or the development key, and logs a warning when it is shorter than 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 - **`TIMEZONE`, the `BABEL_` locales and the `TASKS_` settings** are class attributes a product's `config.py` sets like any other key, and a variable of the same name in the environment wins over both. Before framework 1.21 the framework's own default replaced a product's choice of timezone or languages.
 - **`SPLENT_DERIVED_KEYS`** is off. On, each purpose signs with a key of its own derived from `SECRET_KEY`, and `SECRET_KEY` itself signs nothing (see [Keys per purpose](#keys-per-purpose)).
-- **`SESSION_TYPE`** is not set. A session feature sets it.
+- **`SESSION_TYPE`** is not set. The feature that keeps the sessions sets it in its `inject_config`. Without one, `SessionManager` stops the app and says what is missing, not which feature to add.
+  ```
+  RuntimeError: SESSION_TYPE is not set, so there is nowhere to keep sessions. Add a feature that keeps them to the product (one whose inject_config sets SESSION_TYPE), or set SESSION_TYPE in the product's config.
+  ```
 - **Database URIs** are built when the class is instantiated, from `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_PORT` (`3306` when unset or blank) and `MARIADB_DATABASE`. The user and password are percent-encoded, so a password may contain `@ / # : ? %`. A `MARIADB_PORT` that is not a port number raises `ValueError` when the class is instantiated.
 - **`SQLALCHEMY_ENGINE_OPTIONS`** is copied per instance, so a product or feature that edits it in place changes only its own app.
 
@@ -567,6 +570,17 @@ splent product:config --key session         # Only keys containing "session"
 ```
 
 [`check:env`](/cli/check/env) validates the workspace environment (`.env`, `SPLENT_APP`, tool versions, credentials), and [`product:validate`](/cli/product/validate) the whole product.
+
+---
+
+## The product's version
+{: #the-products-version }
+
+`get_app_version()`, in `splent_framework.configuration.configuration`, is the version a feature shows or reports for the running product (in a footer, in the release an error report names).
+
+1. The first line of `WORKING_DIR/.version`, when the file is there, so a deployment can stamp its own tag.
+2. Otherwise the version of the product's package (`SPLENT_APP`). For an editable install, the product in development, it is the `[project].version` its checkout's `pyproject.toml` declares, found through the `direct_url.json` pip writes for it (framework 1.29 and later). pip records an editable install's version once, so up to 1.28 a product showed the version of the day its container was built. Every installed copy of that name is asked, since setuptools also leaves an egg-info in the checkout's `src/`, ahead of pip's record on the path.
+3. `unknown` without either.
 
 ---
 

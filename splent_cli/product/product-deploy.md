@@ -172,7 +172,17 @@ Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies wh
 
 A proxy feature that is the only hop the app talks to, and decides itself whether to believe the TLS front, forwards one `X-Forwarded-For` (the client), one `X-Forwarded-Proto` and one `X-Forwarded-Host`, so the number stays `1` whatever is in front of it. With `2` the app looks for two values in each header, finds one and ignores them all, so the links are `http://`, the cookies lack `Secure` and HSTS is never sent.
 
-The deploy says what to set, before the compose run and again at the end, while the value is unset, and, when the product deploys the catalog's reverse-proxy feature (`features` or `features_prod`), while it is above `1`.
+Such a feature says so in its `[tool.splent.config]`, as it declares any setting it knows the value of, and the deploy reads it from the first feature of `features` or `features_prod` that declares a number.
+
+```toml
+# The gateway feature's pyproject.toml
+[tool.splent.config]
+# The only hop the app talks to, at the edge or behind a TLS front: one
+# value of each X-Forwarded header reaches the app through it.
+SPLENT_TRUSTED_PROXIES = 1
+```
+
+The deploy says what to set, before the compose run and again at the end, while the value is unset, naming that feature and its number when the product deploys one, and, with one, while the value is above the number it declares (CLI 1.49 and later; up to 1.48 it knew one feature of the catalog by name).
 
 ```
   SPLENT_TRUSTED_PROXIES is not set in deploy/.env, so the app believes no X-Forwarded header.
@@ -181,12 +191,12 @@ The deploy says what to set, before the compose run and again at the end, while 
 ```
 
 ```
-  SPLENT_TRUSTED_PROXIES is 2 in deploy/.env, and the app talks to nginx alone, which forwards one value of each X-Forwarded header.
-  The app looks for 2, finds one and ignores them all: http:// links, cookies without Secure, no HSTS. Set it to 1.
+  SPLENT_TRUSTED_PROXIES is 2 in deploy/.env, and the app talks to gateway alone, which declares that 1 value(s) of each X-Forwarded header reach the app.
+  The app looks for 2, finds 1 and ignores them all: http:// links, cookies without Secure, no HSTS. Set it to 1.
   Change it in deploy/.env and run product:deploy again.
 ```
 
-An older release of that feature still adds the TLS front to `X-Forwarded-For`, so behind one the app takes the front for the client, and the deploy says to upgrade it. Without that feature a number above `1` is left alone.
+Without a feature that declares it, a number that is set is left alone, since nothing says how many proxies are in front.
 
 ### One canonical host
 {: #one-canonical-host }

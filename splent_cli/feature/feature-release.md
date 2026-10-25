@@ -180,7 +180,7 @@ splent feature:release splent_feature_notes --attach
 
 ## What it does
 
-1. **Checks the contract's requirements.** The contract it will write, inferred from the source and merged with what the written one keeps, must have no requirement whose version specifier is not PEP 440 (see [Version floors](/cli/feature/contract#version-floors)). Before it asks for the version, so a refusal changes nothing.
+1. **Checks the contract's requirements and the migrations.** The contract it will write, inferred from the source and merged with what the written one keeps, must have no requirement whose version specifier is not PEP 440 (see [Version floors](/cli/feature/contract#version-floors)), and no migration may have a revision id longer than 32 characters (see [Migrations](#migrations)). Before it asks for the version, so a refusal changes nothing.
 2. **Checks the channels.** The credentials each channel needs must be set, and the [channel gate](/cli/release#the-channel-gate) proves that the forge and PyPI would accept this exact version. A new PyPI project also checks the [new-project budget](#pypi-new-project-limits).
 3. **Builds the frontend bundle**, for a feature with `frontend/package.json` (in the SPLENT toolchain, with its [licences and audit](#licences-and-audit) gated) or `assets/js/webpack.config.js` (legacy mode), in production mode (see [The bundle](#the-bundle)). A build or a gate that fails stops the release with nothing versioned changed. `--skip-checks` does not skip it.
 4. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test), in the app [Where the tests run](#where-the-tests-run) describes, against the bundle just built. A failure stops the release with nothing changed. `--skip-checks` skips this step.
@@ -262,6 +262,21 @@ Once the version is known, and before anything is bumped, the release compares t
 ```
 
 A feature never tagged has nothing to compare. The [dry run](#dry-run) reports the same under `Parameters`.
+
+### Migrations
+{: #migrations }
+
+A database records each migration it applies in `alembic_version.version_num`, a `varchar(32)`. The upgrade to a longer revision id runs the migration and then cannot record it, and MariaDB does not roll the new tables back, so no product could apply the release: the next upgrade finds the tables and stops. The release reads the `revision` of every script under `migrations/versions`, without importing it, and refuses one longer than 32 characters before it asks for the version (CLI 1.49 and later). [`feature:contract`](/cli/feature/contract#special-cases) refuses it too.
+
+```
+  error: these revision ids are longer than the 32 characters alembic_version.version_num holds, so the release did not start:
+    notes0011_entries_handed_over_all.py: 'notes0011_entries_handed_over_all' is 33 characters
+  The upgrade would run the migration and then fail to record it.
+  Shorten the revision id, and every down_revision that names it.
+  Nothing was changed. No version bump, no commit, no tag, no release.
+```
+
+The [dry run](#dry-run) reports the same under `Migrations`.
 
 ### Feature reference
 {: #feature-reference }
@@ -412,10 +427,11 @@ What it checks, in the order a real release does it.
 1. **Version.** From `<version>`, `--bump` or the wizard, which needs a terminal.
 2. **Git.** Whether the feature is a repository of its own, its `origin`, the uncommitted changes the commit would include, and a local tag that already exists.
 3. **[Channel gate](/cli/release#the-channel-gate).** The same read-only calls. Without a credential it still tells whether the repository exists on the forge and whether the PyPI name is free.
-4. **Frontend bundle.** For a feature with a webpack config, whether the product's web container is there to [build the bundle](#the-bundle) in. Nothing is built, since the build rewrites `assets/dist`. No container, or no product selected, is a refusal. For a feature with `frontend/`, whether the toolchain image is there (it is built if not); the bundle itself is built in step 7.
+4. **Frontend bundle.** For a feature with a webpack config, whether the product's web container is there to [build the bundle](#the-bundle) in. Nothing is built, since the build rewrites `assets/dist`. No container, or no product selected, is a refusal. For a feature with `frontend/`, whether the toolchain image is there (it is built if not); the bundle itself is built in step 8.
 5. **Lint and tests.** Both run even when the first fails, the tests where [Where the tests run](#where-the-tests-run) says, `--neutral` included. `--skip-checks` skips them.
-6. **Parameters.** The schema against the latest release tag, see [Parameters](#parameters). A breaking change without the bump it needs is a refusal.
-7. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed. For a feature with `frontend/`, the copy is made under `.splent_cache/tmp` in the workspace, where the toolchain can mount it, and the bundle is built and gated there first, as a real release does it ([A feature with `frontend/`](#a-feature-with-frontend)): `npm ci`, `npm audit`, the production build, the manifest and the licences. Each package the bundle would ship is listed with its licence, and the package is built with the bundle and its `assets/meta`.
+6. **Migrations.** Every revision id against the 32 characters `version_num` holds, see [Migrations](#migrations). A longer one is a refusal.
+7. **Parameters.** The schema against the latest release tag, see [Parameters](#parameters). A breaking change without the bump it needs is a refusal.
+8. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed. For a feature with `frontend/`, the copy is made under `.splent_cache/tmp` in the workspace, where the toolchain can mount it, and the bundle is built and gated there first, as a real release does it ([A feature with `frontend/`](#a-feature-with-frontend)): `npm ci`, `npm audit`, the production build, the manifest and the licences. Each package the bundle would ship is listed with its licence, and the package is built with the bundle and its `assets/meta`.
 
 ```
   A real release would
