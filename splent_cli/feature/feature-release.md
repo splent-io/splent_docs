@@ -332,8 +332,8 @@ Once a release has committed the bundle, git tracks it, so a development build o
 
 The bundle of a feature that declares its dependencies in [`frontend/package.json`](/cli/feature/compile#a-feature-with-frontend) is built in the SPLENT toolchain image, the same steps whether the release starts in the CLI's container or on the host:
 
-1. **Dependencies**, with the network: `npm ci --omit=peer --ignore-scripts` from the lock, into a fresh `frontend/node_modules`, and `npm audit --omit=dev --omit=peer`.
-2. **Build**, without the network (`--network none`): production mode, into an emptied `assets/dist` and `assets/meta`, with `frontend/` and `src/` read-only.
+1. **Dependencies**, with the network: `npm ci --omit=peer --ignore-scripts` from the lock, into a fresh `frontend/node_modules`, `npm audit --omit=dev --omit=peer`, and every wheel `splent.vendored` fetches, again, with `pip download`, each checked against its sha256 (see [Vendored wheels](/cli/feature/compile#vendored-wheels)).
+2. **Build**, without the network (`--network none`): production mode, into an emptied `assets/dist` and `assets/meta`, with `frontend/` and `src/` read-only. It lints the feature's own code first, and a global of the page it never declared stops it (see [Globals of the page](/cli/feature/compile#globals-of-the-page)).
 3. **Gates**, in the CLI: the manifest matches the files (as [`feature:compile --verify`](/cli/feature/compile#verify)), the [licences](#licences-and-audit) of what the bundle ships and the audit. Then `assets/meta/sbom.cdx.json`, a CycloneDX 1.5 SBOM of the bundle for the version being released.
 
 Any of it that fails stops the release before anything versioned changes:

@@ -428,22 +428,18 @@ Each feature adds its own compiled bundle through the `layout.scripts` hook, and
 
 ```python
 # splent_feature_notes/hooks.py (excerpt)
+from splent_framework.assets.feature_assets import feature_script
 from splent_framework.hooks.template_hooks import register_template_hook
-from flask import url_for
 
 
 def notes_scripts():
-    return (
-        '<script src="'
-        + url_for("notes.assets", subfolder="dist", filename="notes.bundle.js")
-        + '"></script>'
-    )
+    return feature_script("notes")
 
 
 register_template_hook("layout.scripts", notes_scripts)
 ```
 
-`url_for("notes.assets", ...)` is the asset route every blueprint gets (see [Blueprints](/framework/architecture-layers/blueprints#asset-routes)). The product's `base_template.html` renders the slot.
+`feature_script("notes")` draws the bundle from the asset route every blueprint gets (see [Blueprints](/framework/architecture-layers/blueprints#asset-routes)), with what [A feature's bundle](/cli/feature/assets#a-features-bundle) says: its version, integrity and nonce. The product's `base_template.html` renders the slot. A hook that draws something counts its feature as drawn in the page, for the page's [Content-Security-Policy](/framework/configuration#content-security-policy-per-page).
 
 {% raw %}
 ```html
@@ -463,6 +459,8 @@ register_template_hook("layout.scripts", notes_scripts)
 | `get_template_hooks(name)` | `function` | `JinjaManager` global. The callbacks of a slot, sorted by `order` |
 | `render_template_hooks(name)` | `function` | `JinjaManager` global. The joined output of a slot as `Markup` |
 | `get_assets(kind, shell="public")` | `function` | `JinjaManager` global. Resolved URLs of the `"css"` or `"js"` assets registered for that shell, ordered and deduplicated |
+| `render_assets(kind, shell="public")` | `function` | `JinjaManager` global. The tags of those assets, with their type, integrity and nonce |
+| `feature_script(feature, entry=None, defer=True)`, `feature_style(feature, entry=None)` | `function` | `JinjaManager` global. A feature's bundle drawn from its manifest, see [A feature's bundle](/cli/feature/assets#a-features-bundle) |
 | `localized(raw, default="")` | `function` | `JinjaManager` global. A product-supplied string resolved against the active locale |
 | `feature_setting(feature, key)`, `feature_settings(feature)` | `function` | `JinjaManager` global. Admin-editable settings, panel value first, then the environment |
 | `has_endpoint(name)` | `function` | `JinjaManager` global. Whether an endpoint exists in this product |

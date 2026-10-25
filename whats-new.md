@@ -21,6 +21,12 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_framework
 
+### 1.28
+
+- **A feature's bundle, drawn from its manifest.** `feature_script(feature, entry)` and `feature_style(feature, entry)` draw what the toolchain built, with `?v=` its content hash, `integrity` from a production build, the request's nonce, and the bundles of the features it consumes from first; `window.SPLENT.ready(feature)` settles once that feature's bundles have run. A legacy feature keeps the tag it had. See [A feature's bundle](/cli/feature/assets#a-features-bundle).
+- **`register_asset` takes `scope`, `type` and `integrity`**, a bundle takes them from its manifest, and `render_assets` writes the tags. See [`register_asset`](/cli/feature/assets#register_asset).
+- **A Content-Security-Policy per page**, composed from the features the page drew and what the product approves of what they ask for in `[tool.splent.csp]`, with the nonce, report-only for now. See [Content-Security-Policy per page](/framework/configuration#content-security-policy-per-page).
+
 ### 1.27
 
 - **Another feature's menu entry, current on a feature's screens.** `register_menu_match(key, prefix)` makes an entry a feature does not own light up for its screens, whichever loads first. See [The current entry](/framework/menus-and-shells#the-current-entry).
@@ -65,6 +71,19 @@ What changed in the framework and the CLI, newest first, with the page that expl
 ## splent_cli
 
 ### Not released yet
+
+- **`F-CSP-UNAPPROVED` gives one line per directive** to approve, as `[tool.splent.csp]` is written. See [Phase 7. Frontend](/cli/product/validate#phase-7-frontend).
+
+### 1.48
+
+- **Every build lints the feature's own code** with eslint's `no-undef`, against the globals of the page it declared (its peers, its shell capabilities, what it provides and consumes, `SPLENT`), and a line `// splent-global: <name> <why>` for any other. An undeclared global stops the build at `feature:compile` and at the release. See [Globals of the page](/cli/feature/compile#globals-of-the-page).
+- **Vendored wheels are fetched and checked.** An entry of `splent.vendored` served from `dist/` is fetched with `pip download`, from PyPI or the URL its source gives, for the platform its tags name, checked against its sha256 and copied into `assets/dist` by the build; one the feature keeps in `frontend/` names it in `from`. The release fetches them again. See [Vendored wheels](/cli/feature/compile#vendored-wheels).
+- **`F-CDN` is an error for a feature with `frontend/`**, unless the host is one it asks for in `splent.csp`, and the product approves what each feature asks to add to the policy of its pages (`F-CSP-UNAPPROVED`, `F-CSP-FORBIDDEN`). A legacy feature and the product's templates still only warn. See [Phase 7. Frontend](/cli/product/validate#phase-7-frontend).
+- **The feature that is the shell bundles the singleton it provides**, and only it: its `splent.provides` names the singleton's capability under the registry's global. See [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend).
+- **`splent.licenseTexts` takes a list of files**, and a vendored wheel's licence files come from its `.dist-info`.
+- **`feature:contract`**: a slot a template opens through a helper of the feature is in `extensible.hooks`. See [What is scanned](/cli/feature/contract#what-is-scanned).
+
+### 1.47
 
 - **`product:validate` checks the features' bundles**, in a seventh phase, `--only frontend`: the peers and shell capabilities of each feature with `frontend/` against the product's shell at a version in range, an API one feature consumes against the one that provides it, a singleton in two bundles, the licences of what they ship, and each release's bundle against its manifest. A legacy feature, and anything loaded from another origin, only warns. The pre-flight of `product:derive` and `product:build` stops on its errors. See [Phase 7. Frontend](/cli/product/validate#phase-7-frontend).
 - **`docker/frontend.lock.json`**, which `product:build` and `product:release` write and a pin change rewrites: every bundle the image installs, its manifest and what it ships. The production Dockerfile checks every installed bundle against it with `feature:compile --verify`, and builds the product's own frontend only when it has a build script. See [`docker/frontend.lock.json`](/cli/product/build#dockerfrontendlockjson).

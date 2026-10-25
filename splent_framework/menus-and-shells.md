@@ -393,7 +393,7 @@ A shell asks for its own with `get_assets("css", shell="app")`, which returns th
 ```
 {% endraw %}
 
-The `Content-Security-Policy` header does not carry the nonce. `SPLENT_CONTENT_SECURITY_POLICY` is sent exactly as written (see [security headers](/framework/configuration#security-headers)), so the attribute changes nothing today, and a tag that carries it is ready for a policy that asks for it.
+The policy composed per page, report-only for now, carries the nonce in `script-src` and `style-src` (see [Content-Security-Policy per page](/framework/configuration#content-security-policy-per-page)). A policy written in `SPLENT_CONTENT_SECURITY_POLICY` is sent exactly as written instead (see [security headers](/framework/configuration#security-headers)), so there the attribute changes nothing, and a tag that carries it is ready for a policy that asks for it.
 
 Once a directive carries a nonce, browsers ignore `'unsafe-inline'` in it, and every inline script or style without the nonce stops running. So the nonce will only ever be added to a policy that asks for it, never to one that relies on `'unsafe-inline'`.
 

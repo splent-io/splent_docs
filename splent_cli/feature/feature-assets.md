@@ -70,13 +70,31 @@ A feature declares the stylesheets and scripts it ships, and the public shell re
 
 ## A feature's bundle
 
-The registry is for what every page of a shell loads. A bundle a feature builds with [`feature:compile`](/cli/feature/compile) is loaded by the template that needs it, from `assets/dist`, with the response's nonce:
+The registry is for what every page of a shell loads. A bundle a feature builds with [`feature:compile`](/cli/feature/compile) is drawn by the template that needs it, with `feature_script` and `feature_style`, which read the `assets/meta/manifest.json` the build wrote:
 
 ```html
-{% raw %}<script type="module" src="{{ url_for('my_feature.assets', subfolder='dist', filename='my_feature.bundle.js') }}" nonce="{{ csp_nonce() }}"></script>{% endraw %}
+{% raw %}{{ feature_style('notes') }}
+{{ feature_script('notes') }}
+{{ feature_script('notes', 'editor') }}{% endraw %}
 ```
 
-An entry of type `module` in `frontend/package.json` goes in `<script type="module">`, and a classic one in a plain `<script>` (see [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend)). A stylesheet the bundle imports is built into `assets/dist/<entry>.css`, which a `<link>` loads the same way, or `register_asset` when every page needs it.
+```html
+<script nonce="…">/* window.SPLENT.ready */</script>
+<script src="/uploads/dist/uploads.bundle.js?v=3f1c…" defer integrity="sha384-…" nonce="…" data-splent-feature="uploads"></script>
+<script src="/notes/dist/notes.bundle.js?v=9a07…" defer integrity="sha384-…" nonce="…" data-splent-feature="notes"></script>
+```
+
+| What it draws | |
+|---|---|
+| The entry | The one named after the feature, or the only one, unless the second argument names it. An entry the build does not have fails the render |
+| The URL | `?v=` the start of the file's sha256, the same on every replica and every install of one wheel, which the static cache keeps for a year |
+| `integrity` | The file's sha384, only from a production build |
+| `nonce` | The request's, `csp_nonce()` |
+| How it loads | `defer` for a classic entry, `type="module"` for a module; `feature_script(feature, entry, defer=False)` keeps a blocking script for a page whose inline code calls the bundle while it parses |
+| The providers first | The bundles of the features its manifest consumes from (`splent.consumes`), once per response, so a provider runs before its consumers. An entry already drawn in the response draws nothing |
+| `window.SPLENT.ready(feature)` | A promise that settles once every bundle of that feature drawn on the page has run, for code that cannot wait in document order: `SPLENT.ready("uploads").then(…)`. Drawn once, before the first script |
+
+`feature_style` draws the stylesheet the entry's build wrote, `assets/dist/<entry>.css`, with its version, integrity and nonce. A feature the product does not have draws nothing, so a template can name an optional one. A feature without a manifest (a legacy build) gets the tag it had: `<feature>/dist/<entry>.bundle.js` with `?v=<mtime>` and no integrity. Every feature drawn this way counts as drawn in the page, for its [Content-Security-Policy](/framework/configuration#content-security-policy-per-page).
 
 The asset route serves `js/`, `css/`, `dist/` and `vendor/` only. `assets/meta`, the manifest, the licences and the SBOM of what the bundle ships, is never served, and neither is a source map, a `package.json` or a bundler's config wherever it is. A library the bundle imports from npm lives in the feature's `frontend/node_modules`, outside the package, and reaches the browser only inside the bundle: `assets/vendor` is for a file that is not an npm package.
 
@@ -106,13 +124,17 @@ def init_feature(app):
 | `endpoint` | yes | The blueprint's asset route, for instance `"gallery.assets"`. |
 | `order`    | no  | Load order, lower first. Defaults to `100`. See [Order](#order). |
 | `shell`    | no  | Keyword only. The shell that loads it, `"public"` (the default), `"app"` or `"both"`. See [Assets per shell](/framework/menus-and-shells#assets-per-shell). |
+| `scope`    | no  | Keyword only. `"global"` (the default), every page of its shell, or `"blueprint"`, only the pages the endpoint's blueprint serves: a library whose stylesheet styles global class names belongs only on the pages of the feature that uses it. |
+| `type`     | no  | Keyword only. `"classic"` or `"module"`, for a script. Unset, a bundle takes it from its feature's manifest, and anything else is classic. |
+| `integrity` | no | Keyword only. The `sha384-…` the browser checks the file against. Unset, a bundle of a production build takes it from its feature's manifest. |
 | `**params` | no  | `url_for` parameters for the asset route, such as `subfolder="css"` and `filename="gallery.css"`. |
 
 A registration is idempotent. The registry keys it by `(kind, endpoint, params)`, so registering the same asset twice emits one tag. The first registration keeps its order, and registering the asset again for the other shell makes it serve both.
 
 Two companion functions exist, and you rarely call them yourself.
 
-- `get_assets(kind, shell="public")` returns the URLs of one kind registered for that shell and those registered for `"both"`, deduplicated and ordered by `(order, endpoint)`. `shell` is keyword only and takes `"public"` or `"app"`, the shell rendering the page. Each carries a `?v=<file mtime>` suffix, so an edited stylesheet is fetched again. `url_for` already adds that suffix to every asset URL, and the registry leaves such a URL as it is. A versioned asset is cached by the browser for a year (see [Versioned assets](/framework/configuration#versioned-assets)). `url_for` runs when it is called, so call it from a template, inside a request. An asset whose route cannot be resolved is skipped without an error. It is a Jinja global, and the theme uses it.
+- `get_assets(kind, shell="public")` returns the URLs of one kind registered for that shell and those registered for `"both"`, deduplicated and ordered by `(order, endpoint)`, and of their blueprint's pages for a `"blueprint"` one. Each is the plain string it always was, with `.type` and `.integrity`. A bundle of `subfolder="dist"` carries `?v=` its content hash from its feature's manifest. `shell` is keyword only and takes `"public"` or `"app"`, the shell rendering the page. Each carries a `?v=<file mtime>` suffix, so an edited stylesheet is fetched again. `url_for` already adds that suffix to every asset URL, and the registry leaves such a URL as it is. A versioned asset is cached by the browser for a year (see [Versioned assets](/framework/configuration#versioned-assets)). `url_for` runs when it is called, so call it from a template, inside a request. An asset whose route cannot be resolved is skipped without an error. It is a Jinja global, and the theme uses it.
+- `render_assets(kind, shell="public")` writes their tags, with what each needs: a stylesheet's `<link>`, a script deferred or of type module, the integrity of a production bundle and the request's nonce. A shell writes `{% raw %}{{ render_assets('js', shell='app') }}{% endraw %}` instead of looping over `get_assets`.
 - `clear_assets()` empties the registry. The framework calls it per app (see [Cleared per app](#cleared-per-app)).
 
 ## Order

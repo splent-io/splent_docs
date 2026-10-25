@@ -291,6 +291,40 @@ Every response carries these headers unless a view or a feature already set them
 | `SPLENT_HSTS_INCLUDE_SUBDOMAINS`, `SPLENT_HSTS_PRELOAD` | `false` | The optional HSTS directives, off because they bind every host of the domain. `preload` is sent only together with `includeSubDomains`, as the preload lists require. |
 | `SPLENT_CONTENT_SECURITY_POLICY` | none | A Content-Security-Policy to send. Opt in, since templates with inline scripts and styles break under a strict policy. |
 | `SPLENT_CSP_REPORT_ONLY` | `false` | Sends that policy as `Content-Security-Policy-Report-Only`, which reports what would break without breaking it. Try a policy this way first. |
+| `SPLENT_CSP` | `auto` | Without a policy written above, every HTML page gets one composed from the features it drew, report-only. `auto` turns it on when the product has a `[tool.splent.csp]` table, `report-only` turns it on anyway, `off` sends nothing. See [Content-Security-Policy per page](#content-security-policy-per-page). |
+
+### Content-Security-Policy per page
+{: #content-security-policy-per-page }
+
+One policy for the whole app either forbids what a single page needs, such as the WebAssembly of an in-browser runtime or the host a model is downloaded from, or allows it on every page. So the policy is composed per response: a base, the same for every page, plus what each feature drawn in that response asks for, and only what the product approved.
+
+```
+default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'nonce-<n>';
+style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self';
+connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self';
+form-action 'self'; frame-ancestors 'self'
+```
+
+`<n>` is the request's [nonce](/framework/menus-and-shells#the-csp-nonce), which `feature_script`, `feature_style`, `render_assets` and any tag a template owns carry. `style-src-attr 'unsafe-inline'` stays while templates still write `style=` attributes.
+
+A feature asks in `splent.csp` of its `frontend/package.json`, which its build carries into its manifest (see [`feature:compile`](/cli/feature/compile#a-feature-with-frontend)):
+
+```json
+"csp": { "script-src": ["'wasm-unsafe-eval'"], "connect-src": ["https://models.example.org"] }
+```
+
+The product approves, in its `pyproject.toml`, one line per directive:
+
+```toml
+[tool.splent.csp]
+sandbox = ["script-src 'wasm-unsafe-eval'", "connect-src https://models.example.org"]
+```
+
+- **Only what both say.** A source a feature asks for and the product does not approve is not added, and neither is one the product approves and the feature does not ask for. [`product:validate`](/cli/product/validate#phase-7-frontend) says which.
+- **Never.** `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, `*`, any `http:` source, and `data:` or `blob:` in `script-src`, whoever asks. A table that approves one stops the boot with the reason, and so does a malformed one.
+- **Only where it is drawn.** The features of a response are the view's own and those that `feature_script`, `feature_style`, the asset registry and the template hooks drew in it: a hook draws one feature's markup in another's page, and its sources go with it. A directive the base leaves out, such as `frame-src`, starts from `default-src`.
+
+The policy goes out as `Content-Security-Policy-Report-Only` on every HTML page, which reports what would break without breaking anything. Enforcing it comes in a later version. A view that sets a policy of its own keeps it, and so does a product that writes one in `SPLENT_CONTENT_SECURITY_POLICY`.
 
 ### Versioned assets
 

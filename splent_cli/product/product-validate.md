@@ -360,21 +360,25 @@ A product that declares nothing is read from the template's shell, the AdminKit 
 | A capability of `splent.shell` (`bootstrap`, `bootstrap-css`, `icons`) the shell does not provide, or another icon set | An error, as a peer |
 | An API of `splent.consumes`, `{"<name>": {"feature": "<provider>", "range": "^1"}}`, that the provider does not declare in `splent.provides` at a version in range, or a provider the product does not select or that builds in legacy mode (`F-CONSUMES-RANGE`) | An error |
 | Two providers of one name, a feature and the shell or two features (`F-PROVIDER-DUP`) | An error |
-| A bundle that ships a singleton the shell provides, Bootstrap or feather (`F-SINGLETON-BUNDLED`) | An error. The build refuses it too |
+| A bundle that ships a singleton the shell provides, Bootstrap or feather (`F-SINGLETON-BUNDLED`), but the one of the feature that is the shell: its `splent.provides` names the singleton's capability under the global the registry gives it, `"bootstrap": {"kind": "lib", "global": "bootstrap", ...}` | An error. The build refuses it too |
 | Two bundles that ship a singleton one feature provides, such as Dropzone, whose `autoDiscover` makes every `.dropzone` of a page a zone (`F-SINGLETON-BUNDLED`) | An error naming both |
 | A package a bundle ships under a licence its feature may not ship (`F-LICENSE`), or one to review (`F-LICENSE-REVIEW`) | An error, or a warning; a [licence exception](/cli/feature/release#licences-and-audit) still applies |
 | A release whose `assets/dist` does not match its manifest, or whose manifest is not the one its contract names (`F-DIST-STALE`), or that has none (`F-DIST-MISSING`) | An error |
 | A working copy whose bundle no longer matches its sources (`F-DIST-STALE`) | A warning, `run splent feature:compile <feature>` |
 | A template of a feature with `frontend/` that uses a global of the page it does not declare: `bootstrap.*` without the peer or the `bootstrap` capability, `feather.*` without `icons`, a global AdminKit happens to expose (`Chart`, `flatpickr`), or one of Metronic's (`F-GLOBAL-UNDECLARED`) | An error |
 | A feature in legacy mode (`F-LEGACY`), and the globals of the page its code and templates use | A warning: it declares nothing, and still validates |
-| A `src`, a stylesheet, an `@import`, a `url()`, a `fetch`, an `import()` or a worker to another origin, or a string that names a CDN, in a feature's templates and its own JS and CSS, or in the product's templates (`F-CDN`) | A warning. A navigation link is no load |
+| A `src`, a stylesheet, an `@import`, a `url()`, a `fetch`, an `import()` or a worker to another origin, or a string that names a CDN, in the templates and the own JS and CSS of a feature with `frontend/` (`F-CDN`) | An error: it ships what it loads, an npm dependency or `splent.vendored`. A host it asks for in `splent.csp`, a service it talks to, is no CDN. A navigation link is no load |
+| The same in a feature in legacy mode, or in the product's templates (`F-CDN`) | A warning, until the last legacy features migrate |
+| A source of a feature's `splent.csp` the product does not approve in `[tool.splent.csp]`, or one the product approves and no selected feature asks for (`F-CSP-UNAPPROVED`) | A warning: it is not added to the [policy of the page](/framework/configuration#content-security-policy-per-page). The message gives the lines to approve, one per directive |
+| A source the policy never takes (`'unsafe-inline'`, `'unsafe-eval'`, `*`, `http:`, `data:` in `script-src`), asked for or approved, or a malformed `[tool.splent.csp]` (`F-CSP-FORBIDDEN`) | An error |
 
 ```
   7. Frontend  (bundles, splent product:validate --only frontend)
      ℹ️  The shell of my_first_app provides bootstrap 5.2.0, bootstrap-css 5.2.0, feather icons (read from src/my_first_app/static/js/app.js)
      ❌ [F-PEER-RANGE] wizard needs bootstrap ^5.3.0 (peerDependency); my_first_app provides 5.2.0.
      ❌ [F-SINGLETON-BUNDLED] gallery and uploads each bundle dropzone, and a page holds one (Dropzone.autoDiscover makes every .dropzone of the page a zone): one of them provides it, the others use what it provides.
-     ⚠️  [F-CDN] reports loads from other origins, which the page then depends on: https://cdn.jsdelivr.net/npm/d3@7 (templates/hooks/report.html).
+     ❌ [F-CDN] reports loads from other origins, which the page then depends on: https://cdn.jsdelivr.net/npm/d3@7 (templates/hooks/report.html). A feature with frontend/ ships what it loads (an npm dependency, or splent.vendored), or asks for the host in splent.csp when it is a service it talks to.
+     ⚠️  [F-CSP-UNAPPROVED] sandbox asks the pages it draws on for "connect-src https://models.example.org", which the product does not approve, so they are not added. Approve them in [tool.splent.csp]: sandbox = ["connect-src https://models.example.org"].
 ```
 
 The pre-flight of `product:derive` and `product:build` checks the features of the environment it derives or builds and stops on the errors, which would break the pages that load those bundles, with `frontend [<code>] <message>`. [`product:build`](/cli/product/build#dockerfrontendlockjson) writes the same reading to `docker/frontend.lock.json`.
