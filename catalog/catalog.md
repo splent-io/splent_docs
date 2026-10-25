@@ -60,6 +60,7 @@ What a hub holds and publishes.
 | Feature | What it is |
 |---------|------------|
 | [`dataset`](/catalog/dataset) | Datasets: their lifecycle, access policy, authors, versions and publication. Mandatory |
+| [`dataset_api`](/catalog/dataset-api) | The REST API of the datasets and their files: scopes per kind of call, public reads, tokens limited to some datasets, versioned schemas |
 | [`hubfile`](/catalog/hubfile) | The files of a dataset, stored by key, with upload sessions and a registry of file types. Mandatory |
 | `zenodo`, [`local_publication`](/catalog/local-publication) | The publication providers: a DOI on Zenodo, or an identifier of the hub's own. One at least |
 | [`uvl`](/catalog/uvl) | The UVL model as a file type, the artifact type of uvlhub, with `factlabel` and `generator` on top |

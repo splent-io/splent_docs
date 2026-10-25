@@ -14,7 +14,7 @@ Developer API tokens, and the only place in a product where a password is exchan
 - **Package** [`splent-io/splent_feature_apikeys`](https://git.splent.io/splent-io/splent_feature_apikeys)
 - **Requires** auth 1.25.0 or later
 - **Works with** mail, for the expiry notices
-- **In the OpenHubs line** optional, in `identidad`. dataset requires it while it carries the REST API
+- **In the OpenHubs line** optional, in `identidad`. [dataset_api](/catalog/dataset-api) requires it, and so does dataset in version 9 of the model, while it carries the REST API
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -51,6 +51,23 @@ def init_feature(app):
 
 A scope that lets a token change things is registered with `default=False`, so a token gets it only when its creator asks. apikeys registers `read_spl` and `write_spl`, the scopes of the SPLENT CLI. `APIKEYS_SCOPES` narrows what the product hands out and `APIKEYS_DEFAULT_SCOPES` what a token gets when nobody chooses; the token form, `POST /api/v1/auth/tokens` and `mint` all read them, and a token keeps the scopes it was minted with.
 
+A scope can be an **alias** of others, the name an older API gave what a feature now splits (`alias_of=[...]`): a token that carries it has every scope it stands for, a caller that asks for it is granted them, and a product setting that names it names them. It is never offered on the form. [dataset_api](/catalog/dataset-api) keeps the two scopes of uvlhub 2.12's keys this way.
+
+## Limiting a token
+
+A feature registers a kind of resource a token can be limited to, with the choices an account has, and asks whether a token reaches one as it acts:
+
+```python
+from splent_io.splent_feature_apikeys.resources import register_api_resource, token_allows
+
+register_api_resource("dataset", _l("Datasets"), choices=lambda user: [(4, "My model")])
+
+if not token_allows(g.api_token, "dataset", dataset.id):
+    ...
+```
+
+The token form lists the choices under "Limit it to", and `POST /api/v1/auth/tokens` takes `"resources": {"dataset": [4]}`, each one of the account's own. A token limited to none reaches whatever its owner does. The rows are in `api_token_resource`, and go with their token.
+
 ## Guarding a route
 
 ```python
@@ -64,7 +81,7 @@ def publish():
     g.api_token   # the presenting token
 ```
 
-`resolve_token(scope)` does the same for a route where a token is one of several ways in.
+`resolve_token(scope)` does the same for a route where a token is one of several ways in. `require_token(scope, public=True)` lets a caller without a token through as nobody (`g.api_user` is None), counted per address in auth's shared table: past `APIKEYS_PUBLIC_READS_PER_MINUTE` it is answered 429 `rate_limited`, and 0 asks every caller for a token. A token that is presented is checked as on any route.
 
 | Method | Path | Auth |
 |--------|------|------|

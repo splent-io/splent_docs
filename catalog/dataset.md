@@ -12,8 +12,8 @@ feature: splent_feature_dataset
 The datasets of a hub: their metadata, authors and versions, who may read and change them, and how they are published. It names no file type and no publisher. Its files come from [hubfile](/catalog/hubfile), its publication from a provider such as zenodo or [local_publication](/catalog/local-publication), and the features stacked on top fill the slots and registries it opens.
 
 - **Package** [`splent-io/splent_feature_dataset`](https://git.splent.io/splent-io/splent_feature_dataset)
-- **Requires** auth 1.23.0 or later, and apikeys while it carries the REST API
-- **Works with** hubfile 0.5.0 or later, curation, orcid, profile, public, signup
+- **Requires** auth 1.23.0 or later
+- **Works with** hubfile 0.5.0 or later, curation, orcid, profile, public, signup, and apikeys, with which it serves API v1 itself, deprecated, while the product has no [dataset_api](/catalog/dataset-api)
 - **In the OpenHubs line** mandatory, in `repositorio`, with the [parameter nodes](/catalog/openhubs#parameter-nodes) of `DATASET_HOME_ORDER` and `DATASET_PUBLISH_POLICY`
 
 ## Table of contents
@@ -169,4 +169,5 @@ splent feature:dataset publication-reconcile --dry-run
 
 - [hubfile](/catalog/hubfile), where its files live.
 - [curation](/catalog/curation), the reviewer of a curated hub, and [local_publication](/catalog/local-publication), a provider without Zenodo.
+- [dataset_api](/catalog/dataset-api), its REST API since 0.11.0.
 - The [README](https://git.splent.io/splent-io/splent_feature_dataset) for API v1, idempotency keys, transfers and the upload contract in full.
