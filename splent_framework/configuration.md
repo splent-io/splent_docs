@@ -498,7 +498,7 @@ volumes:
 
 Workers on more than one host need `splent_feature_session_redis` instead.
 
-`splent_feature_mail` fills gaps with `setdefault`, and its defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works with no setting, and `splent_feature_mailhog` points it at its own container. For a real SMTP server, set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS` or `MAIL_USE_SSL`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in the deployment's `.env`. Each key also has its type in the feature's `[tool.splent.config_schema]`, which the framework resolves right after `inject_config`, so a port that is not a number stops the start, naming the key. See [mail](/catalog/mail).
+`splent_feature_mail` fills gaps with `setdefault`, and its defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works with no setting, and `splent_feature_mailhog` points it at its own container. For a real SMTP server, set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS` or `MAIL_USE_SSL`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in the deployment's `.env`. Each key also has its type in the feature's `[tool.splent.config_schema]`, which the framework resolves right after `inject_config`, so a port that is not a number stops the start, naming the key.
 
 ```python
 def inject_config(app):
@@ -585,7 +585,7 @@ The variables the framework and the core features read. [Env files](/foundations
 | `SPLENT_ASSET_MAX_AGE`, `SPLENT_ASSET_VERSIONING` | `31536000`, `true` | `StaticCacheManager`. See [Versioned assets](#versioned-assets) |
 | `SPLENT_FEATURE_SOURCES` | (none) | `FeatureLinkResolver`. Set by `feature:test`, never by hand. See [Feature loading](/framework/feature-loading#feature-sources) |
 | `REDIS_URL`, `REDIS_PASSWORD` | `redis://localhost:6379`, none | `splent_feature_redis`, whose `docker/.env.example` points it at its container, `redis://splent_feature_redis:6379`. `REDIS_SESSION_DB`, `REDIS_TASKS_DB` and `REDIS_CACHE_DB` (`0`, `1`, `2`) choose the database of each use |
-| `MAIL_HOST` | `localhost` | `splent_feature_mail`, with `MAIL_PORT` `1025`, `MAIL_USE_TLS` and `MAIL_USE_SSL` off, `MAIL_TLS_VERIFY` on, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` `no-reply@localhost`, `MAIL_TIMEOUT` and `MAIL_OUTBOX_KEEP_DAYS`. See [mail](/catalog/mail#parameters) |
+| `MAIL_HOST` | `localhost` | `splent_feature_mail`, with `MAIL_PORT` `1025`, `MAIL_USE_TLS` and `MAIL_USE_SSL` off, `MAIL_TLS_VERIFY` on, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` `no-reply@localhost`, `MAIL_TIMEOUT` and `MAIL_OUTBOX_KEEP_DAYS`. |
 | `SESSION_FILE_DIR`, `SESSION_FILE_THRESHOLD`, `SESSION_FILE_ANONYMOUS_LIFETIME`, `SESSION_FILE_CLEANUP_INTERVAL` | `/tmp/flask_sessions`, `100000`, `86400`, `3600` | `splent_feature_session_filesystem`, see [Real examples](#real-examples) |
 
 ---

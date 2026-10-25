@@ -168,7 +168,7 @@ if any(value is False for _, value in results):
 
 ## Connecting to a signal (consumer)
 
-`connect_signal(signal_name, listener_feature)` takes the signal name and the listener's package name, and records the listener in the registry. [captcha](/catalog/captcha) is a consumer of the `*-submitting` signals of the forms it protects, and vetoes a submission whose answer its provider does not verify, whichever provider the product installs. [audit](/catalog/audit) records auth's and dataset's signals as events.
+`connect_signal(signal_name, listener_feature)` takes the signal name and the listener's package name, and records the listener in the registry. A captcha feature, for example, is a consumer of the `*-submitting` signals of the forms it protects, and vetoes a submission whose answer its provider does not verify, whichever provider the product installs.
 
 **File**. `splent_feature_captcha/signals.py` (two of its six handlers, module docstring omitted)
 

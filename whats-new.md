@@ -33,7 +33,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### 1.25
 
-- **The audit API.** `record_event` writes an audit trail any feature fills without depending on its store, which a feature registers with `register_audit_recorder` ([audit](/catalog/audit) is one). See [Audit and reports](/framework/audit-and-reports).
+- **The audit API.** `record_event` writes an audit trail any feature fills without depending on its store, which a feature registers with `register_audit_recorder`. See [Audit and reports](/framework/audit-and-reports).
 - **Degraded services and the request id.** `report_degraded` tells the operator a service a feature depends on failed, and `request_id` names the request in every report.
 - **Readiness listeners.** `register_readiness_listener` learns which check failed after every `/readyz`.
 
@@ -121,11 +121,3 @@ What changed in the framework and the CLI, newest first, with the page that expl
 - **The start migrates once**, under a lock of the database, and never seeds production. See [`db:upgrade`](/cli/database/upgrade#two-replicas-at-once).
 - **`clear:uploads` empties the protected uploads** where the app reads them, and asks first. See [`clear:uploads`](/cli/clear/uploads).
 - **`feature:create` writes a JavaScript bundle only with `--js`**. See [With `--js`](/cli/feature/create#with---js).
-
----
-
-## The catalog
-
-- **New features**: [uvl](/catalog/uvl), [curation](/catalog/curation), [observability](/catalog/observability), [audit](/catalog/audit), [analytics](/catalog/analytics), [citation](/catalog/citation), [legacy_urls](/catalog/legacy-urls), [backup](/catalog/backup), [local_publication](/catalog/local-publication), and [captcha](/catalog/captcha) as the concrete parent of `captcha_image`, `recaptcha` and `cloudflare`.
-- **Retired**: featuremodel and flamapy, merged into uvl, and the `*_uvlhub` refinements, which never had a release. See [Retired features](/catalog#retired-features).
-- **[The OpenHubs line](/catalog/openhubs)** is at version 9, DOI 10.5281/zenodo.23639256, with parameter nodes for the captcha's forms, the home order, the publication policy and observability's backend and channels.
