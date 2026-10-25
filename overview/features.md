@@ -45,3 +45,4 @@ A feature is **editable** while you work on it (a checkout at the workspace root
 - [Feature anatomy](/foundations/feature-anatomy)
 - [Editable and pinned features](/foundations/editable-and-pinned)
 - [Extensibility](/foundations/extensibility)
+- [Feature catalog](/catalog), the features SPLENT publishes

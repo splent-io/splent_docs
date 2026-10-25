@@ -57,3 +57,4 @@ It lives in `splent_spl_<name>/`, as `<name>.uvl` with a `metadata.toml`, and ev
 
 - [The UVL model](/foundations/sources-of-truth/uvl)
 - [SPL commands](/cli/spl)
+- [The OpenHubs line](/catalog/openhubs), the line of research data hubs uvlhub derives from
