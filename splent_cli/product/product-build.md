@@ -245,15 +245,15 @@ What the image installs besides the features.
 
 ```toml
 [tool.splent.runtime]
-splent_framework = "1.20.0"
-splent_cli = "1.36.0"
+splent_framework = "1.26.0"
+splent_cli = "1.44.0"
 gunicorn = ">=23,<24"
 ```
 
 A bare version means exactly that version, anything else is a pip specifier. [`product:create`](/cli/product/create) writes the table. Every build sets `splent_framework` to the workspace's framework and `splent_cli` to the running CLI, and leaves every other entry alone.
 
 ```
-✅ Pinned splent_framework 1.20.0, splent_cli 1.36.0, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
+✅ Pinned splent_framework 1.26.0, splent_cli 1.44.0, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
 ```
 
 ### `docker/requirements.lock`
