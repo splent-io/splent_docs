@@ -364,10 +364,10 @@ What a bundle may ship depends on the licence the feature declares in `[project]
 | GPL-2.0-or-later, GPL-3.0 | **stops** | ships | ships |
 | GPL-2.0-only | **stops** | **stops** | **stops** |
 | AGPL-3.0 | **stops** | warns | ships |
-| OFL-1.1, CC-BY-4.0 | warns | warns | warns |
+| OFL-1.1 (fonts), CC-BY-4.0 (icons, data), LPPL-1.3c (LaTeX packages) | warns | warns | warns |
 | No licence, `UNLICENSED`, `SEE LICENSE IN …`, one the gate does not know | **stops** | **stops** | **stops** |
 
-An SPDX `OR` takes the best of its options, so `(MIT OR GPL-3.0-or-later)` ships as MIT, and an `AND` the worst. A package that would stop the release ships when `splent.licenseExceptions` in `frontend/package.json` names it with a reason and an expiry that has not passed. The release warns from 30 days before it, and once it has passed the exception lets nothing through:
+An SPDX `OR` takes the best of its options, so `(MIT OR GPL-3.0-or-later)` ships as MIT, and an `AND` the worst. A package published without its licence file gets the one the feature keeps for it in `frontend/`, named in [`splent.licenseTexts`](/cli/feature/compile#a-feature-with-frontend), so `third_party.json` carries its terms. A package that would stop the release ships when `splent.licenseExceptions` in `frontend/package.json` names it with a reason and an expiry that has not passed. The release warns from 30 days before it, and once it has passed the exception lets nothing through:
 
 ```json
 "splent": {
