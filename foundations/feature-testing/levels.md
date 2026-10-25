@@ -27,22 +27,18 @@ How to write a test at each level, unit, integration, functional and e2e, with e
 Everything external is mocked. No database, no Flask app, no HTTP.
 
 ```python
-# splent_feature_auth/tests/unit/test_services.py
-from unittest.mock import MagicMock, patch
+# splent_feature_notes/tests/unit/test_services.py
+from unittest.mock import MagicMock
 
-@patch("splent_io.splent_feature_auth.services.login_user")
-def test_authenticate_valid_user(mock_login_user):
-    mock_user = MagicMock()
-    mock_user.check_password.return_value = True
-
+def test_published_asks_the_repository():
     repo = MagicMock()
-    repo.get_by_email.return_value = mock_user
+    repo.get_published.return_value = ["a note"]
 
-    service = AuthenticationService(user_repository=repo)
-    result = service.login("user@example.com", "1234")
+    service = NotesService(notes_repository=repo)
+    result = service.published()
 
-    assert result is True
-    mock_login_user.assert_called_once_with(mock_user, remember=True)
+    assert result == ["a note"]
+    repo.get_published.assert_called_once_with()
 ```
 
 No fixtures. Mock the repositories, patch external calls and test the logic alone.
@@ -54,23 +50,16 @@ No fixtures. Mock the repositories, patch external calls and test the logic alon
 The real test database, to check repositories, queries and relationships.
 
 ```python
-# splent_feature_profile/tests/integration/test_repositories.py
-def test_create_and_retrieve_profile(test_client):
+# splent_feature_notes/tests/integration/test_repositories.py
+def test_only_published_notes_are_listed(test_client):
     with test_client.application.app_context():
-        user = User(email="integration@test.com", active=True)
-        user.set_password("pass123")
-        db.session.add(user)
+        db.session.add(Notes(title="Draft", content="Not yet", published=False))
+        db.session.add(Notes(title="Out", content="Read me", published=True))
         db.session.commit()
 
-        profile = UserProfile(user_id=user.id, name="Test", surname="User")
-        db.session.add(profile)
-        db.session.commit()
+        found = NotesRepository().get_published()
 
-        service = UserProfileService()
-        found = service.get_by_user_id(user.id)
-
-        assert found is not None
-        assert found.name == "Test"
+        assert [note.title for note in found] == ["Out"]
 ```
 
 Use `test_client` (a clean database per test) and work inside the app context.
@@ -82,23 +71,19 @@ Use `test_client` (a clean database per test) and work inside the app context.
 HTTP requests through Flask's test client, with the whole stack active.
 
 ```python
-# splent_feature_auth/tests/functional/test_login_flow.py
-def test_login_success(test_client, auth_test_user):
-    response = test_client.post(
-        "/login",
-        data={"email": "user1@example.com", "password": "1234"},
-        follow_redirects=True,
-    )
+# splent_feature_notes/tests/functional/test_notes_pages.py
+def test_a_published_note_is_listed(test_client, sample_note):
+    response = test_client.get("/notes/", follow_redirects=True)
     assert response.status_code == 200
-    assert b"Invalid credentials" not in response.data
+    assert b"First note" in response.data
 
-def test_notes_requires_login(test_client):
-    response = test_client.get("/notes")
+def test_writing_a_note_requires_login(test_client):
+    response = test_client.get("/notes/create")
     assert response.status_code == 302
     assert "login" in response.headers.get("Location", "").lower()
 ```
 
-Use `test_client` or `logged_in_client`, and assert on status codes, response data and redirects.
+Use `test_client` or a fixture built on it, and assert on status codes, response data and redirects.
 
 ---
 
@@ -138,7 +123,7 @@ from splent_framework.helpers.test_helpers_auth import login, logout
 
 def test_protected_route(test_client):
     login(test_client, "user@example.com", "secret")
-    response = test_client.get("/profile/edit")
+    response = test_client.get("/notes/create")
     assert response.status_code == 200
     logout(test_client)
 ```
@@ -151,9 +136,7 @@ Override `test_client` in a file to seed data for that file only.
 @pytest.fixture(scope="function")
 def test_client(test_client):
     with test_client.application.app_context():
-        admin = User(email="admin@example.com", active=True)
-        admin.set_password("admin1234")
-        db.session.add(admin)
+        db.session.add(Notes(title="Pinned", content="Seeded for this file", published=True))
         db.session.commit()
     yield test_client
 ```

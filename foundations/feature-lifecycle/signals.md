@@ -24,7 +24,7 @@ Features announce business events through [blinker](https://pypi.org/project/bli
 
 ## The problem
 
-When a user registers through `splent_feature_auth`, other features may need to react. A feature that keeps a profile per user creates one, and a feature that confirms addresses sends the verification email. Neither ships in the workspace, they stand for any listener. Without signals, `auth` would have to import and call them.
+When somebody writes a note in `splent_feature_notes`, other features may need to react. A feature that keeps statistics counts it, and a feature that sends mail tells the people who follow the author. Without signals, `notes` would have to import and call them.
 
 ---
 
@@ -33,10 +33,10 @@ When a user registers through `splent_feature_auth`, other features may need to 
 ### The emitter defines the signal
 
 ```python
-# splent_feature_auth/signals.py
+# splent_feature_notes/signals.py
 from splent_framework.signals.signal_utils import define_signal
 
-user_registered = define_signal("user-registered", "splent_feature_auth")
+note_created = define_signal("note-created", "splent_feature_notes")
 ```
 
 `define_signal` creates the signal in the framework's shared blinker namespace and records its provider. Signal names use hyphens, and `feature:contract` lists them under `provides.signals`.
@@ -44,29 +44,29 @@ user_registered = define_signal("user-registered", "splent_feature_auth")
 ### The emitter sends it when the event happens
 
 ```python
-# splent_feature_auth/services.py
-user_registered.send(current_app._get_current_object(), user=user, **kwargs)
+# splent_feature_notes/services.py
+note_created.send(current_app._get_current_object(), note=note, **kwargs)
 ```
 
 ### Listeners subscribe in their own `signals.py`
 
 ```python
-# splent_feature_profile/signals.py (illustrative)
+# splent_feature_reports/signals.py
 from splent_framework.signals.signal_utils import connect_signal
 
-@connect_signal("user-registered", "splent_feature_profile")
-def on_user_registered(sender, user, **kwargs):
-    # Create default profile
+@connect_signal("note-created", "splent_feature_reports")
+def on_note_created(sender, note, **kwargs):
+    # Count the note in today's report
     ...
 ```
 
 ```python
-# splent_feature_confirmemail/signals.py (illustrative)
+# splent_feature_followers/signals.py
 from splent_framework.signals.signal_utils import connect_signal
 
-@connect_signal("user-registered", "splent_feature_confirmemail")
-def on_user_registered(sender, user, **kwargs):
-    # Send verification email
+@connect_signal("note-created", "splent_feature_followers")
+def on_note_created(sender, note, **kwargs):
+    # Mail the people who follow the author
     ...
 ```
 

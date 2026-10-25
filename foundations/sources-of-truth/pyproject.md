@@ -85,7 +85,7 @@ A product's `pyproject.toml` says which features it runs, at which versions, whi
 
 ```toml
 [project]
-name = "sample_splent_app"
+name = "my_product"
 version = "0.0.1"
 requires-python = ">=3.13"
 
@@ -95,20 +95,17 @@ core = ["splent_framework"]
 
 [tool.splent]
 cli_version = "1.44.0"
-spl = "sample_splent_spl"
+spl = "my_spl"
 
 # Features active in ALL environments
 features = [
-    "splent-io/splent_feature_auth@v1.5.8",
-    "splent-io/splent_feature_public@v1.6.0",
-    "splent-io/splent_feature_theme@v0.12.1",
-    "splent-io/splent_feature_settings@v0.4.0",
-    "splent-io/splent_feature_redis@v1.5.6",
-    "splent-io/splent_feature_mail@v1.3.6",
-    "splent-io/splent_feature_admin@v1.0.0",
-    "splent-io/splent_feature_profile",
-    "splent-io/splent_feature_session_redis@v1.0.7",
-    "splent-io/splent_feature_nginx@v1.0.0",
+    "splent-io/splent_feature_notes@v1.5.8",
+    "splent-io/splent_feature_landing@v1.6.0",
+    "splent-io/splent_feature_notes_tags@v0.4.0",
+    "splent-io/splent_feature_cache@v1.5.6",
+    "splent-io/splent_feature_mailer@v1.3.6",
+    "splent-io/splent_feature_reports",
+    "splent-io/splent_feature_sessions_in_cache@v1.0.7",
 ]
 
 # Features active only in dev
@@ -121,11 +118,11 @@ features_prod = []
 # resolves it from UVLHub alone.
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
-doi = "10.5281/zenodo.23076870"
+doi = "10.5281/zenodo.10000002"
 # Same line, every version. Used to report that a newer model exists.
-concept_doi = "10.5281/zenodo.18873371"
-version = "v4"
-file = "sample_splent_spl.uvl"
+concept_doi = "10.5281/zenodo.10000001"
+version = "v2"
+file = "my_spl.uvl"
 
 # What the production image installs besides the features.
 [tool.splent.runtime]
@@ -221,12 +218,12 @@ The edited text is parsed again and compared with what the command meant to writ
 
 ## In a feature
 
-Each feature is a Python package with its own `pyproject.toml`. Besides the package metadata it holds the **feature contract**, a machine-readable declaration of what the feature provides and requires. Here is `splent_feature_auth`, with long lists cut.
+Each feature is a Python package with its own `pyproject.toml`. Besides the package metadata it holds the **feature contract**, a machine-readable declaration of what the feature provides and requires. Here is `splent_feature_notes`, with long lists cut.
 
 ```toml
 [project]
-name = "splent_feature_auth"
-version = "1.19.3"
+name = "splent_feature_notes"
+version = "1.5.8"
 requires-python = ">=3.13"
 
 [tool.setuptools]
@@ -237,30 +234,30 @@ where = ["src"]
 
 # ── Feature Contract (auto-generated) ─────────────────────────────────────────
 [tool.splent.contract]
-description = "Authentication with registration, login, logout and session management"
+description = "Notes with a list, an editor and an admin screen"
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes       = ["/account", "/admin/users", "/login", "/logout"]
-blueprints   = ["auth_bp"]
-models       = ["ThrottleFailure", "User"]
-commands     = ["create-user", "list-users", "set-password", "set-role"]
-hooks        = ["layout.anonymous_sidebar", "layout.authenticated_sidebar"]
-services     = ["AuthenticationService"]
-signals      = ["user-deleting", "user-registered"]
+routes       = ["/admin/notes", "/notes/", "/notes/<int:note_id>/delete", "/notes/create"]
+blueprints   = ["notes_bp"]
+models       = ["Notes"]
+commands     = ["export-notes", "purge-drafts"]
+hooks        = ["layout.authenticated_sidebar", "layout.sidebar.authenticated.items"]
+services     = ["NotesService"]
+signals      = ["note-created", "note-deleting"]
 translations = ["es"]
 docker       = []
 
 [tool.splent.contract.requires]
 features  = []
-env_vars  = ["AUTH_LOGIN_LAYOUT", "AUTH_NAV_LOGIN"]
+env_vars  = ["NOTES_NAV", "NOTES_PATH"]
 signals   = []
 
 [tool.splent.contract.extensible]
-services  = ["AuthenticationService"]
-models    = ["ThrottleFailure", "User"]
-templates = ["auth/login_form.html", "auth/my_account.html"]
-hooks     = ["auth.login.form_footer", "layout.anonymous_sidebar"]
+services  = ["NotesService"]
+models    = ["Notes"]
+templates = ["notes/create.html", "notes/index.html"]
+hooks     = ["notes.create.form_extra", "notes.index.before_list"]
 routes    = true
 ```
 
@@ -280,7 +277,7 @@ routes    = true
 | `provides.translations` | Language directories under `translations/` |
 | `provides.commands` | `@click.command("name")` decorators in `commands.py`. Only commands given an explicit string name are found |
 | `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` |
-| `requires.features` | Imports of other `splent_feature_*` packages, plus bare `service_proxy("XService")` calls resolved against the services other features register. An entry may carry a PEP 440 specifier written by hand (`"auth>=1.20.0"`), which a rewrite keeps and [`product:validate`](/cli/product/validate#version-floors) checks |
+| `requires.features` | Imports of other `splent_feature_*` packages, plus bare `service_proxy("XService")` calls resolved against the services other features register. An entry may carry a PEP 440 specifier written by hand (`"notes>=1.20.0"`), which a rewrite keeps and [`product:validate`](/cli/product/validate#version-floors) checks |
 | `requires.features_optional` | What the feature uses only when installed. `service_proxy(...)` or `importlib.import_module(...)` calls wrapped in a tolerant `try`, signals of other features it connects to and their slots it fills, added to the entries written by hand. The marketplace shows them, and `feature:install` never enforces them |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.signals` | `connect_signal("name", ...)` calls in `signals.py` |
@@ -289,7 +286,7 @@ The `requires` fields are read from the feature's code, never from its `tests/`,
 
 **Preserved fields.** Regeneration keeps `description`, `category`, `tags`, `env`, `requires.features_manual` and `provides.routes_manual`.
 
-- `features_manual` declares real dependencies static analysis cannot see, such as `team` storing photos through the media admin UI. `requires.features` is written as what the generator infers plus `features_manual`, so inferred entries go when the code stops using them and manual ones stay. [`check:contracts`](/cli/check/contracts) says when a manual entry is missing.
+- `features_manual` declares real dependencies static analysis cannot see, such as a feature that stores its pictures through another feature's admin screens. `requires.features` is written as what the generator infers plus `features_manual`, so inferred entries go when the code stops using them and manual ones stay. [`check:contracts`](/cli/check/contracts) says when a manual entry is missing.
 - `routes_manual` declares routes built from configuration at registration time, which have no literal path to find (a feature serving its pages under a word the product chooses). They are merged into `provides.routes`.
 - `category` and `tags` are presentation metadata for the marketplace (`feature:search --category content`, the web catalog).
 
@@ -299,7 +296,7 @@ A feature that only belongs in one environment says so in its contract.
 
 ```toml
 [tool.splent.contract]
-description = "phpMyAdmin database management UI for development"
+description = "A database browser for development"
 env = "dev"
 ```
 
@@ -325,12 +322,12 @@ See [Refinement](/foundations/extensibility/refinement).
 ### Docker contract
 {: #docker-contract }
 
-A feature that ships Docker services declares them in `[tool.splent.contract.docker]`. `feature:contract --write` infers the section from `docker/docker-compose.yml`, and `feature:release` refreshes it. Here is `splent_feature_nginx`.
+A feature that ships Docker services declares them in `[tool.splent.contract.docker]`. `feature:contract --write` infers the section from `docker/docker-compose.yml`, and `feature:release` refreshes it. Here is the one of `splent_feature_proxy`, a reverse proxy.
 
 ```toml
 [tool.splent.contract.docker]
-services    = ["splent_feature_nginx"]
-ports       = ["${NGINX_HTTPS_HOST_PORT}:443", "${NGINX_HTTP_HOST_PORT}:80"]
+services    = ["splent_feature_proxy"]
+ports       = ["${PROXY_HTTPS_HOST_PORT}:443", "${PROXY_HTTP_HOST_PORT}:80"]
 volumes     = ["certbot_webroot", "letsencrypt"]
 networks    = ["splent_network"]
 build       = true            # the feature ships a Dockerfile

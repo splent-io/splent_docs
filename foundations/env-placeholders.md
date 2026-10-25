@@ -33,17 +33,17 @@ A feature's `.env` files can hold two placeholders that the CLI fills in when it
 
 ## `__PRODUCT__`
 
-Replaced with the product's name (`SPLENT_APP`). An nginx feature, for instance, points at the product's web container.
+Replaced with the product's name (`SPLENT_APP`). A reverse-proxy feature, for instance, points at the product's web container.
 
 ```env
 # Feature .env.example
-NGINX_UPSTREAM_HOST=__PRODUCT___web
+PROXY_UPSTREAM_HOST=__PRODUCT___web
 ```
 
 In a product named `my_first_app`, `product:env --merge` writes this.
 
 ```env
-NGINX_UPSTREAM_HOST=my_first_app_web
+PROXY_UPSTREAM_HOST=my_first_app_web
 ```
 
 - Only values are replaced, never keys.
@@ -67,24 +67,24 @@ Replaced with the **host-side absolute path** of the feature's root directory. C
 
 ```env
 # Feature .env.example
-NGINX_FEATURE_HOST_DIR=__FEATURE_HOST_DIR__
+PROXY_FEATURE_HOST_DIR=__FEATURE_HOST_DIR__
 ```
 
 After `product:env --merge` it reads like this.
 
 ```env
 # Editable feature
-NGINX_FEATURE_HOST_DIR=/Users/dev/splent_workspace/splent_feature_nginx
+PROXY_FEATURE_HOST_DIR=/Users/dev/splent_workspace/splent_feature_proxy
 
 # Pinned feature
-NGINX_FEATURE_HOST_DIR=/Users/dev/splent_workspace/.splent_cache/features/splent_io/splent_feature_nginx@v1.0.0
+PROXY_FEATURE_HOST_DIR=/Users/dev/splent_workspace/.splent_cache/features/splent_io/splent_feature_proxy@v1.0.0
 ```
 
 The feature's `docker-compose.dev.yml` mounts from it, so you can edit config templates live.
 
 ```yaml
 volumes:
-  - ${NGINX_FEATURE_HOST_DIR}/docker/nginx/templates/default.dev.conf.template:/etc/nginx/templates/default.conf.template:ro
+  - ${PROXY_FEATURE_HOST_DIR}/docker/nginx/templates/default.dev.conf.template:/etc/nginx/templates/default.conf.template:ro
 ```
 
 - It is resolved per feature, and written into the feature's own `docker/.env` as well as the merged file, so `docker compose` reads it when it starts the feature's containers.

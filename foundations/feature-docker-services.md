@@ -29,34 +29,34 @@ Some features need more than Python. Search needs a search node, a session backe
   <title id="fds-fig-title">Two products running the same feature, each with its own stack</title>
 
   <rect x="20" y="20" width="350" height="210" rx="12" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="36" y="46" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">egc_wiki</text>
-  <text x="354" y="46" text-anchor="end" font-size="11" fill="var(--fg-muted)">offset 281</text>
+  <text x="36" y="46" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">my_shop</text>
+  <text x="354" y="46" text-anchor="end" font-size="11" fill="var(--fg-muted)">offset 702</text>
   <rect x="36" y="60" width="318" height="96" rx="8" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5" stroke-dasharray="4 4"/>
-  <text x="50" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">network egc_wiki_network</text>
+  <text x="50" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">network my_shop_network</text>
   <rect x="50" y="90" width="140" height="24" rx="12" fill="var(--bg-panel)"/>
-  <text x="120" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">egc_wiki_web</text>
+  <text x="120" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">my_shop_web</text>
   <rect x="200" y="90" width="140" height="24" rx="12" fill="var(--bg-panel)"/>
-  <text x="270" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">egc_wiki_db</text>
+  <text x="270" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">my_shop_db</text>
   <rect x="50" y="122" width="290" height="24" rx="12" fill="var(--bg-panel)"/>
-  <text x="195" y="138" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">splent_feature_elasticsearch</text>
-  <text x="36" y="184" font-size="12" fill="var(--fg)">Its own elasticsearch_data volume</text>
-  <text x="36" y="208" font-size="12" fill="var(--fg)">Host port <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">9201 + 281 = 9482</tspan></text>
+  <text x="195" y="138" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">splent_feature_indexer</text>
+  <text x="36" y="184" font-size="12" fill="var(--fg)">Its own indexer_data volume</text>
+  <text x="36" y="208" font-size="12" fill="var(--fg)">Host port <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">9201 + 702 = 9903</tspan></text>
 
   <rect x="390" y="20" width="350" height="210" rx="12" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="406" y="46" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">isia_wiki</text>
-  <text x="724" y="46" text-anchor="end" font-size="11" fill="var(--fg-muted)">offset 859</text>
+  <text x="406" y="46" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">my_blog</text>
+  <text x="724" y="46" text-anchor="end" font-size="11" fill="var(--fg-muted)">offset 543</text>
   <rect x="406" y="60" width="318" height="96" rx="8" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.5" stroke-dasharray="4 4"/>
-  <text x="420" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">network isia_wiki_network</text>
+  <text x="420" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">network my_blog_network</text>
   <rect x="420" y="90" width="140" height="24" rx="12" fill="var(--bg-panel)"/>
-  <text x="490" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">isia_wiki_web</text>
+  <text x="490" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">my_blog_web</text>
   <rect x="570" y="90" width="140" height="24" rx="12" fill="var(--bg-panel)"/>
-  <text x="640" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">isia_wiki_db</text>
+  <text x="640" y="106" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">my_blog_db</text>
   <rect x="420" y="122" width="290" height="24" rx="12" fill="var(--bg-panel)"/>
-  <text x="565" y="138" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">splent_feature_elasticsearch</text>
-  <text x="406" y="184" font-size="12" fill="var(--fg)">Its own elasticsearch_data volume</text>
-  <text x="406" y="208" font-size="12" fill="var(--fg)">Host port <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">9201 + 859 = 10060</tspan></text>
+  <text x="565" y="138" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">splent_feature_indexer</text>
+  <text x="406" y="184" font-size="12" fill="var(--fg)">Its own indexer_data volume</text>
+  <text x="406" y="208" font-size="12" fill="var(--fg)">Host port <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">9201 + 543 = 9744</tspan></text>
 </svg>
-<figcaption>Both products reach their search node by the same name, <code>splent_feature_elasticsearch</code>, and each name resolves only inside its own product's network.</figcaption>
+<figcaption>Both products reach their search node by the same name, <code>splent_feature_indexer</code>, and each name resolves only inside its own product's network.</figcaption>
 </figure>
 
 The CLI does its half automatically. The feature keeps four rules in its compose files, and [`check:infra`](/cli/check/infra) reports each one.
@@ -66,7 +66,7 @@ The CLI does its half automatically. The feature keeps four rules in its compose
 ## What a feature ships
 
 ```
-splent_feature_elasticsearch/
+splent_feature_indexer/
 └── docker/
     ├── docker-compose.dev.yml     the stack in development
     ├── docker-compose.prod.yml    the stack in production
@@ -79,10 +79,10 @@ splent_feature_elasticsearch/
 
 ```yaml
 services:
-  splent_feature_elasticsearch:      # not "elasticsearch", not "es"
+  splent_feature_indexer:      # not "indexer", not "search"
 ```
 
-The name is the hostname other containers use, and what the feature's own configuration points at (`ELASTICSEARCH_URL=http://splent_feature_elasticsearch:9200`). A short name would have to be known by every product.
+The name is the hostname other containers use, and what the feature's own configuration points at (`ELASTICSEARCH_URL=http://splent_feature_indexer:9200`). A short name would have to be known by every product.
 
 ### 2. No `container_name`
 
@@ -92,7 +92,7 @@ Compose prefixes the names it derives with the project name, which is per produc
 
 ```yaml
     ports:
-      - "${ELASTICSEARCH_HOST_PORT}:9200"
+      - "${INDEXER_HOST_PORT}:9200"
 ```
 
 `product:env --merge` gives each product its own value through the [port offset](/foundations/port-offset). A literal number defeats it, and the second product fails with *port is already allocated*. The container side stays fixed.
@@ -103,9 +103,9 @@ The variable **must** have a default in `docker/.env.example`. Compose publishes
 
 ```yaml
     volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
+      - indexer_data:/usr/share/elasticsearch/data
 volumes:
-  elasticsearch_data:
+  indexer_data:
 ```
 
 Compose prefixes a named volume with the project name, so each product keeps its own data. A host path is not prefixed, and every product would write into the same directory. Mounting a host path **read-only** is fine, and is how a feature ships configuration files.
@@ -119,7 +119,7 @@ Compose prefixes a named volume with the project name, so each product keeps its
 `product:up` runs each feature's stack as a Compose project named after the product and the feature.
 
 ```
-egc_wiki_splent_io_splent_feature_elasticsearch_dev
+my_shop_splent_io_splent_feature_indexer_dev
 ```
 
 The version is not part of the name, so a new release of the feature reuses the volume of the previous one. A release that cannot reuse it, such as an engine upgrade with an incompatible on-disk format, needs a migration the feature describes. `product:down`, `product:restart`, `product:clean`, `product:containers` and `feature:install` derive the same name, so every command addresses the same stack.
@@ -156,7 +156,7 @@ A feature's compose file sits in the feature's directory, so Compose would read 
 A service that runs once and exits, an init or migration job, must say so.
 
 ```yaml
-  splent_feature_search_init:
+  splent_feature_indexer_init:
     image: CHANGEME:latest
     restart: "no"
 ```
@@ -178,7 +178,7 @@ splent check:infra
   [OK] 1 feature stack(s) isolate per product
 ```
 
-Every rule above is checked against the compose file **as written**, because `docker compose config` resolves `${ELASTICSEARCH_HOST_PORT}` to a number that looks hardcoded. None of these mistakes breaks a single product. They show up the first time two products of one line run together, as a random port or an intermittently wrong answer, which is why they need a check.
+Every rule above is checked against the compose file **as written**, because `docker compose config` resolves `${INDEXER_HOST_PORT}` to a number that looks hardcoded. None of these mistakes breaks a single product. They show up the first time two products of one line run together, as a random port or an intermittently wrong answer, which is why they need a check.
 
 ---
 
@@ -190,8 +190,8 @@ Every rule above is checked against the compose file **as written**, because `do
 4. Move writable host paths to named volumes.
 5. Run `splent check:infra` until the Isolation section is clean.
 
-A named volume starts empty, and the old host path is left untouched. For a cache or an index, such as elasticsearch's, rebuild it rather than copy it. The `search` feature ships the command.
+A named volume starts empty, and the old host path is left untouched. For a cache or an index, rebuild it rather than copy it, with the command the feature ships for it.
 
 ```bash
-splent feature:search reindex
+splent feature:indexer reindex
 ```

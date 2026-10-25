@@ -80,9 +80,9 @@ A refiner refines a base that refines nothing. Chains of refiners are not suppor
 
 ---
 
-## Illustrative example of notes_tags refining notes
+## Example of notes_tags refining notes
 
-`notes_tags` is not a shipped feature. It shows the smallest refinement, a `tags` column added to `Notes` and `NotesService` overridden. For a refinement you can open in the workspace, see [editions refining events](#shipped-example-of-editions-refining-events).
+`notes_tags` shows the smallest refinement, a `tags` column added to `Notes` and `NotesService` overridden. It is the refiner the [refinement tutorial](/tutorials/refinement) builds. A refiner that is a full feature of its own is in [collections refining shop](#worked-example-of-collections-refining-shop).
 
 ```toml
 # splent_feature_notes_tags/pyproject.toml
@@ -133,26 +133,26 @@ Routes that use `service_proxy("NotesService")` get the merged class.
 
 ---
 
-## Illustrative example of auth_2fa refining auth
+## Example of shop_coupons refining shop
 
-`auth_2fa` is not shipped either. It uses every kind of override at once.
+`shop_coupons` lets a buyer apply a coupon at checkout. It uses every kind of override at once.
 
 ```toml
-# splent_feature_auth_2fa/pyproject.toml
+# splent_feature_shop_coupons/pyproject.toml
 [tool.splent.refinement]
-refines = "splent_feature_auth"
+refines = "splent_feature_shop"
 
 [tool.splent.refinement.overrides]
-services  = [{ target = "AuthenticationService", replacement = "AuthenticationService2FA" }]
-templates = [{ target = "auth/login_form.html" }]
+services  = [{ target = "CheckoutService", replacement = "CheckoutServiceWithCoupons" }]
+templates = [{ target = "shop/checkout_form.html" }]
 hooks     = [{ target = "layout.navbar.authenticated" }]
 
 [tool.splent.refinement.extends]
-models = [{ target = "User", mixin = "User2FAMixin" }]
-routes = [{ blueprint = "auth", module = "routes_2fa" }]
+models = [{ target = "Order", mixin = "OrderCouponMixin" }]
+routes = [{ blueprint = "shop", module = "routes_coupons" }]
 ```
 
-**Routes.** The module named in `routes` (`routes_2fa.py` in the refiner package) is imported right before the base registers its blueprint, because Flask accepts no new routes on a registered blueprint. It imports only the base blueprint (`from splent_io.splent_feature_auth import auth_bp`) and decorates it with `@auth_bp.route(...)`. Startup stops with `FeatureError` when the module is missing or fails to import, and with `duplicate-route` when a rule repeats a URL of the base blueprint, or of another refiner, for an overlapping HTTP method.
+**Routes.** The module named in `routes` (`routes_coupons.py` in the refiner package) is imported right before the base registers its blueprint, because Flask accepts no new routes on a registered blueprint. It imports only the base blueprint (`from splent_io.splent_feature_shop import shop_bp`) and decorates it with `@shop_bp.route(...)`, as in `@shop_bp.route("/checkout/coupon", methods=["POST"])`. Startup stops with `FeatureError` when the module is missing or fails to import, and with `duplicate-route` when a rule repeats a URL of the base blueprint, or of another refiner, for an overlapping HTTP method.
 
 **Models.** The framework applies every mixin declared under `extends.models` when the refiner loads, from its `models.py`, before its `init_feature`. Calling `refine_model()` in `init_feature` as well does no harm, since the same mixin from the same refiner is applied once.
 
@@ -160,8 +160,8 @@ routes = [{ blueprint = "auth", module = "routes_2fa" }]
 
 ```python
 def init_feature(app):
-    refine_model("User", User2FAMixin)
-    refine_service(app, "AuthenticationService", AuthenticationService2FA)
+    refine_model("Order", OrderCouponMixin)
+    refine_service(app, "CheckoutService", CheckoutServiceWithCoupons)
 ```
 
 `refine_service` builds a class that inherits from both, so `super()` works. The service must be declared in `[tool.splent.refinement.overrides] services`, or startup stops with `FeatureError` asking for the declaration. Two refiners of the same service are an error too, declared or not. Calls from outside any feature package (a test, a script) are not checked. See [Service locator](/foundations/extensibility/service-locator#refiner-overrides) for the class shapes it accepts.
@@ -171,7 +171,7 @@ def init_feature(app):
 Put the replacement at the same path and declare it in `overrides.templates`.
 
 ```
-splent_feature_auth_2fa/templates/auth/login_form.html
+splent_feature_shop_coupons/templates/shop/checkout_form.html
 ```
 
 Flask searches blueprint template folders in registration order, and a refiner registers after its base, so left to Flask the base's template would win. Once every feature has loaded, the framework puts a loader in front that serves **only the declared paths** from the refiner's `templates/` folder, found through the package. The product's own templates still come first, so a product can override a refiner. Every other file the refiner ships resolves the usual Flask way.
@@ -184,10 +184,10 @@ Prefer a slot to a template override when you can. Your copy must follow every c
 ### Override hook
 
 ```python
-# splent_feature_auth_2fa/hooks.py (illustrative)
+# splent_feature_shop_coupons/hooks.py
 from splent_framework.hooks.template_hooks import replace_template_hook
 
-replace_template_hook("layout.navbar.authenticated", navbar_with_2fa_badge)
+replace_template_hook("layout.navbar.authenticated", navbar_with_coupon_badge)
 ```
 
 `replace_template_hook` takes **the base's own callbacks** out of the slot and adds yours. Other features' callbacks in the slot stay. The slot must be declared in `overrides.hooks`, or startup stops with `FeatureError`. A declared override the refiner never applies logs a WARNING, since the base's callbacks then stay. See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
@@ -195,14 +195,13 @@ replace_template_hook("layout.navbar.authenticated", navbar_with_2fa_badge)
 ### Extend model
 
 ```python
-# splent_feature_auth_2fa/models.py
-class User2FAMixin:
-    totp_secret = db.Column(db.String(32), nullable=True)
-    totp_enabled = db.Column(db.Boolean, default=False)
+# splent_feature_shop_coupons/models.py
+class OrderCouponMixin:
+    coupon_code = db.Column(db.String(32), nullable=True)
+    discount_percent = db.Column(db.Integer, default=0)
 
-    def verify_totp(self, token):
-        import pyotp
-        return pyotp.TOTP(self.totp_secret).verify(token)
+    def discounted_total(self):
+        return self.total * (100 - (self.discount_percent or 0)) / 100
 ```
 
 `refine_model` injects these attributes of the mixin and of its base classes.
@@ -222,15 +221,15 @@ The framework records which refiner injected each attribute. Applying the same m
 ```python
 from typing import override
 
-class User2FAMixin:
+class OrderCouponMixin:
     @override
-    def display_name(self):       # replaces the base's display_name on purpose
-        return f"{self.email} (2FA)" if self.totp_enabled else self.email
+    def summary(self):            # replaces the base's summary on purpose
+        return f"{self.reference} ({self.coupon_code})" if self.coupon_code else self.reference
 
     @property
     @override                     # below @property, so the mark survives
     def badge(self):
-        return "2FA" if self.totp_enabled else ""
+        return "Coupon" if self.coupon_code else ""
 ```
 
 A declared refiner's model is looked up inside its base's package, so two features with a model of the same name do not confuse it. A `refine_model` call that no refinement declares looks the model up by class name across the product, fails when two mapped models share the name, and logs a WARNING asking to declare the refinement.
@@ -240,11 +239,11 @@ A declared refiner's model is looked up inside its base's package, so two featur
 The refiner owns the migrations of the columns it injects. Migrate the base first, then run `db:migrate` on the refiner, which generates the `add_column`, index and foreign key of each injected column. Review the file before applying it.
 
 ```
-splent db:upgrade splent_feature_auth
-splent db:migrate splent_feature_auth_2fa
+splent db:upgrade splent_feature_shop
+splent db:migrate splent_feature_shop_coupons
 ```
 
-`FEATURE_TABLES = set()` covers the tables of the feature's own models and, for a refiner, the columns its mixins inject into the base table, with their indexes and foreign keys. The refiner never creates or drops the base table and never touches its own columns. An explicit set is added to that scope, not substituted for it. Own models are matched by package, exactly, so `splent_feature_auth` does not claim the tables of `splent_feature_auth_2fa`. The columns a mixin adds are tagged with the refiner, so the base feature's autogenerate never includes them, not even in the `create_table` of a fresh database.
+`FEATURE_TABLES = set()` covers the tables of the feature's own models and, for a refiner, the columns its mixins inject into the base table, with their indexes and foreign keys. The refiner never creates or drops the base table and never touches its own columns. An explicit set is added to that scope, not substituted for it. Own models are matched by package, exactly, so `splent_feature_shop` does not claim the tables of `splent_feature_shop_coupons`. The columns a mixin adds are tagged with the refiner, so the base feature's autogenerate never includes them, not even in the `create_table` of a fresh database.
 
 {: .note }
 > When you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration. Autogenerate no longer sees it as the refiner's, so the refiner's `db:migrate` leaves it alone, while the base feature's `db:migrate` would drop it. Take that drop out of the base feature's next migration.
@@ -252,10 +251,10 @@ splent db:migrate splent_feature_auth_2fa
 ### UVL constraint
 
 ```
-auth_2fa => auth
+shop_coupons => shop
 ```
 
-UVL names features by their short name, and the package lives in the `package` attribute (`auth_2fa {org 'splent-io', package 'splent_feature_auth_2fa'}`), so the constraint uses `auth_2fa` and `auth`. It keeps the SPL honest, so no product selects the refiner without its base.
+UVL names features by their short name, and the package lives in the `package` attribute (`shop_coupons {org 'splent-io', package 'splent_feature_shop_coupons'}`), so the constraint uses `shop_coupons` and `shop`. It keeps the SPL honest, so no product selects the refiner without its base.
 
 The load order does not depend on it. The framework adds an edge from each refiner to its base, read from the refinement metadata (the feature's `pyproject.toml` in development, `splent.contracts.json` in a built image), on top of the UVL constraints. A refiner listed before its base in `pyproject.toml` still loads, migrates and seeds after it, with or without a UVL model. [`feature:order`](/cli/feature/order) shows the result.
 
@@ -265,12 +264,12 @@ The load order does not depend on it. The framework adds an edge from each refin
 
 Several refiners of one base are fine as long as they do not claim the same thing. Before any feature loads, the framework collects what each refiner declares and brings (the mixin classes, the base models, the template files) and runs the shared conflict rules on it. Any collision stops startup with one `FeatureError` that lists them all.
 
-`seasons` and `festival` below are hypothetical refiners of `events`.
+`sales` and `bundles` below are two more refiners of `shop`, next to `collections`.
 
 ```
 The refiners of this product collide, so it cannot start.
-  - splent_feature_festival and splent_feature_seasons both override the template events/list.html of splent_feature_events. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(festival & seasons).
-  - splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+  - splent_feature_bundles and splent_feature_sales both override the template shop/list.html of splent_feature_shop. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(bundles & sales).
+  - splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
 ```
 
 [`product:validate`](/cli/product/validate) runs the same rules before boot (phase 4), and so does the pre-flight of `product:derive` and `product:build`. The rules are listed in [Validation](/foundations/extensibility/validation#collisions-between-refiners).
@@ -279,27 +278,27 @@ To check this early, the framework imports each refiner's and each base's `model
 
 ---
 
-## Shipped example of editions refining events
+## Worked example of collections refining shop
 
-`splent_feature_editions` is a full content feature (its own `Edition` model, a public archive at `/editions`, an admin screen) that also refines `splent_feature_events`, so a recurring event gets a memory without the events feature knowing about editions. Its only refinement is a model extension.
+`splent_feature_collections` is a full content feature (its own `Collection` model, a public archive at `/collections`, an admin screen) that also refines `splent_feature_shop`, so the items of a shop can be grouped into collections without the shop feature knowing about them. Its only refinement is a model extension.
 
 ```toml
 [tool.splent.refinement]
-refines = "splent_feature_events"
+refines = "splent_feature_shop"
 
 [tool.splent.refinement.extends]
-models = [{ target = "Event", mixin = "EventEditionMixin" }]
+models = [{ target = "Item", mixin = "ItemCollectionMixin" }]
 ```
 
-Everything it shows on the events pages goes through the slots `events` opens (`events.list.title`, `events.list.hero`, `events.list.content`, `events.detail.before_meta`, `events.admin.list.actions`, `events.admin.list.event_meta` and `events.admin.form.fields`), filled from its `hooks.py`. [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-events-and-editions) walks through the choice.
+Everything it shows on the shop pages goes through the slots `shop` opens (`shop.list.title`, `shop.list.hero`, `shop.list.content`, `shop.detail.before_meta`, `shop.admin.list.actions`, `shop.admin.list.item_meta` and `shop.admin.form.fields`), filled from its `hooks.py`. [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-shop-and-collections) walks through the choice.
 
 Three details are worth copying.
 
-- **The mixin adds a nullable foreign key** (`edition_id`, `ON DELETE SET NULL`). A product with events and no editions never sees the column, and a product that removes an edition keeps its events.
-- **The base admin form maps by model columns.** `events` builds the saved data from `Event.__table__.columns`, so the selector `editions` puts in the `events.admin.form.fields` slot is saved with no route in the refiner (`projects` does the same for `research_projects`).
-- **Callbacks share one context per request.** `current_context()` builds one `EditionsContext` per request, which the slot callbacks and `inject_context_vars` share. It answers the current edition, its programme by day or the edition of an event, and runs a query only when something asks. With no current edition the callbacks return an empty string and `events` renders its own markup.
+- **The mixin adds a nullable foreign key** (`collection_id`, `ON DELETE SET NULL`). A product with a shop and no collections never sees the column, and a product that removes a collection keeps its items.
+- **The base admin form maps by model columns.** `shop` builds the saved data from `Item.__table__.columns`, so the selector `collections` puts in the `shop.admin.form.fields` slot is saved with no route in the refiner.
+- **Callbacks share one context per request.** `current_context()` builds one `CollectionsContext` per request, which the slot callbacks and `inject_context_vars` share. It answers the featured collection, its items or the collection of an item, and runs a query only when something asks. With no featured collection the callbacks return an empty string and `shop` renders its own markup.
 
-Its first migration, `ed0001_editions`, creates `edition` and adds `edition_id` to `event`.
+Its first migration, `col0001_collections`, creates `collection` and adds `collection_id` to `item`.
 
 ---
 

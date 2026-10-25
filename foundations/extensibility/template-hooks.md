@@ -38,15 +38,15 @@ A hook is a named slot in a template. Features register callbacks for it, and th
   <text x="560" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">THE PAGE</text>
 
   <rect x="20" y="40" width="210" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.45"/>
-  <text x="36" y="61" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_events</text>
+  <text x="36" y="61" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_shop</text>
   <text x="36" y="80" font-size="11" fill="var(--fg-muted)">hooks.py, order=20</text>
 
   <rect x="20" y="104" width="210" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.45"/>
-  <text x="36" y="125" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_partners</text>
+  <text x="36" y="125" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_notes</text>
   <text x="36" y="144" font-size="11" fill="var(--fg-muted)">hooks.py, order=30</text>
 
   <rect x="20" y="168" width="210" height="52" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.45"/>
-  <text x="36" y="189" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_media</text>
+  <text x="36" y="189" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_gallery</text>
   <text x="36" y="208" font-size="11" fill="var(--fg-muted)">hooks.py, order=40</text>
 
   <path d="M 232 66 C 258 66, 262 112, 286 118" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#th-arrow)"/>
@@ -54,7 +54,7 @@ A hook is a named slot in a template. Features register callbacks for it, and th
   <path d="M 232 194 C 258 194, 262 148, 286 142" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#th-arrow)"/>
 
   <rect x="290" y="70" width="220" height="120" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="306" y="94" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">public/index.html</text>
+  <text x="306" y="94" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">home/index.html</text>
   <text x="306" y="124" font-size="14" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">home.section</text>
   <text x="306" y="152" font-size="12" fill="var(--fg)">every callback, by order,</text>
   <text x="306" y="170" font-size="12" fill="var(--fg)">then by feature load order</text>
@@ -66,9 +66,9 @@ A hook is a named slot in a template. Features register callbacks for it, and th
   <rect x="576" y="74" width="148" height="20" rx="4" fill="var(--fg-muted)" fill-opacity="0.18"/>
   <text x="650" y="88" text-anchor="middle" font-size="11" fill="var(--fg-muted)">its own content</text>
   <rect x="576" y="104" width="148" height="30" rx="4" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="650" y="123" text-anchor="middle" font-size="12" fill="var(--fg)">Events</text>
+  <text x="650" y="123" text-anchor="middle" font-size="12" fill="var(--fg)">Shop</text>
   <rect x="576" y="140" width="148" height="30" rx="4" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="650" y="159" text-anchor="middle" font-size="12" fill="var(--fg)">Partners</text>
+  <text x="650" y="159" text-anchor="middle" font-size="12" fill="var(--fg)">Latest notes</text>
   <rect x="576" y="176" width="148" height="30" rx="4" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="650" y="195" text-anchor="middle" font-size="12" fill="var(--fg)">Latest photos</text>
 </svg>
@@ -109,7 +109,7 @@ hooks = [
 | Hook | Location in layout | Typical use |
 |------|--------------------|-------------|
 | `layout.head.css` | `<head>` | Feature CSS |
-| `layout.sidebar.top` | Sidebar, above the first section | Home link (the `public` feature registers it) |
+| `layout.sidebar.top` | Sidebar, above the first section | Home link |
 | `layout.anonymous_sidebar` | Sidebar, logged out | Login and signup links |
 | `layout.authenticated_sidebar` | Sidebar, logged in | Logout link, admin screens |
 | `layout.sidebar.authenticated.items` | Sidebar, logged in, below the main items | Edit profile, settings |
@@ -135,14 +135,14 @@ The six slots of the sidebar and the navbar are menu slots, on their way out. Fe
 ### Registering a callback
 
 ```python
-# splent_feature_auth/hooks.py
+# splent_feature_notes/hooks.py
 from splent_framework.hooks.template_hooks import register_template_hook
 from flask import render_template
 
-def navbar_anonymous():
-    return render_template("hooks/navbar_anonymous.html")
+def notes_sidebar_item():
+    return render_template("hooks/sidebar_notes.html")
 
-register_template_hook("layout.navbar.anonymous", navbar_anonymous)
+register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
 ```
 
 Hooks are **additive**. Any number of features can register for one slot. Callbacks run sorted by their `order` argument (default `100`), then in feature load order, and their HTML is concatenated.
@@ -150,10 +150,10 @@ Hooks are **additive**. Any number of features can register for one slot. Callba
 Features add their compiled JavaScript the same way, through `layout.scripts`, so adding or removing a feature adds or removes its bundle with no manual edit.
 
 ```python
-def auth_scripts():
+def notes_scripts():
     return render_template("hooks/scripts.html")
 
-register_template_hook("layout.scripts", auth_scripts)
+register_template_hook("layout.scripts", notes_scripts)
 ```
 
 ---
@@ -228,7 +228,7 @@ Use dot-separated names, `feature.view.slot`. Product hooks start with `layout.`
 |-----------|------------------|
 | `notes.index.before_list` | Above the notes list |
 | `notes.create.form_extra` | Extra fields in the create form |
-| `auth.login.form_footer` | Below the login form |
+| `shop.detail.before_meta` | Above the meta row of an item |
 | `layout.sidebar.authenticated.items` | Product sidebar items |
 
 ### Slots with a fallback
@@ -242,33 +242,33 @@ A page that has its own markup for a slot, and steps aside only when a feature c
 ```
 {% endraw %}
 
-The homepage of `splent_feature_public` uses it for `home.hero`, which `editions` fills with the current edition, next to the additive `home.section`. `feature:contract` infers both `render_template_hooks(...)` and `get_template_hooks(...)` slots into the contract.
+A homepage can use it for `home.hero`, which a feature that owns the headline moment fills, next to the additive `home.section`. `feature:contract` infers both `render_template_hooks(...)` and `get_template_hooks(...)` slots into the contract.
 
 ### Slots a content feature opens
 
-`splent_feature_events` opens slots on its own pages, so other features add to them instead of copying its templates.
+`splent_feature_shop` opens slots on its own pages, so other features add to them instead of copying its templates.
 
 | Slot | Page | How it is rendered |
 |------|------|--------------------|
-| `events.list.title` | `events/list.html` | Fallback. Replaces the leading text of the page title |
-| `events.list.hero` | `events/list.html` | Fallback. Replaces the whole hero block |
-| `events.list.content` | `events/list.html` | Fallback. Replaces the whole content block |
-| `events.detail.before_meta` | `events/detail.html` | Per event, `hook(event)`, above the meta row |
-| `events.admin.list.actions` | `events/admin/list.html` | Additive header buttons next to **+ Add event** |
-| `events.admin.list.event_meta` | `events/admin/list.html` | Per row, `hook(e)`, at the end of the meta line |
-| `events.admin.form.fields` | `events/admin/form.html` | `hook(event)` after the Kind field, `event` is `None` on create |
+| `shop.list.title` | `shop/list.html` | Fallback. Replaces the leading text of the page title |
+| `shop.list.hero` | `shop/list.html` | Fallback. Replaces the whole hero block |
+| `shop.list.content` | `shop/list.html` | Fallback. Replaces the whole content block |
+| `shop.detail.before_meta` | `shop/detail.html` | Per item, `hook(item)`, above the meta row |
+| `shop.admin.list.actions` | `shop/admin/list.html` | Additive header buttons next to **+ Add item** |
+| `shop.admin.list.item_meta` | `shop/admin/list.html` | Per row, `hook(i)`, at the end of the meta line |
+| `shop.admin.form.fields` | `shop/admin/form.html` | `hook(item)` after the Kind field, `item` is `None` on create |
 
-When nobody contributes, or every callback returns an empty string, the pages render their own markup. The per-event slots use this pattern, which also tolerates a callback that returns `None`.
+When nobody contributes, or every callback returns an empty string, the pages render their own markup. The per-item slots use this pattern, which also tolerates a callback that returns `None`.
 
 {% raw %}
 ```jinja
-{% for hook in get_template_hooks("events.detail.before_meta") %}
-    {{ (hook(event) or "") | safe }}
+{% for hook in get_template_hooks("shop.detail.before_meta") %}
+    {{ (hook(item) or "") | safe }}
 {% endfor %}
 ```
 {% endraw %}
 
-`splent_feature_editions` fills all seven, with the current edition's programme, the edition of each event and the edition selector of the admin form.
+`splent_feature_collections` fills all seven, with the featured collection, the collection of each item and the collection selector of the admin form.
 
 ### Hook replacement
 

@@ -52,11 +52,11 @@ The app is the product's, built with its testing configuration, and it keeps its
 | What | In the test app |
 |------|-----------------|
 | `PROTECTED_UPLOADS_DIR` | `<store>/protected_uploads`, whatever the product's `.env` or the container's environment says. The app's config for it is left empty, as in development, so the environment decides when a file is written |
-| `UPLOADS_DIR` | `<store>/uploads`, where uploads wait (auth's `temp/<user id>`) |
+| `UPLOADS_DIR` | `<store>/uploads`, where uploads wait (under `temp/<user id>`, say) |
 | The instance folder | `<store>/instance`, where protected uploads go when `PROTECTED_UPLOADS_DIR` is empty |
 | The static folder | `<store>/static`, whose entries link to the product's, but for `uploads`, which is empty |
 
-Before framework 1.23 the test app kept the product's: a test that removed a dataset sent the development app's files of the same id to the trash, since the test database repeats the ids. The store is a default. A test that wants a folder of its own sets the variable (`monkeypatch.setenv("PROTECTED_UPLOADS_DIR", str(tmp_path))`), per test against the session's app, or before it builds an app, and that folder wins: one set before the app is built, to a value neither the process started with nor the product's `.env` gave, is kept, and the app's config says it.
+Before framework 1.23 the test app kept the product's: a test that removed a record sent the development app's files of the same id to the trash, since the test database repeats the ids. The store is a default. A test that wants a folder of its own sets the variable (`monkeypatch.setenv("PROTECTED_UPLOADS_DIR", str(tmp_path))`), per test against the session's app, or before it builds an app, and that folder wins: one set before the app is built, to a value neither the process started with nor the product's `.env` gave, is kept, and the app's config says it.
 
 ### `test_client` (function scope)
 
@@ -91,26 +91,24 @@ Resets the database inside a test. Combine it with `test_client_module` to reset
 Add the feature's fixtures after the framework import.
 
 ```python
-# splent_feature_auth/tests/conftest.py
+# splent_feature_notes/tests/conftest.py
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 import pytest
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 from splent_framework.db import db
 
 @pytest.fixture(scope="function")
-def auth_test_user(test_app):
+def sample_note(test_app):
     with test_app.app_context():
-        user = User(email="user1@example.com", active=True)
-        user.set_password("1234")
-        db.session.add(user)
+        note = Notes(title="First note", content="Hello", published=True)
+        db.session.add(note)
         db.session.commit()
-        db.session.expunge(user)
-        return user
+        db.session.expunge(note)
+        return note
 
 @pytest.fixture(scope="function")
-def logged_in_client(test_client, auth_test_user):
-    test_client.post("/login", data={"email": "user1@example.com", "password": "1234"}, follow_redirects=True)
-    return test_client
+def note_page(test_client, sample_note):
+    return test_client.get(f"/notes/{sample_note.id}", follow_redirects=True)
 ```
 
 ### Why `db.session.expunge()`
@@ -122,19 +120,18 @@ It detaches the object from the session, so a test can use it without `DetachedI
 ```
 test_app (session)
   └─ test_client (function) ─── resets DB
-       └─ auth_test_user (function) ─── creates user
-            └─ logged_in_client (function) ─── logs in
-            └─ sample_note (function) ─── creates note
+       └─ sample_note (function) ─── creates a note
+            └─ note_page (function) ─── opens its page
 ```
 
 pytest resolves the chain.
 
 ### Cross-feature data
 
-Import the models of features this one depends on.
+Import the models of features this one depends on. The tests of `reports`, which requires `notes`, do this.
 
 ```python
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 ```
 
 It works because `feature:test` puts on `PYTHONPATH` every feature the product declares, at the version it pins (see [Which copy is tested](/cli/feature/test#which-copy-is-tested)). A feature the product does not declare cannot be imported.

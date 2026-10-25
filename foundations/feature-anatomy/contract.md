@@ -24,27 +24,27 @@ Every feature declares in its `pyproject.toml` what it provides, what it require
 
 ## Feature contract
 
-This is the contract of `splent_feature_auth`, with long lists cut and a comment at each cut.
+This is the contract of `splent_feature_notes`, with long lists cut and a comment at each cut.
 
 ```toml
 [tool.splent.contract]
-description = "Authentication with registration, login, logout and session management"
+description = "Notes with a list, an editor and an admin screen"
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/account", "/admin/users", "/login", "/logout"]  # plus the /admin/users/... edit, new and delete routes
-blueprints = ["auth_bp"]
-models     = ["ThrottleFailure", "User"]
-commands   = ["create-user", "list-users", "set-password", "set-role"]
-hooks      = ["layout.anonymous_sidebar", "layout.authenticated_sidebar", "layout.footer"]  # plus five more
-services   = ["AuthenticationService"]
-signals    = ["user-deleting", "user-registered"]
+routes     = ["/admin/notes", "/notes/", "/notes/<int:note_id>/delete", "/notes/create"]  # plus the /admin/notes/... edit and delete routes
+blueprints = ["notes_bp"]
+models     = ["Notes"]
+commands   = ["export-notes", "purge-drafts"]
+hooks      = ["layout.authenticated_sidebar", "layout.sidebar.authenticated.items"]  # plus two more
+services   = ["NotesService"]
+signals    = ["note-created", "note-deleting"]
 translations = ["es"]
 docker     = []
 
 [tool.splent.contract.requires]
 features = []
-env_vars = ["AUTH_FOOTER_LOGIN", "AUTH_LOGIN_LAYOUT", "AUTH_NAV_LOGIN"]  # plus four for the login throttle and one for the role migration
+env_vars = ["NOTES_NAV", "NOTES_PAGE_SIZE", "NOTES_PATH", "NOTES_PLACEHOLDER"]  # plus two for attachments
 signals  = []
 ```
 
@@ -52,9 +52,9 @@ What each field is inferred from, and which fields survive regeneration, is in [
 
 A few things this contract shows.
 
-- **`auth` has no sign-up page.** Self-registration is the optional `splent_feature_signup`, which requires `auth` and provides `/signup/`. `auth` defines the `user-registered` signal, `AuthenticationService.create_user` sends it, and `signup` creates its users through that service.
-- **`user-deleting`** is sent while an account is being deleted, so a feature whose rows point at the account removes them in the same transaction. [The account signals of auth](/framework/signals#the-account-signals-of-auth) describes both signals, and the `ConfirmemailService` contract an e-mail confirmation feature plugs into.
-- **`AUTH_LOGIN_LAYOUT`** names the template the sign-in page extends. Empty means `base_template.html`, the admin shell, which suits a product that is only a back office. A product with a public shell sets `AUTH_LOGIN_LAYOUT = "public_base.html"` in its `[tool.splent.config]`. `splent_feature_signup` extends the same template, so both pages of the front door share a shell.
+- **`notes` sends no mail.** A feature that tells authors about a new note listens to `note-created`, which `NotesService.create` sends, and `notes` never learns it is there.
+- **`note-deleting`** is sent while a note is being deleted, so a feature whose rows point at the note removes them in the same transaction. [Signals](/framework/signals) describes how a feature defines, sends and receives them.
+- **`env_vars`** names every variable the feature's `config.py` reads, so a product sees what it can set without reading the code.
 
 ---
 
@@ -64,10 +64,10 @@ A feature also declares which of its parts are safe to override.
 
 ```toml
 [tool.splent.contract.extensible]
-services  = ["AuthenticationService"]
-templates = ["auth/login_form.html", "auth/my_account.html"]  # plus ten more
-models    = ["ThrottleFailure", "User"]
-hooks     = ["auth.login.form_footer", "layout.anonymous_sidebar"]  # plus seven more
+services  = ["NotesService"]
+templates = ["notes/create.html", "notes/index.html"]  # plus three more
+models    = ["Notes"]
+hooks     = ["notes.create.form_extra", "notes.index.before_list"]  # plus three more
 routes    = true
 ```
 
@@ -83,8 +83,8 @@ Dependencies between features are declared in the UVL model, and one rule follow
 
 | Allowed | Forbidden |
 |---------|-----------|
-| `profile` imports from `auth` | `auth` imports from `profile` |
-| `confirmemail` imports from `mail` | `mail` imports from `confirmemail` |
+| `reports` imports from `notes` | `notes` imports from `reports` |
+| `pdf_export` imports from `reports` | `reports` imports from `pdf_export` |
 
 To reach a feature that depends on yours, use [signals](/foundations/feature-lifecycle/signals), never an import. [`product:validate`](/cli/product/validate) checks the rule.
 
@@ -98,13 +98,13 @@ splent product:validate
 
 | Element | Convention | Example |
 |---------|------------|---------|
-| Package name | `splent_feature_<name>` | `splent_feature_auth` |
-| Namespace | `splent_io` | `splent_io.splent_feature_auth` |
-| Blueprint | `<name>_bp` | `auth_bp` |
-| Template directory | `templates/<name>/` | `templates/auth/` |
-| Bundle file | `<name>.bundle.js` | `auth.bundle.js` |
-| Seeder class | `<Name>Seeder` | `AuthSeeder` |
-| Service class | `<Name>Service` | `AuthenticationService` |
+| Package name | `splent_feature_<name>` | `splent_feature_notes` |
+| Namespace | `splent_io` | `splent_io.splent_feature_notes` |
+| Blueprint | `<name>_bp` | `notes_bp` |
+| Template directory | `templates/<name>/` | `templates/notes/` |
+| Bundle file | `<name>.bundle.js` | `notes.bundle.js` |
+| Seeder class | `<Name>Seeder` | `NotesSeeder` |
+| Service class | `<Name>Service` | `NotesService` |
 
 ---
 

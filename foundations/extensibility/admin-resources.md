@@ -24,46 +24,46 @@ A registry where a content feature describes how its model appears in the admin 
 
 ## What it is
 
-A content feature owns a **real SQLAlchemy model** in its **own table** (`Event`, `TeamMember`). The registry holds metadata only. `register_admin_resource(Model, ...)` says *how* to administer that model, so an admin panel can build a grouped menu and CRUD screens from it instead of listing every `db.Model` subclass.
+A content feature owns a **real SQLAlchemy model** in its **own table** (`Item`, `Note`). The registry holds metadata only. `register_admin_resource(Model, ...)` says *how* to administer that model, so an admin panel can build a grouped menu and CRUD screens from it instead of listing every `db.Model` subclass.
 
 | | WordPress | SPLENT |
 |---|-----------|--------|
 | Declaration | `register_post_type()` | `register_admin_resource()` |
 | Storage | Shared `wp_posts` and `post_meta` | The feature's own table, typed columns |
 | Source of truth | WordPress core | The feature's own model |
-| Back office | wp-admin | The `admin` feature |
+| Back office | wp-admin | Whichever admin feature the product selects |
 
 {: .warning }
-> The `admin` feature does not read the registry. Its panel lists every `db.Model` subclass and serves generic CRUD screens under `/admin/<model_name>`. A registration is stored and the query functions return it, but labels, groups, icons, columns and widgets have no visible effect in `/admin`.
+> The registry is metadata, and the framework draws no screen from it. A registration is stored and the query functions return it, but its labels, groups, icons, columns and widgets show only in a panel that reads the registry. A panel that lists every `db.Model` subclass and serves generic CRUD screens under `/admin/<model_name>` ignores them.
 
-No shipped feature registers a resource. `events`, `team`, `projects`, `tools` and `about` ship their own admin screens under `/admin/<type>` and link them through `layout.authenticated_sidebar` (see [Content features](/foundations/feature-anatomy/content-features#admin-screens-of-its-own)).
+A content feature can also ship admin screens of its own under `/admin/<type>` and link them through `layout.authenticated_sidebar` (see [Content features](/foundations/feature-anatomy/content-features#admin-screens-of-its-own)).
 
 ---
 
 ## Registering a resource
 
-Call `register_admin_resource` from the feature's `init_feature(app)`, next to its service registration. Here is how `Event` would look through the registry (illustrative).
+Call `register_admin_resource` from the feature's `init_feature(app)`, next to its service registration. Here is how a shop's `Item` looks through the registry.
 
 ```python
-# A content feature's __init__.py (illustrative)
+# splent_feature_shop/__init__.py
 from splent_framework.admin import register_admin_resource
 
-from splent_io.splent_feature_events.models import Event
-from splent_io.splent_feature_events.services import EventsService
+from splent_io.splent_feature_shop.models import Item
+from splent_io.splent_feature_shop.services import ShopService
 
 
 def init_feature(app):
-    register_service(app, "EventsService", EventsService)
+    register_service(app, "ShopService", ShopService)
 
     register_admin_resource(
-        Event,
-        name="event",
-        label="Event",
-        label_plural="Events",
-        icon="calendar",
-        group="Programme",
+        Item,
+        name="item",
+        label="Item",
+        label_plural="Items",
+        icon="shopping-bag",
+        group="Catalogue",
         order=10,
-        list_columns=["title", "kind", "room", "starts_at"],
+        list_columns=["title", "kind", "price", "available_from"],
         field_widgets={
             "summary": "textarea",
             "description": "richtext",
@@ -71,15 +71,15 @@ def init_feature(app):
             "link": "url",
             "kind": "select",
             "slug": "slug",
-            "starts_at": "datetime",
-            "ends_at": "datetime",
+            "available_from": "datetime",
+            "available_until": "datetime",
             "published": "bool",
         },
-        feature="events",
+        feature="shop",
     )
 ```
 
-A second feature registers its own model in its own group, `TeamMember` under `"People"`, say.
+A second feature registers its own model in its own group, `Note` under `"Writing"`, say.
 
 Registration is keyed by `name`. Registering the same `name` again replaces the entry, so a refinement feature can curate another feature's resource.
 
@@ -94,8 +94,8 @@ The registry is a module-level singleton in `splent_framework.admin.registry`, f
 | Field | Default | Meaning |
 |-------|---------|---------|
 | `model` | (required) | The SQLAlchemy model class |
-| `name` | `model.__name__.lower()` | URL-safe key, such as `"event"`, and the registry key |
-| `label` | `model.__name__` | Singular label, such as `"Event"` |
+| `name` | `model.__name__.lower()` | URL-safe key, such as `"item"`, and the registry key |
+| `label` | `model.__name__` | Singular label, such as `"Item"` |
 | `label_plural` | `f"{label}s"` | Plural label shown in the menu |
 | `icon` | `"file"` | Feather icon name for the menu, such as `"calendar"` |
 | `group` | `"Content"` | Menu section the resource is filed under |
@@ -137,8 +137,8 @@ These let one table back several menu entries, each with an explicit, typed filt
 - **`scope`** filters the list view. Registering one model twice with different scopes describes two menu entries over one table.
 
   ```python
-  register_admin_resource(Page, name="event_page", label="Event page",
-                          scope={"collection": "event"})
+  register_admin_resource(Page, name="news_page", label="News page",
+                          scope={"collection": "news"})
   register_admin_resource(Page, name="info_page", label="Info page",
                           scope={"collection": "info"})
   ```
@@ -146,9 +146,9 @@ These let one table back several menu entries, each with an explicit, typed filt
 - **`create_defaults`** are values forced on create, so a record made through a scoped entry lands inside its scope.
 
   ```python
-  register_admin_resource(Page, name="event_page", label="Event page",
-                          scope={"collection": "event"},
-                          create_defaults={"collection": "event"})
+  register_admin_resource(Page, name="news_page", label="News page",
+                          scope={"collection": "news"},
+                          create_defaults={"collection": "news"})
   ```
 
 A resource with empty `scope` and `create_defaults`, the common case, describes its whole table. A model registered as several scoped resources is resolved by resource name with `get_admin_resource(name)`, because a lookup by model cannot tell them apart.
@@ -180,5 +180,5 @@ def get_admin_groups() -> dict[str, list[AdminResource]]:
 ## See also
 
 - [Template hooks](/foundations/extensibility/template-hooks). The same registry pattern for UI
-- [Content features](/foundations/feature-anatomy/content-features). How shipped features build their own admin screens
+- [Content features](/foundations/feature-anatomy/content-features). How a content feature builds its own admin screens
 - [Service locator](/foundations/extensibility/service-locator). The other thing features register from `init_feature`

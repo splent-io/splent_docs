@@ -25,14 +25,14 @@ The file tree of a full feature, its Docker infrastructure, and where features l
 ## Full feature tree
 
 ```
-splent_feature_auth/
+splent_feature_notes/
 ├── pyproject.toml              # Package metadata + feature contract
 ├── MANIFEST.in                 # Files to include in distribution
 ├── .gitignore
 │
 ├── src/
 │   └── splent_io/
-│       └── splent_feature_auth/
+│       └── splent_feature_notes/
 │           ├── __init__.py     # Blueprint + init_feature() + inject_context_vars()
 │           ├── config.py       # inject_config(app), env vars into app.config
 │           ├── commands.py     # CLI commands for `splent feature:<name>`
@@ -48,7 +48,7 @@ splent_feature_auth/
 │           │
 │           ├── translations/   # i18n (.po/.mo per locale)
 │           ├── templates/      # Jinja2 templates
-│           │   ├── auth/       # Namespaced by blueprint
+│           │   ├── notes/      # Namespaced by blueprint
 │           │   └── hooks/      # Hook fragments
 │           ├── assets/         # Frontend (js/, css/, dist/)
 │           ├── migrations/     # Per-feature Alembic
@@ -75,7 +75,7 @@ At start, only the features the product declares are put on `sys.path`, through 
 A feature that needs an external service ships its own Docker infrastructure.
 
 ```
-splent_feature_nginx/
+splent_feature_proxy/
 └── docker/
     ├── docker-compose.dev.yml      # Dev: bind mount for live config editing
     ├── docker-compose.prod.yml     # Prod: builds custom image with baked config
@@ -98,8 +98,8 @@ splent_feature_nginx/
 
 | Mode | Location | Permissions |
 |------|----------|-------------|
-| **Editable** | The workspace root (`/workspace/splent_feature_auth/`) | Read-write |
-| **Pinned** | The cache (`.splent_cache/features/splent_io/splent_feature_auth@v1.5.8/`) | Read-only |
+| **Editable** | The workspace root (`/workspace/splent_feature_notes/`) | Read-write |
+| **Pinned** | The cache (`.splent_cache/features/splent_io/splent_feature_notes@v1.5.8/`) | Read-only |
 
 Products reach features through relative symlinks in `<product>/features/<org>/`. See [Editable and pinned features](/foundations/editable-and-pinned).
 

@@ -27,15 +27,15 @@ What each file of a feature does, with real code from the shipped features.
 The entry point. It defines the blueprint, registers services and gives the framework its hooks.
 
 ```python
-# splent_feature_auth/__init__.py
+# splent_feature_notes/__init__.py
 from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.services.service_locator import register_service
-from splent_io.splent_feature_auth.services import AuthenticationService
+from splent_io.splent_feature_notes.services import NotesService
 
-auth_bp = create_blueprint(__name__)
+notes_bp = create_blueprint(__name__)
 
 def init_feature(app):
-    register_service(app, "AuthenticationService", AuthenticationService)
+    register_service(app, "NotesService", NotesService)
 
 def inject_context_vars(app):
     return {}
@@ -45,7 +45,7 @@ def inject_context_vars(app):
 
 ## `config.py`
 
-Puts environment variables into `app.config`, so a product changes what a feature reads by setting a variable instead of editing the feature. Here is `splent_feature_mail`.
+Puts environment variables into `app.config`, so a product changes what a feature reads by setting a variable instead of editing the feature. Here is the one of `splent_feature_notes`.
 
 ```python
 import os
@@ -53,17 +53,15 @@ import os
 
 def inject_config(app):
     # setdefault: respect anything the product/.env already set; only fill gaps.
-    app.config.setdefault("MAIL_HOST", os.getenv("MAIL_HOST", "localhost"))
-    app.config.setdefault("MAIL_PORT", int(os.getenv("MAIL_PORT", "1025")))
+    app.config.setdefault("NOTES_PATH", os.getenv("NOTES_PATH", "notes"))
+    app.config.setdefault("NOTES_PAGE_SIZE", int(os.getenv("NOTES_PAGE_SIZE", "20")))
     # product:env writes TOML booleans as "true"/"false"; accept those and the
     # usual spellings, like every other SPLENT feature does.
     app.config.setdefault(
-        "MAIL_USE_TLS",
-        os.getenv("MAIL_USE_TLS", "0").strip().lower() in ("1", "true", "yes", "on"),
+        "NOTES_NAV",
+        os.getenv("NOTES_NAV", "1").strip().lower() in ("1", "true", "yes", "on"),
     )
-    app.config.setdefault("MAIL_USERNAME", os.getenv("MAIL_USERNAME", ""))
-    app.config.setdefault("MAIL_PASSWORD", os.getenv("MAIL_PASSWORD", ""))
-    app.config.setdefault("MAIL_FROM", os.getenv("MAIL_FROM", "no-reply@localhost"))
+    app.config.setdefault("NOTES_PLACEHOLDER", os.getenv("NOTES_PLACEHOLDER", ""))
 ```
 
 {: .important }
@@ -78,15 +76,15 @@ SQLAlchemy models. A model imports models only from features this one depends on
 ```python
 from splent_framework.db import db
 
-class User(db.Model):
+class Notes(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(256), unique=True)
-    password = db.Column(db.String(256), nullable=False)
-    active = db.Column(db.Boolean, default=True)
+    title = db.Column(db.String(256), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    published = db.Column(db.Boolean, default=False)
 ```
 
 {: .warning }
-> With `profile => auth` in the UVL, profile may import from auth, and auth never imports from profile. See [Dependency rules](/foundations/feature-anatomy/contract#dependency-rules).
+> With `reports => notes` in the UVL, reports may import from notes, and notes never imports from reports. See [Dependency rules](/foundations/feature-anatomy/contract#dependency-rules).
 
 ---
 
@@ -97,16 +95,15 @@ Business logic, on `BaseService`. It may emit signals for other features.
 ```python
 from splent_framework.services.BaseService import BaseService
 
-class AuthenticationService(BaseService):
-    def __init__(self, user_repository=None):
-        super().__init__(user_repository or UserRepository())
+class NotesService(BaseService):
+    def __init__(self, notes_repository=None):
+        super().__init__(notes_repository or NotesRepository())
 
-    def login(self, email, password, remember=True):
-        user = self.repository.get_by_email(email)
-        if user is not None and user.check_password(password):
-            login_user(user, remember=remember)
-            return True
-        return False
+    def published(self):
+        return self.repository.get_published()
+
+    def publish(self, note_id):
+        return self.update(note_id, published=True)
 ```
 
 See [Services](/framework/architecture-layers/services) for the full pattern.
@@ -119,14 +116,14 @@ Data access, one repository per model.
 
 ```python
 from splent_framework.repositories.BaseRepository import BaseRepository
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 
-class UserRepository(BaseRepository):
+class NotesRepository(BaseRepository):
     def __init__(self):
-        super().__init__(User)
+        super().__init__(Notes)
 
-    def get_by_email(self, email, active=True):
-        return self.model.query.filter_by(email=email, active=active).first()
+    def get_published(self):
+        return self.model.query.filter_by(published=True).all()
 ```
 
 See [Repositories](/framework/architecture-layers/repositories) for the full pattern.
@@ -138,13 +135,13 @@ See [Repositories](/framework/architecture-layers/repositories) for the full pat
 Flask routes. They handle HTTP and delegate logic to services, resolved with `service_proxy`.
 
 ```python
-from splent_io.splent_feature_auth import auth_bp
+from splent_io.splent_feature_notes import notes_bp
 from splent_framework.services.service_locator import service_proxy
 
-auth_service = service_proxy("AuthenticationService")
+notes_service = service_proxy("NotesService")
 
-@auth_bp.route("/login", methods=["GET", "POST"])
-def login():
+@notes_bp.route("/notes/", methods=["GET"])
+def index():
     ...
 ```
 
@@ -152,18 +149,18 @@ def login():
 
 ## `hooks.py`
 
-Registers template hook callbacks, the HTML this feature puts into named slots. `auth` adds its log out link to the sidebar signed-in users see.
+Registers template hook callbacks, the HTML this feature puts into named slots. `notes` adds its link to the sidebar signed-in users see.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
 from flask import render_template
 
 
-def logout_item():
-    return render_template("hooks/authenticated_sidebar_items.html")
+def notes_sidebar_item():
+    return render_template("hooks/sidebar_notes.html")
 
 
-register_template_hook("layout.authenticated_sidebar", logout_item)
+register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
 ```
 
 The slot must be one a template renders, such as `layout.authenticated_sidebar` or `layout.anonymous_sidebar` in the product's base template. A callback registered under a name no template renders shows nowhere.
@@ -174,22 +171,22 @@ See [Template hooks](/foundations/extensibility/template-hooks).
 
 ## `commands.py`
 
-CLI commands, run as `splent feature:<name> <command>`. `auth` ships four, and `splent feature:auth list-users` runs the one below.
+CLI commands, run as `splent feature:<name> <command>`. `notes` ships two, and `splent feature:notes export-notes` runs the one below.
 
 ```python
 import click
 
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 
 
-@click.command("list-users")
-def list_users():
-    """List all users in the active product."""
-    users = User.query.order_by(User.id).all()
+@click.command("export-notes")
+def export_notes():
+    """Print every note of the active product as JSON lines."""
+    notes = Notes.query.order_by(Notes.id).all()
     ...
 
 
-cli_commands = [set_password, list_users, create_user, set_role]
+cli_commands = [export_notes, purge_drafts]
 ```
 
 They run inside the active product's app context, so they reach its database directly.
@@ -201,13 +198,13 @@ They run inside the active product's app context, so they reach its database dir
 Listens to signals from features this one depends on. A listener connects by the signal's name and never imports the producer.
 
 ```python
-# splent_feature_profile/signals.py (illustrative)
+# splent_feature_reports/signals.py
 from splent_framework.signals.signal_utils import connect_signal
 
 
-@connect_signal("user-registered", "splent_feature_profile")
-def on_user_registered(sender, user, **kwargs):
-    ...  # create the default profile
+@connect_signal("note-created", "splent_feature_reports")
+def on_note_created(sender, note, **kwargs):
+    ...  # count the note in today's report
 ```
 
 The framework imports `signals.py` when it loads the feature, so `__init__.py` does not. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
@@ -219,8 +216,22 @@ The framework imports `signals.py` when it loads the feature, so `__init__.py` d
 Decorators that other features import.
 
 ```python
-from flask_login import login_required  # noqa: F401
-# Other features: from splent_io.splent_feature_auth.decorators import login_required
+from functools import wraps
+
+from flask import abort
+from splent_framework.params import param
+
+
+def public_index_only(view):
+    """Answer 404 when the product keeps its notes index private."""
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if not param("notes", "NOTES_PUBLIC_INDEX"):
+            abort(404)
+        return view(*args, **kwargs)
+    return wrapper
+
+# Other features: from splent_io.splent_feature_notes.decorators import public_index_only
 ```
 
 The import makes the dependency visible to `product:validate`.
@@ -233,11 +244,11 @@ Seeds development and test data.
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 
-class AuthSeeder(BaseSeeder):
+class NotesSeeder(BaseSeeder):
     def run(self):
-        self.seed([User(email="admin@example.com", password="1234")])
+        self.seed([Notes(title="Welcome", content="Your first note.", published=True)])
 ```
 
 See [Seeders](/framework/architecture-layers/seeders).

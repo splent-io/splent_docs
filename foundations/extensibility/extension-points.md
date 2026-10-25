@@ -22,14 +22,14 @@ Every feature declares which of its parts a refiner may override or extend, in `
 
 ---
 
-## Example for auth
+## Example for shop
 
 ```toml
 [tool.splent.contract.extensible]
-services  = ["AuthenticationService"]
-templates = ["auth/login_form.html", "auth/my_account.html"]  # plus ten more
-models    = ["ThrottleFailure", "User"]
-hooks     = ["auth.login.form_footer", "layout.anonymous_sidebar",
+services  = ["CheckoutService", "ShopService"]
+templates = ["shop/checkout_form.html", "shop/list.html"]  # plus six more
+models    = ["Item", "Order"]
+hooks     = ["shop.detail.before_meta", "shop.list.hero",
              "layout.navbar.anonymous", "layout.navbar.authenticated"]  # plus five more
 routes    = true
 ```
@@ -46,7 +46,7 @@ routes    = true
 | `hooks` | Slots the feature renders or fills. Any feature may add to a slot. A refiner may also replace the callbacks this feature registers there (`replace_template_hook`), and only one refiner of this feature may replace a given slot |
 | `routes` | With `true`, refiners may add routes to this feature's blueprint. The framework imports the refiner's routes module just before this feature registers its blueprint, and that module imports only this feature's blueprint |
 
-Before relying on a template override, consider opening a slot. A template listed here can be replaced by one refiner, which then copies the whole file. A hook slot in that template lets any number of features add to the page, and costs the base one line. `events` lists its templates and also opens seven slots on its pages (`events.list.hero`, `events.detail.before_meta`, `events.admin.form.fields` and others), which is what `editions` uses. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose).
+Before relying on a template override, consider opening a slot. A template listed here can be replaced by one refiner, which then copies the whole file. A hook slot in that template lets any number of features add to the page, and costs the base one line. `shop` lists its templates and also opens seven slots on its pages (`shop.list.hero`, `shop.detail.before_meta`, `shop.admin.form.fields` and others), which is what `collections` uses. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose).
 
 ---
 

@@ -73,10 +73,10 @@ At startup, `FeatureManager` reads `[tool.splent.contract.extensible]` from ever
 
 | Rule | Error message |
 |------|---------------|
-| The base feature is in the product | `"<refiner>: refines 'auth' but it is not declared in the product."` |
-| An override targets an extensible service, template or hook | `"<refiner>: overrides service 'X' from auth, but auth does not declare it as extensible."` |
-| An extended model is declared extensible | `"<refiner>: extends model 'X' from auth, but auth does not declare it as extensible."` |
-| Added routes target a base with `routes = true` | `"<refiner>: adds routes to blueprint 'x_bp' from auth, but auth does not declare routes as extensible."` |
+| The base feature is in the product | `"<refiner>: refines 'shop' but it is not declared in the product."` |
+| An override targets an extensible service, template or hook | `"<refiner>: overrides service 'X' from shop, but shop does not declare it as extensible."` |
+| An extended model is declared extensible | `"<refiner>: extends model 'X' from shop, but shop does not declare it as extensible."` |
+| Added routes target a base with `routes = true` | `"<refiner>: adds routes to blueprint 'x_bp' from shop, but shop does not declare routes as extensible."` |
 
 If any rule fails, the app does not start. The `FeatureError` begins `Refinement validation failed:` and lists every error, before any collision is reported. Model extensions are **additive**, unlike overrides, so several refiners may add their own columns to one extensible model as long as the names do not collide.
 
@@ -98,7 +98,7 @@ Once the declarations are valid, and before any feature loads, `FeatureManager` 
 
 ```
 The refiners of this product collide, so it cannot start.
-  - splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+  - splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
 ```
 
 The same checks run again as each piece is applied, for what the declarations do not show. A collision found while applying a mixin (from a `refine_model` call nobody declared, which also logs a WARNING asking to declare it), two different definitions of one attribute in one refiner, and a `refine_service` or `replace_template_hook` call without its declaration all stop startup with the same wording. See [Refinement](/foundations/extensibility/refinement).
@@ -116,8 +116,8 @@ Phase 4 of [`product:validate`](/cli/product/validate) runs the declaration rule
 ```
   4. Refinement  (refiners, splent product:validate --only refinement)
      ✅ No collisions between the refiners of this product (1 refiner)
-     ⚠️  The UVL model allows editions and seasons in one product, and they collide. Add !(editions & seasons) to its constraints.
-         splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+     ⚠️  The UVL model allows collections and sales in one product, and they collide. Add !(collections & sales) to its constraints.
+         splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
 ```
 
 `product:derive` and `product:build` run the product part in their pre-flight, so colliding refiners stop a derivation before anything is built.

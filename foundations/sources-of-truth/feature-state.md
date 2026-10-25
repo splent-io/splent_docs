@@ -31,9 +31,9 @@ nav_order: 3
   "schema_version": "1",
   "updated_at": "2026-03-23T12:00:00Z",
   "features": {
-    "splent_io/splent_feature_auth@v1.2.7": {
+    "splent_io/splent_feature_notes@v1.2.7": {
       "namespace": "splent_io",
-      "name": "splent_feature_auth",
+      "name": "splent_feature_notes",
       "version": "v1.2.7",
       "mode": "pinned",
       "state": "declared",
@@ -42,9 +42,9 @@ nav_order: 3
       "migrated_at": null,
       "updated_at": "2026-03-23T12:00:00Z"
     },
-    "splent_io/splent_feature_redis@v1.2.7": {
+    "splent_io/splent_feature_cache@v1.2.7": {
       "namespace": "splent_io",
-      "name": "splent_feature_redis",
+      "name": "splent_feature_cache",
       "version": "v1.2.7",
       "mode": "pinned",
       "state": "active",
@@ -60,7 +60,7 @@ nav_order: 3
 | Field | Description |
 |-------|-------------|
 | `namespace` | Filesystem-safe namespace (`splent_io`, `myorg`) |
-| `name` | Package name (`splent_feature_auth`) |
+| `name` | Package name (`splent_feature_notes`) |
 | `version` | The pinned tag, or `null` for an editable feature |
 | `mode` | `"pinned"` or `"editable"`, derived from the entry in `pyproject.toml` |
 | `state` | `declared`, `installed`, `migrated`, `active` or `disabled` |
@@ -69,7 +69,7 @@ nav_order: 3
 | `migrated_at` | When `db:upgrade` completed |
 | `updated_at` | When the entry last changed |
 
-What each state means, and what moves a feature between them, is in [States](/foundations/feature-lifecycle/states). `redis` above is active without a migration date because it ships no `migrations/` directory.
+What each state means, and what moves a feature between them, is in [States](/foundations/feature-lifecycle/states). `cache` above is active without a migration date because it ships no `migrations/` directory.
 
 ---
 

@@ -9,7 +9,7 @@ nav_order: 13
 # Continuous delivery
 {: .no_toc }
 
-A product of a line is a configuration of released features, and SPLENT delivers it as one. Every change is checked against the line, a new feature release reaches each product as a pull request that proves the new combination valid, and a product release publishes an image to a channel. Production follows that channel through the `autodeploy` feature, which backs up the database, swaps the container and rolls back a release that does not start.
+A product of a line is a configuration of released features, and SPLENT delivers it as one. Every change is checked against the line, a new feature release reaches each product as a pull request that proves the new combination valid, and a product release publishes an image to a channel. Production can follow that channel through a feature of the line that deploys each release, so how a product is delivered is decided like anything else it has.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -57,10 +57,10 @@ A product of a line is a configuration of released features, and SPLENT delivers
   <line x1="459" y1="88" x2="472" y2="88" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cd-arrow-1)"/>
 
   <rect x="476" y="24" width="132" height="128" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <text x="542" y="52" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">autodeploy</text>
+  <text x="542" y="52" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">SPLENT_IMAGE</text>
   <text x="542" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="var(--fg-strong)">Deploy</text>
-  <text x="542" y="108" text-anchor="middle" font-size="12" fill="var(--fg-muted)">Backup, swap,</text>
-  <text x="542" y="126" text-anchor="middle" font-size="12" fill="var(--fg-muted)">health check</text>
+  <text x="542" y="108" text-anchor="middle" font-size="12" fill="var(--fg-muted)">The host follows</text>
+  <text x="542" y="126" text-anchor="middle" font-size="12" fill="var(--fg-muted)">the channel</text>
 
   <line x1="611" y1="88" x2="624" y2="88" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#cd-arrow-1)"/>
 
@@ -86,7 +86,7 @@ A product of a line is a configuration of released features, and SPLENT delivers
 SPLENT and DevOps serve each other in two ways.
 
 - **DevOps for the line.** On every push, continuous integration resolves the releases the product pins, checks the selection against the line's UVL model, checks that the features' contracts, refiners and dependencies agree, looks for Keenthemes code in the product and its features, lints the product's code and runs the features' tests in that configuration, then the product's own. A new feature release arrives as a pull request with the newer combination resolved by pip, checked against the model, and the migrations it brings listed.
-- **The line for DevOps.** Deploying itself is a feature of the line. A product that selects `autodeploy` gets the agent, its settings and a Deployments page in its admin panel. A product that does not is deployed by hand. The UVL decides, as it does for everything else a product has.
+- **The line for DevOps.** Deploying itself can be a feature of the line. A product that selects a feature that deploys it gets whatever that feature brings, such as an agent next to the web container and a page in the admin panel. A product that does not is deployed by hand. The UVL decides, as it does for everything else a product has.
 
 ## Continuous integration
 
@@ -145,25 +145,25 @@ A workflow an older CLI wrote runs `feature:test` in its last step, and keeps it
 ### The servers the features need
 {: #the-servers-the-features-need }
 
-A feature that brings a server, such as `redis` or `elasticsearch`, declares it in its docker compose file, and the code that uses it reaches it by the compose service's name, through a URL in the feature's `docker/.env.example` (`REDIS_URL=redis://splent_feature_redis:6379`). When the workflow is written, the CLI reads the development compose file (`docker-compose.dev.yml`, else `docker-compose.yml`) of every feature in `features` and `features_dev`, and decides for each service.
+A feature that brings a server, such as a Redis or an Elasticsearch, declares it in its docker compose file, and the code that uses it reaches it by the compose service's name, through a URL in the feature's `docker/.env.example` (`REDIS_URL=redis://splent_feature_cache:6379`). When the workflow is written, the CLI reads the development compose file (`docker-compose.dev.yml`, else `docker-compose.yml`) of every feature in `features` and `features_dev`, and decides for each service.
 
 | The service runs | In the test job |
 |------------------|-----------------|
-| `redis`, `elasticsearch` or `mailhog` (by the image name) | A service with the compose service's name and image, `docker.elastic.co/elasticsearch/elasticsearch:<tag>` pulled as Docker Hub's official `elasticsearch:<tag>` (the same image, which a runner that reaches Docker Hub alone can pull), the literal values of its compose `environment` and a health check. The variables of the feature's `docker/.env.example` that name the service go into the job's environment, `REDIS_URL` and `ELASTICSEARCH_URL` when the file has none. For `mailhog` the job also gets `MAIL_HOST` (the service), `MAIL_PORT=1025` and `MAIL_USE_TLS=false`, which `splent_feature_mail` sends through |
+| `redis`, `elasticsearch` or `mailhog` (by the image name) | A service with the compose service's name and image, `docker.elastic.co/elasticsearch/elasticsearch:<tag>` pulled as Docker Hub's official `elasticsearch:<tag>` (the same image, which a runner that reaches Docker Hub alone can pull), the literal values of its compose `environment` and a health check. The variables of the feature's `docker/.env.example` that name the service go into the job's environment, `REDIS_URL` and `ELASTICSEARCH_URL` when the file has none. For `mailhog` the job also gets `MAIL_HOST` (the service), `MAIL_PORT=1025` and `MAIL_USE_TLS=false`, the settings a feature that sends mail reads |
 | `nginx` or `phpmyadmin` | Nothing, since no test reaches a reverse proxy or a database UI |
 | Anything else | Nothing, and the test job is left out, see below |
 
-A feature whose compose files are all for production, such as `autodeploy`, runs nothing in the job. So `diversolab_app` and `innosoft_app` get `splent_feature_redis` with `REDIS_URL`, `egc_wiki` and `isia_wiki` get `splent_feature_elasticsearch` with `ELASTICSEARCH_URL`, and `uvlhub_splent` gets both and `splent_feature_mailhog`, with the mail settings that point `splent_feature_mail` at it.
+A feature whose compose files are all for production runs nothing in the job. So a product with `splent_feature_cache`, whose compose file runs `redis:7.4`, gets that service with `REDIS_URL`, a product with a feature that runs Elasticsearch gets it with `ELASTICSEARCH_URL`, and a product with a feature that runs Mailhog gets it too, with the mail settings that point at it.
 
 ```yaml
-      splent_feature_redis:
+      splent_feature_cache:
         image: redis:7.4
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s
           --health-timeout 5s --health-retries 30
     env:
       ...
-      REDIS_URL: redis://splent_feature_redis:6379
+      REDIS_URL: redis://splent_feature_cache:6379
 ```
 
 A service the CLI cannot run leaves the test job out, because without the server the job would be red for no fault of the product. The workflow says so where the job would be, and `product:sync-template --ci` prints the same, with a line for each such service.
@@ -221,7 +221,7 @@ An edited workflow, or one an older CLI wrote without that line, is left as it i
 A pinned feature that is not in the workspace yet, as after `product:configure` in a new workspace, has compose files nobody can read, so the workflow cannot be computed. Nothing is written, one line says so, and `product:resolve` writes the workflow once it has fetched the features.
 
 ```
-  .forgejo/workflows/splent-validate.yml is updated once splent product:resolve fetches splent_feature_auth, splent_feature_profile and 5 more.
+  .forgejo/workflows/splent-validate.yml is updated once splent product:resolve fetches splent_feature_notes, splent_feature_shop and 5 more.
 ```
 
 An editable feature that is not at the workspace root is not something `product:resolve` fetches, since it only links editable features from there. The line names the command that clones it, `feature:install <namespace>/<feature> --editable`, which writes the workflow once the copy is there.
@@ -244,60 +244,30 @@ A production host follows the channel through [`SPLENT_IMAGE`](/cli/product/depl
 SPLENT_IMAGE=git.splent.io/splent-io/my_product:stable
 ```
 
-With it, `docker compose up` on the host, or `product:deploy`, pulls the image instead of building one, and the `autodeploy` feature knows which channel to watch.
+With it, `docker compose up` on the host, or `product:deploy`, pulls the image instead of building one, and a feature that deploys the product knows which channel to watch.
 
 ## Automatic deployment
 
-`splent_feature_autodeploy` adds an agent container to the production stack. It holds the Docker socket, the only container of the product that does, publishes no port, and answers only on the deployment's own network, to requests that carry the shared secret. Every few minutes it checks the channel, and when `stable` points to a new image it deploys it.
+Deploying can be a feature of the line too. A feature that follows the channel brings whatever does the deploying, usually an agent container in the production stack, and a product gets it by selecting the feature. SPLENT gives such a feature what it needs to deploy a release and to undo one that does not start.
 
-1. **Pull** the channel image. When it is the image the web container already runs there is nothing to do. Otherwise the image is named by its digest from now on, which no push can move. The agent refuses to follow `:latest`, or a name without a tag.
-2. **Skip** an image that failed before, until the channel points elsewhere. Honour the pause switch and the update window.
-3. **Back up.** When the product has `splent_feature_backup`, its encrypted off-host backup runs in the web container first. Then the agent dumps the database with `mariadb-dump`, inside the database container, with the credentials that container holds: that dump is the one a rollback restores. No complete backup, no deploy.
-4. **Swap** the web container for one on the new image's digest, with the same name, environment, labels, mounts, ports, networks, restart policy and healthcheck. The old one is renamed and stopped, not removed.
-5. **Migrate**, once, in a one-off container of the new image with the web container's environment and mounts, while neither version serves.
-6. **Wait** for the new container's `/readyz` to answer 200, asked by its name on the product network. An image whose framework has no `/readyz` (before 1.22.0) is judged by its healthcheck.
-7. **Keep** it when it is ready, and record which features changed version.
-8. **Roll back** when the migration fails or the new version is not ready. The new container goes, the previous one is renamed back and started, and the image is held so it is never tried again. The database goes back to the dump when the migration failed (MariaDB commits DDL as it goes, so a failed migration can leave half of it behind) or when it changed the schema, which the agent tells by a fingerprint of every table's columns and every migration revision taken before the deploy. An unchanged schema stays, so nothing written while the new version tried to start is lost.
+- **A channel only a release moves.** `stable` points at the image of the last [`product:release`](/cli/product/release#the-stable-tag), so following it never picks up a build nobody released. Once pulled, the image is best named by its digest, which no push can move.
+- **The channel's name.** `SPLENT_IMAGE` in `deploy/.env` says which image the host runs, and the feature reads the same variable.
+- **The migrations, apart.** `splent db:upgrade` applies them in a one-off container of the new image, with the web container's environment and mounts, before the new version serves.
+- **A readiness probe.** The framework answers `/readyz` with 200 once every readiness check the features add passes (splent_framework 1.22.0 and later), and the image's healthcheck tells Docker the same.
+- **A state to go back to.** MariaDB commits DDL as it goes, so a migration that fails can leave half of it behind. Dump the database before migrating, and restore the dump when the new version does not become ready.
 
-The agent records each step, so an agent stopped in the middle of a deploy finishes or undoes it when it starts again.
-
-The admin panel's Deployments page shows the channel, the running image and product version, the agent's state, the update window, and the latest deploys with the feature versions each one moved. A rolled back deploy shows the last log lines of the version that failed. From the page an administrator can check now, which deploys at once even outside the update window, and pause or resume automatic updates. The same actions are commands.
-
-```bash
-splent feature:autodeploy status
-splent feature:autodeploy history
-splent feature:autodeploy check
-splent feature:autodeploy pause
-splent feature:autodeploy resume
-```
-
-### Settings
-
-The feature declares its settings in `[tool.splent.config]`, so they reach `deploy/.env.example`, and from there `deploy/.env`, with the rest.
-
-| Setting | Default | Meaning |
-|---------|---------|---------|
-| `AUTODEPLOY_IMAGE` | empty, `SPLENT_IMAGE` is used | The channel to follow |
-| `AUTODEPLOY_INTERVAL` | `300` | Seconds between checks, 30 at least |
-| `AUTODEPLOY_WINDOW` | empty, any time | `HH:MM-HH:MM` in UTC. A window may wrap past midnight |
-| `AUTODEPLOY_HEALTH_TIMEOUT` | `600` | Seconds the migrations get, and then the new version to become ready |
-| `AUTODEPLOY_MIGRATE_COMMAND` | `splent db:upgrade` | What the one-off migration container runs. `off` leaves the migrations to the new container's start, and a rollback then always restores the database |
-| `AUTODEPLOY_READY_PATH` | `/readyz` | The readiness probe, on `AUTODEPLOY_WEB_PORT` (`5000`). `off` waits for the healthcheck alone |
-| `AUTODEPLOY_BACKUP_COMMAND` | `auto` | The off-host backup before a deploy: `splent_feature_backup`'s when the product has it, `off`, or a command of your own |
-| `AUTODEPLOY_KEEP_BACKUPS` | `5` | Rollback dumps kept, on the host |
-| `AUTODEPLOY_REGISTRY_USER`, `AUTODEPLOY_REGISTRY_TOKEN` | empty | For a private registry |
-| `AUTODEPLOY_SECRET` | empty, required | Shared by the web container and the agent. `docker compose up` refuses to start until it is set. `product:deploy` offers a random one, and `--ci` generates it |
+The settings of such a feature are declared in its `[tool.splent.config]` like any other, so they reach `deploy/.env.example`, and from there `deploy/.env`, with the rest. A setting it cannot run without, such as a secret it shares with the web container, is `"<SET>"` there, and `product:deploy` offers a random value for it.
 
 ### Turning it on
 
-1. Add `autodeploy` to the product line's model as an optional feature (it requires `admin`) and publish the model with [`spl:publish`](/cli/spl/publish).
+1. Add the feature to the product line's model as an optional feature and publish the model with [`spl:publish`](/cli/spl/publish).
 2. Attach the feature to the product and release the product with [`product:release`](/cli/product/release).
-3. On the server, run the bundle the release committed. Clone the product's repository (or pull it), copy `deploy/.env.example` to `deploy/.env`, fill in the required values, `AUTODEPLOY_SECRET` among them, and run `docker compose up -d` in `deploy/`. The bundle already runs the release's `stable` image. From a workspace, `product:deploy` does the same.
+3. On the server, run the bundle the release committed. Clone the product's repository (or pull it), copy `deploy/.env.example` to `deploy/.env`, fill in the required values, and run `docker compose up -d` in `deploy/`. The bundle already runs the release's `stable` image. From a workspace, `product:deploy` does the same.
 
 From then on, publishing a release is deploying it.
 
 {: .warning }
-Whoever holds the Docker socket is root on the host. The agent runs no code it is sent, publishes no port, and accepts nothing without the shared secret, but it should run only on a host that serves this product.
+Whoever holds the Docker socket is root on the host. An agent that holds it should run no code it is sent, publish no port and accept nothing without a shared secret, and it should run only on a host that serves this product.
 
 ## Who decides what
 

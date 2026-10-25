@@ -16,7 +16,7 @@ A feature is an **independent Python package** that adds one capability to a pro
   <title id="fa-fig-title">The parts of a feature package</title>
 
   <rect x="20" y="16" width="720" height="200" rx="12" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="36" y="42" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">splent_feature_events</text>
+  <text x="36" y="42" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">splent_feature_notes</text>
 
   <rect x="36" y="56" width="130" height="108" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
   <text x="50" y="78" font-size="13" font-weight="600" fill="var(--fg-strong)">Contract</text>

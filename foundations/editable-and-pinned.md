@@ -9,7 +9,7 @@ nav_order: 5
 # Editable and pinned features
 {: .no_toc }
 
-Every feature a product declares is either editable or pinned. An editable feature, `splent_io/splent_feature_events`, is a working copy you change, and the product runs whatever is in it. A pinned feature, `splent_io/splent_feature_auth@v1.17.0`, is a read-only snapshot of a release, the same on every machine. You develop with editable features, ship pinned ones, and the CLI moves a feature between the two without you copying code.
+Every feature a product declares is either editable or pinned. An editable feature, `splent_io/splent_feature_reports`, is a working copy you change, and the product runs whatever is in it. A pinned feature, `splent_io/splent_feature_shop@v1.17.0`, is a read-only snapshot of a release, the same on every machine. You develop with editable features, ship pinned ones, and the CLI moves a feature between the two without you copying code.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -48,17 +48,17 @@ A product declares features in the three lists under `[tool.splent]` described i
 ```toml
 [tool.splent]
 features = [
-    "splent_io/splent_feature_auth@v1.17.0",    # pinned
-    "splent_io/splent_feature_theme@v0.12.1",   # pinned
-    "splent_io/splent_feature_events",          # editable
+    "splent_io/splent_feature_shop@v1.17.0",    # pinned
+    "splent_io/splent_feature_notes@v0.12.1",   # pinned
+    "splent_io/splent_feature_reports",         # editable
 ]
 features_dev = [
-    "splent_io/splent_feature_mailhog@v1.0.7",  # pinned, development only
+    "splent_io/splent_feature_debug@v1.0.7",    # pinned, development only
 ]
 features_prod = []
 ```
 
-- The part after `@` is the release's git tag, `v` included. The production image asks PyPI for the same version without the `v`, so `@v1.17.0` becomes `splent_feature_auth==1.17.0`.
+- The part after `@` is the release's git tag, `v` included. The production image asks PyPI for the same version without the `v`, so `@v1.17.0` becomes `splent_feature_shop==1.17.0`.
 - An entry without `@` is editable. Nothing else decides the mode.
 - The namespace can be written `splent_io` or `splent-io`. Commands that write entries keep the spelling the product already uses.
 - A feature is declared once. [`feature:add`](/cli/feature/add) and [`feature:attach`](/cli/feature/attach) replace any earlier declaration of the same feature, in any list and in either mode, with its symlink.
@@ -75,21 +75,21 @@ A product holds no feature code. Its `features/<namespace>/` directory holds one
 splent_workspace/
 ├── splent_framework/
 ├── splent_cli/
-├── splent_feature_events/            ← working copy, read-write
+├── splent_feature_reports/           ← working copy, read-write
 ├── .splent_cache/
 │   └── features/
 │       └── splent_io/
-│           ├── splent_feature_auth@v1.16.0/   ← snapshot, read-only
-│           └── splent_feature_auth@v1.17.0/   ← snapshot, read-only
+│           ├── splent_feature_shop@v1.16.0/   ← snapshot, read-only
+│           └── splent_feature_shop@v1.17.0/   ← snapshot, read-only
 └── my_first_app/
     ├── pyproject.toml
     └── features/
         └── splent_io/
-            ├── splent_feature_auth@v1.17.0    → the v1.17.0 snapshot
-            └── splent_feature_events          → the working copy
+            ├── splent_feature_shop@v1.17.0    → the v1.17.0 snapshot
+            └── splent_feature_reports         → the working copy
 ```
 
-At start the framework turns each entry back into the symlink path to find the feature (see [Feature loading](/framework/feature-loading)). The working copy is shared, so two products that declare `splent_io/splent_feature_events` without a version run the same code, and a change for one is seen by the other. A product that must stay on a known release pins the feature. The [SPLENT Cache](/cache) page covers the cache and the commands that inspect and prune it.
+At start the framework turns each entry back into the symlink path to find the feature (see [Feature loading](/framework/feature-loading)). The working copy is shared, so two products that declare `splent_io/splent_feature_reports` without a version run the same code, and a change for one is seen by the other. A product that must stay on a known release pins the feature. The [SPLENT Cache](/cache) page covers the cache and the commands that inspect and prune it.
 
 ---
 
@@ -119,14 +119,14 @@ A change forced into a snapshot would not travel anyway. `product:resolve --forc
 
   <rect x="20" y="24" width="230" height="188" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="36" y="50" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">PINNED</text>
-  <text x="36" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_auth@v1.17.0</text>
+  <text x="36" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_shop@v1.17.0</text>
   <text x="36" y="112" font-size="12" fill="var(--fg)">A snapshot in .splent_cache/</text>
   <text x="36" y="132" font-size="12" fill="var(--fg)">Read-only, one per version</text>
   <text x="36" y="172" font-size="12" fill="var(--fg-muted)">What production accepts</text>
 
   <rect x="510" y="24" width="230" height="188" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
   <text x="526" y="50" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">EDITABLE</text>
-  <text x="526" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_auth</text>
+  <text x="526" y="80" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_shop</text>
   <text x="526" y="112" font-size="12" fill="var(--fg)">A working copy at the root</text>
   <text x="526" y="132" font-size="12" fill="var(--fg)">Read-write, shared</text>
   <text x="526" y="172" font-size="12" fill="var(--fg-muted)">Development only</text>
@@ -163,19 +163,19 @@ None of these commands rewrites `pyproject.toml`. Each edits only the entries it
 
 ### A typical round trip
 
-The product pins `splent_io/splent_feature_auth@v1.17.0` and auth needs a fix.
+The product pins `splent_io/splent_feature_shop@v1.17.0` and shop needs a fix.
 
 ```bash
 # Turn the pinned feature into a working copy at the workspace root
-splent feature:unlock splent_feature_auth
+splent feature:unlock splent_feature_shop
 
-# Edit, test, commit and push in <workspace>/splent_feature_auth
+# Edit, test, commit and push in <workspace>/splent_feature_shop
 
 # Cut v1.17.1 from the working copy and pin the product to it
-splent feature:release splent_feature_auth --bump patch --attach
+splent feature:release splent_feature_shop --bump patch --attach
 ```
 
-The product now declares `splent_io/splent_feature_auth@v1.17.1`. The working copy stays at the workspace root, so the next `feature:unlock` reuses it and pulls `main`, which can be ahead of the version you had pinned.
+The product now declares `splent_io/splent_feature_shop@v1.17.1`. The working copy stays at the workspace root, so the next `feature:unlock` reuses it and pulls `main`, which can be ahead of the version you had pinned.
 
 ---
 
@@ -184,8 +184,8 @@ The product now declares `splent_io/splent_feature_auth@v1.17.1`. The working co
 | | Development container | Production image |
 |---|---|---|
 | What installs features | `scripts/00_install_features.sh` when the container starts, and `feature:add`, `feature:attach` and `feature:unlock` when the web container is running | [`splent feature:pip-install`](/cli/feature/pip-install), in the builder stage of `docker/Dockerfile.<product>.prod` |
-| Editable entry | `pip install -e` from the working copy, through the symlink | `pip install splent_feature_events`, whatever PyPI serves under that name |
-| Pinned entry | `pip install -e` from the snapshot, through the symlink | `pip install splent_feature_auth==1.17.0`, or the `v1.17.0` git tag when PyPI does not serve it |
+| Editable entry | `pip install -e` from the working copy, through the symlink | `pip install splent_feature_reports`, whatever PyPI serves under that name |
+| Pinned entry | `pip install -e` from the snapshot, through the symlink | `pip install splent_feature_shop==1.17.0`, or the `v1.17.0` git tag when PyPI does not serve it |
 
 {: .important }
 > pip's `-e` and SPLENT's editable are different ideas. In development both kinds are installed with `pip install -e`, and only the directory behind the symlink differs. Production installs nothing from the workspace, so an editable entry gets whatever PyPI has under the package name, which may be an old release or nothing.

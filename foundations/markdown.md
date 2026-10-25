@@ -134,10 +134,10 @@ Server side, at render time, by Pygments. Nothing is vendored and no JavaScript 
 
 Token classes carry a `tok-` prefix, because Pygments' own names are one or two letters (`k`, `nb`, `s1`) and an imported body may carry classes of its own.
 
-`splent_feature_theme` maps the classes to eight custom properties, tuned for a pale code panel. A skin with a dark panel overrides the eight in one block and inherits every rule.
+A theme maps the classes to a few custom properties, tuned for its code panel, and a skin with a dark panel overrides them in one block and inherits every rule.
 
 ```css
-.cms-public {
+.site {
     --code-comment: #7c8797;
     --code-keyword: #ff7bbf;
     --code-string:  #8ddb8d;

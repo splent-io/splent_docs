@@ -26,10 +26,10 @@ Not every feature needs models, migrations and a full UI. SPLENT recognises four
 
 | Type | Purpose | Examples | Key files |
 |------|---------|----------|-----------|
-| **full** | Domain features with CRUD, UI and database | auth, events, team | models, routes, services, repositories, hooks, signals, commands, seeders, templates, assets, migrations |
-| **light** | UI without tables of its own | signup, admin, search | routes, hooks, templates |
-| **config** | Infrastructure that only injects configuration | redis, session_redis, nginx | `config.py` only |
-| **service** | Backend logic without UI | mail, elasticsearch | services, config, commands, signals |
+| **full** | Domain features with CRUD, UI and database | notes, shop, recipes | models, routes, services, repositories, hooks, signals, commands, seeders, templates, assets, migrations |
+| **light** | UI without tables of its own | dashboard, landing, help | routes, hooks, templates |
+| **config** | Infrastructure that only injects configuration | cache, proxy, cdn | `config.py` only |
+| **service** | Backend logic without UI | mailer, indexer | services, config, commands, signals |
 
 [`feature:contract`](/cli/feature/contract) infers the archetype from the source and records it in the contract.
 
@@ -37,25 +37,25 @@ Not every feature needs models, migrations and a full UI. SPLENT recognises four
 
 ## full
 
-Owns a database table and has a user-facing UI, so it needs models, migrations, routes, templates and the full test suite. The usual type for domain features. `splent_feature_auth` (sign-in, the `User` model) and `splent_feature_events` (a content type with public pages and admin screens) are full.
+Owns a database table and has a user-facing UI, so it needs models, migrations, routes, templates and the full test suite. The usual type for domain features. `splent_feature_notes` (notes and the screens to write them, the `Notes` model) and `splent_feature_shop` (a content type with public pages and admin screens) are full.
 
 ---
 
 ## light
 
-Adds UI (routes, templates, hooks) without owning tables. It may build on another feature's data or serve view-only pages. `splent_feature_signup` (self-registration on top of auth's `User`) and `splent_feature_admin` (the admin shell that renders what other features register) are light.
+Adds UI (routes, templates, hooks) without owning tables. It may build on another feature's data or serve view-only pages. `splent_feature_dashboard` (a page that shows what other features count) and `splent_feature_landing` (a front page built from the slots other features fill) are light.
 
 ---
 
 ## config
 
-Configures an external service. It only needs `config.py` with `inject_config()` to put env vars into `app.config`, and may ship a compose file for the service. `splent_feature_redis` (the Redis URL), `splent_feature_session_redis` (the session backend) and `splent_feature_nginx` (the reverse proxy) are config.
+Configures an external service. It only needs `config.py` with `inject_config()` to put env vars into `app.config`, and may ship a compose file for the service. `splent_feature_cache` (the Redis URL), `splent_feature_proxy` (the reverse proxy) and `splent_feature_cdn` (the address assets are served from) are config.
 
 ---
 
 ## service
 
-Provides backend logic without a UI, such as sending mail, processing queues or calling APIs. It has services, config, signals and CLI commands, and no routes or templates. `splent_feature_mail` (SMTP) and `splent_feature_elasticsearch` (the engine behind `search`, with a Docker stack of its own) are service features.
+Provides backend logic without a UI, such as sending mail, processing queues or calling APIs. It has services, config, signals and CLI commands, and no routes or templates. `splent_feature_mailer` (SMTP) and `splent_feature_indexer` (a search engine with a Docker stack of its own) are service features.
 
 ---
 

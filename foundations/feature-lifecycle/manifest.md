@@ -33,10 +33,10 @@ splent feature:status
   ─────────────────────────────────────────────────────────────────────────────
   Feature                                        Mode      Progress   State
   ─────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.5.8           pinned    ●─●─●─●   active
-  splent_io/splent_feature_public@v1.6.0         pinned    ●─●─●─●   active
-  splent_io/splent_feature_redis@v1.5.6          pinned    ●─●─○─○   installed
-  splent_io/splent_feature_mail@v1.3.6           pinned    ●─○─○─○   declared
+  splent_io/splent_feature_notes@v1.5.8          pinned    ●─●─●─●   active
+  splent_io/splent_feature_shop@v1.6.0           pinned    ●─●─●─●   active
+  splent_io/splent_feature_cache@v1.5.6          pinned    ●─●─○─○   installed
+  splent_io/splent_feature_mailer@v1.3.6         pinned    ●─○─○─○   declared
 
   ─────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active

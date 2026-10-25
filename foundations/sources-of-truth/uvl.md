@@ -146,61 +146,44 @@ file = "sample_splent_spl.uvl"
 
 ## Format
 
-The sample line every tutorial derives from (`sample_splent_spl`, v4 on UVLHub) looks like this.
+A line's model looks like this one, of an invented `my_spl`. The sample line the tutorials derive from, `sample_splent_spl`, has the same shape, and [`spl:fetch`](/cli/spl/fetch) downloads it.
 
 ```uvl
 features
-    sample_splent_spl
+    my_spl
         mandatory
-            auth {org 'splent-io', package 'splent_feature_auth'}
+            notes {org 'splent-io', package 'splent_feature_notes'}
         mandatory
-            public {org 'splent-io', package 'splent_feature_public'}
-        mandatory
-            theme {org 'splent-io', package 'splent_feature_theme'}
-        mandatory
-            settings {org 'splent-io', package 'splent_feature_settings'}
+            landing {org 'splent-io', package 'splent_feature_landing'}
         optional
-            redis {org 'splent-io', package 'splent_feature_redis'}
+            notes_tags {org 'splent-io', package 'splent_feature_notes_tags'}
         optional
-            mail {org 'splent-io', package 'splent_feature_mail'}
+            reports {org 'splent-io', package 'splent_feature_reports'}
         optional
-            confirmemail {org 'splent-io', package 'splent_feature_confirmemail'}
+            mailer {org 'splent-io', package 'splent_feature_mailer'}
         optional
-            profile {org 'splent-io', package 'splent_feature_profile'}
+            followers {org 'splent-io', package 'splent_feature_followers'}
         optional
-            reset {org 'splent-io', package 'splent_feature_reset'}
-        optional
-            admin {org 'splent-io', package 'splent_feature_admin'}
-        optional
-            mailhog {org 'splent-io', package 'splent_feature_mailhog'}
-        optional
-            phpmyadmin {org 'splent-io', package 'splent_feature_phpmyadmin'}
-        optional
-            nginx {org 'splent-io', package 'splent_feature_nginx'}
+            cache {org 'splent-io', package 'splent_feature_cache'}
         mandatory
             session_type
                 alternative
-                    session_redis {org 'splent-io', package 'splent_feature_session_redis'}
-                    session_filesystem {org 'splent-io', package 'splent_feature_session_filesystem'}
+                    sessions_in_cache {org 'splent-io', package 'splent_feature_sessions_in_cache'}
+                    sessions_on_disk {org 'splent-io', package 'splent_feature_sessions_on_disk'}
 
 constraints
-    public => theme
-    theme => settings
-    admin => auth
-    profile => auth
-    confirmemail => mail
-    confirmemail => auth
-    reset => mail
-    reset => auth
-    mailhog => mail
-    session_redis => redis
+    notes_tags => notes
+    reports => notes
+    followers => notes
+    followers => mailer
+    sessions_in_cache => cache
 ```
 
 **Features.** Each feature sits in a `mandatory`, `optional` or `alternative` group under the root. `session_type` is an abstract feature with no package, and its `alternative` group means a product picks exactly one session backend. The `{org, package}` attributes link the UVL name to the SPLENT package.
 
-**Constraints.** Cross-tree constraints are dependencies between features. `profile => auth` means selecting `profile` requires `auth`. `product:validate` enforces them before derivation.
+**Constraints.** Cross-tree constraints are dependencies between features. `reports => notes` means selecting `reports` requires `notes`. `product:validate` enforces them before derivation.
 
-**Parameter nodes.** A node with a `param` attribute and no package stands for a value of a feature's parameter, `captcha_on_signup {param 'CAPTCHA_PROTECTED_FORMS', value 'signup'}`. `product:validate` selects it from the product's `[tool.splent.config]` before solving, so `captcha_on_signup => signup` holds a product that protects its sign-up to having one. Only the parameters a feature marks `uvl = true` get nodes, and a model with them needs splent_cli 1.40.0 or later. See [In the feature model](/foundations/feature-settings#in-the-feature-model).
+**Parameter nodes.** A node with a `param` attribute and no package stands for a value of a feature's parameter, `sells_subscriptions {param 'SHOP_SELLS', value 'subscriptions'}`. `product:validate` selects it from the product's `[tool.splent.config]` before solving, so `sells_subscriptions => billing` holds a product whose shop sells subscriptions to having billing. Only the parameters a feature marks `uvl = true` get nodes, and a model with them needs splent_cli 1.40.0 or later. See [In the feature model](/foundations/feature-settings#in-the-feature-model).
 
 ---
 

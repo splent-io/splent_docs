@@ -26,9 +26,9 @@ nav_order: 4
 
 ```bash
 splent feature:test                          # All features, default levels
-splent feature:test auth                     # Single feature
-splent feature:test auth --unit              # Single level
-splent feature:test auth --unit -v           # Verbose
+splent feature:test notes                    # Single feature
+splent feature:test notes --unit             # Single level
+splent feature:test notes --unit -v          # Verbose
 splent feature:test -k test_login            # Keyword filter
 splent feature:test --e2e                    # E2E only (needs running server)
 splent feature:test --load                   # Load only (needs running server)

@@ -73,7 +73,7 @@ There are three ways for your feature to change what another feature shows or do
 
   <rect x="20" y="344" width="380" height="72" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.5"/>
   <text x="210" y="374" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg-strong)">Could the base open a slot for it instead?</text>
-  <text x="210" y="396" text-anchor="middle" font-size="12" fill="var(--fg-muted)">a hook slot or a setting, as events does for editions</text>
+  <text x="210" y="396" text-anchor="middle" font-size="12" fill="var(--fg-muted)">a hook slot or a setting, as shop does for collections</text>
 
   <line x1="400" y1="380" x2="458" y2="380" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#rec-arrow-1)"/>
   <text x="428" y="371" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">Yes</text>
@@ -93,7 +93,7 @@ There are three ways for your feature to change what another feature shows or do
   <text x="210" y="528" text-anchor="middle" font-size="12" fill="var(--fg-muted)">Replaces a template, service or hook of the base.</text>
   <text x="210" y="544" text-anchor="middle" font-size="12" fill="var(--fg-muted)">One refiner per target, so keep it rare.</text>
 </svg>
-<figcaption>Ask the three questions in order and stop at the first yes. A feature may land on more than one box, as <code>editions</code> composes and extends at once.</figcaption>
+<figcaption>Ask the three questions in order and stop at the first yes. A feature may land on more than one box, as <code>collections</code> composes and extends at once.</figcaption>
 </figure>
 
 The three outcomes differ in what they ask of the base and in how many features can do the same thing at once.
@@ -112,27 +112,27 @@ Extend and refine both make your feature a **refiner** of the base. A refiner lo
 
 Composition is the default. Your feature has its own models, routes and templates, and reaches the other feature only through what that feature already publishes.
 
-- **Hook slots.** The base renders `get_template_hooks("events.detail.before_meta")` or `render_template_hooks("events.list.hero")`, and your feature registers a callback with `register_template_hook`. Hooks are additive, so any number of features can fill one slot. See [Template hooks](/foundations/extensibility/template-hooks).
-- **Services.** `service_proxy("EventsService")` gives you the base's service, refined or not. Wrap the call in `try` when the other feature is optional, and the contract lists it under `features_optional`.
+- **Hook slots.** The base renders `get_template_hooks("shop.detail.before_meta")` or `render_template_hooks("shop.list.hero")`, and your feature registers a callback with `register_template_hook`. Hooks are additive, so any number of features can fill one slot. See [Template hooks](/foundations/extensibility/template-hooks).
+- **Services.** `service_proxy("ShopService")` gives you the base's service, refined or not. Wrap the call in `try` when the other feature is optional, and the contract lists it under `features_optional`.
 - **Signals.** `connect_signal` reacts to what the base emits without the base knowing who listens.
-- **Registries.** The base keeps a registry in a module of its own and reads it while serving, and your feature fills it from its `init_feature`. explore's search narrows and orders by what `facets.register_facet` and `register_sort` hold, statistics' dashboard shows what `slots.register_kpi`, `register_top`, `register_section` and `register_export` hold, and in uvlhub uvl, factlabel and rating fill them, so neither base names an artifact type. Import the registry by name inside a `try` that tolerates its absence, and check for the function a release added, so your feature works with the base, without it, and with an older release of it:
+- **Registries.** The base keeps a registry in a module of its own and reads it while serving, and your feature fills it from its `init_feature`. A reports dashboard can show whatever its `slots.register_kpi` and `register_section` hold, and every feature with something to count fills them, so the dashboard names none of them. Import the registry by name inside a `try` that tolerates its absence, and check for the function a release added, so your feature works with the base, without it, and with an older release of it:
 
   ```python
   def init_feature(app):
       try:
-          slots = importlib.import_module("splent_io.splent_feature_statistics.slots")
+          slots = importlib.import_module("splent_io.splent_feature_reports.slots")
       except ImportError:
-          return  # no statistics in this product
-      slots.register_kpi("feature_models", _l("Feature models"), count, home=True)
+          return  # no reports in this product
+      slots.register_kpi("notes", _l("Notes"), count, home=True)
   ```
 
   The contract lists the base under `features_optional`, and the model needs no constraint between the two: a registry is a module, filled whichever feature loads first.
 
-  The same goes for what an account's owner takes away. auth's `account_data.register_account_exporter(key, fn)` adds `fn(user)` to the JSON file My account hands its owner at `/account/export`, under `key`; profile adds `profile` this way, and a feature that keeps something of the person adds its own part without auth knowing it.
+  The same goes for anything a base gathers from the features around it. A base that hands a person an export of their data can keep a `register_exporter(key, fn)`, and each feature that keeps something of that person adds `fn(user)` under its own `key`, without the base knowing it.
 
-- **Declarations read as data.** A view can say what it is without importing whoever reads it. apidocs builds the product's OpenAPI 3.1 document from the url_map and from an `openapi` attribute on each view, an operation as a plain dict (`api_search.openapi = {"tags": ["Search"], ...}`), so a feature documents its API whether or not the product installs apidocs.
+- **Declarations read as data.** A view can say what it is without importing whoever reads it. A feature that builds the product's OpenAPI 3.1 document can read the url_map and an `openapi` attribute on each view, an operation as a plain dict (`api_list.openapi = {"tags": ["Notes"], ...}`), so a feature documents its API whether or not the product installs that reader.
 
-Composition needs no refinement section and cannot collide with another feature that composes the same base. `events` filling `home.section` on the `public` homepage is composition, and so is everything `editions` adds to the events pages.
+Composition needs no refinement section and cannot collide with another feature that composes the same base. `shop` filling `home.section` on the homepage of a `home` feature is composition, and so is everything `collections` adds to the shop pages.
 
 ---
 
@@ -149,7 +149,7 @@ Extensions are additive, so several refiners can extend one base. What they add 
 - A refiner may not reuse the name of something the base model defines. The only exception is a method (or property, classmethod or staticmethod) marked with `@typing.override`, meant to replace the base's method. A column or relationship of the base can never be replaced.
 - A route may not repeat a URL the base or another refiner already serves for the same HTTP method.
 
-`editions` extends `Event` with a nullable `edition_id`, and `edition_staff` extends the same model with `created_by`. Both coexist because the names differ.
+`collections` extends `Item` with a nullable `collection_id`, and `shop_staff` extends the same model with `created_by`. Both coexist because the names differ.
 
 ---
 
@@ -161,7 +161,7 @@ Refine only when something the base does has to be **replaced**, and the base ca
 - `overrides.services` replaces a service with a class merged from yours and the base's.
 - `overrides.hooks` takes the base's own callbacks out of a slot and puts yours in their place. Callbacks other features put there stay.
 
-An override is exclusive. A template path or a service name has one replacement for the whole product, and a hook slot has one replacement among the refiners of the same base. Two refiners claiming the same target collide. Keep the override in one of them, or tell the SPL that they never go together with a UVL constraint such as `!(editions & seasons)`.
+An override is exclusive. A template path or a service name has one replacement for the whole product, and a hook slot has one replacement among the refiners of the same base. Two refiners claiming the same target collide. Keep the override in one of them, or tell the SPL that they never go together with a UVL constraint such as `!(collections & sales)`.
 
 A template override also costs upkeep. Your copy must follow every change the base makes to its template, and it hides every slot the base opens there. That is why the third question asks whether the base could open a slot instead. A slot is a small change to the base that every later feature can use, while an override serves only yours.
 
@@ -181,33 +181,33 @@ The same rules run in [`feature:refine`](/cli/feature/refine) while you configur
 
 ---
 
-## Worked example of events and editions
+## Worked example of shop and collections
 
-`editions` turns a recurring event into editions, each with its own programme. Asked in order, the three questions sort out what it does.
+`collections` groups the items of a shop into collections, each with a page of its own. Asked in order, the three questions sort out what it does.
 
-1. **Can it work through what `events` offers?** Its own `Edition` model, public archive and admin screens need nothing from `events`, so they are composition. So is what it shows on the events pages, once `events` opens slots there.
-2. **Does it need the data of `events`?** Yes. An event has to know its edition, so `editions` extends `Event` with `edition_id` through `EventEditionMixin`.
-3. **Could `events` open slots instead of being overridden?** Yes. `events` opens seven slots on `events/list.html`, `events/detail.html`, `events/admin/list.html` and `events/admin/form.html`, and `editions` fills them from its `hooks.py`.
+1. **Can it work through what `shop` offers?** Its own `Collection` model, public archive and admin screens need nothing from `shop`, so they are composition. So is what it shows on the shop pages, once `shop` opens slots there.
+2. **Does it need the data of `shop`?** Yes. An item has to know its collection, so `collections` extends `Item` with `collection_id` through `ItemCollectionMixin`.
+3. **Could `shop` open slots instead of being overridden?** Yes. `shop` opens seven slots on `shop/list.html`, `shop/detail.html`, `shop/admin/list.html` and `shop/admin/form.html`, and `collections` fills them from its `hooks.py`.
 
-| Page of `events` | Slot | What `editions` puts there |
-|------------------|------|----------------------------|
-| `events/list.html` | `events.list.title`, `events.list.hero`, `events.list.content` | With a current edition, the page title, the hero and the programme day by day. Without one it returns nothing and `events` renders its own page |
-| `events/detail.html` | `events.detail.before_meta` (called with the event) | The edition the event belongs to |
-| `events/admin/list.html` | `events.admin.list.actions` | Buttons to the editions screens |
-| `events/admin/list.html` | `events.admin.list.event_meta` (called with each event) | The edition of each event as a badge |
-| `events/admin/form.html` | `events.admin.form.fields` (called with the event, `None` on create) | The edition selector |
+| Page of `shop` | Slot | What `collections` puts there |
+|----------------|------|-------------------------------|
+| `shop/list.html` | `shop.list.title`, `shop.list.hero`, `shop.list.content` | With a featured collection, the page title, the hero and its items. Without one it returns nothing and `shop` renders its own page |
+| `shop/detail.html` | `shop.detail.before_meta` (called with the item) | The collection the item belongs to |
+| `shop/admin/list.html` | `shop.admin.list.actions` | Buttons to the collections screens |
+| `shop/admin/list.html` | `shop.admin.list.item_meta` (called with each item) | The collection of each item as a badge |
+| `shop/admin/form.html` | `shop.admin.form.fields` (called with the item, `None` on create) | The collection selector |
 
 Its refinement section holds only the extension.
 
 ```toml
 [tool.splent.refinement]
-refines = "splent_feature_events"
+refines = "splent_feature_shop"
 
 [tool.splent.refinement.extends]
-models = [{ target = "Event", mixin = "EventEditionMixin" }]
+models = [{ target = "Item", mixin = "ItemCollectionMixin" }]
 ```
 
-`editions` claims no template of `events`, so another feature can add to the same pages through the same slots, and a change to the events templates needs nothing from `editions`.
+`collections` claims no template of `shop`, so another feature can add to the same pages through the same slots, and a change to the shop templates needs nothing from `collections`.
 
 ---
 

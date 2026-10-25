@@ -33,7 +33,7 @@ Every product shifts the host ports of its features by an amount derived from it
   </defs>
 
   <rect x="20" y="56" width="230" height="100" rx="10" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.45"/>
-  <text x="36" y="82" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">splent_feature_redis</text>
+  <text x="36" y="82" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">splent_feature_cache</text>
   <text x="36" y="112" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">REDIS_HOST_PORT=6380</text>
   <text x="36" y="138" font-size="12" fill="var(--fg-muted)">the feature's default</text>
 
@@ -46,8 +46,8 @@ Every product shifts the host ports of its features by an amount derived from it
   <text x="496" y="76" font-size="14" fill="var(--fg)">6380 + 591 = <tspan font-weight="700" fill="var(--fg-strong)">6971</tspan></text>
 
   <rect x="480" y="112" width="260" height="84" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="496" y="138" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">diversolab_app</text>
-  <text x="496" y="172" font-size="14" fill="var(--fg)">6380 + 125 = <tspan font-weight="700" fill="var(--fg-strong)">6505</tspan></text>
+  <text x="496" y="138" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">my_shop</text>
+  <text x="496" y="172" font-size="14" fill="var(--fg)">6380 + 702 = <tspan font-weight="700" fill="var(--fg-strong)">7082</tspan></text>
 </svg>
 <figcaption>Both products run Redis at once, each on its own host port. A port the product sets itself is used as written.</figcaption>
 </figure>
@@ -73,12 +73,12 @@ The base values in each feature's `.env.example` are never modified. Product por
 
 For `my_first_app` (offset `591`).
 
-| Feature | Variable | Base port | Adjusted port |
-|---------|----------|-----------|---------------|
-| Redis | `REDIS_HOST_PORT` | 6380 | 6971 |
-| phpMyAdmin | `PMA_HOST_PORT` | 8081 | 8672 |
-| Mailhog SMTP | `MAILHOG_SMTP_HOST_PORT` | 1025 | 1616 |
-| Mailhog UI | `MAILHOG_UI_HOST_PORT` | 8025 | 8616 |
+| Server | Variable | Base port | Adjusted port |
+|--------|----------|-----------|---------------|
+| A cache | `REDIS_HOST_PORT` | 6380 | 6971 |
+| A database UI | `DBUI_HOST_PORT` | 8081 | 8672 |
+| A mail catcher, SMTP | `MAILCATCHER_SMTP_HOST_PORT` | 1025 | 1616 |
+| A mail catcher, web UI | `MAILCATCHER_UI_HOST_PORT` | 8025 | 8616 |
 
 ```
   ports    adjusted 4 feature port(s) (+591)
@@ -89,13 +89,13 @@ For `my_first_app` (offset `591`).
 
 ## For feature authors
 
-1. Name the port variable with a `_HOST_PORT` suffix, as in `NGINX_HTTP_HOST_PORT=80`.
+1. Name the port variable with a `_HOST_PORT` suffix, as in `PROXY_HTTP_HOST_PORT=80`.
 2. Give it a base value that does not overlap common system ports, in `docker/.env.example`.
 3. Use it in the compose file.
 
    ```yaml
    ports:
-     - "${NGINX_HTTP_HOST_PORT}:80"
+     - "${PROXY_HTTP_HOST_PORT}:80"
    ```
 
 A port of its own only helps a product that runs its own copy of the feature's containers. [Features that run a server](/foundations/feature-docker-services) has the rest of that rule.

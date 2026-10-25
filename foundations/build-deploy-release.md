@@ -215,7 +215,7 @@ docker compose up -d
 | To build instead of pulling | `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` | Already the case |
 | To upgrade | `git pull`, `docker compose pull`, `docker compose up -d` | `git pull`, `docker compose up -d --build` |
 
-The database and the uploads live on named volumes, so they survive upgrades, and the app applies its migrations when it starts. The bundle names the `stable` tag, which only a release moves. To hold a server on one version, set `SPLENT_IMAGE=<image>:<version>` in `.env`. The [autodeploy](/foundations/continuous-delivery#automatic-deployment) feature keeps a server on `stable` by itself.
+The database and the uploads live on named volumes, so they survive upgrades, and the app applies its migrations when it starts. The bundle names the `stable` tag, which only a release moves. To hold a server on one version, set `SPLENT_IMAGE=<image>:<version>` in `.env`. A feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) can keep a server on `stable` by itself.
 
 ---
 
@@ -273,7 +273,7 @@ The database and the uploads live on named volumes, so they survive upgrades, an
 
 `product:release` names a version and publishes it. Before changing anything it refuses a release that a clone could not deploy, such as a product that does not validate, a pin nobody published or a `.gitignore` that leaves out the bundle. Then it runs lint and tests, bumps the version, commits the bundle for that version, and publishes the package to PyPI, the tag to the forge and the image to the registries, `<forge host>/<org>/<product>:<version>` and `:stable` by default. If a step fails, [`release:resume`](/cli/release/resume) finishes the rest without bumping the version again.
 
-Build and release do not depend on each other, and nothing here is automatic. A release does not deploy anything, unless the product includes the [autodeploy](/foundations/continuous-delivery#automatic-deployment) feature, which follows `stable`. See [`product:release`](/cli/product/release) for the checks, the channels and the credentials.
+Build and release do not depend on each other, and nothing here is automatic. A release does not deploy anything, unless the product includes a feature that [deploys it](/foundations/continuous-delivery#automatic-deployment) by following `stable`. See [`product:release`](/cli/product/release) for the checks, the channels and the credentials.
 
 ---
 

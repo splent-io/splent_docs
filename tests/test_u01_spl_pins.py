@@ -31,11 +31,10 @@ SPL_STORE = (
 SKIP_DIRS = {"_site", "vendor", ".jekyll-cache", "node_modules", ".git", "tests"}
 
 # The pages whose examples must keep pinning the sample line, so the check is
-# never vacuous.
-PAGES_WITH_SAMPLE_PIN = (
-    "foundations/sources-of-truth/uvl.md",
-    "foundations/sources-of-truth/pyproject.md",
-)
+# never vacuous. The product in the pyproject page belongs to an invented
+# line, since the docs name no feature of the catalog, so only the UVL page
+# quotes the sample line's pin.
+PAGES_WITH_SAMPLE_PIN = ("foundations/sources-of-truth/uvl.md",)
 
 TOML_BLOCK_RE = re.compile(r"^```toml[^\n]*\n(.*?)^```", re.S | re.M)
 HEADER_RE = re.compile(r"^\s*\[([^\]]+)\]\s*(?:#.*)?$")

@@ -113,10 +113,10 @@ A form class is built **once, at import time**, before any request has asked for
 </figure>
 
 ```bash
-splent feature:translate courses --extract    # source  -> messages.pot
-splent feature:translate courses --init es    # .pot    -> es/messages.po
+splent feature:translate notes --extract      # source  -> messages.pot
+splent feature:translate notes --init es      # .pot    -> es/messages.po
 # edit the .po
-splent feature:translate courses --compile    # .po     -> .mo
+splent feature:translate notes --compile      # .po     -> .mo
 ```
 
 `--init` on a locale that already exists runs `pybabel update`, which merges the new strings and keeps the translated ones.

@@ -180,7 +180,7 @@ These settings work fine unset, so no template carries them as live lines.
 | `SPLENT_IMAGE` | The image `deploy/docker-compose.yml` names, the published `stable` image when the product's releases publish one, otherwise `<product>:<version>` built from the repository | The host should run another image. Every `product:deploy` pulls a registry image it names (see [Running a published image](/cli/product/deploy#running-a-published-image)) |
 | `SPLENT_WEB_PORT` | The host port `deploy/docker-compose.yml` names for the web app | Another host port is free or expected |
 | `SPLENT_DB_PORT` | The host port `deploy/docker-compose.yml` names for the database, on loopback unless `SPLENT_DB_BIND_HOST` says otherwise | The same |
-| `MAX_CONTENT_LENGTH` | 16 MB, `0` for no limit. `splent_feature_media` raises it to its `MEDIA_MAX_UPLOAD_SIZE`, 100 MB unless the product says otherwise | Uploads must be capped at another size, larger or smaller, whatever the features ask |
+| `MAX_CONTENT_LENGTH` | 16 MB, `0` for no limit. A feature that takes uploads may raise it to a size of its own | Uploads must be capped at another size, larger or smaller, whatever the features ask |
 
 `product:build` (for `deploy/.env.example`), `product:deploy` (for `deploy/.env`) and `product:env --merge --prod` write the file through one function. After the variables, it appends every optional setting the file does not set, commented out with its explanation, so whoever edits `deploy/.env` on the server sees what exists.
 
@@ -212,13 +212,7 @@ These settings work fine unset, so no template carries them as live lines.
 # MAX_CONTENT_LENGTH=64M
 ```
 
-That is the block of a product whose releases publish an image. `SPLENT_TRUSTED_PROXIES` is missing because the scaffolded template sets it, and `SPLENT_IMAGE` because `product:build` writes it as a live `# user-tunable` line, set to the published image the autodeploy agent follows. Without a published image, the block offers it commented out.
-
-```
-# Image the web service runs instead of the one docker-compose.yml
-# names. The autodeploy feature follows it.
-# SPLENT_IMAGE=git.splent.io/<org>/<product>:stable
-```
+That is the block of a product whose releases publish an image. `SPLENT_TRUSTED_PROXIES` is missing because the scaffolded template sets it, and `SPLENT_IMAGE` because `product:build` writes it as a live `# user-tunable` line, set to the published image, the channel a feature that deploys the product follows. Without a published image, the block offers it commented out, as `# SPLENT_IMAGE=git.splent.io/<org>/<product>:stable` under the comment that explains it.
 
 An optional setting you uncomment is yours, like a `# user-tunable` key. It is written back with the marker and kept on every later deploy. So is any value of `deploy/.env` you changed. `product:deploy` records the template it merged in `deploy/.env.base` and merges three ways on the next deploy, so a value equal to that record follows the template and any other value stays. See [Environment sync strategy](/cli/product/deploy#environment-sync-strategy).
 
@@ -237,22 +231,18 @@ A `# user-tunable` key missing from `deploy/.env` counts as removed on purpose a
 | `MARIADB_PORT` | Product env, operator | Framework (database URI, `3306` when unset). The startup scripts still wait on 3306 |
 | `MARIADB_DATABASE` | Product env | Framework, migration scripts |
 | `MARIADB_USER`, `MARIADB_PASSWORD` | Product env | Framework, health checks, startup scripts |
-| `REDIS_URL` | Redis feature | Framework (session store), app code |
-| `REDIS_HOST_PORT` | Redis feature | Compose (port mapping) |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Mail feature | Mail feature (`config.py` puts them in `app.config`, `MailService` sends through them) |
+| `REDIS_URL` | A feature that runs Redis | Framework (the [task queue](/framework/tasks), when `TASKS_REDIS_URL` is empty), app code |
+| `REDIS_HOST_PORT` | A feature that runs Redis | Compose (port mapping) |
 | `RUN_DB_SEED` | Product env | `04_handle_migrations.sh`, which seeds only a database that `03_initialize_migrations.sh` found empty |
 | `SPLENT_MIGRATE_ON_START` | Operator, deploy agent | `03_initialize_migrations.sh`: `upgrade` (the default) migrates, `check` migrates nothing and refuses to start on a schema that is not at head, `off` does neither. See [Startup script integration](/framework/database#startup-script-integration) |
 | `GUNICORN_WORKERS` | Operator | Production entrypoint (default `2*nproc+1`) |
 | `GUNICORN_TIMEOUT` | Operator | Production entrypoint (default `120`) |
 | `SPLENT_TRUSTED_PROXIES` | Product env (`1` in the scaffold), operator | Framework (`ProxyFix`, HTTPS detection for HSTS and links) |
 | `SPLENT_COOKIE_SECURE` | Operator | Framework (`Secure` cookies, default `auto`, which follows the request) |
-| `SPLENT_IMAGE` | `product:build` (the published image, when there is one), operator | The deploy bundle (the web service's image), `product:deploy` (pulls it when it names a registry image), the autodeploy agent (the channel it follows) |
+| `SPLENT_IMAGE` | `product:build` (the published image, when there is one), operator | The deploy bundle (the web service's image), `product:deploy` (pulls it when it names a registry image), a feature that deploys the product (the channel it follows) |
 | `SPLENT_WEB_PORT`, `SPLENT_DB_PORT` | Operator | The deploy bundle (host ports of the web app and the database) |
 | `SPLENT_WEB_BIND_HOST`, `SPLENT_DB_BIND_HOST` | Product env (`127.0.0.1` in the scaffold), operator | Compose (the host interface each port is published on. Unset, the web app is published on every interface and the database on loopback) |
 | `MAX_CONTENT_LENGTH` | Operator | Framework (largest request body, default `16M`) |
-| `AUTH_LOGIN_MAX_ATTEMPTS`, `AUTH_LOGIN_MAX_ACCOUNT_ATTEMPTS`, `AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS`, `AUTH_LOGIN_WINDOW_SECONDS` | Auth feature (`10`, `50`, `200` and `900`), product `[tool.splent.config]` | Auth's login throttle, counted in the product's database (see [Failed logins](/cli/product/deploy#failed-logins)) |
-| `APIKEYS_MAX_LOGIN_ATTEMPTS`, `APIKEYS_MAX_ACCOUNT_ATTEMPTS`, `APIKEYS_MAX_ADDRESS_ATTEMPTS`, `APIKEYS_LOGIN_WINDOW_SECONDS` | Apikeys feature (`5`, `20`, `200` and `300`), product `[tool.splent.config]` | The throttle of `POST /api/v1/auth/tokens`, in the same table (see [API tokens](/cli/product/deploy#api-tokens)) |
-| `SESSION_FILE_DIR` | Session filesystem feature, operator | Session store (a named volume in production, see [Configuration](/framework/configuration#real-examples)) |
 | `SELENIUM_GRID_URL` | Developer, CI | Framework (E2E driver, attach to a Selenium Grid) |
 | `SELENIUM_BROWSER` | Developer, CI | Framework (E2E driver, `chrome` or `firefox`, default `chrome`) |
 | `SELENIUM_TARGET_URL` | Developer, CI | Framework (base URL for E2E tests, required with a grid) |
