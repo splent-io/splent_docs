@@ -20,7 +20,7 @@ Where SPLENT could go next. Three directions, not mutually exclusive, each with 
 | Variability | Modular features, a UVL model per line, pre-flight checks over the model, the contracts and the infrastructure |
 | Extension | Refinement between features, with service and template overrides, model extension and hook replacement |
 | Lifecycle | Install, migrate, roll back and uninstall a feature, and dev and prod deployment in one command |
-| Delivery | Multi-stage production images with health checks, CI that checks each change as a configuration of the line, feature upgrades as checked pull requests, and [autodeploy](/foundations/continuous-delivery#automatic-deployment) |
+| Delivery | Multi-stage production images with health checks, CI that checks each change as a configuration of the line, feature upgrades as checked pull requests, and [deploying as a feature of the line](/foundations/continuous-delivery#automatic-deployment) |
 | Configuration | [The configurator](/marketplace/configurator) in the marketplace validates a selection against the parsed model and emits the commands that build it |
 | Analysis | [`spl:configurations`](/cli/spl/configurations) enumerates every valid selection of a line with Flamapy. `feature:impact` shows, for the selected product, what a feature depends on, what depends on it and what would break without it |
 
@@ -38,19 +38,19 @@ SPLENT checks that a configuration is satisfiable (`product:validate`), but not 
 4. Report which configurations pass, which fail and which feature is responsible.
 
 ```
-  Configuration matrix for sample_splent_app
+  Configuration matrix for my_product
 
   #   Features                                    Unit  Integ  Func
   ------------------------------------------------------------------
-  1   auth, public, redis                          pass  pass   pass
-  2   auth, public, redis, profile                 pass  pass   pass
-  3   auth, public, redis, mail, confirmemail      pass  pass   warn
-  4   auth, public, redis, mail, reset             pass  pass   pass
-  5   auth, public, mail, profile, reset           pass  FAIL   skip
-      └─ integration: test_reset_email_flow FAILED (redis required)
+  1   notes, landing, cache                        pass  pass   pass
+  2   notes, landing, cache, reports               pass  pass   pass
+  3   notes, landing, cache, mailer, followers     pass  pass   warn
+  4   notes, landing, cache, mailer, digest        pass  pass   pass
+  5   notes, landing, mailer, reports, digest      pass  FAIL   skip
+      └─ integration: test_digest_schedule FAILED (cache required)
 
   5 configurations tested, 1 failure.
-  Root cause: splent_feature_reset requires redis at runtime (not declared in UVL).
+  Root cause: splent_feature_digest requires cache at runtime (not declared in UVL).
 ```
 
 It finds what no other tool finds, such as a dependency between features the UVL does not capture, or a conflict that appears only in some combinations. It bridges the formal model and reality, and it is publishable as an original contribution ("Automated combinatorial testing of SPL products using UVL-driven configuration sampling"), with Flamapy for sampling and SPLENT for derivation and execution.
@@ -66,14 +66,14 @@ Each product's CI checks a feature upgrade in its own pull request. What is miss
 3. Report the impact of the change.
 
 ```
-  Impact analysis for splent_feature_auth (v1.2.7 to v1.2.8)
+  Impact analysis for splent_feature_notes (v1.2.7 to v1.2.8)
 
   Product                  UVL    Contracts   Tests   Verdict
   ----------------------------------------------------------
-  sample_splent_app        pass   pass        pass    safe
-  enterprise_app           pass   warn route  skip    review
+  my_product               pass   pass        pass    safe
+  my_other_product         pass   warn route  skip    review
   research_portal          pass   pass        FAIL    broken
-    └─ test_login_redirect: expected 302, got 404 (route changed)
+    └─ test_notes_index: expected 200, got 404 (route changed)
 
   1 safe, 1 needs review, 1 broken.
 ```

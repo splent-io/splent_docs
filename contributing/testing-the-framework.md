@@ -190,9 +190,9 @@ running, the command stops and tells you to start it. The fixtures also
 need the product's test database, which is MariaDB.
 
 ```bash
-splent feature:test auth                     # Single feature, default levels
-splent feature:test auth --unit              # Unit tests only
-splent feature:test auth --integration -v    # Integration, verbose
+splent feature:test notes                    # Single feature, default levels
+splent feature:test notes --unit             # Unit tests only
+splent feature:test notes --integration -v   # Integration, verbose
 splent feature:test                          # All features
 ```
 

@@ -38,7 +38,7 @@ Pick a product line, select features with live validation against its model, and
 
 Violations are explained in plain language next to the selection (an unknown feature, two members of an `alternative` group, a required group left empty), so you never have to read UVL to fix one.
 
-The page validates by posting the selection as JSON to `/configurator/<spl>/validate`. The browser sends no CSRF token with that request, so the configurator exempts this one endpoint from the product's CSRF protection. Validation changes nothing on the server. It only computes what the selection means and the commands that build it, as the API endpoints of `spl_registry` and `apikeys` do.
+The page validates by posting the selection as JSON to `/configurator/<spl>/validate`. The browser sends no CSRF token with that request, so the configurator exempts this one endpoint from the product's CSRF protection. Validation changes nothing on the server. It only computes what the selection means and the commands that build it, as the marketplace's other read-only API endpoints do.
 
 ## The command block
 
@@ -46,11 +46,11 @@ A valid configuration ends in the command sequence, ready to copy.
 
 ```
 splent product:deselect
-splent product:create my_app --spl marketplace_spl --spl-doi <the line's DOI>
+splent product:create my_app --spl my_spl --spl-doi <the line's DOI>
 splent product:select my_app
-splent feature:install splent-io/splent_feature_settings --pinned --version <latest tag>
-splent feature:install splent-io/splent_feature_theme --pinned --version <latest tag>
-splent feature:install splent-io/splent_feature_auth --pinned --version <latest tag>
+splent feature:install splent-io/splent_feature_cache --pinned --version <latest tag>
+splent feature:install splent-io/splent_feature_landing --pinned --version <latest tag>
+splent feature:install splent-io/splent_feature_notes --pinned --version <latest tag>
 ...
 splent product:resolve
 splent product:derive --dev

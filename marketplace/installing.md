@@ -30,9 +30,9 @@ Use the marketplace from the terminal. Search the index, inspect a contract and 
 | [`feature:install`](/cli/feature/install) | Clones, registers, configures and starts the feature in the active product, resolving hard dependencies recursively |
 
 ```
-splent feature:search --requires auth
-splent feature:info signup
-splent feature:install splent-io/splent_feature_signup
+splent feature:search --requires notes
+splent feature:info reports
+splent feature:install splent-io/splent_feature_reports
 ```
 
 ## Where the index comes from

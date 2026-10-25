@@ -32,7 +32,7 @@ Turns a plain-language request into a working, tested and wired feature.
 5. Adds the feature to the SPL with `spl:add-feature`. The CLI accepts it only with no product selected, so the skill runs `product:deselect` first. It detects `=>` dependency constraints and edits the working copy `splent_spl_<name>/`, creating it from the cached model when there is none.
 6. Installs the feature into the product (`feature:add`), infers its contract (`feature:contract`), runs `db:migrate` and `db:upgrade`, and verifies with `feature:test`, `feature:xray --validate` and `product:validate`.
 
-**Example.** "add a notes feature with title and body owned by the user" produces `splent_feature_notes`, a `full` feature with a `Notes` model (a `user_id` foreign key to the auth `user` table), a CRUD service scoped to the current user, a login-protected `/notes` route, a sidebar hook, a seeder and passing tests. It is added to the SPL with a `notes => auth` constraint and migrated into the product.
+**Example.** "add a notes feature with title and body owned by the user" produces `splent_feature_notes`, a `full` feature with a `Notes` model (a `user_id` foreign key to the `user` table of the feature that owns the accounts), a CRUD service scoped to the current user, a login-protected `/notes` route, a sidebar hook, a seeder and passing tests. It is added to the SPL with a constraint on that feature and migrated into the product.
 
 ## product
 
@@ -63,7 +63,7 @@ Reproduces the problem, runs the right diagnostic, applies the smallest fix and 
 | UVL unsatisfiable | `product:validate`, `spl:deps <feature> <spl>`, `spl:configurations <spl>`. The CLI refuses the `spl:*` commands except `spl:pin` while a product is selected, so the skill runs `product:deselect` first |
 | Migrations | `db:status`, `db:migrate`, `db:rollback`, `db:reset` |
 | Env or config | `env:list`, `product:env --generate --merge` |
-| `SESSION_TYPE: null` | Adds a session feature (`splent_feature_session_filesystem` or `_redis`) |
+| `SESSION_TYPE: null` | Adds a session feature of the line, one that keeps the sessions on disk or one that keeps them in Redis |
 
 ## conventions
 

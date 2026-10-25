@@ -184,9 +184,9 @@ The contract distinguishes three kinds of feature dependency, inferred from **ho
 |------|---------------|---------------|-----------|
 | **Hard** | `requires.features` | Imports of other features, *bare* `service_proxy("XService")` calls, and `ForeignKey` references to a table another feature owns, in the feature's own code (files under `tests/` are left out). Code that breaks without the provider | Yes. `feature:install` resolves them recursively and `feature:remove` blocks removal |
 | **Soft** | `requires.features_optional` | What the code uses only when the product has it. `service_proxy(...)` or `importlib.import_module(...)` wrapped in a `try:` that tolerates the absence, `connect_signal` on another feature's signal, and `register_template_hook` into another feature's slot. Entries written by hand are kept across contract regeneration | No, shown by the marketplace as "works better with" |
-| **Manual** | `requires.features_manual` | Declared by the author for real dependencies static analysis cannot see, such as a feature that stores data through another's admin UI, or one that only gates its views with `role_required` and so needs auth. Kept across contract regeneration and merged into `requires.features` | Yes, same as hard |
+| **Manual** | `requires.features_manual` | Declared by the author for real dependencies static analysis cannot see, such as a feature that stores data through another's admin UI, or one that only gates its views with `role_required` and so needs the feature that owns the accounts. Kept across contract regeneration and merged into `requires.features` | Yes, same as hard |
 
-Call `service_proxy` bare when the feature needs the service, and wrap it in `try/except` when the feature only improves with it. The contract generator turns that choice into the marketplace's dependency graph. The marketplace's Elasticsearch upgrade and the configurator's use of `MarketplaceService` are both soft dependencies.
+Call `service_proxy` bare when the feature needs the service, and wrap it in `try/except` when the feature only improves with it. The contract generator turns that choice into the marketplace's dependency graph. The marketplace's full-text search and its configurator are both soft dependencies of this kind.
 
 ## The guardian, `check:contracts`
 

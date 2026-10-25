@@ -100,10 +100,10 @@ Commands that are just functions with no side effects (service helpers, string t
 from splent_cli.services.compose import project_name, normalize_feature_ref
 
 def test_project_name_replaces_special_chars():
-    assert project_name("splent_io/auth@v1.0", "prod") == "splent_io_auth_v1_0_prod"
+    assert project_name("splent_io/notes@v1.0", "prod") == "splent_io_notes_v1_0_prod"
 
 def test_normalize_bare_name():
-    assert normalize_feature_ref("splent_feature_auth") == "splent_io/splent_feature_auth"
+    assert normalize_feature_ref("splent_feature_notes") == "splent_io/splent_feature_notes"
 ```
 
 ### Pattern 2. Filesystem commands
@@ -120,13 +120,13 @@ def test_cache_shows_versioned_feature(tmp_path, monkeypatch):
     monkeypatch.setenv("WORKING_DIR", str(tmp_path))
 
     # Build a fake cache entry
-    cache = tmp_path / ".splent_cache" / "features" / "splent_io" / "splent_feature_auth@v1.0.0"
+    cache = tmp_path / ".splent_cache" / "features" / "splent_io" / "splent_feature_notes@v1.0.0"
     cache.mkdir(parents=True)
 
     result = CliRunner().invoke(cache_status, [])
 
     assert result.exit_code == 0
-    assert "splent_feature_auth" in result.output
+    assert "splent_feature_notes" in result.output
     assert "v1.0.0" in result.output
 ```
 
@@ -209,8 +209,8 @@ from tests.conftest import (
 make_env_file(workspace, "SPLENT_APP=my_app\nSPLENT_FORGE_TOKEN=secret\n")
 
 # Create a cache directory entry
-make_cache_entry(workspace, "splent_io", "splent_feature_auth", "v1.0.0")  # versioned
-make_cache_entry(workspace, "splent_io", "splent_feature_notes")           # editable
+make_cache_entry(workspace, "splent_io", "splent_feature_notes", "v1.0.0")  # versioned
+make_cache_entry(workspace, "splent_io", "splent_feature_reports")         # editable
 
 # SPL models: a working copy, a cache entry, and a product's DOI pin
 make_spl_working_copy(workspace, "my_spl", uvl_text)          # splent_spl_my/
