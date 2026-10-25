@@ -182,11 +182,11 @@ splent feature:release splent_feature_auth --attach
 
 1. **Checks the contract's requirements.** The contract it will write, inferred from the source and merged with what the written one keeps, must have no requirement whose version specifier is not PEP 440 (see [Version floors](/cli/feature/contract#version-floors)). Before it asks for the version, so a refusal changes nothing.
 2. **Checks the channels.** The credentials each channel needs must be set, and the [channel gate](/cli/release#the-channel-gate) proves that the forge and PyPI would accept this exact version. A new PyPI project also checks the [new-project budget](#pypi-new-project-limits).
-3. **Builds the frontend bundle**, for a feature with `assets/js/webpack.config.js`, in production mode (see [The bundle](#the-bundle)). A build that fails stops the release with nothing versioned changed. `--skip-checks` does not skip it.
+3. **Builds the frontend bundle**, for a feature with `frontend/package.json` (in the SPLENT toolchain, with its [licences and audit](#licences-and-audit) gated) or `assets/js/webpack.config.js` (legacy mode), in production mode (see [The bundle](#the-bundle)). A build or a gate that fails stops the release with nothing versioned changed. `--skip-checks` does not skip it.
 4. **Runs lint and tests**, `ruff` and [`feature:test`](/cli/feature/test), in the app [Where the tests run](#where-the-tests-run) describes, against the bundle just built. A failure stops the release with nothing changed. `--skip-checks` skips this step.
 5. **Checks the channels again**, so the verdict acted on is seconds old.
 6. **Writes the version** to `[project].version`, and nothing else. A `pyproject.toml` with no version under `[project]` is refused with `error: no version under [project] in <path>, so there is nothing to bump.`
-7. **Refreshes the contract** from the source code (see [The contract](#the-contract)) and **stages the bundle**, which `.gitignore` keeps out of every other commit.
+7. **Refreshes the contract** from the source code (see [The contract](#the-contract)) and **stages the bundle**, with `assets/meta` for a feature with `frontend/`, which `.gitignore` keeps out of every other commit.
 8. **Commits** every change of the working tree, locally.
 9. **Uploads to PyPI.** `dist/`, `build/`, `*.egg-info`, `.pytest_cache`, `__pycache__` and stray `.pyc` files are removed first, so nothing from an earlier build reaches the package.
 10. **Publishes on the forge.** It pushes `main`, creates and pushes the tag, and creates the release page. Pushes and fetches never wait for a password prompt and give up after 10 minutes (`error: the push to origin/main did not finish within 10 minutes.`).
@@ -280,6 +280,20 @@ Right after the version is written, the release rewrites `[tool.splent.contract]
 
 The rewrite keeps `description`, `category`, `tags`, `env`, `requires.features_manual`, `provides.routes_manual` and every section below the contract, such as `[tool.splent.config]`. Products and [`product:validate`](/cli/product/validate) read the released contract. A `pyproject.toml` that is not valid TOML stops the command.
 
+A feature with `frontend/` also gets `[tool.splent.contract.frontend]`, a compact projection of the `assets/meta/manifest.json` the release just built, so a tag says what its bundle ships without Node, network or wheel. It is never edited by hand: a rewrite without a manifest to project, in a clone that built nothing yet, keeps the one written.
+
+```toml
+[tool.splent.contract.frontend]
+entries  = ["my_feature"]
+peers    = {}
+shell    = {}
+provides = {}
+consumes = {}
+csp      = {}
+bundled  = { "@kurkle/color" = "0.3.4 MIT", "chart.js" = "4.5.1 MIT", "webpack" = "5.112.2 MIT" }
+manifest_sha256 = "…"
+```
+
 ```
 <path> is not valid TOML (<error>), so the contract was not rewritten. Fix the file and run the command again.
 ```
@@ -292,7 +306,7 @@ Every channel installs what the tag holds. The [cache snapshot](#the-cache-snaps
 1. **Before the tests**, it runs [`feature:compile <feature> --release`](/cli/feature/compile) with the same CLI. webpack runs in the active product's web container, also when you release from the host, in production mode (minified, no source maps unless the feature's `webpack.config.js` asks for them), into an emptied `assets/dist`, so nothing an earlier build left there ships.
 2. **Before the commit**, it adds every file of `assets/dist` to the release commit with `git add -f`. A file the build no longer writes, such as an old source map, is removed from the commit. So the tag, the sdist, the wheel and the snapshot carry the same bundle.
 
-A feature without `assets/js/webpack.config.js` has no bundle and skips both. For one that has it, a bundle that cannot be built stops the release:
+A feature with `frontend/package.json` builds in the SPLENT toolchain instead, and needs no product (see [A feature with `frontend/`](#a-feature-with-frontend)). A feature with neither file has no bundle and skips both. For a legacy one, a bundle that cannot be built stops the release:
 
 ```
   error: the frontend bundle of splent_io/splent_feature_notes was not built: feature:compile --release failed.
@@ -313,6 +327,58 @@ The same refusal names a web container that is not running, a build that took mo
 ```
 
 Once a release has committed the bundle, git tracks it, so a development build of the working copy shows it modified until the next release builds it again.
+
+#### A feature with `frontend/`
+{: #a-feature-with-frontend }
+
+The bundle of a feature that declares its dependencies in [`frontend/package.json`](/cli/feature/compile#a-feature-with-frontend) is built in the SPLENT toolchain image, the same steps whether the release starts in the CLI's container or on the host:
+
+1. **Dependencies**, with the network: `npm ci --omit=peer --ignore-scripts` from the lock, into a fresh `frontend/node_modules`, and `npm audit --omit=dev --omit=peer`.
+2. **Build**, without the network (`--network none`): production mode, into an emptied `assets/dist` and `assets/meta`, with `frontend/` and `src/` read-only.
+3. **Gates**, in the CLI: the manifest matches the files (as [`feature:compile --verify`](/cli/feature/compile#verify)), the [licences](#licences-and-audit) of what the bundle ships and the audit. Then `assets/meta/sbom.cdx.json`, a CycloneDX 1.5 SBOM of the bundle for the version being released.
+
+Any of it that fails stops the release before anything versioned changes:
+
+```
+  bundle   building assets/dist in production mode, in the SPLENT toolchain...
+  error: licence: tinymce 8.9.1 is GPL-2.0-or-later, which a LGPL-3.0-or-later feature cannot ship
+  error: the frontend bundle of splent_io/splent_feature_my_feature was not built: its gates did not pass.
+  The release tags the bundle with the code, so it does not go on without one.
+  It builds in the SPLENT toolchain image, from frontend/ (Docker runs it).
+  Try the build on its own with: splent feature:compile splent_io/splent_feature_my_feature --release
+  No version bump, no commit, no tag, no release.
+```
+
+The tests then run against that bundle, and the release commit carries `assets/dist` and `assets/meta`, the manifest, `third_party.json` and the SBOM, so the tag, the sdist, the wheel and the snapshot hold the same bytes, the licences of what they ship with them. The build is reproducible: the same sources, lock and toolchain write the same files. Before the commit the manifest is checked against the files again.
+
+The wheel carries `assets/dist` (no `.map`), `assets/meta` and the sources of `assets/js`, and the sdist also `frontend/package.json` and the lock. A file of the feature's own that `MANIFEST.in` does not take goes in `[tool.setuptools.package-data]`.
+
+#### Licences and audit
+{: #licences-and-audit }
+
+What a bundle may ship depends on the licence the feature declares in `[project].license`, since the bundle is combined with the feature's code. The gate reads the licence of every package in `assets/meta/third_party.json`, the packages webpack put in the bundle as their own `package.json` says, the toolchain's runtime included, and of what `splent.vendored` declares.
+
+| A package under | LGPL-3.0-or-later feature (any other licence takes this column) | GPL-3.0-or-later feature | AGPL-3.0 feature |
+|---|---|---|---|
+| MIT, ISC, BSD-2/3-Clause, 0BSD, Apache-2.0, Zlib, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0 | ships | ships | ships |
+| MPL-2.0, LGPL-2.1, LGPL-3.0 | ships | ships | ships |
+| GPL-2.0-or-later, GPL-3.0 | **stops** | ships | ships |
+| GPL-2.0-only | **stops** | **stops** | **stops** |
+| AGPL-3.0 | **stops** | warns | ships |
+| OFL-1.1, CC-BY-4.0 | warns | warns | warns |
+| No licence, `UNLICENSED`, `SEE LICENSE IN …`, one the gate does not know | **stops** | **stops** | **stops** |
+
+An SPDX `OR` takes the best of its options, so `(MIT OR GPL-3.0-or-later)` ships as MIT, and an `AND` the worst. A package that would stop the release ships when `splent.licenseExceptions` in `frontend/package.json` names it with a reason and an expiry that has not passed. The release warns from 30 days before it, and once it has passed the exception lets nothing through:
+
+```json
+"splent": {
+  "licenseExceptions": [
+    { "package": "some-editor", "reason": "replaced by Markdown in the next major", "expires": "2027-03-31" }
+  ]
+}
+```
+
+`npm audit` over the lock stops the release on a critical vulnerability and warns on a high one. An audit that cannot reach the registry stops it too, since the release cannot say what it ships.
 
 ### The cache snapshot
 {: #the-cache-snapshot }
@@ -336,7 +402,7 @@ An existing clone of that tag is reused. Anything else at that path stops the ru
 ## Dry run
 {: #dry-run }
 
-`--dry-run` goes through every step before the first irreversible one, then prints what a real run would do and every reason it would be refused today. It needs no credentials, and no selected product unless the feature has a [bundle](#the-bundle) to build.
+`--dry-run` goes through every step before the first irreversible one, then prints what a real run would do and every reason it would be refused today. It needs no credentials, and no selected product unless the feature has a legacy [bundle](#the-bundle) to build.
 
 ```bash
 splent feature:release splent-io/splent_feature_notes --dry-run --bump major
@@ -347,10 +413,10 @@ What it checks, in the order a real release does it.
 1. **Version.** From `<version>`, `--bump` or the wizard, which needs a terminal.
 2. **Git.** Whether the feature is a repository of its own, its `origin`, the uncommitted changes the commit would include, and a local tag that already exists.
 3. **[Channel gate](/cli/release#the-channel-gate).** The same read-only calls. Without a credential it still tells whether the repository exists on the forge and whether the PyPI name is free.
-4. **Frontend bundle.** For a feature with a webpack config, whether the product's web container is there to [build the bundle](#the-bundle) in. Nothing is built, since the build rewrites `assets/dist`. No container, or no product selected, is a refusal.
+4. **Frontend bundle.** For a feature with a webpack config, whether the product's web container is there to [build the bundle](#the-bundle) in. Nothing is built, since the build rewrites `assets/dist`. No container, or no product selected, is a refusal. For a feature with `frontend/`, whether the toolchain image is there (it is built if not); the bundle itself is built in step 7.
 5. **Lint and tests.** Both run even when the first fails, the tests where [Where the tests run](#where-the-tests-run) says, `--neutral` included. `--skip-checks` skips them.
 6. **Parameters.** The schema against the latest release tag, see [Parameters](#parameters). A breaking change without the bump it needs is a refusal.
-7. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed.
+7. **Package.** Built from a temporary copy with the new version and contract. Its metadata is checked against the expected name and version, and `twine check` runs when twine is installed. For a feature with `frontend/`, the copy is made under `.splent_cache/tmp` in the workspace, where the toolchain can mount it, and the bundle is built and gated there first, as a real release does it ([A feature with `frontend/`](#a-feature-with-frontend)): `npm ci`, `npm audit`, the production build, the manifest and the licences. Each package the bundle would ship is listed with its licence, and the package is built with the bundle and its `assets/meta`.
 
 ```
   A real release would

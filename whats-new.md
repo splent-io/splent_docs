@@ -64,6 +64,15 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.46
+
+- **A feature's own JavaScript dependencies.** A feature declares them in `frontend/package.json`, at the root of its repository, with a lock of its own, and the SPLENT toolchain image (Node 24, npm 11, webpack and the SPLENT preset, built here and named after its content) builds its bundle against its own `node_modules` and nothing of the product's. A feature without `frontend/` builds exactly as before, in legacy mode, until CLI 2.0. See [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend).
+- **`feature:compile`** builds such a feature in the toolchain, offline and without a product, writes `assets/meta/manifest.json` with what the bundle ships, watches in a container of its own, and `--verify` checks the manifest against the files and the lock. See [`feature:compile`](/cli/feature/compile).
+- **`feature:npm`** runs npm in a feature's `frontend/`, in the toolchain, with exact versions and no install script, and **`feature:frontend:init --adopt-vendor`** moves a legacy feature there, its vendored npm packages turned into dependencies. `feature:create --frontend` starts a new one with it. See [`feature:npm`](/cli/feature/npm), [`feature:frontend:init`](/cli/feature/frontend-init) and [With `--frontend`](/cli/feature/create#with---frontend).
+- **The release builds and gates the bundle.** In production mode, before the tests: a licence the feature's own does not allow, or that nobody knows, stops it unless an exception with an expiry lets it through, and so does a critical vulnerability in `npm audit`. The release commits `assets/meta` with the bundle, the licence texts and a CycloneDX SBOM, and the contract gets `[tool.splent.contract.frontend]`. `--dry-run` rehearses all of it. See [Licences and audit](/cli/feature/release#licences-and-audit).
+- **The scaffold's `base_template.html` shows what a view flashed**, in a new product and in the neutral app a feature's tests run in. See [`product:create`](/cli/product/create).
+- **`feature:contract`**: a hook slot the feature's Python opens, not only its templates, is in `extensible.hooks`. See [`feature:contract`](/cli/feature/contract).
+
 ### 1.45
 
 - **`spl:publish` with a product selected**, which it leaves selected, and a spent publishing quota named as one instead of as sign-in throttling. See [`spl:publish`](/cli/spl/publish#publishing-quotas).

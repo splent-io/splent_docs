@@ -32,7 +32,10 @@ splent feature:create splent-io/splent_feature_email_queue --type service
 # A service that runs a server of its own, such as a broker
 splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 
-# A feature with a JavaScript bundle of its own
+# A feature with a JavaScript bundle of its own, built by the SPLENT toolchain
+splent feature:create splent-io/splent_feature_charts --frontend
+
+# The same, in legacy mode, with a webpack.config.js of its own
 splent feature:create splent-io/splent_feature_charts --js
 ```
 
@@ -56,7 +59,8 @@ splent feature:add splent-io/splent_feature_billing
 |--------|-------------|
 | `--type` | `full` (default), `light`, `config` or `service`. See [Feature types](#feature-types). |
 | `--docker` | Also scaffold `docker/`, for a feature that runs a server of its own. Works with any type. |
-| `--js` | Also scaffold `assets/js/`, for a feature with a JavaScript bundle of its own. Works with any type. See [With `--js`](#with---js). |
+| `--frontend` | Also scaffold `frontend/` and `assets/js/scripts.js`, for a feature whose bundle the SPLENT toolchain builds, with npm dependencies of its own. Works with any type. Not with `--js`. See [With `--frontend`](#with---frontend). |
+| `--js` | Also scaffold `assets/js/` with a `webpack.config.js`, the legacy mode, for a feature with a JavaScript bundle of its own. Works with any type. See [With `--js`](#with---js). |
 | `--no-git` | Leave the feature without a git repository. |
 
 ---
@@ -136,10 +140,33 @@ docker/
 
 Every product that installs the feature gets its own instance of that stack. The command reminds you to replace every `CHANGEME` and then run [`check:infra`](/cli/check/infra). See [Feature Docker services](/foundations/feature-docker-services).
 
+### With `--frontend`
+{: #with---frontend }
+
+`--frontend` gives a feature of any type a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own: `package.json`, which declares the bundle and the npm packages it imports, the `.npmrc` SPLENT owns, and the entry point.
+
+```
+splent_feature_charts/
+├── frontend/
+│   ├── package.json
+│   └── .npmrc
+└── src/<namespace>/splent_feature_charts/assets/js/
+    └── scripts.js
+```
+
+There is no `webpack.config.js`: the SPLENT toolchain builds `scripts.js` into `assets/dist/charts.bundle.js` with its preset ([`feature:compile`](/cli/feature/compile)). Add a dependency with [`feature:npm`](/cli/feature/npm), which also writes `frontend/package-lock.json`.
+
+```bash
+splent feature:npm charts install chart.js@4.5.1
+splent feature:compile charts
+```
+
+`.gitignore` and `MANIFEST.in` are written in their `frontend/` variants: `assets/meta` is ignored like `assets/dist`, no `.map` ships, and the sdist carries `frontend/package.json` and the lock.
+
 ### With `--js`
 {: #with---js }
 
-`--js` adds the entry point webpack compiles into `assets/dist/<feature>.bundle.js`, and its config, to a feature of any type.
+`--js` adds the entry point webpack compiles into `assets/dist/<feature>.bundle.js`, and its config, to a feature of any type. This is the legacy mode, which compiles against the product's `node_modules` and lasts until CLI 2.0; prefer [`--frontend`](#with---frontend).
 
 ```
 src/<namespace>/splent_feature_charts/

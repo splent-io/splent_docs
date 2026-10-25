@@ -68,6 +68,18 @@ A feature declares the stylesheets and scripts it ships, and the public shell re
 - The registry, `splent_framework.assets.asset_registry`, keeps every registration of the app and hands the theme the URLs in order.
 - The set of assets follows the set of installed features, so there is no product-level list of stylesheets to keep.
 
+## A feature's bundle
+
+The registry is for what every page of a shell loads. A bundle a feature builds with [`feature:compile`](/cli/feature/compile) is loaded by the template that needs it, from `assets/dist`, with the response's nonce:
+
+```html
+{% raw %}<script type="module" src="{{ url_for('my_feature.assets', subfolder='dist', filename='my_feature.bundle.js') }}" nonce="{{ csp_nonce() }}"></script>{% endraw %}
+```
+
+An entry of type `module` in `frontend/package.json` goes in `<script type="module">`, and a classic one in a plain `<script>` (see [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend)). A stylesheet the bundle imports is built into `assets/dist/<entry>.css`, which a `<link>` loads the same way, or `register_asset` when every page needs it.
+
+The asset route serves `js/`, `css/`, `dist/` and `vendor/` only. `assets/meta`, the manifest, the licences and the SBOM of what the bundle ships, is never served, and neither is a source map, a `package.json` or a bundler's config wherever it is. A library the bundle imports from npm lives in the feature's `frontend/node_modules`, outside the package, and reaches the browser only inside the bundle: `assets/vendor` is for a file that is not an npm package.
+
 ## `register_asset`
 
 The slider ships `slider.css` and `slider.js` like this.
