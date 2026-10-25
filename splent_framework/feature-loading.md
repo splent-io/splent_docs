@@ -305,7 +305,7 @@ Nobody sets it by hand. [`feature:test`](/cli/feature/test#which-copy-is-tested)
 
 | Step | What happens |
 |------|--------------|
-| 5a. Config injection | Calls `<feature>.config.inject_config(app)` if `config.py` exists. Every key it adds or changes is traced (`app.extensions["splent_config_trace"]`), which [`product:config`](/cli/product/config) shows |
+| 5a. Config injection | Calls `<feature>.config.inject_config(app)` if `config.py` exists. Every key it adds or changes is traced (`app.extensions["splent_config_trace"]`), which [`product:config`](/cli/product/config) shows. A value weaker than what the product's `config.py` chose is put back (see [Configuration hierarchy](/framework/configuration#configuration-hierarchy)), and the keys the feature declares in `[tool.splent.config_schema]` are then resolved and typed |
 | 5b. Model extensions | For a refiner, applies the mixins in `[tool.splent.refinement.extends].models` to the base's models. Each mixin comes from the refiner's own `models` module. A mixin that cannot be imported logs a warning (`FeatureError` with `strict=True`). An attribute that collides with another refiner's or the base model's raises `FeatureError` and nothing of that mixin is applied. Applying the same mixin again is a no-op |
 | 5c. Feature init | Calls `<feature>.init_feature(app)` if present, the feature's main startup hook. It registers services, template hooks and navigation, and initializes extensions |
 | 5d. Service overrides | Logs the service overrides of a refiner. The override itself happened in 5c, when `init_feature` called `refine_service()` for a service declared in `overrides.services` |
