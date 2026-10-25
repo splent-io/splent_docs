@@ -107,6 +107,29 @@ A feature that references `User` needs auth's models imported first. The load or
 
 `db.session` is a scoped session that nothing commits for you. Flask-SQLAlchemy calls `session.remove()` when the application context ends, discarding whatever was not committed. Call `db.session.commit()` and `db.session.rollback()` explicitly, in service or repository code. `BaseRepository` already commits on `create`, `update` and `delete`.
 
+### Rows that come with a row
+
+A row that another one always brings along is made with it, never in the
+middle of the flush that saves it. A listener of `after_insert` that adds an
+object to the session, or sets a relationship, runs while the unit of work
+is executing: SQLAlchemy warns (`Session.add() ... within the execution
+stage of the flush`) and does not promise the object is saved. The `init`
+event of the model runs when the object is constructed, before any flush,
+and may fill in the constructor's keyword arguments, so the cascade of the
+relationship saves both in the same flush.
+
+```python
+# splent_feature_dataset/models.py
+@event.listens_for(DSMetaData, "init")
+def _metrics_of_new_metadata(target, args, kwargs):
+    if "ds_metrics" not in kwargs and "ds_metrics_id" not in kwargs:
+        kwargs["ds_metrics"] = DSMetrics(number_of_features=0, number_of_models=0)
+```
+
+`init` fires for objects built in Python only, not for rows loaded from the
+database or inserted with Core (a migration, a data loader), which is what
+such a default wants.
+
 ---
 
 ## MigrationManager
@@ -159,6 +182,36 @@ CREATE TABLE splent_migrations (
 | splent_feature_events | 789xyz123abc |
 
 It backs `db:status` and the other `db:*` commands. It is not the lifecycle state. `feature:status` and the migration guard of `feature:remove` and `feature:detach` read the state from `splent.manifest.json`, which `db:upgrade` and `db:rollback` keep in step with this table. A feature without a `migrations/` directory, such as `splent_feature_redis`, never appears here.
+
+### Changing a constraint an earlier revision left unnamed
+
+A first revision often lets the database name its foreign keys
+(`author_ibfk_1` in MariaDB), and a later one that makes the column
+`NOT NULL` or adds `ON DELETE CASCADE` has to drop that key first, by a name
+it did not choose. It reads the name from the database, and gives the new
+key one of its own, which the model declares too, so a database created from
+the models and one migrated to them end with the same names:
+
+```python
+def _foreign_key(table, column):
+    for key in sa.inspect(op.get_bind()).get_foreign_keys(table):
+        if key["constrained_columns"] == [column]:
+            return key["name"]
+
+
+def upgrade():
+    op.drop_constraint(_foreign_key("author", "ds_meta_data_id"), "author", type_="foreignkey")
+    op.alter_column("author", "ds_meta_data_id", existing_type=sa.Integer(), nullable=False)
+    op.create_foreign_key(
+        "fk_author_ds_meta_data_id_ds_meta_data", "author", "ds_meta_data",
+        ["ds_meta_data_id"], ["id"], ondelete="CASCADE",
+    )
+```
+
+MariaDB refuses to drop an index a foreign key stands on, so a downgrade
+drops the key before the index, and recreates the old key last.
+dataset's `dataset0007_authors` does it, and its test runs the upgrade and
+the downgrade on the tables as the revisions before it left them.
 
 ### Taking over another feature's tables
 
