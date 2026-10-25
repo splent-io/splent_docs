@@ -80,19 +80,35 @@ splent db:upgrade splent_feature_auth
 | Option | Description |
 |--------|-------------|
 | `FEATURE` | Optional. Only this feature. `auth`, `splent_feature_auth`, `splent_feature_auth@v1.2.0` and `splent-io/splent_feature_auth@v1.2.0` all name `splent_feature_auth`. |
+| `--fresh-marker PATH` | Create this file when the database had no table but `splent_migrations` before the upgrade, and remove it when it had. The product's start passes it, and seeds a fresh database on it outside production (see [Startup script integration](/framework/database#startup-script-integration)). |
+| `--lock-timeout SECONDS` | How long to wait for another `db:upgrade` migrating the same database. `600` by default. |
 
 ---
 
 ## What it does
 {: #description }
 
-1. Takes the features with a `migrations/` directory in the UVL dependency order that [`feature:order`](/cli/feature/order) shows. A feature comes after the features it depends on (`auth` before `profile`), and a refiner after the feature it refines, even when the UVL does not relate them. The declaration order in `pyproject.toml` plays no part.
-2. Runs `alembic upgrade head` for each, records the revision in `splent_migrations` and moves the feature to `migrated`. A feature without a `models` module, such as `admin` or `phpmyadmin`, is skipped silently.
-3. Moves a declared feature that ships no migrations to `migrated` too, since it has nothing to apply.
-4. Retries the features that failed, with `retrying <features> now that the rest has migrated`, as long as each pass applies something.
-5. Reports what still fails when nothing else can move, and exits 1 with `Error: Migration upgrade failed for: <features>`.
+1. Takes the migration lock of the database (see [Two replicas at once](#two-replicas-at-once)), and with `--fresh-marker` records whether the database is empty.
+2. Takes the features with a `migrations/` directory in the UVL dependency order that [`feature:order`](/cli/feature/order) shows. A feature comes after the features it depends on (`auth` before `profile`), and a refiner after the feature it refines, even when the UVL does not relate them. The declaration order in `pyproject.toml` plays no part.
+3. Runs `alembic upgrade head` for each, records the revision in `splent_migrations` and moves the feature to `migrated`. A feature without a `models` module, such as `admin` or `phpmyadmin`, is skipped silently.
+4. Moves a declared feature that ships no migrations to `migrated` too, since it has nothing to apply.
+5. Retries the features that failed, with `retrying <features> now that the rest has migrated`, as long as each pass applies something.
+6. Reports what still fails when nothing else can move, and exits 1 with `Error: Migration upgrade failed for: <features>`.
 
 The UVL order covers only the declared dependencies and the refinements. A migration may add a foreign key onto the table of a feature it does not depend on in the UVL (`slider` and `partners` both reference `media_item`), and on a fresh database it can run first and fail, hence the retry. [`db:reset`](/cli/database/reset) and `db:migrate` use the same order without it.
+
+### Two replicas at once
+{: #two-replicas-at-once }
+
+The whole upgrade holds a named lock of the database server (`GET_LOCK('splent_migrate:<database>')` on MariaDB), so two replicas that start together never run the same migration at once. The second says `another db:upgrade is migrating this database, waiting for it (lock splent_migrate:<database>)...`, waits, and then finds nothing to apply. `--fresh-marker` is decided under that lock and before anything is migrated, so only the replica that migrates an empty database finds it empty, and only that one seeds it.
+
+When the lock is not released within `--lock-timeout`, nothing is migrated and the command exits 1.
+
+```
+Error: Another db:upgrade held the migration lock splent_migrate:<database> for more than 600s. Nothing was migrated. If no other replica or command is migrating, the lock belongs to a connection that is still open: find it with SELECT IS_USED_LOCK('splent_migrate:<database>') and SHOW PROCESSLIST.
+```
+
+A database server without named locks, such as the SQLite some tests use, runs the upgrade without one.
 
 ## Special cases
 
