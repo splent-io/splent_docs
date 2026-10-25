@@ -21,7 +21,7 @@ Scaffolds a new feature at the workspace root, `<workspace>/<feature_name>/`, wi
 splent feature:create splent-io/splent_feature_billing
 
 # Infrastructure, config.py only
-splent feature:create splent-io/splent_feature_redis --type config
+splent feature:create splent-io/splent_feature_cache --type config
 
 # UI without models or migrations
 splent feature:create splent-io/splent_feature_sidebar --type light
@@ -206,7 +206,7 @@ The commit uses the identity git is configured with, `user.name` and `user.email
 
 ## Naming
 
-A feature is named for what it does, never for a product. The command refuses a name that ends in a product's brand, the name of a product in the workspace without its generic words (`uvlhub` for `uvlhub_splent`, `innosoft` for `innosoft_app`): `splent_feature_auth_uvlhub` is refused, `splent_feature_marketplace` is not, since there the brand is the whole name. What only one product wants goes in the product, its templates, seeders and `[tool.splent.config]`. What several want goes in the base feature, as a slot, a registry or a setting. [`feature:refine`](/cli/feature/refine) refuses such a refiner, and [`product:validate`](/cli/product/validate) warns about the ones a product already has.
+A feature is named for what it does, never for a product. The command refuses a name that ends in a product's brand, the name of a product in the workspace without its generic words (`acme` for `acme_app`, `lumen` for `lumen_splent`): `splent_feature_notes_acme` is refused, `splent_feature_acme` is not, since there the brand is the whole name. What only one product wants goes in the product, its templates, seeders and `[tool.splent.config]`. What several want goes in the base feature, as a slot, a registry or a setting. [`feature:refine`](/cli/feature/refine) refuses such a refiner, and [`product:validate`](/cli/product/validate) warns about the ones a product already has.
 
 ## Requirements
 

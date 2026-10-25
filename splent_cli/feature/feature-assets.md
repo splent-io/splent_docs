@@ -82,31 +82,31 @@ The asset route serves `js/`, `css/`, `dist/` and `vendor/` only. `assets/meta`,
 
 ## `register_asset`
 
-The slider ships `slider.css` and `slider.js` like this.
+A gallery that ships `gallery.css` and `gallery.js` registers them like this.
 
 ```python
 from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.services.service_locator import register_service
 
-from splent_io.splent_feature_slider.services import SliderService
+from splent_io.splent_feature_gallery.services import GalleryService
 
-slider_bp = create_blueprint(__name__)
+gallery_bp = create_blueprint(__name__)
 
 def init_feature(app):
     from splent_framework.assets.asset_registry import register_asset
 
-    register_service(app, "SliderService", SliderService)
-    register_asset("css", "slider.assets", order=100, subfolder="css", filename="slider.css")
-    register_asset("js", "slider.assets", order=100, subfolder="js", filename="slider.js")
+    register_service(app, "GalleryService", GalleryService)
+    register_asset("css", "gallery.assets", order=100, subfolder="css", filename="gallery.css")
+    register_asset("js", "gallery.assets", order=100, subfolder="js", filename="gallery.js")
 ```
 
 | Parameter  | Required | Description |
 |------------|:--------:|-------------|
 | `kind`     | yes | `"css"` or `"js"`. |
-| `endpoint` | yes | The blueprint's asset route, for instance `"slider.assets"`. |
+| `endpoint` | yes | The blueprint's asset route, for instance `"gallery.assets"`. |
 | `order`    | no  | Load order, lower first. Defaults to `100`. See [Order](#order). |
 | `shell`    | no  | Keyword only. The shell that loads it, `"public"` (the default), `"app"` or `"both"`. See [Assets per shell](/framework/menus-and-shells#assets-per-shell). |
-| `**params` | no  | `url_for` parameters for the asset route, such as `subfolder="css"` and `filename="slider.css"`. |
+| `**params` | no  | `url_for` parameters for the asset route, such as `subfolder="css"` and `filename="gallery.css"`. |
 
 A registration is idempotent. The registry keys it by `(kind, endpoint, params)`, so registering the same asset twice emits one tag. The first registration keeps its order, and registering the asset again for the other shell makes it serve both.
 
@@ -125,11 +125,11 @@ Two companion functions exist, and you rarely call them yourself.
 | Features | about 100 | in the middle |
 | Skins | about 200 | last, highest priority |
 
-A skin registers its stylesheet, `skin_<name>.css` (for instance `skin_arcade.css`), with `order=200`, so it loads after every feature's CSS and can override it. Features keep the default `100`.
+A skin registers its stylesheet, `skin_<name>.css` (for instance `skin_ocean.css`), with `order=200`, so it loads after every feature's CSS and can override it. Features keep the default `100`.
 
 ## In the theme
 
-The public shell, `public_base.html` in the theme, renders the CSS in the `<head>`.
+The public shell, the `public_base.html` a theme ships, renders the CSS in the `<head>`.
 
 ```html
 {% raw %}{% for href in get_assets('css') %}<link rel="stylesheet" href="{{ href }}">{% endfor %}{% endraw %}

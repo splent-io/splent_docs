@@ -90,7 +90,7 @@ Publishes a new version of an editable feature. It refreshes the feature's contr
 ## Example
 
 ```bash
-splent feature:release splent_feature_auth
+splent feature:release splent_feature_notes
 ```
 
 Without a version, the wizard reads the current one and offers the three bumps.
@@ -110,11 +110,11 @@ Without a version, the wizard reads the current one and offers the three bumps.
   Will release as v1.2.7
   Proceed? [y/N]: y
 
-  Releasing splent_io/splent_feature_auth v1.2.7
+  Releasing splent_io/splent_feature_notes v1.2.7
 
   Release gate (channels)
-  forge    ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
-  pypi     ready, credentials accepted, splent_feature_auth exists so this is a new version
+  forge    ready, splent-io/splent_feature_notes accepts push, tag and release as alice
+  pypi     ready, credentials accepted, splent_feature_notes exists so this is a new version
   bundle   building assets/dist in production mode...
   bundle   built, 2 file(s) in assets/dist
 
@@ -125,8 +125,8 @@ Without a version, the wizard reads the current one and offers the three bumps.
   checks   tests OK
 
   Re-checking the channels, right before publishing
-  forge    ready, splent-io/splent_feature_auth accepts push, tag and release as drorganvidez
-  pypi     ready, credentials accepted, splent_feature_auth exists so this is a new version
+  forge    ready, splent-io/splent_feature_notes accepts push, tag and release as alice
+  pypi     ready, credentials accepted, splent_feature_notes exists so this is a new version
 
   version  1.2.7 written to pyproject.toml
   contract updating from source code...
@@ -139,30 +139,30 @@ Without a version, the wizard reads the current one and offers the three bumps.
   push     origin/main updated
   tag      v1.2.7 created
   tag      v1.2.7 pushed to origin
-  forge    release created https://git.splent.io/splent-io/splent_feature_auth/releases/tag/v1.2.7
-  snapshot cloning splent_feature_auth@v1.2.7...
-  snapshot /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.2.7 (read-only)
+  forge    release created https://git.splent.io/splent-io/splent_feature_notes/releases/tag/v1.2.7
+  snapshot cloning splent_feature_notes@v1.2.7...
+  snapshot /workspace/.splent_cache/features/splent_io/splent_feature_notes@v1.2.7 (read-only)
 
   index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
-  splent_io/splent_feature_auth v1.2.7 released.
+  splent_io/splent_feature_notes v1.2.7 released.
 
 
-  Attach splent_feature_auth@v1.2.7 to my_first_app? [Y/n]:
+  Attach splent_feature_notes@v1.2.7 to my_first_app? [Y/n]:
 ```
 
 To skip the wizard, name the version or the bump. With `--attach` the new version is pinned in the active product without asking.
 
 ```bash
-splent feature:release splent_feature_auth v1.2.7
-splent feature:release splent_feature_auth --bump patch
-splent feature:release splent_feature_auth --attach
+splent feature:release splent_feature_notes v1.2.7
+splent feature:release splent_feature_notes --bump patch
+splent feature:release splent_feature_notes --attach
 ```
 
 ## Options
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | The feature, `splent_feature_auth` or `splent-io/splent_feature_auth`. See [Feature reference](#feature-reference). |
+| `<feature_name>` | The feature, `splent_feature_notes` or `splent-io/splent_feature_notes`. See [Feature reference](#feature-reference). |
 | `<version>` | The version to release, such as `v1.2.7`. Without it, the wizard runs. |
 | `--bump` | `patch`, `minor` or `major`. Bumps the current version without asking, for scripts and CI. Not together with `<version>`. |
 | `--dry-run` | Rehearse the release and change nothing. See [Dry run](#dry-run). |
@@ -206,19 +206,18 @@ The gate runs the tests of the working copy being released. Where depends on the
 | declares the feature | In the product's app. A failure stops the release | In a neutral app, which gates the release. Then in the product's app, as a check that never stops it |
 | does not declare it | In a neutral app, which gates the release | The same |
 
-The [neutral app](/cli/feature/test#the-neutral-app) holds the framework, the feature, the newest releases of what it requires and of what its tests import, the platform every product has (a session store, auth, the theme) and their default configuration, and nothing of the product but its test database. So a feature of the catalogue that the product does not use can be released from it, and a template, an error handler or a setting of the product no longer stops the release of a feature other products use.
+The [neutral app](/cli/feature/test#the-neutral-app) holds the framework, the feature, the newest releases of what it requires and of what its tests import, the platform every product has (a session store, the accounts, a theme) and their default configuration, and nothing of the product but its test database. So a feature of the catalogue that the product does not use can be released from it, and a template, an error handler or a setting of the product no longer stops the release of a feature other products use.
 
 ```
   checks   tests...
-  splent_feature_recaptcha is not declared in uvlhub_splent, so its tests run in a neutral app.
+  splent_feature_card_payments is not declared in my_product, so its tests run in a neutral app.
   Neutral app: the framework, these features and their default configuration.
-  Nothing of uvlhub_splent reaches it but its test database.
-    splent_feature_session_filesystem  v1.2.0        platform: where the sessions live
-    splent_feature_auth                v1.22.0       platform: who is signed in
-    splent_feature_settings            v0.5.0        required by recaptcha
-    splent_feature_theme               v0.14.0       platform: the shells and the error pages
-    splent_feature_captcha             v0.1.0        required by recaptcha
-    splent_feature_recaptcha           working copy  under test
+  Nothing of my_product reaches it but its test database.
+    splent_feature_sessions_on_disk    v1.2.0        platform: where the sessions live
+    splent_feature_accounts            v1.22.0       platform: who is signed in
+    splent_feature_my_theme            v0.14.0       platform: the shells and the error pages
+    splent_feature_shop                v0.5.0        required by card_payments
+    splent_feature_card_payments       working copy  under test
   ...
   checks   tests OK
 ```
@@ -227,7 +226,7 @@ With `--neutral` and a product that declares the feature, the product's run come
 
 ```
   checks   tests in my_first_app too, as a check that does not block...
-  warning: the tests of splent_feature_media pass in the neutral app and fail in my_first_app.
+  warning: the tests of splent_feature_gallery pass in the neutral app and fail in my_first_app.
            The release goes on: the difference is my_first_app's (a template, a setting,
            an error handler of its own, the versions it pins). Look at my_first_app before it
            pins this release.
@@ -256,8 +255,8 @@ Once the version is known, and before anything is bumped, the release compares t
 | A key added, a range widened, a choice added, a default, label or help changed | No |
 
 ```
-  error: since v1.4.0 the parameters of splent_feature_media changed in a way that breaks a product that sets them:
-     MEDIA_GALLERY_VIEW no longer accepts mosaic
+  error: since v1.4.0 the parameters of splent_feature_gallery changed in a way that breaks a product that sets them:
+     GALLERY_VIEW no longer accepts mosaic
      v1.5.0 keeps the major version of v1.4.0. Release it with --bump major, or keep the old declaration compatible.
   Nothing was changed. No version bump, no commit, no tag, no release.
 ```
