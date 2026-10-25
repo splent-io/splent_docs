@@ -13,7 +13,8 @@
 # document no command. tests/test_command_index.py applies the same rule.
 #
 # Each entry's summary is the page's lead, the first paragraph under its
-# heading.
+# heading. A link in it to an anchor of its own page (#the-neutral-app) is
+# made to point at that page, since on the index it would point at the index.
 #
 # The result lands in site.data.command_index:
 #   commands      splent commands grouped by initial, [{letter, commands}]
@@ -36,7 +37,7 @@ module SplentDocs
         next unless page.relative_path.start_with?("splent_cli/")
         next if page.data["has_children"]
 
-        summary = lead(page.content)
+        summary = lead(page.content, page.url)
         names(page).each do |name|
           if claimed.key?(name)
             Jekyll.logger.warn "Command index:",
@@ -71,15 +72,16 @@ module SplentDocs
 
     # The first paragraph after the page's `# heading`, skipping the kramdown
     # attribute lines ({: .no_toc }) that follow it. Pipes are escaped so the
-    # summary can sit in a table cell.
-    def lead(content)
+    # summary can sit in a table cell, and a link to an anchor of the page
+    # gets the page's URL in front.
+    def lead(content, url)
       lines = content.lines.map(&:rstrip)
       start = lines.index { |l| l.start_with?("# ") }
       return "" unless start
 
       rest = lines[(start + 1)..].drop_while { |l| l.empty? || l.start_with?("{:") }
       paragraph = rest.take_while { |l| !l.empty? && !l.start_with?("{:") && l != "---" }
-      paragraph.join(" ").gsub("|", "\\|")
+      paragraph.join(" ").gsub("|", "\\|").gsub("](#") { "](#{url}#" }
     end
   end
 end
