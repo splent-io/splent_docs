@@ -115,6 +115,18 @@ Composition is the default. Your feature has its own models, routes and template
 - **Hook slots.** The base renders `get_template_hooks("events.detail.before_meta")` or `render_template_hooks("events.list.hero")`, and your feature registers a callback with `register_template_hook`. Hooks are additive, so any number of features can fill one slot. See [Template hooks](/foundations/extensibility/template-hooks).
 - **Services.** `service_proxy("EventsService")` gives you the base's service, refined or not. Wrap the call in `try` when the other feature is optional, and the contract lists it under `features_optional`.
 - **Signals.** `connect_signal` reacts to what the base emits without the base knowing who listens.
+- **Registries.** The base keeps a registry in a module of its own and reads it while serving, and your feature fills it from its `init_feature`. explore's search narrows and orders by what `facets.register_facet` and `register_sort` hold, statistics' dashboard shows what `slots.register_kpi`, `register_top`, `register_section` and `register_export` hold, and in uvlhub uvl, factlabel and rating fill them, so neither base names an artifact type. Import the registry by name inside a `try` that tolerates its absence, and check for the function a release added, so your feature works with the base, without it, and with an older release of it:
+
+  ```python
+  def init_feature(app):
+      try:
+          slots = importlib.import_module("splent_io.splent_feature_statistics.slots")
+      except ImportError:
+          return  # no statistics in this product
+      slots.register_kpi("feature_models", _l("Feature models"), count, home=True)
+  ```
+
+  The contract lists the base under `features_optional`, and the model needs no constraint between the two: a registry is a module, filled whichever feature loads first.
 
 Composition needs no refinement section and cannot collide with another feature that composes the same base. `events` filling `home.section` on the `public` homepage is composition, and so is everything `editions` adds to the events pages.
 
