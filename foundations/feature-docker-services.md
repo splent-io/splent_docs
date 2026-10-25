@@ -141,6 +141,8 @@ networks:
 
 The key stays `splent_network`, so nothing that references it changes. `product:env --merge` writes `SPLENT_NETWORK=<product>_network` into the merged env, and `product:up` creates the network before the first container starts. The product's database is reachable only from its own network too.
 
+The CLI's container joins the selected product's network whenever it builds that product's app, and leaves the other products' networks. A command for another product than the selected one ([`SPLENT_APP=<product> splent ...`](/cli/product/select#another-product-for-one-command)) leaves it where it is, and the commands of that product that need its services run in its web container.
+
 The deploy bundle drops every network a compose file declares `external`, this one included. Its services meet on the network Compose creates for the project, `<product>_deploy_default`, so a host creates nothing beforehand and production never shares a network with the development stack of the same product. The CLI joins that network when it builds the production app.
 
 ### The env file it reads

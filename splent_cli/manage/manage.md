@@ -100,7 +100,7 @@ The `.env` sits at the workspace root, one level above `splent_cli/`. It is a co
 |----------|--------|---------|
 | `WORKING_DIR` | template | The workspace path inside the container, always `/workspace` |
 | `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | The same folder on the host, which product containers bind-mount through the Docker socket |
-| `SPLENT_APP` | `splent product:select` | The active product. Unset means detached mode |
+| `SPLENT_APP` | `splent product:select` | The selected product, which every command uses unless it is given another one (`SPLENT_APP=<name> splent <command>`, see [Another product for one command](/cli/product/select#another-product-for-one-command)). Unset means detached mode |
 | `SPLENT_ENV` | `splent product:up`, `splent product:deploy` | `dev` or `prod`. Those commands write it into the product's `docker/.env`, which the CLI loads while a product is selected. Optional here, `dev` by default |
 | `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN` | you, or `splent env:set forge` | Credentials to clone and release features over HTTPS. When unset they fall back to `GITHUB_USER` and `GITHUB_TOKEN` |
 | `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API` | you, optional | The forge that hosts the features. Empty means `git.splent.io`, SSH on port 2223. Set them for another Forgejo, Gitea or `github.com` |

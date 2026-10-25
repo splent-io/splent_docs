@@ -14,7 +14,7 @@ Scaffolds a new product in the workspace, with its Docker files, scripts, `src/`
 
 {: .warning }
 > `product:create` only writes the scaffold. To get a running product, run these next.
-> 1. `product:select` makes it the active product.
+> 1. `product:select` makes it the active product, or `SPLENT_APP=<product_name> splent <command>` names it for each command and leaves the selection alone (see [Another product for one command](/cli/product/select#another-product-for-one-command)).
 > 2. `product:configure` chooses its features.
 > 3. `product:resolve` links them.
 > 4. `product:derive --dev` builds and starts it (images, database, migrations, server).
@@ -36,6 +36,7 @@ The name must be unique in the workspace and a lowercase Python identifier (lett
 | `--spl NAME` | The SPL model to derive from. Without it, the command lists the models the workspace knows and asks. |
 | `--spl-doi DOI` | The DOI of a model this workspace has never seen, recorded in `[tool.splent.spl_model]`. A DOI other than the one the workspace knows records only that DOI and the mirror, and inherits no version, file or concept DOI from another deposit. |
 | `--force` | Replace an existing product. The old tree is moved aside and deleted only once the new one is written, so a failure puts it back. See [Special cases](#special-cases). |
+| `--no-select` | Create the product while another one is selected, and leave that one selected. The workspace `.env` is not written. |
 | `--features-file PATH` | Accepted and ignored. |
 
 ---
@@ -197,6 +198,12 @@ A new product has no features yet, so its tests job starts with the database alo
 
 ## Special cases
 
+- **A product is selected.** Without `--no-select` the command stops, so a product is not created by mistake while you work on another, and nothing is written.
+  ```
+    A product is currently selected: <product>
+    Run: splent product:deselect
+    Or pass --no-select to create it and leave the selection as it is.
+  ```
 - **The directory exists.** Without `--force` the command stops with `The product '<name>' already exists at <path>. Use --force to overwrite it.`
 - **`--force` on something that is not a product.** Only a directory whose `pyproject.toml` has `[tool.splent]` and no `[tool.splent.contract]` is replaced, and the names of SPLENT repositories (`splent_framework`, `splent_cli`, `splent_docs`, `splent_feature_*`, `splent_spl_*`) are refused. Nothing is changed.
   ```
@@ -209,7 +216,7 @@ A new product has no features yet, so its tests job starts with the database alo
 
 ## Requirements
 
-- **Detached mode.** Run `splent product:deselect` first.
+- **Detached mode, or `--no-select`.** The command never selects the product it creates. Without `--no-select` no product may be selected, so run `splent product:deselect` first, or `SPLENT_APP= splent product:create <product_name>` to run it detached once.
 
 ## See also
 

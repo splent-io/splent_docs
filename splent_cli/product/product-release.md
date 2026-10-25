@@ -168,7 +168,7 @@ splent product:release v1.0.4 --product other_app
 | Option | Description |
 |--------|-------------|
 | `<version>` | The version to release, such as `v1.2.1`. Without it the semver wizard asks. |
-| `--product NAME` | Release this product instead of `SPLENT_APP`. A product must still be selected. |
+| `--product NAME` | Release this product instead of the active one, with or without a selected product. |
 | `--skip-checks` | Skip lint and tests, for emergencies. The channel gate still runs. |
 | `--no-pypi` | Do not publish to PyPI. The product will not exist there for this version. Asks you to confirm. |
 | `--no-forge` | Push nothing to the forge. The commit and the tag stay on this machine. Asks you to confirm. `--no-github` means the same. |
@@ -342,7 +342,7 @@ Every registry gets `stable` beside the version, and `stable` moves only when a 
 
 ## Requirements
 
-A product must be selected, even with `--product`.
+A selected product, or `--product`.
 
 | Variable | Required | Description |
 |----------|----------|-------------|

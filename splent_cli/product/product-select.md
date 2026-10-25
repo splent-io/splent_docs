@@ -34,6 +34,50 @@ splent product:select sample_splent_app --shell
 
 ---
 
+## Another product for one command
+{: #another-product-for-one-command }
+
+Selecting changes the product of every command, agent and release gate of the workspace at once. To work on a second product without that, give the product to the command itself.
+
+```bash
+SPLENT_APP=filehub_splent splent product:validate
+```
+
+Every command resolves the active product by the same rule.
+
+1. The command's own option, where it has one: `product:test --product` and `product:release --product`.
+2. `SPLENT_APP` in the command's environment.
+3. `SPLENT_APP` in the workspace `.env`, which `product:select` writes.
+
+Nothing is written to `.env`, so every other command keeps the selected product. `SPLENT_APP=`, set and empty, runs one command detached, for example `SPLENT_APP= splent spl:list` with a product selected. `unset SPLENT_APP` does not, because with nothing in the environment the `.env` decides.
+
+When the shell loads the workspace `.env` first, put the override after it.
+
+```bash
+set -a && . ./.env && set +a && SPLENT_APP=filehub_splent splent product:validate
+```
+
+An override is only one when it names another product than the `.env`, so `SPLENT_APP=<selected product>` changes nothing.
+
+### What stays with the selected product
+
+The CLI's container is shared by every command of the workspace and stays on the selected product's [network](/foundations/feature-docker-services#a-network-per-product), whatever product a command works on. Moving it would take the selected product's database and servers away from whatever is running for that product, a release gate included. So a command that reaches the product's services from the CLI, `db:*` or a feature's own command such as `feature:mail check`, runs in the other product's web container (`<product>_web`), as `feature:test` always does. Start the product first, with `product:up --dev` or `product:derive --dev` and the same override. `db:migrate` run there writes the migration unformatted, because the product's image has no ruff, so run `ruff format` on it from the CLI.
+
+### A second product, from scratch
+
+```bash
+splent product:create filehub_splent --spl openhubs --no-select
+SPLENT_APP=filehub_splent splent product:configure
+SPLENT_APP=filehub_splent splent product:validate
+SPLENT_APP=filehub_splent splent product:derive --dev
+SPLENT_APP=filehub_splent splent product:port
+splent product:test --product filehub_splent
+```
+
+[`product:create --no-select`](/cli/product/create) creates it while another product is selected. Its ports come from its own name ([port offset](/foundations/port-offset)), so both products run at once, each on its own network and with its own containers.
+
+---
+
 ## Errors
 
 The name must be a product folder of the workspace, in lowercase letters, digits and underscores (the rule of `product:create`), with a `pyproject.toml` that has a `[tool.splent]` table. Otherwise the command exits 1.

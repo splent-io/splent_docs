@@ -65,7 +65,7 @@ product:up --dev                    →  start Docker Compose services
 product:run --dev                   →  execute the entrypoint inside the container
 ```
 
-Every command above works on the selected product and stops with `SPLENT_APP not set` without one. Detached mode (`product:deselect`) is only for `product:create` and the `spl:*` commands, except `spl:pin`, which works on the selected product.
+Every command above works on the selected product and stops with `SPLENT_APP not set` without one. `SPLENT_APP=<name> splent <command>` runs one command on another product and leaves the selection alone (see [Another product for one command](/cli/product/select#another-product-for-one-command)). Detached mode (`product:deselect`) is only for `product:create` and the `spl:*` commands, except `spl:pin`, which works on the selected product.
 
 ---
 
