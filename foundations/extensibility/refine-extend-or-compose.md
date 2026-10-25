@@ -128,6 +128,10 @@ Composition is the default. Your feature has its own models, routes and template
 
   The contract lists the base under `features_optional`, and the model needs no constraint between the two: a registry is a module, filled whichever feature loads first.
 
+  The same goes for what an account's owner takes away. auth's `account_data.register_account_exporter(key, fn)` adds `fn(user)` to the JSON file My account hands its owner at `/account/export`, under `key`; profile adds `profile` this way, and a feature that keeps something of the person adds its own part without auth knowing it.
+
+- **Declarations read as data.** A view can say what it is without importing whoever reads it. apidocs builds the product's OpenAPI 3.1 document from the url_map and from an `openapi` attribute on each view, an operation as a plain dict (`api_search.openapi = {"tags": ["Search"], ...}`), so a feature documents its API whether or not the product installs apidocs.
+
 Composition needs no refinement section and cannot collide with another feature that composes the same base. `events` filling `home.section` on the `public` homepage is composition, and so is everything `editions` adds to the events pages.
 
 ---

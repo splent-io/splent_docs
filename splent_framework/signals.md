@@ -225,7 +225,7 @@ A login with the right password on an account that is not open says why. With a 
 
 ### `user-deleting`
 
-`user-deleting` is sent while an account is being deleted, before the row goes, with `user` and `session`. Auth sends it from a `before_flush` listener on the database session, so it covers every way an account is deleted (the accounts screen, the admin panel's generic CRUD, the terminal). A bulk `query.delete()` bypasses the session and is not announced.
+`user-deleting` is sent while an account is being deleted, before the row goes, with `user` and `session`. Auth sends it from a `before_flush` listener on the database session, so it covers every way an account is deleted (the accounts screen, the admin panel's generic CRUD, the terminal, and, from auth 1.27, its owner on My account at `/account/delete`). A bulk `query.delete()` bypasses the session and is not announced.
 
 A feature with rows pointing at the account removes them through that `session`, with `session.delete(row)` and never a commit. They go in the same transaction as the account, and if the database still refuses the deletion, everything rolls back. `splent_feature_apikeys` deletes the account's tokens this way.
 
@@ -249,6 +249,8 @@ Deactivate the account instead, or remove those records first.
 ```
 
 The admin panel's generic delete gives the same advice for any record with an `active` column. Deactivating keeps the account's records readable, which is what most cases want.
+
+An owner deleting their own account is told, without the table, that part of what they published has to stay, and nothing is deleted. The only administrator left switched on cannot delete itself (`LastAdministrator`), and `AUTH_SELF_DELETION = false` takes the page away. Every refusal of auth's service is a class of `splent_feature_auth.errors` (`EmailTaken`, `WrongPassword`, `AccountInUseError`...): a `ValueError` with a `code` and a message that reads in the request's language with `str(exc)`.
 
 ### `user-password-changed`, `user-disabled` and `user-enabled`
 
