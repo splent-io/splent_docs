@@ -21,11 +21,12 @@ import re
 from pathlib import Path
 
 import pytest
+import workspace
 
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
 SPL_STORE = (
-    DOCS_ROOT.parent / "splent_cli" / "src" / "splent_cli" / "services" / "spl_store.py"
+    workspace.WORKSPACE / "splent_cli" / "src" / "splent_cli" / "services" / "spl_store.py"
 )
 SKIP_DIRS = {"_site", "vendor", ".jekyll-cache", "node_modules", ".git", "tests"}
 

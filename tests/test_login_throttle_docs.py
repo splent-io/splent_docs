@@ -23,10 +23,11 @@ import tomllib
 from pathlib import Path
 
 import pytest
+import workspace
 
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
-WORKSPACE = DOCS_ROOT.parent
+WORKSPACE = workspace.WORKSPACE
 
 AUTH = WORKSPACE / "splent_feature_auth"
 APIKEYS = WORKSPACE / "splent_feature_apikeys"

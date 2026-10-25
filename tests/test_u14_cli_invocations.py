@@ -22,7 +22,7 @@ a ``#`` or after a run of three spaces is a comment or the description
 column of printed help, not an argument. The roadmap describes commands that
 do not exist yet, so it is not read. Feature-contributed groups such as ``feature:mail`` only exist at
 runtime, so ``feature:<short>`` is accepted when ``splent_feature_<short>``
-exists in the workspace. A product's own commands (``product:<name>``) only
+exists in the workspace, or when a page names that package. A product's own commands (``product:<name>``) only
 exist at runtime too, so one is accepted on a page whose code declares it
 with ``click.command("<name>")``.
 
@@ -32,7 +32,9 @@ parses the arguments, and the command callbacks, where the product and mode
 guards live, never run.
 
 A second test reads each reference page's Usage section and checks that every
-``--flag`` it documents exists on the command the page documents.
+``--flag`` it documents exists on the command the page documents, and a
+third checks the reverse: every option of the command, but the hidden ones,
+is named on its page.
 """
 
 from __future__ import annotations
@@ -47,11 +49,12 @@ from pathlib import Path
 
 import pytest
 
+import workspace
 from test_command_index import index_entries
 from test_docs_links import PAGES
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
-WORKSPACE = DOCS_ROOT.parent
+WORKSPACE = workspace.WORKSPACE
 CLI_SRC = WORKSPACE / "splent_cli" / "src"
 
 needs_cli = pytest.mark.skipif(
@@ -205,8 +208,16 @@ for argv in request["invocations"]:
         answers["invocations"].append(["error", repr(e)])
     else:
         answers["invocations"].append(["ok", ""])
+answers["visible"] = {}
 for name, cmd in cli.commands.items():
     answers["commands"][name] = params(cmd)
+    answers["visible"][name] = sorted(
+        opt
+        for p in cmd.params
+        if isinstance(p, click.Option) and not p.hidden
+        for opt in [*p.opts, *p.secondary_opts]
+        if opt.startswith("--")
+    )
 json.dump(answers, open(sys.argv[2], "w"))
 """
 
@@ -231,16 +242,27 @@ def parsed(tmp_path_factory):
     if result.returncode != 0 or not answer.exists():
         pytest.fail(f"could not load the CLI\n{result.stderr[-3000:]}")
     data = json.loads(answer.read_text())
-    return invocations, data["invocations"], data["commands"]
+    return invocations, data["invocations"], data["commands"], data["visible"]
+
+
+#: The feature packages the pages name, splent_feature_<short>: features the
+#: docs know of, whose groups count where the features themselves are not
+#: in reach (the CI checks out the CLI and the framework, not the features).
+NAMED_PACKAGES = {
+    match
+    for page in PAGES
+    for match in re.findall(r"splent_feature_[a-z0-9_]+", page.body)
+} | {str(page.front.get("feature", "")) for page in PAGES}
 
 
 def _feature_group_exists(name: str) -> bool:
-    """feature:<short> is a group the feature contributes at runtime."""
+    """feature:<short> is a group the feature contributes at runtime: one
+    the workspace has, or one the docs name the package of."""
     if not name.startswith("feature:"):
         return False
     short = name.split(":", 1)[1]
     package = f"splent_feature_{short}"
-    if (WORKSPACE / package).is_dir():
+    if (WORKSPACE / package).is_dir() or package in NAMED_PACKAGES:
         return True
     cache = WORKSPACE / ".splent_cache" / "features"
     return cache.is_dir() and any(cache.glob(f"*/{package}*"))
@@ -267,7 +289,7 @@ def test_invocations_were_found():
 
 @needs_cli
 def test_documented_invocations_parse(parsed):
-    invocations, answers, _ = parsed
+    invocations, answers, _, _ = parsed
     problems = []
     for (page, line, argv, complete), (kind, message) in zip(invocations, answers):
         if kind == "ok":
@@ -322,7 +344,7 @@ def _accepted(flag: str, known: set[str]) -> bool:
 
 @needs_cli
 def test_usage_flags_exist_on_the_command(parsed):
-    _, _, commands = parsed
+    _, _, commands, _ = parsed
     by_page: dict[str, set[str]] = {}
     for name, page in index_entries():
         if name.startswith("make "):
@@ -343,6 +365,32 @@ def test_usage_flags_exist_on_the_command(parsed):
                 problems.append(f"{page}  {flag}  (not an option of {owner})")
     assert not problems, (
         "Usage sections that document options the command lacks\n"
+        + "\n".join(problems)
+    )
+
+
+@needs_cli
+def test_every_option_of_a_command_is_on_its_page(parsed):
+    """The other way round: an option the command has and its page never
+    names is one a reader cannot find. Hidden options (kept for old scripts)
+    and --help are not asked for."""
+    _, _, _, visible = parsed
+    problems = []
+    for name, page in index_entries():
+        if name.startswith("make ") or name not in visible or page not in BODIES:
+            continue
+        body = BODIES[page]
+        named = set(FLAG_RE.findall(body))
+        for option in visible[name]:
+            if option == "--help" or option in named:
+                continue
+            # --x/--no-x is one option, named by either of its spellings.
+            positive = f"--{option[5:]}" if option.startswith("--no-") else None
+            if positive and positive in named:
+                continue
+            problems.append(f"{page}  {option}  (an option of {name})")
+    assert not problems, (
+        "options the CLI has that their command's page never names\n"
         + "\n".join(problems)
     )
 

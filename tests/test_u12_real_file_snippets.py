@@ -33,10 +33,11 @@ import re
 from pathlib import Path
 
 import pytest
+import workspace
 
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
-WORKSPACE = DOCS_ROOT.parent
+WORKSPACE = workspace.WORKSPACE
 PAGES_DIR = DOCS_ROOT / "splent_framework"
 
 #: Samples that mirror the tutorial's feature rather than the shipped one.

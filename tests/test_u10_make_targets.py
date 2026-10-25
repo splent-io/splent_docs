@@ -21,11 +21,12 @@ import re
 from pathlib import Path
 
 import pytest
+import workspace
 
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
 MANAGE_PAGES = DOCS_ROOT / "splent_cli" / "manage"
-CLI_REPO = DOCS_ROOT.parent / "splent_cli"
+CLI_REPO = workspace.WORKSPACE / "splent_cli"
 MAKEFILES = [CLI_REPO / "Makefile", *sorted((CLI_REPO / "makefiles").glob("Makefile.*"))]
 
 # The same pattern the help target greps for.

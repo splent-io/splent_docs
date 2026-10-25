@@ -22,9 +22,10 @@ from pathlib import Path
 import pytest
 
 from test_docs_links import PAGES
+import workspace
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
-WORKSPACE = DOCS_ROOT.parent
+WORKSPACE = workspace.WORKSPACE
 
 CATALOG = [p for p in PAGES if p.rel.startswith("catalog/") and p.front.get("feature")]
 PARAM_ROW_RE = re.compile(r"^\|\s*`([A-Z][A-Z0-9_]*)`\s*\|", re.M)

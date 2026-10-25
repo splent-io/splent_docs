@@ -19,11 +19,12 @@ import re
 from pathlib import Path
 
 import pytest
+import workspace
 
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
 CLI_PAGES = DOCS_ROOT / "splent_cli"
-CLI_COMMANDS_DIR = DOCS_ROOT.parent / "splent_cli" / "src" / "splent_cli" / "commands"
+CLI_COMMANDS_DIR = workspace.WORKSPACE / "splent_cli" / "src" / "splent_cli" / "commands"
 
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 COMMAND_TITLE_RE = re.compile(r"\A[a-z][a-z-]*(?::[a-z-]+)+\Z")

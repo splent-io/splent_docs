@@ -19,10 +19,11 @@ import re
 from pathlib import Path
 
 import pytest
+import workspace
 
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
-WORKSPACE = DOCS_ROOT.parent
+WORKSPACE = workspace.WORKSPACE
 
 PRODUCT_BASE = (
     WORKSPACE
@@ -46,8 +47,10 @@ PUBLIC_BASE = (
 TEMPLATE_SYSTEM = DOCS_ROOT / "splent_framework" / "template-system.md"
 THEME_SYSTEM = DOCS_ROOT / "splent_framework" / "theme-system.md"
 
+# A shell may draw a slot through a macro of its own, slot("..."), as the
+# scaffold's and uvlhub's do.
 HOOK_CALL_RE = re.compile(
-    r"""(?:get_template_hooks|render_template_hooks)\(\s*["']([^"']+)["']\s*\)"""
+    r"""(?:get_template_hooks|render_template_hooks|\bslot)\(\s*["']([^"']+)["']\s*\)"""
 )
 ROW_SLOT_RE = re.compile(r"^\|\s*`(layout\.[A-Za-z0-9_.]+)`\s*\|", re.M)
 WORDS = {

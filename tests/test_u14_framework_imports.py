@@ -23,9 +23,10 @@ from pathlib import Path
 import pytest
 
 from test_docs_links import PAGES
+import workspace
 
 DOCS_ROOT = Path(__file__).resolve().parent.parent
-FW_SRC = DOCS_ROOT.parent / "splent_framework" / "src"
+FW_SRC = workspace.WORKSPACE / "splent_framework" / "src"
 
 needs_framework = pytest.mark.skipif(
     not (FW_SRC / "splent_framework" / "__init__.py").is_file(),
