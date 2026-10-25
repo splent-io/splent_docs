@@ -110,9 +110,9 @@ hooks = [
 |------|--------------------|-------------|
 | `layout.head.css` | `<head>` | Feature CSS |
 | `layout.sidebar.top` | Sidebar, above the first section | Home link |
-| `layout.anonymous_sidebar` | Sidebar, logged out | Login and signup links |
+| `layout.anonymous_sidebar` | Sidebar, logged out | Sign-in links |
 | `layout.authenticated_sidebar` | Sidebar, logged in | Logout link, admin screens |
-| `layout.sidebar.authenticated.items` | Sidebar, logged in, below the main items | Edit profile, settings |
+| `layout.sidebar.authenticated.items` | Sidebar, logged in, below the main items | A feature's own pages, preferences |
 | `layout.navbar.anonymous` | Navbar, logged out | Sign in button |
 | `layout.navbar.authenticated` | Navbar, logged in | User name, avatar |
 | `layout.footer` | Footer | Footer links |

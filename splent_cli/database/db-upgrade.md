@@ -35,15 +35,15 @@ Applies the pending migrations of every feature, or of one, without generating n
   <rect x="280" y="150" width="135" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
 
   <g font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)" text-anchor="middle">
-    <text x="192" y="64">auth</text>
-    <text x="347" y="64">slider</text>
-    <text x="502" y="64">media</text>
-    <text x="657" y="64">profile</text>
-    <text x="347" y="174">slider</text>
+    <text x="192" y="64">notes</text>
+    <text x="347" y="64">shop</text>
+    <text x="502" y="64">gallery</text>
+    <text x="657" y="64">reports</text>
+    <text x="347" y="174">shop</text>
   </g>
   <g font-size="11" fill="var(--fg-muted)" text-anchor="middle">
     <text x="192" y="84">applied</text>
-    <text x="347" y="84">fails, no media_item</text>
+    <text x="347" y="84">fails, no gallery_item</text>
     <text x="502" y="84">applied</text>
     <text x="657" y="84">applied</text>
     <text x="347" y="194">applied</text>
@@ -58,7 +58,7 @@ Applies the pending migrations of every feature, or of one, without generating n
   <text x="440" y="174" font-size="12" fill="var(--fg)">A pass that applies nothing</text>
   <text x="440" y="192" font-size="12" fill="var(--fg)">ends the run with exit 1.</text>
 </svg>
-<figcaption>On a fresh database slider can run before media, whose table it references. Each new pass retries only what failed, as long as the last one applied something.</figcaption>
+<figcaption>On a fresh database shop can run before gallery, whose table it references. Each new pass retries only what failed, as long as the last one applied something.</figcaption>
 </figure>
 
 ---

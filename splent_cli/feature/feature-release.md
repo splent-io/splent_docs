@@ -469,7 +469,7 @@ A new version of an existing project never waits. If PyPI still refuses a creati
 - **No terminal to ask in** (CI, a pipe). The attach step prints `splent feature:attach <ref> <tag>` instead of asking, and the run exits 0.
 - **The forge is off** (`--no-forge`, or a package whose [declared channels](/cli/release#declaring-channels) leave out `forge`). The attach step is skipped, since `feature:attach` clones the tag from the forge, and `--attach` is ignored with a warning. With `--no-forge` the command prints the `feature:attach` to run once `splent release:resume <feature>` has pushed the tag.
 - **No product selected.** A real release stops with `No product selected. Run: splent product:select <name>`.
-- **A requirement whose specifier is not PEP 440** (`auth>=soon`). A real release stops before it asks for the version, with `error: these requirements of the contract are not valid, so the release did not start:` and the requirement, and changes nothing. The dry run reports it in its contract step.
+- **A requirement whose specifier is not PEP 440** (`notes>=soon`). A real release stops before it asks for the version, with `error: these requirements of the contract are not valid, so the release did not start:` and the requirement, and changes nothing. The dry run reports it in its contract step.
 
 ## Requirements
 

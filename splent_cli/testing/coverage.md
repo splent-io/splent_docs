@@ -19,7 +19,7 @@ Runs pytest with coverage over the `modules/` directory of the active product, `
 
 ```
 splent coverage
-splent coverage auth
+splent coverage notes
 splent coverage --html
 ```
 

@@ -148,7 +148,7 @@ from splent_framework.helpers.test_helpers_auth import login, logout
 
 def test_protected_route(test_client):
     login(test_client, "user@example.com", "secret")
-    response = test_client.get("/profile")
+    response = test_client.get("/notes/create")
     assert response.status_code == 200
     logout(test_client)
 ```

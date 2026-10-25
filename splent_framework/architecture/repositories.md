@@ -90,8 +90,8 @@ class NotesRepository(BaseRepository):
 `create()` commits by default. Pass `commit=False` to flush without committing, to create related objects in one transaction.
 
 ```python
-user = user_repo.create(commit=False, email="a@b.com")
-profile = profile_repo.create(commit=False, user_id=user.id)
+note = notes_repo.create(commit=False, title="First", content="...")
+entry = entries_repo.create(commit=False, note_id=note.id)
 db.session.commit()  # one transaction for both
 ```
 

@@ -21,10 +21,10 @@ splent check:deps
 ```
 
 ```
-  admin  (not in cache, skipped)
-  [✔] auth — no cross-feature dependencies
+  dashboard  (not in cache, skipped)
+  [✔] notes — no cross-feature dependencies
   [✔] reports imports notes  (allowed: reports => notes)
-  [✖] reset references (template) profile  UNDECLARED — no UVL constraint between reset and profile
+  [✖] digest references (template) reports  UNDECLARED — no UVL constraint between digest and reports
 
   1 violation(s) found. Fix the code or update the UVL.
 ```
