@@ -96,33 +96,33 @@ from splent_framework.nav.menu_registry import (
 )
 from splent_framework.services.service_locator import service_proxy
 
-dataset_service = service_proxy("DatasetService")
+notes_service = service_proxy("NotesService")
 
 
-def _pending_reviews():
-    return dataset_service.count_pending()
+def _waiting_review():
+    return notes_service.count_waiting_review()
 
 
 def init_feature(app):
     register_menu_item(
-        "explore",
-        _l("Explore"),
-        endpoint="explore.index",
-        icon="search",
+        "notes",
+        _l("Notes"),
+        endpoint="notes.index",
+        icon="file-text",
         section="site",
     )
-    # dataset.admin_review is gated with role_required("admin", "staff"),
+    # notes.admin_review is gated with role_required("admin", "editor"),
     # and the entry takes those roles from the screen.
     register_menu_item(
-        "dataset_review",
+        "notes_review",
         _l("Review"),
-        endpoint="dataset.admin_review",
+        endpoint="notes.admin_review",
         icon="check-circle",
         section="admin",
-        badge=_pending_reviews,
+        badge=_waiting_review,
     )
     register_user_menu_item(
-        "user_profile", _l("Profile"), endpoint="profile.edit", icon="user"
+        "user_notes", _l("My notes"), endpoint="notes.mine", icon="user"
     )
 ```
 
@@ -164,7 +164,7 @@ A page fills `content` and gets the sidebar with it.
 {% extends shell('app') %}
 
 {% block content %}
-  <h1>Datasets</h1>
+  <h1>Notes</h1>
 {% endblock %}
 ```
 {% endraw %}
@@ -173,8 +173,8 @@ The product hides and reorders entries by key, without touching any feature.
 
 ```toml
 [tool.splent.layout.menu]
-hide = ["explore"]
-order = { dataset_review = 10, user_profile = 5 }
+hide = ["notes"]
+order = { notes_review = 10, user_notes = 5 }
 ```
 
 The framework only resolves the menu. Drawing it is the shell's job, and a `base_template.html` that never calls `menu_sections()` shows none of these entries. Many shells still draw the menu slots instead, so a feature moves its entries to the registry in two minors, see [From menu slots to the registry](#from-menu-slots-to-the-registry).
@@ -212,14 +212,14 @@ register_menu_item(
 )
 ```
 
-A feature that adds screens under an entry it does not own, such as hubfile's pages of a dataset's files under dataset's Datasets entry, makes that entry current on them with `register_menu_match` (splent_framework 1.27 and later), from its `init_feature`. It names the entry's key and the prefix, or prefixes, of its screens. The entry keeps its own `match`, and the longest prefix of the whole menu still decides, so an entry of the feature's own for one of those screens wins there.
+A feature that adds screens under an entry it does not own, such as the pages a reports feature adds about the notes under the Notes entry of notes, makes that entry current on them with `register_menu_match` (splent_framework 1.27 and later), from its `init_feature`. It names the entry's key and the prefix, or prefixes, of its screens. The entry keeps its own `match`, and the longest prefix of the whole menu still decides, so an entry of the feature's own for one of those screens wins there.
 
 ```python
 from splent_framework.nav.menu_registry import register_menu_match
 
 
 def init_feature(app):
-    register_menu_match("datasets", "hubfile.")
+    register_menu_match("notes", "reports.")
 ```
 
 It applies to the entry of that key in the sidebar and in the user menu, whichever feature loads first, and it stays when the entry is registered again, as a refiner does. A key no entry has changes nothing. Registering the entry again to widen its `match` would take it over instead.
@@ -243,7 +243,7 @@ A label is translated when the menu is resolved, so it follows the language swit
 | `account` | Account | 400 | Signed-in accounts |
 | `anonymous` | Get started | 500 | Visitors who are not signed in |
 
-`site` holds the entries of the site itself, such as Home, Explore or Team, which visitors and accounts both see. It comes first and has no heading, so the sidebar opens with those entries. The default sections use the orders 50 to 500, and a feature's section fits between them.
+`site` holds the entries of the site itself, such as Home, Notes or Shop, which visitors and accounts both see. It comes first and has no heading, so the sidebar opens with those entries. The default sections use the orders 50 to 500, and a feature's section fits between them.
 
 A feature adds a section with `register_menu_section(key, label, order)`. `audience="everyone"` makes one for everybody, signed in or not. A `label` of `""`, `None` or a lazy string of `""` gives a section without a heading, whose `label` is `""` when the shell reads it.
 
@@ -264,7 +264,7 @@ The headings ship in the framework's catalog, in Spanish too. `site` has no head
 | `hide` | A list of keys | Those entries are never shown, and their badges are never asked |
 | `order` | A table of key to whole number | That number replaces the order the feature gave |
 
-Since both options apply to both menus, a sidebar entry and a user menu entry with the same key are hidden or moved together. So a key is lowercase words joined by underscores, and a user menu entry's key starts with `user_`, as in `user_login` and `user_profile` next to the sidebar's `login` and `profile`. A key is published API. Renaming it leaves every product that hides or orders the entry naming a key no entry has.
+Since both options apply to both menus, a sidebar entry and a user menu entry with the same key are hidden or moved together. So a key is lowercase words joined by underscores, and a user menu entry's key starts with `user_`, as in `user_login` and `user_notes` next to the sidebar's `login` and `notes`. A key is published API. Renaming it leaves every product that hides or orders the entry naming a key no entry has.
 
 The framework reads the table when the app starts and keeps it in `app.config["SPLENT_LAYOUT_MENU"]`. `unknown_menu_keys(app)` lists the keys it names that no entry has, once every feature has loaded. [`product:validate`](/cli/product/validate#phase-5-menus) asks it in its fifth phase, which builds the product's app to warn about a typo or a feature that left the product.
 
@@ -306,10 +306,10 @@ The settings are read from the app config first and the environment second, so a
 |------|---------|---------|
 | A page written with `shell('app')` or `shell('public')` | The shell's template | `SPLENT_SHELL_APP` or `SPLENT_SHELL_PUBLIC` |
 | The framework's 403 page | `shell('app')` | `SPLENT_SHELL_APP` |
-| splent_feature_auth's login from 1.21.0 and splent_feature_signup's sign-up from 0.4.0 | `shell('login')` | `AUTH_LOGIN_LAYOUT`, else `SPLENT_SHELL_APP` |
-| The same pages in earlier releases | `config.AUTH_LOGIN_LAYOUT or "base_template.html"` | `AUTH_LOGIN_LAYOUT` only |
+| A sign-in page written with `shell('login')` | `shell('login')` | `AUTH_LOGIN_LAYOUT`, else `SPLENT_SHELL_APP` |
+| A sign-in page that names `config.AUTH_LOGIN_LAYOUT or "base_template.html"` | That template | `AUTH_LOGIN_LAYOUT` only |
 
-The earlier sign-in pages agree with `shell('login')` while `SPLENT_SHELL_APP` is empty. With it set and `AUTH_LOGIN_LAYOUT` empty, `shell('login')` names the new layout and those pages stay in `base_template.html`, so a product that moves its application shell and pins them sets `AUTH_LOGIN_LAYOUT` too.
+A sign-in page of the second kind agrees with `shell('login')` while `SPLENT_SHELL_APP` is empty. With it set and `AUTH_LOGIN_LAYOUT` empty, `shell('login')` names the new layout and such a page stays in `base_template.html`, so a product that moves its application shell and pins one sets `AUTH_LOGIN_LAYOUT` too.
 
 ---
 
@@ -332,8 +332,8 @@ The shell draws the sidebar from `menu_sections()` and the account menu from `us
 |------|-------|-------------|
 | `layout.head.css` | `<head>`, after the shell's stylesheets | A feature's stylesheet |
 | `layout.header.menu` | The header bar, before its buttons | A search box |
-| `layout.navbar.items` | The header's buttons, before the account menu | A button that downloads every dataset |
-| `layout.navbar.user` | The top of the account menu, for a signed-in account, inside `.dropdown-menu` and before the entries of `user_menu_sections()` | Who is signed in, which splent_feature_profile fills with the initials, the name and the address |
+| `layout.navbar.items` | The header's buttons, before the account menu | A button that exports every note |
+| `layout.navbar.user` | The top of the account menu, for a signed-in account, inside `.dropdown-menu` and before the entries of `user_menu_sections()` | Who is signed in, the initials, the name and the address, from the feature that keeps them |
 | `layout.footer` | The footer | Links and credits |
 | `layout.scripts` | The end of `<body>`, before the `scripts` block | A feature's script bundle |
 
@@ -368,8 +368,8 @@ The `base_template.html` that [`product:create`](/cli/product/create) writes pro
 from splent_framework.assets.asset_registry import register_asset
 
 register_asset(
-    "css", "skin_lab.assets", order=200, shell="app",
-    subfolder="css", filename="admin_lab.css",
+    "css", "skin_ocean.assets", order=200, shell="app",
+    subfolder="css", filename="admin_ocean.css",
 )
 ```
 
@@ -424,7 +424,7 @@ Once a directive carries a nonce, browsers ignore `'unsafe-inline'` in it, and e
 | Argument | Default | Meaning |
 |----------|---------|---------|
 | `key` | required | The key of an entry, of the sidebar or the user menu, registered before or after this call |
-| `match` | required | An endpoint prefix, or several, that make that entry current too. A whole blueprint ends with a dot, `"hubfile."` |
+| `match` | required | An endpoint prefix, or several, that make that entry current too. A whole blueprint ends with a dot, `"reports."` |
 
 Raises `ValueError` for an empty key or no prefix, and logs a warning once for a prefix without a dot. `clear_menus()` drops what it added.
 

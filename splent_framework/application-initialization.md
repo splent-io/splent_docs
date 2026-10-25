@@ -241,7 +241,7 @@ A product without `config.py` runs on the framework's `default_config.py`, and [
 ### 3. Reverse proxies
 {: #reverse-proxies }
 
-`ProxyManager` installs Werkzeug's `ProxyFix` when `SPLENT_TRUSTED_PROXIES` (from `app.config` or the environment) is greater than `0`, the number of proxies in front of the app whose values reach it in the `X-Forwarded` headers. `ProxyFix` takes the value that many places from the right of each header and ignores a header with fewer values, so a number above the real count leaves the app on plain `http` (behind the nginx feature it is `1`, see [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning)). With the default `0`, `request.remote_addr` is the peer. Behind a proxy that peer is the proxy, so everything that counts per client sees one visitor, the auth feature's [login throttle](/cli/product/deploy#failed-logins) included.
+`ProxyManager` installs Werkzeug's `ProxyFix` when `SPLENT_TRUSTED_PROXIES` (from `app.config` or the environment) is greater than `0`, the number of proxies in front of the app whose values reach it in the `X-Forwarded` headers. `ProxyFix` takes the value that many places from the right of each header and ignores a header with fewer values, so a number above the real count leaves the app on plain `http` (behind one reverse proxy it is `1`, see [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning)). With the default `0`, `request.remote_addr` is the peer. Behind a proxy that peer is the proxy, so everything that counts per client sees one visitor, a login throttle included.
 
 | Header | Trusted when |
 |--------|--------------|
@@ -300,7 +300,7 @@ def handle_404(app, e):
 
 A missing handler falls back to a default. For `400`, `401`, `404`, `413` and `500` the default renders `<code>.html` from the product's templates (the framework ships none), or answers the plain error page when that template is missing too.
 
-With [`splent_feature_theme`](/framework/theme-system) installed, the 404 is the theme's. Its `init_feature` registers the handler after the framework's, so the product gets `errors/404.html` inside the public shell, with copy editable from the admin Appearance screen. The theme registers no 500 handler. Its `errors/500.html` is self-contained, since a 500 may mean the database or the theme context is down, and a product that wants it declares `handle_500` as above. A product shadows either template in its own `templates/`.
+A feature can register a handler of its own, as a [theme](/framework/theme-system) does for the 404. Its `init_feature` runs after the framework has registered its handlers, so the feature's wins, and the product gets the theme's `errors/404.html` inside the public shell. A 500 page is best left self-contained, since a 500 may mean the database or the theme's context is down, and a product that wants one declares `handle_500` as above. A product shadows either template in its own `templates/`.
 
 #### 403, a screen the account cannot open
 {: #forbidden-page }
@@ -348,7 +348,7 @@ A browser gets the product's `413.html` when it ships one, otherwise the plain 4
 
 ### 14. Sessions
 
-`SessionManager` initializes Flask-Session from `SESSION_TYPE`, which the framework does not set. A session feature sets it in its `inject_config`, either `splent_feature_session_redis` or `splent_feature_session_filesystem`. A product with neither fails here with a `RuntimeError` naming both.
+`SessionManager` initializes Flask-Session from `SESSION_TYPE`, which the framework does not set. A session feature sets it in its `inject_config`, one that keeps the sessions in Redis or one that keeps them on disk, say. A product with none fails here with a `RuntimeError` that asks for a session feature or a `SESSION_TYPE`.
 
 ### 15. Session cookies
 {: #session-cookies }
@@ -407,12 +407,12 @@ The framework registers the `database` check (`SELECT 1`) when the app has one, 
 ```python
 from splent_framework.health import register_readiness_check
 
-register_readiness_check("search", lambda: client.ping(), app)
+register_readiness_check("index", lambda: client.ping(), app)
 ```
 
 A check is ready when it returns anything but `False` and raises nothing. The checks run in an app context, in a thread of their own, and while a slow one is still running the next probes answer `503` at once instead of piling up threads on the same hung service. The body is `{"status": "ok"}` or `{"status": "unavailable"}` and nothing else: which check failed, and why, goes to the log, and to the [readiness listeners](/framework/audit-and-reports#readiness-listeners).
 
-It is the last step, so a probe runs no feature's `before_request`, opens no session, sets no cookie and is never subject to CSRF, and a feature that redirects every request (a setup wizard, a maintenance page) cannot make the process look dead. The web service's healthcheck and `product:deploy`'s wait ask `/readyz` (see [`product:build`](/cli/product/build)), and so does autodeploy.
+It is the last step, so a probe runs no feature's `before_request`, opens no session, sets no cookie and is never subject to CSRF, and a feature that redirects every request (a setup wizard, a maintenance page) cannot make the process look dead. The web service's healthcheck and `product:deploy`'s wait ask `/readyz` (see [`product:build`](/cli/product/build)), and so can a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment).
 
 | Setting | Default | Effect |
 |---------|---------|--------|

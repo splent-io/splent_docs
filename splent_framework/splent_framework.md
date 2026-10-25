@@ -268,5 +268,5 @@ splent_framework/
 | [Menus and shells](/framework/menus-and-shells) | `register_menu_item`, the menus a shell draws, `shell()`, assets per shell, `csp_nonce()` |
 | [Audit and reports](/framework/audit-and-reports) | `record_event`, `report_degraded`, `request_id`, readiness listeners |
 | [Background tasks](/framework/tasks) | `@task`, `enqueue`, `TASKS_MODE`, the rq worker |
-| [Theme system](/framework/theme-system) | `splent_feature_theme`, the public and admin shells, design tokens, skins, `SITE_*` config |
+| [Theme system](/framework/theme-system) | The public and admin shells, the order of stylesheets, design tokens, skins |
 | [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |

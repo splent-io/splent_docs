@@ -23,7 +23,7 @@ A feature gates its screens with `role_required`, hides the links to them with `
 
   <rect x="20" y="40" width="150" height="64" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
   <text x="36" y="66" font-size="13" font-weight="600" fill="var(--fg-strong)">Request</text>
-  <text x="36" y="88" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">events.admin_edit</text>
+  <text x="36" y="88" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">shop.admin_edit</text>
 
   <line x1="172" y1="72" x2="206" y2="72" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ac-arrow)"/>
 
@@ -68,14 +68,14 @@ A feature gates its screens with `role_required`, hides the links to them with `
 
 ## Roles
 
-The account's role lives in the `role` column that splent_feature_auth adds to `User`. Auth's vocabulary is `admin`, `staff` and `user`, and a product adds a role by using a new name in its gates and seeders.
+The framework reads the signed-in account's `role` attribute, a column the feature that owns the accounts gives its user model, and an account without one gets past no gate. The examples here use `admin`, `staff` and `user`, and a product adds a role by using a new name in its gates and seeders.
 
-The catalog features follow two conventions, the same pair the admin panel uses for its dashboard.
+Features usually follow two conventions.
 
 | Constant | Roles | Used for |
 |----------|-------|----------|
-| `PANEL_ROLES` | `("admin", "staff")` | Content and inbox screens in the panel, such as posts, team members or contact messages |
-| `ADMIN_ROLES` | `("admin",)` | The site's secrets and site-wide switches, such as captcha keys |
+| `PANEL_ROLES` | `("admin", "staff")` | Content and inbox screens in the panel, such as notes, shop items or messages |
+| `ADMIN_ROLES` | `("admin",)` | The site's secrets and site-wide switches, such as a third party's keys |
 
 Each feature declares the constant it uses next to its routes, so the gate and the sidebar link read the same tuple.
 
@@ -84,13 +84,13 @@ Each feature declares the constant it uses next to its routes, so the gate and t
 ```python
 from splent_framework.decorators.decorators import role_required
 
-# Who manages courses in the panel. The admin dashboard lands the same roles.
+# Who manages the shop in the panel.
 PANEL_ROLES = ("admin", "staff")
 
 
-@courses_bp.route("/admin/courses")
+@shop_bp.route("/admin/shop")
 @role_required(*PANEL_ROLES)
-def admin_courses():
+def admin_items():
     ...
 ```
 
@@ -102,10 +102,10 @@ def admin_courses():
 from splent_framework.decorators.decorators import has_role
 
 
-def courses_sidebar_link():
-    if not has_role(*PANEL_ROLES, endpoint="courses.admin_courses"):
+def shop_sidebar_link():
+    if not has_role(*PANEL_ROLES, endpoint="shop.admin_items"):
         return ""
-    return render_template("hooks/sidebar_courses.html")
+    return render_template("hooks/sidebar_shop.html")
 ```
 
 Pass the `endpoint` the link opens. Without it `has_role` reads the roles alone, and a link to a screen some policy opens to other accounts would be missing for them.
@@ -114,8 +114,8 @@ A template asks the same function, a global of every template:
 
 {% raw %}
 ```html
-{% if has_role('staff', 'admin', endpoint='courses.admin_courses') %}
-  <a href="{{ url_for('courses.admin_courses') }}">Courses</a>
+{% if has_role('staff', 'admin', endpoint='shop.admin_items') %}
+  <a href="{{ url_for('shop.admin_items') }}">Shop</a>
 {% endif %}
 ```
 {% endraw %}
@@ -124,30 +124,30 @@ An entry of the [menu registry](/framework/menus-and-shells#who-sees-an-entry) n
 
 ## Access policies
 
-A feature that brings finer rules for another feature's screens registers a policy for their endpoints. edition_staff lets the staff of an edition into the events and editions admin, although their accounts have the plain `user` role, and every other panel screen keeps refusing them.
+A feature that brings finer rules for another feature's screens registers a policy for their endpoints. shop_staff lets the staff of a collection into the shop and collections admin, although their accounts have the plain `user` role, and every other panel screen keeps refusing them.
 
 ```python
 from splent_framework.decorators.decorators import register_access_policy
 
-# The screens this feature has decided, each with its per-edition check.
+# The screens this feature has decided, each with its per-collection check.
 STAFF_ENDPOINTS = {
-    "events.admin_index": any_edition_role,
-    "events.admin_edit": on_the_event("edit_event"),
-    "editions.admin_edit": on_the_edition("manage_edition"),
+    "shop.admin_index": any_collection_role,
+    "shop.admin_edit": on_the_item("edit_item"),
+    "collections.admin_edit": on_the_collection("manage_collection"),
 }
 
 
-def staff_of_some_edition(user, endpoint, view_args):
+def staff_of_some_collection(user, endpoint, view_args):
     if staff_service.is_admin(user):
         return None  # the roles decide, before any query
     if endpoint not in STAFF_ENDPOINTS:
         return None  # a screen this feature has not decided
-    return bool(staff_service.editions_for(user))
+    return bool(staff_service.collections_for(user))
 
 
 def init_feature(app):
-    register_access_policy("events.admin", staff_of_some_edition)
-    register_access_policy("editions.admin", staff_of_some_edition)
+    register_access_policy("shop.admin", staff_of_some_collection)
+    register_access_policy("collections.admin", staff_of_some_collection)
 ```
 
 Three habits keep a policy safe.
@@ -156,9 +156,9 @@ Three habits keep a policy safe.
 - **Answer only for the screens the feature has decided.** A new screen added later stays with its roles until someone decides it.
 - **Say False to an account the feature knows it must keep out**, so the sidebar link disappears for it instead of opening a page that answers 403.
 
-The per-edition checks in `STAFF_ENDPOINTS` run in a `before_request` hook of the same feature, which reads the same table, so the policy and the narrowing cannot drift apart.
+The per-collection checks in `STAFF_ENDPOINTS` run in a `before_request` hook of the same feature, which reads the same table, so the policy and the narrowing cannot drift apart.
 
-`policy(user, endpoint, view_args)` answers for every endpoint whose name starts with the prefix. The prefix starts with the blueprint's name and a dot (`events.admin`, or `events.` for the whole blueprint), so it never covers another blueprint whose name merely starts the same way.
+`policy(user, endpoint, view_args)` answers for every endpoint whose name starts with the prefix. The prefix starts with the blueprint's name and a dot (`shop.admin`, or `shop.` for the whole blueprint), so it never covers another blueprint whose name merely starts the same way.
 
 | Answer | Effect |
 |--------|--------|
@@ -178,7 +178,7 @@ from splent_framework.services.file_access import register_file_access_resolver
 
 
 def init_feature(app):
-    register_file_access_resolver("splent_feature_dataset", DatasetAccessPolicy().resolve)
+    register_file_access_resolver("splent_feature_reports", ReportAccessPolicy().resolve)
 ```
 
 `resolver(item, user)` receives the stored item and the current user, anonymous included, and answers whether that user may read it. The serving route asks `resolve_file_access(item, user)` before it sends a byte.

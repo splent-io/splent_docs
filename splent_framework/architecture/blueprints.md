@@ -99,7 +99,7 @@ A plain HTML form sends it as a hidden field, with the Jinja global `csrf_token(
 
 A Flask-WTF form renders the same field with `{% raw %}{{ form.hidden_tag() }}{% endraw %}`.
 
-A `fetch` or other JavaScript request sends the token in the `X-CSRFToken` header. `splent_feature_courses` reads it from the hidden field of the page's form.
+A `fetch` or other JavaScript request sends the token in the `X-CSRFToken` header, read from the hidden field of the page's form.
 
 ```javascript
 fetch(url, {

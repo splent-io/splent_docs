@@ -23,13 +23,13 @@ SPLENT uses SQLAlchemy 2.0 for the ORM and Alembic, through Flask-Migrate, for s
 
   <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">FEATURES</text>
   <rect x="20" y="34" width="220" height="56" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <text x="36" y="57" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_auth</text>
+  <text x="36" y="57" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_notes</text>
   <text x="36" y="77" font-size="11" fill="var(--fg-muted)">migrations/versions/</text>
   <rect x="20" y="100" width="220" height="56" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <text x="36" y="123" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_events</text>
+  <text x="36" y="123" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_shop</text>
   <text x="36" y="143" font-size="11" fill="var(--fg-muted)">migrations/versions/</text>
   <rect x="20" y="166" width="220" height="56" rx="8" fill="none" stroke="var(--fg-muted)" stroke-opacity="0.45" stroke-dasharray="3 5"/>
-  <text x="36" y="189" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">splent_feature_redis</text>
+  <text x="36" y="189" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">splent_feature_cache</text>
   <text x="36" y="209" font-size="11" fill="var(--fg-muted)">no migrations/, never tracked</text>
 
   <line x1="242" y1="62" x2="316" y2="76" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#db-arrow)"/>
@@ -38,8 +38,8 @@ SPLENT uses SQLAlchemy 2.0 for the ORM and Alembic, through Flask-Migrate, for s
 
   <rect x="320" y="34" width="236" height="188" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="336" y="58" font-size="13" font-weight="600" fill="var(--fg-strong)">One shared database</text>
-  <text x="336" y="84" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">alembic_splent_feature_auth</text>
-  <text x="336" y="102" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">alembic_splent_feature_events</text>
+  <text x="336" y="84" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">alembic_splent_feature_notes</text>
+  <text x="336" y="102" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">alembic_splent_feature_shop</text>
   <text x="336" y="120" font-size="11" fill="var(--fg-muted)">one version table per feature</text>
   <text x="336" y="152" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_migrations</text>
   <text x="336" y="170" font-size="11" fill="var(--fg-muted)">last revision, one row per feature</text>
@@ -73,37 +73,36 @@ from splent_framework.db import db
 `db` is the one `flask_sqlalchemy.SQLAlchemy` instance of the application, shared by every feature. `MigrationManager` initializes it once, in [step 7](/framework/application-initialization#7-database) of the factory.
 
 ```python
-# src/splent_io/splent_feature_auth/models.py (excerpt)
-from flask_login import UserMixin
+# src/splent_io/splent_feature_shop/models.py (excerpt)
 from splent_framework.db import db
 
 
-class User(db.Model, UserMixin):
+class OrderLine(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
-    email = db.Column(db.String(256), unique=True, nullable=True)
-    password = db.Column(db.String(256), nullable=False)
+    item_id = db.Column(db.Integer, db.ForeignKey("item.id"), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
 ```
 
-The real model has more columns (`created_at`, `active`, `role`) and helper methods. It sets no `__tablename__`, so Flask-SQLAlchemy names the table after the class in snake case. `User` lives in the table `user`, and a foreign key to it is `"user.id"`.
+The model sets no `__tablename__`, so Flask-SQLAlchemy names the table after the class in snake case. `OrderLine` lives in the table `order_line`, and a foreign key to it is `"order_line.id"`.
 
 With one shared `db`, relationships across features work as usual.
 
 ```python
-# models.py of an illustrative profile feature (not shipped)
+# models.py of a reports feature
 from splent_framework.db import db
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 
-class UserProfile(db.Model):
-    __tablename__ = "user_profiles"
+class ReportEntry(db.Model):
+    __tablename__ = "report_entries"
 
     id      = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    user    = db.relationship(User, backref="profile")
+    note_id = db.Column(db.Integer, db.ForeignKey("notes.id"), nullable=False)
+    note    = db.relationship(Notes, backref="report_entries")
 ```
 
 {: .important }
-A feature that references `User` needs auth's models imported first. The load order resolved from the UVL constraints guarantees it, and places every refiner after the feature it refines.
+A feature that references `Notes` needs notes' models imported first. The load order resolved from the UVL constraints guarantees it, and places every refiner after the feature it refines.
 
 `db.session` is a scoped session that nothing commits for you. Flask-SQLAlchemy calls `session.remove()` when the application context ends, discarding whatever was not committed. Call `db.session.commit()` and `db.session.rollback()` explicitly, in service or repository code. `BaseRepository` already commits on `create`, `update` and `delete`.
 
@@ -119,11 +118,11 @@ and may fill in the constructor's keyword arguments, so the cascade of the
 relationship saves both in the same flush.
 
 ```python
-# splent_feature_dataset/models.py
-@event.listens_for(DSMetaData, "init")
-def _metrics_of_new_metadata(target, args, kwargs):
-    if "ds_metrics" not in kwargs and "ds_metrics_id" not in kwargs:
-        kwargs["ds_metrics"] = DSMetrics(number_of_features=0, number_of_models=0)
+# splent_feature_shop/models.py
+@event.listens_for(Order, "init")
+def _totals_of_new_order(target, args, kwargs):
+    if "totals" not in kwargs and "totals_id" not in kwargs:
+        kwargs["totals"] = OrderTotals(items=0, amount=0)
 ```
 
 `init` fires for objects built in Python only, not for rows loaded from the
@@ -133,12 +132,12 @@ such a default wants.
 ### A model of a feature the app does not load
 {: #a-model-of-a-feature-the-app-does-not-load }
 
-A model is mapped as soon as its module is imported, whether or not the app loads its feature, and SQLAlchemy configures every mapped class of the process at once, the first time any of them is queried. A class that cannot be configured fails that step for all of them, for good, so every later query of the process raises `One or more mappers failed to initialize`. A test that imported a feature the app does not load did that: uvl's `FeatureModel` has a relationship to hubfile's `Hubfile` that needs the column uvl's refinement adds, and without uvl the join cannot be found.
+A model is mapped as soon as its module is imported, whether or not the app loads its feature, and SQLAlchemy configures every mapped class of the process at once, the first time any of them is queried. A class that cannot be configured fails that step for all of them, for good, so every later query of the process raises `One or more mappers failed to initialize`. A test that imports a feature the app does not load can do that: collections' `Collection` has a relationship to shop's `Item` that needs the column collections' refinement adds, and without collections the join cannot be found.
 
 Since splent_framework 1.27 such a class goes. When a class whose module belongs to a feature package (`<org>.splent_feature_<name>`) the app does not load has failed to configure, it is taken out of the mappers before the next configuration, with its table, and a warning names the feature and how to load it. The query that met the failure still raises SQLAlchemy's error, which names the class. Every later query works, and querying that class fails on its own, as unmapped.
 
 ```
-WARNING  FeatureModel of splent_io.splent_feature_uvl cannot be mapped in this app, which does not load uvl (...), so it is left out of the mappers: querying it fails, every other model keeps working. Load uvl in the app (feature:test --with uvl, or [tool.splent.test] features in the feature's pyproject.toml), or do not import its models.
+WARNING  Collection of splent_io.splent_feature_collections cannot be mapped in this app, which does not load collections (...), so it is left out of the mappers: querying it fails, every other model keeps working. Load collections in the app (feature:test --with collections, or [tool.splent.test] features in the feature's pyproject.toml), or do not import its models.
 ```
 
 A model of a feature the app does not load that configures fine stays mapped, as before. The features of the app are the ones it loaded, those of the last app the process built, as for the other registries.
@@ -177,7 +176,7 @@ src/<org>/<feature_name>/
         └── 002_add_column.py
 ```
 
-Each feature tracks its revision in its own version table, `alembic_<feature_name>` (`alembic_splent_feature_auth` for auth), so two features never interfere, even when migrated at the same time.
+Each feature tracks its revision in its own version table, `alembic_<feature_name>` (`alembic_splent_feature_notes` for notes), so two features never interfere, even when migrated at the same time.
 
 The central table holds the last applied revision per feature.
 
@@ -191,15 +190,15 @@ CREATE TABLE splent_migrations (
 
 | feature | last_migration |
 |---------|---------------|
-| splent_feature_auth | abc123def456 |
-| splent_feature_events | 789xyz123abc |
+| splent_feature_notes | abc123def456 |
+| splent_feature_shop | 789xyz123abc |
 
-It backs `db:status` and the other `db:*` commands. It is not the lifecycle state. `feature:status` and the migration guard of `feature:remove` and `feature:detach` read the state from `splent.manifest.json`, which `db:upgrade` and `db:rollback` keep in step with this table. A feature without a `migrations/` directory, such as `splent_feature_redis`, never appears here.
+It backs `db:status` and the other `db:*` commands. It is not the lifecycle state. `feature:status` and the migration guard of `feature:remove` and `feature:detach` read the state from `splent.manifest.json`, which `db:upgrade` and `db:rollback` keep in step with this table. A feature without a `migrations/` directory, such as a feature that only configures a server, never appears here.
 
 ### Changing a constraint an earlier revision left unnamed
 
 A first revision often lets the database name its foreign keys
-(`author_ibfk_1` in MariaDB), and a later one that makes the column
+(`invoice_line_ibfk_1` in MariaDB), and a later one that makes the column
 `NOT NULL` or adds `ON DELETE CASCADE` has to drop that key first, by a name
 it did not choose. It reads the name from the database, and gives the new
 key one of its own, which the model declares too, so a database created from
@@ -213,18 +212,18 @@ def _foreign_key(table, column):
 
 
 def upgrade():
-    op.drop_constraint(_foreign_key("author", "ds_meta_data_id"), "author", type_="foreignkey")
-    op.alter_column("author", "ds_meta_data_id", existing_type=sa.Integer(), nullable=False)
+    op.drop_constraint(_foreign_key("invoice_line", "invoice_id"), "invoice_line", type_="foreignkey")
+    op.alter_column("invoice_line", "invoice_id", existing_type=sa.Integer(), nullable=False)
     op.create_foreign_key(
-        "fk_author_ds_meta_data_id_ds_meta_data", "author", "ds_meta_data",
-        ["ds_meta_data_id"], ["id"], ondelete="CASCADE",
+        "fk_invoice_line_invoice_id_invoice", "invoice_line", "invoice",
+        ["invoice_id"], ["id"], ondelete="CASCADE",
     )
 ```
 
 MariaDB refuses to drop an index a foreign key stands on, so a downgrade
-drops the key before the index, and recreates the old key last.
-dataset's `dataset0007_authors` does it, and its test runs the upgrade and
-the downgrade on the tables as the revisions before it left them.
+drops the key before the index, and recreates the old key last. Such a
+revision deserves a test that runs the upgrade and the downgrade on the
+tables as the revisions before it left them.
 
 ### Taking over another feature's tables
 
@@ -251,11 +250,10 @@ creating the tables a second time is its first revision.
   have, so the framework tags them and only the new feature's migrations
   touch them.
 
-academic_profile kept `pu0001`, profile_uvlhub's revision of
-`user_profile.affiliation`, and uvl keeps `846acdf9eed2`, featuremodel's of
-`feature_model` and `hubfiles.feature_model_id`: both scripts check the
-schema first, and their tests run the upgrade on a database that has it and
-on one that does not.
+Say `notes` takes over from an older `memos`. Its first revision keeps
+`mm0001`, the id of the `memos` revision that created `memo`, checks the
+schema first, and its test runs the upgrade on a database that has the table
+and on one that does not.
 
 A product moves over in one change: it removes the old feature (its
 migrations are applied, so `feature:remove` asks for `--force`; **never**
@@ -298,7 +296,7 @@ Afterwards every feature with a `migrations/` directory is `migrated` in `splent
 | Value | The start |
 |-------|-----------|
 | `upgrade` (the default, also when unset) | Applies what is pending, as above |
-| `check` | Migrates nothing, and refuses to start unless every feature's schema is at the head of its migrations ([`db:status --check`](/cli/database/status)). For a deploy agent that migrates in a step of its own before it starts the container, as [autodeploy](/foundations/continuous-delivery#automatic-deployment) does in a one-off container: the web container then never migrates, and never serves on a schema its code is ahead of. A CLI older than `db:status --check` cannot tell, and the start is refused |
+| `check` | Migrates nothing, and refuses to start unless every feature's schema is at the head of its migrations ([`db:status --check`](/cli/database/status)). For a deploy agent that migrates in a step of its own before it starts the container, as a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) may do in a one-off container: the web container then never migrates, and never serves on a schema its code is ahead of. A CLI older than `db:status --check` cannot tell, and the start is refused |
 | `off` | Migrates nothing and checks nothing |
 
 Neither `check` nor `off` seeds. Any other value stops the start, naming the three.

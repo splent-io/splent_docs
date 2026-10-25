@@ -9,7 +9,7 @@ nav_order: 13
 # Background tasks
 {: .no_toc }
 
-Work that should not hold a request, such as sending a mail, computing the formats of an uploaded file or publishing a dataset, runs as a task. A feature marks a function with `@task` and enqueues it with the ids it needs. Where it runs, in the caller, in a thread of the web process or in a worker container, is the deployment's choice, `TASKS_MODE`, and the code that enqueues does not change with it.
+Work that should not hold a request, such as sending a mail, converting an uploaded file or building a report, runs as a task. A feature marks a function with `@task` and enqueues it with the ids it needs. Where it runs, in the caller, in a thread of the web process or in a worker container, is the deployment's choice, `TASKS_MODE`, and the code that enqueues does not change with it.
 {: .fs-4 .fw-300 }
 
 ## Table of contents
@@ -27,15 +27,15 @@ from splent_framework.tasks import enqueue, get_run, task
 
 
 @task(timeout=60, retries=2)
-def transform_uvl(hubfile_id):
+def build_report(report_id):
     ...
 
 
-run = enqueue(transform_uvl, {"hubfile_id": hubfile.id}, key=hubfile.id)
+run = enqueue(build_report, {"report_id": report.id}, key=report.id)
 get_run(run.id).status   # waiting, queued, running, succeeded, failed, timed_out, dropped
 ```
 
-The function stays a plain function, which a command or a seeder that needs the work done before it exits calls directly. It must be at the top level of its module, since a worker finds it by its dotted path, `splent_io.splent_feature_hubfile.tasks.transform_uvl`, which is all a queued job carries. A nested function or a method is refused when it is decorated.
+The function stays a plain function, which a command or a seeder that needs the work done before it exits calls directly. It must be at the top level of its module, since a worker finds it by its dotted path, `splent_io.splent_feature_reports.tasks.build_report`, which is all a queued job carries. A nested function or a method is refused when it is decorated.
 
 | `@task` argument | Default | Means |
 |------------------|---------|-------|
@@ -45,7 +45,7 @@ The function stays a plain function, which a command or a seeder that needs the 
 
 Write a task so that running it twice does no harm. A retry or a second enqueue runs it again, so it takes ids, reads what it needs and writes its result whole. Its arguments must be JSON values in every mode, so a test in `sync` mode fails on what a queue would refuse.
 
-`splent_feature_mail` sends its outbox this way, one attempt per call, with the retries and waits of the outbox.
+A feature that sends mail through an outbox can send it this way, one attempt per call, with the retries and waits of the outbox.
 
 ```python
 @task(timeout=ATTEMPT_TIMEOUT, retries=outbox.MAX_ATTEMPTS - 1, backoff=outbox.BACKOFF)
@@ -108,7 +108,7 @@ The mode is read once, when the app is built, at [step 19](/framework/applicatio
 | `TASKS_MODE` | `thread` (`sync` under testing) | `sync`, `thread` or `rq` |
 | `TASKS_THREAD_WORKERS` | `2` | Tasks that run at once in `thread` mode |
 | `TASKS_DEFAULT_TIMEOUT` | `180` | Seconds an attempt may take when its task names none |
-| `TASKS_REDIS_URL` | `REDIS_TASKS_URL`, then `REDIS_URL` | The Redis of the `rq` queue. Empty takes the tasks database `splent_feature_redis` sets apart, so the queue is not flushed with a cache or lost with the sessions |
+| `TASKS_REDIS_URL` | `REDIS_TASKS_URL`, then `REDIS_URL` | The Redis of the `rq` queue. Empty takes the tasks database the feature that runs Redis sets apart, so the queue is not flushed with a cache or lost with the sessions |
 | `TASKS_QUEUE` | the product's name | The queue's name, so two products on one Redis keep their work apart |
 | `TASKS_RUN_TTL` | `86400` | Seconds Redis keeps the record of an ended run |
 

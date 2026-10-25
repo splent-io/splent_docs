@@ -192,7 +192,7 @@ class ProductionConfig(Config):
 - **`SECRET_KEY`** has a development value in dev and test. `ProductionConfig` refuses to start when it is unset, blank, the `<SET>` placeholder of the example env files or the development key, and logs a warning when it is shorter than 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 - **`TIMEZONE`, the `BABEL_` locales and the `TASKS_` settings** are class attributes a product's `config.py` sets like any other key, and a variable of the same name in the environment wins over both. Before framework 1.21 the framework's own default replaced a product's choice of timezone or languages.
 - **`SPLENT_DERIVED_KEYS`** is off. On, each purpose signs with a key of its own derived from `SECRET_KEY`, and `SECRET_KEY` itself signs nothing (see [Keys per purpose](#keys-per-purpose)).
-- **`SESSION_TYPE`** is not set. A session feature sets it (`splent_feature_session_redis` or `splent_feature_session_filesystem`).
+- **`SESSION_TYPE`** is not set. A session feature sets it.
 - **Database URIs** are built when the class is instantiated, from `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_PORT` (`3306` when unset or blank) and `MARIADB_DATABASE`. The user and password are percent-encoded, so a password may contain `@ / # : ? %`. A `MARIADB_PORT` that is not a port number raises `ValueError` when the class is instantiated.
 - **`SQLALCHEMY_ENGINE_OPTIONS`** is copied per instance, so a product or feature that edits it in place changes only its own app.
 
@@ -209,13 +209,13 @@ A product signs its sessions, its CSRF tokens, the one-time tokens its links car
 | `tokens` | The one-time tokens of a link (a confirmation, a sign-up link) | `purpose_key(TOKENS)` |
 | `signed_urls` | URLs that open something for a while | `purpose_key(SIGNED_URLS)` |
 
-A feature may name a purpose of its own, small letters, digits, `.`, `_` and `-` (`auth.throttle`). `serializer(purpose, salt)` gives an itsdangerous `URLSafeTimedSerializer` with the purpose's key.
+A feature may name a purpose of its own, small letters, digits, `.`, `_` and `-` (`notes.share`). `serializer(purpose, salt)` gives an itsdangerous `URLSafeTimedSerializer` with the purpose's key.
 
 ```python
 from splent_framework.keys import TOKENS, serializer
 
-token = serializer(TOKENS, "signup-link").dumps({"email": address})
-data = serializer(TOKENS, "signup-link").loads(token, max_age=3600)
+token = serializer(TOKENS, "invite-link").dumps({"email": address})
+data = serializer(TOKENS, "invite-link").loads(token, max_age=3600)
 ```
 
 **The switch.** `SPLENT_DERIVED_KEYS` is off by default: `SECRET_KEY` stays what the environment says and signs everything, as before, and `purpose_key` answers `SECRET_KEY` for every purpose, so a feature can ask for its purpose's key now and sign exactly as it did. A product turns it on with `SPLENT_DERIVED_KEYS = true` in its `[tool.splent.config]` or its `config.py`; the deployment's `.env` wins over both. Turning it on is a rotation for everything signed before: every session and remember-me cookie ends, and every link signed with `SECRET_KEY` opens nothing. Do it when keys rotate anyway, at a migration or a new deployment, or accept that everyone signs in again. `SECRET_KEY` stays the one secret to keep and to rotate; the derived keys are never stored, and rotating `SECRET_KEY` rotates all of them. Without a `SECRET_KEY` the app refuses to start with the switch on. Came in splent_framework 1.26.0.
@@ -258,7 +258,7 @@ The session cookie and Flask-Login's remember-me cookie are `HttpOnly` in every 
 
 A link built outside a request is one in a mail a CLI command sends, for example. Inside a request a link takes the scheme the request arrived on. In the `.env` the variable is read only in production, only `true` and `false` count (anything else is ignored with a warning), and it wins over the product and any feature. A product can also set `SPLENT_COOKIE_SECURE = True` in its `config.py`.
 
-Behind a proxy, set `SPLENT_TRUSTED_PROXIES=1`. Without it the app does not believe the `https` the proxy reports, so cookies are not `Secure`, links start with `http://`, HSTS is never sent, and the auth feature's [login throttle](/cli/product/deploy#failed-logins) counts every visitor as the proxy's one address.
+Behind a proxy, set `SPLENT_TRUSTED_PROXIES=1`. Without it the app does not believe the `https` the proxy reports, so cookies are not `Secure`, links start with `http://`, HSTS is never sent, and anything that counts per address, a login throttle say, counts every visitor as the proxy's one address.
 
 The [cookie security step](/framework/application-initialization#cookie-security) marks the cookies of each response, and the [session cookies step](/framework/application-initialization#session-cookies) makes the session cookie, written after every other hook, follow the request too.
 
@@ -385,7 +385,7 @@ from splent_framework.configuration.default_config import _build_db_uri
 
 # BAD: hardcoding session type (this belongs to a session feature)
 class TestingConfig(BaseTest):
-    SESSION_TYPE = "cachelib"       # should come from splent_feature_session_filesystem
+    SESSION_TYPE = "cachelib"       # should come from a session feature
 ```
 
 ---
@@ -408,8 +408,8 @@ def inject_config(app):
 ### Rules
 
 1. **Read from environment variables**, with `os.getenv()` and a working default. Never hardcode secrets or host-specific values.
-2. **Read what another feature set with `app.config.get()`.** That is how `session_redis` reads `REDIS_SESSION_URL` from `redis`, and refuses to start without it rather than guess a default.
-3. **Among features, load order is override order.** If the UVL says `session_redis` requires `redis`, redis's `inject_config` runs first. `app.config.update()` overwrites what an earlier feature set, `setdefault()` only fills gaps. Neither replaces what the product's `config.py` chose, which the framework puts back.
+2. **Read what another feature set with `app.config.get()`.** That is how `sessions_in_cache` below reads `REDIS_SESSION_URL` from `cache`, and refuses to start without it rather than guess a default.
+3. **Among features, load order is override order.** If the UVL says `sessions_in_cache` requires `cache`, cache's `inject_config` runs first. `app.config.update()` overwrites what an earlier feature set, `setdefault()` only fills gaps. Neither replaces what the product's `config.py` chose, which the framework puts back.
 4. **Leave `SESSION_TYPE` to a session feature**, never the product config.
 
 A key the feature declares in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) is resolved by the framework right after `inject_config`, whatever `inject_config` wrote for it: the default, then a value another feature set first, then the product's `[tool.splent.config]` or `config.py`, then the environment, typed and checked. A value of the wrong type stops the start, and the environment overriding a `derivation` key is traced as drift. Read it with `param("feature", "KEY")`, or from `app.config` as before.
@@ -420,16 +420,15 @@ A feature that calls `os.getenv()` in its services or routes and has no `config.
 splent feature:inject-config splent_feature_notes
 ```
 
-### Real examples
+### Examples
 
 | Feature | What its `inject_config` sets |
 |---------|-------------------------------|
-| `splent_feature_redis` | `REDIS_URL` with `REDIS_PASSWORD` in it, and a URL per use on a logical database of its own: `REDIS_SESSION_URL` (0), `REDIS_TASKS_URL` (1) and `REDIS_CACHE_URL` (2). Two uses on one database stop the app |
-| `splent_feature_session_redis` | `SESSION_TYPE` `redis`, the Redis client of `REDIS_SESSION_URL`, and a per-product key prefix and cookie name |
-| `splent_feature_session_filesystem` | `SESSION_TYPE` `cachelib` with a `SessionFileCache` on disk |
-| `splent_feature_mail` | The SMTP settings, with `setdefault`, so the product or its `.env` wins, typed by its schema |
+| `splent_feature_cache` | `REDIS_URL` with `REDIS_PASSWORD` in it, and a URL per use on a logical database of its own: `REDIS_SESSION_URL` (0), `REDIS_TASKS_URL` (1) and `REDIS_CACHE_URL` (2). The [task queue](/framework/tasks) takes `REDIS_TASKS_URL` when `TASKS_REDIS_URL` is empty |
+| `splent_feature_sessions_in_cache` | `SESSION_TYPE` `redis`, the Redis client of `REDIS_SESSION_URL`, and a per-product key prefix and cookie name |
+| `splent_feature_mailer` | The SMTP settings, with `setdefault`, so the product or its `.env` wins, typed by its schema |
 
-`splent_feature_session_redis` gives each product its own key prefix and session cookie name, because two products on the same host (localhost on two ports) share cookies and would overwrite each other's sessions in one Redis. A new session backend should do the same. This is its `config.py` without the module docstring.
+`splent_feature_sessions_in_cache` gives each product its own key prefix and session cookie name, because two products on the same host (localhost on two ports) share cookies and would overwrite each other's sessions in one Redis. Any session backend should do the same.
 
 ```python
 import os
@@ -437,13 +436,13 @@ import redis
 
 
 def session_url(config) -> str:
-    """Where the sessions live, as splent_feature_redis states it."""
+    """Where the sessions live, as splent_feature_cache states it."""
     url = config.get("REDIS_SESSION_URL") or config.get("REDIS_URL")
     if not url:
         raise RuntimeError(
             "No REDIS_SESSION_URL or REDIS_URL in the app's configuration. "
-            "splent_feature_session_redis keeps sessions in the Redis that "
-            "splent_feature_redis configures, so add that feature to the "
+            "splent_feature_sessions_in_cache keeps sessions in the Redis that "
+            "splent_feature_cache configures, so add that feature to the "
             "product."
         )
     return url
@@ -469,21 +468,7 @@ def inject_config(app):
 
 `product:config` hides `SESSION_COOKIE_NAME` with Flask's other internal keys. Pass `--all` to see it.
 
-`splent_feature_session_filesystem` keeps sessions as files, for a product whose workers all run on one host. Its `SessionFileCache` is a cachelib `FileSystemCache` that keeps signed-in members when the store fills up. All four settings are declared in its `[tool.splent.config]`.
-
-| Variable | Default | What it does |
-|----------|---------|--------------|
-| `SESSION_FILE_DIR` | `/tmp/flask_sessions` | Where the session files go. In production, a path on a named volume. |
-| `SESSION_FILE_THRESHOLD` | `100000` | Sessions kept before some are evicted. `0` means no limit. |
-| `SESSION_FILE_ANONYMOUS_LIFETIME` | `86400` (a day) | Seconds a session nobody signed in to is kept. `0` gives it a member's lifetime, Flask's `PERMANENT_SESSION_LIFETIME`. |
-| `SESSION_FILE_CLEANUP_INTERVAL` | `3600` (an hour) | Least seconds between two sweeps for expired sessions, for the whole directory. `0` sweeps only when the store is over its threshold. |
-
-A value that is not a whole number of zero or more stops the app with an error naming the variable, and a blank line means the default.
-
-- Every page with a form, `/login` included, puts a CSRF token in the session, so every anonymous visit leaves a file. A visitor's session lives a day and a member's 31 days, so a full store evicts visitors first.
-- A full store is pruned in one scan to a tenth below the threshold, and expired sessions are swept once per interval, both in a background thread of the worker.
-- Keep `SESSION_FILE_ANONYMOUS_LIFETIME` at least as long as `WTF_CSRF_TIME_LIMIT` (an hour by default), or a slow visitor's form fails with "The CSRF session token is missing". The app warns at start when they disagree.
-- Under `/tmp` the sessions live in the container, so every deploy signs everybody out. In production use a named volume that every worker sees.
+A session feature that keeps the sessions as files suits a product whose workers all run on one host. Every page with a form puts a CSRF token in the session, so every anonymous visit leaves a file, and a session lifetime for visitors shorter than `WTF_CSRF_TIME_LIMIT` (an hour by default) makes a slow visitor's form fail with "The CSRF session token is missing". Under `/tmp` the files live in the container, so every deploy signs everybody out. In production keep them on a named volume that every worker sees.
 
 ```yaml
 services:
@@ -496,20 +481,16 @@ volumes:
   sessions:
 ```
 
-Workers on more than one host need `splent_feature_session_redis` instead.
+Workers on more than one host need a session store they all reach, such as Redis.
 
-`splent_feature_mail` fills gaps with `setdefault`, and its defaults target MailHog (`localhost`, port `1025`, no TLS, no credentials), so development works with no setting, and `splent_feature_mailhog` points it at its own container. For a real SMTP server, set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS` or `MAIL_USE_SSL`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` in the deployment's `.env`. Each key also has its type in the feature's `[tool.splent.config_schema]`, which the framework resolves right after `inject_config`, so a port that is not a number stops the start, naming the key.
+`splent_feature_mailer` fills gaps with `setdefault`, and its defaults target a mail catcher in development (`localhost`, port `1025`, no TLS, no credentials), so development works with no setting. For a real SMTP server, the deployment's `.env` sets `MAIL_HOST`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM`. Each key also has its type in the feature's `[tool.splent.config_schema]`, which the framework resolves right after `inject_config`, so a port that is not a number stops the start, naming the key.
 
 ```python
 def inject_config(app):
     # setdefault: respect anything the product/.env already set; only fill gaps.
     app.config.setdefault("MAIL_HOST", os.getenv("MAIL_HOST", "localhost"))
     app.config.setdefault("MAIL_PORT", int(os.getenv("MAIL_PORT", "1025")))
-    # STARTTLS on a plain connection, the submission port 587.
     app.config.setdefault("MAIL_USE_TLS", _flag(os.getenv("MAIL_USE_TLS"), False))
-    # TLS from the first byte, port 465. Not together with MAIL_USE_TLS.
-    app.config.setdefault("MAIL_USE_SSL", _flag(os.getenv("MAIL_USE_SSL"), False))
-    app.config.setdefault("MAIL_TLS_VERIFY", _flag(os.getenv("MAIL_TLS_VERIFY"), True))
     app.config.setdefault("MAIL_USERNAME", os.getenv("MAIL_USERNAME", ""))
     app.config.setdefault("MAIL_PASSWORD", os.getenv("MAIL_PASSWORD", ""))
     app.config.setdefault("MAIL_FROM", os.getenv("MAIL_FROM", "no-reply@localhost"))
@@ -531,9 +512,9 @@ Each key shows its value and the layer that set it. Flask's own keys (including 
 
   KEY                      VALUE                                SOURCE
   ─────────────────────────────────────────────────────────────────────────────────────────
-  MAIL_HOST                'localhost'                          feature (splent_feature_mail)
-  REDIS_URL                'redis://splent_feature_redis:6379'  feature (splent_feature_redis)
-  SESSION_TYPE             'redis'                              feature (splent_feature_session_redis)
+  MAIL_HOST                'localhost'                          feature (splent_feature_mailer)
+  REDIS_URL                'redis://splent_feature_cache:6379'  feature (splent_feature_cache)
+  SESSION_TYPE             'redis'                              feature (splent_feature_sessions_in_cache)
   SQLALCHEMY_DATABASE_URI  'mysql+pymysql://…'                  framework default
   TIMEZONE                 'Europe/Madrid'                      framework default
 ```
@@ -547,7 +528,7 @@ A key the `.env` fixed shows `operator environment`. A feature that overwrites a
 
 ```bash
 splent product:config --all                 # Include Flask's internal keys
-splent product:config --feature redis       # Only keys set by redis-related features
+splent product:config --feature cache       # Only keys set by cache-related features
 splent product:config --key session         # Only keys containing "session"
 ```
 
@@ -557,7 +538,7 @@ splent product:config --key session         # Only keys containing "session"
 
 ## Environment variables
 
-The variables the framework and the core features read. [Env files](/foundations/sources-of-truth/env-files) explains where each one is set. The `.env` is generated and git-ignored, so never commit credentials.
+The variables the framework reads. [Env files](/foundations/sources-of-truth/env-files) explains where each one is set. The `.env` is generated and git-ignored, so never commit credentials.
 
 | Variable | Default | Used by |
 |----------|---------|---------|
@@ -584,9 +565,7 @@ The variables the framework and the core features read. [Env files](/foundations
 | `RICH_TEXT_EMBED_HOSTS` | (none) | The `rich_text` filter. The hosts, comma separated, whose iframes a stored body may embed. See [Embedded players](/framework/template-system#embedded-players) |
 | `SPLENT_ASSET_MAX_AGE`, `SPLENT_ASSET_VERSIONING` | `31536000`, `true` | `StaticCacheManager`. See [Versioned assets](#versioned-assets) |
 | `SPLENT_FEATURE_SOURCES` | (none) | `FeatureLinkResolver`. Set by `feature:test`, never by hand. See [Feature loading](/framework/feature-loading#feature-sources) |
-| `REDIS_URL`, `REDIS_PASSWORD` | `redis://localhost:6379`, none | `splent_feature_redis`, whose `docker/.env.example` points it at its container, `redis://splent_feature_redis:6379`. `REDIS_SESSION_DB`, `REDIS_TASKS_DB` and `REDIS_CACHE_DB` (`0`, `1`, `2`) choose the database of each use |
-| `MAIL_HOST` | `localhost` | `splent_feature_mail`, with `MAIL_PORT` `1025`, `MAIL_USE_TLS` and `MAIL_USE_SSL` off, `MAIL_TLS_VERIFY` on, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` `no-reply@localhost`, `MAIL_TIMEOUT` and `MAIL_OUTBOX_KEEP_DAYS`. |
-| `SESSION_FILE_DIR`, `SESSION_FILE_THRESHOLD`, `SESSION_FILE_ANONYMOUS_LIFETIME`, `SESSION_FILE_CLEANUP_INTERVAL` | `/tmp/flask_sessions`, `100000`, `86400`, `3600` | `splent_feature_session_filesystem`, see [Real examples](#real-examples) |
+| `REDIS_TASKS_URL`, `REDIS_URL` | (none) | `splent_framework.tasks`, the Redis of the rq queue when `TASKS_REDIS_URL` is empty, in that order. The feature that runs Redis sets them |
 
 ---
 

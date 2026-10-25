@@ -184,10 +184,10 @@ FeatureManager(app, strict=False).register_features()
 
 | Entry string | org | name | version |
 |--------------|-----|------|---------|
-| `splent-io/splent_feature_auth@v1.2.7` | `splent-io` | `splent_feature_auth` | `v1.2.7` |
-| `splent_feature_auth@v1.2.7` | `splent-io` (the default) | `splent_feature_auth` | `v1.2.7` |
-| `splent-io/splent_feature_auth` | `splent-io` | `splent_feature_auth` | `None` |
-| `splent_feature_auth` | `splent-io` (the default) | `splent_feature_auth` | `None` |
+| `splent-io/splent_feature_notes@v1.2.7` | `splent-io` | `splent_feature_notes` | `v1.2.7` |
+| `splent_feature_notes@v1.2.7` | `splent-io` (the default) | `splent_feature_notes` | `v1.2.7` |
+| `splent-io/splent_feature_notes` | `splent-io` | `splent_feature_notes` | `None` |
+| `splent_feature_notes` | `splent-io` (the default) | `splent_feature_notes` | `None` |
 
 An entry with a version is a pinned feature, read from a snapshot in the cache. One without is the editable working copy at the workspace root. See [Editable and pinned features](/foundations/editable-and-pinned).
 
@@ -196,11 +196,11 @@ An entry with a version is a pinned feature, read from a snapshot in the cache. 
 class FeatureRef:
     org: str        # "splent-io"  (forge org name, with dashes)
     org_safe: str   # "splent_io"  (filesystem-safe: '-' and '.' become '_', same as the CLI)
-    name: str       # "splent_feature_auth"
+    name: str       # "splent_feature_notes"
     version: str    # "v1.2.7" or None (editable)
 ```
 
-`ref.import_name()` returns the import path, `"splent_io.splent_feature_auth"`.
+`ref.import_name()` returns the import path, `"splent_io.splent_feature_notes"`.
 
 ---
 
@@ -209,7 +209,7 @@ class FeatureRef:
 `FeatureLoadOrderResolver` (`managers/feature_order.py`) puts every dependency before the features that require it, and every refiner after the feature it refines.
 
 ```python
-FeatureLoadOrderResolver().resolve(features, uvl_path, refines={"splent_feature_editions": "splent_feature_events"})
+FeatureLoadOrderResolver().resolve(features, uvl_path, refines={"splent_feature_collections": "splent_feature_shop"})
 ```
 
 `refines` is optional and keyword only. `FeatureManager` and `MigrationManager` both fill it, so migrations run in the order features load.
@@ -234,7 +234,7 @@ See [UVL feature model](/foundations/sources-of-truth/uvl#location). Without a m
 ### Errors
 
 ```
-Circular dependency detected among features: ['auth', 'profile']. Review the 'constraints' section in your .uvl file.
+Circular dependency detected among features: ['notes', 'reports']. Review the 'constraints' section in your .uvl file.
 ```
 
 When refinements take part in the cycle, the message adds a sentence naming them. A feature declared twice is reported as such.
@@ -247,21 +247,21 @@ Duplicate features in the product: <package> is declared more than once: [entrie
 
 ```uvl
 constraints
-    profile => auth
-    confirmemail => mail
-    reset => mail
+    reports => notes
+    followers => mailer
+    digest => mailer
 ```
 
-With `pyproject.toml` declaring `redis, public, mail, confirmemail, auth, profile, reset`, the load order is this.
+With `pyproject.toml` declaring `cache, landing, mailer, followers, notes, reports, digest`, the load order is this.
 
 ```
-1  redis
-2  public
-3  mail
-4  confirmemail    ← after mail
-5  auth
-6  profile         ← after auth
-7  reset           ← after mail
+1  cache
+2  landing
+3  mailer
+4  followers       ← after mailer
+5  notes
+6  reports         ← after notes
+7  digest          ← after mailer
 ```
 
 ---
@@ -275,7 +275,7 @@ With `pyproject.toml` declaring `redis, public, mail, confirmemail, auth, profil
 `FeatureLinkResolver` looks under the product's `features/<org_safe>/` for `<name>@<version>`, or `<name>` for an editable entry.
 
 - When that path is missing it takes the first `<name>@*` entry in sorted order, with a warning if that is another version. A pinned entry never falls back to the bare `<name>`.
-- When nothing matches, or the layout check fails, the loader assumes a pip-installed package, as in a built image, and imports it directly. If that import fails too, the error names both causes, for example `Cannot import splent_io.splent_feature_auth: No module named ... No usable local copy either: Missing src/ in feature: <link path>`.
+- When nothing matches, or the layout check fails, the loader assumes a pip-installed package, as in a built image, and imports it directly. If that import fails too, the error names both causes, for example `Cannot import splent_io.splent_feature_notes: No module named ... No usable local copy either: Missing src/ in feature: <link path>`.
 - After the import it checks which copy ran. A package from a local directory other than the product link (a broken link, or the editable checkout imported first) logs a warning naming both paths, and with `strict=True` raises `FeatureError`. A package from `site-packages` is not reported.
 
 ### A copy named by `SPLENT_FEATURE_SOURCES`
@@ -284,7 +284,7 @@ With `pyproject.toml` declaring `redis, public, mail, confirmemail, auth, profil
 `SPLENT_FEATURE_SOURCES` names, for one or more features, the directory to load instead of the product's link. The value is a comma separated list of `name=directory` pairs, the directory being the feature's root, the one that holds `src/`.
 
 ```
-SPLENT_FEATURE_SOURCES=splent_feature_auth=/workspace/splent_feature_auth
+SPLENT_FEATURE_SOURCES=splent_feature_notes=/workspace/splent_feature_notes
 ```
 
 A named feature skips the link lookup and loads from that directory. A path that is not a directory is treated like a missing link, and the feature is imported from wherever Python finds it, so a typo quietly runs another copy. The message `SPLENT_FEATURE_SOURCES names <path> for <feature>, which is not a directory` appears only, after `No usable local copy either`, when that import fails as well.
@@ -397,7 +397,7 @@ The framework calls these during loading. They live in the feature's `__init__.p
 from splent_framework.blueprints.base_blueprint import create_blueprint
 
 # Expected: at least one Blueprint (a warning without it, an error with strict=True)
-auth_bp = create_blueprint(__name__)
+notes_bp = create_blueprint(__name__)
 
 # Optional: one-time setup
 def init_feature(app):
@@ -407,7 +407,7 @@ def init_feature(app):
 # Optional: template globals
 def inject_context_vars(app):
     return {
-        "auth_enabled": True,
+        "notes_enabled": True,
     }
 ```
 
@@ -415,11 +415,11 @@ def inject_context_vars(app):
 # config.py, called before init_feature and before blueprints are registered
 # (required when strict=True)
 def inject_config(app):
-    app.config["SESSION_TYPE"] = "redis"
-    app.config["SESSION_REDIS"] = redis.from_url(os.getenv("REDIS_URL"))
+    app.config["NOTES_PATH"] = os.getenv("NOTES_PATH", "notes")
+    app.config["NOTES_PAGE_SIZE"] = int(os.getenv("NOTES_PAGE_SIZE", "20"))
 ```
 
-`create_blueprint(__name__)` names the blueprint after the feature (`splent_io.splent_feature_auth` becomes `auth`), the name every `url_for("auth.login")` and the `auth.assets` route rely on. `BaseBlueprint("splent_feature_auth", __name__)` by hand gives it another name and breaks both. `inject_context_vars` is not called during loading. It joins `app.context_processors` and runs on every render.
+`create_blueprint(__name__)` names the blueprint after the feature (`splent_io.splent_feature_notes` becomes `notes`), the name every `url_for("notes.index")` and the `notes.assets` route rely on. `BaseBlueprint("splent_feature_notes", __name__)` by hand gives it another name and breaks both. `inject_context_vars` is not called during loading. It joins `app.context_processors` and runs on every render.
 
 ---
 

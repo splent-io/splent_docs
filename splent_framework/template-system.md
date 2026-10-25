@@ -39,20 +39,20 @@ SPLENT adds two mechanisms to Flask's Jinja2. **Context processors** put each fe
 
   <text x="20" y="146" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">TEMPLATE HOOKS</text>
   <rect x="20" y="156" width="210" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <text x="36" y="180" font-size="13" font-weight="600" fill="var(--fg-strong)">auth</text>
-  <text x="36" y="200" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">auth_scripts, order 100</text>
+  <text x="36" y="180" font-size="13" font-weight="600" fill="var(--fg-strong)">notes</text>
+  <text x="36" y="200" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">notes_scripts, order 100</text>
   <rect x="20" y="226" width="210" height="60" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <text x="36" y="250" font-size="13" font-weight="600" fill="var(--fg-strong)">signup</text>
-  <text x="36" y="270" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">signup_navbar, order 100</text>
+  <text x="36" y="250" font-size="13" font-weight="600" fill="var(--fg-strong)">reports</text>
+  <text x="36" y="270" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">reports_navbar, order 100</text>
   <line x1="232" y1="186" x2="266" y2="203" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ts-arrow)"/>
   <line x1="232" y1="256" x2="266" y2="256" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ts-arrow)"/>
 
   <rect x="270" y="156" width="220" height="130" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="286" y="180" font-size="13" font-weight="600" fill="var(--fg-strong)">Hook registry</text>
   <text x="286" y="206" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.scripts</text>
-  <text x="300" y="222" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">auth_scripts</text>
+  <text x="300" y="222" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">notes_scripts</text>
   <text x="286" y="248" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">layout.navbar.anonymous</text>
-  <text x="300" y="264" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">signup_navbar</text>
+  <text x="300" y="264" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">reports_navbar</text>
   <line x1="492" y1="221" x2="526" y2="221" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ts-arrow)"/>
 
   <rect x="530" y="156" width="210" height="130" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
@@ -89,11 +89,11 @@ SPLENT adds two mechanisms to Flask's Jinja2. **Context processors** put each fe
 
 **File**. `rich_text/sanitize.py`
 
-HTML a feature stores and shows again, such as an event's description, an about section, a legal page or a post, is rendered with the `rich_text` filter and never with `| safe`. `| safe` runs whatever the value contains, so anyone who can edit it could put a script on a public page.
+HTML a feature stores and shows again, such as a note's content, an item's description or a page of terms, is rendered with the `rich_text` filter and never with `| safe`. `| safe` runs whatever the value contains, so anyone who can edit it could put a script on a public page.
 
 {% raw %}
 ```jinja
-<div class="prose">{{ event.description | rich_text }}</div>
+<div class="prose">{{ note.content | rich_text }}</div>
 ```
 {% endraw %}
 
@@ -231,18 +231,18 @@ def inject_context_vars(app):
     }
 ```
 
-The dict reaches every template of the product, not only the feature's own. Use it for feature flags (`auth_enabled`), configuration values a template needs (`mail_sender`), current user helpers, or any value you would otherwise pass to every `render_template` call.
+The dict reaches every template of the product, not only the feature's own. Use it for feature flags (`notes_enabled`), configuration values a template needs (`shop_currency`), current user helpers, or any value you would otherwise pass to every `render_template` call.
 
 {% raw %}
 ```html
 <!-- No argument needed in render_template, available automatically -->
-{% if auth_enabled %}
-  <a href="{{ url_for('auth.login') }}">Login</a>
+{% if notes_enabled %}
+  <a href="{{ url_for('notes.index') }}">Notes</a>
 {% endif %}
 ```
 {% endraw %}
 
-A feature's blueprint drops the `splent_feature_` prefix, so the endpoint is `auth.login`. When two features return the same key, the later one in load order wins, so prefix keys with the feature name.
+A feature's blueprint drops the `splent_feature_` prefix, so the endpoint is `notes.index`. When two features return the same key, the later one in load order wins, so prefix keys with the feature name.
 
 ```python
 # Risky. "enabled" is too generic
@@ -353,7 +353,7 @@ Since CLI 1.45 the template draws the [menu registry](/framework/menus-and-shell
 
 The other six are the widget slots every application shell provides, listed with its blocks in [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides).
 
-The public website has its own shell with its own slots, see [Theme system](/framework/theme-system#4-hook-slots-in-the-public-shell).
+The public website has its own shell with its own slots, see [Theme system](/framework/theme-system#3-hook-slots-in-the-public-shell).
 
 ```python
 from flask import url_for
@@ -361,64 +361,64 @@ from splent_framework.hooks.template_hooks import register_template_hook
 
 def init_feature(app):
     register_template_hook("layout.footer", render_terms_link)
-    register_template_hook("layout.scripts", render_legal_scripts)
+    register_template_hook("layout.scripts", render_terms_scripts)
 
 def render_terms_link():
-    return f'<a href="{url_for("legal.terms")}">Terms of use</a>'
+    return f'<a href="{url_for("terms.page")}">Terms of use</a>'
 
-def render_legal_scripts():
-    src = url_for("legal.assets", subfolder="dist", filename="legal.bundle.js")
+def render_terms_scripts():
+    src = url_for("terms.assets", subfolder="dist", filename="terms.bundle.js")
     return f'<script src="{src}"></script>'
 ```
 
 ### Feature-defined hook slots
 
-Any feature can open slots of its own in its templates, and other features fill them. That is how optional features extend each other without coupling. Name them `<feature_name>.<template>.<slot>` (for example `auth.login.form_footer`), apart from the product's `layout.*` namespace.
+Any feature can open slots of its own in its templates, and other features fill them. That is how optional features extend each other without coupling. Name them `<feature_name>.<template>.<slot>` (for example `shop.checkout.form_footer`), apart from the product's `layout.*` namespace.
 
-The auth login template renders a slot.
+The checkout template of a shop feature renders a slot.
 
 {% raw %}
 ```html
-<!-- splent_feature_auth/templates/auth/login_form.html -->
+<!-- splent_feature_shop/templates/shop/checkout_form.html -->
 <form method="post">
   ...
-  <button type="submit">Login</button>
+  <button type="submit">Pay</button>
 
-  {% for hook in get_template_hooks("auth.login.form_footer") %}
+  {% for hook in get_template_hooks("shop.checkout.form_footer") %}
     {{ hook() | safe }}
   {% endfor %}
 </form>
 ```
 {% endraw %}
 
-The signup feature fills it with a "Sign up" link, and the anonymous navbar and sidebar too. This is its `hooks.py` (module docstring omitted).
+A gift cards feature fills it with a "Pay with a gift card" link, and the anonymous navbar and sidebar too. This is its `hooks.py`.
 
 ```python
-# splent_feature_signup/hooks.py
+# splent_feature_gift_cards/hooks.py
 from splent_framework.hooks.template_hooks import register_template_hook
 from flask import render_template
 
 
-def signup_login_footer():
-    return render_template("hooks/login_footer.html")
+def gift_cards_checkout_footer():
+    return render_template("hooks/checkout_footer.html")
 
 
-def signup_navbar():
-    return render_template("hooks/navbar_signup.html")
+def gift_cards_navbar():
+    return render_template("hooks/navbar_gift_cards.html")
 
 
-def signup_sidebar():
-    return render_template("hooks/sidebar_signup.html")
+def gift_cards_sidebar():
+    return render_template("hooks/sidebar_gift_cards.html")
 
 
-register_template_hook("auth.login.form_footer", signup_login_footer)
-register_template_hook("layout.navbar.anonymous", signup_navbar)
-register_template_hook("layout.anonymous_sidebar", signup_sidebar)
+register_template_hook("shop.checkout.form_footer", gift_cards_checkout_footer)
+register_template_hook("layout.navbar.anonymous", gift_cards_navbar)
+register_template_hook("layout.anonymous_sidebar", gift_cards_sidebar)
 ```
 
-- Auth does not import or reference signup.
-- Signup depends on auth in the UVL, so it loads after auth and its hooks register into auth's slots.
-- Without signup the slot renders nothing and there is no public registration, so an admin grants access. Removing signup removes the link with no code change.
+- Shop does not import or reference gift_cards.
+- Gift_cards depends on shop in the UVL, so it loads after shop and its hooks register into shop's slots.
+- Without gift_cards the slot renders nothing. Removing gift_cards removes the link with no code change.
 
 ---
 
@@ -427,23 +427,23 @@ register_template_hook("layout.anonymous_sidebar", signup_sidebar)
 Each feature adds its own compiled bundle through the `layout.scripts` hook, and never references another feature's assets in a template. Adding or removing a feature then adds or removes its scripts with no template edit, and no template breaks because a feature it pointed at is gone.
 
 ```python
-# splent_feature_auth/hooks.py (excerpt)
+# splent_feature_notes/hooks.py (excerpt)
 from splent_framework.hooks.template_hooks import register_template_hook
 from flask import url_for
 
 
-def auth_scripts():
+def notes_scripts():
     return (
         '<script src="'
-        + url_for("auth.assets", subfolder="dist", filename="auth.bundle.js")
+        + url_for("notes.assets", subfolder="dist", filename="notes.bundle.js")
         + '"></script>'
     )
 
 
-register_template_hook("layout.scripts", auth_scripts)
+register_template_hook("layout.scripts", notes_scripts)
 ```
 
-`url_for("auth.assets", ...)` is the asset route every blueprint gets (see [Blueprints](/framework/architecture-layers/blueprints#asset-routes)). The product's `base_template.html` renders the slot.
+`url_for("notes.assets", ...)` is the asset route every blueprint gets (see [Blueprints](/framework/architecture-layers/blueprints#asset-routes)). The product's `base_template.html` renders the slot.
 
 {% raw %}
 ```html

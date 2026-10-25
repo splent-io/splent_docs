@@ -50,97 +50,76 @@ class NotesService(BaseService):
 
 ---
 
-## Real example of authentication
+## Example of a service with rules
 
-The login and registration part of `splent_feature_auth/services.py`.
+The part of a notes service that creates a note. The rules about what a new note may be live here, whoever calls it.
 
 ```python
-# splent_feature_auth/services.py (excerpt)
-class AuthenticationService(BaseService):
-    def __init__(self, user_repository=None):
-        super().__init__(user_repository or UserRepository())
+# splent_feature_notes/services.py (excerpt)
+class NotesService(BaseService):
+    def __init__(self, notes_repository=None):
+        super().__init__(notes_repository or NotesRepository())
 
-    def login(self, email, password, remember=True):
-        user = self.repository.get_by_email(email)
-        if user is not None and user.check_password(password):
-            login_user(user, remember=remember)
-            return True
-        return False
-
-    def is_email_available(self, email: str) -> bool:
-        return not self.repository.email_exists(email)
-
-    def create_user(self, **kwargs):
-        """Create a User only. Emits user_registered signal for dependent features."""
+    def create_note(self, **kwargs):
+        """Create a note only. Emits note_created for dependent features."""
         try:
-            email = kwargs.pop("email", None)
-            password = kwargs.pop("password", None)
-            active = kwargs.pop("active", None)
-            if active is None:
-                active = not email_confirmation_installed()
+            title = (kwargs.pop("title", None) or "").strip()
+            content = kwargs.pop("content", None)
+            published = kwargs.pop("published", None)
+            if published is None:
+                published = not review_installed()
 
-            if not email:
-                raise ValueError("Email is required.")
-            if not password:
-                raise ValueError("Password is required.")
+            if not title:
+                raise ValueError("Title is required.")
+            if not content:
+                raise ValueError("Content is required.")
 
-            user_data = {
-                "email": email,
-                "password": password,
-                "active": bool(active),
-                # Least privilege unless the caller says otherwise; public
-                # signup and SSO flows must never mint privileged accounts.
-                "role": kwargs.pop("role", None) or "user",
+            note_data = {
+                "title": title,
+                "content": content,
+                "published": bool(published),
+                # Never pinned unless the caller says so; a public form
+                # must not put a note on top of everyone's list.
+                "pinned": bool(kwargs.pop("pinned", False)),
             }
-            user = self.create(**user_data)
+            note = self.create(**note_data)
 
-            # Emit signal: profile, confirmemail, etc. can react
-            user_registered.send(current_app._get_current_object(), user=user, **kwargs)
+            # Emit signal: reports, followers, etc. can react
+            note_created.send(current_app._get_current_object(), note=note, **kwargs)
 
-            return user
+            return note
         except Exception as exc:
             self.repository.session.rollback()
             raise exc
 ```
 
-An account starts inactive while an e-mail confirmation feature is installed (see [The account signals of auth](/framework/signals#the-account-signals-of-auth)). `is_email_available` asks the repository's `email_exists`, which looks at every account state. `get_by_email` filters on `active`, because login must ignore disabled accounts, so an active-only check would report an inactive account's address as free and the insert would then fail on the unique index.
+A note starts unpublished while a feature that reviews notes is installed, so a route, a command and a signal handler get the same answer.
 
 ---
 
-## Real example of an account update
+## Example of an update
 
-The same service lets a person change their own account. It validates, writes and returns the user, or raises `ValueError` with a message the route can flash, with no redirect and no template.
+The same service lets an author change their own note. It validates, writes and returns the note, or raises `ValueError` with a message the route can flash, with no redirect and no template.
 
 ```python
-# splent_feature_auth/services.py (excerpt)
-    def change_own_account(
-        self,
-        user: User,
-        *,
-        email: str,
-        current_password: str | None = None,
-        new_password: str | None = None,
-    ) -> User:
-        """What a person may change about their own account.
+# splent_feature_notes/services.py (excerpt)
+    def change_own_note(self, note, user, *, title: str, content: str | None = None):
+        """What an author may change about their own note.
 
-        Never the role and never the active flag: an account cannot promote
-        itself. A new password costs the current one, so a session left open
-        on a shared machine cannot be turned into a permanent one.
+        Never the published flag and never the pin: an author cannot
+        publish past a review.
         """
-        email = (email or "").strip()
-        if not email:
-            raise ValueError("Email is required.")
-        if email != user.email and not self.is_email_available(email):
-            raise ValueError("That email already has an account.")
-        if new_password:
-            if not user.check_password(current_password or ""):
-                raise ValueError("The current password is not right.")
+        if note.user_id != user.id:
+            raise ValueError("That note is not yours.")
+        title = (title or "").strip()
+        if not title:
+            raise ValueError("Title is required.")
         try:
-            user.email = email
-            if new_password:
-                user.set_password(new_password)
+            note.title = title
+            if content is not None:
+                note.content = content
             self.repository.session.commit()
-            return user
+            return note
         except Exception:
             self.repository.session.rollback()
             raise
@@ -156,10 +135,9 @@ A service is called from routes, signal handlers (no request context), CLI comma
 
 ## Form helpers
 
-For the common form POST pattern (validate, flash, redirect or re-render), the framework ships two helpers in `splent_framework.utils.form_helpers`. The route below is illustrative, no shipped feature uses them.
+For the common form POST pattern (validate, flash, redirect or re-render), the framework ships two helpers in `splent_framework.utils.form_helpers`.
 
 ```python
-# illustrative
 from splent_framework.utils.form_helpers import form_success, form_error
 
 @notes_bp.route("/notes/<int:note_id>/edit", methods=["GET", "POST"])

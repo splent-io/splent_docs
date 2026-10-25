@@ -10,7 +10,7 @@ nav_order: 4
 # Seeders
 {: .no_toc }
 
-Seeders fill the database with initial or test data, such as users or sample records. Each feature has its own, and `db:seed` runs them in dependency order, so auth seeds its users before a feature whose rows reference them.
+Seeders fill the database with initial or test data, such as users or sample records. Each feature has its own, and `db:seed` runs them in dependency order, so notes seeds its notes before a feature whose rows reference them.
 {: .fs-4 .fw-300 }
 
 <details open markdown="block">
@@ -25,47 +25,44 @@ Seeders fill the database with initial or test data, such as users or sample rec
 ## Creating a seeder
 
 ```python
-# splent_feature_auth/seeders.py
+# splent_feature_notes/seeders.py
 from splent_framework.seeders.BaseSeeder import BaseSeeder
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 
-class AuthSeeder(BaseSeeder):
+class NotesSeeder(BaseSeeder):
     def run(self):
-        users = [
-            User(email="user1@example.com", password="1234"),
-            User(email="user2@example.com", password="1234"),
+        notes = [
+            Notes(title="Welcome", content="Your first note.", published=True),
+            Notes(title="Draft", content="Not ready yet.", published=False),
         ]
-        self.seed(users)
+        self.seed(notes)
 ```
 
 Implement `run()` and call `self.seed(data)` to insert a list of objects.
 
 ---
 
-## Example of a profile seeder (illustrative)
+## Example of a seeder that builds on another feature
 
-Profile depends on auth in the UVL, so its seeder runs after auth's and can assume the users exist.
+Reports depends on notes in the UVL, so its seeder runs after notes' and can assume the notes exist.
 
 ```python
-# splent_feature_profile/seeders.py
+# splent_feature_reports/seeders.py
 from splent_framework.seeders.BaseSeeder import BaseSeeder
-from splent_io.splent_feature_auth.models import User
-from splent_io.splent_feature_profile.models import UserProfile
+from splent_io.splent_feature_notes.models import Notes
+from splent_io.splent_feature_reports.models import ReportEntry
 
-class ProfileSeeder(BaseSeeder):
+class ReportsSeeder(BaseSeeder):
     def run(self):
-        users = User.query.all()
-        names = [("John", "Doe"), ("Jane", "Doe")]
+        notes = Notes.query.filter_by(published=True).all()
 
-        profiles = []
-        for user, (name, surname) in zip(users, names):
-            if not user.profile:
-                profiles.append(
-                    UserProfile(user_id=user.id, name=name, surname=surname)
-                )
+        entries = []
+        for note in notes:
+            if not ReportEntry.query.filter_by(note_id=note.id).first():
+                entries.append(ReportEntry(note_id=note.id, kind="note"))
 
-        if profiles:
-            self.seed(profiles)
+        if entries:
+            self.seed(entries)
 ```
 
 
@@ -85,7 +82,7 @@ An `IntegrityError` (duplicate key, constraint violation) rolls back and raises 
 
 ```bash
 splent db:seed                          # all seeders in UVL order
-splent db:seed splent_feature_auth      # only auth
+splent db:seed splent_feature_notes     # only notes
 splent db:seed --reset -y               # wipe DB first, then seed all
 ```
 
@@ -93,7 +90,7 @@ splent db:seed --reset -y               # wipe DB first, then seed all
 
 ## Execution order
 
-`db:seed` finds the `seeders.py` of every declared feature and runs them in the order features load, the UVL topological order with each refiner after its base. If profile requires auth in the UVL model, `AuthSeeder` runs before `ProfileSeeder`. There is no priority attribute.
+`db:seed` finds the `seeders.py` of every declared feature and runs them in the order features load, the UVL topological order with each refiner after its base. If reports requires notes in the UVL model, `NotesSeeder` runs before `ReportsSeeder`. There is no priority attribute.
 
 ---
 
@@ -102,13 +99,13 @@ splent db:seed --reset -y               # wipe DB first, then seed all
 - One `seeders.py` per feature
 - One or more seeder classes per file
 - `db:seed` instantiates every class in the module that extends `BaseSeeder` and runs each one
-- Name them whatever you want (`AuthSeeder`, `NotesSeed`, etc.)
+- Name them whatever you want (`NotesSeeder`, `NotesSeed`, etc.)
 
 ---
 
 ## Who seeds what
 
-A feature seeds the content every product of the line shares. What one website says about itself (its about page, its own copy) lives in the product, in `src/<product>/seeders.py`. Product seeders run after every feature seeder, and one may declare `replaces = ("splent_io.splent_feature_about",)` to take over a feature's content entirely. See [`db:seed`](/cli/database/seed).
+A feature seeds the content every product of the line shares. What one website says about itself (its about page, its own copy) lives in the product, in `src/<product>/seeders.py`. Product seeders run after every feature seeder, and one may declare `replaces = ("splent_io.splent_feature_landing",)` to take over a feature's content entirely. See [`db:seed`](/cli/database/seed).
 
 ---
 

@@ -38,21 +38,21 @@ CRUD is inherited. Add custom queries as methods.
 
 ---
 
-## Real example of a user repository
+## Example of a repository that overrides create
 
 ```python
-# splent_feature_auth/repositories.py
+# splent_feature_notes/repositories.py
 from splent_framework.repositories.BaseRepository import BaseRepository
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 
-class UserRepository(BaseRepository):
+class NotesRepository(BaseRepository):
     def __init__(self):
-        super().__init__(User)
+        super().__init__(Notes)
 
     def create(self, commit=True, **kwargs):
-        password = kwargs.pop("password")
+        content = kwargs.pop("content")
         instance = self.model(**kwargs)
-        instance.set_password(password)
+        instance.set_content(content)
         self.session.add(instance)
         if commit:
             self.session.commit()
@@ -60,11 +60,11 @@ class UserRepository(BaseRepository):
             self.session.flush()
         return instance
 
-    def get_by_email(self, email, active=True):
-        return self.model.query.filter_by(email=email, active=active).first()
+    def get_by_slug(self, slug, published=True):
+        return self.model.query.filter_by(slug=slug, published=published).first()
 ```
 
-`UserRepository` overrides `create()` to hash the password before persisting, which belongs in the data layer because it is about how the model is stored.
+`NotesRepository` overrides `create()` so the model stores its content cleaned and its slug derived from the title, which belongs in the data layer because it is about how the model is stored.
 
 ---
 

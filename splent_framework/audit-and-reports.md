@@ -9,7 +9,7 @@ nav_order: 12
 # Audit and reports
 {: .no_toc }
 
-Three things a feature tells the people who run the site: what an account did (the audit trail), that a service it depends on failed and it carried on without it (a degraded report), and, for the probes, which readiness check failed. The framework holds the API and does nothing with it on its own; an optional feature stores the trail (splent_feature_audit) or alerts someone (splent_feature_observability). A feature calls the API unconditionally and never imports the feature behind it.
+Three things a feature tells the people who run the site: what an account did (the audit trail), that a service it depends on failed and it carried on without it (a degraded report), and, for the probes, which readiness check failed. The framework holds the API and does nothing with it on its own; an optional feature stores the trail or alerts someone. A feature calls the API unconditionally and never imports the feature behind it.
 {: .fs-4 .fw-300 }
 
 ## Table of contents
@@ -35,7 +35,7 @@ record_event(
 
 | Argument | Means |
 |----------|-------|
-| `action` | `area.verb` in small letters: `account.deleted`, `dataset.withdrawn`. Anything else raises ValueError, with or without a recorder, so the mistake shows in the tests of a product without the trail |
+| `action` | `area.verb` in small letters: `account.deleted`, `note.withdrawn`. Anything else raises ValueError, with or without a recorder, so the mistake shows in the tests of a product without the trail |
 | `target_type`, `target_id` | What it was done to. The id is kept as text |
 | `actor` | Who did it: an account (anything with an `id`), an account's id or `"system"`. Left out, the account signed in to the request, anonymous when nobody is, and `system` outside a request |
 | `outcome` | `success` (the default), `failure` or `denied` |
@@ -50,13 +50,13 @@ The client's address as the app sees it (behind `SPLENT_TRUSTED_PROXIES`), its u
 
 ### Inside a write
 
-A receiver of auth's `user-deleting` runs while the session flushes the deletion. Passing that session makes the recorder add the event to it, so it is written in the same flush and rolled back with it: a deletion the database refuses leaves no event behind.
+A receiver of a signal sent [inside a transaction](/framework/signals#signals-sent-inside-a-transaction), such as `note-deleting`, runs while the session flushes the deletion. Passing that session makes the recorder add the event to it, so it is written in the same flush and rolled back with it: a deletion the database refuses leaves no event behind.
 
 ```python
-@connect_signal("user-deleting", "splent_feature_tokens")
-def revoke(sender, user, session, **kwargs):
+@connect_signal("note-deleting", "splent_feature_reports")
+def forget(sender, note, session, **kwargs):
     ...
-    record_event("token.revoked", target_type="user", target_id=user.id, session=session)
+    record_event("report.entries_deleted", target_type="note", target_id=note.id, session=session)
 ```
 
 Without `session`, the recorder keeps the event at once, in a transaction of its own, whatever the caller's session does next.
@@ -83,9 +83,9 @@ A feature that catches a failure of a service it depends on and carries on witho
 from splent_framework.observability import report_degraded
 
 try:
-    client.index(dataset)
+    client.index(note)
 except ConnectionError as exc:
-    report_degraded("explore", "The search index is unreachable.", exc=exc, dataset_id=dataset.id)
+    report_degraded("notes", "The search index is unreachable.", exc=exc, note_id=note.id)
 ```
 
 The framework logs a warning, with the traceback when there is an exception, and hands a `Degradation` (`feature`, `message`, `exc`, `context`, `request_id`, `occurred_at`) to every reporter registered with `register_degradation_reporter(name, reporter, app)`. A reporter that fails is logged and the others still run; the call never raises.
@@ -106,7 +106,7 @@ The id of the request being served: the `X-Request-ID` a reverse proxy set (ngin
 
 ## Readiness listeners
 
-`/readyz` answers yes or no, after every check registered with `register_readiness_check`, and keeps which one failed in the log. The web service's healthcheck asks it (see [product:build](/cli/product/build)), and so does autodeploy. A feature that alerts someone registers a listener, told after every probe with the names of the checks that failed, an empty list when the app is ready:
+`/readyz` answers yes or no, after every check registered with `register_readiness_check`, and keeps which one failed in the log. The web service's healthcheck asks it (see [product:build](/cli/product/build)), and so can a feature that deploys the product. A feature that alerts someone registers a listener, told after every probe with the names of the checks that failed, an empty list when the app is ready:
 
 ```python
 from splent_framework.health import register_readiness_listener

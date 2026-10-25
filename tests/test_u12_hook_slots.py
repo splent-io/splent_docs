@@ -1,16 +1,19 @@
-"""The hook slot tables in the framework pages match the real base templates.
+"""The hook slot table of the product layout matches the real base template.
 
-Two pages list the ``layout.*`` slots a feature can fill. The product layout
-table in ``splent_framework/template-system.md`` documents the slots of the
-``base_template.html`` that ``product:create`` scaffolds, and the public shell
-table in ``splent_framework/theme-system.md`` documents ``public_base.html`` in
-``splent_feature_theme``. Both tables are written by hand, so a slot added to a
-template stayed out of the docs (``layout.sidebar.top`` did) and a feature
-author concluded the slot did not exist.
+``splent_framework/template-system.md`` lists the ``layout.*`` slots of the
+``base_template.html`` that ``product:create`` scaffolds. The table is written
+by hand, so a slot added to the template stayed out of the docs
+(``layout.sidebar.top`` did) and a feature author concluded the slot did not
+exist.
 
-Sets of names are compared, not counts, plus the slot count the product
-section states in prose. The templates are read from the sibling checkouts,
-and each test is skipped when its checkout does not sit next to the docs.
+Sets of names are compared, not counts, plus the slot count the section
+states in prose. The template is read from the CLI checkout, and the test is
+skipped when it does not sit next to the docs.
+
+The theme page used to list the slots of one theme feature's public shell,
+checked against that feature's ``public_base.html``. The docs name no
+feature of the catalog, so the page now says that a theme documents its own
+slots, and that check went with the table.
 """
 
 from __future__ import annotations
@@ -34,21 +37,10 @@ PRODUCT_BASE = (
     / "product"
     / "product_base_template.html"
 )
-PUBLIC_BASE = (
-    WORKSPACE
-    / "splent_feature_theme"
-    / "src"
-    / "splent_io"
-    / "splent_feature_theme"
-    / "templates"
-    / "public_base.html"
-)
 
 TEMPLATE_SYSTEM = DOCS_ROOT / "splent_framework" / "template-system.md"
-THEME_SYSTEM = DOCS_ROOT / "splent_framework" / "theme-system.md"
 
-# A shell may draw a slot through a macro of its own, slot("..."), as the
-# scaffold's and uvlhub's do.
+# A shell may draw a slot through a macro of its own, slot("...").
 HOOK_CALL_RE = re.compile(
     r"""(?:get_template_hooks|render_template_hooks|\bslot)\(\s*["']([^"']+)["']\s*\)"""
 )
@@ -111,22 +103,4 @@ def test_product_layout_slots_match_base_template():
     stated_n = int(stated) if stated.isdigit() else WORDS.get(stated)
     assert stated_n == len(real), (
         f"template-system.md says {stated} slots, the template has {len(real)}"
-    )
-
-
-def test_public_shell_slots_match_public_base():
-    if not PUBLIC_BASE.is_file():
-        pytest.skip("splent_feature_theme checkout not next to the docs")
-    real = _template_slots(PUBLIC_BASE)
-    assert real, "public_base.html calls no layout.* hook"
-
-    section = _section(
-        THEME_SYSTEM.read_text(encoding="utf-8"),
-        r"^## \d+\. Hook slots in the public shell\s*$",
-    )
-    documented = _first_table_slots(section)
-    assert documented == real, (
-        "theme-system.md public shell table drifted from public_base.html\n"
-        f"  missing from the docs: {sorted(real - documented)}\n"
-        f"  not in the template:   {sorted(documented - real)}"
     )
