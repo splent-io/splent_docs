@@ -187,7 +187,8 @@ Besides the app, features fill a few module-level registries while they load (te
 | 14 | Sessions | `SessionManager` | Features (a session feature sets `SESSION_TYPE`) |
 | 15 | Session cookies | `CookieSecurityManager.follow_the_request` | Sessions |
 | 16 | Operator settings | `apply_operator_settings` | Config and features |
-| 17 | CSRF protection | `CSRFManager` | CSRF preparation, features and sessions |
+| 17 | Derived keys | `splent_framework.keys.init_app` | Operator settings: `SECRET_KEY` and `SPLENT_DERIVED_KEYS` are final. Before CSRF protection |
+| 18 | CSRF protection | `CSRFManager` | CSRF preparation, features and sessions |
 
 To run custom logic at startup, use a feature's `init_feature(app)`, which runs in step 13.
 

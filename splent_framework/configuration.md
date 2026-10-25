@@ -166,11 +166,34 @@ class ProductionConfig(Config):
 ```
 
 - **`SECRET_KEY`** has a development value in dev and test. `ProductionConfig` refuses to start when it is unset, blank, the `<SET>` placeholder of the example env files or the development key, and logs a warning when it is shorter than 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- **`SPLENT_DERIVED_KEYS`** is off. On, each purpose signs with a key of its own derived from `SECRET_KEY`, and `SECRET_KEY` itself signs nothing (see [Keys per purpose](#keys-per-purpose)).
 - **`SESSION_TYPE`** is not set. A session feature sets it (`splent_feature_session_redis` or `splent_feature_session_filesystem`).
 - **Database URIs** are built when the class is instantiated, from `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_PORT` (`3306` when unset or blank) and `MARIADB_DATABASE`. The user and password are percent-encoded, so a password may contain `@ / # : ? %`. A `MARIADB_PORT` that is not a port number raises `ValueError` when the class is instantiated.
 - **`SQLALCHEMY_ENGINE_OPTIONS`** is copied per instance, so a product or feature that edits it in place changes only its own app.
 
 ---
+
+## Keys per purpose
+
+A product signs its sessions, its CSRF tokens, the one-time tokens its links carry and its signed URLs. With `SECRET_KEY` signing all of them, a key that leaks through one forges every other, and rotating it for one reason ends them all. With `SPLENT_DERIVED_KEYS` on, `splent_framework.keys` derives a key per purpose from `SECRET_KEY` with HKDF-SHA256 (RFC 5869), in step 17 of the [pipeline](/framework/application-initialization), once every layer of the configuration is in.
+
+| Purpose | Signs | Where it goes |
+|---|---|---|
+| `sessions` | Flask's session cookie, Flask-Session's signer, Flask-Login's remember-me cookie, and whatever reads `SECRET_KEY` directly | `app.config["SECRET_KEY"]` |
+| `csrf` | Flask-WTF's CSRF tokens | `WTF_CSRF_SECRET_KEY`, unless the product set one |
+| `tokens` | The one-time tokens of a link (a confirmation, a sign-up link) | `purpose_key(TOKENS)` |
+| `signed_urls` | URLs that open something for a while | `purpose_key(SIGNED_URLS)` |
+
+A feature may name a purpose of its own, small letters, digits, `.`, `_` and `-` (`auth.throttle`). `serializer(purpose, salt)` gives an itsdangerous `URLSafeTimedSerializer` with the purpose's key.
+
+```python
+from splent_framework.keys import TOKENS, serializer
+
+token = serializer(TOKENS, "signup-link").dumps({"email": address})
+data = serializer(TOKENS, "signup-link").loads(token, max_age=3600)
+```
+
+**The switch.** `SPLENT_DERIVED_KEYS` is off by default: `SECRET_KEY` stays what the environment says and signs everything, as before, and `purpose_key` answers `SECRET_KEY` for every purpose, so a feature can ask for its purpose's key now and sign exactly as it did. A product turns it on with `SPLENT_DERIVED_KEYS = true` in its `[tool.splent.config]` or its `config.py`; the deployment's `.env` wins over both. Turning it on is a rotation for everything signed before: every session and remember-me cookie ends, and every link signed with `SECRET_KEY` opens nothing. Do it when keys rotate anyway, at a migration or a new deployment, or accept that everyone signs in again. `SECRET_KEY` stays the one secret to keep and to rotate; the derived keys are never stored, and rotating `SECRET_KEY` rotates all of them. Without a `SECRET_KEY` the app refuses to start with the switch on. Came in splent_framework 1.26.0.
 
 ## Production defaults
 
