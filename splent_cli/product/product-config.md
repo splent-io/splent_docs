@@ -10,7 +10,7 @@ nav_order: 1
 # product:config
 {: .no_toc }
 
-Shows the final configuration of the active product and where each key comes from, the product, a feature, or a default. It also warns when a feature replaces a value someone else set.
+Shows the final configuration of the active product and where each key comes from, the product, a feature, the environment or a default. It also warns when a feature replaces a value another feature set, and when the environment overrides what the product chose.
 
 ---
 
@@ -28,13 +28,10 @@ splent product:config
   REDIS_URL                       'redis://redis:6379'                        feature (splent_feature_redis)
   SESSION_PERMANENT               False                                       feature (splent_feature_redis)
   SESSION_TYPE                    'redis'                                     feature (splent_feature_redis)
-  SQLALCHEMY_DATABASE_URI         'mysql+pymysql://user:****@db:3306/app_db'  product (my_first_app)
-  SQLALCHEMY_TRACK_MODIFICATIONS  False                                       product (my_first_app)
-  TIMEZONE                        'Europe/Madrid'                             product (my_first_app)
-  UPLOAD_FOLDER                   'uploads'                                   product (my_first_app)
-
-  ⚠  Overwritten keys:
-     SESSION_TYPE: 'filesystem' (product (my_first_app)) → 'redis' (feature (splent_feature_redis))
+  SQLALCHEMY_DATABASE_URI         'mysql+pymysql://user:****@db:3306/app_db'  framework default
+  SQLALCHEMY_TRACK_MODIFICATIONS  False                                       framework default
+  TIMEZONE                        'Europe/Madrid'                             framework default
+  UPLOAD_FOLDER                   'uploads'                                   framework default
 
   Secret values are masked, use --show-secrets to reveal them.
 ```
@@ -61,8 +58,8 @@ The framework traces every key as it builds the configuration, in `app.extension
 
 | Source | Keys |
 |--------|------|
-| `product (<name>)` | Set in `<product>/config.py` |
-| `framework default` | Loaded from the framework's `default_config.py`, when the product has no `config.py` |
+| `product (<name>)` | Set by the classes of `<product>/config.py` themselves |
+| `framework default` | Inherited from the framework's `default_config.py`, every key when the product has no `config.py` |
 | `feature (<name>)` | New or changed by the feature's `inject_config(app)`, compared before and after the call |
 | `feature (<name>) default` | A parameter the feature declares in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters), at its default |
 | `product pyproject ([tool.splent.config])` | A parameter the product decides in its pyproject |
@@ -71,7 +68,7 @@ The framework traces every key as it builds the configuration, in `app.extension
 
 ### Overwritten keys
 
-When a feature replaces a key the product or another feature set, the `Overwritten keys` section shows the old value with the layer that set it, then the new one. The old layer is printed as the trace recorded it, so a feature shows by its import name, such as `splent_io.splent_feature_redis`.
+When a feature replaces a key another feature set, or brings the environment's value for a key the product chose, the `Overwritten keys` section shows the old value with the layer that set it, then the new one. The old layer is printed as the trace recorded it, so a feature shows by its import name, such as `splent_io.splent_feature_redis`. A feature's default never replaces what the product's `config.py` chose: the framework puts the product's value back, and the key keeps the product as its source (see [Configuration hierarchy](/framework/configuration#configuration-hierarchy)).
 
 ### Drift
 
