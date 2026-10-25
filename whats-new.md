@@ -64,6 +64,14 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### Not released yet
+
+- **`product:validate` checks the features' bundles**, in a seventh phase, `--only frontend`: the peers and shell capabilities of each feature with `frontend/` against the product's shell at a version in range, an API one feature consumes against the one that provides it, a singleton in two bundles, the licences of what they ship, and each release's bundle against its manifest. A legacy feature, and anything loaded from another origin, only warns. The pre-flight of `product:derive` and `product:build` stops on its errors. See [Phase 7. Frontend](/cli/product/validate#phase-7-frontend).
+- **`docker/frontend.lock.json`**, which `product:build` and `product:release` write and a pin change rewrites: every bundle the image installs, its manifest and what it ships. The production Dockerfile checks every installed bundle against it with `feature:compile --verify`, and builds the product's own frontend only when it has a build script. See [`docker/frontend.lock.json`](/cli/product/build#dockerfrontendlockjson).
+- **`product:frontend:audit`** audits what the bundles ship, as one set, against npm's advisories, and writes their CycloneDX SBOM; the product's CI runs it. See [`product:frontend:audit`](/cli/product/frontend-audit).
+- **The toolchain image builds from a CLI installed from PyPI**: its build context is package data now. See [The toolchain](/cli/feature/compile#the-toolchain).
+- **`splent.licenseTexts`** gives a package published without its licence file the one the feature keeps for it, and LPPL is a licence to review. See [Licences and audit](/cli/feature/release#licences-and-audit).
+
 ### 1.46
 
 - **A feature's own JavaScript dependencies.** A feature declares them in `frontend/package.json`, at the root of its repository, with a lock of its own, and the SPLENT toolchain image (Node 24, npm 11, webpack and the SPLENT preset, built here and named after its content) builds its bundle against its own `node_modules` and nothing of the product's. A feature without `frontend/` builds exactly as before, in legacy mode, until CLI 2.0. See [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend).
