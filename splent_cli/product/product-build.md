@@ -302,7 +302,7 @@ What the bundles of the product's features are and ship, read as [phase 7 of `pr
 }
 ```
 
-The image checks every bundle pip installed against it (see [Docker image](#docker-image)), and the product's CI audits what they ship from it with `product:frontend:audit`. [`product:release`](/cli/product/release) commits it with the other artifacts.
+The image checks every bundle pip installed against it (see [Docker image](#docker-image)), and the product's CI audits what they ship from it with [`product:frontend:audit`](/cli/product/frontend-audit). [`product:release`](/cli/product/release) commits it with the other artifacts.
 
 ### `splent.contracts.json`
 
