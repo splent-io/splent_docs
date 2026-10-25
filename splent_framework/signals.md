@@ -44,10 +44,10 @@ A signal lets a feature announce that something happened and lets other features
   <line x1="482" y1="108" x2="536" y2="118" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#sg-arrow)"/>
 
   <rect x="540" y="34" width="200" height="50" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <text x="556" y="55" font-size="12.5" font-weight="600" fill="var(--fg-strong)">recaptcha</text>
+  <text x="556" y="55" font-size="12.5" font-weight="600" fill="var(--fg-strong)">captcha</text>
   <text x="556" y="73" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">@connect_signal(...)</text>
   <rect x="540" y="94" width="200" height="50" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <text x="556" y="115" font-size="12.5" font-weight="600" fill="var(--fg-strong)">cloudflare</text>
+  <text x="556" y="115" font-size="12.5" font-weight="600" fill="var(--fg-strong)">a feature of yours</text>
   <text x="556" y="133" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">@connect_signal(...)</text>
 
   <path d="M 640 146 V 168 H 130 V 150" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#sg-arrow)"/>
@@ -168,21 +168,27 @@ if any(value is False for _, value in results):
 
 ## Connecting to a signal (consumer)
 
-`connect_signal(signal_name, listener_feature)` takes the signal name and the listener's package name, and records the listener in the registry. The shipped consumers are anti-spam. `splent_feature_recaptcha` and `splent_feature_cloudflare` listen to `comment-submitting` and veto a submission whose captcha fails. No shipped feature listens to `user-registered`.
+`connect_signal(signal_name, listener_feature)` takes the signal name and the listener's package name, and records the listener in the registry. [captcha](/catalog/captcha) is a consumer of the `*-submitting` signals of the forms it protects, and vetoes a submission whose answer its provider does not verify, whichever provider the product installs. [audit](/catalog/audit) records auth's and dataset's signals as events.
 
-**File**. `splent_feature_recaptcha/signals.py` (first handler, module docstring omitted)
+**File**. `splent_feature_captcha/signals.py` (two of its six handlers, module docstring omitted)
 
 ```python
 from splent_framework.signals.signal_utils import connect_signal
 
+from splent_io.splent_feature_captcha.services import check
 
-@connect_signal("comment-submitting", "splent_feature_recaptcha")
-def validate_recaptcha(sender, form=None, remoteip=None, **kwargs):
-    from splent_io.splent_feature_recaptcha.services import RecaptchaService
 
-    token = form.get("g-recaptcha-response") if form else None
-    return RecaptchaService().verify(token, remoteip)
+@connect_signal("signup-submitting", "splent_feature_captcha")
+def check_signup(sender, form=None, remoteip=None, **kwargs):
+    return check("signup", form, remoteip)
+
+
+@connect_signal("comment-submitting", "splent_feature_captcha")
+def check_comment(sender, form=None, remoteip=None, **kwargs):
+    return check("comment", form, remoteip)
 ```
+
+`check` returns None for a form the product left out of `CAPTCHA_PROTECTED_FORMS`, which lets the submission through, and False, which refuses it, unless the provider verifies the posted answer. Up to recaptcha 0.3 and cloudflare 0.2 each provider connected handlers of its own; the providers connect nothing now.
 
 When the signal is not defined yet (the producer loads later, or is not installed), the handler waits in a pending list, and `define_signal()` attaches it when the producer defines the signal. Load order therefore does not matter, and without the producer the handler never fires.
 
@@ -298,10 +304,10 @@ splent_feature_comments/
     routes.py
     ...
 
-splent_feature_recaptcha/
-  src/splent_io/splent_feature_recaptcha/
+splent_feature_captcha/
+  src/splent_io/splent_feature_captcha/
     __init__.py
-    signals.py          <-- connects to "comment-submitting"
+    signals.py          <-- connects to "comment-submitting" and five more
     services.py
     ...
 ```
@@ -319,9 +325,9 @@ signals = ["comment-created", "comment-submitting"]
 ```
 
 ```toml
-# splent_feature_recaptcha/pyproject.toml
+# splent_feature_captcha/pyproject.toml
 [tool.splent.contract.requires]
-signals = ["comment-submitting", "contact-submitting"]
+signals = ["careers-submitting", "comment-submitting", "contact-submitting", "login-submitting", "reset-submitting", "signup-submitting"]
 ```
 
 | Command | Checks |
@@ -346,7 +352,7 @@ splent product:signals
   SIGNAL              EMITTED BY               LISTENERS
   ───────────────────────────────────────────────────────────────────────
   comment-created     splent_feature_comments  (none)
-  comment-submitting  splent_feature_comments  splent_feature_recaptcha
+  comment-submitting  splent_feature_comments  splent_feature_captcha
   user-registered     splent_feature_auth      (none)
 ```
 
