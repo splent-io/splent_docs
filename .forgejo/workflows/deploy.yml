@@ -14,7 +14,42 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Nothing is published until the pages pass the docs' own checks: every
+  # internal link and anchor resolves, the navigation is consistent, and
+  # what the pages say about the CLI and the framework is what their code
+  # does. Those last checks read the sources, so the CLI and the framework
+  # are checked out next to the docs, as in a workspace, and installed.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: splent_docs
+
+      - name: Check out the CLI and the framework next to the docs
+        run: |
+          git clone --quiet --depth 1 https://git.splent.io/splent-io/splent_cli.git
+          git clone --quiet --depth 1 https://git.splent.io/splent-io/splent_framework.git
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install them, and pytest
+        run: pip install --quiet -e ./splent_framework -e ./splent_cli pytest
+
+      - name: Internal links, anchors and navigation
+        working-directory: splent_docs
+        run: python -m pytest tests/test_docs_links.py -q
+
+      - name: Every other docs test
+        working-directory: splent_docs
+        env:
+          SPLENT_DOCS_WORKSPACE: ${{ github.workspace }}
+        run: python -m pytest tests -q
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

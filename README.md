@@ -86,6 +86,18 @@ python3 -m pytest tests -q
 Inside a SPLENT workspace, `../.release_venv/bin/python -m pytest tests -q`
 uses the workspace's own environment.
 
+The checks of what the pages say about the CLI, the framework and the
+features read their sources. They are looked for in the nearest folder above
+the docs that holds `splent_cli`, so the docs may sit next to the CLI or one
+level further in (`splent_workspace/_reference/splent_docs`), or in the
+folder `SPLENT_DOCS_WORKSPACE` names. Without one those checks are skipped.
+
+The deploy workflow runs the same tests before it publishes: it checks out
+`splent_cli` and `splent_framework` next to the docs, installs them, runs
+the link, anchor and navigation checks, then every other test, and builds
+and publishes the site only when they pass. The features are not checked
+out there, so the checks of the catalog pages run in a workspace only.
+
 The end-to-end runner walks Getting Started and Tutorials 1 to 7 in a brand-new
 workspace, runs the commands the pages mark and compares what they print with
 the output the pages show. `--with-claude` adds Tutorial 8, which calls Claude
