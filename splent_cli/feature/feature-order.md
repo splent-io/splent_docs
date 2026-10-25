@@ -22,22 +22,22 @@ splent feature:order
 ```
 
 ```
-  Feature load order — sample_splent_app
+  Feature load order — my_product
   ────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_redis@v1.2.7        —
-  2    splent-io/splent_feature_public@v1.2.7       —
-  3    splent-io/splent_feature_mail@v1.2.7         —
-  4    splent-io/splent_feature_confirmemail@v1.2.7 splent_feature_mail
-  5    splent-io/splent_feature_auth@v1.2.7         —
-  6    splent-io/splent_feature_profile@v1.2.7      splent_feature_auth
-  7    splent-io/splent_feature_reset@v1.2.7        splent_feature_mail
+  1    splent-io/splent_feature_cache@v1.2.7        —
+  2    splent-io/splent_feature_landing@v1.2.7      —
+  3    splent-io/splent_feature_mailer@v1.2.7       —
+  4    splent-io/splent_feature_followers@v1.2.7    splent_feature_mailer
+  5    splent-io/splent_feature_notes@v1.2.7        —
+  6    splent-io/splent_feature_reports@v1.2.7      splent_feature_notes
+  7    splent-io/splent_feature_digest@v1.2.7       splent_feature_mailer
 
-  UVL: sample_splent_spl.uvl
+  UVL: my_spl.uvl
 ```
 
-`--short` prints the same table with bare names (`splent_feature_redis`).
+`--short` prints the same table with bare names (`splent_feature_cache`).
 
 ## Options
 
@@ -69,28 +69,28 @@ The **Requires** column shows the direct dependencies from the UVL constraints, 
 ### Reverse dependencies
 
 ```bash
-splent feature:order --reverse auth
+splent feature:order --reverse notes
 ```
 
 ```
-  Reverse dependencies — sample_splent_app
-  UVL: sample_splent_spl.uvl
+  Reverse dependencies — my_product
+  UVL: my_spl.uvl
 
-  ⚠ Removing splent_feature_auth would break 2 feature(s):
+  ⚠ Removing splent_feature_notes would break 2 feature(s):
 
-    • splent_feature_profile  (direct)
-    • splent_feature_notes  (direct)
+    • splent_feature_reports  (direct)
+    • splent_feature_followers  (direct)
 ```
 
 ```
-  Reverse dependencies — sample_splent_app
-  UVL: sample_splent_spl.uvl
+  Reverse dependencies — my_product
+  UVL: my_spl.uvl
 
-  ✓ No features depend on splent_feature_redis.
+  ✓ No features depend on splent_feature_cache.
   It can be safely removed.
 ```
 
-It takes the short name (`auth`) or the full one (`splent_feature_auth`). The closure is transitive. When A depends on B and B on C, `--reverse C` shows both, telling direct from transitive.
+It takes the short name (`notes`) or the full one (`splent_feature_notes`). The closure is transitive. When A depends on B and B on C, `--reverse C` shows both, telling direct from transitive.
 
 ### JSON output
 
@@ -98,19 +98,19 @@ It takes the short name (`auth`) or the full one (`splent_feature_auth`). The cl
 [
   {
     "position": 1,
-    "feature": "splent-io/splent_feature_redis@v1.2.7",
+    "feature": "splent-io/splent_feature_cache@v1.2.7",
     "namespace": "splent-io",
-    "name": "splent_feature_redis",
+    "name": "splent_feature_cache",
     "version": "v1.2.7",
     "requires": []
   },
   {
     "position": 6,
-    "feature": "splent-io/splent_feature_profile@v1.2.7",
+    "feature": "splent-io/splent_feature_reports@v1.2.7",
     "namespace": "splent-io",
-    "name": "splent_feature_profile",
+    "name": "splent_feature_reports",
     "version": "v1.2.7",
-    "requires": ["splent_feature_auth"]
+    "requires": ["splent_feature_notes"]
   }
 ]
 ```
@@ -122,7 +122,7 @@ It takes the short name (`auth`) or the full one (`splent_feature_auth`). The cl
 - **No UVL, or no applicable constraint.** The order is the declaration order in `pyproject.toml`, except that a refiner listed before its base still moves after it. The footer reads `No UVL found, so only refinements change the pyproject.toml order`, or `No UVL found — preserving pyproject.toml order` when nothing moved. `--reverse` stops with an error.
 - **A cycle.** The command stops.
   ```
-  ❌ Circular dependency detected among features: ['auth', 'profile'].
+  ❌ Circular dependency detected among features: ['notes', 'reports'].
      Review the 'constraints' section in your .uvl file.
   ```
 - **A malformed `pyproject.toml`.** `❌ Invalid TOML in <path>: <detail>`, exit 1.

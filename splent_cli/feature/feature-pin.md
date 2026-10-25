@@ -24,9 +24,9 @@ splent feature:pin
 ```
   feature:pin
 
-  ✓  admin                → v1.0.1
-  ✓  session_redis        → v1.0.1
-  ✓  mail                 → v1.3.2
+  ✓  landing              → v1.0.1
+  ✓  sessions_in_cache    → v1.0.1
+  ✓  mailer               → v1.3.2
 
   ✅ Pinned 3 feature(s) in pyproject.toml.
   Run 'splent product:resolve' to update symlinks.

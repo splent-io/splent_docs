@@ -18,19 +18,19 @@ Runs the tests of one feature, or of every feature of the active product, at the
 
 ```bash
 splent feature:test                            # every feature, default levels
-splent feature:test auth                       # one feature
+splent feature:test notes                      # one feature
 splent feature:test --unit                     # unit tests only, the fastest
-splent feature:test profile --integration -v   # one level of one feature, verbose
-splent feature:test -k test_login              # a keyword across every feature
-splent feature:test profile --with auth         # profile's tests against auth's working copy
-splent feature:test recaptcha                  # not in the product: a neutral app
-splent feature:test theme --neutral            # in the product, tested without it
+splent feature:test reports --integration -v   # one level of one feature, verbose
+splent feature:test -k test_publish            # a keyword across every feature
+splent feature:test reports --with notes       # reports' tests against notes' working copy
+splent feature:test card_payments              # not in the product: a neutral app
+splent feature:test landing --neutral          # in the product, tested without it
 ```
 
 ```
-🧪 Running tests for profile [unit, integration, functional]...
+🧪 Running tests for reports [unit, integration, functional]...
 
-  ▶  splent_feature_profile
+  ▶  splent_feature_reports
      unit
 4 passed in 0.15s
      integration
@@ -47,7 +47,7 @@ The summary counts pytest runs, one per feature and level. The test counts are p
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | Optional. The short name (`auth`), the full name (`splent_feature_auth`) or the ref as the product declares it (`splent-io/splent_feature_auth@v1.12.0`). A namespace or version you give must match the declaration, or the command stops, as in `my_app declares splent_feature_auth pinned at v1.12.0, not v1.0.0.` Without it, every declared feature is tested. |
+| `<feature_name>` | Optional. The short name (`notes`), the full name (`splent_feature_notes`) or the ref as the product declares it (`splent-io/splent_feature_notes@v1.12.0`). A namespace or version you give must match the declaration, or the command stops, as in `my_app declares splent_feature_notes pinned at v1.12.0, not v1.0.0.` Without it, every declared feature is tested. |
 | `--unit` | Only unit tests. |
 | `--integration` | Only integration tests. |
 | `--functional` | Only functional tests. |
@@ -67,15 +67,14 @@ With no level flag, the levels are `--unit --integration --functional`.
 1. **Moves into the product's web container**, `<product>_web`, when run from the CLI container, and runs there with the same arguments (see [Requirements](#requirements)).
 2. **Chooses the app.** A feature the product declares is tested in the product's app. One it does not declare, or any with `--neutral`, is tested in a [neutral app](#the-neutral-app), which the command puts together and prints first, from the CLI container, so every release it needs is in the cache before the run.
    ```
-     splent_feature_recaptcha is not declared in uvlhub_splent, so its tests run in a neutral app.
+     splent_feature_card_payments is not declared in my_product, so its tests run in a neutral app.
      Neutral app: the framework, these features and their default configuration.
-     Nothing of uvlhub_splent reaches it but its test database.
-       splent_feature_session_filesystem  v1.2.0        platform: where the sessions live
-       splent_feature_auth                v1.22.0       platform: who is signed in
-       splent_feature_settings            v0.5.0        required by recaptcha
-       splent_feature_theme               v0.14.0       platform: the shells and the error pages
-       splent_feature_captcha             v0.1.0        required by recaptcha
-       splent_feature_recaptcha           working copy  under test
+     Nothing of my_product reaches it but its test database.
+       splent_feature_sessions_on_disk    v1.2.0        platform: where the sessions live
+       splent_feature_accounts            v1.22.0       platform: who is signed in
+       splent_feature_my_theme            v0.14.0       platform: the shells and the error pages
+       splent_feature_shop                v0.5.0        required by card_payments
+       splent_feature_card_payments       working copy  under test
    ```
 3. **Checks the test environment.** It refuses to run against production or a database that is not a test database (see [Safety checks](#safety-checks)).
 4. **Runs pytest** once per feature and level, from the copy described in [Which copy is tested](#which-copy-is-tested).
@@ -114,7 +113,7 @@ The tests come from the first copy found.
 Never another version that happens to be in the cache, which keeps every release any product of the workspace has used. So a feature you are editing is tested from its working copy, even when the product pins a released version, and the command says so.
 
 ```
-  my_first_app pins splent_feature_auth at v1.18.0. This run tests the working copy in splent_feature_auth/ instead.
+  my_first_app pins splent_feature_notes at v1.18.0. This run tests the working copy in splent_feature_notes/ instead.
 ```
 
 The app under test loads that same copy. `feature:test` sets `SPLENT_FEATURE_SOURCES=<feature>=<copy>` for pytest, and the framework (1.18.0 or later) [loads the feature from that directory](/framework/feature-loading#feature-sources) instead of through the link. The other features load through their links, at the versions the product declares, unless `--with` names them. To test the pinned version, the feature must have no working copy at the workspace root.
@@ -130,45 +129,45 @@ No other version from the cache and no working copy the product does not declare
 ### Testing two features together
 {: #testing-two-features-together }
 
-A test that crosses into another feature, such as profile's tests creating accounts through auth, runs against the version of auth the product pins. When you change both features together, name the other one with `--with`, once per feature.
+A test that crosses into another feature, such as reports' tests writing notes through notes' service, runs against the version of notes the product pins. When you change both features together, name the other one with `--with`, once per feature.
 
 ```bash
-splent feature:test profile --with auth --with mail
+splent feature:test reports --with notes --with mailer
 ```
 
 Each one loads from its working copy at the workspace root, and the command says so.
 
 ```
-  Loading splent_feature_auth from its working copy in splent_feature_auth/ instead of v1.20.0, the version my_first_app pins.
+  Loading splent_feature_notes from its working copy in splent_feature_notes/ instead of v1.20.0, the version my_first_app pins.
 ```
 
-`SPLENT_FEATURE_SOURCES` then lists them after the feature under test, `splent_feature_profile=<copy>,splent_feature_auth=<copy>,...`. A feature the product does not declare is refused, since the app would never load it, and so is one without a working copy at the workspace root.
+`SPLENT_FEATURE_SOURCES` then lists them after the feature under test, `splent_feature_reports=<copy>,splent_feature_notes=<copy>,...`. A feature the product does not declare is refused, since the app would never load it, and so is one without a working copy at the workspace root.
 
 ```
-❌ --with auth, but splent_feature_auth has no working copy at the workspace root.
-   Run 'splent feature:unlock auth' to make one.
+❌ --with notes, but splent_feature_notes has no working copy at the workspace root.
+   Run 'splent feature:unlock notes' to make one.
 ```
 
 ### The neutral app
 {: #the-neutral-app }
 
-The product's app is the right test of the product, and the wrong gate for a feature of the catalogue. A template of the same name, an error handler or a setting of one product (`MEDIA_PUBLIC_GALLERY=false`) fails the tests of a feature other products use, and a feature the product does not declare cannot be tested in it at all. The neutral app is a new product, written to a temporary directory for the run and removed after it.
+The product's app is the right test of the product, and the wrong gate for a feature of the catalogue. A template of the same name, an error handler or a setting of one product (`NOTES_PUBLIC_INDEX=false`) fails the tests of a feature other products use, and a feature the product does not declare cannot be tested in it at all. The neutral app is a new product, written to a temporary directory for the run and removed after it.
 
 | What | Where it comes from |
 |------|---------------------|
 | The app | The files [`product:create`](/cli/product/create) writes for a new product's package: `__init__.py`, `config.py`, `base_template.html`, the 400 and 401 pages. Its `pyproject.toml` declares the features below in their load order, with no SPL |
 | The feature | The copy whose tests run: its working copy at the workspace root, or the release `<feature_name>@<version>` names, from the cache |
-| What it requires | `requires.features` and `requires.features_manual` of its contract, and the base it refines, at the newest release on the forge that meets the specifier (`auth>=1.20.0`), and what those require in turn. `features_optional` is left out |
-| What its tests import | A feature named in an `import` of its tests (`from splent_io.splent_feature_auth.repositories import UserRepository`), or in an `importlib.import_module` or `__import__` call that spells out the module, at its newest release. Read from the source, nothing runs. `pytest.importorskip` does not count, since its test skips without the feature |
+| What it requires | `requires.features` and `requires.features_manual` of its contract, and the base it refines, at the newest release on the forge that meets the specifier (`shop>=1.20.0`), and what those require in turn. `features_optional` is left out |
+| What its tests import | A feature named in an `import` of its tests (`from splent_io.splent_feature_shop.repositories import ShopRepository`), or in an `importlib.import_module` or `__import__` call that spells out the module, at its newest release. Read from the source, nothing runs. `pytest.importorskip` does not count, since its test skips without the feature |
 | What its tests name | The features its `[tool.splent.test] features` lists, for the ones its tests reach in a way no scan reads, such as a module name built at run time. Short names with an optional specifier, as in the contract (CLI 1.45 and later) |
-| The platform | What the framework leaves to a feature and cannot do without, unless a feature above already is it: a session store (`splent_feature_session_filesystem`, unless a `splent_feature_session_*` is there), auth (the login manager `login_required` and `role_required` ask, and the `User` the roles live on) and the theme (`public_base.html`, the public shell, and the 404 and 500 pages) |
+| The platform | What the framework leaves to a feature and cannot do without, unless a feature above already is it: a session store, the accounts (the login manager `login_required` and `role_required` ask, and the `User` the roles live on) and a theme (`public_base.html`, the public shell, and the 404 and 500 pages). The CLI takes the catalog's feature for each |
 | `--with FEATURE` | Its working copy at the workspace root, in place of the release, or in addition when nothing requires it. The feature need not be declared anywhere |
 | The configuration | The framework's defaults and each feature's `[tool.splent.config]`, the later feature winning, as [`product:env --merge`](/cli/product/env) writes them for a new product |
 
 Every release comes from the forge, and is cloned into `.splent_cache` when it is not there. When the forge does not answer, the newest release in the cache that meets the specifier is used, and the command says so. A requirement no release meets stops the command, and so does a feature whose specifier the release chosen for another one does not meet.
 
 ```
-❌ The neutral app cannot be put together: media requires auth>=2.0, and the release the neutral app loads is v1.22.0.
+❌ The neutral app cannot be put together: card_payments requires shop>=2.0, and the release the neutral app loads is v1.22.0.
 ```
 
 The tests get nothing of the product's environment but its test database: `PATH` and the locale, `PYTEST_ADDOPTS`, the `MARIADB_*` settings of the database, and `SPLENT_ENV`. `WORKING_DIR` is the temporary directory and `SPLENT_APP` is `splent_neutral_app`. The `PYTHONPATH` holds the app and one copy of each feature, the feature under test first.
@@ -176,32 +175,32 @@ The tests get nothing of the product's environment but its test database: `PATH`
 The tests run in the product's web container, whose image installs the dependencies of the product's own features. When a feature of the app asks in `[project].dependencies` for a package the image does not have, or not at the version asked for (a feature the product does not declare yet, or a release that added one), the run installs it in a virtual environment of its own, in the same temporary directory, and runs pytest with it. The environment sees the image's packages, so pip adds only what is missing, and it is removed with the app. The image's `site-packages` is never written to, and the product's own tests never see what a neutral run installed.
 
 ```
-  uvlhub_splent's image lacks what these need, so the run installs it in a
+  my_product's image lacks what these need, so the run installs it in a
   virtual environment of its own, removed after it:
-    pyrage>=1.2.0 (backup needs it, not installed)
-    boto3>=1.34 (backup needs it, not installed)
+    stripe>=8.0 (card_payments needs it, not installed)
+    qrcode>=7.4 (card_payments needs it, not installed)
 ```
 
 The install needs the package index, as the image build does; when pip cannot install them, the command stops with what pip said. SPLENT's own packages are never installed this way: the container has the workspace's copies of the framework, the CLI and the features, and one from the index would replace the copy under test. A feature that asks for a newer framework than the container's stops the run instead.
 
 ```
-❌ The neutral app needs SPLENT packages that uvlhub_splent's container
+❌ The neutral app needs SPLENT packages that my_product's container
    does not have at the version asked for:
-     splent_framework>=1.23.0 (payments needs it, 1.22.0 is installed)
+     splent_framework>=1.23.0 (card_payments needs it, 1.22.0 is installed)
    The container has the workspace's copies of them. Update the
    working copy, or run the tests in a product that declares the
    feature.
 ```
 
-A test of the neutral app that needs a feature it does not hold fails, or skips when the test says so (`pytest.skip("the product does not install signup")`). Add the feature to the contract when the feature cannot work without it, name it in `[tool.splent.test] features` when only the tests need it, or name its working copy with `--with` for the run.
+A test of the neutral app that needs a feature it does not hold fails, or skips when the test says so (`pytest.skip("the product does not install billing")`). Add the feature to the contract when the feature cannot work without it, name it in `[tool.splent.test] features` when only the tests need it, or name its working copy with `--with` for the run.
 
 ```toml
-# dataset's tests reach uvl and hubfile by a module name they build.
+# reports' tests reach shop and notes_tags by a module name they build.
 [tool.splent.test]
-features = ["hubfile>=0.9.0", "uvl"]
+features = ["shop>=0.9.0", "notes_tags"]
 ```
 
-A model of a feature the app does not load, imported by a test, used to break every later query of the run when it could not be mapped without its feature (uvl's `FeatureModel`, whose relationship to `Hubfile` needs the column uvl's refinement adds). With splent_framework 1.27 the query that meets it fails, naming the class, and the framework leaves the class out of the mappers and logs which feature to load, so the rest of the run is unaffected. See [A model of a feature the app does not load](/framework/database#a-model-of-a-feature-the-app-does-not-load).
+A model of a feature the app does not load, imported by a test, used to break every later query of the run when it could not be mapped without its feature (collections' `Collection`, whose relationship to `Item` needs the column collections' refinement adds). With splent_framework 1.27 the query that meets it fails, naming the class, and the framework leaves the class out of the mappers and logs which feature to load, so the rest of the run is unaffected. See [A model of a feature the app does not load](/framework/database#a-model-of-a-feature-the-app-does-not-load).
 
 ### Safety checks
 

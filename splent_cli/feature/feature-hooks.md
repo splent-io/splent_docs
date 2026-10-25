@@ -17,19 +17,19 @@ Lists the template hooks a feature registers, read from the `register_template_h
 ## Example
 
 ```bash
-splent feature:hooks splent_feature_auth
+splent feature:hooks splent_feature_notes
 ```
 
 ```
-  Template hooks — splent_feature_auth
+  Template hooks — splent_feature_notes
   ────────────────────────────────────────────────────────────
   Slot                                       Function
   ────────────────────────────────────────────────────────────
-  layout.anonymous_sidebar                   login_signup_items
-  layout.authenticated_sidebar               logout_item
+  layout.scripts                             notes_scripts
+  layout.sidebar.authenticated.items         notes_sidebar_item
 ```
 
-The feature can also be `splent-io/splent_feature_auth`, or `splent_feature_auth@v1.2.7` to read that snapshot in `.splent_cache/features/<namespace>/`. Without a version it reads the editable copy at the workspace root, then an unversioned copy in the cache.
+The feature can also be `splent-io/splent_feature_notes`, or `splent_feature_notes@v1.2.7` to read that snapshot in `.splent_cache/features/<namespace>/`. Without a version it reads the editable copy at the workspace root, then an unversioned copy in the cache.
 
 ## Options
 

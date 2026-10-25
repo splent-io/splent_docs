@@ -18,9 +18,9 @@ Takes a feature out of the active product, pinned or editable. It refuses while 
 ## Example
 
 ```bash
-splent feature:remove splent_feature_auth
-splent feature:remove splent-io/splent_feature_auth
-splent feature:remove splent_feature_auth --dev        # only from features_dev
+splent feature:remove splent_feature_notes
+splent feature:remove splent-io/splent_feature_notes
+splent feature:remove splent_feature_notes --dev        # only from features_dev
 ```
 
 ## Options
@@ -53,12 +53,12 @@ Only the entries this command changes are edited in the product's `pyproject.tom
 
 ### Dependency guard
 
-The command refuses while another installed feature lists this one in `[tool.splent.contract.requires].features` or `features_manual`. Requirements are matched by short name (`auth`), as contracts write them, and pinned features count too.
+The command refuses while another installed feature lists this one in `[tool.splent.contract.requires].features` or `features_manual`. Requirements are matched by short name (`notes`), as contracts write them, and pinned features count too.
 
 ```
-  Cannot remove 'auth': the following features depend on it:
-    - splent_feature_profile
-    - splent_feature_confirmemail
+  Cannot remove 'notes': the following features depend on it:
+    - splent_feature_reports
+    - splent_feature_followers
   Remove those first, or use --force.
 ```
 
@@ -67,8 +67,8 @@ The command refuses while another installed feature lists this one in `[tool.spl
 The command refuses while the feature's state in `splent.manifest.json` is `migrated`, so no orphaned tables stay in the database. `active` does not block, since the framework marks every feature active on each start.
 
 ```
-  auth has migrations applied (state: migrated).
-  Roll them back first: splent db:rollback splent_feature_auth --steps 999
+  notes has migrations applied (state: migrated).
+  Roll them back first: splent db:rollback splent_feature_notes --steps 999
   Or use --force.
 ```
 
@@ -78,8 +78,8 @@ The command refuses while the feature's state in `splent.manifest.json` is `migr
 A feature not declared under that namespace prints `<short> not found in pyproject.toml under '<namespace>'.` and exits 1, touching nothing. When it is declared under another namespace, the message says which.
 
 ```
-  auth not found in pyproject.toml under 'splent-io'.
-  It is declared as drorganvidez/splent_feature_auth. Use --namespace drorganvidez.
+  notes not found in pyproject.toml under 'splent-io'.
+  It is declared as alice/splent_feature_notes. Use --namespace alice.
 ```
 
 ---

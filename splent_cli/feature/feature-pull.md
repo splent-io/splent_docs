@@ -18,19 +18,19 @@ Runs `git pull --ff-only` in the editable features, the working copies at the wo
 
 ```bash
 splent feature:pull
-splent feature:pull splent_io/splent_feature_auth
+splent feature:pull splent_io/splent_feature_notes
 ```
 
 ```
 Pulling 4 editable feature(s):
 
-  ✔  splent_io/splent_feature_auth  Already up to date.
-  ✔  splent_io/splent_feature_redis  Updating a1b2c3d..e4f5a6b
+  ✔  splent_io/splent_feature_notes Already up to date.
+  ✔  splent_io/splent_feature_cache  Updating a1b2c3d..e4f5a6b
 Fast-forward
- src/splent_io/splent_feature_redis/config.py | 2 +-
+ src/splent_io/splent_feature_cache/config.py | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
-  ✖  splent_io/splent_feature_mail  not a git repo
-  ✔  splent_io/splent_feature_profile  Already up to date.
+  ✖  splent_io/splent_feature_mailer not a git repo
+  ✔  splent_io/splent_feature_reports  Already up to date.
 
 3/4 pulled successfully.
 ```

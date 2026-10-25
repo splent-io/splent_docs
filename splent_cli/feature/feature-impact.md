@@ -17,51 +17,50 @@ Shows what a feature depends on and what depends on it, directly and transitivel
 ## Example
 
 ```bash
-splent feature:impact auth
+splent feature:impact notes
 ```
 
 ```
-  feature:impact — auth
-  Product: my_first_app
-  UVL:     sample_splent_spl.uvl
+  feature:impact — notes
+  Product: my_product
+  UVL:     my_spl.uvl
 
   Depends on
     (none) — this feature is independent
 
   Depended on by
-    ← confirmemail  (direct)
-    ← notes  (direct)
-      ← notes_tags  (transitive)
-    ← profile  (direct)
-    ← reset  (direct)
+    ← followers  (direct)
+    ← notes_tags  (direct)
+    ← reports  (direct)
+      ← pdf_export  (transitive)
 
-  Removing auth would break 5 feature(s).
+  Removing notes would break 4 feature(s).
 ```
 
 A feature that nothing depends on is safe to remove.
 
 ```
-  feature:impact — notes_tags
-  Product: my_first_app
-  UVL:     sample_splent_spl.uvl
+  feature:impact — pdf_export
+  Product: my_product
+  UVL:     my_spl.uvl
 
   Depends on
-      → auth  (transitive)
-    → notes  (direct)
+      → notes  (transitive)
+    → reports  (direct)
 
   Depended on by
     (none) — safe to remove
 
-  Removing notes_tags has no impact on other features.
+  Removing pdf_export has no impact on other features.
 ```
 
-A **direct** dependency is a constraint in the UVL model (`notes_tags => notes`). A **transitive** one comes through the graph (`notes_tags => notes => auth`).
+A **direct** dependency is a constraint in the UVL model (`pdf_export => reports`). A **transitive** one comes through the graph (`pdf_export => reports => notes`).
 
 ## Options
 
 | Argument | Description |
 |----------|-------------|
-| `<feature>` | A short name (`auth`) or the package name (`splent_feature_auth`). |
+| `<feature>` | A short name (`notes`) or the package name (`splent_feature_notes`). |
 
 ---
 

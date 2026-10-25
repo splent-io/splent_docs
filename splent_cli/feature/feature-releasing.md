@@ -46,5 +46,6 @@ through the service locator rather than an import. A product switches in
 one change: the old feature out, the new one and those releases pinned, and
 the model that holds the new node.
 
-featuremodel and flamapy, which merged into uvl, are the example: their
-last releases are 0.4.0 and 0.3.0.
+Say `memos` and `jottings` merge into `notes`. Their last releases stay
+where they are, their READMEs name `notes`, and the line's model drops
+their nodes in the version that adds `notes`.

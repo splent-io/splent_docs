@@ -17,12 +17,12 @@ Turns a pinned feature into an editable one at the workspace root, a git working
 ## Example
 
 ```bash
-splent feature:unlock splent_feature_auth
+splent feature:unlock splent_feature_notes
 splent feature:unlock --all
 ```
 
 ```
-  auth (v1.2.7) -> editable
+  notes (v1.2.7) -> editable
     copying to workspace root...
     reinstalling in web container...
     compiling assets...
@@ -33,14 +33,14 @@ The product's link moves from the snapshot to the working copy.
 
 | | Link | Points at |
 |---|------|-----------|
-| Pinned | `features/splent_io/splent_feature_auth@v1.2.7` | `.splent_cache/features/splent_io/splent_feature_auth@v1.2.7` |
-| Editable | `features/splent_io/splent_feature_auth` | `../../../splent_feature_auth`, the workspace root |
+| Pinned | `features/splent_io/splent_feature_notes@v1.2.7` | `.splent_cache/features/splent_io/splent_feature_notes@v1.2.7` |
+| Editable | `features/splent_io/splent_feature_notes` | `../../../splent_feature_notes`, the workspace root |
 
 ## Options
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | The feature, `splent_feature_auth` or `splent-io/splent_feature_auth`, looked up in `features`, `features_dev` and `features_prod`. |
+| `<feature_name>` | The feature, `splent_feature_notes` or `splent-io/splent_feature_notes`, looked up in `features`, `features_dev` and `features_prod`. |
 | `--all` | Every pinned feature of the product. When at least one is converted, it also runs [`product:resolve`](/cli/product/resolve) and [`product:restart`](/cli/product/restart). |
 | `--force` | Accepted, with no effect. Unlock runs whatever the feature's lifecycle state. |
 

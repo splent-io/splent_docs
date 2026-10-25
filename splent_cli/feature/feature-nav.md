@@ -25,11 +25,11 @@ A content feature adds one entry to the public main menu from its `init_feature(
   <text x="20" y="26" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">FEATURES</text>
   <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)" text-anchor="middle">
     <rect x="20" y="40" width="140" height="40" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
-    <text x="90" y="64">projects</text>
+    <text x="90" y="64">recipes</text>
     <rect x="20" y="90" width="140" height="40" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
-    <text x="90" y="114">team</text>
+    <text x="90" y="114">shop</text>
     <rect x="20" y="140" width="140" height="40" rx="8" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
-    <text x="90" y="164">events</text>
+    <text x="90" y="164">collections</text>
   </g>
   <text x="20" y="204" font-size="11" fill="var(--fg-muted)">each calls register_nav_item</text>
 
@@ -43,12 +43,12 @@ A content feature adds one entry to the public main menu from its `init_feature(
   <text x="281" y="136" text-anchor="middle" font-size="11" fill="var(--fg-muted)">sorted by order</text>
   <rect x="196" y="166" width="170" height="56" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="281" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Override</text>
-  <text x="281" y="208" text-anchor="middle" font-size="11" fill="var(--fg-muted)">Menus editor, site_nav</text>
+  <text x="281" y="208" text-anchor="middle" font-size="11" fill="var(--fg-muted)">the theme's own, if any</text>
 
   <path d="M 368 110 H 386 V 120 H 398" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fnav-arrow)"/>
   <path d="M 368 194 H 386 V 134 H 398" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fnav-arrow)"/>
   <rect x="402" y="110" width="150" height="34" rx="17" fill="var(--brand)"/>
-  <text x="477" y="132" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ffffff">compose_nav()</text>
+  <text x="477" y="132" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ffffff">the theme</text>
   <text x="477" y="168" text-anchor="middle" font-size="11" fill="var(--fg-muted)">drops removed features,</text>
   <text x="477" y="184" text-anchor="middle" font-size="11" fill="var(--fg-muted)">appends new ones</text>
 
@@ -70,10 +70,10 @@ Call `register_nav_item` from `splent_framework.nav.nav_registry` inside `init_f
 from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.nav.nav_registry import register_nav_item
 
-post_bp = create_blueprint(__name__)
+recipes_bp = create_blueprint(__name__)
 
 def init_feature(app):
-    register_nav_item(key="post", label="Blog", href="/blog", order=50)
+    register_nav_item(key="recipes", label="Recipes", href="/recipes", order=50)
 
 def inject_context_vars(app):
     return {}
@@ -81,9 +81,9 @@ def inject_context_vars(app):
 
 | Parameter | Required | Description |
 |-----------|:--------:|-------------|
-| `key`     | yes | Stable identifier, unique per feature, such as `"post"`. Deduplicates entries and matches them against the override. |
-| `label`   | yes | Text in the menu, such as `"Blog"`. |
-| `href`    | yes | Target URL or path, such as `"/blog"`. |
+| `key`     | yes | Stable identifier, unique per feature, such as `"recipes"`. Deduplicates entries and matches them against the override. |
+| `label`   | yes | Text in the menu, such as `"Recipes"`. |
+| `href`    | yes | Target URL or path, such as `"/recipes"`. |
 | `order`   | no  | Sort weight, lower first. Defaults to `100`. |
 | `icon`    | no  | Icon identifier, for themes that render icons. Defaults to `None`. |
 | `children` | no | A dropdown under the entry, as a list of `{"label", "href"}` dicts or a callable with no arguments that returns one. Defaults to `None`, a plain link. |
@@ -98,16 +98,16 @@ A callable is resolved on every render with `resolve_children(item)`, so the dro
 
 ```python
 def _nav_children():
-    service = service_proxy("EditionsService")
-    current = service.current()
-    items = [{"label": current.name, "href": ..., "current": True}] if current else []
-    return items + [{"label": e.name, "href": ...} for e in service.past(current)]
+    service = service_proxy("CollectionsService")
+    featured = service.featured()
+    items = [{"label": featured.name, "href": ..., "current": True}] if featured else []
+    return items + [{"label": c.name, "href": ...} for c in service.others(featured)]
 
-register_nav_item(key="editions", label="Editions", href="/editions", order=12,
+register_nav_item(key="collections", label="Collections", href="/collections", order=12,
                   children=_nav_children)
 ```
 
-This is how `splent_feature_editions` lists every edition, the current one first, as soon as an administrator publishes it.
+This is how a collections feature lists every collection, the featured one first, as soon as an administrator publishes it.
 
 ### Other functions
 
@@ -119,25 +119,21 @@ This is how `splent_feature_editions` lists every edition, the current one first
 
 ---
 
-## How the theme composes the menu
+## How a theme composes the menu
 
-The theme's `nav.py` runs `compose_nav()` on every render.
+The theme draws the menu from `get_nav_items()` on every render. A theme that lets an administrator change the menu keeps the changes as an override of its own, in the settings store say, and composes the two.
 
 1. It starts from the base entries of `get_nav_items()`.
-2. It loads the override JSON from the settings store, key `site_nav`.
-3. It drops override entries whose feature is not installed.
-4. It appends installed entries the override does not have yet.
-5. It applies `_safe_href` to custom links.
-6. It deduplicates by `key`.
+2. It drops the override's entries whose feature is not installed.
+3. It appends the installed entries the override does not have yet.
+4. It makes the override's custom links safe, and deduplicates by `key`.
 
 | Level | When | What it controls |
 |-------|------|------------------|
 | **Derivation** | `product:derive` | Which features registered an entry, the base menu |
-| **Runtime** | The admin **Menus** editor | Order, visibility and labels of the entries, and custom links |
+| **Runtime** | The theme's editor, when it has one | Order, visibility and labels of the entries, and custom links |
 
-The **Menus** editor of `splent_feature_theme`, at `/admin/menus`, lets an administrator reorder, hide and relabel entries and add custom links. It saves the override under `site_nav`, which layers on the base and never replaces it.
-
-With no override and no registered entry, the theme renders the product's `app.config["SITE_NAV"]`, the `site.nav` list described in [Theme system](/framework/theme-system).
+The override layers on the base and never replaces it, so it never goes stale when the product's features change.
 
 ---
 

@@ -18,19 +18,19 @@ Searches features in the marketplace index, or lists an organization live on the
 
 ```bash
 splent feature:search
-splent feature:search auth
+splent feature:search notes
 splent feature:search --archetype service
-splent feature:search --provides MediaService
-splent feature:search --requires auth
+splent feature:search --provides GalleryService
+splent feature:search --requires notes
 splent feature:search --org my-company        # live listing on the forge
 ```
 
 ```
-  Marketplace search — requires=auth
+  Marketplace search — requires=notes
   ────────────────────────────────────────────────────────────────────────
-  ● admin   1.1.0     full     Auto-generated CRUD admin panel for all product models
-    notes   0.0.1     full     Notes with title and body owned by the user
-    signup  0.0.1     light    Public self-registration for closed products
+  ● reports     1.1.0     full     Counts and charts of the product's notes
+    notes_tags  0.0.1     full     Tags on notes, and the notes of a tag
+    followers   0.0.1     service  Mail to the people who follow an author
 
   3 feature(s) · index from cache · details: splent feature:info <name>
 ```
@@ -46,7 +46,7 @@ splent feature:search --org my-company        # live listing on the forge
 | `--archetype` | Filter by archetype, `full`, `light`, `service` or `config`. |
 | `--tag` | Filter by contract tag. |
 | `--provides` | Filter by a provided route, service, model, hook or signal, by exact name. |
-| `--requires` | Filter by a required feature's short name, such as `auth`. |
+| `--requires` | Filter by a required feature's short name, such as `notes`. |
 | `--refresh` | Fetch the index again from `SPLENT_INDEX_URL`. |
 | `--org` | Live mode. List this organization on the configured forge (`git.splent.io` by default) instead of the index. |
 | `--all` | Live mode. Show every repository, not only those with `feature` in their name. Without `--org`, lists `splent-io`. |

@@ -19,9 +19,9 @@ Removes the scaffold a feature does not use. It detects the feature's real [arch
 A feature scaffolded as `full`. The developer deleted `models.py` and `routes.py`, wrote real code only in `config.py` and left the rest untouched.
 
 ```
-$ splent feature:clean splent_feature_redis
+$ splent feature:clean splent_feature_cache
 
-  feature:clean — splent_feature_redis
+  feature:clean — splent_feature_cache
   ────────────────────────────────────────────────────────
 
   Detected archetype: config
@@ -49,7 +49,7 @@ $ splent feature:clean splent_feature_redis
 A file you had edited would not appear. `services.py` and `repositories.py` stay because `__init__.py` imports `services.py`, which imports `repositories.py`.
 
 ```
-$ splent feature:clean splent_feature_redis --apply
+$ splent feature:clean splent_feature_cache --apply
   ...
   Proceed? [y/N]: y
 
@@ -82,7 +82,7 @@ $ splent feature:clean splent_feature_redis --apply
 | `services.py` has real methods | **service** |
 | None of the above | **config** |
 
-The first check that matches decides. A feature with migrations of its own and no model is `full` since CLI 1.45: it owns a schema history every product runs, as confirmemail does after dropping its scaffold model. It used to be labelled `light`, the archetype without migrations, although its `migrations/` was kept.
+The first check that matches decides. A feature with migrations of its own and no model is `full` since CLI 1.45: it owns a schema history every product runs, as a feature does once it drops its scaffold model and keeps the migrations that removed its table. It used to be labelled `light`, the archetype without migrations, although its `migrations/` was kept.
 
 ## What gets removed
 

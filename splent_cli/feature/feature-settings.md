@@ -10,24 +10,24 @@ nav_order: 7
 # Feature settings
 {: .no_toc }
 
-A feature declares a typed schema of its admin-editable settings from `init_feature(app)`, and the `settings` feature renders one generic admin panel for every schema. The feature then reads typed values with `get_config`, with no panel or config module of its own.
+A feature declares a typed schema of its admin-editable settings from `init_feature(app)`, and the feature that provides the settings panel renders one generic form for every schema. The feature then reads typed values with `get_config`, with no panel or config module of its own.
 {: .fs-4 .fw-300 }
 
-The admin surface follows the features. Install a feature that registers a schema and its panel appears under `/admin/settings`, remove it and re-derive the product and the panel goes. Two products with different features get different panels, and nobody writes a settings form per feature.
+The admin surface follows the features. Install a feature that registers a schema and its form appears in the panel, remove it and re-derive the product and the form goes. Two products with different features get different panels, and nobody writes a settings form per feature.
 
 ---
 
 ## Declaring a schema
 
-Call `register_settings` from `splent_framework.settings.settings_schema` inside `init_feature(app)`. This is the slider's full schema.
+Call `register_settings` from `splent_framework.settings.settings_schema` inside `init_feature(app)`. This is the full schema of a gallery's carousel.
 
 ```python
 def init_feature(app):
     from splent_framework.settings.settings_schema import register_settings
 
     register_settings(
-        "slider",
-        "Slider",
+        "gallery",
+        "Gallery",
         [
             {
                 "key": "scope",
@@ -54,8 +54,8 @@ def init_feature(app):
 
 | Parameter | Required | Description |
 |-----------|:--------:|-------------|
-| `feature` | yes | Stable key, such as `"slider"`. Also the panel's URL segment and the prefix of its setting keys. |
-| `title`   | yes | Title in the panel and the sidebar, such as `"Slider"`. |
+| `feature` | yes | Stable key, such as `"gallery"`. Also the panel's URL segment and the prefix of its setting keys. |
+| `title`   | yes | Title in the panel and the sidebar, such as `"Gallery"`. |
 | `fields`  | yes | A list of field dicts. |
 | `icon`    | no  | Feather icon name for the sidebar entry. Defaults to `"sliders"`. |
 
@@ -69,7 +69,7 @@ def init_feature(app):
 | `label`   | yes | Label in the form. |
 | `help`    | no  | Help text under the field. |
 | `options` | for `select` | A list of `(value, label)` pairs. |
-| `env`     | no  | The environment variable, and `app.config` key, the field shadows. Defaults to `<FEATURE>_<KEY>` in uppercase (`SLIDER_INTERVAL`). Set it when the variable is named otherwise, as the theme's `site_name` shadows `SITE_NAME`. Declare the same variable under `[tool.splent.config]` in the feature's `pyproject.toml`. |
+| `env`     | no  | The environment variable, and `app.config` key, the field shadows. Defaults to `<FEATURE>_<KEY>` in uppercase (`GALLERY_INTERVAL`). Set it when the variable is named otherwise, as a field `site_title` that shadows `SITE_TITLE` does. Declare the same variable under `[tool.splent.config]` in the feature's `pyproject.toml`. |
 
 | Type     | Renders as | Read as |
 |----------|------------|---------|
@@ -92,12 +92,12 @@ def init_feature(app):
 ```python
 from splent_framework.settings.settings_schema import get_config
 
-cfg = get_config("slider")
+cfg = get_config("gallery")
 # {"scope": "home", "autoplay": True, "interval": 6,
 #  "overlay": True, "caption_color": "#ffffff"}
 ```
 
-The slider's `layout.hero` hook renders only when `cfg["scope"] == "all"` or the request is the home page, and passes `cfg` to the carousel template for its styling.
+The gallery's `layout.hero` hook renders only when `cfg["scope"] == "all"` or the request is the home page, and passes `cfg` to the carousel template for its styling.
 
 `setting_value(feature, key)` returns one value resolved the same way, for a template that would otherwise read `config.SOMETHING` and miss what the panel changed. When `SettingsService` is unavailable, `get_config` returns the declared defaults.
 
@@ -105,10 +105,7 @@ The slider's `layout.hero` hook renders only when `cfg["scope"] == "all"` or the
 
 ## The admin panel
 
-| Route | What it shows |
-|-------|---------------|
-| `/admin/settings` | Every feature with a schema, by `title` and `icon` |
-| `/admin/settings/<feature>` | A form built from the feature's `fields`. Saving stores the values through `SettingsService` |
+The panel belongs to the feature that provides `SettingsService`, the service the framework reads the stored values through. It lists every feature with a schema, by `title` and `icon`, and builds a form from each one's `fields`, reading the registry with these functions.
 
 | Function | Returns or does |
 |----------|-----------------|
@@ -116,7 +113,7 @@ The slider's `layout.hero` hook renders only when `cfg["scope"] == "all"` or the
 | `get_schema(feature)` | One schema |
 | `clear_settings_schemas()` | Empties the registry |
 
-The registry is cleared for each app when features load, as the [navigation registry](/cli/feature/nav) is, so `/admin/settings` lists only the features installed in this product.
+The registry is cleared for each app when features load, as the [navigation registry](/cli/feature/nav) is, so the panel lists only the features installed in this product.
 
 ---
 

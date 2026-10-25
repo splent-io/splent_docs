@@ -65,7 +65,7 @@ Pins a released version of a feature in the selected product. It fetches that ve
 ## Example
 
 ```bash
-splent feature:attach splent-io/splent_feature_admin v1.2.0
+splent feature:attach splent-io/splent_feature_dashboard v1.2.0
 ```
 
 A feature whose contract declares `env = "dev"` goes to `features_dev` on its own.

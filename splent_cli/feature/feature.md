@@ -81,10 +81,10 @@ Most commands take a feature as `[namespace/]feature_name[@version]`.
 
 | Example | Meaning |
 |---------|---------|
-| `splent_feature_auth` | Editable, default namespace (`splent_io`) |
-| `splent-io/splent_feature_auth` | Editable, explicit namespace |
-| `splent_feature_auth@v1.2.7` | Pinned, default namespace |
-| `splent-io/splent_feature_auth v1.2.7` | Pinned, in two arguments, as `feature:attach` takes it |
+| `splent_feature_notes` | Editable, default namespace (`splent_io`) |
+| `splent-io/splent_feature_notes` | Editable, explicit namespace |
+| `splent_feature_notes@v1.2.7` | Pinned, default namespace |
+| `splent-io/splent_feature_notes v1.2.7` | Pinned, in two arguments, as `feature:attach` takes it |
 
 Namespaces use `_` on the filesystem and `-` on the forge (`splent_io` and `splent-io`), and the CLI converts between them.
 
@@ -97,16 +97,16 @@ A bare name works for commands that act on a feature you already have, such as `
 ├── splent_feature_notes/              ← editable clone (workspace root)
 └── .splent_cache/features/
     └── splent_io/
-        ├── splent_feature_auth@v1.2.6/    ← versioned snapshot (read-only)
-        ├── splent_feature_auth@v1.2.7/    ← versioned snapshot (read-only)
-        └── splent_feature_redis@v1.2.7/   ← versioned snapshot (read-only)
+        ├── splent_feature_notes@v1.2.6/   ← versioned snapshot (read-only)
+        ├── splent_feature_notes@v1.2.7/   ← versioned snapshot (read-only)
+        └── splent_feature_cache@v1.2.7/   ← versioned snapshot (read-only)
 ```
 
 A product reaches its features through relative links.
 
 ```
-my_first_app/features/splent_io/splent_feature_auth@v1.2.7
-  → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.7
+my_first_app/features/splent_io/splent_feature_notes@v1.2.7
+  → ../../../.splent_cache/features/splent_io/splent_feature_notes@v1.2.7
 my_first_app/features/splent_io/splent_feature_notes
   → ../../../splent_feature_notes
 ```

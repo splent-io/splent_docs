@@ -22,17 +22,17 @@ splent feature:status
 ```
 
 ```
-  Feature status — sample_splent_app
+  Feature status — my_product
   ──────────────────────────────────────────────────────────────────
   Feature                                        Mode      Progress   State
   ─────────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.7           pinned    ●─●─●─●  active
-  splent_io/splent_feature_confirmemail@v1.2.7   pinned    ●─●─●─●  active
-  splent_io/splent_feature_mail@v1.2.7           pinned    ●─●─○─○  installed
-  splent_io/splent_feature_profile@v1.2.7        pinned    ●─●─●─●  active
-  splent_io/splent_feature_public@v1.2.7         pinned    ●─●─●─●  active
-  splent_io/splent_feature_redis@v1.2.7          pinned    ●─●─○─○  installed
-  splent_io/splent_feature_reset@v1.2.7          pinned    ●─●─●─●  active
+  splent_io/splent_feature_cache@v1.2.7          pinned    ●─●─○─○  installed
+  splent_io/splent_feature_digest@v1.2.7         pinned    ●─●─●─●  active
+  splent_io/splent_feature_followers@v1.2.7      pinned    ●─●─●─●  active
+  splent_io/splent_feature_landing@v1.2.7        pinned    ●─●─●─●  active
+  splent_io/splent_feature_mailer@v1.2.7         pinned    ●─●─○─○  installed
+  splent_io/splent_feature_notes@v1.2.7          pinned    ●─●─●─●  active
+  splent_io/splent_feature_reports@v1.2.7        pinned    ●─●─●─●  active
 
   ─────────────────────────────────────────────────────────────────────────────
   Progress: declared → installed → migrated → active
@@ -105,12 +105,12 @@ splent feature:status --integrity
   Integrity check
   ──────────────────────────────────────────────────────────────────
 
-  splent_feature_auth
+  splent_feature_notes
     [✔] Symlink: OK
     [✔] pip: 1.2.7
     [✔] Migrations: 3 migration file(s) present (DB revision not verified)
 
-  splent_feature_mail
+  splent_feature_mailer
     [✔] Symlink: OK
     [✖] pip: not pip-installed
 
@@ -128,11 +128,11 @@ When the web container is not running, Docker is not reachable or the package li
 ```
   Integrity check
   ──────────────────────────────────────────────────────────────────
-  pip checks not verified, sample_splent_app_web is not running or docker is not reachable (start it with splent product:up --dev).
+  pip checks not verified, my_product_web is not running or docker is not reachable (start it with splent product:up --dev).
 
-  splent_feature_auth
+  splent_feature_notes
     [✔] Symlink: OK
-    [-] pip: not verified, sample_splent_app_web is not running or docker is not reachable (start it with splent product:up --dev)
+    [-] pip: not verified, my_product_web is not running or docker is not reachable (start it with splent product:up --dev)
     [✔] Migrations: 3 migration file(s) present (DB revision not verified)
 
   2 passed, 1 not verified.
@@ -154,10 +154,10 @@ splent feature:status --fix
 ```
 
 ```
-  splent_feature_mail
+  splent_feature_mailer
     [✔] Symlink: OK
     [✖] pip: not pip-installed
-    Fixing pip → installing splent_feature_mail...
+    Fixing pip → installing splent_feature_mailer...
     ✔ pip install fixed (restart the app or let the reloader pick it up).
 ```
 
@@ -180,19 +180,19 @@ splent feature:status --timeline
 ```
 
 ```
-  Feature timeline — sample_splent_app
+  Feature timeline — my_product
 
-  09:00:12  ┬─○ auth  declared
-           └─○ mail  declared
+  09:00:12  ┬─○ notes  declared
+           └─○ mailer  declared
             │
-  09:00:30  ┬─◐ auth  installed
-           └─◐ mail  installed
+  09:00:30  ┬─◐ notes  installed
+           └─◐ mailer  installed
             │
-  09:00:45  ──◑ auth  migrated
+  09:00:45  ──◑ notes  migrated
             │
-  09:01:02  ──● auth  active
+  09:01:02  ──● notes  active
             │
-  NOW     ──● 2 feature(s) auth, mail
+  NOW     ──● 2 feature(s) notes, mailer
 
   ○ declared   ◐ installed   ◑ migrated   ● active
 ```
@@ -205,13 +205,13 @@ splent feature:status --timeline
 
 ```json
 {
-  "product": "sample_splent_app",
+  "product": "my_product",
   "schema_version": "1",
   "updated_at": "2026-03-26T09:50:45+00:00",
   "features": {
-    "splent_io/splent_feature_auth@v1.2.7": {
+    "splent_io/splent_feature_notes@v1.2.7": {
       "namespace": "splent_io",
-      "name": "splent_feature_auth",
+      "name": "splent_feature_notes",
       "version": "v1.2.7",
       "mode": "pinned",
       "state": "active",

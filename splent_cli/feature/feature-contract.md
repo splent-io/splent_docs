@@ -102,7 +102,7 @@ The dry run for the notes feature, whose contract is current.
   docker     = []
 
   [tool.splent.contract.requires]
-  features   = ["auth"]
+  features   = []
   features_optional = []
   env_vars   = []
   signals    = []
@@ -166,7 +166,7 @@ An entry of `requires.features_optional` stays until you delete it, unless the f
 
 An entry of `requires.features` the code no longer shows goes on the next write, unless `requires.features_manual` lists it.
 
-A feature that gates its views only with the framework's `role_required` imports nothing from auth, yet needs the `role` auth gives every account, so it lists `auth` under `requires.features_manual`.
+A feature that gates its views only with the framework's `role_required` imports nothing from the feature that owns the accounts, yet needs the `role` that feature gives every account, so it lists that feature under `requires.features_manual`.
 
 ### Version floors
 {: #version-floors }
@@ -175,32 +175,32 @@ An entry of `requires.features`, `requires.features_manual` or `requires.feature
 
 ```toml
 [tool.splent.contract.requires]
-features = ["auth>=1.20.0", "media"]
-features_optional = ["signup~=1.3"]
+features = ["notes>=1.20.0", "gallery"]
+features_optional = ["reviews~=1.3"]
 ```
 
 The scan finds names only, so you write the specifier by hand. A rewrite keeps it on that name while the name stays, and drops it with the name. An optional entry that becomes a hard requirement takes its specifier with it to `requires.features`. When the lists give the same name different specifiers, `features_manual` wins over `features`, and `features` over `features_optional`.
 
-A specifier that is not PEP 440 (`auth>=soon`) stops the dry run and the write with exit code 1. Each such entry is reported once, under the list it is written in.
+A specifier that is not PEP 440 (`notes>=soon`) stops the dry run and the write with exit code 1. Each such entry is reported once, under the list it is written in.
 
 ```
   ❌ These requirements are not valid, so the contract cannot be written:
-     requires.features: 'auth>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
+     requires.features: 'notes>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
 ```
 
 [`feature:release`](/cli/feature/release) checks the contract it would write before it asks for the version, so it stops with exit code 1 and changes nothing. Its dry run reports the same problem in its contract step.
 
 ```
   error: these requirements of the contract are not valid, so the release did not start:
-    requires.features: 'auth>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
-  Write a short name with an optional PEP 440 specifier, such as "auth>=1.20.0", in pyproject.toml.
+    requires.features: 'notes>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
+  Write a short name with an optional PEP 440 specifier, such as "notes>=1.20.0", in pyproject.toml.
   Nothing was changed. No version bump, no commit, no tag, no release.
 ```
 
 [`product:validate`](/cli/product/validate#version-floors) checks each specifier against the version the product pins, an error when it is not met, or against an editable working copy's `[project].version`, a warning. Everything else that reads these lists (`feature:install`, `feature:remove`, `check:contracts`, `feature:info` and the marketplace index) compares the name alone. The index lists names under `requires.features` and keeps the specifiers under `requires.feature_versions`, by name.
 
 {: .warning }
-> **Release a specifier only once every reader understands it.** A CLI up to 1.35 reads `"auth>=1.20.0"` as the name of a feature, so `feature:install` looks for a feature by that name, `feature:remove` and `check:contracts` miss the dependency, and the index builder lists it as a feature nobody has. Publish a feature whose contract carries a specifier only after the workspaces that install it, the marketplace's index builder and the `splent_cli` pin under `[tool.splent.runtime]` of the products that use it run CLI 1.36.0 or later.
+> **Release a specifier only once every reader understands it.** A CLI up to 1.35 reads `"notes>=1.20.0"` as the name of a feature, so `feature:install` looks for a feature by that name, `feature:remove` and `check:contracts` miss the dependency, and the index builder lists it as a feature nobody has. Publish a feature whose contract carries a specifier only after the workspaces that install it, the marketplace's index builder and the `splent_cli` pin under `[tool.splent.runtime]` of the products that use it run CLI 1.36.0 or later.
 
 ### `config.py`
 {: #configpy }
@@ -214,9 +214,9 @@ After a write, a missing or stale `config.py` gets an offer to run [`feature:inj
 | Input | Resolves to |
 |-------|-------------|
 | `notes` | The editable copy at the workspace root, `<workspace>/splent_feature_notes/`, when it exists |
-| `auth` | Otherwise a legacy editable copy, `.splent_cache/features/splent_io/splent_feature_auth/`, then a snapshot `splent_feature_auth@<version>`. The one the selected product pins comes first, else the highest version (`v1.10.0` before `v1.9.0`) |
-| `splent-io/auth` | The same, in that namespace |
-| `splent-io/auth@v1.2.7` | That exact snapshot in the cache |
+| `notes`, without that copy | A legacy editable copy, `.splent_cache/features/splent_io/splent_feature_notes/`, then a snapshot `splent_feature_notes@<version>`. The one the selected product pins comes first, else the highest version (`v1.10.0` before `v1.9.0`) |
+| `splent-io/notes` | The same, in that namespace |
+| `splent-io/notes@v1.2.7` | That exact snapshot in the cache |
 
 A copy in the cache can be read but not written, see [Special cases](#special-cases).
 
@@ -230,7 +230,7 @@ A copy in the cache can be read but not written, see [Special cases](#special-ca
 | `provides.commands` | `@click.command("name")` decorators in `commands.py` |
 | `provides.commands_help` | Each command's usage and one-line description, read from `commands.py` without importing it, as the table `[tool.splent.contract.provides.commands_help]`. The marketplace shows it next to each command. The usage lists the `@click.argument` names in declaration order, in click's uppercase (`[NAME]` when optional, `NAME...` for `nargs=-1`), then `[OPTIONS]` when the command has any `@click.option`. The description is the first line of `short_help`, `help` or the docstring, in that order |
 | `provides.hooks` | `register_template_hook("slot", func)` calls in `hooks.py` |
-| `provides.services` | `class <Name>(BaseService)` in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py`, and every class handed to another feature's `register_<kind>_provider(app, <Class>)` there (dataset's `register_deposition_provider`, captcha's `register_captcha_provider`), which registers it for the caller |
+| `provides.services` | `class <Name>(BaseService)` in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py`, and every class handed to another feature's `register_<kind>_provider(app, <Class>)` there (a `register_export_provider` that a reports feature offers, say), which registers it for the caller |
 | `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` |
 | `provides.signals` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | Locale directories in `translations/` |
@@ -251,20 +251,20 @@ A feature that works without another one, and uses it when the product has it, l
 
 | Form | Example | Resolved to |
 |------|---------|-------------|
-| A service used only where its absence is tolerated | `service_proxy("TeamService")` inside a tolerant `try:`, see [below](#optional-service-use) | The feature that registers the service |
-| A feature imported where its absence is tolerated | `from splent_io.splent_feature_orcid.services import OrcidService`, or `importlib.import_module("splent_io.splent_feature_signup.forms")`, inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything | The feature the module path names |
-| A signal of another feature it listens to | `@connect_signal("signup-submitting", ...)` in any source file | The feature whose `define_signal` (or `provides.signals`) defines it |
-| A slot of another feature it fills | `register_template_hook("signup.form_fields", ...)` in any source file | The feature whose templates open the slot |
+| A service used only where its absence is tolerated | `service_proxy("ReviewsService")` inside a tolerant `try:`, see [below](#optional-service-use) | The feature that registers the service |
+| A feature imported where its absence is tolerated | `from splent_io.splent_feature_reviews.services import ReviewsService`, or `importlib.import_module("splent_io.splent_feature_gallery.forms")`, inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything | The feature the module path names |
+| A signal of another feature it listens to | `@connect_signal("note-submitting", ...)` in any source file | The feature whose `define_signal` (or `provides.signals`) defines it |
+| A slot of another feature it fills | `register_template_hook("shop.admin.form.fields", ...)` in any source file | The feature whose templates open the slot |
 
-`connect_signal` never fails when the producer is absent, its handler simply never runs, and a hook in a slot nobody opens never renders, so both are optional by nature. The module given to `import_module` may be a literal or a module-level constant. Only a tolerant `try:` makes the import optional. An `import_module` under an `if` on `importlib.util.find_spec(...)` counts as hard, so a feature written that way gets the other one in `requires.features`, and an entry you wrote for it in `requires.features_optional` moves there. Put the import in a tolerant `try:` to make it optional. The product's own `layout.*` slots, which its base template opens, name no feature. A slot several features open belongs to the one its first segment names (`auth.login.providers` is auth's). A feature already in `requires.features` is not listed again.
+`connect_signal` never fails when the producer is absent, its handler simply never runs, and a hook in a slot nobody opens never renders, so both are optional by nature. The module given to `import_module` may be a literal or a module-level constant. Only a tolerant `try:` makes the import optional. An `import_module` under an `if` on `importlib.util.find_spec(...)` counts as hard, so a feature written that way gets the other one in `requires.features`, and an entry you wrote for it in `requires.features_optional` moves there. Put the import in a tolerant `try:` to make it optional. The product's own `layout.*` slots, which its base template opens, name no feature. A slot several features open belongs to the one its first segment names (`shop.checkout.form_footer` is shop's). A feature already in `requires.features` is not listed again.
 
-A handler that ends with `raise` tolerates nothing, unless something before that `raise` returns, breaks or continues, as profile does when the missing module is the one it asked for. A `break` or `continue` inside a loop of the handler only leaves that loop, so it does not count. A `return` inside one does.
+A handler that ends with `raise` tolerates nothing, unless something before that `raise` returns, breaks or continues, as the handler below does when the missing module is the one it asked for. A `break` or `continue` inside a loop of the handler only leaves that loop, so it does not count. A `return` inside one does.
 
 ```python
 try:
-    return importlib.import_module(_SIGNUP_FORMS)
+    return importlib.import_module(_GALLERY_FORMS)
 except ModuleNotFoundError as e:
-    if e.name and _SIGNUP_FORMS.startswith(e.name):
+    if e.name and _GALLERY_FORMS.startswith(e.name):
         return None
     raise
 ```
@@ -276,10 +276,10 @@ except ModuleNotFoundError as e:
 
 - A bare `except:`, `except Exception`, `except BaseException`, `except LookupError` and `except KeyError` tolerate it, alone or in a tuple.
 - `except ValueError`, a `try:` with only `finally:`, and a handler that ends with `raise` (`raise`, `raise e` or `raise OtherError(...) from e`) with no `return`, `break` or `continue` before it tolerate nothing, so the use is a hard requirement.
-- For a proxy bound to a name (`team = service_proxy("TeamService")`), each use of the name decides. `team is None` and `team is not None` compare identities and never look the service up, so they are not uses. `if team:` looks it up, so it is one.
+- For a proxy bound to a name (`reviews = service_proxy("ReviewsService")`), each use of the name decides. `reviews is None` and `reviews is not None` compare identities and never look the service up, so they are not uses. `if reviews:` looks it up, so it is one.
 - One hard use anywhere makes the service required.
 
-`splent_feature_editions` reaches `TeamService` only inside such blocks, after a `team is not None` check, so its contract lists `team` under `features_optional`.
+The shop of [Content features](/foundations/feature-anatomy/content-features#the-pyproject-contract) reaches `ReviewsService` only inside such blocks, after a `reviews is not None` check, so its contract lists `reviews` under `features_optional`.
 
 ---
 

@@ -56,13 +56,13 @@ Installs a feature into the active product in one step. It clones the feature, i
 ## Example
 
 ```bash
-splent feature:install splent-io/splent_feature_nginx                         # asks the mode and the version
-splent feature:install splent-io/splent_feature_redis --pinned --version v1.5.6   # no prompts
+splent feature:install splent-io/splent_feature_proxy                         # asks the mode and the version
+splent feature:install splent-io/splent_feature_cache --pinned --version v1.5.6   # no prompts
 splent feature:install drorganvidez/fake_users --editable --dev                 # editable, dev only
 ```
 
 ```
-  installing redis (pinned)
+  installing cache (pinned)
 
   version  fetching available versions...
 
@@ -72,23 +72,23 @@ splent feature:install drorganvidez/fake_users --editable --dev                 
 
   Select version [1]: 1
   version  selected v1.5.6
-  cache    redis@v1.5.6 already cached
-  attach   redis@v1.5.6
+  cache    cache@v1.5.6 already cached
+  attach   cache@v1.5.6
   env      generate + merge
-  docker   starting redis services
+  docker   starting cache services
 
-  redis installed.
+  cache installed.
 ```
 
 ```
-  installing nginx (editable)
+  installing proxy (editable)
 
-  clone    nginx (editable)
-  add      nginx
+  clone    proxy (editable)
+  add      proxy
   env      generate + merge
-  docker   starting nginx services
+  docker   starting proxy services
 
-  nginx installed.
+  proxy installed.
 ```
 
 ## Options
@@ -143,7 +143,7 @@ Yes runs `feature:install` for each one, recursively, so the dependencies of `no
 | Rule | Detail |
 |------|--------|
 | Compared against | Every feature the product declares, in `features`, `features_dev` and `features_prod`, whatever `SPLENT_ENV` is |
-| Matching | By short name, so `"auth"` matches `splent-io/splent_feature_auth` and `splent-io/splent_feature_auth@v1.5.7` |
+| Matching | By short name, so `"notes"` matches `splent-io/splent_feature_notes` and `splent-io/splent_feature_notes@v1.5.7` |
 | Namespace of a missing one | As it is declared in any product of the workspace. Failing that, the namespace of its copy in `.splent_cache`, then of an editable copy at the workspace root, then `splent-io`. Never the namespace of the feature that requires it |
 
 ### When to use the lower-level commands

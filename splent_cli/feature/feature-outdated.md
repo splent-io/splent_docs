@@ -28,12 +28,12 @@ splent feature:outdated --upgrade
 
   Feature       Current       Latest        Status
   ------------  ------------  ------------  ------------
-  auth          v1.5.0        v1.5.3        ⬆ update
-  confirmemail  v1.2.9        v1.2.9        ✔ latest
-  profile       v1.5.0        v1.5.2        ⬆ update
-  public        v1.5.0        v1.5.2        ⬆ update
-  redis         v1.5.0        v1.5.2        ⬆ update
-  reset         v1.2.9        v1.2.9        ✔ latest
+  cache         v1.5.0        v1.5.2        ⬆ update
+  digest        v1.2.9        v1.2.9        ✔ latest
+  followers     v1.2.9        v1.2.9        ✔ latest
+  landing       v1.5.0        v1.5.2        ⬆ update
+  notes         v1.5.0        v1.5.3        ⬆ update
+  reports       v1.5.0        v1.5.2        ⬆ update
 
   4 feature(s) can be updated.
 

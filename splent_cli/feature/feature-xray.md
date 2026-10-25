@@ -19,9 +19,9 @@ Shows the integration surface of the active product, read from the feature contr
 
 ```bash
 splent feature:xray                                   # every feature, every section
-splent feature:xray splent_feature_auth               # one feature
+splent feature:xray splent_feature_notes              # one feature
 splent feature:xray --hooks                           # hooks only
-splent feature:xray splent_feature_auth --services    # one feature, services only
+splent feature:xray splent_feature_notes --services   # one feature, services only
 splent feature:xray --validate                        # the collision checks
 ```
 
@@ -30,8 +30,8 @@ splent feature:xray --validate                        # the collision checks
 
   my_first_app (product layout)
       template: base_template.html
-          hook: layout.anonymous_sidebar  ← splent_feature_auth
-          hook: layout.authenticated_sidebar  ← splent_feature_auth, splent_feature_profile
+          hook: layout.anonymous_sidebar  ← splent_feature_notes
+          hook: layout.authenticated_sidebar  ← splent_feature_notes, splent_feature_reports
                 3 unused: layout.head, layout.scripts, layout.modals
 
   splent_feature_notes (refined by splent_feature_notes_tags)
@@ -42,7 +42,7 @@ splent feature:xray --validate                        # the collision checks
        service: NotesService → NotesServiceWithTags
          model: Notes + NotesTagsMixin
 
-  splent_feature_auth, splent_feature_profile, splent_feature_public — no active refinements
+  splent_feature_notes, splent_feature_reports, splent_feature_landing — no active refinements
 
   2 refinement(s) across 1 feature(s).
 ```
@@ -111,7 +111,7 @@ This is the static view of what the `RefinementRegistry` applies at runtime, bui
   ✅ All 10 checks passed.  (1 shared hook(s), 3 unused layout hook(s))
 ```
 
-Each failure is one line, such as `  ❌ Model 'User' — collision: splent_feature_auth, splent_feature_admin`, followed by `  <n> issue(s) found, <m> passed.`
+Each failure is one line, such as `  ❌ Model 'Notes' — collision: splent_feature_notes, splent_feature_dashboard`, followed by `  <n> issue(s) found, <m> passed.`
 
 ---
 

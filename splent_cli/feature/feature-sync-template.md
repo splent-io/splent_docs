@@ -17,18 +17,18 @@ Brings a feature's SPLENT-owned scaffold files up to date with the current templ
 ## Example
 
 ```bash
-splent feature:sync-template splent_feature_auth --dry-run
-splent feature:sync-template splent_feature_auth
+splent feature:sync-template splent_feature_notes --dry-run
+splent feature:sync-template splent_feature_notes
 ```
 
 ```
   Files to update (1):
 
-    src/splent_io/splent_feature_auth/assets/js/webpack.config.js  (3 line(s) changed)
+    src/splent_io/splent_feature_notes/assets/js/webpack.config.js (3 line(s) changed)
 
   Proceed with update? [y/N]: y
 
-  ✔  src/splent_io/splent_feature_auth/assets/js/webpack.config.js
+  ✔  src/splent_io/splent_feature_notes/assets/js/webpack.config.js
 
   Done.
 ```
@@ -37,7 +37,7 @@ splent feature:sync-template splent_feature_auth
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | The feature, by its short name (`auth`) or its package name (`splent_feature_auth`), either one under a namespace (`splent-io/auth`). |
+| `<feature_name>` | The feature, by its short name (`notes`) or its package name (`splent_feature_notes`), either one under a namespace (`splent-io/notes`). |
 | `--dry-run` | Show what would change and write nothing. |
 | `--yes` | Skip the confirmation prompt. |
 

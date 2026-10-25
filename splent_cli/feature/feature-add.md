@@ -58,7 +58,7 @@ Links a feature you are developing, the editable copy at the workspace root, int
 ## Example
 
 ```bash
-splent feature:add splent-io/splent_feature_admin
+splent feature:add splent-io/splent_feature_dashboard
 ```
 
 A feature whose contract declares `env = "dev"` goes to `features_dev` on its own.

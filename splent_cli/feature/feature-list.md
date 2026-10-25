@@ -22,11 +22,11 @@ splent feature:list
 
 ```
   All environments — [tool.splent.features] (5):
-    - splent-io/splent_feature_auth@v1.2.7
-    - splent-io/splent_feature_public@v1.2.7
-    - splent-io/splent_feature_redis@v1.2.7
-    - splent-io/splent_feature_mail@v1.2.7
-    - splent-io/splent_feature_profile@v1.2.7
+    - splent-io/splent_feature_notes@v1.2.7
+    - splent-io/splent_feature_landing@v1.2.7
+    - splent-io/splent_feature_cache@v1.2.7
+    - splent-io/splent_feature_mailer@v1.2.7
+    - splent-io/splent_feature_reports@v1.2.7
 
   Dev only — [tool.splent.features_dev] (1):
     - splent-io/splent_feature_debug@v1.0.0

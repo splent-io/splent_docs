@@ -17,16 +17,16 @@ Shows a feature's contract card without cloning it. The data is always the featu
 ## Example
 
 ```bash
-splent feature:info contact
-splent feature:info splent-io/splent_feature_events
-splent feature:info media --json
+splent feature:info reports
+splent feature:info splent-io/splent_feature_shop
+splent feature:info gallery --json
 ```
 
 ## Options
 
 | Argument or option | Description |
 |-------------------|-------------|
-| `FEATURE` | A short name (`auth`), the package (`splent_feature_auth`) or `org/repo`. |
+| `FEATURE` | A short name (`notes`), the package (`splent_feature_notes`) or `org/repo`. |
 | `--refresh` | Fetch the index from `SPLENT_INDEX_URL` again before answering. |
 | `--json` | Print the raw index entry as JSON. |
 

@@ -17,7 +17,7 @@ Unpins a released version from the selected product, the reverse of [`feature:at
 ## Example
 
 ```bash
-splent feature:detach splent-io/splent_feature_auth v1.2.7
+splent feature:detach splent-io/splent_feature_notes v1.2.7
 ```
 
 ## Options
@@ -41,19 +41,19 @@ Only the entries this command changes are edited in the product's `pyproject.tom
 
 ## Guards
 
-**Dependency guard.** Another installed feature, pinned ones included, lists the feature (by short name, `auth`) in its `[tool.splent.contract.requires].features` or `features_manual`.
+**Dependency guard.** Another installed feature, pinned ones included, lists the feature (by short name, `notes`) in its `[tool.splent.contract.requires].features` or `features_manual`.
 
 ```
-  Cannot detach 'auth': the following features depend on it:
-    - splent_feature_profile
+  Cannot detach 'notes': the following features depend on it:
+    - splent_feature_reports
   Remove those first, or use --force.
 ```
 
 **Migration guard.** The feature is `migrated` in `splent.manifest.json`. Roll its migrations back first so no orphaned tables stay in the database. `active` does not block, since the framework marks every feature active on each start.
 
 ```
-  auth has migrations applied (state: migrated).
-  Roll them back first: splent db:rollback splent_feature_auth --steps 999
+  notes has migrations applied (state: migrated).
+  Roll them back first: splent db:rollback splent_feature_notes --steps 999
   Or use --force.
 ```
 

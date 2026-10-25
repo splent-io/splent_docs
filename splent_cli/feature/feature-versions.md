@@ -17,11 +17,11 @@ Lists the versions of a feature, from its git tags on the forge and its releases
 ## Example
 
 ```bash
-splent feature:versions splent_feature_auth
+splent feature:versions splent_feature_notes
 ```
 
 ```
-  Versions for splent-io/splent_feature_auth
+  Versions for splent-io/splent_feature_notes
   ──────────────────────────────────────────────────
 
   Forge tags
@@ -47,7 +47,7 @@ splent feature:versions splent_feature_auth
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature_name>` | `splent_feature_auth` or `splent-io/splent_feature_auth`. A version suffix is ignored. Required unless `--all`. |
+| `<feature_name>` | `splent_feature_notes` or `splent-io/splent_feature_notes`. A version suffix is ignored. Required unless `--all`. |
 | `--forge`, `--github` | Only the forge's git tags. |
 | `--pypi` | Only the PyPI releases. |
 | `--latest` | Only the latest version of each source. |
@@ -64,7 +64,7 @@ It reads the tags of `<namespace>/<feature_name>` on the configured forge (`git.
 ### `--latest`
 
 ```
-  Versions for splent-io/splent_feature_auth
+  Versions for splent-io/splent_feature_notes
   ──────────────────────────────────────────────────
 
   Forge:     v1.2.7
@@ -74,7 +74,7 @@ It reads the tags of `<namespace>/<feature_name>` on the configured forge (`git.
 ### `--status`
 
 ```
-  Versions for splent-io/splent_feature_auth
+  Versions for splent-io/splent_feature_notes
   ──────────────────────────────────────────────────
 
   Declared:    v1.0.2
@@ -107,9 +107,9 @@ The feature is looked up in `features`, `features_dev` and `features_prod`. One 
 ```
   Feature                                Declared        Latest (GH)     Status
   ──────────────────────────────────────────────────────────────────────────────
-  splent_feature_auth                    v1.0.2          v1.2.7          ⚠  4 behind
-  splent_feature_mail                    v0.9.1          v0.9.1          ✔ up to date
-  splent_feature_profile                 (editable)      v1.0.0          (editable)
+  splent_feature_notes                   v1.0.2          v1.2.7          ⚠  4 behind
+  splent_feature_mailer                  v0.9.1          v0.9.1          ✔ up to date
+  splent_feature_reports                 (editable)      v1.0.0          (editable)
 
   💡 Set SPLENT_FORGE_TOKEN to avoid rate limits.
 ```
@@ -125,5 +125,5 @@ It makes one forge request per feature. A repository that is not on the forge, s
 
 ## See also
 
-- [`feature:attach`](/cli/feature/attach). Pin a version, as in `splent feature:attach splent_feature_auth v1.2.7`
+- [`feature:attach`](/cli/feature/attach). Pin a version, as in `splent feature:attach splent_feature_notes v1.2.7`
 - [`feature:outdated`](/cli/feature/outdated). Every pinned feature against its latest tag

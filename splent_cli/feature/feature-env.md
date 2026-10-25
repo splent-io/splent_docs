@@ -17,11 +17,11 @@ Shows or creates the `.env` in a feature's `docker/` directory, for a feature th
 ## Example
 
 ```bash
-splent feature:env splent-io/splent_feature_auth
-splent feature:env splent-io/splent_feature_auth --generate --dev
+splent feature:env splent-io/splent_feature_notes
+splent feature:env splent-io/splent_feature_notes --generate --dev
 ```
 
-Pass the feature as the product's `pyproject.toml` writes it, namespace included. The name is matched against the beginning of each entry, so a bare `splent_feature_auth` matches only an entry written without a namespace.
+Pass the feature as the product's `pyproject.toml` writes it, namespace included. The name is matched against the beginning of each entry, so a bare `splent_feature_notes` matches only an entry written without a namespace.
 
 ## Options
 

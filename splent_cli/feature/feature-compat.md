@@ -17,8 +17,8 @@ Compares the contracts of two features and reports what would clash. Run it befo
 ## Example
 
 ```bash
-splent feature:compat splent_feature_auth splent_feature_profile
-splent feature:compat splent_feature_auth splent_feature_profile --min-severity error
+splent feature:compat splent_feature_notes splent_feature_reports
+splent feature:compat splent_feature_notes splent_feature_reports --min-severity error
 ```
 
 With no finding at or above `--min-severity`, it prints `Compatible.`

@@ -17,30 +17,30 @@ Runs any git command inside a feature's directory, wherever it lives on disk. It
 ## Example
 
 ```bash
-splent feature:git auth status
+splent feature:git notes status
 ```
 
 ```
-  📁 /workspace/splent_feature_auth
+  📁 /workspace/splent_feature_notes
 On branch main
 Changes not staged for commit:
-  modified:   src/splent_io/splent_feature_auth/tests/unit/test_auth_service.py
+  modified:   src/splent_io/splent_feature_notes/tests/unit/test_notes_service.py
 ```
 
 Any git subcommand works, and its arguments pass through untouched.
 
 ```bash
-splent feature:git auth commit -m "fix test patch path"
-splent feature:git auth push
-splent feature:git auth log --oneline -5
-splent feature:git auth checkout -b fix/my-fix
+splent feature:git notes commit -m "fix test patch path"
+splent feature:git notes push
+splent feature:git notes log --oneline -5
+splent feature:git notes checkout -b fix/my-fix
 ```
 
 ## Options
 
 | Argument | Description |
 |----------|-------------|
-| `<feature_name>` | The feature, short (`auth`) or full (`splent_feature_auth`). |
+| `<feature_name>` | The feature, short (`notes`) or full (`splent_feature_notes`). |
 | `<git_args>` | The git subcommand and its arguments. |
 
 ---

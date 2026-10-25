@@ -20,25 +20,25 @@ The usual flow for a new locale.
 
 ```bash
 # 1. Extract all translatable strings
-splent feature:translate auth --extract
+splent feature:translate notes --extract
 
 # 2. Create the locale (or update if it already exists)
-splent feature:translate auth --init es
+splent feature:translate notes --init es
 
 # 3. Edit the .po file with translations
-#    src/splent_io/splent_feature_auth/translations/es/LC_MESSAGES/messages.po
+#    src/splent_io/splent_feature_notes/translations/es/LC_MESSAGES/messages.po
 
 # 4. Compile to .mo for runtime use
-splent feature:translate auth --compile
+splent feature:translate notes --compile
 ```
 
-The flags combine, as in `splent feature:translate auth --extract --init es --compile`, and without a feature they apply to every feature. After adding strings to the code, run `--extract` and then `--init <locale>` again to merge them into the existing `.po` files, keeping the translations you have.
+The flags combine, as in `splent feature:translate notes --extract --init es --compile`, and without a feature they apply to every feature. After adding strings to the code, run `--extract` and then `--init <locale>` again to merge them into the existing `.po` files, keeping the translations you have.
 
 ## Options
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature>` | Optional. One feature, by short name (`auth`), package name (`splent_feature_auth`) or `<namespace>/splent_feature_auth`. An `@<version>` suffix is ignored, and only the exact name matches (`search` does not also take `elasticsearch`). Without it, every feature in `pyproject.toml`. |
+| `<feature>` | Optional. One feature, by short name (`notes`), package name (`splent_feature_notes`) or `<namespace>/splent_feature_notes`. An `@<version>` suffix is ignored, and only the exact name matches (`notes` does not also take `notes_tags`). Without it, every feature in `pyproject.toml`. |
 | `--extract` | Extract the translatable strings of the Python and Jinja2 files into `translations/messages.pot`. |
 | `--init LOCALE` | Create `translations/<locale>/LC_MESSAGES/messages.po` from the `.pot`, or merge new strings into an existing one with `pybabel update`. |
 | `--compile` | Compile every `.po` file into the `.mo` file Flask-Babel reads at runtime. |

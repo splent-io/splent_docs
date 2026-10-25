@@ -24,10 +24,10 @@ splent feature:pip-install
 ```
   Installing 7 feature(s)...
 
-  installing splent_feature_auth==1.5.3
-  ok splent_feature_auth==1.5.3
-  installing splent_feature_public==1.5.2
-  ok splent_feature_public==1.5.2
+  installing splent_feature_notes==1.5.3
+  ok splent_feature_notes==1.5.3
+  installing splent_feature_landing==1.5.2
+  ok splent_feature_landing==1.5.2
   installing splent_feature_tags==0.1.0
   pypi does not serve splent_feature_tags==0.1.0, installing its git tag v0.1.0 instead
   ok git+https://git.splent.io/splent-io/splent_feature_tags.git@v0.1.0
@@ -58,8 +58,8 @@ The fallback covers a feature PyPI does not serve yet, for instance while PyPI r
 
 | Entry in `pyproject.toml` | What pip installs |
 |-----------------|-------------|
-| `splent-io/splent_feature_auth@v1.5.3` | `splent_feature_auth==1.5.3`, falling back to `git+https://<forge>/splent-io/splent_feature_auth.git@v1.5.3` |
-| `splent-io/splent_feature_auth`, no version | `splent_feature_auth`, whatever PyPI serves |
+| `splent-io/splent_feature_notes@v1.5.3` | `splent_feature_notes==1.5.3`, falling back to `git+https://<forge>/splent-io/splent_feature_notes.git@v1.5.3` |
+| `splent-io/splent_feature_notes`, no version | `splent_feature_notes`, whatever PyPI serves |
 | `splent-io/splent_feature_notes@v1.0.0`, with `splent_feature_notes = "splent-feature-notes-alice"` in `[tool.splent.distributions]` | `splent-feature-notes-alice==1.0.0`, and the fallback names the same distribution |
 
 A feature published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) is installed by that name, which [`feature:attach`](/cli/feature/attach) records in `[tool.splent.distributions]`. The import package does not change.

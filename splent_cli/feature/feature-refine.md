@@ -97,8 +97,8 @@ splent feature:refine splent_feature_notes_tags
 
   Step 1: Which feature do you want to refine?
 
-    1. auth
-       1 service(s), 1 model(s), 2 template(s), 4 hook(s), routes
+    1. shop
+       2 service(s), 2 model(s), 8 template(s), 9 hook(s), routes
     2. notes
        1 service(s), 1 model(s), 3 template(s), 1 hook(s), routes
 
@@ -173,11 +173,11 @@ splent feature:refine splent_feature_notes_tags
 
 ### Choosing the base
 
-`Select` takes the number of a listed feature or its name (`notes` or `splent_feature_notes`). A refiner is not offered, since chains of refiners are not supported. Each one with extension points gets a line such as `  editions refines events, so it is not offered. Refine events instead.`, and naming one explains why and asks again.
+`Select` takes the number of a listed feature or its name (`notes` or `splent_feature_notes`). A refiner is not offered, since chains of refiners are not supported. Each one with extension points gets a line such as `  collections refines shop, so it is not offered. Refine shop instead.`, and naming one explains why and asks again.
 
 ```
-  Select: editions
-  editions refines events, and a refiner cannot be refined. Chains of refiners are not supported, so refine events instead.
+  Select: collections
+  collections refines shop, and a refiner cannot be refined. Chains of refiners are not supported, so refine shop instead.
   Select:
 ```
 
@@ -188,13 +188,13 @@ Anything else gets `  Type a number from 1 to N, or the name of a feature above.
 When other features of the product already refine the base, the wizard lists them right after `Refining:`, with everything each one declares.
 
 ```
-  Refining: events
+  Refining: shop
 
-  Other refiners of events
-    editions
-      extends model Event, adding edition_id
-    edition_staff
-      extends model Event, adding created_by
+  Other refiners of shop
+    collections
+      extends model Item, adding collection_id
+    shop_staff
+      extends model Item, adding created_by
 ```
 
 Each claim is one line, `overrides template <path>`, `overrides service <name>`, `overrides hook <slot>`, `extends model <Model>, adding <attributes>`, `adds routes to <blueprint>`, or `declares no overrides or extensions`. The attributes a mixin adds are read from the refiner's source, as `product:validate` reads them.
@@ -207,18 +207,18 @@ Each claim is one line, `overrides template <path>`, `overrides service <name>`,
 
 ```
   Available templates to override:
-    1. events/list.html  (taken by seasons)
-    2. events/detail.html
+    1. shop/list.html  (taken by sales)
+    2. shop/detail.html
     0. (none)
 
   Select templates to override (space-separated numbers, or 0 for none) [0]: 1
-    events/list.html is taken by seasons. Only one refiner may override it.
+    shop/list.html is taken by sales. Only one refiner may override it.
   Select templates to override (space-separated numbers, or 0 for none) [0]:
 ```
 
 ```
   Available models to extend:
-    1. Event  (also extended by editions and edition_staff)
+    1. Item  (also extended by collections and shop_staff)
     0. (none)
 ```
 
@@ -301,7 +301,7 @@ The wizard joins the model or service name with the refiner's suffix. When the r
 | Refiner | Base | Mixin | Service |
 |---------|------|-------|---------|
 | `notes_tags` refining `notes` | `Notes` | `NotesTagsMixin` | `NotesServiceWithTags` |
-| `auth_2fa` refining `auth` | `User` | `User2faMixin` | `AuthenticationServiceWith2fa` |
+| `shop_coupons` refining `shop` | `Order` | `OrderCouponsMixin` | `CheckoutServiceWithCoupons` |
 
 ### Files it will not silently overwrite
 

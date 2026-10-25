@@ -80,25 +80,25 @@ Upgrades the active product's features to the newest versions that install toget
 ```bash
 splent feature:upgrade --dry-run      # print the plan only
 splent feature:upgrade                # every pinned feature, after you confirm
-splent feature:upgrade auth mail      # these two, the rest stay at their pins
-splent feature:upgrade events         # pin an editable feature to its newest release
+splent feature:upgrade notes shop     # these two, the rest stay at their pins
+splent feature:upgrade reports        # pin an editable feature to its newest release
 splent feature:upgrade --yes          # no prompt, for CI and scripts
 ```
 
 ```
-  feature:upgrade  splent_marketplace_app
+  feature:upgrade  my_product
 
   Reading 4 features from the forge and from PyPI...
   Asking pip for the newest versions that install together, with splent_framework and splent_cli==1.27.1...
 
     Feature             Pinned   Planned
-    theme               v0.10.0  v0.12.1  upgrade
-    auth                v1.6.2   v1.18.0  upgrade, adds 1 migration
-    admin               v1.0.2   v1.5.0   upgrade
-    configurator        v0.1.3   v0.1.3   up to date
+    landing             v0.10.0  v0.12.1  upgrade
+    notes               v1.6.2   v1.18.0  upgrade, adds 1 migration
+    shop                v1.0.2   v1.5.0   upgrade
+    reports             v0.1.3   v0.1.3   up to date
 
   Migrations db:upgrade will apply
-    auth  auth0002_role  Add role to user (shared authorization vocabulary for role_required).
+    notes  notes0002_visibility  Add visibility to notes (private unless the product says otherwise).
 
   pip resolves these 4 features together with splent_framework 1.17.0 and splent_cli 1.27.1.
   3 features to upgrade.
@@ -106,10 +106,10 @@ splent feature:upgrade --yes          # no prompt, for CI and scripts
   Upgrade 3 features as planned? [y/N]: y
 
   Applying
-    cache    cloning splent_io/splent_feature_auth@v1.18.0
-    pin      theme v0.10.0 to v0.12.1
-    pin      auth v1.6.2 to v1.18.0
-    pin      admin v1.0.2 to v1.5.0
+    cache    cloning splent_io/splent_feature_notes@v1.18.0
+    pin      landing v0.10.0 to v0.12.1
+    pin      notes v1.6.2 to v1.18.0
+    pin      shop v1.0.2 to v1.5.0
   pyproject.toml pins the new versions. Its comments and layout are untouched.
 
   Validating the product
@@ -127,7 +127,7 @@ splent feature:upgrade --yes          # no prompt, for CI and scripts
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `FEATURE` | Optional, one or more. Upgrade only these (`splent_feature_auth`, `auth` or `splent-io/splent_feature_auth`). The others stay at their pins. Without it, every pinned feature is planned. |
+| `FEATURE` | Optional, one or more. Upgrade only these (`splent_feature_notes`, `notes` or `splent-io/splent_feature_notes`). The others stay at their pins. Without it, every pinned feature is planned. |
 | `--dry-run` | Print the plan and change nothing. |
 | `--yes` | Skip the confirmation prompt. |
 
@@ -161,7 +161,7 @@ The plan says when it does not take the newest tag.
 | A version that does not install with the rest | Leaves it out and says so |
 | A version PyPI serves and the forge has not tagged | Refuses it, since the cache is cloned from the tag |
 | A feature PyPI does not serve, or whose pin it does not serve | Lists it, and it stays as it is |
-| PyPI cannot be read | Asks once more after an HTTP 429 or a server error, then reports it, as in `Could not check 1 feature on PyPI (redis, HTTP 429).` |
+| PyPI cannot be read | Asks once more after an HTTP 429 or a server error, then reports it, as in `Could not check 1 feature on PyPI (cache, HTTP 429).` |
 | A feature pinned differently in two lists | Leaves it alone. Make the pins agree and run again |
 
 ### Every upgrade continues the migration history
@@ -170,7 +170,7 @@ The new version must ship every migration revision of the pinned one, each with 
 
 The plan lists the migrations each upgrade adds, under `Migrations db:upgrade will apply`. They are read from the cache, otherwise from the wheel PyPI serves, otherwise from the tag cloned into a temporary directory. A dry run writes nothing, not even to `.splent_cache`. Since continuity protects the database, the lifecycle state *migrated* does not block an upgrade.
 
-Read the listed migrations before running `db:upgrade`. Some need a decision from the product first. `auth0002_role`, in the example, stops on a database with several accounts until the product declares `AUTH_MIGRATION_LEGACY_ROLE`. See [A migration that needs a decision](/cli/database/upgrade#a-migration-that-needs-a-decision).
+Read the listed migrations before running `db:upgrade`. Some need a decision from the product first. `notes0002_visibility`, in the example, stops on a database that holds notes until the product declares `NOTES_MIGRATION_LEGACY_VISIBILITY`. See [A migration that needs a decision](/cli/database/upgrade#a-migration-that-needs-a-decision).
 
 ### Editable features stay editable unless you name them
 
@@ -180,7 +180,7 @@ Name one to pin it. The command reads the copy's git history, without fetching, 
 
 ```
   Not upgraded
-    events  the editable copy has 2 commits after v0.3.0 that no release has. Pinning it to v0.3.0 would drop them, so it stays editable. Release them first with splent feature:release.
+    reports  the editable copy has 2 commits after v0.3.0 that no release has. Pinning it to v0.3.0 would drop them, so it stays editable. Release them first with splent feature:release.
 ```
 
 A copy that is not a git checkout, or whose history lacks the tag (`git fetch --tags` in the copy brings it), is refused too. So are migrations the copy has and the release does not.

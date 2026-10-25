@@ -17,13 +17,13 @@ Shows which of the scaffold files SPLENT owns in a feature differ from what the 
 ## Example
 
 ```bash
-splent feature:drift auth
+splent feature:drift notes
 ```
 
 ```
-  Drift report for splent_io/splent_feature_auth   (generated with CLI v1.0.0, current CLI v1.2.1)
+  Drift report for splent_io/splent_feature_notes  (generated with CLI v1.0.0, current CLI v1.2.1)
   ────────────────────────────────────────────────────────────────────────
-  /workspace/splent_feature_auth
+  /workspace/splent_feature_notes
 
   scaffold files  [SPLENT-owned — safe to update]
     .gitignore                                         ✔  up to date
@@ -37,7 +37,7 @@ splent feature:drift auth
 
 | Argument or option | Description |
 |-------------------|-------------|
-| `<feature_name>` | The feature, by its short name (`auth`) or its package name (`splent_feature_auth`), either one under a namespace (`splent-io/auth`), optionally with `@<version>`. |
+| `<feature_name>` | The feature, by its short name (`notes`) or its package name (`splent_feature_notes`), either one under a namespace (`splent-io/notes`), optionally with `@<version>`. |
 | `--verbose`, `-v` | Show the full unified diff of every changed file. |
 
 ---
