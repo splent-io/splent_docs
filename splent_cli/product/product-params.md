@@ -21,7 +21,7 @@ splent product:params
 ```
 
 ```
-  uvlhub_splent  [dev]  62 parameter(s) of 12 feature(s)
+  uvlhub_splent  [dev]  169 parameter(s) of 26 feature(s)
   environment: docker/.env
 
   KEY                                VALUE                                       LAYER        BIND

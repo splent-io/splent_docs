@@ -295,7 +295,7 @@ With the product's model at hand, the phase also compares the model's [parameter
      ❌ MEDIA_MAX_UPLOAD_SIZE (media): expected a size (100M, 1G or a number of bytes), got '20 megas'
      ❌ CAPTCHA_PROTECTED_FORMS (captcha): expected a list of strings among signup, login, reset, contact, comment, careers, got 'newsletter' (not among the choices)
      ⚠️  MEDIA_PUBLIC_GALERY is declared by no feature of this product: a misspelt key, or one a feature without a schema reads without declaring it
-     ℹ️  18 values not checked, their features have no [tool.splent.config_schema]: theme, auth, public, identities, apikeys, dataset and team
+     ℹ️  7 values not checked, their features have no [tool.splent.config_schema]: redis, elasticsearch and captcha_image
      ℹ️  The model has no node for contact, comment and careers of CAPTCHA_PROTECTED_FORMS, so a product naming them is not constrained by it
      ℹ️  The parameters select captcha_on_signup (CAPTCHA_PROTECTED_FORMS = signup) in the model
 ```
