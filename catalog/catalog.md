@@ -33,7 +33,7 @@ What every hub runs on, whatever it holds.
 | `admin` | The generic administration panel of every model |
 | [`mail`](/catalog/mail) | Mail over SMTP for every other feature, with an outbox, retries and held mails |
 | `redis`, `elasticsearch`, `nginx` | The servers: Redis with a database each for sessions, tasks and caches, a secured Elasticsearch, and the reverse proxy |
-| `autodeploy` | Follows a registry channel and redeploys the product, with a backup, its migrations and a readiness wait |
+| `autodeploy` | Follows a registry image channel and redeploys the product, with a backup, a health check and a rollback |
 | [`backup`](/catalog/backup) | Encrypted backups of the database and the files, off the host, with a restore drill |
 | [`observability`](/catalog/observability) | Errors to GlitchTip, Sentry or mail, and alerts by mail, Matrix or Telegram |
 | [`audit`](/catalog/audit) | The append-only audit trail the framework's `record_event` writes to |
