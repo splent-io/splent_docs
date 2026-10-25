@@ -168,6 +168,32 @@ The per-edition checks in `STAFF_ENDPOINTS` run in a `before_request` hook of th
 
 Register policies from `init_feature`. The registry is filled at startup and only read while serving.
 
+## Protected files
+{: #protected-files }
+
+A file the app serves behind a check lives outside `static/`, under [`PROTECTED_UPLOADS_DIR`](/framework/configuration#environment-variables). The feature that stores it records whose it is, and the feature that owns the record decides who may read it, by registering a resolver for its files from `init_feature`.
+
+```python
+from splent_framework.services.file_access import register_file_access_resolver
+
+
+def init_feature(app):
+    register_file_access_resolver("splent_feature_dataset", DatasetAccessPolicy().resolve)
+```
+
+`resolver(item, user)` receives the stored item and the current user, anonymous included, and answers whether that user may read it. The serving route asks `resolve_file_access(item, user)` before it sends a byte.
+
+| The item | `resolve_file_access` |
+|----------|-----------------------|
+| `access = "public"` | Allows |
+| Restricted, and the resolver of its `owner_feature` answers truthy | Allows |
+| Restricted, with no `owner_feature`, no resolver for it, or a resolver that raises | Denies, and a raising resolver is logged |
+| No `access` attribute at all, such as a row of another model or a dict | Denies, and logs `file access asked for '<type>', which has no access attribute; denying` |
+
+The contract is deny by default. Up to framework 1.22 an item without `access` counted as public, so a caller that passed the wrong object served a file nobody had cleared. A later registration for the same owner replaces the earlier one, as a refiner would.
+
+Once access is granted, `send_protected_file(abs_path, base_dir, mimetype, download_name)` sends the bytes. It refuses a path outside `base_dir` with 404, serves only PDF and PNG, JPEG, GIF and WebP images inline and everything else as an `application/octet-stream` attachment, since the stored type came from the uploader and an HTML or SVG file would run in the product's origin, and marks the answer `private, no-store`. With `PROTECTED_FILES_ACCEL_PREFIX` set (`/_protected`), the front nginx sends the file through `X-Accel-Redirect` instead of Flask.
+
 ## Special cases
 
 | Case | Behaviour |
