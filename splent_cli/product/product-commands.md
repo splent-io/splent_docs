@@ -71,8 +71,8 @@ cli_commands = [export_notes, purge_drafts]
 The framework finds `commands.py` when it loads the feature, and the CLI exposes the commands under `feature:<name>`. [`feature:contract --write`](/cli/feature/contract) records them in the contract.
 
 ```bash
-splent feature:mail test --to user@example.com
-splent feature:mail config
+splent feature:notes purge-drafts --older-than 30
+splent feature:notes export-notes --format csv
 ```
 
 ## How a product contributes commands
