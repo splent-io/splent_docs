@@ -17,7 +17,7 @@ nav_order: 1
 | Model | `openhubs_spl.uvl`, in [`splent-io/splent_spl_openhubs`](https://git.splent.io/splent-io/splent_spl_openhubs) |
 | Published | Version 9 on [UVLHub](https://www.uvlhub.io), DOI [10.5281/zenodo.23639256](https://doi.org/10.5281/zenodo.23639256) |
 | Needs | splent_cli 1.40.0 or later, which reads [parameter nodes](#parameter-nodes) |
-| Products | `uvlhub_splent`, uvlhub 3.0 |
+| Products | `uvlhub_splent`, uvlhub 3.0, and `filehub_splent`, a hub of files of any kind in progress (see [A second hub](/tutorials/second-hub)) |
 
 ```bash
 splent spl:fetch openhubs_spl
@@ -57,7 +57,7 @@ openhubs_spl
     └── team, media, legal, about          optional
 ```
 
-- **The core holds any file.** dataset and hubfile name no artifact type. The type is a feature of `tipo_artefacto` that registers itself in hubfile's [registry of file types](/catalog/hubfile#the-file-types-a-hub-takes), and `uvl` is the first. explore and statistics name none either: uvl, factlabel and rating fill [their registries](/foundations/extensibility/refine-extend-or-compose#compose) when the product has them.
+- **The core holds any file.** dataset and hubfile name no artifact type. The type is a feature of `tipo_artefacto` that registers itself in hubfile's [registry of file types](/catalog/hubfile#the-file-types-a-hub-takes), and `uvl` is the first. Version 9 still has `uvl` as the only child of `tipo_artefacto`, so a hub without UVL is not yet one of its configurations. explore and statistics name none either: uvl, factlabel and rating fill [their registries](/foundations/extensibility/refine-extend-or-compose#compose) when the product has them.
 - **Publication is an interface.** `publicacion` is an or-group of dataset's [publication providers](/catalog/dataset#publishing-through-a-provider): `zenodo` deposits on Zenodo with a DOI, `local_publication` publishes on the hub under an identifier of its own. A product installs one or both.
 - **The concrete parents** (`profile`, `identities`, `captcha`) are features with code of their own, which their children import.
 
