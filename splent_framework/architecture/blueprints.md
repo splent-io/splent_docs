@@ -84,7 +84,7 @@ def create():
 
 ## Forms and CSRF
 
-The framework protects the whole product against CSRF (`CSRFManager`, step 17 of [application initialization](/framework/application-initialization#csrf-protection)). Every `POST`, `PUT`, `PATCH` and `DELETE` must carry a token, or it is rejected with **400 Bad Request** before the view runs. The route needs no change, the token goes in the template.
+The framework protects the whole product against CSRF (`CSRFManager`, step 20 of [application initialization](/framework/application-initialization#csrf-protection)). Every `POST`, `PUT`, `PATCH` and `DELETE` must carry a token, or it is rejected with **400 Bad Request** before the view runs. The route needs no change, the token goes in the template.
 
 A plain HTML form sends it as a hidden field, with the Jinja global `csrf_token()`.
 

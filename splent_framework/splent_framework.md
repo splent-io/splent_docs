@@ -41,7 +41,7 @@ nav_order: 5
   <text x="350" y="182" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ffffff">FeatureManager</text>
   <rect x="246" y="200" width="208" height="30" rx="15" fill="var(--bg-panel)"/>
   <text x="350" y="220" text-anchor="middle" font-size="12" fill="var(--fg)">sessions, .env wins, CSRF</text>
-  <text x="350" y="256" text-anchor="middle" font-size="11" fill="var(--fg-muted)">17 steps, fixed order</text>
+  <text x="350" y="256" text-anchor="middle" font-size="11" fill="var(--fg-muted)">21 steps, fixed order</text>
 
   <path d="M 456 177 H 478 V 80 H 496" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fw-arrow)"/>
 
@@ -99,7 +99,10 @@ splent_framework/
 │   ├── security_headers_manager.py SecurityHeadersManager, csp_nonce
 │   ├── cookie_security_manager.py CookieSecurityManager
 │   ├── static_cache_manager.py    StaticCacheManager
-│   └── csrf_manager.py            CSRFManager
+│   ├── task_manager.py            TaskManager (checks TASKS_MODE at start)
+│   ├── health_manager.py          HealthManager, the /healthz and /readyz probes
+│   ├── csrf_manager.py            CSRFManager
+│   └── db_manager.py              MigrateManager, an alias of MigrationManager
 ├── blueprints/
 │   └── base_blueprint.py          create_blueprint, BaseBlueprint
 ├── repositories/
@@ -107,7 +110,7 @@ splent_framework/
 ├── services/
 │   ├── BaseService.py             BaseService
 │   ├── service_locator.py         register_service, get_service_class, service_proxy
-│   └── file_access.py             register_file_access_resolver, send_protected_file
+│   └── file_access.py             register_file_access_resolver, resolve_file_access, send_protected_file
 ├── seeders/
 │   └── BaseSeeder.py              BaseSeeder, SeederError
 ├── hooks/
@@ -131,6 +134,17 @@ splent_framework/
 │   └── __init__.py                report_degraded, register_degradation_reporter, request_id
 ├── health/
 │   └── __init__.py                register_readiness_check, register_readiness_listener
+├── tasks/
+│   ├── registry.py                task, TaskSpec
+│   ├── dispatch.py                enqueue, get_run, wait, TaskSettings
+│   ├── runs.py                    TaskRun and its statuses
+│   ├── backends.py                the sync, thread and rq executors
+│   └── worker.py                  python -m splent_framework.tasks.worker
+├── keys/
+│   └── __init__.py                purpose_key, serializer, KeyRing (SPLENT_DERIVED_KEYS)
+├── params/
+│   ├── schema.py                  [tool.splent.config_schema]: parse_schema, Param, breaking_changes
+│   └── runtime.py                 param, the parameters of the loaded features
 ├── settings/
 │   └── settings_schema.py         register_settings, get_config, setting_value
 ├── nav/
@@ -165,6 +179,7 @@ splent_framework/
 ├── translations/                  the framework's own catalog (es), for the pages it draws
 ├── configuration/
 │   ├── default_config.py          Config / DevelopmentConfig / ..., operator_settings
+│   ├── layers.py                  the trace product:config shows, key by key
 │   └── configuration.py           uploads_folder_name, get_app_version, is_production
 ├── environment/
 │   └── host.py                    get_host_for_testing and friends
@@ -184,7 +199,7 @@ splent_framework/
 
 ## Initialization sequence
 
-`create_app()` runs the same 17 steps in every product, from making the declared features importable to binding CSRF protection, with `FeatureManager` in the middle. [Application initialization](/framework/application-initialization) has the order, why each step sits where it does, and what every step does.
+`create_app()` runs the same 21 steps in every product, from making the declared features importable to wrapping the app in its health probes, with `FeatureManager` in the middle. [Application initialization](/framework/application-initialization) has the order, why each step sits where it does, and what every step does.
 
 ---
 
@@ -219,6 +234,8 @@ splent_framework/
 | `SecurityHeadersManager` | `managers/security_headers_manager.py` | nosniff, frame, referrer and permissions policies, `no-store` for signed-in users, HSTS over HTTPS, opt-in CSP, the request's nonce (`csp_nonce`) |
 | `CookieSecurityManager` | `managers/cookie_security_manager.py` | Marks every cookie `Secure` when the request arrived over HTTPS (`SPLENT_COOKIE_SECURE` unset), the session cookie included |
 | `StaticCacheManager` | `managers/static_cache_manager.py` | `?v=<mtime>` on every asset URL, a year of caching for a matching version |
+| `TaskManager` | `managers/task_manager.py` | Reads `TASKS_MODE` once the config is final, stops the app on a mode that cannot work, and adds the `tasks` readiness check in `rq` mode |
+| `HealthManager` | `managers/health_manager.py` | The WSGI middleware of `/healthz` and `/readyz`, around every other one |
 | `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400, 401, 403, 404, 413 and 500 handlers with product override, the 403 page inside the product's shell |
 | `LocaleManager` | `managers/locale_manager.py` | Flask-Babel, the framework's own catalog, per-feature translation directories |
 
@@ -247,7 +264,9 @@ splent_framework/
 | [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars` |
 | [Signals](/framework/signals) | `define_signal`, `connect_signal`, the signal registry, `product:signals` |
 | [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |
-| [Access control](/framework/access-control) | `role_required`, `has_role`, `register_access_policy`, the panel role conventions |
+| [Access control](/framework/access-control) | `role_required`, `has_role`, `register_access_policy`, the panel role conventions, file access resolvers |
 | [Menus and shells](/framework/menus-and-shells) | `register_menu_item`, the menus a shell draws, `shell()`, assets per shell, `csp_nonce()` |
+| [Audit and reports](/framework/audit-and-reports) | `record_event`, `report_degraded`, `request_id`, readiness listeners |
+| [Background tasks](/framework/tasks) | `@task`, `enqueue`, `TASKS_MODE`, the rq worker |
 | [Theme system](/framework/theme-system) | `splent_feature_theme`, the public and admin shells, design tokens, skins, `SITE_*` config |
 | [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |
