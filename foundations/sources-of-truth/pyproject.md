@@ -96,8 +96,6 @@ core = ["splent_framework"]
 [tool.splent]
 cli_version = "1.44.0"
 spl = "my_spl"
-
-# Features active in ALL environments
 features = [
     "splent-io/splent_feature_notes@v1.5.8",
     "splent-io/splent_feature_landing@v1.6.0",
@@ -107,24 +105,16 @@ features = [
     "splent-io/splent_feature_reports",
     "splent-io/splent_feature_sessions_in_cache@v1.0.7",
 ]
-
-# Features active only in dev
 features_dev = []
-
-# Features active only in prod
 features_prod = []
 
-# Where the SPL model comes from, so any clone of this repository
-# resolves it from UVLHub alone.
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
 doi = "10.5281/zenodo.10000002"
-# Same line, every version. Used to report that a newer model exists.
 concept_doi = "10.5281/zenodo.10000001"
 version = "v2"
 file = "my_spl.uvl"
 
-# What the production image installs besides the features.
 [tool.splent.runtime]
 splent_framework = "1.26.0"
 splent_cli = "1.44.0"
@@ -232,7 +222,6 @@ package-dir = { "" = "src" }
 [tool.setuptools.packages.find]
 where = ["src"]
 
-# ── Feature Contract (auto-generated) ─────────────────────────────────────────
 [tool.splent.contract]
 description = "Notes with a list, an editor and an admin screen"
 archetype = "full"
