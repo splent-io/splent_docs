@@ -16,37 +16,33 @@ Lists every HTTP route of the active product with the feature that registers it.
 
 ## Example
 
-From a product with `splent_feature_auth`, `splent_feature_signup`, `splent_feature_notes` and `splent_feature_public`.
+From a product with `splent_feature_landing`, `splent_feature_notes`, `splent_feature_reports` and `splent_feature_shop`.
 
 ```bash
 splent product:routes
 ```
 
 ```
-  my_first_app  [dev]  4 feature(s)  20 route(s)
+  my_first_app  [dev]  4 feature(s)  16 route(s)
 
-  ROUTE                               METHOD  FEATURE                ENDPOINT
-  ───────────────────────────────────────────────────────────────────────────────────────────
-  /                                   GET     splent_feature_public  public.index
-  /account                            GET     splent_feature_auth    auth.my_account
-  /account                            POST    splent_feature_auth    auth.my_account
-  /admin/users                        GET     splent_feature_auth    auth.admin_users
-  /admin/users/<int:user_id>/delete   POST    splent_feature_auth    auth.admin_users_delete
-  /admin/users/<int:user_id>/edit     GET     splent_feature_auth    auth.admin_users_edit
-  /admin/users/<int:user_id>/edit     POST    splent_feature_auth    auth.admin_users_edit
-  /admin/users/new                    GET     splent_feature_auth    auth.admin_users_new
-  /admin/users/new                    POST    splent_feature_auth    auth.admin_users_new
-  /auth/<subfolder>/<path:filename>   GET     splent_feature_auth    auth.assets
-  /login                              GET     splent_feature_auth    auth.login
-  /login                              POST    splent_feature_auth    auth.login
-  /logout                             GET     splent_feature_auth    auth.logout
-  /notes                              GET     splent_feature_notes   notes.index
-  /notes                              POST    splent_feature_notes   notes.index
-  /notes/<int:note_id>/delete         POST    splent_feature_notes   notes.delete
-  /notes/<subfolder>/<path:filename>  GET     splent_feature_notes   notes.assets
-  /signup/                            GET     splent_feature_signup  signup.show_signup_form
-  /signup/                            POST    splent_feature_signup  signup.show_signup_form
-  /static/<path:filename>             GET     (flask)                static
+  ROUTE                               METHOD  FEATURE                 ENDPOINT
+  ────────────────────────────────────────────────────────────────────────────────────────────
+  /                                   GET     splent_feature_landing  landing.index
+  /admin/shop                         GET     splent_feature_shop     shop.admin_index
+  /admin/shop/<int:item_id>/delete    POST    splent_feature_shop     shop.admin_delete
+  /admin/shop/<int:item_id>/edit      GET     splent_feature_shop     shop.admin_edit
+  /admin/shop/<int:item_id>/edit      POST    splent_feature_shop     shop.admin_edit
+  /admin/shop/new                     GET     splent_feature_shop     shop.admin_new
+  /admin/shop/new                     POST    splent_feature_shop     shop.admin_new
+  /notes                              GET     splent_feature_notes    notes.index
+  /notes                              POST    splent_feature_notes    notes.index
+  /notes/<int:note_id>/delete         POST    splent_feature_notes    notes.delete
+  /notes/<subfolder>/<path:filename>  GET     splent_feature_notes    notes.assets
+  /reports/                           GET     splent_feature_reports  reports.index
+  /shop                               GET     splent_feature_shop     shop.index
+  /shop/<slug>                        GET     splent_feature_shop     shop.detail
+  /shop/<subfolder>/<path:filename>   GET     splent_feature_shop     shop.assets
+  /static/<path:filename>             GET     (flask)                 static
 ```
 
 A feature with an `assets/` folder also registers `/<name>/<subfolder>/<path:filename>` for its compiled assets. Flask's own `/static/` route shows as `(flask)`.
@@ -63,19 +59,8 @@ splent product:routes --group
   (flask)  (1 routes)
     GET    /static/<path:filename>
 
-  splent_feature_auth  (12 routes)
-    GET    /account
-    POST   /account
-    GET    /admin/users
-    POST   /admin/users/<int:user_id>/delete
-    GET    /admin/users/<int:user_id>/edit
-    POST   /admin/users/<int:user_id>/edit
-    GET    /admin/users/new
-    POST   /admin/users/new
-    GET    /auth/<subfolder>/<path:filename>
-    GET    /login
-    POST   /login
-    GET    /logout
+  splent_feature_landing  (1 routes)
+    GET    /
 
   splent_feature_notes  (4 routes)
     GET    /notes
@@ -83,19 +68,26 @@ splent product:routes --group
     POST   /notes/<int:note_id>/delete
     GET    /notes/<subfolder>/<path:filename>
 
-  splent_feature_public  (1 routes)
-    GET    /
+  splent_feature_reports  (1 routes)
+    GET    /reports/
 
-  splent_feature_signup  (2 routes)
-    GET    /signup/
-    POST   /signup/
+  splent_feature_shop  (9 routes)
+    GET    /admin/shop
+    POST   /admin/shop/<int:item_id>/delete
+    GET    /admin/shop/<int:item_id>/edit
+    POST   /admin/shop/<int:item_id>/edit
+    GET    /admin/shop/new
+    POST   /admin/shop/new
+    GET    /shop
+    GET    /shop/<slug>
+    GET    /shop/<subfolder>/<path:filename>
 ```
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `--feature NAME` | Only the routes of this feature, by short (`auth`) or full name (`splent_feature_auth`). |
+| `--feature NAME` | Only the routes of this feature, by short (`notes`) or full name (`splent_feature_notes`). |
 | `--group` | Group the routes by feature, with counts. |
 
 ## Requirements

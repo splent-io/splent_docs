@@ -21,28 +21,26 @@ splent product:params
 ```
 
 ```
-  uvlhub_splent  [dev]  169 parameter(s) of 26 feature(s)
+  my_product  [dev]  42 parameter(s) of 7 feature(s)
   environment: docker/.env
 
   KEY                                VALUE                                       LAYER        BIND
   ──────────────────────────────────────────────────────────────────────────────────────────────────────
-  captcha
-    CAPTCHA_PROTECTED_FORMS          ["signup"]                                  product      derivation
-  auth
-    AUTH_LOGIN_MAX_ATTEMPTS          10                                          default      deploy
-    AUTH_PASSWORD_CONFIRM            true                                        product      derivation
-  media
-    MEDIA_PUBLIC_GALLERY             false                                       product      runtime
-    MEDIA_MAX_UPLOAD_SIZE            20M                                         product      deploy
-  orcid
-    ORCID_CLIENT_SECRET              ****                                        environment  deploy
+  shop
+    SHOP_SELLS                       ["items"]                                   product      derivation
+  notes
+    NOTES_PAGE_SIZE                  20                                          default      derivation
+    NOTES_PUBLIC_INDEX               false                                       product      runtime
+    NOTES_MAX_ATTACHMENT_SIZE        20M                                         product      deploy
+  card_payments
+    CARD_PAYMENTS_SECRET             ****                                        environment  deploy
 
   A runtime parameter may be changed in the settings panel, which is not read here.
   Secret values are masked, use --show-secrets to reveal them.
 ```
 
 ```bash
-splent product:params --feature media
+splent product:params --feature notes
 splent product:params --prod
 ```
 

@@ -23,10 +23,10 @@ splent product:commands
 ```
   Feature Commands
 
-  Feature  Command               Flags            Description
-  -------  --------------------  ---------------  ------------------------------
-  mail     feature:mail config                     Show current SMTP configuration...
-           feature:mail test     --to EMAIL *      Send a test email to verify SMTP...
+  Feature  Command                     Flags                Description
+  -------  --------------------------  -------------------  ------------------------------
+  notes    feature:notes export-notes  --format FORMAT      Print every note of the acti...
+           feature:notes purge-drafts  --older-than DAYS *  Delete the drafts older than...
 
   2 command(s) from 1 feature(s).
 
@@ -48,24 +48,24 @@ splent product:commands
 A feature defines `commands.py` with a `cli_commands` list.
 
 ```python
-# splent_feature_mail/commands.py
+# splent_feature_notes/commands.py
 import click
-from flask import current_app
+from splent_framework.services.service_locator import service_proxy
 
-@click.command("test")
-@click.option("--to", required=True, metavar="EMAIL", help="Recipient address.")
-def mail_test(to):
-    """Send a test email to verify SMTP configuration."""
-    svc = current_app.extensions["splent_mail_service"]
-    svc.send_email(subject="Test", recipients=[to], body="Test email.")
-    click.secho(f"  Sent to {to}.", fg="green")
+@click.command("purge-drafts")
+@click.option("--older-than", required=True, type=int, metavar="DAYS", help="Age in days.")
+def purge_drafts(older_than):
+    """Delete the drafts older than a number of days."""
+    count = service_proxy("NotesService").purge_drafts(days=older_than)
+    click.secho(f"  Deleted {count} draft(s).", fg="green")
 
-@click.command("config")
-def mail_config():
-    """Show current SMTP configuration."""
+@click.command("export-notes")
+@click.option("--format", default="jsonl", metavar="FORMAT", help="jsonl or csv.")
+def export_notes(format):
+    """Print every note of the active product."""
     ...
 
-cli_commands = [mail_test, mail_config]
+cli_commands = [export_notes, purge_drafts]
 ```
 
 The framework finds `commands.py` when it loads the feature, and the CLI exposes the commands under `feature:<name>`. [`feature:contract --write`](/cli/feature/contract) records them in the contract.
@@ -108,7 +108,7 @@ splent product:reprice --dry-run
 ## Special cases
 
 - **A feature the product does not declare** contributes no commands. Only the features the product loads do.
-- **While the product is deployed**, feature commands run against the production app and database (see [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed)). That is how `splent feature:auth create-user admin@example.com --role admin` creates the first user of a production database. It asks for the password twice without echo, or reads `AUTH_NEW_USER_PASSWORD`, and refuses an email that already has an account. `splent feature:auth list-users`, `set-password` and `set-role` manage the accounts.
+- **While the product is deployed**, feature commands run against the production app and database (see [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed)). That is how a feature's command that creates the first account, or exports what the product holds, works on a production database.
 
 ## Requirements
 

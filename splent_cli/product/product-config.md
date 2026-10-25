@@ -25,9 +25,9 @@ splent product:config
 
   KEY                             VALUE                                       SOURCE
   ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-  REDIS_URL                       'redis://splent_feature_redis:6379'         feature (splent_feature_redis)
-  SESSION_PERMANENT               False                                       feature (splent_feature_session_redis)
-  SESSION_TYPE                    'redis'                                     feature (splent_feature_session_redis)
+  REDIS_URL                       'redis://splent_feature_cache:6379'         feature (splent_feature_cache)
+  SESSION_PERMANENT               False                                       feature (splent_feature_sessions_in_cache)
+  SESSION_TYPE                    'redis'                                     feature (splent_feature_sessions_in_cache)
   SQLALCHEMY_DATABASE_URI         'mysql+pymysql://user:****@db:3306/app_db'  framework default
   SQLALCHEMY_TRACK_MODIFICATIONS  False                                       framework default
   TIMEZONE                        'Europe/Madrid'                             framework default
@@ -37,7 +37,7 @@ splent product:config
 ```
 
 ```bash
-splent product:config --feature redis
+splent product:config --feature cache
 splent product:config --key session
 ```
 
@@ -68,7 +68,7 @@ The framework traces every key as it builds the configuration, in `app.extension
 
 ### Overwritten keys
 
-When a feature replaces a key another feature set, or brings the environment's value for a key the product chose, the `Overwritten keys` section shows the old value with the layer that set it, then the new one. The old layer is printed as the trace recorded it, so a feature shows by its import name, such as `splent_io.splent_feature_redis`. A feature's default never replaces what the product's `config.py` chose: the framework puts the product's value back, and the key keeps the product as its source (see [Configuration hierarchy](/framework/configuration#configuration-hierarchy)).
+When a feature replaces a key another feature set, or brings the environment's value for a key the product chose, the `Overwritten keys` section shows the old value with the layer that set it, then the new one. The old layer is printed as the trace recorded it, so a feature shows by its import name, such as `splent_io.splent_feature_cache`. A feature's default never replaces what the product's `config.py` chose: the framework puts the product's value back, and the key keeps the product as its source (see [Configuration hierarchy](/framework/configuration#configuration-hierarchy)).
 
 ### Drift
 
@@ -76,12 +76,12 @@ A key whose value the environment decided against what the product chose, in its
 
 ```
   ⚠  Drift, the environment overrides what the product decided:
-     CAPTCHA_PROTECTED_FORMS: ['signup'] (product pyproject ([tool.splent.config])) → ['contact'] (operator environment)
+     NOTES_PAGE_SIZE: 50 (product pyproject ([tool.splent.config])) → 20 (operator environment)
 ```
 
 ### Secrets
 
-Keys whose name contains `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL` are masked, and so is a key a feature's `[tool.splent.config_schema]` marks `type = "secret"`, whatever it is called, in the table and in the overwritten keys. A value shorter than 12 characters prints as `****`, a longer one keeps at most its first and last four characters around `****`. The password of any URI becomes `****`, as in `'mysql+pymysql://innosoft:****@db:3306/innosoft_db'`.
+Keys whose name contains `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL` are masked, and so is a key a feature's `[tool.splent.config_schema]` marks `type = "secret"`, whatever it is called, in the table and in the overwritten keys. A value shorter than 12 characters prints as `****`, a longer one keeps at most its first and last four characters around `****`. The password of any URI becomes `****`, as in `'mysql+pymysql://my_product:****@db:3306/my_product_db'`.
 
 ## Requirements
 

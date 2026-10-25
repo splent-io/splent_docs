@@ -21,15 +21,15 @@ splent product:signals
 ```
 
 ```
-  sample_splent_app  —  2 signal(s)
+  my_product  —  2 signal(s)
 
   SIGNAL             EMITTED BY            LISTENERS
   ──────────────────────────────────────────────────────────────
-  note-created       splent_feature_notes  (none)
-  user-registered    splent_feature_auth   splent_feature_profile
+  note-created       splent_feature_notes  splent_feature_reports
+  note-deleting      splent_feature_notes  (none)
 ```
 
-Signals are sorted by name. `(none)` marks a signal no feature listens to. With no signals at all it prints `sample_splent_app: no signals registered.` It has no options.
+Signals are sorted by name. `(none)` marks a signal no feature listens to. With no signals at all it prints `my_product: no signals registered.` It has no options.
 
 ## Requirements
 

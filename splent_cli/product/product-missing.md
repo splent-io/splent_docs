@@ -25,13 +25,13 @@ The selection it checks is the one `product:validate` checks, `[tool.splent].fea
 A node of a parameter that a constraint asks for is a value to set, never a feature to add: it has no package.
 
 ```
-Selected : app, auth, captcha, signup
-Values   : captcha_on_signup (CAPTCHA_PROTECTED_FORMS = signup)
+Selected : app, billing, shop
+Values   : sells_items (SHOP_SELLS = items)
 
 Missing dependencies detected:
-- signup requires captcha_on_login
+- billing requires sells_subscriptions
 
-Values to set in [tool.splent.config]: CAPTCHA_PROTECTED_FORMS includes login
+Values to set in [tool.splent.config]: SHOP_SELLS includes subscriptions
 ```
 
 ## Options

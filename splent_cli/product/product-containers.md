@@ -25,17 +25,15 @@ my_first_app  [dev]
 
   SOURCE                             SERVICE                        STATUS         PORTS
   ──────────────────────────────────────────────────────────────────────────────────────────
-  splent_feature_redis@v1.5.6        splent_feature_redis           running 6971→6379
-  splent_feature_nginx@v1.0.0        splent_feature_nginx           running 671→80
-  splent_feature_phpmyadmin@v1.0.0   splent_feature_phpmyadmin      running 8672→80
-  splent_feature_mailhog@v1.0.7      splent_feature_mailhog         running 1616→1025, 8616→8025
+  splent_feature_cache@v1.5.6        splent_feature_cache           running 6971→6379
+  splent_feature_proxy@v1.0.0        splent_feature_proxy           running 671→80
+  splent_feature_mailcatcher@v1.0.7  splent_feature_mailcatcher     running 1616→1025, 8616→8025
   my_first_app                       my_first_app_db                running 33651→3306
   my_first_app                       my_first_app_web               running 5591→5000
 
   Accessible services:
   ──────────────────────────────────────────────────────────────────────────────────────────
-    Nginx                         http://localhost:671
-    phpMyAdmin                    http://localhost:8672
+    splent_feature_proxy@v1.0.0   http://localhost:671
     Mailhog                       http://localhost:8616
     App                           http://localhost:5591
 
@@ -50,11 +48,10 @@ my_first_app  [dev]
 
     SERVICE                    BASE  OFFSET    HOST  CONTAINER
     ─────────────────────────────────────────────────────────────
-    splent_feature_redis       6380    +591    6971  → 6379
-    splent_feature_nginx         80    +591     671  → 80
-    splent_feature_phpmyadmin  8081    +591    8672  → 80
-    splent_feature_mailhog     1025    +591    1616  → 1025
-    splent_feature_mailhog     8025    +591    8616  → 8025
+    splent_feature_cache       6380    +591    6971  → 6379
+    splent_feature_proxy         80    +591     671  → 80
+    splent_feature_mailcatcher 1025    +591    1616  → 1025
+    splent_feature_mailcatcher 8025    +591    8616  → 8025
     my_first_app_db           33060    +591   33651  → 3306
     my_first_app_web           5000    +591    5591  → 5000
 ```
@@ -79,7 +76,7 @@ Without either, it asks the running dev web container (`docker exec <product>_we
 | Section | Shows |
 |---------|-------|
 | Table | `SOURCE` (the feature or the product), `SERVICE`, `STATUS` in green (running, healthy), yellow (starting, restarting) or red (exited, unhealthy), and `PORTS`, each mapping once even when Docker reports it for IPv4 and IPv6 |
-| Accessible services | HTTP services you can open in a browser (Flask on 5000, Mailhog's UI on 8025, Nginx and phpMyAdmin on 80) as `http://localhost:PORT` |
+| Accessible services | HTTP services you can open in a browser as `http://localhost:PORT`: Flask on 5000 (`App`), a Mailhog UI on 8025, nginx and phpMyAdmin on 80 when the service name says so, and any other service on 80, 443, 8080, 3000 or 4000 under its source |
 | Connection endpoints | Other services (Redis, MariaDB, SMTP) as `localhost:PORT`, for database clients and the like |
 | Port offset | `crc32(<product>) % 1000`, and for each port `BASE` (the host port minus the offset), `OFFSET`, `HOST` and `CONTAINER`. `OFFSET` is `—` when the host port is not larger than the offset, since it cannot have been shifted |
 

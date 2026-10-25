@@ -102,7 +102,7 @@ splent product:validate
 
   6. Parameters  ([tool.splent.config], splent product:validate --only params)
      ✅ Every value checked fits its feature's schema (3 values)
-     ℹ️  4 values not checked, their features have no [tool.splent.config_schema]: theme and auth
+     ℹ️  4 values not checked, their features have no [tool.splent.config_schema]: landing and shop
 
   ✅ Product is valid.
 ```
@@ -163,50 +163,50 @@ The selection is `[tool.splent].features` plus `features_dev` or `features_prod`
 The solver gets a full assignment: each node of the model is 1 or 0. A node is 1 when it is
 
 - the root, or a feature the product lists;
-- a node without a package that a parameter selects from the product's value (CLI 1.40.0 and later, see [In the feature model](/foundations/feature-settings#in-the-feature-model)). `captcha_on_signup {param 'CAPTCHA_PROTECTED_FORMS', value 'signup'}` is 1 when the product's `CAPTCHA_PROTECTED_FORMS` holds `signup`, or when it sets nothing and the default does;
-- an ancestor without a package of any of these, such as an abstract group (`session`, `plataforma`).
+- a node without a package that a parameter selects from the product's value (CLI 1.40.0 and later, see [In the feature model](/foundations/feature-settings#in-the-feature-model)). `sells_subscriptions {param 'SHOP_SELLS', value 'subscriptions'}` is 1 when the product's `SHOP_SELLS` holds `subscriptions`, or when it sets nothing and the default does;
+- an ancestor without a package of any of these, such as an abstract group (`session_type`).
 
-An ancestor with a package is a feature like any other, and is 1 only when the product lists it. Up to CLI 1.39 one was added for its child, so a product that listed `orcid` and not `identities` passed, and could not load. Now the solver sees the child without its parent and the selection is not satisfiable.
+An ancestor with a package is a feature like any other, and is 1 only when the product lists it. Up to CLI 1.39 one was added for its child, so a product that listed `card_payments` and not `shop` passed, and could not load. Now the solver sees the child without its parent and the selection is not satisfiable.
 
 When the selection is not satisfiable, every rule of the model it breaks is named under the verdict (CLI 1.45 and later): a constraint that does not hold, with the state of each feature it names, a group with too few or too many selected children, a mandatory child left out, and a selected node whose parent is not. An or-group under a mandatory abstract node is named itself, since the node is selected only through it. The pre-flight of `product:derive` and `product:build` names them the same way.
 
 ```
      ❌ Configuration is NOT satisfiable under UVL constraints
-        tipo_artefacto (or-group: uvl, generic_files) has no selected child (it is mandatory under hubfile)
-        the constraint rating => signup does not hold: rating is selected, signup is not
+        sold_kinds (or-group: sells_items, sells_subscriptions) has no selected child (it is mandatory under shop)
+        the constraint notes_most_tagged => notes_tags does not hold: notes_most_tagged is selected, notes_tags is not
 ```
 
 `--print-config` shows the assignment, the parameter nodes included.
 
 ```
-     ✅ Feature selection is satisfiable (47 features)
+     ✅ Feature selection is satisfiable (12 features)
 
-     captcha=1
-     captcha_image=1
-     captcha_on_login=0
-     captcha_on_reset=0
-     captcha_on_signup=1
+     shop=1
+     bank_transfer=0
+     card_payments=1
+     sells_items=1
+     sells_subscriptions=0
 ```
 
-A CLI that does not select parameter nodes leaves them at 0, so a model with a mandatory one, or with a constraint such as an `or` group under `captcha`, makes every product that selects the feature unsatisfiable. Release the CLI before publishing such a model.
+A CLI that does not select parameter nodes leaves them at 0, so a model with a mandatory one, or with a constraint such as an `or` group under `shop`, makes every product that selects the feature unsatisfiable. Release the CLI before publishing such a model.
 
 ### Version floors
 {: #version-floors }
 
-A contract may give a PEP 440 specifier after the name of a feature it requires, `requires.features = ["auth>=1.20.0"]`, when it calls an API that release added (see [Version floors in a contract](/cli/feature/contract#version-floors)). The compatibility phase checks every such entry in `features`, `features_manual` and `features_optional` against the copy of that feature the product loads. The features are those of the selection, `features` plus `features_dev` or `features_prod` for `SPLENT_ENV` (`dev` when unset), so a floor a development feature sets, or one set on it, is checked too. The pre-flight of `product:derive` and `product:build` checks the selection of the environment it derives or builds.
+A contract may give a PEP 440 specifier after the name of a feature it requires, `requires.features = ["notes>=1.20.0"]`, when it calls an API that release added (see [Version floors in a contract](/cli/feature/contract#version-floors)). The compatibility phase checks every such entry in `features`, `features_manual` and `features_optional` against the copy of that feature the product loads. The features are those of the selection, `features` plus `features_dev` or `features_prod` for `SPLENT_ENV` (`dev` when unset), so a floor a development feature sets, or one set on it, is checked too. The pre-flight of `product:derive` and `product:build` checks the selection of the environment it derives or builds.
 
 | The product has the required feature | Result |
 |--------------------------------------|--------|
 | Pinned at a version that meets the specifier | Nothing to report |
 | Pinned at a version that does not meet it | An error, so the product fails |
-| Pinned at a version that cannot be compared with the specifier (not a PEP 440 version, such as `main`) | A warning, `profile requires auth>=1.20.0, and the product pins auth at main, which is not a version that can be compared.` |
+| Pinned at a version that cannot be compared with the specifier (not a PEP 440 version, such as `main`) | A warning, `reports requires notes>=1.20.0, and the product pins notes at main, which is not a version that can be compared.` |
 | Editable, with a `[project].version` that does not meet it, or none | A warning, since the working copy is not released yet |
 | Not at all | Nothing here. A missing hard requirement is reported as missing, a missing optional one is fine |
 
 A specifier that is not PEP 440 is an error. A version is compared with its leading `v` dropped, and pre-releases count. A CLI up to 1.35 reads a specifier as part of the feature's name, so release a contract that carries one only once everything that reads it runs CLI 1.36.0 or later (see [Version floors in a contract](/cli/feature/contract#version-floors)).
 
 ```
-     ❌ [requires] profile requires auth>=1.20.0, but the product pins auth at v1.19.0. Pin a release of auth that satisfies it.
+     ❌ [requires] reports requires notes>=1.20.0, but the product pins notes at v1.19.0. Pin a release of notes that satisfies it.
 ```
 
 ### Phase 4. Refinement
@@ -216,12 +216,12 @@ The phase applies the rules the framework applies at boot (see [Collisions betwe
 
 It also reports two collisions the framework only finds while applying a mixin. These are two columns that map to the same table column under different attribute names, and a method marked `@typing.override` over a column or relationship of the base. Any conflict, and any declaration error the boot would raise, fails the product.
 
-In the outputs below, `seasons` and `festival` are hypothetical refiners of `events`, and `editions` overrides no template of `events`.
+In the outputs below, `sales` and `bundles` are refiners of `shop`, next to `collections`, which overrides no template of `shop`.
 
 ```
   4. Refinement  (refiners, splent product:validate --only refinement)
-     ❌ [duplicate-override] splent_feature_festival and splent_feature_seasons both override the template events/list.html of splent_feature_events. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(festival & seasons).
-     ❌ [attribute-twice] splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+     ❌ [duplicate-override] splent_feature_bundles and splent_feature_sales both override the template shop/list.html of splent_feature_shop. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(bundles & sales).
+     ❌ [attribute-twice] splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
      ✅ No other pair of refiners the UVL model allows together collides (3 refiners)
 
   ❌ Product validation failed.
@@ -236,8 +236,8 @@ Then the phase runs every pair of the SPL's refiners that has a local copy throu
 ```
   4. Refinement  (refiners, splent product:validate --only refinement)
      ✅ No collisions between the refiners of this product (1 refiner)
-     ⚠️  The UVL model allows festival and seasons in one product, and they collide. Add !(festival & seasons) to its constraints.
-         splent_feature_festival and splent_feature_seasons both override the template events/list.html of splent_feature_events. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(festival & seasons).
+     ⚠️  The UVL model allows bundles and sales in one product, and they collide. Add !(bundles & sales) to its constraints.
+         splent_feature_bundles and splent_feature_sales both override the template shop/list.html of splent_feature_shop. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(bundles & sales).
 ```
 
 Pairs the product already has are reported once, as errors of the product part. The SPL part compares refiner with refiner (`duplicate-override` and `attribute-twice`), so a problem of a single refiner the product does not select shows when a product that selects it is validated. It may also print these lines.
@@ -264,8 +264,8 @@ The entries exist only once every feature's `init_feature` has run, so the phase
 ```
   5. Menus  (layout keys, splent product:validate --only menus)
      ℹ️  Checked in my_first_app_web, where the product's features are installed
-     ℹ️  mailhog has an entry in dev only, from splent_feature_mailhog (features_dev)
-     ⚠️  explroe (hide) has no entry: no feature of the product registers it
+     ℹ️  debug has an entry in dev only, from splent_feature_debug (features_dev)
+     ⚠️  noets (hide) has no entry: no feature of the product registers it
      ✅ No errors (the warnings above fail with --strict)
 ```
 
@@ -278,7 +278,7 @@ The entries exist only once every feature's `init_feature` has run, so the phase
 | The app could not be built | A warning, `The menu keys were not checked, <why>` | An error |
 | A table the boot refuses, such as `hide` that is not a list of keys | An error, `[tool.splent.layout.menu]: <reason>`, since the product would not start | The same |
 
-The app is built for the current `SPLENT_ENV`, so the features of the other environment's list are read from their source instead, for the keys their `register_menu_item` and `register_user_menu_item` calls name. That is how a key of mailhog, a development feature, is told apart from a typo.
+The app is built for the current `SPLENT_ENV`, so the features of the other environment's list are read from their source instead, for the keys their `register_menu_item` and `register_user_menu_item` calls name. That is how a key of debug, a development feature, is told apart from a typo.
 
 Building the app imports every feature, and the CLI container does not install the features' packages. When the app cannot be built there for a package it lacks, the phase runs again in the product's web container, `<product>_web`, if it is up, and says so with `Checked in <product>_web`. If it is not, the warning names the package and asks for `splent product:up --dev`. The CLI installed in that container has to be 1.37.0 or later, or the warning says it cannot check the keys, and a build that takes longer than five minutes is given up with a warning too.
 
@@ -308,17 +308,17 @@ With the product's model at hand, the phase also compares the model's [parameter
 | A choice of a `uvl = true` list with no node | A note: a product naming it is not constrained by the model |
 | A node for a key its feature does not declare, declares without `uvl = true`, or a value the key does not accept | A warning naming the node |
 | A node with `value` and no `param` on itself or its parent, a parameter node with a package, or a bool's node with a `value` | A warning naming the node |
-| The nodes the product's values select | A note, `The parameters select captcha_on_signup (CAPTCHA_PROTECTED_FORMS = signup) in the model` |
+| The nodes the product's values select | A note, `The parameters select sells_subscriptions (SHOP_SELLS = subscriptions) in the model` |
 | No model, while a feature has a `uvl = true` parameter | A note that they were not compared |
 
 ```
   6. Parameters  ([tool.splent.config], splent product:validate --only params)
-     ❌ MEDIA_MAX_UPLOAD_SIZE (media): expected a size (100M, 1G or a number of bytes), got '20 megas'
-     ❌ CAPTCHA_PROTECTED_FORMS (captcha): expected a list of strings among signup, login, reset, contact, comment, careers, got 'newsletter' (not among the choices)
-     ⚠️  MEDIA_PUBLIC_GALERY is declared by no feature of this product: a misspelt key, or one a feature without a schema reads without declaring it
-     ℹ️  7 values not checked, their features have no [tool.splent.config_schema]: redis, elasticsearch and captcha_image
-     ℹ️  The model has no node for contact, comment and careers of CAPTCHA_PROTECTED_FORMS, so a product naming them is not constrained by it
-     ℹ️  The parameters select captcha_on_signup (CAPTCHA_PROTECTED_FORMS = signup) in the model
+     ❌ NOTES_MAX_ATTACHMENT_SIZE (notes): expected a size (100M, 1G or a number of bytes), got '20 megas'
+     ❌ SHOP_SELLS (shop): expected a list of strings among items, subscriptions, gift_cards, got 'rentals' (not among the choices)
+     ⚠️  NOTES_PUBLIC_INDX is declared by no feature of this product: a misspelt key, or one a feature without a schema reads without declaring it
+     ℹ️  7 values not checked, their features have no [tool.splent.config_schema]: cache, indexer and mailer
+     ℹ️  The model has no node for gift_cards of SHOP_SELLS, so a product naming it is not constrained by it
+     ℹ️  The parameters select sells_subscriptions (SHOP_SELLS = subscriptions) in the model
 ```
 
 The pre-flight of `product:derive` and `product:build` checks the features of the environment it derives or builds, and stops on the errors, which would stop the app at boot. It prints `params   <n> values fit the features' schemas`.

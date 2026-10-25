@@ -170,7 +170,7 @@ A feature that is only tagged on the forge passes with a warning, and the image 
 
 ```
   The build reads the releases pyproject.toml pins, and these are not resolved in this workspace.
-    splent_feature_apikeys@v0.2.1       not in .splent_cache
+    splent_feature_reports@v0.2.1  not in .splent_cache
   Run splent product:resolve and build again.
 ```
 

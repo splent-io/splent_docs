@@ -34,9 +34,9 @@ Declare features in `[tool.splent].features`.
 ```toml
 [tool.splent]
 features = [
-    "splent-io/splent_feature_auth@v1.2.7",
-    "splent-io/splent_feature_redis@v1.2.7",
-    "splent-io/splent_feature_mail@v1.2.7",
+    "splent-io/splent_feature_notes@v1.2.7",
+    "splent-io/splent_feature_cache@v1.2.7",
+    "splent-io/splent_feature_mailer@v1.2.7",
 ]
 ```
 

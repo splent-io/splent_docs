@@ -29,10 +29,10 @@ Starts the active product and the Docker stacks of its features, each feature in
     <text x="100" y="78" font-size="13" font-weight="600" fill="var(--fg-strong)">Load order</text>
     <text x="100" y="98" font-size="11.5" fill="var(--fg-muted)">UVL and refinements</text>
     <rect x="206" y="44" width="140" height="80" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-    <text x="276" y="78" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">redis</text>
+    <text x="276" y="78" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">cache</text>
     <text x="276" y="98" font-size="11.5" fill="var(--fg-muted)">wait until healthy</text>
     <rect x="372" y="44" width="140" height="80" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-    <text x="442" y="78" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">mailhog</text>
+    <text x="442" y="78" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">mailcatcher</text>
     <text x="442" y="98" font-size="11.5" fill="var(--fg-muted)">wait until healthy</text>
     <text x="546" y="89" font-size="16" fill="var(--fg-muted)">…</text>
     <rect x="580" y="44" width="160" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
@@ -59,8 +59,8 @@ splent product:up --dev
 ```
 
 ```
-    ⏳ splent_feature_redis@v1.5.6 waiting... ✓
-    ⏳ splent_feature_nginx ✓
+    ⏳ splent_feature_cache@v1.5.6 waiting... ✓
+    ⏳ splent_feature_proxy ✓
     ⏳ my_first_app ✓
 ```
 

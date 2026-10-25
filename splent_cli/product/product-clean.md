@@ -32,7 +32,7 @@ Continue? [y/N]: y
 
 🐳 Stopping containers and removing volumes...
   🛑  sample_splent_app stopped and volumes removed.
-  🛑  splent_io/splent_feature_redis@v1.5.6 stopped and volumes removed.
+  🛑  splent_io/splent_feature_cache@v1.5.6 stopped and volumes removed.
 
 🗂️  Clearing uploads...
   ✔ Uploads cleared.

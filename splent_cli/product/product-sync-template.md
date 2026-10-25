@@ -96,7 +96,7 @@ When the product keeps tests under `tests/` and `[tool.splent.runtime]` pins a `
 A feature that is not in the workspace has compose files nobody can read yet. Then `--ci` stops with exit code 1 and writes nothing. A sync without a group flag syncs the other groups as usual, leaves `.forgejo/workflows/` as it is, and ends with the same message and exit code 1, also with `--dry-run`. The product's `cli_version` is not recorded then.
 
 ```
-Error: splent_feature_redis is not in the workspace, so the servers splent-validate.yml has to run for their tests are not known, and .forgejo/workflows/ was left as it is. Run splent product:resolve, then splent product:sync-template myapp --ci again.
+Error: splent_feature_cache is not in the workspace, so the servers splent-validate.yml has to run for their tests are not known, and .forgejo/workflows/ was left as it is. Run splent product:resolve, then splent product:sync-template myapp --ci again.
 ```
 
 `product:resolve` fetches a pinned feature but only links an editable one from the workspace root, so for an editable feature the message names [`feature:install --editable`](/cli/feature/install), which clones it there.

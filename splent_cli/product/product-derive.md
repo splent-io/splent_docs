@@ -160,7 +160,7 @@ A product that needs a change of its line's model, before the model is published
 
 ```
   WARNING  --skip-validate: the checks above failed and the derivation goes on.
-           filehub_splent is NOT a valid product of its line as it stands. Development only:
+           my_product is NOT a valid product of its line as it stands. Development only:
            fix the selection or publish the model before any release, as its CI will refuse it.
 ```
 
@@ -189,7 +189,7 @@ With neither compose file the check prints `ports    no compose file yet, produc
   ```
 - **Colliding refiners.** One line per conflict, with its code.
   ```
-    refiners [attribute-twice] splent_feature_editions and splent_feature_seasons both add edition_id to the model Event of splent_feature_events. Rename it in one of the mixins, or declare them incompatible in the UVL with !(editions & seasons).
+    refiners [attribute-twice] splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
              run 'splent product:validate' to inspect
   ```
   A refinement declaration the boot would reject prints `  refiners <error>` the same way.

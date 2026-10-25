@@ -267,7 +267,7 @@ A clone of the tag has to deploy with `docker compose` alone and build the image
   Cannot release: the product does not validate (see above).
 
   Cannot release: the deploy bundle is written from the pinned releases, and these are not resolved in this workspace.
-    splent_feature_apikeys@v0.2.1  not in .splent_cache
+    splent_feature_reports@v0.2.1  not in .splent_cache
   Run splent product:resolve and release again.
 
   Cannot release: PyPI does not serve splent_framework==1.20.0, and the image installs it from there. Release it first.

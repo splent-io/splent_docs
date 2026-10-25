@@ -53,10 +53,10 @@ Without `--dev` or `--prod` it uses `SPLENT_ENV`, and `dev` when that is unset. 
        /workspace/my_first_app/docker/.env: line 4: syntax error near unexpected token `('
      Write it again with  splent product:env --merge --dev
    ```
-4. Restarts the feature containers (nginx, redis and the like) in the load order of `product:up`, so they pick up their configuration before Flask starts. A failed one is marked `✗` with Compose's last lines, the restart goes on, and the command ends with an error even when the app comes up.
+4. Restarts the feature containers (a proxy, a cache and the like) in the load order of `product:up`, so they pick up their configuration before Flask starts. A failed one is marked `✗` with Compose's last lines, the restart goes on, and the command ends with an error even when the app comes up.
    ```
-       ⏳ redis@v1.5.6 ✓
-       ⏳ nginx ✓
+       ⏳ cache@v1.5.6 ✓
+       ⏳ proxy ✓
    ```
 5. Kills the running Flask, watchmedo and gunicorn processes.
 6. Loads the current `docker/.env`, so changed variables are picked up. Files the CLI writes quote every value bash would misread (see [product:env](/cli/product/env#values-the-shell-would-misread-are-quoted)).
@@ -69,7 +69,7 @@ With `--full`, steps 2 and 3 are skipped, since the entrypoint reinstalls everyt
 
 1. Restarts the feature stacks.
 2. Restarts the web container with `docker restart`. Its command is `entrypoint.prod.sh`, so the whole entrypoint runs again, migrations included, and gunicorn starts as the main process. When `<product>_prod` has no web container, it restarts the deployment's `<product>_web_deploy`, so a deployment started with [`product:deploy`](/cli/product/deploy) is reached too.
-3. Waits up to 180 seconds, the start period of the image's healthcheck, until the app answers below 500, the bar the [autodeploy](/foundations/continuous-delivery#automatic-deployment) agent rolls back on. It stops waiting as soon as the container stops or restarts again.
+3. Waits up to 180 seconds, the start period of the image's healthcheck, until the app answers below 500, the bar a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) can roll back on. It stops waiting as soon as the container stops or restarts again.
 
 Nothing is pip-installed, because the image carries its features. A feature change needs `product:build` and a deploy. Values in `deploy/.env` are read when a container is created, not when it restarts. `--full` does the same as without it.
 

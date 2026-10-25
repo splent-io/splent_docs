@@ -25,11 +25,11 @@ $ splent product:test --product sample_splent_app --unit
 
 🧪 Running tests for 5 feature(s) [unit]...
 
-  ▶  splent_feature_auth
+  ▶  splent_feature_notes
      unit
   1 passed in 0.08s
 
-  ▶  splent_feature_profile
+  ▶  splent_feature_reports
      unit
   4 passed in 0.16s
 

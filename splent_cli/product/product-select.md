@@ -40,7 +40,7 @@ splent product:select sample_splent_app --shell
 Selecting changes the product of every command, agent and release gate of the workspace at once. To work on a second product without that, give the product to the command itself.
 
 ```bash
-SPLENT_APP=filehub_splent splent product:validate
+SPLENT_APP=my_other_product splent product:validate
 ```
 
 Every command resolves the active product by the same rule.
@@ -54,24 +54,24 @@ Nothing is written to `.env`, so every other command keeps the selected product.
 When the shell loads the workspace `.env` first, put the override after it.
 
 ```bash
-set -a && . ./.env && set +a && SPLENT_APP=filehub_splent splent product:validate
+set -a && . ./.env && set +a && SPLENT_APP=my_other_product splent product:validate
 ```
 
 An override is only one when it names another product than the `.env`, so `SPLENT_APP=<selected product>` changes nothing.
 
 ### What stays with the selected product
 
-The CLI's container is shared by every command of the workspace and stays on the selected product's [network](/foundations/feature-docker-services#a-network-per-product), whatever product a command works on. Moving it would take the selected product's database and servers away from whatever is running for that product, a release gate included. So a command that reaches the product's services from the CLI, `db:*`, a feature's own command such as `feature:mail check`, or one that builds the product's app (`product:routes`, `product:config`, `product:signals`, `product:console`, since CLI 1.45), runs in the other product's web container (`<product>_web`), as `feature:test` always does. Start the product first, with `product:up --dev` or `product:derive --dev` and the same override. `db:migrate` run there writes the migration unformatted, because the product's image has no ruff, so run `ruff format` on it from the CLI.
+The CLI's container is shared by every command of the workspace and stays on the selected product's [network](/foundations/feature-docker-services#a-network-per-product), whatever product a command works on. Moving it would take the selected product's database and servers away from whatever is running for that product, a release gate included. So a command that reaches the product's services from the CLI, `db:*`, a feature's own command such as `feature:notes export-notes`, or one that builds the product's app (`product:routes`, `product:config`, `product:signals`, `product:console`, since CLI 1.45), runs in the other product's web container (`<product>_web`), as `feature:test` always does. Start the product first, with `product:up --dev` or `product:derive --dev` and the same override. `db:migrate` run there writes the migration unformatted, because the product's image has no ruff, so run `ruff format` on it from the CLI.
 
 ### A second product, from scratch
 
 ```bash
-splent product:create filehub_splent --spl openhubs --no-select
-SPLENT_APP=filehub_splent splent product:configure
-SPLENT_APP=filehub_splent splent product:validate
-SPLENT_APP=filehub_splent splent product:derive --dev
-SPLENT_APP=filehub_splent splent product:port
-splent product:test --product filehub_splent
+splent product:create my_other_product --spl my_spl --no-select
+SPLENT_APP=my_other_product splent product:configure
+SPLENT_APP=my_other_product splent product:validate
+SPLENT_APP=my_other_product splent product:derive --dev
+SPLENT_APP=my_other_product splent product:port
+splent product:test --product my_other_product
 ```
 
 [`product:create --no-select`](/cli/product/create) creates it while another product is selected. Its ports come from its own name ([port offset](/foundations/port-offset)), so both products run at once, each on its own network and with its own containers.

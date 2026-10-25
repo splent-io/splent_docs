@@ -27,8 +27,8 @@ splent product:resolve --dev
     ✓  notes  workspace root  dev
 
   Pinned features (2)
-    ✓  auth   v1.2.7  cached
-    ✓  redis  v1.2.7  cloned
+    ✓  shop   v1.2.7  cached
+    ✓  cache  v1.2.7  cloned
 
   Synced 3 features.
 ```

@@ -80,7 +80,7 @@ While a feature is not in the workspace, the servers of the tests job are not kn
 
 ```
   The other SPLENT-owned files are up to date.
-  splent-validate.yml was not compared, because splent_feature_redis is not in the workspace. Run splent product:resolve, then splent product:drift myapp again.
+  splent-validate.yml was not compared, because splent_feature_cache is not in the workspace. Run splent product:resolve, then splent product:drift myapp again.
 ```
 
 The exit code is 0 whether files drifted, were not compared or are up to date.
