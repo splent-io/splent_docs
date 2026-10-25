@@ -138,6 +138,7 @@ The image build takes several minutes the first time. Commit what changed in the
 | `deploy/README.md` | How to run and upgrade the bundle, for whoever runs the server |
 | `pyproject.toml` `[tool.splent.runtime]` | The framework, the CLI and gunicorn the image installs |
 | `docker/requirements.lock` | Every third-party package the image installs, at an exact version |
+| `docker/frontend.lock.json` | The bundle of every feature with `frontend/`, which the image checks the installed ones against |
 | `splent.contracts.json` | The refinement metadata of every feature, which the image reads |
 | `docker/spl/<spl>/` | The UVL model the product pins, so features load in the model's order |
 
@@ -146,7 +147,7 @@ The real settings of a deployment, `deploy/.env`, are written by [`product:deplo
 ### After a pin changes
 {: #after-a-pin-changes }
 
-These files come from the releases the product pins, and its CI fails when the committed ones are not the ones those releases give. Since CLI 1.45 the commands that change the selection or the pins write them again themselves: [`feature:attach`](/cli/feature/attach), and so `feature:release --attach`, [`feature:upgrade`](/cli/feature/upgrade), `feature:pin`, `feature:add`, `feature:remove`, `feature:install` and [`product:resolve`](/cli/product/resolve), which a pin edited by hand needs anyway. Once such a command succeeds, when the product keeps a bundle (`deploy/docker-compose.yml`) and the releases `splent.contracts.json` was written from are not the ones `pyproject.toml` pins for production, it writes `deploy/`, `splent.contracts.json` and `docker/spl/` as `product:build --no-image` does and says which changed. `pyproject.toml` is left alone, `[tool.splent.runtime]` included, and PyPI is not asked about the runtime pins.
+These files come from the releases the product pins, and its CI fails when the committed ones are not the ones those releases give. Since CLI 1.45 the commands that change the selection or the pins write them again themselves: [`feature:attach`](/cli/feature/attach), and so `feature:release --attach`, [`feature:upgrade`](/cli/feature/upgrade), `feature:pin`, `feature:add`, `feature:remove`, `feature:install` and [`product:resolve`](/cli/product/resolve), which a pin edited by hand needs anyway. Once such a command succeeds, when the product keeps a bundle (`deploy/docker-compose.yml`) and the releases `splent.contracts.json` was written from are not the ones `pyproject.toml` pins for production, it writes `deploy/`, `splent.contracts.json`, `docker/spl/` and `docker/frontend.lock.json` as `product:build --no-image` does and says which changed. `pyproject.toml` is left alone, `[tool.splent.runtime]` included, and PyPI is not asked about the runtime pins.
 
 ```
   Updated deploy, splent.contracts.json for the pins, as product:build --no-image writes them. Commit them with the pins.
@@ -164,6 +165,7 @@ A pin that is not resolved yet waits for `product:resolve`, and a production fea
 | Satisfiability | The prod selection (`features` plus `features_prod`) does not satisfy the UVL model |
 | Contracts and refiners | Two features collide on a route or blueprint, or two refiners of the prod selection collide |
 | Parameters | A value of the product's `[tool.splent.config]` that a feature's schema refuses, or a required key left unset ([phase 6](/cli/product/validate#phase-6-parameters)) |
+| Frontend | A peer the shell does not provide at a version in range, a singleton two bundles ship, or a release whose bundle is not the one it built ([phase 7](/cli/product/validate#phase-7-frontend)) |
 | Feature readiness | A prod feature has no version, or its version is neither on PyPI nor tagged on the forge |
 
 A feature that is only tagged on the forge passes with a warning, and the image installs it from its tag. The first failed check stops the build.
@@ -273,6 +275,35 @@ A bare version means exactly that version, anything else is a pip specifier. [`p
 
 Every third-party package the image installs, read back from the image with `pip freeze`. The Dockerfile applies it as a constraint, so a clone of a commit installs exactly what that commit's image had. Each image build resolves afresh and rewrites it, and so does [`product:release`](/cli/product/release) before its commit. SPLENT's own packages are not in it, since they are pinned in `pyproject.toml`.
 
+### `docker/frontend.lock.json`
+{: #dockerfrontendlockjson }
+
+What the bundles of the product's features are and ship, read as [phase 7 of `product:validate`](/cli/product/validate#phase-7-frontend) reads them, for the features the image installs. For each feature with `frontend/`: the release, the name PyPI knows it by, its entries, the sha256 of the `assets/meta/manifest.json` its bundle carries, each package the bundle ships with its version and licence, and each peer with the provider that satisfies it and at which version. Then the shell, what it provides and where that was read, and the features still built in legacy mode. It is written the same way every time, so the product's CI can compare it.
+
+```json
+{
+  "schema": 1,
+  "product": "my_first_app",
+  "shell": { "source": "src/my_first_app/static/js/app.js", "provides": { "bootstrap": { "kind": "lib", "global": "bootstrap", "version": "5.2.0" } } },
+  "features": {
+    "splent_feature_charts": {
+      "namespace": "splent_io",
+      "distribution": "splent_feature_charts",
+      "version": "0.6.0",
+      "entries": ["charts"],
+      "manifest_sha256": "2b0c5cb8…",
+      "bundled": { "chart.js": "4.5.1 MIT", "webpack": "5.112.2 MIT" },
+      "peers": { "bootstrap": { "range": "^5.2.0", "provider": "my_first_app", "version": "5.2.0" } },
+      "shell": {},
+      "consumes": {}
+    }
+  },
+  "legacy": ["splent_feature_landing"]
+}
+```
+
+The image checks every bundle pip installed against it (see [Docker image](#docker-image)), and the product's CI audits what they ship from it with `product:frontend:audit`. [`product:release`](/cli/product/release) commits it with the other artifacts.
+
 ### `splent.contracts.json`
 
 Features installed with pip carry no `pyproject.toml`, so the build copies each feature's refinement and extensibility contract into this file for the framework in the image to read.
@@ -302,7 +333,8 @@ docker build -t <product>:<version> -t <product>:latest -f <product>/docker/Dock
 The build context is the product's repository alone, so a clone builds the same image, and so do [`product:release`](/cli/product/release) and a host that builds from the bundle. The Dockerfile
 
 - installs the runtime pins, the product and every feature (from PyPI at its pinned version, or from its git tag), all constrained by the lock,
-- compiles the frontend assets, stopping the build if a feature fails to compile,
+- builds the product's own frontend only when its `package.json` has a `build` script, with `npm ci` from its committed lock, with the Node and npm of the SPLENT toolchain, the official image pinned by digest. No feature is compiled there: each brings its bundle in its wheel,
+- runs [`feature:compile --verify`](/cli/feature/compile#verify), which checks every bundle pip installed against `docker/frontend.lock.json`: the manifest it names, of the version it names, matching the files of `assets/dist`. One that does not stops the build, and one installed without its bundle is named with the way pip installed it,
 - copies only the installed packages and the product into a slim runtime stage, without Node.js or compilers,
 - runs the app as the user `splent` (uid 10001). The container starts as root only to hand its named volumes to that user,
 - includes `mariadb-client`, so `db:dump`, `db:restore` and `db:console` work in production.

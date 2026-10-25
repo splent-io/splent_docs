@@ -10,7 +10,7 @@ nav_order: 3
 # product:validate
 {: .no_toc }
 
-Checks that the product is a valid configuration of its SPL. It runs six phases, the UVL selection, the contracts, the imports, the refiners, the menu keys and the parameters, and gives one verdict. It exits 0 when the product is valid and 2 when it is not, so a pipeline can gate on it.
+Checks that the product is a valid configuration of its SPL. It runs seven phases, the UVL selection, the contracts, the imports, the refiners, the menu keys, the parameters and the frontend, and gives one verdict. It exits 0 when the product is valid and 2 when it is not, so a pipeline can gate on it.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 230" role="img" aria-labelledby="pv-fig-title">
@@ -69,7 +69,7 @@ Checks that the product is a valid configuration of its SPL. It runs six phases,
     <text x="640" y="198" font-size="11" fill="var(--fg-muted)">warns, fails with --strict</text>
   </g>
 </svg>
-<figcaption>The first four phases must pass, and the fifth too with --strict. The sixth, the parameters, runs after them and must pass too. The pre-flight of product:derive and product:build runs phases 1 and 2, the product part of phase 4 and the errors of phase 6.</figcaption>
+<figcaption>The first four phases must pass, and the fifth too with --strict. The sixth, the parameters, and the seventh, the frontend, run after them and must pass too. The pre-flight of product:derive and product:build runs phases 1 and 2, the product part of phase 4 and the errors of phases 6 and 7.</figcaption>
 </figure>
 
 ---
@@ -104,6 +104,11 @@ splent product:validate
      ✅ Every value checked fits its feature's schema (3 values)
      ℹ️  4 values not checked, their features have no [tool.splent.config_schema]: landing and shop
 
+  7. Frontend  (bundles, splent product:validate --only frontend)
+     ℹ️  The shell of my_first_app provides bootstrap 5.2.0, bootstrap-css 5.2.0, feather icons (read from src/my_first_app/static/js/app.js)
+     ⚠️  [F-LEGACY] 1 feature build in legacy mode, against the product's node_modules, and declare nothing of what they take from the page: landing. splent feature:frontend:init moves one to frontend/.
+     ✅ 2 features with frontend/ checked: what they take from the page resolves, and their bundles match their manifests
+
   ✅ Product is valid.
 ```
 
@@ -111,7 +116,7 @@ splent product:validate
 
 | Option | Description |
 |--------|-------------|
-| `--only PHASE` | Run one phase, `config`, `compat`, `deps`, `refinement`, `menus` or `params`. |
+| `--only PHASE` | Run one phase, `config`, `compat`, `deps`, `refinement`, `menus`, `params` or `frontend`. |
 | `--strict` | Fail on what phase 5 warns about, a menu key no entry has and keys it could not check. It changes nothing in the other phases. |
 | `--pyproject PATH` | Validate this `pyproject.toml` instead of the product's, in every phase (see [A candidate pyproject or model](#a-candidate-pyproject-or-model)). |
 | `--model FILE` | Validate against this UVL model instead of the product's, in phases 1, 3, 4 and 6, leaving the model's working copy alone. |
@@ -125,6 +130,7 @@ splent product:validate --only deps     # Only import constraints
 splent product:validate --only refinement   # Only collisions between refiners
 splent product:validate --only menus    # Only the keys of [tool.splent.layout.menu]
 splent product:validate --only params   # Only the values of [tool.splent.config]
+splent product:validate --only frontend # Only what the features' bundles need and ship
 splent product:validate --strict        # The menu keys must pass too
 ```
 
@@ -152,10 +158,11 @@ splent product:validate --pyproject <candidate.toml> --only compat
 | **4. Refinement** | The product's refiners against each other and their bases | A declaration the boot would reject, or any collision between refiners (see [below](#phase-4-refinement)) |
 | **5. Menus** | Every key `hide` and `order` name in `[tool.splent.layout.menu]` has a menu entry | A table the boot refuses. With `--strict`, also a key no feature registers and keys that could not be checked (see [below](#phase-5-menus)) |
 | **6. Parameters** | Every key of the product's `[tool.splent.config]` against the features that declare it, and the model's parameter nodes against their schemas | A value a feature's `[tool.splent.config_schema]` refuses, a required key left unset, a secret in the pyproject, a declaration that cannot be used, or a key no feature declares when every feature has a schema. Where the model and the schemas disagree is a warning (see [below](#phase-6-parameters)) |
+| **7. Frontend** | What each feature with `frontend/` takes from the page against what the product's shell and its other features provide, and what its bundle ships | A peer or a shell capability nothing provides, or at a version out of its range, a singleton the shell provides in a bundle or one two bundles ship, a licence the feature cannot ship, a release whose bundle is not the one it built, a template that takes a global of the page its feature does not declare. A legacy feature, and anything loaded from another origin, is a warning (see [below](#phase-7-frontend)) |
 
 The selection is `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset), and the nodes their parameters select. The compatibility phase checks a pinned feature against the contract of its pinned version (the product's link, or the exact cache snapshot), never against an editable checkout of the same feature.
 
-`product:derive` and `product:build` run phases 1, 2, the product part of phase 4 and the errors of phase 6 as their pre-flight. When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`.
+`product:derive` and `product:build` run phases 1, 2, the product part of phase 4 and the errors of phases 6 and 7 as their pre-flight. When the contracts have warnings but no errors, the pre-flight goes on and prints `contract no conflicts, N warning(s), run 'splent product:validate' to review`.
 
 ### Phase 1. Configuration
 {: #phase-1-configuration }
@@ -322,6 +329,55 @@ With the product's model at hand, the phase also compares the model's [parameter
 ```
 
 The pre-flight of `product:derive` and `product:build` checks the features of the environment it derives or builds, and stops on the errors, which would stop the app at boot. It prints `params   <n> values fit the features' schemas`.
+
+### Phase 7. Frontend
+{: #phase-7-frontend }
+
+A feature with [`frontend/`](/cli/feature/compile#a-feature-with-frontend) ships its own bundle, whose modules no other bundle sees, so two features never clash over a private library. What they can clash over lives on the page: the shell's singletons, its CSS and icons, a library a page can hold once. Each feature declares what it takes from the page, and the phase checks the declarations against each other, without Node, network or wheel. A pinned feature is read from the `[tool.splent.contract.frontend]` its release wrote and checked in its snapshot, so a CI that ran `product:resolve` has all it needs. A working copy is read from its `frontend/package.json` and the manifest its last build wrote.
+
+**The shell.** The product provides it until a feature does. A product declares what it provides in its `package.json`, under `splent.provides`:
+
+```json
+{
+  "name": "my_first_app",
+  "splent": {
+    "schema": 1,
+    "provides": {
+      "bootstrap":     { "kind": "lib",   "global": "bootstrap", "version": "5.2.0" },
+      "bootstrap-css": { "kind": "css",   "version": "5.2.0" },
+      "icons":         { "kind": "icons", "set": "feather" }
+    }
+  }
+}
+```
+
+A product that declares nothing is read from the template's shell, the AdminKit build in `src/<product>/static/js/app.js`, which states the Bootstrap it bundles and carries feather. The first line of the phase says what the shell provides and where that was read.
+
+| Finding | Result |
+|---------|--------|
+| A `peerDependency` the shell does not provide (`F-PEER-MISSING`) | An error, `charts needs bootstrap ^5.2.0 (peerDependency), and nothing provides it` |
+| A peer the shell provides at a version out of its range (`F-PEER-RANGE`), npm's ranges read in Python | An error, `wizard needs bootstrap ^5.3.0 (peerDependency); my_first_app provides 5.2.0` |
+| A capability of `splent.shell` (`bootstrap`, `bootstrap-css`, `icons`) the shell does not provide, or another icon set | An error, as a peer |
+| An API of `splent.consumes`, `{"<name>": {"feature": "<provider>", "range": "^1"}}`, that the provider does not declare in `splent.provides` at a version in range, or a provider the product does not select or that builds in legacy mode (`F-CONSUMES-RANGE`) | An error |
+| Two providers of one name, a feature and the shell or two features (`F-PROVIDER-DUP`) | An error |
+| A bundle that ships a singleton the shell provides, Bootstrap or feather (`F-SINGLETON-BUNDLED`) | An error. The build refuses it too |
+| Two bundles that ship a singleton one feature provides, such as Dropzone, whose `autoDiscover` makes every `.dropzone` of a page a zone (`F-SINGLETON-BUNDLED`) | An error naming both |
+| A package a bundle ships under a licence its feature may not ship (`F-LICENSE`), or one to review (`F-LICENSE-REVIEW`) | An error, or a warning; a [licence exception](/cli/feature/release#licences-and-audit) still applies |
+| A release whose `assets/dist` does not match its manifest, or whose manifest is not the one its contract names (`F-DIST-STALE`), or that has none (`F-DIST-MISSING`) | An error |
+| A working copy whose bundle no longer matches its sources (`F-DIST-STALE`) | A warning, `run splent feature:compile <feature>` |
+| A template of a feature with `frontend/` that uses a global of the page it does not declare: `bootstrap.*` without the peer or the `bootstrap` capability, `feather.*` without `icons`, a global AdminKit happens to expose (`Chart`, `flatpickr`), or one of Metronic's (`F-GLOBAL-UNDECLARED`) | An error |
+| A feature in legacy mode (`F-LEGACY`), and the globals of the page its code and templates use | A warning: it declares nothing, and still validates |
+| A `src`, a stylesheet, an `@import`, a `url()`, a `fetch`, an `import()` or a worker to another origin, or a string that names a CDN, in a feature's templates and its own JS and CSS, or in the product's templates (`F-CDN`) | A warning. A navigation link is no load |
+
+```
+  7. Frontend  (bundles, splent product:validate --only frontend)
+     ℹ️  The shell of my_first_app provides bootstrap 5.2.0, bootstrap-css 5.2.0, feather icons (read from src/my_first_app/static/js/app.js)
+     ❌ [F-PEER-RANGE] wizard needs bootstrap ^5.3.0 (peerDependency); my_first_app provides 5.2.0.
+     ❌ [F-SINGLETON-BUNDLED] gallery and uploads each bundle dropzone, and a page holds one (Dropzone.autoDiscover makes every .dropzone of the page a zone): one of them provides it, the others use what it provides.
+     ⚠️  [F-CDN] reports loads from other origins, which the page then depends on: https://cdn.jsdelivr.net/npm/d3@7 (templates/hooks/report.html).
+```
+
+The pre-flight of `product:derive` and `product:build` checks the features of the environment it derives or builds and stops on the errors, which would break the pages that load those bundles, with `frontend [<code>] <message>`. [`product:build`](/cli/product/build#dockerfrontendlockjson) writes the same reading to `docker/frontend.lock.json`.
 
 ## Requirements
 
