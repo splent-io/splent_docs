@@ -37,7 +37,7 @@ uvl registers the `uvl` type in hubfile's [registry of file types](/catalog/hubf
 
 ## On the dataset page
 
-uvl fills hubfile's [workbench slots](/catalog/hubfile#the-file-workbench): a model opens in the editor's `uvl` mode under the UVL logo, the export menu offers the derived formats, "Export to LaTeX" shows the model as a uvlhighlight listing or a ZIP that compiles, and "Open with Flamapy IDE" opens it in `FLAMAPY_IDE_URL`. On a file that is not a model none of it shows.
+uvl fills hubfile's [workbench slots](/catalog/hubfile#the-file-workbench): a hub of UVL models browses models, as uvlhub does, and remembers its collapsed panels where uvlhub's workbench did; a model opens in the editor's `uvl` mode under the UVL logo, the export menu offers the derived formats, "Export to LaTeX" shows the model as a uvlhighlight listing or a ZIP that compiles, and "Open with Flamapy IDE" opens it in `FLAMAPY_IDE_URL`. On a file that is not a model none of it shows.
 
 ## Importing a model by URL
 

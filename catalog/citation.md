@@ -42,7 +42,7 @@ The landing's signposting has one cite-as, the version's DOI, a describedby per 
 
 ## QR codes and identity
 
-`/datasets/<id>/cite/qr.png` (or `.jpg`, `.svg`) carries the DOI's doi.org address, which resolves wherever the hub moves. It is drawn once per address, format and logo, cached in redis's cache when the product has it, and its ETag lets a browser get a 304 without the image being looked up.
+`/datasets/<id>/cite/qr.png` (or `.jpg`, `.svg`) carries the DOI's doi.org address, which resolves wherever the hub moves, or the landing a provider of identifiers of the hub's own names. It is drawn once per address, format and logo, cached in redis's cache when the product has it, and its ETag lets a browser get a 304 without the image being looked up. The dialog names it by the identifier it carries, as dataset's `identifier_label` does: "QR code of the DOI", or of the ID.
 
 `identity.py` says what a dataset is: its one landing, `/doi/<doi>/`, what it is cited as, and where it stands among the public versions of its lineage. `latest_for_concept(doi)` is the newest public version of a concept DOI. `/sitemap/datasets.xml` lists the landing of every public version.
 

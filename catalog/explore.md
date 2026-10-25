@@ -12,7 +12,7 @@ feature: splent_feature_explore
 The hub's search: an Elasticsearch index with one document per dataset lineage and the files of the version it shows, the explore page, the header search box and `/api/v1/search`. It names no artifact type and no vote. What a hub narrows and orders by comes from the features that know its files, through a registry of facets.
 
 - **Package** [`splent-io/splent_feature_explore`](https://git.splent.io/splent-io/splent_feature_explore)
-- **Requires** dataset 0.4.0 or later, hubfile, elasticsearch
+- **Requires** dataset 0.10.0 or later, hubfile, elasticsearch
 - **Works with** rating
 - **In the OpenHubs line** optional, in `repositorio`
 
@@ -29,6 +29,8 @@ The hub's search: an Elasticsearch index with one document per dataset lineage a
 What anyone may read: the datasets dataset's access policy calls public, and their files. A draft is not indexed, and a withdrawn dataset leaves the index when dataset sends `dataset-withdrawn`. An anonymous dataset names no author.
 
 A dataset is one document per lineage. Its versions collapse into the newest one anyone may read: the document holds that version's metadata, lists every public version, and is `dataset-<id of the first version>`. A version published, edited or withdrawn indexes its lineage again, so withdrawing the newest version shows the one before it. Up to 0.4.0 the index held a document per version: run `splent feature:explore reset` once after upgrading.
+
+A document names its identifier whatever it is: `doi` holds a DOI and nothing else, `pid` and `pid_scheme` the identifier in any scheme (`doi`, or `local` for [local_publication](/catalog/local-publication)'s), and `identifier_label` what the pages call it, DOI or ID, which the result cards and the header search show. It holds the path of its landing, never an address: a dataset's `url` and the landing a file's `dataset_doi` names are built as the search answers, at the host it is asked at. An index filled by 0.5.0 answers the same until `splent feature:explore reindex` gives its documents `pid`, `pid_scheme` and `identifier_label`.
 
 ## Facets
 {: #facets }
@@ -56,6 +58,8 @@ A facet with a label is a range of the page, and the API takes its `<key>_min` a
 ```
 
 `q` takes up to 200 characters, `size` 1 to 50 and `tags` up to ten. The answer is `{schema_version, results, total, page, size, facets, next}`, where `next` is where the following page starts, past the first 10000 results that pages reach.
+
+The service is `SearchService`, registered under that name and, until the next minor, under `UvlhubSearchService`, its name up to 0.5.0.
 
 ## The catalog's search
 

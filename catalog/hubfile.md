@@ -12,7 +12,7 @@ feature: splent_feature_hubfile
 The files of a dataset, of any type a hub takes: one storage that keeps them by key, the upload sessions that stage them, the registry of file types that says what a hub accepts, and the file workbench of the dataset page. It knows no file type of its own beyond a generic one; [uvl](/catalog/uvl) registers the UVL model.
 
 - **Package** [`splent-io/splent_feature_hubfile`](https://git.splent.io/splent-io/splent_feature_hubfile)
-- **Requires** auth, dataset 0.4.0 or later
+- **Requires** auth, dataset 0.10.0 or later
 - **In the OpenHubs line** mandatory, in `repositorio`
 
 ## Table of contents
@@ -57,6 +57,8 @@ splent feature:hubfile storage-migrate --reverse
 
 An upload under way has an id and a row (`upload_session`), and each file staged in it another (`staged_file`). Each file the upload zone sends is checked as its type asks, a ZIP unpacked within the limits below and each file in it checked, and what passes is staged. dataset takes the parts the form names, in the transaction that creates the dataset. No GET deletes anything, another account's upload is a 404 and an expired one a 410.
 
+A ZIP is unpacked into its files, its folders kept, unless the product sets `HUBFILE_UNPACK_ARCHIVES = false`: a `.zip` is then a file like any other, which a type has to take (the generic one with `["*"]` does).
+
 An upload lasts `HUBFILE_UPLOAD_EXPIRY_HOURS` after its last file. `uploads-cleanup` removes the expired ones, and runs from cron.
 
 ```text
@@ -87,7 +89,21 @@ The upload route takes a request as large as the largest file of any type or the
 
 `HubfileService.copy_into(dataset_id, hubfile)` adds a copy to another dataset under a key of its own, with what is derived from it, which is how dataset starts a version draft. `remove(hubfile)` takes a file out of a dataset that stays, running its type's removal handlers, and its content goes to the trash once the removal commits.
 
-A renamed file keeps its addresses. `hubfile_alias` holds the folder and the name a file had, and `/hubfiles/raw/<id>/<old name>` and the old paths under `/doi/<doi>/files/` answer a 308 to the current ones. A file of the dataset that has the name now always wins over an alias.
+A renamed file keeps its addresses. `hubfile_alias` holds the folder and the name a file had, and `/hubfiles/raw/<id>/<old name>` and the old paths under `/doi/<doi>/files/` and `/records/<public_id>/files/` answer a 308 to the current ones. A file of the dataset that has the name now always wins over an alias.
+
+## Where a file is read
+
+| Address | What it answers |
+|---------|-----------------|
+| `/hubfiles/raw/<id>/<name>` | Its content as text, open to every site |
+| `/hubfiles/download/<id>` | Its content, as a download |
+| `/doi/<doi>/files/<name>`, `/doi/<doi>/files/raw/<path>/` | Its page and its content, for a dataset with a DOI |
+| `/records/<public_id>/files/<name>`, `/records/<public_id>/files/raw/<path>` | The same under the canonical landing, for any published dataset |
+| `/datasets/unsynchronized/<id>/files/<file id>` | A draft's file, for whoever may read the draft |
+
+A file's page is under its dataset's landing: `/doi/<doi>/files/` for a DOI, the addresses uvlhub froze, and `/records/<public_id>/files/` for an identifier of the hub's own, as [local_publication](/catalog/local-publication) gives. The workbench puts that page in the address bar, so a reader who opens a file of a published dataset can share it, with or without a session. A draft has no landing, and its owner reads its files at the draft's address.
+
+The endpoints are `raw_file` and `view_file_by_doi`. `raw_uvl` and `view_uvl_with_doi`, their names up to 0.9.0, still build and answer the same addresses until the next minor.
 
 ## Who reads a file
 
@@ -99,6 +115,7 @@ The dataset page's workbench shows any file as text, with a picker and an export
 
 | Slot | What goes in |
 |------|--------------|
+| `hubfile.workbench.panel(kind)` | What the workbench and the upload zone call the files of a hub whose one type is `kind`: "file" and "files" by default, "model" and "models" for uvl's, and where the workbench remembers its collapsed panels |
 | `hubfile.workbench.file_view(hubfile)` | How a file is shown: its CodeMirror mode, logo and label |
 | `hubfile.workbench.export_items`, `hubfile.workbench.file_urls` | The export entries and their URLs (uvl: Glencoe, DIMACS, SPLOT, LaTeX) |
 | `hubfile.workbench.actions`, `hubfile.workbench.dialogs` | Buttons of the panel's header and the dialogs they open |
@@ -119,6 +136,7 @@ hubfile fills dataset's `dataset.form.upload`, `dataset.form.scripts` and `datas
 | `HUBFILE_UPLOAD_EXPIRY_HOURS` | int | `24` | deploy | Hours an upload under way, and any other temporary, lasts before it is swept. At least `1`. |
 | `HUBFILE_FILE_EXTENSIONS` | list | `[]` | derivation | Extensions of the generic file type, ["*"] for any file. Empty takes none. Matches `\*\|\.?[A-Za-z0-9][A-Za-z0-9._-]*`. |
 | `HUBFILE_FILE_MAX_SIZE` | size | `"20M"` | derivation | Largest file of the generic type, as 20M, 1G or a number of bytes. 0 means no limit. |
+| `HUBFILE_UNPACK_ARCHIVES` | bool | `true` | derivation | Whether an uploaded ZIP is unpacked into its files. False keeps it as a file of the type that takes it. |
 | `HUBFILE_ZIP_MAX_SIZE` | size | `"100M"` | derivation | Largest ZIP an upload takes, before it unpacks. 0 means no limit. |
 | `HUBFILE_MAX_UNZIPPED_BYTES` | int | `536870912` | derivation | Most bytes the ZIPs of one upload may unpack to. At least `1`. |
 | `HUBFILE_MAX_FILES` | int | `20000` | derivation | Most files the ZIPs of one upload may hold. At least `1`. |
