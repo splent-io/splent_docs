@@ -102,7 +102,7 @@ Run it with `--dry-run` first to see the model it picked, the registry it resolv
 | `--registry URL` | The marketplace to publish to. Defaults to `SPLENT_MARKETPLACE_URL`, then `https://marketplace.splent.io`. |
 | `--dry-run` | Show what would be done without touching the network or `metadata.toml`. |
 
-It runs in **detached mode**, since the model belongs to the workspace, not to a product.
+The model belongs to the workspace, not to a product, so it runs whether or not a product is selected and leaves the selection as it is. Before CLI 1.45 it ran only detached, and publishing meant deselecting the product every other command and agent of the workspace was using.
 
 ---
 
@@ -153,7 +153,7 @@ Nothing local is written until the release is published, so stopping early loses
 
 ### When a mint loses track
 
-If UVLHub does not answer the minting call, or the marketplace restarts during it, nobody knows whether a DOI exists. The marketplace does not send the model again. It walks the versions of the line's dataset on UVLHub, downloads every DOI it has not recorded, and settles the release as published only when the served bytes hash to the bytes you sent. It looks again each time somebody asks about the release (at most once a minute) and each time the same model is sent. An administrator can reconcile every such release at once with `splent feature:spl_registry reconcile`.
+If UVLHub does not answer the minting call, or the marketplace restarts during it, nobody knows whether a DOI exists. The marketplace does not send the model again. It walks the versions of the line's dataset on UVLHub, downloads every DOI it has not recorded, and settles the release as published only when the served bytes hash to the bytes you sent. It looks again each time somebody asks about the release (at most once a minute) and each time the same model is sent. An administrator can reconcile every such release at once with `splent feature:spl_registry reconcile`, the command of the marketplace's [splent_feature_spl_registry](https://git.splent.io/splent-io/splent_feature_spl_registry).
 
 ---
 
@@ -199,8 +199,10 @@ Every product keeps deriving from the version it pins. The command ends by namin
   Products pinning this model, none of them updated here:
     innosoft_app  v2
     diversolab_app  v2
-  Move one forward with: splent product:select <product> && splent spl:pin cms_spl
+  Move one forward with: SPLENT_APP=<product> splent spl:pin cms_spl
 ```
+
+`SPLENT_APP=<product>` names the product for that one command, see [Another product for one command](/cli/product/select#another-product-for-one-command).
 
 See [`spl:pin`](/cli/spl/pin) and [`spl:outdated`](/cli/spl/outdated).
 
@@ -219,6 +221,7 @@ The last step asks the forge to run the index build workflow, `build-index.yml` 
 | Token expired or revoked | Reported, and the stored credential is dropped so the next run says "not logged in". A token from `SPLENT_MARKETPLACE_TOKEN` is only reported, since the CLI does not manage it |
 | Publishing switched off on that marketplace | Reported apart from a server error, since retrying will not help |
 | Another release of the line still minting | Refused until it settles |
+| A publishing quota is spent | Refused with nothing minted, see [Publishing quotas](#publishing-quotas) |
 | Published but no DOI reported | A failure, since nothing usable came back |
 | The DOI cannot be recorded | The DOI is minted, so the command prints what to record by hand under `[spl.uvl]` and exits 0 |
 | Upload sent, no answer within 60 seconds | Not reported as unreachable, since the release may have completed. Publishing again is safe |
@@ -239,6 +242,20 @@ The `concept_doi` and `version` lines appear only when the marketplace reported 
   The upload of cms_spl was sent to the marketplace at https://marketplace.splent.io but no answer came back within 60 seconds. The release may have completed. Publishing the same model again is safe. The marketplace answers it with the DOI it minted and never mints a second one.
   Retry the command, and report it if it happens again.
 ```
+
+## Publishing quotas
+
+The marketplace publishes on one UVLHub key for everybody, so it counts releases over a window, 24 hours by default: those of each product line, of each account and of the whole marketplace. A release over any of them is refused with `429` and nothing is minted. The command names the quota the marketplace says is spent, and when the next release can go at the latest, which is the window the marketplace sends.
+
+```
+  The marketplace's publishing quota is spent.
+  'openhubs_spl' has had as many releases as it can in 24 hours.
+  The next release can go at the latest in about 24 hours, when the oldest release it counts leaves its window.
+  Nothing was published, and nothing is wrong with your sign-in: the quota counts
+  releases, not attempts to sign in.
+```
+
+A quota is not throttling, which the command reports as rate limiting and which a retry in a moment clears. The marketplace has no endpoint that says how much of a quota is left, so `--dry-run` only says a real run may be refused for one.
 
 ## See also
 

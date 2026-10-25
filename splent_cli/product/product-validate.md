@@ -113,7 +113,8 @@ splent product:validate
 |--------|-------------|
 | `--only PHASE` | Run one phase, `config`, `compat`, `deps`, `refinement`, `menus` or `params`. |
 | `--strict` | Fail on what phase 5 warns about, a menu key no entry has and keys it could not check. It changes nothing in the other phases. |
-| `--pyproject PATH` | Read this `pyproject.toml` instead of the product's. |
+| `--pyproject PATH` | Validate this `pyproject.toml` instead of the product's, in every phase (see [A candidate pyproject or model](#a-candidate-pyproject-or-model)). |
+| `--model FILE` | Validate against this UVL model instead of the product's, in phases 1, 3, 4 and 6, leaving the model's working copy alone. |
 | `--print-config` | Print the resolved configuration as a 0/1 assignment. |
 | `--features "a,b,..."` | Validate this comma-separated list instead of the features in `pyproject.toml`. |
 
@@ -125,6 +126,18 @@ splent product:validate --only refinement   # Only collisions between refiners
 splent product:validate --only menus    # Only the keys of [tool.splent.layout.menu]
 splent product:validate --only params   # Only the values of [tool.splent.config]
 splent product:validate --strict        # The menu keys must pass too
+```
+
+### A candidate pyproject or model
+{: #a-candidate-pyproject-or-model }
+
+`--pyproject` checks a candidate `pyproject.toml`, such as the next pins of a product, as if it were the product's: its features, pins and settings in every phase. The pinned releases it names are read from the cache, so they must be resolved there. Up to CLI 1.44 phases 2 and 3 read the product's own pyproject and its `features/` links, so a candidate needed a scratch product.
+
+`--model` checks against another UVL model, such as the next version of the line, and leaves the model's working copy alone. Phases 1, 3, 4 and 6 read it, and the output names it under the product. A product that needs a change of its line checks the change this way before the model is published.
+
+```bash
+splent product:validate --model <candidate.uvl>
+splent product:validate --pyproject <candidate.toml> --only compat
 ```
 
 ---
@@ -154,6 +167,14 @@ The solver gets a full assignment: each node of the model is 1 or 0. A node is 1
 - an ancestor without a package of any of these, such as an abstract group (`session`, `plataforma`).
 
 An ancestor with a package is a feature like any other, and is 1 only when the product lists it. Up to CLI 1.39 one was added for its child, so a product that listed `orcid` and not `identities` passed, and could not load. Now the solver sees the child without its parent and the selection is not satisfiable.
+
+When the selection is not satisfiable, every rule of the model it breaks is named under the verdict (CLI 1.45 and later): a constraint that does not hold, with the state of each feature it names, a group with too few or too many selected children, a mandatory child left out, and a selected node whose parent is not. An or-group under a mandatory abstract node is named itself, since the node is selected only through it. The pre-flight of `product:derive` and `product:build` names them the same way.
+
+```
+     ❌ Configuration is NOT satisfiable under UVL constraints
+        tipo_artefacto (or-group: uvl, generic_files) has no selected child (it is mandatory under hubfile)
+        the constraint rating => signup does not hold: rating is selected, signup is not
+```
 
 `--print-config` shows the assignment, the parameter nodes included.
 

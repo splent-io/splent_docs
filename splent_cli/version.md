@@ -83,7 +83,7 @@ splent version --json
 
 | Line | Source |
 |------|--------|
-| CLI and Framework | Their `pyproject.toml` in the workspace, so the value is right even when the editable install was not refreshed. Without a local source, `importlib.metadata`, and `unknown` when neither is there |
+| CLI and Framework | The package this Python runs, as [`check:env`](/cli/check/env) reports it. An editable install answers with the `pyproject.toml` of the checkout it points at (its `direct_url.json`), so the value is right even when the install was not refreshed, and an installed wheel with its metadata. The workspace's checkout is read only when the package is not installed at all, and `unknown` when neither is there |
 | Python | The running interpreter |
 | Product | The active product and its version |
 | Features | Every feature in `[tool.splent].features`, with its pinned version or `editable`, and where it was found. `location` in JSON is `cache`, `workspace` or `missing` |

@@ -270,7 +270,7 @@ routes    = true
 
 | Field | Inferred from |
 |-------|---------------|
-| `archetype` | The source files. Models make it `full`, routes only `light`, implemented services `service`, anything else `config` |
+| `archetype` | The source files. Models or migrations of its own make it `full`, routes only `light`, implemented services `service`, anything else `config` |
 | `provides.routes` | `@<bp>.route(...)` decorators in `routes.py` |
 | `provides.blueprints` | Blueprint variable names in `__init__.py` |
 | `provides.models` | `class <Name>(db.Model)` in `models.py` |

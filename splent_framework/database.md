@@ -130,6 +130,19 @@ def _metrics_of_new_metadata(target, args, kwargs):
 database or inserted with Core (a migration, a data loader), which is what
 such a default wants.
 
+### A model of a feature the app does not load
+{: #a-model-of-a-feature-the-app-does-not-load }
+
+A model is mapped as soon as its module is imported, whether or not the app loads its feature, and SQLAlchemy configures every mapped class of the process at once, the first time any of them is queried. A class that cannot be configured fails that step for all of them, for good, so every later query of the process raises `One or more mappers failed to initialize`. A test that imported a feature the app does not load did that: uvl's `FeatureModel` has a relationship to hubfile's `Hubfile` that needs the column uvl's refinement adds, and without uvl the join cannot be found.
+
+Since splent_framework 1.27 such a class goes. When a class whose module belongs to a feature package (`<org>.splent_feature_<name>`) the app does not load has failed to configure, it is taken out of the mappers before the next configuration, with its table, and a warning names the feature and how to load it. The query that met the failure still raises SQLAlchemy's error, which names the class. Every later query works, and querying that class fails on its own, as unmapped.
+
+```
+WARNING  FeatureModel of splent_io.splent_feature_uvl cannot be mapped in this app, which does not load uvl (...), so it is left out of the mappers: querying it fails, every other model keeps working. Load uvl in the app (feature:test --with uvl, or [tool.splent.test] features in the feature's pyproject.toml), or do not import its models.
+```
+
+A model of a feature the app does not load that configures fine stays mapped, as before. The features of the app are the ones it loaded, those of the last app the process built, as for the other registries.
+
 ---
 
 ## MigrationManager

@@ -32,6 +32,10 @@ make docker-up
    HOST_UID=<uid> HOST_GID=<gid> docker compose -f docker/docker-compose.yml up -d
    ```
 
+The container's long-running process runs as the `splent` user, under an init (`init: true`, since CLI 1.45) that reaps what each `docker exec` leaves behind. Without it every orphaned `git`, `bash` or `sh` stayed a zombie, and after two days of work the container hit its process limit and `docker exec` failed with `procReady not received`. A container created by an older CLI gets the init when it is recreated, which this command does after `docker-compose.yml` changes.
+
+A `docker exec` without `-u splent` runs as root. The CLI then writes its bytecode under `/tmp/splent-root-pycache`, so root leaves no `__pycache__` in the working copies, and a release gives back to the workspace's owner whatever root left in the package it builds. Pass `-u splent` all the same, for everything else a command writes.
+
 ## See also
 
 - [`make setup`](/cli/manage/setup). `docker-up`, then enter the shell

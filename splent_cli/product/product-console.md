@@ -50,6 +50,8 @@ $ splent product:console
 
 - A selected product (`SPLENT_APP`) and a reachable database.
 
+The command builds the product's app, in development unless `SPLENT_ENV` says otherwise. It runs in the product's web container, `<product>_web`, when that container is up and the product is another one than the selection (`SPLENT_APP=<name> splent product:console`), or when the features need a package the CLI's image lacks; otherwise it runs in the CLI's container. Up to CLI 1.44 it always built the app in the CLI's container, and failed on the first package only the product's image installs.
+
 ## See also
 
 - [`db:console`](/cli/database/console) opens a MariaDB shell for raw SQL.

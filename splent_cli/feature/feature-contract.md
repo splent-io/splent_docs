@@ -146,6 +146,7 @@ Run it after you add a route, a hook slot or a dependency, and before [`product:
 | Option | Description |
 |--------|-------------|
 | `--write` | Write the inferred contract to `pyproject.toml`. Without it the command only reads. |
+| `--inject-config` / `--no-inject-config` | With `--write`, run [`feature:inject-config`](/cli/feature/inject-config) when `config.py` is missing or lacks a variable, without asking, or never. Without either the command asks, and without a terminal it does not ask and does not run it (see [below](#configpy)). |
 
 ---
 
@@ -159,7 +160,7 @@ Run it after you add a route, a hook slot or a dependency, and before [`product:
 6. **Checks the settings.** On every run it reports settings the feature reads with `os.getenv` but declares neither under `[tool.splent.config]` nor under `[tool.splent.config_schema]`, leaving out credentials and framework variables such as `SPLENT_APP`. After a write it also checks `config.py`, see [below](#configpy).
 7. **Reports the parameters.** For a feature with a [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters), it says how many keys it declares, any declaration that cannot be used, and what changed since the latest release tag in a way that breaks a product that sets them, which [`feature:release`](/cli/feature/release#parameters) refuses without a major version.
 
-A rewrite keeps what you wrote by hand in the contract (`description`, `env`, `category`, `tags`, the two `_manual` lists and `requires.features_optional`) and every section the contract does not own, such as `[tool.splent.config]`. Preserved values may hold any character, quotes and backslashes included, and are written back escaped.
+A rewrite keeps what you wrote by hand in the contract (`description`, `env`, `category`, `tags`, the two `_manual` lists and `requires.features_optional`) and every section the contract does not own, such as `[tool.splent.config]`. Preserved values may hold any character, quotes and backslashes included, and are written back escaped. The comments you wrote inside the contract's tables stay too (CLI 1.45 and later), above or after the key or the sub-table they are about, such as a line that says why `requires.features_manual` lists a feature. A comment about a key the rewrite drops goes with it.
 
 An entry of `requires.features_optional` stays until you delete it, unless the feature comes to require it, and then it moves to `requires.features`. That holds for the entries the scan added as much as for the ones you wrote. Once written, an inferred optional entry never expires, even after the code stops using that feature. To remove one, delete it from `requires.features_optional` in `pyproject.toml` and run `feature:contract --write`. While the code still uses that feature where its absence is tolerated, the write adds it back.
 
@@ -204,7 +205,7 @@ A specifier that is not PEP 440 (`auth>=soon`) stops the dry run and the write w
 ### `config.py`
 {: #configpy }
 
-After a write, a missing or stale `config.py` gets an offer to run [`feature:inject-config`](/cli/feature/inject-config). Missing variables are found whatever style `config.py` reads them in (`os.getenv`, `os.environ.get` or `os.environ[...]`). A hand-written `config.py` is never offered for regeneration, since that would discard whatever else it does. The command names the missing variables and suggests adding them by hand or running `feature:inject-config <feature> --force`.
+After a write, a missing or stale `config.py` gets an offer to run [`feature:inject-config`](/cli/feature/inject-config). `--inject-config` runs it without asking and `--no-inject-config` never does. Without a terminal and without either flag it is not asked, since nobody can answer: the command says how to run it and exits 0. Up to CLI 1.44 the question aborted the command there, after the contract was written. Missing variables are found whatever style `config.py` reads them in (`os.getenv`, `os.environ.get` or `os.environ[...]`). A hand-written `config.py` is never offered for regeneration, since that would discard whatever else it does. The command names the missing variables and suggests adding them by hand or running `feature:inject-config <feature> --force`.
 
 ## Feature resolution
 
@@ -229,11 +230,11 @@ A copy in the cache can be read but not written, see [Special cases](#special-ca
 | `provides.commands` | `@click.command("name")` decorators in `commands.py` |
 | `provides.commands_help` | Each command's usage and one-line description, read from `commands.py` without importing it, as the table `[tool.splent.contract.provides.commands_help]`. The marketplace shows it next to each command. The usage lists the `@click.argument` names in declaration order, in click's uppercase (`[NAME]` when optional, `NAME...` for `nargs=-1`), then `[OPTIONS]` when the command has any `@click.option`. The description is the first line of `short_help`, `help` or the docstring, in that order |
 | `provides.hooks` | `register_template_hook("slot", func)` calls in `hooks.py` |
-| `provides.services` | `class <Name>(BaseService)` in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py` |
+| `provides.services` | `class <Name>(BaseService)` in `services.py`, plus every name registered with `register_service(app, "<Name>", ...)` in `__init__.py`, and every class handed to another feature's `register_<kind>_provider(app, <Class>)` there (dataset's `register_deposition_provider`, captcha's `register_captcha_provider`), which registers it for the caller |
 | `provides.docker` | `docker-compose*.yml` and `docker-compose*.yaml` files in the feature's `docker/` |
 | `provides.signals` | `define_signal()` calls in `signals.py` |
 | `provides.translations` | Locale directories in `translations/` |
-| `requires.features` | `import` and `from` statements of other `splent_feature_*` packages (comments and docstrings ignored), `importlib.import_module("<namespace>.splent_feature_<name>...")` outside a `try:` that tolerates its absence, `service_proxy("<Service>")` calls resolved to the feature that registers that service, and `ForeignKey("<table>.<column>")` targets in `models.py` resolved to the feature whose model owns the table |
+| `requires.features` | `import` and `from` statements of other `splent_feature_*` packages outside a `try:` that tolerates their absence (comments and docstrings ignored), `importlib.import_module("<namespace>.splent_feature_<name>...")` outside a `try:` that tolerates its absence, `service_proxy("<Service>")` calls resolved to the feature that registers that service, and `ForeignKey("<table>.<column>")` targets in `models.py` resolved to the feature whose model owns the table |
 | `requires.features_optional` | What the feature uses only when the product has it, see [Optional dependencies](#optional-dependencies). Added to the entries already written |
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` calls |
 | `requires.config_keys` | The keys read from `app.config` (`current_app.config.get(...)`, `app.config[...]`) and with `param("feature", "KEY")`, in Python and in templates, that the feature sets nowhere itself. A key it declares in `[tool.splent.config_schema]` is its own, and so is a key another feature sets or declares |
@@ -246,12 +247,12 @@ A `service_proxy`, `ForeignKey`, signal or slot target becomes a dependency only
 ### Optional dependencies
 {: #optional-dependencies }
 
-A feature that works without another one, and uses it when the product has it, lists it under `requires.features_optional`. The scan finds four forms of it.
+A feature that works without another one, and uses it when the product has it, lists it under `requires.features_optional`. The scan finds four forms of it. An import statement inside a tolerant `try:` counts as optional since CLI 1.45; before, it made the other feature a hard requirement.
 
 | Form | Example | Resolved to |
 |------|---------|-------------|
 | A service used only where its absence is tolerated | `service_proxy("TeamService")` inside a tolerant `try:`, see [below](#optional-service-use) | The feature that registers the service |
-| A feature imported by name where its absence is tolerated | `importlib.import_module("splent_io.splent_feature_signup.forms")` inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything | The feature the module path names |
+| A feature imported where its absence is tolerated | `from splent_io.splent_feature_orcid.services import OrcidService`, or `importlib.import_module("splent_io.splent_feature_signup.forms")`, inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything | The feature the module path names |
 | A signal of another feature it listens to | `@connect_signal("signup-submitting", ...)` in any source file | The feature whose `define_signal` (or `provides.signals`) defines it |
 | A slot of another feature it fills | `register_template_hook("signup.form_fields", ...)` in any source file | The feature whose templates open the slot |
 

@@ -210,7 +210,7 @@ The table is read without building the app, by the framework at boot and by the 
 | `required` | `true` when a value has to be supplied. It has no default then, and `"<SET>"` in `[tool.splent.config]` reads as none |
 | `bind` | When the value is decided: `derivation` (the default), `deploy` (the default of a `secret`) or `runtime` |
 | `items` | What the items of a `list` or the values of a `map` are: `str` (the default), `int`, `float`, `bool` or `url` |
-| `uvl` | `true` for a `bool`, an `enum` or a `list` with choices whose value constrains other features, so the SPL's model reflects it, see [In the feature model](#in-the-feature-model) |
+| `uvl` | `true` for a `bool`, an `enum` or a `list` whose value constrains other features, so the SPL's model reflects it, see [In the feature model](#in-the-feature-model). A `list` without `choices` takes it since splent_framework 1.27 |
 | `label`, `help` | What the settings panel shows |
 
 A field the table does not know, a type that does not exist, `choices` on an `int` or a default the type refuses stops the boot and fails `product:validate`, naming the key.
@@ -312,7 +312,7 @@ Most parameters are the product's business alone. A few constrain the rest of th
 
 | Attribute | On | Means |
 |-----------|----|-------|
-| `param 'KEY'` | Any node without a package | The node belongs to the parameter KEY. For a `bool` it stands for `true`. For an `enum` or a `list`, a node with `param` and no `value` holds the choices, which are its children |
+| `param 'KEY'` | Any node without a package | The node belongs to the parameter KEY. For a `bool` it stands for `true`. For an `enum` or a `list`, a node with `param` and no `value` holds the choices, which are its children. For a `list` without `choices` it stands for the list, and is selected when the list is not empty |
 | `value 'C'` | A node with `param`, or a child of one | The node is the choice C of that parameter |
 
 ```uvl
@@ -342,7 +342,8 @@ Before the solver runs, [`product:validate`](/cli/product/validate#phase-1-confi
 
 - a `bool`'s node when the value is `true`;
 - the `enum` choice that is the value, and the node that holds the choices with it;
-- each `list` choice the list holds.
+- each `list` choice the list holds;
+- the node of a `list` without `choices`, when the list is not empty (CLI 1.45 and splent_framework 1.27 and later). openhubs_spl's `generic_files {param 'HUBFILE_FILE_EXTENSIONS'}`, in the or-group of the kinds of file a hub takes, is selected by a hub whose hubfile takes any extension.
 
 A parameter of a feature the product does not select selects nothing, and neither does a value the schema refuses, which phase 6 reports. Phase 6 also says where the model and the schemas disagree: a `uvl = true` parameter with no node, a node for a key or a value no schema declares.
 

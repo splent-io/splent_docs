@@ -107,4 +107,4 @@ Its `pyproject.toml` is the reference for the exact selection and pins, and [`pr
 
 ## Changing the model
 
-The model is edited in its working copy, from a [detached workspace](/cli/product/deselect), and published as a new version through the marketplace with [`spl:publish`](/cli/spl/publish). Each feature that asks for a change of the line ships it as `docs/openhubs_spl.uvl.patch` in its repository. Products move to a new version with [`spl:pin`](/cli/spl/pin), and [`spl:outdated`](/cli/spl/outdated) lists those that have not.
+The model is edited in its working copy, from a [detached workspace](/cli/product/deselect) or with an empty `SPLENT_APP=` for one command, checked against a product before it is published with [`product:validate --model`](/cli/product/validate#a-candidate-pyproject-or-model), and published as a new version through the marketplace with [`spl:publish`](/cli/spl/publish). Each feature that asks for a change of the line ships it as `docs/openhubs_spl.uvl.patch` in its repository. Products move to a new version with [`spl:pin`](/cli/spl/pin), and [`spl:outdated`](/cli/spl/outdated) lists those that have not.

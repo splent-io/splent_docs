@@ -38,7 +38,7 @@ Only failures make it exit non zero. Warnings do not.
 | `.env` file | Exists in the workspace | Warn, not found |
 | `SPLENT_APP` | Set, and the directory exists | Fail, not set or missing |
 | `SPLENT_ENV` | Set | Warn, not set (dev is assumed) |
-| CLI and framework | Installed, same major version | Fail, mismatch or missing |
+| CLI and framework | Installed, same major version. An editable install reports its checkout's `pyproject.toml`, as [`splent version`](/cli/version) does | Fail, mismatch or missing |
 | Forge token | `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) set | Warn, not set |
 | PyPI token | `TWINE_PASSWORD` (or `PYPI_PASSWORD`) set | Warn, not set |
 

@@ -77,10 +77,12 @@ $ splent feature:clean splent_feature_redis --apply
 
 | Check | Result |
 |-------|--------|
-| `models.py` has `db.Column` | **full** |
+| `models.py` has `db.Column`, or `migrations/versions/` holds a migration (`.py`) | **full** |
 | `routes.py` has `@<bp>.route(...)` or `add_url_rule(...)` | **light** |
 | `services.py` has real methods | **service** |
 | None of the above | **config** |
+
+The first check that matches decides. A feature with migrations of its own and no model is `full` since CLI 1.45: it owns a schema history every product runs, as confirmemail does after dropping its scaffold model. It used to be labelled `light`, the archetype without migrations, although its `migrations/` was kept.
 
 ## What gets removed
 

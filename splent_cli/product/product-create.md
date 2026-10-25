@@ -133,18 +133,24 @@ They run in numbered order. The dev entrypoint runs `00` to `05_0`. The prod ent
 
 | Script | Purpose |
 |--------|---------|
-| `00_core_requirements_dev.sh` | Install the core Python dependencies |
+| `00_core_requirements_dev.sh` | Install the workspace's framework and CLI editable, again when a new version or dependency of theirs was released since |
 | `00_install_features.sh` | Pip-install every declared feature (state `installed`) |
-| `01_compile_assets.sh` | Build the frontend assets with Webpack |
+| `01_compile_assets.sh` | Build the frontend assets with Webpack, as the workspace's owner |
 | `02_0_db_wait_connection.sh` | Wait for MariaDB |
 | `02_1_db_create_db_test.sh` | Create the test database |
 | `02_2_db_create_splent_migrations.sh` | Create the `splent_migrations` table |
 | `03_initialize_migrations.sh` | Run `splent db:upgrade` once, under a lock of the database server (state `migrated`), recording whether the database was fresh. `SPLENT_MIGRATE_ON_START=check` migrates nothing and refuses to start on a schema that is not at head, `off` does neither ([Startup script integration](/framework/database#startup-script-integration)) |
 | `04_handle_migrations.sh` | On a fresh database with `RUN_DB_SEED=true`, outside production, `splent db:seed -y` |
-| `05_0_start_app_dev.sh` | Start the Flask dev server. Features reach `active` when the framework loads them, not in this script |
+| `05_0_start_app_dev.sh` | Start the Flask dev server, as the workspace's owner. Features reach `active` when the framework loads them, not in this script |
 | `05_1_start_app_prod.sh` | Start the production server |
 
 `RUN_DB_SEED` is `true` in `.env.dev.example` and `false` in `.env.prod.example`, so a development product seeds itself the first time it starts on an empty database, and never after. Run [`db:seed`](/cli/database/seed) to seed by hand.
+
+The development container runs as root, which pip needs to install into the image. What it wrote into the working copies stayed root's, and the owner's next release could not rewrite it: the egg-info of each install, the bundles webpack built, the bytecode and uploads of the app, and the session store under `/tmp` the tests, run as the owner, could not write to. Since CLI 1.45 the scripts give what pip wrote back to whoever owns the workspace, and run webpack and the app as that user (with `setpriv`), after giving back what root left in the product, the uploads and `/tmp`. The web container writes bytecode under `/tmp/splent-pycache`, away from the working copies, whoever runs Python there. A workspace root owns keeps root.
+
+The dev server reloads on a change to the code it runs, and nothing else. Flask's reloader watches every directory on `sys.path` and the product's whole folder for `*.py`, `*.pyc` and `*.zip`, so a zip the app wrote under `src/instance` restarted it in the middle of the request writing it, and test runs or edits to the CLI restarted every product. `instance` and `uploads` directories, `node_modules`, bytecode, zips and the CLI's checkout no longer count.
+
+A product created with an older CLI gets these scripts with [`product:sync-template`](/cli/product/sync-template), and they take effect when its web container restarts.
 
 ### Docker files
 
@@ -152,7 +158,7 @@ They run in numbered order. The dev entrypoint runs `00` to `05_0`. The prod ent
 |------|--------------|
 | `Dockerfile.<product_name>.dev` | Installs the workspace's `splent_framework` (with its `dev` extra, which brings `pytest`) and `splent_cli` in editable mode, then the product |
 | `Dockerfile.<product_name>.prod` | Builds with the product as its only context, installs the framework and CLI pinned in `[tool.splent.runtime]`, and copies the SPL model `product:build` stages in `docker/spl/` (see [the SPL model in the image](/cli/product/build#the-spl-model-in-the-image)) |
-| `docker-compose.dev.yml`, `docker-compose.prod.yml` | Attach to the external network `${SPLENT_NETWORK:-splent_network}`. The merged product `.env` sets `SPLENT_NETWORK` to a network of the product's own, so two products never share one |
+| `docker-compose.dev.yml`, `docker-compose.prod.yml` | Attach to the external network `${SPLENT_NETWORK:-splent_network}`. The merged product `.env` sets `SPLENT_NETWORK` to a network of the product's own, so two products never share one. The development web container has an init (`init: true`) that reaps the processes `docker exec` leaves behind, which otherwise pile up as zombies until the container can start no process |
 
 `docker-compose.prod.yml` gives the web and database services `restart: unless-stopped`, and the web service a healthcheck and the image `${SPLENT_IMAGE:-<product_name>:latest}`, the local build unless `deploy/.env` names a [published image](/cli/product/deploy#running-a-published-image). It reads `../deploy/.env` and publishes `${SPLENT_WEB_PORT:-<web port>}` and `${SPLENT_DB_PORT:-<db port>}`, the database on loopback unless `SPLENT_DB_BIND_HOST` says otherwise. `.env.prod.example` sets `SPLENT_TRUSTED_PROXIES=1` (marked `# user-tunable`) and explains `GUNICORN_WORKERS`, `GUNICORN_TIMEOUT`, `SPLENT_COOKIE_SECURE` and `MAX_CONTENT_LENGTH`, commented out. See [Environment files](/foundations/sources-of-truth/env-files#what-the-production-template-carries). The deploy bundle that [`product:build`](/cli/product/build) writes runs on its own Compose network instead, so a host needs to create nothing.
 
@@ -161,6 +167,8 @@ The `.gitignore` keeps every real env file out of git, `deploy/.env` included, a
 ### Error pages
 
 `templates/400.html` and `401.html` are the pages the framework's default handlers render for those statuses. Each links the scaffold's `favicon.svg`, asks search engines not to index it, and has a translated title followed by `SITE_NAME` (or the product name). The 404 and the 500 come from the theme (`errors/404.html`, `errors/500.html`), through `handle_404` and `handle_500` in the scaffolded `errors.py`, so they wear the product's skin.
+
+`base_template.html` is an [application shell](/framework/menus-and-shells#what-the-application-shell-provides): it draws the menu registry, `menu_sections()` in the sidebar and `user_menu_sections()` in the account menu, so the entries features register appear in a new product, and the menu slots features filled before the registry only while the registry has nothing for the account, never both. It opens the widget slots and blocks every application shell provides. It loads no font from a third party: the font stack falls back to the system's sans-serif where Inter is not installed, and a product that wants Inter ships it with its static files. Up to CLI 1.44 it drew the slots alone and loaded Inter from Google Fonts.
 
 There is no `403.html`, so the framework draws the [403 page](/framework/application-initialization#forbidden-page) inside the product's `base_template.html`, and an account that cannot open a screen keeps its sidebar. A product that wants another page adds `templates/403.html`. [`check:product`](/cli/check/product#static-links) warns about any template link to a file of `static/` that does not exist.
 

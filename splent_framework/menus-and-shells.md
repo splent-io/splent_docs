@@ -212,6 +212,18 @@ register_menu_item(
 )
 ```
 
+A feature that adds screens under an entry it does not own, such as hubfile's pages of a dataset's files under dataset's Datasets entry, makes that entry current on them with `register_menu_match` (splent_framework 1.27 and later), from its `init_feature`. It names the entry's key and the prefix, or prefixes, of its screens. The entry keeps its own `match`, and the longest prefix of the whole menu still decides, so an entry of the feature's own for one of those screens wins there.
+
+```python
+from splent_framework.nav.menu_registry import register_menu_match
+
+
+def init_feature(app):
+    register_menu_match("datasets", "hubfile.")
+```
+
+It applies to the entry of that key in the sidebar and in the user menu, whichever feature loads first, and it stays when the entry is registered again, as a refiner does. A key no entry has changes nothing. Registering the entry again to widen its `match` would take it over instead.
+
 The current entry has `active` set to True and `aria_current` set to `"page"`.
 
 ### Badges and labels
@@ -344,7 +356,7 @@ The button that opens the account menu is the shell's, and so is the divider und
 ```
 {% endraw %}
 
-The `base_template.html` that [`product:create`](/cli/product/create) writes does not provide all of this yet. It draws the menu slots instead of the registry, its `title` block does not read the variable `title`, and it has neither `head_extra` nor the slots `layout.header.menu`, `layout.navbar.items` and `layout.navbar.user`. A product whose shell draws the registry writes those itself. The slots of that template are listed in the [template system](/framework/template-system#product-layout-hooks).
+The `base_template.html` that [`product:create`](/cli/product/create) writes provides all of this since CLI 1.45: it draws the registry, and the menu slots only while the registry has nothing for the account, its `title` block reads the variable `title`, and it has `head_extra` and every widget slot above. A product created by an older CLI keeps the template it was written with, which drew the menu slots alone; take the new one by hand from a newly created product. The slots of that template are listed in the [template system](/framework/template-system#product-layout-hooks).
 
 ---
 
@@ -406,6 +418,15 @@ Once a directive carries a nonce, browsers ignore `'unsafe-inline'` in it, and e
 | `badge` | `None` | A value or a zero-argument callable |
 | `match` | the endpoint | Keyword only. The endpoint prefix, or a tuple of prefixes, that make it current. A whole blueprint ends with a dot, `"admin."` |
 | `external` | `False` | Keyword only. True for an entry that opens in a new tab, such as the API docs or a tool outside the application. The shell draws its link with `target="_blank"` and `rel="noopener"`, and the URL does not change |
+
+### register_menu_match
+
+| Argument | Default | Meaning |
+|----------|---------|---------|
+| `key` | required | The key of an entry, of the sidebar or the user menu, registered before or after this call |
+| `match` | required | An endpoint prefix, or several, that make that entry current too. A whole blueprint ends with a dot, `"hubfile."` |
+
+Raises `ValueError` for an empty key or no prefix, and logs a warning once for a prefix without a dot. `clear_menus()` drops what it added.
 
 ### register_menu_section
 

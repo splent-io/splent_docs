@@ -49,6 +49,8 @@ It runs the [release pipeline](/cli/release#the-pipeline) on `splent_framework/`
 2. The tests are `ruff` and `pytest tests/` in `splent_framework/`.
 3. After the upload it pushes `main`, pushes the tag `v<version>` and creates the release on the forge. A failure there is a [divergence](/cli/release#divergence), finished with [`release:resume`](/cli/release/resume).
 
+The containers that run the workspace's checkout then record its new version: in the CLI's container and in each running product web container (`<product>_web`) that installs `splent_framework` editable from `/workspace/splent_framework`, the release installs the checkout again, as root, with `--no-deps` and without build isolation, and gives what pip wrote back to the workspace's owner. pip keeps the version of the day an editable package was installed, so before CLI 1.45 a release gate asking for `splent_framework>=X` failed in a container that ran X, and `pip install -e` of a feature that asks for the new version would fetch it from PyPI in place of the checkout. A container that cannot be refreshed is named with the command to run by hand, and the release is done anyway. The development start script of a product installs the checkout again too when the versions differ.
+
 ## Requirements
 
 | Variable | Description |

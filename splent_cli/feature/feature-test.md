@@ -159,7 +159,8 @@ The product's app is the right test of the product, and the wrong gate for a fea
 | The app | The files [`product:create`](/cli/product/create) writes for a new product's package: `__init__.py`, `config.py`, `base_template.html`, the 400 and 401 pages. Its `pyproject.toml` declares the features below in their load order, with no SPL |
 | The feature | The copy whose tests run: its working copy at the workspace root, or the release `<feature_name>@<version>` names, from the cache |
 | What it requires | `requires.features` and `requires.features_manual` of its contract, and the base it refines, at the newest release on the forge that meets the specifier (`auth>=1.20.0`), and what those require in turn. `features_optional` is left out |
-| What its tests import | A feature named in an `import` of its tests (`from splent_io.splent_feature_auth.repositories import UserRepository`), at its newest release. Read from the source, nothing runs |
+| What its tests import | A feature named in an `import` of its tests (`from splent_io.splent_feature_auth.repositories import UserRepository`), or in an `importlib.import_module` or `__import__` call that spells out the module, at its newest release. Read from the source, nothing runs. `pytest.importorskip` does not count, since its test skips without the feature |
+| What its tests name | The features its `[tool.splent.test] features` lists, for the ones its tests reach in a way no scan reads, such as a module name built at run time. Short names with an optional specifier, as in the contract (CLI 1.45 and later) |
 | The platform | What the framework leaves to a feature and cannot do without, unless a feature above already is it: a session store (`splent_feature_session_filesystem`, unless a `splent_feature_session_*` is there), auth (the login manager `login_required` and `role_required` ask, and the `User` the roles live on) and the theme (`public_base.html`, the public shell, and the 404 and 500 pages) |
 | `--with FEATURE` | Its working copy at the workspace root, in place of the release, or in addition when nothing requires it. The feature need not be declared anywhere |
 | The configuration | The framework's defaults and each feature's `[tool.splent.config]`, the later feature winning, as [`product:env --merge`](/cli/product/env) writes them for a new product |
@@ -192,7 +193,15 @@ The install needs the package index, as the image build does; when pip cannot in
    feature.
 ```
 
-A test of the neutral app that needs a feature it does not hold fails, or skips when the test says so (`pytest.skip("the product does not install signup")`). Add the feature to the contract when the feature cannot work without it, or name its working copy with `--with` for the run.
+A test of the neutral app that needs a feature it does not hold fails, or skips when the test says so (`pytest.skip("the product does not install signup")`). Add the feature to the contract when the feature cannot work without it, name it in `[tool.splent.test] features` when only the tests need it, or name its working copy with `--with` for the run.
+
+```toml
+# dataset's tests reach uvl and hubfile by a module name they build.
+[tool.splent.test]
+features = ["hubfile>=0.9.0", "uvl"]
+```
+
+A model of a feature the app does not load, imported by a test, used to break every later query of the run when it could not be mapped without its feature (uvl's `FeatureModel`, whose relationship to `Hubfile` needs the column uvl's refinement adds). With splent_framework 1.27 the query that meets it fails, naming the class, and the framework leaves the class out of the mappers and logs which feature to load, so the rest of the run is unaffected. See [A model of a feature the app does not load](/framework/database#a-model-of-a-feature-the-app-does-not-load).
 
 ### Safety checks
 

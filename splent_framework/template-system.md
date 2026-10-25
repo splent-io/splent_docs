@@ -332,11 +332,14 @@ See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement)
 
 ## Product layout hooks
 
-The `base_template.html` that `product:create` scaffolds defines 9 standard hook slots. Features fill them to contribute to the shared layout.
+The `base_template.html` that `product:create` scaffolds defines 12 standard hook slots. Features fill them to contribute to the shared layout.
 
 | Hook name | Purpose |
 |-----------|---------|
 | `layout.head.css` | Extra stylesheets in `<head>` |
+| `layout.header.menu` | The header bar, before its buttons, such as a search box |
+| `layout.navbar.items` | The header's buttons, before the account menu |
+| `layout.navbar.user` | The top of the account menu, for a signed-in account, before the entries of `user_menu_sections()` |
 | `layout.sidebar.top` | Menu slot. Sidebar, above the first section |
 | `layout.anonymous_sidebar` | Menu slot. Sidebar items shown to unauthenticated users |
 | `layout.authenticated_sidebar` | Menu slot. Sidebar items shown to authenticated users |
@@ -346,9 +349,9 @@ The `base_template.html` that `product:create` scaffolds defines 9 standard hook
 | `layout.footer` | Footer content |
 | `layout.scripts` | Extra `<script>` tags before `</body>` |
 
-The six menu slots are on their way out. A feature declares its entries in the [menu registry](/framework/menus-and-shells#menu-entries), keeps its menu hooks for one more minor while shells that draw these slots remain, and then drops them. A shell draws the registry or the menu slots, never both (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)).
+Since CLI 1.45 the template draws the [menu registry](/framework/menus-and-shells#menu-entries), and the six menu slots only while the registry has nothing for the account, the sidebar and the account menu each on its own: a shell draws the registry or the menu slots, never both (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)). The menu slots are on their way out. A feature declares its entries in the registry, keeps its menu hooks for one more minor while shells that draw these slots remain, and then drops them.
 
-A shell that draws the registry keeps the other three and adds `layout.header.menu`, `layout.navbar.items` and `layout.navbar.user`. Those six are the widget slots every application shell provides, listed with its blocks in [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides).
+The other six are the widget slots every application shell provides, listed with its blocks in [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides).
 
 The public website has its own shell with its own slots, see [Theme system](/framework/theme-system#4-hook-slots-in-the-public-shell).
 

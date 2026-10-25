@@ -92,7 +92,7 @@ Without either, `[tool.splent.contract].env` in the feature's `pyproject.toml` d
 
 1. **Fetches the version** with [`feature:clone`](/cli/feature/clone) when `.splent_cache` does not have it yet, printing `<feature>@<version> is not in the cache yet, fetching it.`
 2. **Picks the list**, as described under [Options](#options).
-3. **Writes** `<namespace>/<feature_name>@<version>` to that list in the product's `pyproject.toml`, in the namespace spelling the product already uses (`splent-io` or `splent_io`). Any other declaration of the feature, another version, spelling or list, is replaced together with its symlink.
+3. **Writes** `<namespace>/<feature_name>@<version>` to that list in the product's `pyproject.toml`, in the namespace spelling the product already uses (`splent-io` or `splent_io`). Any other declaration of the feature, another version, spelling or list, is replaced together with its symlink. A new version takes the old one's place in a list that already declares the feature, so it stays next to its neighbours and the comment above them (CLI 1.45 and later; before, it went to the end of the list); a list the feature is new to gets it at the end.
 4. **Records the PyPI name** in `[tool.splent.distributions]` when the version was published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own), so the production image knows what to install. A feature published under its own name writes nothing there.
    ```toml
    [tool.splent.distributions]
@@ -103,6 +103,8 @@ Without either, `[tool.splent.contract].env` in the feature's `pyproject.toml` d
 7. **Reinstalls** it with `pip install -e` in the web container, which reloads Flask. pip runs as the image's user, root in a development image, since the image's site-packages are root's, and writes the egg-info into the snapshot. Every file root then owns under the feature's link is given to the uid and gid that own the workspace, so you can still release the feature or remove the snapshot. A workspace that root owns is left as it is, and a failure only warns.
 
 Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended.
+
+A product that keeps a deploy bundle gets `deploy/`, `splent.contracts.json` and `docker/spl/` written again for the new pin, see [After a pin changes](/cli/product/build#after-a-pin-changes).
 
 `feature:release --attach` and `feature:install --pinned` attach the same way. [`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) drop the `[tool.splent.distributions]` entry.
 

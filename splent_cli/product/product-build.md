@@ -143,6 +143,17 @@ The image build takes several minutes the first time. Commit what changed in the
 
 The real settings of a deployment, `deploy/.env`, are written by [`product:deploy`](/cli/product/deploy) and never committed. [`product:release`](/cli/product/release) writes the same files as this command for the version it releases, and commits them.
 
+### After a pin changes
+{: #after-a-pin-changes }
+
+These files come from the releases the product pins, and its CI fails when the committed ones are not the ones those releases give. Since CLI 1.45 the commands that change the selection or the pins write them again themselves: [`feature:attach`](/cli/feature/attach), and so `feature:release --attach`, [`feature:upgrade`](/cli/feature/upgrade), `feature:pin`, `feature:add`, `feature:remove`, `feature:install` and [`product:resolve`](/cli/product/resolve), which a pin edited by hand needs anyway. Once such a command succeeds, when the product keeps a bundle (`deploy/docker-compose.yml`) and the releases `splent.contracts.json` was written from are not the ones `pyproject.toml` pins for production, it writes `deploy/`, `splent.contracts.json` and `docker/spl/` as `product:build --no-image` does and says which changed. `pyproject.toml` is left alone, `[tool.splent.runtime]` included, and PyPI is not asked about the runtime pins.
+
+```
+  Updated deploy, splent.contracts.json for the pins, as product:build --no-image writes them. Commit them with the pins.
+```
+
+A pin that is not resolved yet waits for `product:resolve`, and a production feature without a version for a release; one line says which. `splent product:build --no-image` writes them by hand, with nothing else to set: the bundle names the forge the same way on every machine (see [`deploy/docker-compose.yml`](#deploydocker-composeyml)).
+
 ### Checks
 {: #pre-flight-checks }
 
@@ -178,6 +189,7 @@ The product's `docker-compose.prod.yml` (or `docker-compose.yml`) merged with ev
 - **One env file.** Every service reads `deploy/.env`.
 - **Ports as settings.** The web port becomes `${SPLENT_WEB_PORT:-<port>}` and the database port `${SPLENT_DB_PORT:-<port>}`, bound to loopback unless `SPLENT_DB_BIND_HOST` says otherwise.
 - **Web image.** When the product's releases publish an image, the web service runs `${SPLENT_IMAGE:-<registry>/<org>/<product>:stable}`. Otherwise it builds the image from the repository (`build:` with `..` as context). See [Running a published image](/cli/product/deploy#running-a-published-image).
+- **The forge of the build.** The build names the forge it installs a feature PyPI does not serve from: `SPLENT_FORGE_HOST` always, `git.splent.io` when the workspace leaves it empty, and `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT` and `SPLENT_FORGE_API` only where they differ from what the host implies. Up to CLI 1.44 they were copied from the variables the environment set, so a workspace on the default forge wrote none, the product's CI, which sets the host, wrote it, and its check that the bundle is current failed until someone built with `SPLENT_FORGE_HOST=git.splent.io` by hand.
 - **Required settings.** Each `# required` key is listed under `x-required`, so `docker compose up` refuses to start until it is set, and says which one is missing.
 - **Restart and health.** Every service without a restart policy gets `unless-stopped`. The web service gets a healthcheck, after a 180 second start period: the framework's `/readyz` on port 5000 answers 200, which it does when the database and the services the product declares answer (an app on a framework before 1.21, without `/readyz`, passes with any answer below 500 at `/`). A web healthcheck an older CLI wrote, which asked `/`, is replaced by this one; one the product wrote itself is kept. A MariaDB service gets `SELECT 1`.
 

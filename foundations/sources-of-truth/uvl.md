@@ -232,7 +232,7 @@ splent product:select <product>
 splent spl:pin <spl_name>
 ```
 
-`spl:publish` runs detached too. It goes through the marketplace, which holds the only UVLHub key, and writes the DOI it gets back into `metadata.toml`. `spl:pin` needs a selected product and records the DOI there. A model without a DOI works locally, but nobody without the working copy can resolve it.
+`spl:publish` runs with or without a product selected. It goes through the marketplace, which holds the only UVLHub key, and writes the DOI it gets back into `metadata.toml`. `spl:pin` needs a selected product and records the DOI there. A model without a DOI works locally, but nobody without the working copy can resolve it.
 
 **Changing constraints.** [`spl:add-constraints`](/cli/spl/add-constraints) writes to the model, not to a product, and runs detached. A new constraint reaches the products once the model is published and each product is pinned again.
 

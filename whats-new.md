@@ -21,6 +21,12 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_framework
 
+### 1.27
+
+- **Another feature's menu entry, current on a feature's screens.** `register_menu_match(key, prefix)` makes an entry a feature does not own light up for its screens, whichever loads first. See [The current entry](/framework/menus-and-shells#the-current-entry).
+- **A list without choices in the feature model.** `uvl = true` applies to a `list` without `choices`, whose node is selected when the list is not empty. See [In the feature model](/foundations/feature-settings#in-the-feature-model).
+- **A model of a feature the app does not load cannot break every query.** One that fails to configure is left out of the mappers, with a warning that names the feature, instead of failing every later query of the run. See [A model of a feature the app does not load](/framework/database#a-model-of-a-feature-the-app-does-not-load).
+
 ### 1.26
 
 - **A key per purpose.** With `SPLENT_DERIVED_KEYS` on, sessions, CSRF tokens, one-time tokens and signed URLs each sign with a key derived from `SECRET_KEY`, and `purpose_key` and `serializer` give a feature its own. Off by default, since turning it on ends every session. See [Keys per purpose](/framework/configuration#keys-per-purpose).
@@ -57,6 +63,20 @@ What changed in the framework and the CLI, newest first, with the page that expl
 ---
 
 ## splent_cli
+
+### 1.45
+
+- **`spl:publish` with a product selected**, which it leaves selected, and a spent publishing quota named as one instead of as sign-in throttling. See [`spl:publish`](/cli/spl/publish#publishing-quotas).
+- **What runs is what is reported.** An editable install reports its checkout's version, so `check:env`, `version` and the neutral app's version floors agree, and `release:framework` and `release:cli` refresh pip's record in the running containers. See [`release:framework`](/cli/release/framework).
+- **The deploy artifacts follow the pins.** `feature:attach`, `feature:upgrade`, `product:resolve` and the other commands that change the pins write `deploy/`, `splent.contracts.json` and `docker/spl/` again, and the bundle names the forge the same on every machine, so the product's CI agrees without `SPLENT_FORGE_HOST` by hand. See [After a pin changes](/cli/product/build#after-a-pin-changes).
+- **`product:validate --model`** checks a candidate model of the line, `--pyproject` a candidate pyproject in every phase, and an unsatisfiable selection names the rule it breaks. See [A candidate pyproject or model](/cli/product/validate#a-candidate-pyproject-or-model).
+- **`product:derive --dev --skip-validate`** derives a product that needs a change of its line before the model is published. See [Deriving past a failed pre-flight](/cli/product/derive#deriving-past-a-failed-pre-flight).
+- **`feature:contract`**: an import inside a tolerant `try:` is optional, a class handed to `register_<kind>_provider` is a provided service, comments inside the contract survive `--write`, and `--inject-config`/`--no-inject-config` answer what it used to ask without a terminal. See [`feature:contract`](/cli/feature/contract).
+- **The neutral app** holds the features a feature's tests import by name and those `[tool.splent.test] features` lists. See [The neutral app](/cli/feature/test#the-neutral-app).
+- **Nothing of root's in the working copies.** The CLI's container and the product's web container reap their children (`init: true`), the dev server and webpack run as the workspace's owner, the CLI runs its execs into the product as that user, and a release gives back what root left in the package. See [Startup scripts](/cli/product/create#startup-scripts) and [`make docker-up`](/cli/manage/docker-up).
+- **The dev reloader** restarts the app on its code only, not on a zip it wrote, bytecode or another agent's edit to the CLI.
+- **The scaffold's `base_template.html`** draws the menu registry and loads no font from Google. See [`product:create`](/cli/product/create#error-pages).
+- **Smaller fixes.** `feature:attach` keeps a re-pinned entry in its place in the list; `product:routes`, `product:config`, `product:signals` and `product:console` run in the product's container where the app builds; a feature with migrations is `full`; the top-level copies of `env:set forge` and `env:set pypi` are gone.
 
 ### 1.44
 

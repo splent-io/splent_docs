@@ -118,8 +118,9 @@ splent product:derive --dev
 |--------|-------------|
 | `--dev` | Derive for development. |
 | `--prod` | Derive for production, with `product:resolve --prod`, `product:build` and `product:deploy --image <product>:latest`. |
+| `--skip-validate` | With `--dev` only: derive although pre-flight phases 1 and 2 fail (see [below](#deriving-past-a-failed-pre-flight)). Refused with `--prod`. |
 
-One of them is required.
+`--dev` or `--prod` is required.
 
 ---
 
@@ -151,6 +152,17 @@ One of them is required.
 | 3. Feature readiness | Every prod feature is versioned, and on PyPI or tagged on the forge | `--prod` |
 
 `splent product:validate` shows the same checks without deriving.
+
+### Deriving past a failed pre-flight
+{: #deriving-past-a-failed-pre-flight }
+
+A product that needs a change of its line's model, before the model is published, fails the pre-flight, and up to CLI 1.44 the only way on was to run each step of the pipeline by hand. `--dev --skip-validate` derives it all the same: the checks run and print their findings, a warning says the product is not a valid product of its line as it stands, and the pipeline goes on. The port check still stops it. A production derivation is always a valid product, so `--prod --skip-validate` is refused. Check the change of the model first with [`product:validate --model`](/cli/product/validate#a-candidate-pyproject-or-model), and publish it before any release: the product's CI runs the same validation.
+
+```
+  WARNING  --skip-validate: the checks above failed and the derivation goes on.
+           filehub_splent is NOT a valid product of its line as it stands. Development only:
+           fix the selection or publish the model before any release, as its CI will refuse it.
+```
 
 ### Port check
 {: #port-check }

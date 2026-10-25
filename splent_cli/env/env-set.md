@@ -36,7 +36,7 @@ Without a subcommand or `--wizard`, `splent env:set` does nothing and prints not
 | `forge` | Username and access token (hidden) for the forge the workspace uses | `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN`, or `GITHUB_USER` and `GITHUB_TOKEN` when `SPLENT_FORGE_HOST=github.com` |
 | `pypi` | PyPI token (hidden) | `TWINE_USERNAME=__token__`, `TWINE_PASSWORD` |
 
-`github` is a hidden alias of `forge`. The forge commands read `SPLENT_FORGE_TOKEN` first, and `feature:release`, `product:release`, `check:pypi` and `check:env` read the PyPI token from `TWINE_PASSWORD` (or `PYPI_PASSWORD`).
+`github` is a hidden alias of `forge`. The subcommands exist under `env:set` only: up to CLI 1.44 they were top-level commands too (forge, pypi and github, with no namespace), which nothing called. The forge commands read `SPLENT_FORGE_TOKEN` first, and `feature:release`, `product:release`, `check:pypi` and `check:env` read the PyPI token from `TWINE_PASSWORD` (or `PYPI_PASSWORD`).
 
 ---
 

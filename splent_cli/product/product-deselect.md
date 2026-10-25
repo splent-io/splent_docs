@@ -41,7 +41,9 @@ eval "$(splent product:deselect --shell)"
 | `product:create` | Creates a new product |
 | `spl:create` | Creates a new SPL |
 | `spl:list` | Lists SPLs |
-| `spl:features`, `spl:deps`, `spl:configurations`, `spl:fetch`, `spl:info`, `spl:publish` and the like | Query and maintain SPL models |
+| `spl:features`, `spl:deps`, `spl:configurations`, `spl:fetch`, `spl:info` and the like | Query and maintain SPL models |
+
+[`spl:publish`](/cli/spl/publish) is not one of them: it runs with a product selected too, since CLI 1.45.
 
 [`product:test --product <name>`](/cli/product/test) works in both modes, so you can test another product without deselecting.
 
