@@ -17,7 +17,7 @@ Deletes feature entries from the cache, all of them or those of one namespace or
 ## Example
 
 ```
-splent cache:clear --feature splent_feature_auth@v1.0.0
+splent cache:clear --feature splent_feature_notes@v1.0.0
 ```
 
 ## Options
@@ -25,7 +25,7 @@ splent cache:clear --feature splent_feature_auth@v1.0.0
 | Option | Description |
 |--------|-------------|
 | `--namespace NAMESPACE` | Only this namespace, such as `splent_io`. `splent-io` and `splent_io` are the same namespace. |
-| `--feature FEATURE` | Only this feature. A bare name (`splent_feature_auth`) takes the editable entry and every version, `name@version` takes that version, and `namespace/name[@version]` limits it to one namespace. |
+| `--feature FEATURE` | Only this feature. A bare name (`splent_feature_notes`) takes the editable entry and every version, `name@version` takes that version, and `namespace/name[@version]` limits it to one namespace. |
 | `--yes` | Do not ask for confirmation. |
 
 An empty value or a path such as `..` in either option is a usage error (exit 2).
@@ -38,10 +38,10 @@ An empty value or a path such as `..` in either option is a usage error (exit 2)
 |---|---|
 | (none) | The whole `.splent_cache/features/` |
 | `--namespace splent_io` | Everything under `splent_io/` |
-| `--feature splent_feature_auth` | `splent_feature_auth` and every `splent_feature_auth@<version>`, in every namespace |
-| `--feature splent_feature_auth@v1.2.0` | `splent_feature_auth@v1.2.0` only, in every namespace |
-| `--feature splent-io/splent_feature_auth` | `splent_feature_auth` and every version, under `splent_io/` only |
-| `--namespace splent_io --feature splent_feature_auth` | The same, under `splent_io/` only |
+| `--feature splent_feature_notes` | `splent_feature_notes` and every `splent_feature_notes@<version>`, in every namespace |
+| `--feature splent_feature_notes@v1.2.0` | `splent_feature_notes@v1.2.0` only, in every namespace |
+| `--feature splent-io/splent_feature_notes` | `splent_feature_notes` and every version, under `splent_io/` only |
+| `--namespace splent_io --feature splent_feature_notes` | The same, under `splent_io/` only |
 
 A `--feature` that names a namespace other than `--namespace` is a usage error.
 

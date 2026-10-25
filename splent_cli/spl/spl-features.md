@@ -17,20 +17,20 @@ Lists every feature of an SPL's UVL model, sorted, with the root marked `(root)`
 ## Example
 
 ```
-$ splent spl:features sample_splent_spl
+$ splent spl:features my_spl
 
 SPL features
-SPL      : sample_splent_spl
-UVL      : /workspace/.splent_cache/spls/sample_splent_spl@<version>/sample_splent_spl.uvl
+SPL      : my_spl
+UVL      : /workspace/.splent_cache/spls/my_spl@<version>/my_spl.uvl
 Features : <n>
 
-- admin
-- auth
-- confirmemail
+- cache
+- followers
+- landing
 ...
-- reset
-- sample_splent_spl  (root)
-- session_filesystem
+- my_spl  (root)
+- notes
+- reports
 ...
 ```
 

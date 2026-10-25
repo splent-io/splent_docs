@@ -10,7 +10,7 @@ nav_order: 4
 # clear:uploads
 {: .no_toc }
 
-Empties the directory where the active product's app keeps the files it serves behind an access check, `PROTECTED_UPLOADS_DIR`. That is where the hub's files live: hubfile and dataset write under it, and media keeps its restricted files there. The directory itself stays, and the public files under `static/` are not touched. [`db:reset`](/cli/database/reset) and [`product:clean`](/cli/product/clean) run it too.
+Empties the directory where the active product's app keeps the files it serves behind an access check, `PROTECTED_UPLOADS_DIR`. That is where features keep the files only some accounts may read. The directory itself stays, and the public files under `static/` are not touched. [`db:reset`](/cli/database/reset) and [`product:clean`](/cli/product/clean) run it too.
 
 ---
 
@@ -23,7 +23,7 @@ splent clear:uploads
 It names the directory and asks first, since nothing it deletes can be recovered.
 
 ```
-Delete every file in /workspace/uvlhub_splent/src/instance/protected_uploads? The datasets and documents the app serves from it cannot be recovered. [y/N]:
+Delete every file in /workspace/my_product/src/instance/protected_uploads? The datasets and documents the app serves from it cannot be recovered. [y/N]:
 ```
 
 ```
@@ -72,7 +72,7 @@ Before deleting anything it refuses a path that is relative, the root, a system 
 
 - **`--dev` and `--prod` together.** Refused with `Cannot specify both --dev and --prod.`
 - **Symlinks inside the directory** are removed, never followed.
-- **A CLI before 1.37.0** emptied `src/<product>/static/uploads`, where no hub file lives, so `db:reset` dropped the rows of every dataset and left their files behind.
+- **A CLI before 1.37.0** emptied `src/<product>/static/uploads`, where no protected file lives, so `db:reset` dropped the rows and left their files behind.
 
 ## Requirements
 

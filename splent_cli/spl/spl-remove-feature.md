@@ -17,10 +17,10 @@ Removes a feature from an SPL model together with every constraint that names it
 ## Example
 
 ```
-$ splent spl:remove-feature sample_splent_spl mailhog
+$ splent spl:remove-feature my_spl followers
 
-  Removed 'mailhog' from sample_splent_spl.
-     dropped constraint: mailhog => mail
+  Removed 'followers' from my_spl.
+     dropped constraint: followers => mailer
 ```
 
 ## Options
@@ -48,21 +48,21 @@ Nothing is asked. Once the checks pass, the feature is removed.
 
 - **Something depends on the feature.**
   ```
-  $ splent spl:remove-feature sample_splent_spl mail
-    mail cannot be removed: confirmemail, mailhog, reset depend on it.
+  $ splent spl:remove-feature my_spl mailer
+    mailer cannot be removed: digest, followers depend on it.
     Remove those first, or pass --force to drop their constraints along with it.
   ```
-- **A compound constraint names it.** In a model `my_spl` that declares `notes => auth & profile`, removing `profile` is refused the same way. When simple dependents exist too, they come first and the second line reads `  <feature> is also named in these constraints.` (or `this constraint` for one).
+- **A compound constraint names it.** In a model `my_spl` that declares `digest => mailer & notes`, removing `notes` is refused the same way. When simple dependents exist too, they come first and the second line reads `  <feature> is also named in these constraints.` (or `this constraint` for one).
   ```
-  $ splent spl:remove-feature my_spl profile
-    profile cannot be removed: it is named in this constraint.
-       notes => auth & profile
+  $ splent spl:remove-feature my_spl notes
+    notes cannot be removed: it is named in this constraint.
+       digest => mailer & notes
     Remove those first, or pass --force to drop their constraints along with it.
   ```
-- **It has child features.** Refused even with `--force`. In `my_spl`, where `editions` is declared under `events`, removing `events` gives this.
+- **It has child features.** Refused even with `--force`. In `my_spl`, where `collections` is declared under `shop`, removing `shop` gives this.
   ```
-  $ splent spl:remove-feature my_spl events
-    events cannot be removed: it has child features (editions).
+  $ splent spl:remove-feature my_spl shop
+    shop cannot be removed: it has child features (collections).
     Remove those first.
   ```
 

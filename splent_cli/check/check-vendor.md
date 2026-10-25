@@ -25,12 +25,12 @@ splent check:vendor --all    # every file, not the first ten of each place
 ```
   check:vendor  my_first_app
   ------------------------------------------------------------
-  splent_feature_explore@v0.1.1  (src/)
-    ✗ splent_io/splent_feature_explore/assets/js/header_search.js:2  ki-duotone, data-kt- (6 matches)
-    ✗ splent_io/splent_feature_explore/hooks.py:21  ki-duotone (1 match)
-    ✗ splent_io/splent_feature_explore/templates/explore/index.html:26  ki-duotone, data-kt- (10 matches)
-  splent_feature_rating@v0.1.0  (src/)
-    ✗ splent_io/splent_feature_rating/templates/rating/_rating_widget.html:10  ki-duotone (4 matches)
+  splent_feature_reports@v0.1.1  (src/)
+    ✗ splent_io/splent_feature_reports/assets/js/charts.js:2  ki-duotone, data-kt- (6 matches)
+    ✗ splent_io/splent_feature_reports/hooks.py:21  ki-duotone (1 match)
+    ✗ splent_io/splent_feature_reports/templates/reports/index.html:26  ki-duotone, data-kt- (10 matches)
+  splent_feature_reviews@v0.1.0  (src/)
+    ✗ splent_io/splent_feature_reviews/templates/reviews/_review_widget.html:10  ki-duotone (4 matches)
 
   ✗ 4 files with Keenthemes code, in 2 features
     Replace it with Bootstrap, feather icons or code of your own. In a feature, that takes a release the product then pins.

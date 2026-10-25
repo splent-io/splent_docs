@@ -22,8 +22,8 @@ splent cache:prune
 
 ```
 Orphaned entries to remove (2):
-  - splent_io/splent_feature_auth@v1.0.0
-  - splent_io/splent_feature_redis@v1.0.0
+  - splent_io/splent_feature_notes@v1.0.0
+  - splent_io/splent_feature_cache@v1.0.0
 
 Remove all of the above? [y/N]:
 ```
@@ -52,7 +52,7 @@ Remove all of the above? [y/N]:
     - <dir>/pyproject.toml (<error>)
      Every entry they pin would look orphaned. Fix them and run cache:prune again. Nothing was deleted.
   ```
-- **A fork under another namespace.** `alice/splent_feature_auth@v1.2.7` is pruned when products only pin `splent-io/splent_feature_auth@v1.2.7`. A reference without a namespace belongs to `splent_io`.
+- **A fork under another namespace.** `alice/splent_feature_notes@v1.2.7` is pruned when products only pin `splent-io/splent_feature_notes@v1.2.7`. A reference without a namespace belongs to `splent_io`.
 
 {: .warning }
 A deleted entry cannot be recovered locally. [`feature:clone`](/cli/feature/clone), or [`product:resolve`](/cli/product/resolve) for everything a product declares, downloads it again from the forge.

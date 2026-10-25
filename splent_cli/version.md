@@ -30,9 +30,9 @@ SPLENT workspace snapshot
 
   Features declared in pyproject:
   ├── splent_feature_notes             editable            ✔ workspace root
-  ├── splent_feature_auth              @v1.5.8             ✔ in cache
-  ├── splent_feature_public            @v1.6.1             ✔ in cache
-  └── splent_feature_session_filesystem editable            ✔ workspace root
+  ├── splent_feature_shop              @v1.5.8             ✔ in cache
+  ├── splent_feature_landing           @v1.6.1             ✔ in cache
+  └── splent_feature_sessions_on_disk  editable            ✔ workspace root
 ────────────────────────────────────────────────────────
   Fingerprint  7c2e91af
 ```
@@ -66,10 +66,10 @@ splent version --json
       "ref": "splent-io/splent_feature_notes"
     },
     {
-      "name": "splent_feature_auth",
+      "name": "splent_feature_shop",
       "version": "v1.5.8",
       "location": "cache",
-      "ref": "splent-io/splent_feature_auth@v1.5.8"
+      "ref": "splent-io/splent_feature_shop@v1.5.8"
     }
   ],
   "warning": null,

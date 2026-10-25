@@ -21,12 +21,12 @@ splent check:features
 ```
 
 ```
-  splent_io/splent_feature_auth@v1.2.7
+  splent_io/splent_feature_notes@v1.2.7
   [✔] Found in cache
   [✔] Symlink OK (relative)
   [✔] Installed in the product container (active)
 
-  splent_io/splent_feature_profile
+  splent_io/splent_feature_reports
   [✔] Found in workspace root
   [✔] Symlink OK (relative)
   [⚠] Not installed yet (product:derive installs it)

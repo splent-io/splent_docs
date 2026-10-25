@@ -39,10 +39,10 @@ The cache commands inspect and clean `.splent_cache/features/`, where every pinn
   <rect x="290" y="36" width="240" height="264" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="306" y="62" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">.splent_cache/features/</text>
   <rect x="306" y="84" width="208" height="80" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <text x="320" y="118" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_auth@v1.2.7</text>
+  <text x="320" y="118" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_notes@v1.2.7</text>
   <text x="320" y="140" font-size="12" fill="var(--fg-muted)">in use, cache:prune keeps it</text>
   <rect x="306" y="204" width="208" height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7" stroke-dasharray="5 4"/>
-  <text x="320" y="238" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_auth@v1.0.0</text>
+  <text x="320" y="238" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent_feature_notes@v1.0.0</text>
   <text x="320" y="260" font-size="12" fill="var(--fg-muted)">orphan, no product pins it</text>
 
   <text x="560" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">COMMANDS</text>

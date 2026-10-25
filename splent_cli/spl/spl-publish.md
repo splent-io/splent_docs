@@ -77,20 +77,20 @@ Publishes the UVL model of an SPL **through the marketplace** and records the DO
 ## Example
 
 ```
-splent spl:publish cms_spl
+splent spl:publish my_spl
 
-  Publishing cms_spl to https://marketplace.splent.io
+  Publishing my_spl to https://marketplace.splent.io
 
   Release 3 accepted. Minting its DOI, which usually takes a minute or two.
   Still minting (30s).
-  DOI         10.5281/zenodo.21610307
-  Concept DOI 10.5281/zenodo.21610306
+  DOI         10.5281/zenodo.10000003
+  Concept DOI 10.5281/zenodo.10000001
   Version     v3
-  File        cms_spl.uvl
+  File        my_spl.uvl
   Checked     the published file matches the model that was sent
-  Recorded    /workspace/splent_spl_cms/metadata.toml
+  Recorded    /workspace/splent_spl_my/metadata.toml
 
-  'cms_spl' published (DOI 10.5281/zenodo.21610307).
+  'my_spl' published (DOI 10.5281/zenodo.10000003).
 ```
 
 Run it with `--dry-run` first to see the model it picked, the registry it resolved and whether you are logged in.
@@ -121,7 +121,7 @@ Reading a model needs no account. [`spl:fetch`](/cli/spl/fetch) downloads it fro
 
 | The marketplace sees | What it does |
 |----------------------|--------------|
-| A line it has never seen | Creates a dataset and mints a DOI |
+| A line it has never seen | Creates the line on UVLHub and mints a DOI |
 | A line it knows | Publishes a new version of the DOI it holds |
 | Bytes it has already published | Answers with that DOI, reported as `idempotent` |
 
@@ -153,7 +153,7 @@ Nothing local is written until the release is published, so stopping early loses
 
 ### When a mint loses track
 
-If UVLHub does not answer the minting call, or the marketplace restarts during it, nobody knows whether a DOI exists. The marketplace does not send the model again. It walks the versions of the line's dataset on UVLHub, downloads every DOI it has not recorded, and settles the release as published only when the served bytes hash to the bytes you sent. It looks again each time somebody asks about the release (at most once a minute) and each time the same model is sent. An administrator can reconcile every such release at once with `splent feature:spl_registry reconcile`, the command of the marketplace's [splent_feature_spl_registry](https://git.splent.io/splent-io/splent_feature_spl_registry).
+If UVLHub does not answer the minting call, or the marketplace restarts during it, nobody knows whether a DOI exists. The marketplace does not send the model again. It walks the versions of the line on UVLHub, downloads every DOI it has not recorded, and settles the release as published only when the served bytes hash to the bytes you sent. It looks again each time somebody asks about the release (at most once a minute) and each time the same model is sent. An administrator of the marketplace can reconcile every such release at once.
 
 ---
 
@@ -167,15 +167,15 @@ When neither exists, the command lists every path it looked in and stops.
 Only `spl:publish` needs the file named exactly `<spl>.uvl`. Every other `spl:*` command and product derivation accept any `*.uvl` in the working copy. A working copy whose model has another name is refused before any network call, `--dry-run` included, with exit code 1.
 
 ```
-  No cms_spl.uvl in the working copy /workspace/splent_spl_cms.
-     Found cms.uvl.
-     Rename the model to cms_spl.uvl to publish it. While a working copy exists it is what gets published, never the cache.
+  No my_spl.uvl in the working copy /workspace/splent_spl_my.
+     Found model.uvl.
+     Rename the model to my_spl.uvl to publish it. While a working copy exists it is what gets published, never the cache.
 ```
 
 With no `*.uvl` at all, the second and third lines are replaced by this one.
 
 ```
-     Put the model there as cms_spl.uvl. While a working copy exists the cache is never published.
+     Put the model there as my_spl.uvl. While a working copy exists the cache is never published.
 ```
 
 ---
@@ -197,9 +197,9 @@ Every product keeps deriving from the version it pins. The command ends by namin
 
 ```
   Products pinning this model, none of them updated here:
-    innosoft_app  v2
-    diversolab_app  v2
-  Move one forward with: SPLENT_APP=<product> splent spl:pin cms_spl
+    my_product  v2
+    my_other_product  v2
+  Move one forward with: SPLENT_APP=<product> splent spl:pin my_spl
 ```
 
 `SPLENT_APP=<product>` names the product for that one command, see [Another product for one command](/cli/product/select#another-product-for-one-command).
@@ -227,11 +227,11 @@ The last step asks the forge to run the index build workflow, `build-index.yml` 
 | Upload sent, no answer within 60 seconds | Not reported as unreachable, since the release may have completed. Publishing again is safe |
 
 ```
-  The DOI could not be recorded in /workspace/splent_spl_cms/metadata.toml (<reason>).
+  The DOI could not be recorded in /workspace/splent_spl_my/metadata.toml (<reason>).
      Record it by hand under [spl.uvl] in that file.
-       doi = "10.5281/zenodo.21610307"
-       file = "cms_spl.uvl"
-       concept_doi = "10.5281/zenodo.21610306"
+       doi = "10.5281/zenodo.10000003"
+       file = "my_spl.uvl"
+       concept_doi = "10.5281/zenodo.10000001"
        version = "v3"
 ```
 
@@ -239,7 +239,7 @@ The `concept_doi` and `version` lines appear only when the marketplace reported 
 
 ```
   Unexpected marketplace error (no status).
-  The upload of cms_spl was sent to the marketplace at https://marketplace.splent.io but no answer came back within 60 seconds. The release may have completed. Publishing the same model again is safe. The marketplace answers it with the DOI it minted and never mints a second one.
+  The upload of my_spl was sent to the marketplace at https://marketplace.splent.io but no answer came back within 60 seconds. The release may have completed. Publishing the same model again is safe. The marketplace answers it with the DOI it minted and never mints a second one.
   Retry the command, and report it if it happens again.
 ```
 
@@ -249,7 +249,7 @@ The marketplace publishes on one UVLHub key for everybody, so it counts releases
 
 ```
   The marketplace's publishing quota is spent.
-  'openhubs_spl' has had as many releases as it can in 24 hours.
+  'my_spl' has had as many releases as it can in 24 hours.
   The next release can go at the latest in about 24 hours, when the oldest release it counts leaves its window.
   Nothing was published, and nothing is wrong with your sign-in: the quota counts
   releases, not attempts to sign in.

@@ -31,38 +31,38 @@ splent check:product
 
   Variable                        Feature(s)                 Source          Status
   ------------------------------  -------------------------  --------------  ----------
-  CONFIRM_EMAIL_SALT              confirmemail               inject_config   ✔
-  CONFIRM_EMAIL_TOKEN_MAX_AGE     confirmemail               inject_config   ✔
-  MAIL_DEFAULT_SENDER             mail, mailhog              docker/.env     ✔
-  MAIL_PASSWORD                   mail                       inject_config   ✔
-  MAIL_PORT                       mail                       inject_config   ✔
-  MAIL_HOST                       mail                       inject_config   ✔
-  REDIS_URL                       redis, session_redis       docker/.env     ✔
+  FOLLOWERS_DIGEST_HOUR           followers                  inject_config   ✔
+  FOLLOWERS_MAX_PER_DAY           followers                  inject_config   ✔
+  MAIL_DEFAULT_SENDER             mailer, mailcatcher        docker/.env     ✔
+  MAIL_PASSWORD                   mailer                     inject_config   ✔
+  MAIL_PORT                       mailer                     inject_config   ✔
+  MAIL_HOST                       mailer                     inject_config   ✔
+  REDIS_URL                       cache, sessions_in_cache   docker/.env     ✔
 
   Symlinks
 
   Feature                    Status
   -------------------------  ----------
-  admin                      ✔
-  auth@v1.5.3                ✔
-  mail                       ✔
+  dashboard                  ✔
+  notes@v1.5.3               ✔
+  mailer                     ✔
   ...
 
   Config Overwrites
 
   Key                        Set by                     Overwritten by
   -------------------------  -------------------------  -------------------------
-  MAIL_PORT                  mail                       mailhog
-  MAIL_HOST                  mail                       mailhog
-  MAIL_USE_TLS               mail                       mailhog
+  MAIL_PORT                  mailer                     mailcatcher
+  MAIL_HOST                  mailer                     mailcatcher
+  MAIL_USE_TLS               mailer                     mailcatcher
 
   Blueprints
 
   Blueprint             Feature
   --------------------  -------------------------
-  admin_bp              admin
-  auth_bp               auth
-  mail_bp               mail
+  dashboard_bp          dashboard
+  notes_bp              notes
+  mailer_bp             mailer
   ...
 
   5 passed, 3 warnings
@@ -75,9 +75,9 @@ splent check:product
 | Check | What it does |
 |-------|--------------|
 | Static links | Warns about every product template link to a file of `static/` that does not exist. See [below](#static-links) |
-| Env vars | Every variable a feature contract declares is set in `docker/.env` or injected by a feature's `inject_config`. A variable a refinement feature overwrites (mailhog over mail's SMTP settings) counts as set |
+| Env vars | Every variable a feature contract declares is set in `docker/.env` or injected by a feature's `inject_config`. A variable a refinement feature overwrites (a mail catcher over a mailer's SMTP settings) counts as set |
 | Symlinks | Every link in `<product>/features/` resolves |
-| Config overwrites | Which feature's config key another feature overwrites, such as mailhog over mail's `MAIL_HOST` |
+| Config overwrites | Which feature's config key another feature overwrites, such as a mail catcher over a mailer's `MAIL_HOST` |
 | Blueprints | The feature blueprints registered in the Flask app |
 
 A feature `pyproject.toml` that cannot be parsed counts as a failure, reported as `✖  <path> is not valid TOML: <error>` (or `could not be read: <error>`), and the other features are still checked.

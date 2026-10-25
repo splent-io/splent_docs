@@ -17,26 +17,26 @@ Records, by DOI, which SPL model the active product derives from, in the product
 ## Example
 
 ```
-splent spl:pin cms_spl
+splent spl:pin my_spl
 
-  innosoft_app now pins cms_spl
-    was          v2 (10.5281/zenodo.21610290)
-    doi          10.5281/zenodo.21610307
-    concept doi  10.5281/zenodo.21610306
+  my_product now pins my_spl
+    was          v2 (10.5281/zenodo.10000002)
+    doi          10.5281/zenodo.10000003
+    concept doi  10.5281/zenodo.10000001
     version      v3
-    recorded in  /workspace/innosoft_app/pyproject.toml
+    recorded in  /workspace/my_product/pyproject.toml
 ```
 
 The `was` line appears only when the DOI changes. The product's `pyproject.toml` now holds this.
 
 ```toml
 [tool.splent]
-spl = "cms_spl"
+spl = "my_spl"
 
 [tool.splent.spl_model]
 mirror = "uvlhub.io"
-doi = "10.5281/zenodo.21610307"
-concept_doi = "10.5281/zenodo.21610306"
+doi = "10.5281/zenodo.10000003"
+concept_doi = "10.5281/zenodo.10000001"
 version = "v3"
 ```
 
@@ -68,22 +68,22 @@ A `file` key is written whenever the pin carries one, the model's file name on U
 
 - **The product pins a newer model.** The pin stays, the command says so and exits 0, then prints the usual summary with the kept pin.
   ```
-    'innosoft_app' already pins cms_spl v4 (10.5281/zenodo.21610400), newer than the v3 (10.5281/zenodo.21610307) this workspace holds. Keeping it.
+    'my_product' already pins my_spl v4 (10.5281/zenodo.10000004), newer than the v3 (10.5281/zenodo.10000003) this workspace holds. Keeping it.
 
-    innosoft_app now pins cms_spl
-      doi          10.5281/zenodo.21610400
-      concept doi  10.5281/zenodo.21610306
+    my_product now pins my_spl
+      doi          10.5281/zenodo.10000004
+      concept doi  10.5281/zenodo.10000001
       version      v4
-      recorded in  /workspace/innosoft_app/pyproject.toml
+      recorded in  /workspace/my_product/pyproject.toml
   ```
 - **Nothing shows which is newer.** It refuses, prints both and writes nothing.
   ```
-  Error: 'innosoft_app' pins cms_spl draft (10.5281/zenodo.21610400), and this workspace holds v3 (10.5281/zenodo.21610307). Nothing shows the workspace model is newer, so nothing was written.
-    To pin it anyway, name the DOI: splent spl:pin cms_spl --doi 10.5281/zenodo.21610307
+  Error: 'my_product' pins my_spl draft (10.5281/zenodo.10000004), and this workspace holds v3 (10.5281/zenodo.10000003). Nothing shows the workspace model is newer, so nothing was written.
+    To pin it anyway, name the DOI: splent spl:pin my_spl --doi 10.5281/zenodo.10000003
   ```
 - **The product declares another SPL.**
   ```
-  Error: 'innosoft_app' declares the SPL 'cms_spl', not 'web_spl'. Nothing was written.
+  Error: 'my_product' declares the SPL 'my_spl', not 'web_spl'. Nothing was written.
     To move the product to 'web_spl', pass --switch: splent spl:pin web_spl --switch --doi <DOI>
   ```
 - **Nothing records a DOI yet.** The pin is written with a warning. That is fine while you author the model locally, but a clone of the product cannot resolve it.

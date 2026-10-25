@@ -23,14 +23,14 @@ splent cache:usage
 ```
 Feature usage across 3 feature(s):
 
-  splent_feature_auth@v1.2.7
+  splent_feature_notes@v1.2.7
     └── sample_splent_app
 
-  splent_feature_redis@v1.2.7
+  splent_feature_cache@v1.2.7
     ├── sample_splent_app
     └── another_product
 
-  splent_feature_mail@v1.2.7
+  splent_feature_mailer@v1.2.7
     └── sample_splent_app
 ```
 
@@ -38,4 +38,4 @@ Feature usage across 3 feature(s):
 
 | Option | Description |
 |--------|-------------|
-| `--feature TEXT` | Only the features whose name contains this text, ignoring case, as in `--feature auth`. |
+| `--feature TEXT` | Only the features whose name contains this text, ignoring case, as in `--feature notes`. |

@@ -21,21 +21,21 @@ splent check:releases
 
   Release channels for 24 package(s)
   ------------------------------------------------------------------
-  [OK] splent_feature_auth: 12 version(s) on both channels
-  [X] splent_feature_team
+  [OK] splent_feature_shop: 12 version(s) on both channels
+  [X] splent_feature_recipes
       1 tag(s) not on PyPI: v0.2.1
-  [!] splent_feature_media: the forge is rate limiting this token
+  [!] splent_feature_gallery: the forge is rate limiting this token
   [.] splent_feature_notes: never released
 
   ------------------------------------------------------------------
   1 package(s) tagged but not on PyPI
-    splent_feature_team  v0.2.1
+    splent_feature_recipes  v0.2.1
 
   Finish the newest one of each without bumping the version with
-    splent release:resume splent_feature_team
+    splent release:resume splent_feature_recipes
 
   1 package(s) could NOT be checked, so this report does not cover them
-    splent_feature_media  the forge is rate limiting this token
+    splent_feature_gallery  the forge is rate limiting this token
   Not knowing is not the same as being in sync. Fix the access and run this again.
 ```
 

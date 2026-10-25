@@ -23,7 +23,7 @@ Without flags, `feature:test` runs unit, integration and functional. E2E and loa
 
 ```bash
 splent feature:test                      # All features, default levels
-splent feature:test auth --unit          # Unit tests for auth only
+splent feature:test notes --unit         # Unit tests for notes only
 splent feature:test --integration -v     # Integration tests, verbose
 splent feature:test -k test_login        # Keyword filter
 ```

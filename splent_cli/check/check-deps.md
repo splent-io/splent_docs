@@ -23,7 +23,7 @@ splent check:deps
 ```
   admin  (not in cache, skipped)
   [✔] auth — no cross-feature dependencies
-  [✔] profile imports auth  (allowed: profile => auth)
+  [✔] reports imports notes  (allowed: reports => notes)
   [✖] reset references (template) profile  UNDECLARED — no UVL constraint between reset and profile
 
   1 violation(s) found. Fix the code or update the UVL.

@@ -127,7 +127,7 @@ From the upload on, a failed step (the push of `main`, the tag, the forge releas
     splent release:resume <target> [flags]
 ```
 
-With `--no-pypi` the first publication is the push of `main`, so a failed push of `main` publishes nothing and is not a divergence. The printed command carries the run's `--no-pypi`, `--no-forge` or `--no-docker`, each once, for example `splent release:resume splent_feature_team --no-pypi`.
+With `--no-pypi` the first publication is the push of `main`, so a failed push of `main` publishes nothing and is not a divergence. The printed command carries the run's `--no-pypi`, `--no-forge` or `--no-docker`, each once, for example `splent release:resume splent_feature_recipes --no-pypi`.
 
 ### The version bump
 

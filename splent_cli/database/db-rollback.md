@@ -17,13 +17,13 @@ Rolls back a feature's migrations, the last one by default. The features that de
 ## Example
 
 ```
-splent db:rollback splent_feature_auth
+splent db:rollback splent_feature_notes
 ```
 
 ```
-  ⚠️  These features depend on splent_feature_auth and have applied migrations:
-     • splent_feature_notes
-     • splent_feature_profile
+  ⚠️  These features depend on splent_feature_notes and have applied migrations:
+     • splent_feature_reports
+     • splent_feature_notes_tags
 
   Roll back dependents first, then this feature? [y/N]:
 ```
@@ -41,7 +41,7 @@ splent db:rollback splent_feature_auth
 
 ## What it does
 
-1. Finds the dependents that have applied migrations. A dependent is a feature whose UVL constraint names the target (`notes => auth` makes `notes` a dependent of `auth`), or a refiner of the target, even when the UVL does not relate them. A dependent of a dependent does not count.
+1. Finds the dependents that have applied migrations. A dependent is a feature whose UVL constraint names the target (`reports => notes` makes `reports` a dependent of `notes`), or a refiner of the target, even when the UVL does not relate them. A dependent of a dependent does not count.
 2. Asks before rolling them back, unless `--cascade`.
 3. Rolls back the dependents, in the reverse of the order their constraints appear in the UVL file, with the refiners the UVL does not name first. Then the target.
 4. Moves the feature back to `installed` when it reaches base. A partial rollback leaves it `migrated`.

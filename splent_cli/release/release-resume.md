@@ -79,17 +79,17 @@ Finishes a release that reached some channels and not others, **without bumping 
 ## Example
 
 ```
-splent release:resume splent_feature_team
+splent release:resume splent_feature_recipes
 
-  Resuming splent-io/splent_feature_team v0.2.1
+  Resuming splent-io/splent_feature_recipes v0.2.1
   The version is read from pyproject.toml and is never bumped here.
 
   Release gate (channels)
-  forge    ready, v0.2.1 is tagged on splent-io/splent_feature_team, release missing
-  pypi     ready, credentials accepted, splent_feature_team exists so this is a new version
+  forge    ready, v0.2.1 is tagged on splent-io/splent_feature_recipes, release missing
+  pypi     ready, credentials accepted, splent_feature_recipes exists so this is a new version
 
   Missing
-    - build and upload splent_feature_team 0.2.1 to PyPI
+    - build and upload splent_feature_recipes 0.2.1 to PyPI
     - create the release for v0.2.1 on the forge
 
   Publish what is missing? [Y/n]
@@ -98,7 +98,7 @@ splent release:resume splent_feature_team
 A channel that cannot be finished in this run is listed under `Cannot be finished in this run`, below the Missing block. When nothing is missing, it says so and does nothing.
 
 ```
-  splent-io/splent_feature_team v0.2.1 is already complete on every channel it publishes to. Nothing to do.
+  splent-io/splent_feature_recipes v0.2.1 is already complete on every channel it publishes to. Nothing to do.
 ```
 
 ## Options
@@ -109,7 +109,7 @@ A channel that cannot be finished in this run is listed under `Cannot be finishe
 | `framework` or `splent_framework` | `splent_framework` |
 | `product` | The selected product |
 | `product:<name>` | The product in that workspace directory, whatever product is selected. The exact directory name, not a symlink. `product:release` prints this form |
-| A feature reference | `splent_feature_auth` or `splent-io/splent_feature_auth`. The namespace and the name are one path component each, as in [`feature:release`](/cli/feature/release#feature-reference) |
+| A feature reference | `splent_feature_notes` or `splent-io/splent_feature_notes`. The namespace and the name are one path component each, as in [`feature:release`](/cli/feature/release#feature-reference) |
 
 | Option | Description |
 |--------|-------------|

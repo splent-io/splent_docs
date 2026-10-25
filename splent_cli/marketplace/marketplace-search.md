@@ -18,18 +18,18 @@ Searches features in the marketplace index, or lists a forge organisation live. 
 
 ```
 splent marketplace:search
-splent marketplace:search auth
+splent marketplace:search notes
 splent marketplace:search --archetype service
-splent marketplace:search --provides MediaService
-splent marketplace:search --requires auth
+splent marketplace:search --provides GalleryService
+splent marketplace:search --requires notes
 splent marketplace:search --org my-org        # live listing of a forge org
 ```
 
 ```
-  Marketplace search — requires=auth
+  Marketplace search — requires=notes
   ────────────────────────────────────────────────────────────────────────
-  ● admin   1.1.0     full     Auto-generated CRUD admin panel for all product models
-    notes   0.0.1     full     Notes with title and body owned by the user
+  ● reports     1.1.0     full     Counts and charts of the product's notes
+    notes_tags  0.0.1     full     Tags on notes, and the notes of a tag
 
   2 feature(s) · index from cache · details: splent feature:info <name>
 ```
@@ -45,7 +45,7 @@ splent marketplace:search --org my-org        # live listing of a forge org
 | `--archetype` | Filter by archetype (`full`, `light`, `service`, `config`). |
 | `--tag` | Filter by contract tag. |
 | `--provides` | Filter by a provided route, service, model, hook or signal (exact name). |
-| `--requires` | Filter by a required feature's short name, such as `auth`. |
+| `--requires` | Filter by a required feature's short name, such as `notes`. |
 | `--refresh` | Fetch the index from `SPLENT_INDEX_URL` and replace the local copy. |
 | `--org` | Live mode. List this forge organisation instead of reading the index. |
 | `--all` | Live mode. Show every repository, not only those with `feature` in the name. |

@@ -19,7 +19,7 @@ End-to-end tests drive a real browser with Selenium against the running applicat
 
 ```
 splent feature:test --e2e
-splent feature:test auth --e2e
+splent feature:test notes --e2e
 ```
 
 A test gets the driver from a `browser` fixture and the base URL from the framework.

@@ -17,11 +17,11 @@ Lists every cache entry of one feature, editable and versioned, from `.splent_ca
 ## Example
 
 ```
-splent cache:versions splent_io/splent_feature_auth
+splent cache:versions splent_io/splent_feature_notes
 ```
 
 ```
-Cache entries for splent_io/splent_feature_auth:
+Cache entries for splent_io/splent_feature_notes:
   editable  (no version)
   @v1.0.0
   @v1.2.7
@@ -33,7 +33,7 @@ Versions are listed in semver order, so `v1.2.0` comes before `v1.10.0`.
 
 | Argument | Description |
 |----------|-------------|
-| `FEATURE` | `namespace/feature_name`, such as `splent_io/splent_feature_auth`. `splent-io/...` works too. |
+| `FEATURE` | `namespace/feature_name`, such as `splent_io/splent_feature_notes`. `splent-io/...` works too. |
 
 - A name without a namespace is refused with `❌ Use format: namespace/feature_name`, and so is an empty namespace or name, `.`, or one containing a slash, a backslash or `..`.
 - A version suffix is ignored with `ℹ️  Ignoring '@v1.0.0', cache:versions lists every cached version.`

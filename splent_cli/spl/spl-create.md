@@ -17,10 +17,10 @@ Starts a new SPL model in `splent_spl_<name>/`, at the workspace root next to th
 ## Example
 
 ```
-splent spl:create cms_spl
+splent spl:create my_spl
 ```
 
-The `_spl` suffix is dropped from the directory, so `cms_spl` is edited in `splent_spl_cms/`. A repository cloned as `splent_spl_cms_spl/` is found too.
+The `_spl` suffix is dropped from the directory, so `my_spl` is edited in `splent_spl_my/`. A repository cloned as `splent_spl_my_spl/` is found too.
 
 ---
 
@@ -38,7 +38,7 @@ A new model has no DOI, and everything works without one. [`spl:publish`](/cli/s
 
 - **An invalid name.** It must match `[a-z_][a-z0-9_]*` and not be a UVL keyword (`namespace`, `features`, `imports`, `include`, `constraints`, `as`, `mandatory`, `optional`, `alternative`, `or`, `cardinality`, `true`, `false`). It creates nothing and exits 1.
   ```
-    'CMS-spl' is not a valid SPL name. Use lowercase letters, digits and underscores, starting with a letter or underscore, for example cms_spl.
+    'My-spl' is not a valid SPL name. Use lowercase letters, digits and underscores, starting with a letter or underscore, for example my_spl.
   ```
 - **A line that already has a DOI**, from a product pin, the cache, a working copy or the sample line the CLI ships. An empty working copy would win over the cache for every product of the line, so it is refused.
   ```

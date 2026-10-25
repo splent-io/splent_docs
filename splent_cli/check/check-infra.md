@@ -44,7 +44,7 @@ splent check:infra
   [OK] 2 service(s) with health checks
 
   Volumes
-  [WARN] Volume 'redis_data' declared by multiple features: redis, session_redis
+  [WARN] Volume 'redis_data' declared by multiple features: cache, sessions_in_cache
 
   All passed with 1 warning(s) (8 checks OK).
 ```
@@ -75,7 +75,7 @@ Breaking these rules goes unnoticed with one product, and breaks the day a secon
 | Finding | Level |
 |---------|-------|
 | `container_name` set, which Compose does not prefix | Fail |
-| A host port published literally instead of through a `${..._HOST_PORT}` variable. The suggested variable comes from the short feature name without its version, `${ELASTICSEARCH_HOST_PORT}` for `splent_feature_elasticsearch@v1.2.3` | Fail |
+| A host port published literally instead of through a `${..._HOST_PORT}` variable. The suggested variable comes from the short feature name without its version, `${INDEXER_HOST_PORT}` for `splent_feature_indexer@v1.2.3` | Fail |
 | A port variable that does not end in `_HOST_PORT`, so [`product:env`](/cli/product/env) does not offset it | Warn |
 | A port variable with no default in `docker/.env.example`, or no `docker/.env.example` at all | Fail |
 | A writable bind mount to a host path, or a named volume not declared under top-level `volumes:` | Warn |

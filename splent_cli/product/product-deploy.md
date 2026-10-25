@@ -90,11 +90,7 @@ splent product:deploy
   done.
 ```
 
-Press Enter to take each suggested value. On the first deploy, create the first user.
-
-```bash
-splent feature:auth create-user admin@example.com --role admin
-```
+Press Enter to take each suggested value. On the first deploy, run the first steps the product's features ask for, such as a feature's own command that creates the first account (see [The CLI while production is deployed](#the-cli-while-production-is-deployed)).
 
 ## Options
 
@@ -164,19 +160,19 @@ The [optional settings](/foundations/sources-of-truth/env-files#optional-setting
 ### Behind a proxy
 {: #the-trusted-proxies-warning }
 
-Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies whose `X-Forwarded` values reach the app, each proxy adding one. Without it the app takes the proxy for the caller. Every visitor shares one address, so the login throttle counts them together, and the app does not see the `https` the proxy reports, so it builds `http://` links and leaves cookies without `Secure`. `0` says nothing is in front. The deploy never sets it for you, since trusting a proxy that is not there lets any client forge its address.
+Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies whose `X-Forwarded` values reach the app, each proxy adding one. Without it the app takes the proxy for the caller. Every visitor shares one address, so anything that counts per address counts them together, and the app does not see the `https` the proxy reports, so it builds `http://` links and leaves cookies without `Secure`. `0` says nothing is in front. The deploy never sets it for you, since trusting a proxy that is not there lets any client forge its address.
 
 | In front of the app | `SPLENT_TRUSTED_PROXIES` |
 |---------------------|--------------------------|
-| The [nginx feature](https://git.splent.io/splent-io/splent_feature_nginx), as the edge | `1` |
-| The nginx feature behind a TLS front on the host (nginx, Caddy, Traefik) | `1` |
-| A TLS front on the host that forwards to the app's port, without the nginx feature | `1` |
-| Several proxies, each adding its value to `X-Forwarded-For` and `X-Forwarded-Proto`, without the nginx feature | one per proxy |
+| A reverse-proxy feature of the product, as the edge | `1` |
+| That feature behind a TLS front on the host (nginx, Caddy, Traefik) | `1` |
+| A TLS front on the host that forwards to the app's port | `1` |
+| Several proxies, each adding its value to `X-Forwarded-For` and `X-Forwarded-Proto` | one per proxy |
 | Nothing | `0` |
 
-With the nginx feature the number stays `1` whatever is in front of nginx. From `splent_feature_nginx` 1.4.0, nginx is the only hop the app talks to: it decides with `NGINX_TRUSTED_PROXY_CIDRS` whether to believe the TLS front, and forwards one `X-Forwarded-For` (the client), one `X-Forwarded-Proto` and one `X-Forwarded-Host`. With `2` the app looks for two values in each header, finds one and ignores them all, so the links are `http://`, the cookies lack `Secure` and HSTS is never sent. The feature's README says how to set nginx behind a TLS front.
+A proxy feature that is the only hop the app talks to, and decides itself whether to believe the TLS front, forwards one `X-Forwarded-For` (the client), one `X-Forwarded-Proto` and one `X-Forwarded-Host`, so the number stays `1` whatever is in front of it. With `2` the app looks for two values in each header, finds one and ignores them all, so the links are `http://`, the cookies lack `Secure` and HSTS is never sent.
 
-The deploy reads whether the product deploys the nginx feature (`features` or `features_prod`) and says what to set, before the compose run and again at the end, while the value is unset, and, with the nginx feature, while it is above `1`.
+The deploy says what to set, before the compose run and again at the end, while the value is unset, and, when the product deploys the catalog's reverse-proxy feature (`features` or `features_prod`), while it is above `1`.
 
 ```
   SPLENT_TRUSTED_PROXIES is not set in deploy/.env, so the app believes no X-Forwarded header.
@@ -190,20 +186,20 @@ The deploy reads whether the product deploys the nginx feature (`features` or `f
   Change it in deploy/.env and run product:deploy again.
 ```
 
-An nginx feature older than v1.4.0 still adds the TLS front to `X-Forwarded-For`, so behind one the app takes the front for the client, and the deploy says to upgrade it. Without the nginx feature a number above `1` is left alone.
+An older release of that feature still adds the TLS front to `X-Forwarded-For`, so behind one the app takes the front for the client, and the deploy says to upgrade it. Without that feature a number above `1` is left alone.
 
 ### One canonical host
 {: #one-canonical-host }
 
 A site reached by more than one name should answer by one, so that the links it mails, the OAuth callbacks and the addresses a search engine keeps all name the same host, and so that a forged `Host` never gets into a reset link. Three settings in `deploy/.env` do it.
 
-| Variable | Set by | Does |
-|----------|--------|------|
-| `NGINX_SERVER_NAME` | the [nginx feature](https://git.splent.io/splent-io/splent_feature_nginx) | The name nginx serves the site by. A `default_server` closes the connection of any other `Host` (444) |
-| `NGINX_REDIRECT_SERVER_NAMES` | the nginx feature, after 1.4.0 | The site's other names (the bare domain of a `www.` site), sent with a 301 to the first name of `NGINX_SERVER_NAME`, path and query included |
+| Setting | Set by | Does |
+|---------|--------|------|
+| The names the proxy serves | the product's reverse-proxy feature | A `default_server` closes the connection of any other `Host` (444) |
+| The site's other names | the same feature | The bare domain of a `www.` site, say, sent with a 301 to the first name served, path and query included |
 | `SERVER_NAME` | the product | The public host in the app. Flask builds every absolute link with it, inside a request too |
 
-nginx forwards the `Host` the request matched, never an `X-Forwarded-Host` a client sent through the TLS front, so the app only hears a name of `NGINX_SERVER_NAME`. The app can check again with Flask's `TRUSTED_HOSTS`: a request with any other `Host` gets a 400 and no page. Since Flask 3.1, `SERVER_NAME` no longer limits which hosts are routed, so it takes both. The framework sets neither, and a product sets them in the production class of its `config.py`. `uvlhub_splent` takes them from the environment, with `TRUSTED_HOSTS` defaulting to `SERVER_NAME` and `localhost`:
+A proxy that forwards the `Host` the request matched, never an `X-Forwarded-Host` a client sent through the TLS front, lets the app hear only a name it serves. The app can check again with Flask's `TRUSTED_HOSTS`: a request with any other `Host` gets a 400 and no page. Since Flask 3.1, `SERVER_NAME` no longer limits which hosts are routed, so it takes both. The framework sets neither, and a product sets them in the production class of its `config.py`, here from the environment, with `TRUSTED_HOSTS` defaulting to `SERVER_NAME` and `localhost`:
 
 ```python
 class ProductionConfig(BaseProd):
@@ -213,22 +209,14 @@ class ProductionConfig(BaseProd):
         self.TRUSTED_HOSTS = [self.SERVER_NAME, "localhost"]
 ```
 
-`/healthz` and `/readyz` are answered before Flask and take any `Host`, so Docker's healthcheck, the wait of `product:deploy` and the autodeploy agent, which all ask `/readyz`, are not affected. `/` is: with `TRUSTED_HOSTS` set it answers 400 to a request for `127.0.0.1`, which is why no probe asks it any more.
+`/healthz` and `/readyz` are answered before Flask and take any `Host`, so Docker's healthcheck, the wait of `product:deploy` and a deploy agent, which all ask `/readyz`, are not affected. `/` is: with `TRUSTED_HOSTS` set it answers 400 to a request for `127.0.0.1`, which is why no probe asks it any more.
 
 ### Backups
 {: #backups }
 
-[`splent_feature_backup`](https://git.splent.io/splent-io/splent_feature_backup) takes the backups a deployment needs to survive the loss of its host: a consistent `mariadb-dump` of the database and a tar of every storage root (`BACKUP_PATHS`, the protected uploads directory by default), with one stamp, each part encrypted with [age](https://age-encryption.org) to public keys whose private halves never reach the server, sent to a directory mounted from another machine or to an S3-compatible bucket (`BACKUP_DESTINATION`), and pruned by `BACKUP_RETENTION_DAYS`. Its commands run in the web container, as the app's user.
+A deployment that must survive the loss of its host needs a copy of the database and of every storage root on another machine. Taking it is a feature's job, or the host's, not the CLI's: a product selects a feature that dumps the database, archives the storage roots and sends both elsewhere, or the host runs a job of its own.
 
-```bash
-docker exec -u splent <product>_web_deploy splent feature:backup run --tag daily
-docker exec -u splent <product>_web_deploy splent feature:backup verify
-ssh <server> 'docker exec -i -u splent <product>_web_deploy splent feature:backup restore latest --identity-file -' < backup.key
-```
-
-`verify` checks every row that names a file (`BACKUP_VERIFY_FILES`, such as `Hubfile.get_full_path:size`) against the disk. `restore` is the drill: it restores into a scratch database and directory, runs the same check there, and removes both. Over the live database and files it takes `--live --yes`, in a one-off container of the web service with the web container stopped. A cron line on the host takes the daily backup, and the autodeploy agent takes one before every deploy. Elasticsearch is not backed up: it is derived from the database and the files, and is rebuilt after a restore.
-
-Every storage root has to be the target of a named volume, or its files live in the container's layer and go with it on the next deploy. The product's `docker-compose.prod.yml` gives the app the path from the same expression as the mount, so the two cannot disagree:
+Whatever takes them, every storage root has to be the target of a named volume, or its files live in the container's layer and go with it on the next deploy. The product's `docker-compose.prod.yml` gives the app the path from the same expression as the mount, so the two cannot disagree:
 
 ```yaml
 environment:
@@ -251,47 +239,16 @@ When the product's releases publish an image, the web service runs the `stable` 
 SPLENT_IMAGE=git.splent.io/my-org/my_first_app:stable
 ```
 
-`stable` moves only when [`product:release`](/cli/product/release#the-stable-tag) publishes, and the [autodeploy](/foundations/continuous-delivery#automatic-deployment) agent follows the same line. Change it to run another image. A product never released builds its image from the repository instead.
+`stable` moves only when [`product:release`](/cli/product/release#the-stable-tag) publishes, and a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) follows the same line. Change it to run another image. A product never released builds its image from the repository instead.
 
 Every deploy pulls a registry image first. A pull that fails stops the deploy before any container changes. For a private image, run `docker login <registry host>` on the host once, since the deploy never logs in itself. `--image REF` runs another image for one deploy. [`product:derive --prod`](/cli/product/derive) uses it to rehearse `<product>:latest`, the image `product:build` just made.
-
-### Failed logins
-{: #failed-logins }
-
-With the auth feature, failed logins are counted in the database, table `auth_throttle_failure`, so every worker and container shares the count. A caller over a budget gets the form again with status `429`. Three budgets are kept over one window.
-
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `AUTH_LOGIN_MAX_ATTEMPTS` | 10 | Failed logins from one address against one account in a window |
-| `AUTH_LOGIN_MAX_ACCOUNT_ATTEMPTS` | 50 | Failed logins against one account from every address in a window |
-| `AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS` | 200 | Failed logins from one address against every account in a window |
-| `AUTH_LOGIN_WINDOW_SECONDS` | 900 | The window all three are counted over, in seconds |
-
-The account budget is checked only after a wrong password, so a stranger cannot lock someone out, and `0` turns a budget off. Change a value in the product's `[tool.splent.config]`, then build and deploy, so every host gets it. A product where a whole campus shares one public address may want a higher `AUTH_LOGIN_MAX_ADDRESS_ATTEMPTS`.
-
-The table comes with the migration `auth0003_throttle` (auth v1.19.0), which the production container applies when it starts. In development run `splent db:upgrade`. Until the table exists, each worker counts on its own and the log says so once.
-
-### API tokens
-{: #api-tokens }
-
-The apikeys token endpoint, `POST /api/v1/auth/tokens`, is throttled the same way, with budgets of its own. A refusal is a JSON `429` with the code `rate_limited`.
-
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `APIKEYS_MAX_LOGIN_ATTEMPTS` | 5 | Failed attempts from one address against one account in a window |
-| `APIKEYS_MAX_ACCOUNT_ATTEMPTS` | 20 | Failed attempts against one account from every address in a window |
-| `APIKEYS_MAX_ADDRESS_ATTEMPTS` | 200 | Failed attempts from one address against every account in a window |
-| `APIKEYS_LOGIN_WINDOW_SECONDS` | 300 | The window, in seconds |
-| `APIKEYS_THROTTLE_MAX_KEYS` | 10000 | Counters one worker keeps while auth's table is missing |
-
-apikeys needs auth v1.19.0 or later.
 
 ---
 
 ## The CLI while production is deployed
 {: #the-cli-while-production-is-deployed }
 
-While the product is deployed, the CLI builds the production app. It reads `deploy/.env` and joins the bundle's network, so a feature's own commands work on the deployment, such as `splent feature:auth create-user`. Commands that rewrite or invent data, [`db:seed`](/cli/database/seed), [`db:reset`](/cli/database/reset) and [`db:rollback`](/cli/database/rollback), refuse to run against production.
+While the product is deployed, the CLI builds the production app. It reads `deploy/.env` and joins the bundle's network, so a feature's own commands work on the deployment, such as `splent feature:notes export-notes`. Commands that rewrite or invent data, [`db:seed`](/cli/database/seed), [`db:reset`](/cli/database/reset) and [`db:rollback`](/cli/database/rollback), refuse to run against production.
 
 `deploy/.env` and `deploy/.env.base` hold secrets, so they are written with mode 0600 and owned by the owner of `deploy/`, editable from the host.
 

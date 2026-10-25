@@ -21,9 +21,9 @@ splent spl:outdated
 
   spl:outdated
 
-  cms_spl
-  innosoft_app             pins v2, this workspace holds v3
-  diversolab_app           pins v3, up to date
+  my_spl
+  my_product               pins v2, this workspace holds v3
+  my_other_product         pins v3, up to date
 
   2 product(s) checked, 1 behind
   Only this workspace was consulted. Add --remote to ask UVLHub.

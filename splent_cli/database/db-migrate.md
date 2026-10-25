@@ -38,7 +38,7 @@ splent db:migrate splent_feature_notes --empty -m "backfill note titles"
 
 ## What it does
 
-1. Visits the features in the UVL dependency order that [`feature:order`](/cli/feature/order) shows, so `auth` comes before `profile` when the UVL says `profile => auth`, and a refiner after the feature it refines.
+1. Visits the features in the UVL dependency order that [`feature:order`](/cli/feature/order) shows, so `notes` comes before `reports` when the UVL says `reports => notes`, and a refiner after the feature it refines.
 2. Skips a pinned feature with a dimmed `skipping <feature> (pinned, ...)` line. Its migrations ship with its release.
 3. Runs `alembic revision --autogenerate` in the feature's `migrations/`, found through the product's `features/` links, or through `importlib` for a pip-installed feature.
 4. Deletes a generated script that has no schema change, so no stub with only `pass` piles up.

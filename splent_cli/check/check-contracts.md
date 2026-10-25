@@ -17,14 +17,14 @@ Checks that the feature contracts and the SPL's UVL constraints tell the same de
 ## Example
 
 ```
-splent check:contracts --spl cms_spl
+splent check:contracts --spl my_spl
 ```
 
 ```
-  check:contracts  cms_spl
+  check:contracts  my_spl
   ------------------------------------------------------------
-  ⚠  UVL says 'team => media' but team's contract does not require 'media'
-      fix: add "media" to requires.features_manual in splent_feature_team/pyproject.toml (preserved on regeneration), or confirm it is SPL-level policy
+  ⚠  UVL says 'recipes => gallery' but recipes's contract does not require 'gallery'
+      fix: add "gallery" to requires.features_manual in splent_feature_recipes/pyproject.toml (preserved on regeneration), or confirm it is SPL-level policy
 
   0 error(s), 1 warning(s).
 ```

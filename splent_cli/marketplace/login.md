@@ -109,7 +109,7 @@ Each is printed indented and followed by `  Pass a full URL with --registry, for
 | Account not activated yet | Accounts are created inactive until an administrator activates them. Your password is fine. |
 | Token expired or revoked | Run `splent login` to get a new one. |
 | Missing scope | The token is valid but not allowed to do that. |
-| HTTP 429 | The marketplace is rate limiting this client, for instance after too many wrong passwords (see [API tokens](/cli/product/deploy#api-tokens)), with its `Retry-After` when sent. Never reported as a credential problem. |
+| HTTP 429 | The marketplace is rate limiting this client, for instance after too many wrong passwords, with its `Retry-After` when sent. Never reported as a credential problem. |
 | Marketplace unreachable | The URL is quoted back, with the container and host URLs above. |
 | Publishing switched off | Reported apart from a server error, since retrying will not help. |
 

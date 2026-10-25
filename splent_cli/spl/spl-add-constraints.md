@@ -16,28 +16,28 @@ Compares what the features of a model import with the constraints the model decl
 
 ## Example
 
-The sample model declares `profile => auth`, so a fresh copy has nothing to add. This is the output after deleting that line from your working copy, with `splent_feature_profile` cloned at the workspace root.
+The model of `my_spl` declares `reports => notes`, so a fresh copy has nothing to add. This is the output after deleting that line from your working copy, with `splent_feature_reports` cloned at the workspace root.
 
 ```
-$ splent spl:add-constraints sample_splent_spl
+$ splent spl:add-constraints my_spl
 
   Found 1 missing constraint(s):
 
   ? UNDECLARED
-    profile imports auth, no UVL constraint exists
+    reports imports notes, no UVL constraint exists
 
-    Suggested constraint: profile => auth
+    Suggested constraint: reports => notes
 
     Action (add, skip, invert) [add]: add
-    Will add: profile => auth
+    Will add: reports => notes
 
   ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---  ---
 
-  Adding 1 constraint(s) to /workspace/splent_spl_sample_splent/sample_splent_spl.uvl:
-    + profile => auth
+  Adding 1 constraint(s) to /workspace/splent_spl_my/my_spl.uvl:
+    + reports => notes
 
   Write to UVL file? [Y/n]: y
-  UVL updated: /workspace/splent_spl_sample_splent/sample_splent_spl.uvl
+  UVL updated: /workspace/splent_spl_my/my_spl.uvl
 ```
 
 With nothing missing it prints `All cross-feature imports have matching UVL constraints.`

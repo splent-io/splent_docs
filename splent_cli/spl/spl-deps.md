@@ -17,28 +17,28 @@ Shows what a feature requires according to the UVL constraints of a model, or wi
 ## Example
 
 ```
-$ splent spl:deps profile sample_splent_spl
+$ splent spl:deps reports my_spl
 
 SPL deps
-SPL      : sample_splent_spl
-UVL      : /workspace/.splent_cache/spls/sample_splent_spl@<version>/sample_splent_spl.uvl
+SPL      : my_spl
+UVL      : /workspace/.splent_cache/spls/my_spl@<version>/my_spl.uvl
 Features : <n>
 
-Dependencies of 'profile' (features it requires):
-- auth
+Dependencies of 'reports' (features it requires):
+- notes
 ```
 
-What requires `auth`.
+What requires `notes`.
 
 ```
-splent spl:deps auth sample_splent_spl --reverse
+splent spl:deps notes my_spl --reverse
 ```
 
 ## Options
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature>` | The feature's name in the model, as constraints use it (`profile`), or its package (`splent_feature_profile`). |
+| `<feature>` | The feature's name in the model, as constraints use it (`reports`), or its package (`splent_feature_reports`). |
 | `<spl_name>` | The SPL. |
 | `--reverse` | Show which features require the given one. |
 
@@ -48,6 +48,6 @@ splent spl:deps auth sample_splent_spl --reverse
 
 - **A name the model does not have.** It exits 1. When no name is close, the second line reads `  List them with: splent spl:features <spl>`.
   ```
-    'profle' is not a feature of sample_splent_spl.
-    Did you mean profile?
+    'reprots' is not a feature of my_spl.
+    Did you mean reports?
   ```

@@ -19,17 +19,17 @@ The cache is a directory at `.splent_cache/features/` inside the workspace. It h
 ```
 .splent_cache/features/
 └── splent_io/
-    ├── splent_feature_auth@v1.0.0/    ← versioned snapshot (read-only)
-    ├── splent_feature_auth@v1.2.7/    ← versioned snapshot (read-only)
-    └── splent_feature_redis@v1.2.7/   ← versioned snapshot (read-only)
+    ├── splent_feature_notes@v1.0.0/   ← versioned snapshot (read-only)
+    ├── splent_feature_notes@v1.2.7/   ← versioned snapshot (read-only)
+    └── splent_feature_cache@v1.2.7/   ← versioned snapshot (read-only)
 ```
 
 Editable features live at the workspace root, alongside `splent_framework/` and `splent_cli/`.
 
 ```
 splent_workspace/
-├── splent_feature_auth/               ← editable (read-write, workspace root)
-├── splent_feature_profile/            ← editable (read-write, workspace root)
+├── splent_feature_notes/              ← editable (read-write, workspace root)
+├── splent_feature_reports/            ← editable (read-write, workspace root)
 ├── splent_framework/
 ├── splent_cli/
 ├── sample_splent_app/
@@ -71,9 +71,9 @@ The `cache:*` commands below manage `features/` only. They never touch
 
 ## Two kinds of features
 
-**Editable** features have no version suffix in `pyproject.toml` (e.g. `splent-io/splent_feature_auth`). They live at the workspace root as full git clones on the `main` branch. You edit code, commit, and push directly. Changes are reflected immediately without re-installing.
+**Editable** features have no version suffix in `pyproject.toml` (e.g. `splent-io/splent_feature_notes`). They live at the workspace root as full git clones on the `main` branch. You edit code, commit, and push directly. Changes are reflected immediately without re-installing.
 
-**Pinned** features have a version (e.g. `splent-io/splent_feature_auth@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. Their files lose their write bits after clone. The CLI keeps away from operations that would modify them. For example, `db:migrate` skips pinned features and tells you to run `feature:unlock`.
+**Pinned** features have a version (e.g. `splent-io/splent_feature_notes@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. Their files lose their write bits after clone. The CLI keeps away from operations that would modify them. For example, `db:migrate` skips pinned features and tells you to run `feature:unlock`.
 
 There are two transitions between modes.
 - **Pinned → editable**. `splent feature:unlock <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
@@ -89,10 +89,10 @@ Products reference features through relative symlinks in `{product}/features/{or
 
 ```
 # Pinned → cache
-features/splent_io/splent_feature_auth@v1.2.7 → ../../../.splent_cache/features/splent_io/splent_feature_auth@v1.2.7
+features/splent_io/splent_feature_notes@v1.2.7 → ../../../.splent_cache/features/splent_io/splent_feature_notes@v1.2.7
 
 # Editable → workspace root
-features/splent_io/splent_feature_auth → ../../../splent_feature_auth
+features/splent_io/splent_feature_notes → ../../../splent_feature_notes
 ```
 
 `product:resolve` creates and updates these symlinks automatically. If a cache entry or workspace root directory is deleted without going through the CLI, the symlink becomes broken. Cache cleanup commands handle this automatically.
@@ -101,7 +101,7 @@ features/splent_io/splent_feature_auth → ../../../splent_feature_auth
 
 ## What problems it solves
 
-**Reproducibility.** A product that declares `splent_feature_auth@v1.2.7` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
+**Reproducibility.** A product that declares `splent_feature_notes@v1.2.7` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
 
 **Speed.** Features are cloned once and reused. Running `product:resolve` on a machine that already has the cache is near-instant.
 

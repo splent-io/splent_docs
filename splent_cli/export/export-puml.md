@@ -91,29 +91,29 @@ It parses each feature's `models.py`.
 A feature that lists `models` under `[tool.splent.refinement.extends]`, each with a `target` model and a `mixin` class, has that mixin, looked up in its own `models.py`, merged into the target, so the diagram shows the composed model. An entry without `target` or `mixin`, or whose mixin is not found, is skipped.
 
 ```plantuml
-package "auth" <<Feature>> {
-  class User {
+package "notes" <<Feature>> {
+  class Notes {
     + id : int <<PK>>
-    + email : str? <<unique>>
-    + password : str
+    + title : str
+    + content : str?
     + created_at : datetime
-    + active : bool
+    + published : bool
     ..
-    + set_password()
-    + check_password()
+    + publish()
+    + summary()
   }
 }
 
-package "profile" <<Feature>> {
-  class UserProfile {
+package "reports" <<Feature>> {
+  class ReportEntry {
     + id : int <<PK>>
-    + user_id : int <<unique>>
-    + name : str
-    + surname : str
+    + note_id : int <<unique>>
+    + kind : str
+    + counted_at : datetime
   }
 }
 
-User "1" -- "1" UserProfile : profile
+Notes "1" -- "1" ReportEntry : report_entry
 ```
 
 ### Dependency graph
@@ -127,7 +127,7 @@ User "1" -- "1" UserProfile : profile
 
 ### Deployment diagram
 
-It reads the product's `docker/docker-compose.dev.yml` (or `docker-compose.yml`), the same file in the `docker/` directory of every feature of the UVL model that has one, and `splent_cli/docker/docker-compose.yml`. Application containers are drawn as `node`, MariaDB, MySQL and PostgreSQL as `database`, Redis as `storage`, and mail services (MailHog) as `collections`, with their `host:container` ports, `depends_on` links and named volumes.
+It reads the product's `docker/docker-compose.dev.yml` (or `docker-compose.yml`), the same file in the `docker/` directory of every feature of the UVL model that has one, and `splent_cli/docker/docker-compose.yml`. Application containers are drawn as `node`, MariaDB, MySQL and PostgreSQL as `database`, Redis as `storage`, and mail services (a mail catcher) as `collections`, with their `host:container` ports, `depends_on` links and named volumes.
 
 ---
 

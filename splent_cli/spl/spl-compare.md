@@ -17,48 +17,27 @@ Compares two products of the workspace by their feature sets, what they share an
 ## Example
 
 ```
-$ splent spl:compare innosoft_app diversolab_app
+$ splent spl:compare my_product my_other_product
 
-  innosoft_app  ↔  diversolab_app
-  23 feature(s) in innosoft_app   ·   26 feature(s) in diversolab_app
-  Reuse: 18/31 shared (58%)
+  my_product  ↔  my_other_product
+  8 feature(s) in my_product   ·   8 feature(s) in my_other_product
+  Reuse: 6/10 shared (60%)
 
-  Shared (18)
-    splent_io/splent_feature_about
-    splent_io/splent_feature_admin
-    splent_io/splent_feature_auth
-    splent_io/splent_feature_cloudflare
-    splent_io/splent_feature_contact
-    splent_io/splent_feature_legal
-    splent_io/splent_feature_mail
-    splent_io/splent_feature_map
-    splent_io/splent_feature_media
-    splent_io/splent_feature_nginx
-    splent_io/splent_feature_partners
-    splent_io/splent_feature_post
-    splent_io/splent_feature_public
-    splent_io/splent_feature_redis
-    splent_io/splent_feature_session_redis
-    splent_io/splent_feature_settings
-    splent_io/splent_feature_team
-    splent_io/splent_feature_theme
+  Shared (6)
+    splent_io/splent_feature_cache
+    splent_io/splent_feature_landing
+    splent_io/splent_feature_mailer
+    splent_io/splent_feature_notes
+    splent_io/splent_feature_reports
+    splent_io/splent_feature_sessions_in_cache
 
-  Only in innosoft_app (5)
-    splent_io/splent_feature_edition_staff
-    splent_io/splent_feature_editions
-    splent_io/splent_feature_events
-    splent_io/splent_feature_skin_arcade
-    splent_io/splent_feature_survey
+  Only in my_product (2)
+    splent_io/splent_feature_collections
+    splent_io/splent_feature_shop
 
-  Only in diversolab_app (8)
-    splent_io/splent_feature_careers
-    splent_io/splent_feature_comments
-    splent_io/splent_feature_projects
-    splent_io/splent_feature_research_projects
-    splent_io/splent_feature_skin_academic
-    splent_io/splent_feature_slider
-    splent_io/splent_feature_tools
-    splent_io/splent_feature_wordpress_import
+  Only in my_other_product (2)
+    splent_io/splent_feature_followers
+    splent_io/splent_feature_notes_tags
 ```
 
 ---

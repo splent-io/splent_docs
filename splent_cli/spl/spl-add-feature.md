@@ -17,23 +17,23 @@ Adds a feature to an SPL model, with the dependency constraints it detects in th
 ## Example
 
 ```
-$ splent spl:add-feature sample_splent_spl splent_feature_notes
+$ splent spl:add-feature my_spl splent_feature_reports
 
-  Adding notes to sample_splent_spl
+  Adding reports to my_spl
 
   Scanning for dependencies...
 
   Detected dependencies:
-    notes => auth
+    reports => notes
 
-  Add 'notes' to sample_splent_spl? [Y/n]: y
+  Add 'reports' to my_spl? [Y/n]: y
 
-  sample_splent_spl came from the cache (.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl), which is never edited.
-  Created your working copy at splent_spl_sample_splent/ and changed it there. It now wins over the cache for every product that uses this line.
+  my_spl came from the cache (.splent_cache/spls/my_spl@v3/my_spl.uvl), which is never edited.
+  Created your working copy at splent_spl_my/ and changed it there. It now wins over the cache for every product that uses this line.
 
-  ✅ Feature 'notes' added to sample_splent_spl.
-     Model: splent_spl_sample_splent/sample_splent_spl.uvl
-     Constraints: notes => auth
+  ✅ Feature 'reports' added to my_spl.
+     Model: splent_spl_my/my_spl.uvl
+     Constraints: reports => notes
 ```
 
 ## Options
@@ -41,7 +41,7 @@ $ splent spl:add-feature sample_splent_spl splent_feature_notes
 | Argument / Option | Default | Description |
 |-------------------|---------|-------------|
 | `<spl_name>` | | The SPL to change |
-| `<feature_package>` | | The feature, such as `splent_feature_notes`. Its short name (without `splent_feature_`) becomes the feature's name in the model |
+| `<feature_package>` | | The feature, such as `splent_feature_reports`. Its short name (without `splent_feature_`) becomes the feature's name in the model |
 | `--org` | `splent-io` | The feature's organization |
 
 ---
@@ -56,21 +56,21 @@ $ splent spl:add-feature sample_splent_spl splent_feature_notes
    | Source | Example |
    |--------|---------|
    | Refinement | `[tool.splent.refinement].refines` in its `pyproject.toml` |
-   | Foreign keys | `db.ForeignKey("user.id")`, matched to the feature that owns the `user` table |
-   | Python imports | `from splent_io.splent_feature_auth import ...` |
-   | Template references | `url_for('auth.login')` in `.html` files |
+   | Foreign keys | `db.ForeignKey("notes.id")`, matched to the feature that owns the `notes` table |
+   | Python imports | `from splent_io.splent_feature_notes import ...` |
+   | Template references | `url_for('notes.index')` in `.html` files |
 
 4. **Shows the constraints** and asks for confirmation. Answering **No** creates nothing.
 5. **Writes the working copy.** The cache is never edited, since a later download would undo the change. When the model only exists in the cache, its `.uvl` and `metadata.toml` are first copied to `splent_spl_<name>/` (with a `.gitignore` for the backups), and from then on the working copy wins over the cache for every product of the line.
 6. **Adds the declaration** with `{org, package}` attributes to the last `optional` group directly under the root, after its last child, and adds the constraints, creating a `constraints` section only when there is one to add.
 7. **Checks the result.** It keeps the previous model as `<file>.uvl.bak`, writes atomically and re-reads the file, parsing it with flamapy when installed. If the feature is missing or the model does not parse, the `.bak` is restored and the command exits non-zero, asking you to add the feature by hand.
 
-A feature never joins a `mandatory` group, so adding one never makes it compulsory for every product. In the sample line, whose last root group is the mandatory `session_type`, the new feature lands in the `optional` group before it.
+A feature never joins a `mandatory` group, so adding one never makes it compulsory for every product. In `my_spl`, whose last root group is the mandatory `session_type`, the new feature lands in the `optional` group before it.
 
 ```
 		optional
-			nginx {org 'splent-io', package 'splent_feature_nginx'}
-			notes {org 'splent-io', package 'splent_feature_notes'}
+			cache {org 'splent-io', package 'splent_feature_cache'}
+			reports {org 'splent-io', package 'splent_feature_reports'}
 		mandatory
 			session_type
 ```

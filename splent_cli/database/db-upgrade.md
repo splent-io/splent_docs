@@ -72,14 +72,14 @@ splent db:upgrade
 Each applied feature prints `    <feature> -> <revision>`. One feature only.
 
 ```
-splent db:upgrade splent_feature_auth
+splent db:upgrade splent_feature_notes
 ```
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `FEATURE` | Optional. Only this feature. `auth`, `splent_feature_auth`, `splent_feature_auth@v1.2.0` and `splent-io/splent_feature_auth@v1.2.0` all name `splent_feature_auth`. |
+| `FEATURE` | Optional. Only this feature. `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` and `splent-io/splent_feature_notes@v1.2.0` all name `splent_feature_notes`. |
 | `--fresh-marker PATH` | Create this file when the database had no table but `splent_migrations` before the upgrade, and remove it when it had. The product's start passes it, and seeds a fresh database on it outside production (see [Startup script integration](/framework/database#startup-script-integration)). |
 | `--lock-timeout SECONDS` | How long to wait for another `db:upgrade` migrating the same database. `600` by default. |
 
@@ -89,13 +89,13 @@ splent db:upgrade splent_feature_auth
 {: #description }
 
 1. Takes the migration lock of the database (see [Two replicas at once](#two-replicas-at-once)), and with `--fresh-marker` records whether the database is empty.
-2. Takes the features with a `migrations/` directory in the UVL dependency order that [`feature:order`](/cli/feature/order) shows. A feature comes after the features it depends on (`auth` before `profile`), and a refiner after the feature it refines, even when the UVL does not relate them. The declaration order in `pyproject.toml` plays no part.
-3. Runs `alembic upgrade head` for each, records the revision in `splent_migrations` and moves the feature to `migrated`. A feature without a `models` module, such as `admin` or `phpmyadmin`, is skipped silently.
+2. Takes the features with a `migrations/` directory in the UVL dependency order that [`feature:order`](/cli/feature/order) shows. A feature comes after the features it depends on (`notes` before `reports`), and a refiner after the feature it refines, even when the UVL does not relate them. The declaration order in `pyproject.toml` plays no part.
+3. Runs `alembic upgrade head` for each, records the revision in `splent_migrations` and moves the feature to `migrated`. A feature without a `models` module, such as one that only configures a server, is skipped silently.
 4. Moves a declared feature that ships no migrations to `migrated` too, since it has nothing to apply.
 5. Retries the features that failed, with `retrying <features> now that the rest has migrated`, as long as each pass applies something.
 6. Reports what still fails when nothing else can move, and exits 1 with `Error: Migration upgrade failed for: <features>`.
 
-The UVL order covers only the declared dependencies and the refinements. A migration may add a foreign key onto the table of a feature it does not depend on in the UVL (`slider` and `partners` both reference `media_item`), and on a fresh database it can run first and fail, hence the retry. [`db:reset`](/cli/database/reset) and `db:migrate` use the same order without it.
+The UVL order covers only the declared dependencies and the refinements. A migration may add a foreign key onto the table of a feature it does not depend on in the UVL (`shop` and `reports` both reference `gallery_item`), and on a fresh database it can run first and fail, hence the retry. [`db:reset`](/cli/database/reset) and `db:migrate` use the same order without it.
 
 ### Two replicas at once
 {: #two-replicas-at-once }
@@ -120,20 +120,17 @@ A database server without named locks, such as the SQLite some tests use, runs t
 
 ## A migration that needs a decision
 
-`auth0002_role` of `splent_feature_auth` adds the `role` column to `user`, and needs to know which role the accounts already there get. You meet it on a database that holds accounts and has not applied `auth0002_role` yet, when a product upgrades auth from a version older than v1.7.0, as in [`feature:upgrade`](/cli/feature/upgrade).
+Some migrations need a value only the operator knows. Say `notes0002_visibility` of `splent_feature_notes` adds a `visibility` column to `notes`. New notes get `private`, and the notes already there get the value `NOTES_MIGRATION_LEGACY_VISIBILITY` names, which is empty by default.
 
-New accounts get the role `user`. The existing ones get the role `AUTH_MIGRATION_LEGACY_ROLE` names, since only the operator knows the right one. It is empty by default.
-
-| Accounts in `user` | `AUTH_MIGRATION_LEGACY_ROLE` empty | Set to `admin`, `staff` or `user` |
-|--------------------|------------------------------------|-----------------------------------|
+| Notes in the table | `NOTES_MIGRATION_LEGACY_VISIBILITY` empty | Set to `private` or `public` |
+|--------------------|-------------------------------------------|------------------------------|
 | None | Nothing to backfill | Nothing to backfill |
-| One | It gets `admin` | It gets that role |
-| Several | The migration stops before touching the table | They all get that role |
+| Some | The migration stops before touching the table | They all get that value |
 
-With several accounts and the variable empty, the migration stops before any DDL, so the table is never left half migrated (MariaDB cannot roll back an added column), and `db:upgrade` shows its message.
+A migration that stops before any DDL never leaves the table half migrated (MariaDB cannot roll back an added column), and `db:upgrade` shows the message it raises, which says what to set and where.
 
 ```
-auth0002_role found 3 existing accounts and AUTH_MIGRATION_LEGACY_ROLE is empty, so it does not know which role they get. Declare AUTH_MIGRATION_LEGACY_ROLE in the product's [tool.splent.config], as "user" if people can sign up on their own or "admin" to keep every existing account as an administrator. Then bring it into the environment this migration reads. In development run splent product:env --merge --dev and then splent db:upgrade again. In production splent product:build writes it to deploy/.env.example, splent product:deploy brings it into deploy/.env, and the container applies the migration when it starts. With user, promote your staff afterwards with splent feature:auth set-role <email> admin.
+notes0002_visibility found 3 existing notes and NOTES_MIGRATION_LEGACY_VISIBILITY is empty, so it does not know who may read them. Declare NOTES_MIGRATION_LEGACY_VISIBILITY in the product's [tool.splent.config]. Then bring it into the environment this migration reads: in development run splent product:env --merge --dev and then splent db:upgrade again, in production rebuild and deploy, and the container applies the migration when it starts.
 ```
 
 The migration reads the variable from the environment, which the CLI takes from the product's `docker/.env` (`deploy/.env` while the product is deployed). A value in `[tool.splent.config]` reaches those files only through the merge, so declaring it is not enough on its own. See [Merge flow](/foundations/sources-of-truth/env-files#merge-flow).
@@ -144,13 +141,12 @@ Declare the variable, merge it into `docker/.env`, then migrate again.
 
 ```toml
 [tool.splent.config]
-AUTH_MIGRATION_LEGACY_ROLE = "user"
+NOTES_MIGRATION_LEGACY_VISIBILITY = "private"
 ```
 
 ```
 splent product:env --merge --dev
 splent db:upgrade
-splent feature:auth set-role admin@example.com admin
 ```
 
 `db:upgrade` reads `docker/.env` each time it runs, so the migration needs no restart. Restart with [`product:restart`](/cli/product/restart) only if the running app must see the value too.
@@ -164,16 +160,6 @@ The production container applies the migrations when it starts, with the setting
 3. Deploy again with [`product:deploy`](/cli/product/deploy), which brings the new key into `deploy/.env`.
 
 On a host that runs the bundle without SPLENT, pull the rebuilt bundle and add the key to `deploy/.env` by hand. Typing the value only into `deploy/.env` works on that host, since the deploy [keeps a value you changed](/cli/product/deploy#environment-sync-strategy), but no template carries it to another host.
-
-### Which role
-
-Choose `user` when strangers can create accounts (a product with the signup feature), so none of them becomes an administrator, and promote your staff with `set-role` once the column exists. Choose `admin` to keep every existing account as an administrator. Any other value is refused with the same advice. The migration prints how many accounts it backfilled (`auth0002_role: 3 existing user(s) backfilled to role 'user'.`), and `splent feature:auth list-users` shows them. Only this migration reads the variable, so changing it later changes nothing.
-
----
-
-## The login throttle table
-
-`auth0003_throttle`, part of auth v1.19.0 and later, creates `auth_throttle_failure`, where the login form and the API token endpoint count failed logins for every worker together. It needs no decision. Until it runs, logins keep working and each worker counts on its own, with a log warning that ends `Run splent db:upgrade.` In production the container applies it when it starts. See [Failed logins](/cli/product/deploy#failed-logins).
 
 ---
 

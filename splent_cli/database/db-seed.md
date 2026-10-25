@@ -30,16 +30,16 @@ Fills the database from the seeders of the features and of the product, each fea
   <rect x="520" y="40" width="220" height="60" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
 
   <g font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
-    <text x="90" y="64" fill="var(--fg-strong)">auth</text>
-    <text x="250" y="64" fill="var(--fg-strong)">profile</text>
-    <text x="410" y="64" fill="var(--fg-muted)">about</text>
+    <text x="90" y="64" fill="var(--fg-strong)">notes</text>
+    <text x="250" y="64" fill="var(--fg-strong)">reports</text>
+    <text x="410" y="64" fill="var(--fg-muted)">landing</text>
     <text x="630" y="64" font-size="12" fill="var(--brand-strong)">src/&lt;product&gt;/seeders.py</text>
   </g>
   <g font-size="11.5" fill="var(--fg-muted)" text-anchor="middle">
-    <text x="90" y="84">creates User</text>
-    <text x="250" y="84">references User</text>
+    <text x="90" y="84">creates notes</text>
+    <text x="250" y="84">references them</text>
     <text x="410" y="84">skipped</text>
-    <text x="630" y="84">AboutSeeder</text>
+    <text x="630" y="84">LandingSeeder</text>
   </g>
 
   <line x1="162" y1="70" x2="177" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ds-arrow)"/>
@@ -47,7 +47,7 @@ Fills the database from the seeders of the features and of the product, each fea
   <line x1="482" y1="70" x2="517" y2="70" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ds-arrow)"/>
 
   <path d="M 630 102 V 136 H 410 V 104" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ds-arrow)"/>
-  <text x="520" y="156" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">replaces = ("splent_io.splent_feature_about",)</text>
+  <text x="520" y="156" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">replaces = ("splent_io.splent_feature_landing",)</text>
 </svg>
 <figcaption>A feature seeds after the features it depends on. A product seeder that replaces a feature's seeder runs in its place, after every feature.</figcaption>
 </figure>
@@ -63,7 +63,7 @@ splent db:seed
 One feature, or every row deleted and seeded again.
 
 ```
-splent db:seed splent_feature_auth
+splent db:seed splent_feature_notes
 splent db:seed --reset -y
 ```
 
@@ -71,7 +71,7 @@ splent db:seed --reset -y
 
 | Option | Description |
 |--------|-------------|
-| `FEATURE` | Optional. Seed only this feature, or only the product's own seeders when it is the product name. `auth`, `splent_feature_auth` and `splent-io/splent_feature_auth@v1.2.0` all work. The match is exact, so `projects` never also seeds `splent_feature_research_projects`. |
+| `FEATURE` | Optional. Seed only this feature, or only the product's own seeders when it is the product name. `notes`, `splent_feature_notes` and `splent-io/splent_feature_notes@v1.2.0` all work. The match is exact, so `notes` never also seeds `splent_feature_notes_tags`. |
 | `--reset` | Delete every row first, with `DELETE`. Tables, migrations and schema stay. |
 | `-y`, `--yes` | Do not ask for confirmation. |
 
@@ -93,41 +93,41 @@ A feature's `seeders.py` holds a class that extends `BaseSeeder` and implements 
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
-from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_notes.models import Notes
 
-class AuthSeeder(BaseSeeder):
+class NotesSeeder(BaseSeeder):
 
     def run(self):
-        users = [
-            User(email="admin@example.com", password="secret"),
+        notes = [
+            Notes(title="Welcome", content="Your first note."),
         ]
-        self.seed(users)
+        self.seed(notes)
 ```
 
 `self.seed(data)` inserts a list of model instances and returns them with their database ids. It raises `SeederError` on an integrity violation.
 
 ### Product seeders
 
-Features seed the content every product of the line shares. What one product decides for itself, such as its about page or its own copy, goes in `src/<product>/seeders.py`.
+Features seed the content every product of the line shares. What one product decides for itself, such as the copy of its landing page, goes in `src/<product>/seeders.py`.
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
-from splent_io.splent_feature_about.models import AboutSection
+from splent_io.splent_feature_landing.models import LandingSection
 
-class AboutSeeder(BaseSeeder):
-    replaces = ("splent_io.splent_feature_about",)
+class LandingSeeder(BaseSeeder):
+    replaces = ("splent_io.splent_feature_landing",)
 
     def run(self):
         self.seed([
-            AboutSection(slug="who-we-are", title="Who we are", content="..."),
+            LandingSection(slug="who-we-are", title="Who we are", content="..."),
         ])
 ```
 
-`replaces` names the feature seeder modules the product takes over, and those are skipped, so a product owns a feature's content without forking the feature. Seeding one feature honours it too. `splent db:seed splent_feature_about` runs the product seeders that replace it instead, and `splent db:seed <product>` runs only the product's seeders.
+`replaces` names the feature seeder modules the product takes over, and those are skipped, so a product owns a feature's content without forking the feature. Seeding one feature honours it too. `splent db:seed splent_feature_landing` runs the product seeders that replace it instead, and `splent db:seed <product>` runs only the product's seeders.
 
 ```
-  ↷ splent_feature_about: seeder replaced by the product
-✔ AboutSeeder completed.
+  ↷ splent_feature_landing: seeder replaced by the product
+✔ LandingSeeder completed.
 ```
 
 ---

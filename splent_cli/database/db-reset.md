@@ -40,7 +40,7 @@ splent db:reset notes
 1. Drops every table, the `alembic_<feature>` version tables and `splent_migrations` included, with `SET FOREIGN_KEY_CHECKS = 0`.
 2. Recreates `splent_migrations`.
 3. Empties the protected uploads, whose rows it has just dropped, as [`clear:uploads`](/cli/clear/uploads) does, in the directory the app reads (`PROTECTED_UPLOADS_DIR`, or its `instance/protected_uploads`). It does not ask again, since the reset has asked (`This will DROP all tables and empty the protected uploads. Are you sure?`). If that fails it prints `Uploads were not cleared. The reset continues.`
-4. Runs `alembic upgrade head` for each feature in the UVL dependency order that [`feature:order`](/cli/feature/order) shows, so `auth` comes before `profile` and a refiner after its base. A feature without a `models` module, such as `admin` or `phpmyadmin`, is skipped.
+4. Runs `alembic upgrade head` for each feature in the UVL dependency order that [`feature:order`](/cli/feature/order) shows, so `notes` comes before `reports` and a refiner after its base. A feature without a `models` module, such as one that only configures a server, is skipped.
 
 {: .warning }
 > Every row in the database is lost. The migration files stay.
@@ -56,9 +56,9 @@ With `FEATURE_NAME`, every other feature's data stays. Use it after changing a m
 5. Applies the migrations of the feature, then of its refiners, in the product's migration order.
 
 ```
-Reset feature: splent_feature_events
-  tables to drop : event, edition, edition_photo, edition_sponsor, edition_staff
-  also re-applies: splent_feature_editions, splent_feature_edition_staff (refiners)
+Reset feature: splent_feature_shop
+  tables to drop : item, collection, collection_photo, shop_staff
+  also re-applies: splent_feature_collections, splent_feature_shop_staff (refiners)
 ```
 
 Uploads are not cleared in this mode.
