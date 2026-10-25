@@ -105,7 +105,7 @@ splent product:derive --dev
 splent product:release 1.0.0
 ```
 
-`product:configure` checks the selection against the UVL model before it writes anything. `product:derive` checks it again with the feature contracts, then resolves the pinned features, merges their Compose files and settings, applies migrations in the order the model gives and starts the product. `product:release` publishes the tag, the package and the image, and a server with the [autodeploy](/foundations/continuous-delivery#automatic-deployment) feature picks the release up. [Build, deploy and release](/foundations/build-deploy-release) covers the way to production.
+`product:configure` checks the selection against the UVL model before it writes anything. `product:derive` checks it again with the feature contracts, then resolves the pinned features, merges their Compose files and settings, applies migrations in the order the model gives and starts the product. `product:release` publishes the tag, the package and the image, and a server with a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) picks the release up. [Build, deploy and release](/foundations/build-deploy-release) covers the way to production.
 
 ---
 

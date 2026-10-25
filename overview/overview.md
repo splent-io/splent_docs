@@ -88,7 +88,7 @@ SPLENT is built in layers. A product line describes what can be combined, featur
   <circle cx="134" cy="453" r="11" fill="var(--brand)"/>
   <text x="134" y="457" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">6</text>
   <text x="156" y="448" font-size="14" font-weight="600" fill="var(--fg-strong)">Delivery</text>
-  <text x="156" y="467" font-size="12" fill="var(--fg-muted)">releases, the stable channel, autodeploy</text>
+  <text x="156" y="467" font-size="12" fill="var(--fg-muted)">releases, the stable channel, deploying</text>
   <text x="636" y="448" text-anchor="end" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">feature:release</text>
   <text x="636" y="467" text-anchor="end" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">product:release</text>
 </svg>

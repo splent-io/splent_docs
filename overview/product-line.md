@@ -15,24 +15,24 @@ The product line is a UVL model. It names every feature a product of the line ma
 
 ```
 features
-    marketplace_spl
+    my_spl
         mandatory
-            auth {org 'splent-io', package 'splent_feature_auth'}
+            notes {org 'splent-io', package 'splent_feature_notes'}
             session
                 alternative
-                    session_filesystem {...}
-                    session_redis {...}
+                    sessions_on_disk {...}
+                    sessions_in_cache {...}
         optional
-            admin {...}
-            autodeploy {...}
+            reports {...}
+            followers {...}
 constraints
-    session_redis => redis
-    autodeploy => admin
+    sessions_in_cache => cache
+    followers => mailer
 ```
 
 - **Features**, each pointing at the package that implements it (`org` and `package`).
 - **Groups**: mandatory, optional, alternative (exactly one) and or (at least one).
-- **Constraints** such as `autodeploy => admin`.
+- **Constraints** such as `followers => mailer`.
 
 It lives in `splent_spl_<name>/`, as `<name>.uvl` with a `metadata.toml`, and every published version has a DOI on UVLHub.
 

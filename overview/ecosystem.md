@@ -18,7 +18,7 @@ The ecosystem is where the layers are published and found. Every piece of a prod
 | UVLHub | The published versions of each product line, each with a DOI |
 | [The marketplace](https://marketplace.splent.io) | The catalog of features and lines, a configurator for each line, and the way to publish a model |
 
-The marketplace is itself a SPLENT product, derived from its own line and deployed by its autodeploy feature.
+The marketplace is itself a SPLENT product, derived from its own line and deployed by a feature of that line.
 
 ## How it relates to the other layers
 

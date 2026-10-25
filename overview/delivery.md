@@ -16,7 +16,7 @@ Delivery is how a version leaves your machine and reaches production. Features a
 1. **A feature release** ([`feature:release`](/cli/feature/release)) publishes a version of the feature to PyPI and tags it on the forge.
 2. **The products that use it** get a pull request with the upgrade from their weekly CI job. Merging it is a person's decision.
 3. **A product release** ([`product:release`](/cli/product/release)) bumps the product's version, commits its deploy bundle and publishes its image to the registries, as `<version>` and as `stable`.
-4. **A server with the autodeploy feature** follows `stable`. It backs up the database, swaps the container, and goes back when a release does not start.
+4. **A server** follows `stable`, by hand or through a feature of the line that [deploys the product](/foundations/continuous-delivery#automatic-deployment) and goes back when a release does not start.
 
 If a release stops halfway, [`release:resume`](/cli/release/resume) finishes it without bumping the version again.
 
