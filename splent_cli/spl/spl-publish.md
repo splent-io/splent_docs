@@ -20,17 +20,14 @@ nav_order: 11
 
 ## Introduction
 
-`spl:publish` publishes your product line's model through the marketplace and records the DOI it gets. The marketplace holds one UVLHub key for everybody, so all you need is [`splent login`](/cli/marketplace/login). Publishing mints a DOI and moves no product.
+`spl:publish` publishes your product line's model through the marketplace and records the DOI it gets. The marketplace holds one UVLHub key for everybody, so all you need is [`splent login`](/cli/marketplace/login).
 
 ```bash
 splent spl:publish my_spl
 ```
 
 ```
-  Publishing my_spl to https://marketplace.splent.io
-
   Release 3 accepted. Minting its DOI, which usually takes a minute or two.
-  Still minting (30s).
   DOI        10.5281/zenodo.10000003
   Version    3
   File       my_spl.uvl
@@ -40,7 +37,6 @@ splent spl:publish my_spl
   Products pinning this model, none of them updated here:
     my_product  2
   Move one forward with: SPLENT_APP=<product> splent spl:pin my_spl
-  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
 
   'my_spl' published (DOI 10.5281/zenodo.10000003).
 ```
@@ -98,7 +94,7 @@ splent spl:publish my_spl
 <figcaption>The command sends the model with your login token, the marketplace publishes it with its own key, and the DOI it reports is written to the working copy.</figcaption>
 </figure>
 
-A new line gets a new DOI, a known line a new version of its DOI. A model already published is answered with its DOI, and nothing is minted.
+A new line gets a DOI, a known line a new version of it. No product moves. Move each one with [`spl:pin`](/cli/spl/pin) when you are ready. `SPLENT_APP=<product>` names it for [one command](/cli/product/select#another-product-for-one-command) and keeps your selection.
 
 ---
 
@@ -109,102 +105,66 @@ splent spl:publish my_spl --dry-run
 ```
 
 ```
-  spl:publish my_spl (dry run)
-
   Local UVL  /workspace/splent_spl_my/my_spl.uvl
   Registry   https://marketplace.splent.io (default)
   Token      file /workspace/.splent/credentials.json
-
-  Would POST the model to /api/v1/spls/<name>/releases and:
   ...
   Dry run: nothing was changed.
 ```
 
-It shows the model it picked, the marketplace and the token, without touching the network or `metadata.toml`.
+It shows the model, marketplace and token it would use, without touching the network or `metadata.toml`.
 
 ---
 
 ## Waiting for the DOI
 {: #waiting-for-the-doi }
 
-Minting can take minutes. The command asks the marketplace every five seconds, and prints `Still minting` every 30.
+Minting can take minutes. The command asks every five seconds and prints `Still minting` every 30.
 
 | The release | What the command does |
 |-------------|-----------------------|
 | Is published | Prints the DOI and records it |
-| Is refused | Prints the reason, says nothing was minted and exits 1 |
-| Is still minting after 20 minutes | Stops waiting and exits 1. The marketplace carries on |
-| Lost track of its mint for 5 minutes | Stops waiting and exits 1. The marketplace keeps looking for the DOI |
+| Is refused | Prints the reason and exits 1. Nothing was minted |
+| Is still minting after 20 minutes | Exits 1. The marketplace carries on |
+| Lost track of its mint for 5 minutes | Exits 1. The marketplace keeps looking for the DOI |
 
-Nothing local is written until the release is published, so stopping early, Ctrl+C included, loses nothing.
-
-**Running the same command again is always safe.** The marketplace never mints two DOIs for the same model, and answers a published one with its DOI. It mints one release of a line at a time, so another model sent meanwhile is refused until the first settles.
+Nothing local is written before the release is published, so stopping early, Ctrl+C included, loses nothing. **Running it again is always safe.** The marketplace never mints two DOIs for the same model.
 
 ---
 
-## Where the model is read from
+## What it reads and records
 
-The working copy, `splent_spl_my/my_spl.uvl`, is published whenever it exists. The cache is used only without one, which lets a machine that never authored the model publish a fix.
+The working copy's `<spl>.uvl` is published whenever the working copy exists, else the cached model. The file must be named exactly `<spl>.uvl`, or it is refused before any network call.
 
-The file must be named exactly `<spl>.uvl`. A working copy holding `model.uvl` instead is refused before any network call, `--dry-run` included, with `Rename the model to my_spl.uvl to publish it.`
-
----
-
-## What it records
-
-The DOI goes to the working copy's `metadata.toml`, under `[spl.uvl]`, as `doi` and `file`, plus `concept_doi` and `version` when the marketplace reports them. Comments and formatting survive.
-
-The cache is never written, since clearing it would lose the DOI. Without a working copy, nothing local records it and the command says so.
+The DOI goes to the working copy's `metadata.toml`, created if missing, under `[spl.uvl]`, as `doi`, `file`, and `concept_doi` and `version` when reported. The cache is never written, so without a working copy nothing local records the DOI.
 
 {: .warning }
-> If the DOI cannot be recorded, it is still minted. The command prints the `doi`, `file` and any `concept_doi` and `version` lines to add by hand under `[spl.uvl]`, and exits 0.
-
----
-
-## Moving your products to the new version
-
-```bash
-SPLENT_APP=my_product splent spl:pin my_spl
-```
-
-Every product keeps the version it pins, and the command lists them. Move each one with [`spl:pin`](/cli/spl/pin) when you are ready. `SPLENT_APP=<product>` names the product for [this one command](/cli/product/select#another-product-for-one-command) and keeps your selection.
-
----
-
-## Publishing to another marketplace
-
-```bash
-splent spl:publish my_spl --registry http://localhost:5818
-```
-
-Without `--registry`, `SPLENT_MARKETPLACE_URL` decides, then `https://marketplace.splent.io`. Log in to that marketplace first.
+> If the DOI cannot be recorded, it is still minted. The command prints the lines to add by hand under `[spl.uvl]` and exits 0.
 
 ---
 
 ## Publishing quotas
 {: #publishing-quotas }
 
-The marketplace counts releases over a window, 24 hours by default, for each line, for each account and for the whole marketplace. A release over any of them is refused and nothing is minted.
+The marketplace counts releases over a window, 24 hours by default, for each line, each account and in all. Over any of them, the release is refused and nothing is minted.
 
 ```
   The marketplace's publishing quota is spent.
   'my_spl' has had as many releases as it can in 24 hours.
   The next release can go at the latest in about 24 hours, when the oldest release it counts leaves its window.
-  Nothing was published, and nothing is wrong with your sign-in: the quota counts
-  releases, not attempts to sign in.
 ```
 
-The second line comes from the marketplace and names the spent quota. Nothing says beforehand how much is left, so `--dry-run` only warns that a real run may be refused. A quota is not rate limiting, which clears on its own in a moment.
+Nothing says beforehand how much is left. A quota is not rate limiting, which clears on its own in a moment.
 
 ---
 
 ## Advanced
 
 {: .note }
-> The last step asks the forge to rebuild the marketplace index (`build-index.yml` in `splent-io/splent_index`, overridden by `SPLENT_INDEX_WORKFLOW`, `SPLENT_INDEX_REPO` and `SPLENT_INDEX_REF`). It needs `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, with write access there. Without it, a yellow `index` line says the index catches up on its own schedule, and the publication still succeeds.
+> The last step asks the forge to rebuild the marketplace index (`build-index.yml` in `splent-io/splent_index`, overridden by `SPLENT_INDEX_WORKFLOW`, `SPLENT_INDEX_REPO` and `SPLENT_INDEX_REF`). It needs `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, with write access there. Without it, a yellow `index` line says the index catches up on its own, and the publication still succeeds.
 
 {: .note }
-> Reading a model needs no account, see [`spl:fetch`](/cli/spl/fetch). How the marketplace settles a mint it lost track of is in [Publishing your feature](/marketplace/publishing).
+> How the marketplace settles a mint it lost track of is in [Publishing your feature](/marketplace/publishing).
 
 ---
 
@@ -221,29 +181,27 @@ The second line comes from the marketplace and names the spent quota. Nothing sa
 
 | Situation | Exit | What to do |
 |-----------|------|------------|
-| `This exact model was already published` | 0 | Nothing. You get the DOI it already had |
-| No local model | 1 | It lists every path it looked in. Create the model or fetch it |
+| `This exact model was already published` | 0 | Nothing. You get its DOI |
+| No local model | 1 | Create the model, or fetch it. The paths it looked in are listed |
 | `Not logged in to <url>` | 1 | Run [`splent login`](/cli/marketplace/login) |
-| Token expired or revoked | 1 | Log in again. A token from `SPLENT_MARKETPLACE_TOKEN` must be replaced there |
-| `This marketplace is not accepting publications.` | 1 | Publishing is switched off there. Retrying will not help |
-| Another release of the line is minting | 1 | Wait until it settles, then publish again |
-| Publishing quota spent | 1 | Wait for the window, see [Publishing quotas](#publishing-quotas) |
+| Token expired or revoked | 1 | Log in again, or replace `SPLENT_MARKETPLACE_TOKEN` |
+| `This marketplace is not accepting publications.` | 1 | Publishing is off there. Retrying will not help |
+| Another release of the line is minting | 1 | Publish again once it settles |
+| Publishing quota spent | 1 | See [Publishing quotas](#publishing-quotas) |
 | Release refused, or not settled in time | 1 | See [Waiting for the DOI](#waiting-for-the-doi) |
-| `The marketplace accepted the release but reported no DOI.` | 1 | Check the line's page on the marketplace before publishing again |
-| No answer within 60 seconds of the upload | 1 | The release may have completed. Publish again, it is safe |
+| `The marketplace accepted the release but reported no DOI.` | 1 | Check the line's marketplace page before publishing again |
+| No answer within 60 seconds of the upload | 1 | It may have completed. Publish again, it is safe |
 | Stopped with Ctrl+C | 130 | Publish again to pick up the DOI |
 
 ---
 
 ## Requirements
 
-- [`splent login`](/cli/marketplace/login) to the marketplace you publish to.
-- Nothing else. It runs with or without a product selected, and leaves the selection as it is.
+- [`splent login`](/cli/marketplace/login) to that marketplace. A product may be selected or not.
 
 ---
 
 ## See also
 
 - [`spl:fetch`](/cli/spl/fetch) reads a model by DOI, with no account.
-- [`spl:pin`](/cli/spl/pin) moves a product onto the new model.
 - [`spl:outdated`](/cli/spl/outdated) lists the products that fell behind.

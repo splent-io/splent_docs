@@ -20,17 +20,13 @@ nav_order: 5
 
 ## Introduction
 
-`spl:add-feature` adds a feature to your product line's model. It reads the feature's code, finds the features it depends on, and writes the matching constraints with it, so you never edit the UVL by hand.
+`spl:add-feature` adds a feature to your product line's model, with the constraints its code implies, so you never edit the UVL by hand.
 
 ```bash
 splent spl:add-feature my_spl splent_feature_reports
 ```
 
 ```
-  Adding reports to my_spl
-
-  Scanning for dependencies...
-
   Detected dependencies:
     reports => notes
 
@@ -41,22 +37,20 @@ splent spl:add-feature my_spl splent_feature_reports
      Constraints: reports => notes
 ```
 
-The feature must be at the workspace root, as `splent_feature_reports/`. Its name in the model is the package without `splent_feature_`.
+The feature must be at the workspace root. Its name in the model is the package without `splent_feature_`.
 
 ---
 
 ## What it detects
 
-It looks for dependencies on features already in the model.
-
 | Source | Example |
 |--------|---------|
 | Refinement | `refines` under `[tool.splent.refinement]` in its `pyproject.toml` |
 | Python imports | `from splent_io.splent_feature_notes import ...` |
-| Foreign keys | `db.ForeignKey("notes.id")`, matched to the feature whose model owns the `notes` table |
+| Foreign keys | `db.ForeignKey("notes.id")`, matched to the feature owning `notes` |
 | Templates | `url_for('notes.index')` in an `.html` file |
 
-Each one becomes a constraint such as `reports => notes`. Answer **n** at the prompt and nothing is written.
+Only features already in the model count. Answer **n** at the prompt and nothing is written.
 
 ---
 
@@ -67,14 +61,14 @@ Each one becomes a constraint such as `reports => notes`. Answer **n** at the pr
   Created your working copy at splent_spl_my/ and changed it there. It now wins over the cache for every product that uses this line.
 ```
 
-A later download would undo an edit made in the cache, so the model and its `metadata.toml` are copied to a working copy first, and the edit goes there. From then on that copy wins for every product of the line. Publish it with [`spl:publish`](/cli/spl/publish).
+A later download would undo an edit in the cache, so the model and its `metadata.toml` are copied to a working copy first. Publish it with [`spl:publish`](/cli/spl/publish).
 
 ---
 
 ## How it edits the model
 {: #how-it-works }
 
-The feature joins the last `optional` group directly under the root, after its last child. A feature never joins a `mandatory` group, so adding one never makes it compulsory for every product.
+The feature joins the last `optional` group directly under the root, never a `mandatory` one, so it is never compulsory.
 
 ```
 		optional
@@ -84,12 +78,12 @@ The feature joins the last `optional` group directly under the root, after its l
 			session_type
 ```
 
-With no `optional` group under the root, a new one opens at the end of the features. The constraints go under `constraints`, which is created only when there is one to add.
+With no such group, a new one opens at the end of the features. A `constraints` section is created only when there is one to add.
 
-The previous model is kept as `my_spl.uvl.bak`. The new one is written atomically and parsed again. If it does not parse, or the feature is missing, the backup is restored and the command exits 1.
+The previous model is kept as `my_spl.uvl.bak`. If the new one does not parse, or lacks the feature, the backup is restored and the command exits 1.
 
 {: .note }
-> Groups are found by the tab indentation `spl:create` writes, two tabs for a group and three for its children. A model indented with spaces gets a new `optional` group.
+> Groups are found by the tab indentation `spl:create` writes. A model indented with spaces gets a new `optional` group.
 
 ---
 
@@ -107,11 +101,11 @@ The previous model is kept as `my_spl.uvl.bak`. The new one is written atomicall
 
 | Message | Exit | What to do |
 |---------|------|------------|
-| `<feature> is already declared in <spl>.` | 0 | Nothing. The model is left alone |
-| `'<name>' is not a valid UVL feature name. ...` | 1 | The part after `splent_feature_` must use letters, digits and underscores, starting with a letter or underscore |
-| `Feature not found at workspace root: <path>` | 1 | Clone or create the feature at the workspace root |
-| `Cancelled.` | 0 | You answered no. Nothing was written |
-| `UVL did not validate after editing (...)` | 1 | The model's layout is not what the command expects. Add the feature by hand |
+| `<feature> is already declared in <spl>.` | 0 | Nothing |
+| `'<name>' is not a valid UVL feature name. ...` | 1 | Use letters, digits and underscores after `splent_feature_`, not starting with a digit |
+| `Feature not found at workspace root: <path>` | 1 | Clone or create it there |
+| `Cancelled.` | 0 | You answered no |
+| `UVL did not validate after editing (...)` | 1 | Add the feature by hand |
 
 ---
 

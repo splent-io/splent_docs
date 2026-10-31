@@ -20,7 +20,7 @@ nav_order: 5.5
 
 ## Introduction
 
-`spl:remove-feature` takes a feature out of your product line's model, together with every constraint that names it. It is the counterpart of [`spl:add-feature`](/cli/spl/add-feature), and it saves you hunting for constraints three screens below the declaration.
+`spl:remove-feature` takes a feature out of your product line's model, together with every constraint that names it. It is the counterpart of [`spl:add-feature`](/cli/spl/add-feature).
 
 ```bash
 splent spl:remove-feature my_spl followers
@@ -31,7 +31,7 @@ splent spl:remove-feature my_spl followers
      dropped constraint: followers => mailer
 ```
 
-It asks nothing. Once the checks pass, the feature is gone. Name it by its name in the model (`followers`) or by its package (`splent_feature_followers`).
+It asks nothing. Name the feature as in the model or by its package.
 
 ---
 
@@ -43,16 +43,7 @@ $ splent spl:remove-feature my_spl mailer
   Remove those first, or pass --force to drop their constraints along with it.
 ```
 
-The command refuses while another constraint needs the feature, since the model would then allow products it should not. A compound constraint counts too.
-
-```
-$ splent spl:remove-feature my_spl notes
-  notes cannot be removed: it is named in this constraint.
-     digest => mailer & notes
-  Remove those first, or pass --force to drop their constraints along with it.
-```
-
-The feature's own requirements, such as `followers => mailer`, never block it. They go with it.
+It refuses while another constraint needs the feature, a compound one such as `digest => mailer & notes` included. The feature's own requirements, such as `followers => mailer`, never block it. They go with it.
 
 ---
 
@@ -62,29 +53,25 @@ The feature's own requirements, such as `followers => mailer`, never block it. T
 splent spl:remove-feature my_spl mailer --force
 ```
 
-`--force` removes the feature and drops every constraint that names it. Check the result with [`spl:deps`](/cli/spl/deps) afterwards.
+`--force` also drops the constraints that need it.
 
 ---
 
 ## Removing a feature with children
 
 ```
-$ splent spl:remove-feature my_spl shop
   shop cannot be removed: it has child features (collections).
-  Remove those first.
 ```
 
-Removing only its line would hang the children from the sibling above, so this is refused even with `--force`. Remove the children first.
+Removing only its line would hang the children from the sibling above, so this is refused even with `--force`.
 
 ---
 
 ## How it edits the model
 
-A `constraints` section left with only blank lines and comments goes too, and so does any group left empty. UVL rejects both.
+A group, or a `constraints` section, left empty goes too, since UVL rejects both. The edit goes to the working copy, never to the cache, [as with `spl:add-feature`](/cli/spl/add-feature#how-it-works).
 
-The edit goes to the working copy, never to the cache. A model that only exists in the cache is copied to a working copy first, [as `spl:add-feature` does](/cli/spl/add-feature#how-it-works).
-
-The previous model is kept as `my_spl.uvl.bak`. The new one is written atomically and parsed again. If the feature is still there or the model does not parse, the backup is restored and the command exits 1.
+The previous model is kept as `my_spl.uvl.bak`, and restored if the new one does not parse.
 
 ---
 
@@ -96,7 +83,7 @@ The previous model is kept as `my_spl.uvl.bak`. The new one is written atomicall
 |-------------------|-------------|
 | `<spl_name>` | The product line to change |
 | `<feature>` | The name in the model or the package |
-| `--force` | Remove it even when other constraints need it, dropping those constraints. Never removes a feature with children |
+| `--force` | Remove it even when other constraints need it, dropping them. Not for a feature with children |
 
 ### Errors
 
@@ -106,9 +93,9 @@ Each one exits 1 and changes nothing.
 |---------|------------|
 | `<feature> is not declared in <spl>.` | Use a name from the `Known:` line it prints |
 | `<feature> cannot be removed: <a>, <b> depend on it.` | Remove those first, or pass `--force` |
-| `<feature> cannot be removed: it is named in this constraint.` | Same. With dependents too, the line reads `<feature> is also named in ...` |
+| `<feature> cannot be removed: it is named in this constraint.` | Same. With dependents too, it reads `is also named in` |
 | `<feature> cannot be removed: it has child features (...).` | Remove the children first |
-| `UVL did not validate after editing ...` | The original is restored. Edit the model by hand |
+| `UVL did not validate after editing ...` | Edit the model by hand |
 
 ---
 
