@@ -10,23 +10,34 @@ nav_order: 1
 # make setup
 {: .no_toc }
 
-Sets up the workspace and drops you into the CLI shell in one command. Run it the first time, or any time you want a clean, validated start. Every step is idempotent, so running it again is safe.
+## Introduction
 
----
+`make setup` prepares the workspace and drops you into the CLI shell in one command. Run it the first time, or whenever you want a clean, checked start. Every step is safe to repeat.
 
-## Example
-
-```
+```bash
 make setup
 ```
 
+```
+🩺 SPLENT CLI pre-flight
+  ...
+✅ Pre-flight passed.
+
+🐳 Starting containers...
+🐳 Using UID=1000 GID=1000
+🧠 Entering SPLENT CLI...
+(detached) /workspace$
+```
+
 ---
 
-## What it does
+## What it runs
 
-1. [`env-prepare`](/cli/manage/env-prepare) creates `../.env` from the template when it is missing and repairs it.
-2. [`docker-up`](/cli/manage/docker-up) runs the host pre-flight, `.env` checks included, then `docker compose up -d` with your host UID and GID.
+1. [`env-prepare`](/cli/manage/env-prepare) creates `../.env` from the template when it is missing, and repairs it.
+2. [`docker-up`](/cli/manage/docker-up) runs the host pre-flight, `.env` checks included, then `docker compose up -d` with your UID and GID.
 3. [`cli-enter`](/cli/manage/cli) runs a quiet pre-flight on the container and opens the `splent` shell.
+
+---
 
 ## See also
 

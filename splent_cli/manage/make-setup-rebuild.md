@@ -10,16 +10,11 @@ nav_order: 2
 # make setup-rebuild
 {: .no_toc }
 
-Tears down the CLI environment and rebuilds it from scratch. Run it when the image is stale, after major dependency or `Dockerfile` changes, or when [`make setup`](/cli/manage/setup) starts from a broken image.
+## Introduction
 
-{: .warning }
-> **Destructive.** It deletes this stack's volumes and every unused Docker image on the machine, not only SPLENT's. Data that lives only in a container volume is lost. It asks first and changes nothing until you answer `y`.
+`make setup-rebuild` tears down the CLI environment and rebuilds it from scratch. Run it when the image is stale, after big dependency or `Dockerfile` changes, or when [`make setup`](/cli/manage/setup) starts from a broken image.
 
----
-
-## Example
-
-```
+```bash
 make setup-rebuild
 ```
 
@@ -31,21 +26,14 @@ make setup-rebuild
    Continue? [y/N]
 ```
 
-Anything but `y` or `yes` aborts before any other step runs.
+Anything but `y` or `yes` stops it before any other step, with nothing changed.
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `FORCE=1` | Skip the prompt, for automation. `CI=1` does the same. |
-
-```
-make setup-rebuild FORCE=1
-```
+{: .warning }
+> It deletes this stack's volumes and every unused Docker image on the machine, not only SPLENT's. Data that lives only in a container volume is lost.
 
 ---
 
-## What it does
+## What it runs
 
 1. Asks for confirmation.
 2. Runs [`env-prepare`](/cli/manage/env-prepare) and the host pre-flight.
@@ -55,6 +43,19 @@ make setup-rebuild FORCE=1
 6. `docker compose up -d --build` starts fresh containers.
 7. Enters the CLI shell, as [`make cli-enter`](/cli/manage/cli) does.
 
-## Special cases
+---
 
-- **No TTY and no `FORCE`.** It refuses to run rather than guess.
+## Running it without the prompt
+
+```bash
+make setup-rebuild FORCE=1
+```
+
+`FORCE=1` skips the confirmation, for automation. `CI=1` does the same.
+
+Without a terminal to ask in, and without either variable, it refuses to run.
+
+```
+❌ setup-rebuild is destructive and there is no TTY to confirm.
+   Re-run interactively, or force it with: make setup-rebuild FORCE=1
+```

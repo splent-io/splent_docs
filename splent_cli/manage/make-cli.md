@@ -10,35 +10,49 @@ nav_order: 4
 # make cli
 {: .no_toc }
 
-Enters the running CLI container, the day-to-day shortcut once the container is built.
+## Introduction
 
----
+`make cli` enters the running CLI container. It is your day-to-day shortcut once the container is built.
 
-## Example
-
-```
+```bash
 make cli
 ```
 
-You land at the `(detached)` or `(product)` prompt, ready to run `splent …`.
+```
+🩺 SPLENT CLI pre-flight
+  ...
+  [✔] Container 'splent_cli_container' is running
+  [✔] Docker socket mounted inside the container
+
+✅ Pre-flight passed.
+
+🧠 Entering SPLENT CLI...
+(detached) /workspace$
+```
+
+You land at the `(detached)` or `(product)` prompt, ready to run `splent` commands.
 
 ---
 
-## What it does
+## What it runs
 
-1. Runs the full host pre-flight against `splent_cli_container`. It checks the host, validates `.env`, and makes sure the container runs with the Docker socket mounted, starting it if it is only stopped.
-2. Drops you into the container as the `splent` user, with the full shell environment (`/home/splent/.bashrc`), the right UID and GID and the Docker socket group.
+1. The full host pre-flight, plus the container. A stopped container is started. A missing one fails with `Build and start it with: make setup`. A container bound to another workspace warns and names `make docker-up`.
+2. A shell in the container as the `splent` user, with its `.bashrc`, your UID and GID and the Docker socket's group.
+
+---
 
 ## `make cli` vs `make cli-enter`
 
-Both enter the container the same way and differ only in how much the pre-flight prints.
+Both enter the container the same way. They differ only in how much the pre-flight prints.
 
 | Target | Pre-flight | Used by |
 |--------|-----------|---------|
-| `make cli` | full output | you, day to day |
-| `make cli-enter` | quiet, only problems | the end of `make setup` and `setup-rebuild`, right after a full pre-flight |
+| `make cli` | Full output | You, day to day |
+| `make cli-enter` | Quiet, only problems | The end of `make setup` and `make setup-rebuild`, right after a full pre-flight |
+
+---
 
 ## See also
 
-- [`make setup`](/cli/manage/setup). First build, then enter
-- [`make docker-up`](/cli/manage/docker-up). Start without entering
+- [`make setup`](/cli/manage/setup) builds the container, then enters it.
+- [`make docker-up`](/cli/manage/docker-up) starts it without entering.
