@@ -376,6 +376,15 @@ Every page of every shell loads `splent-ui.js`, a small script the framework ser
 
 `data-copy` copies its own value, and `data-copy-target` the value or text of the element with that id. The button says "Copied" for two seconds, or the words of `data-copied-label`. With an icon, only its `[data-copy-label]` part changes.
 
+### Sending a form from a field
+
+```html
+<select name="status" class="form-select" data-submit-on-change>...</select>
+<input type="text" name="name" value="{{ section.name }}" data-submit-on-blur>
+```
+
+`data-submit-on-change` sends the field's form when the field changes, as a filter or a colour does. `data-submit-on-blur` edits a name in place. Enter leaves the field, and leaving it sends the form when the text changed and is not empty. Both send the form as its submit button would, so `data-confirm` and `data-busy` still apply. Use them instead of `onchange=` or `onblur=`, which the Content-Security-Policy blocks.
+
 ### Showing a password
 
 ```html

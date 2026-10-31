@@ -341,12 +341,14 @@ Every response carries these headers unless a view or feature set one. Each sett
 | `SPLENT_HSTS_INCLUDE_SUBDOMAINS`, `SPLENT_HSTS_PRELOAD` | `false` | `preload` needs `includeSubDomains` |
 | `SPLENT_CONTENT_SECURITY_POLICY` | none | A policy sent as written |
 | `SPLENT_CSP_REPORT_ONLY` | `false` | Sends that policy report-only |
-| `SPLENT_CSP` | `auto` | The policy per page below. `report-only` or `off` |
+| `SPLENT_CSP` | `auto` | The policy per page below. `enforce`, `report-only` or `off` |
 
 ### Letting a feature extend the Content-Security-Policy
 {: #content-security-policy-per-page }
 
-Each HTML page gets a policy built from a base plus what the features drawn on it ask for, and only what your product approved. It is sent as `Content-Security-Policy-Report-Only`.
+Each HTML page gets a policy built from a base plus what the features drawn on it ask for, and only what your product approved. A script the page did not draw with its nonce does not run, so markup that slipped into a page cannot run code.
+
+A product with a `[tool.splent.csp]` table, an empty one included, enforces it as `Content-Security-Policy`. `product:create` writes the table. A product without it gets `Content-Security-Policy-Report-Only`, which lists in the browser console what would be blocked without blocking it. Add the table once that list is empty.
 
 A feature asks in `splent.csp` of its `frontend/package.json` (see [`feature:compile`](/cli/feature/compile#a-feature-with-frontend)).
 
@@ -354,7 +356,7 @@ A feature asks in `splent.csp` of its `frontend/package.json` (see [`feature:com
 "csp": { "script-src": ["'wasm-unsafe-eval'"], "connect-src": ["https://models.example.org"] }
 ```
 
-Your product approves in its `pyproject.toml`, one line per directive. The table turns the policy on, even empty.
+Your product approves in its `pyproject.toml`, one line per directive.
 
 ```toml
 [tool.splent.csp]
