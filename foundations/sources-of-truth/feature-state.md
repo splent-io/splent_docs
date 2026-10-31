@@ -67,7 +67,7 @@ The CLI and the app keep the file for you. You read it, you never edit it.
 |-----------|--------|
 | `feature:add`, `feature:attach` | Creates the entry as `declared` |
 | `feature:remove`, `feature:detach` | Removes the entry |
-| `product:resolve` | Removes entries no longer in `pyproject.toml`, and adds a `declared` one for each missing feature |
+| `product:resolve` | Removes entries `pyproject.toml` does not list, and adds a `declared` one for each missing feature |
 | `00_install_features.sh` | Advances to `installed`, after checking with `pip show` |
 | `db:upgrade`, `db:reset` | Advance to `migrated` |
 | The app's start | Advances to `active` each feature at `migrated` or later, and each feature without migrations, once all have loaded. A failed start writes nothing |
