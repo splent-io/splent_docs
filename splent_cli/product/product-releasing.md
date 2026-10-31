@@ -9,7 +9,7 @@ nav_order: 11
 
 # Product Release & Deploy
 
-Build compiles a product for production, deploy runs it, release publishes a version to the forge, PyPI and the image registries. [Build, deploy and release](/foundations/build-deploy-release) explains how the three fit together.
+`product:build` prepares a product for production, `product:deploy` runs it, and `product:release` publishes a version to the forge, PyPI and the image registries. [Build, deploy and release](/foundations/build-deploy-release) explains how the three fit together.
 
 ---
 

@@ -9,7 +9,7 @@ nav_order: 8
 
 # Product Setup
 
-Commands to create a product, choose the active one, pick its features, link them and write its environment files, before any container starts.
+These commands create a product, choose the active one, pick its features, link them and write its environment files, all before any container starts.
 
 ---
 

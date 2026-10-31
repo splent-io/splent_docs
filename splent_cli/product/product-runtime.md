@@ -9,7 +9,7 @@ nav_order: 9
 
 # Product Runtime
 
-Commands for a running product. Start and stop its containers, run its entrypoint, restart Flask, follow logs, open a shell, and see its containers and port.
+These commands work on a running product. They start and stop its containers, run its entrypoint, restart Flask, follow its logs, open a shell, and show its containers and port.
 
 ---
 

@@ -9,7 +9,7 @@ nav_order: 10
 
 # Product Inspection
 
-Commands that show the state of a product. They print its configuration and routes, validate it against its SPL model, run its tests, and compare its scaffold files with the current templates.
+These commands show you the state of your product. They print its configuration, parameters, routes and signals, validate it against its SPL model, run its tests, and compare its scaffold files with the current templates.
 
 ---
 
@@ -23,10 +23,11 @@ Commands that show the state of a product. They print its configuration and rout
 | [`product:validate`](/cli/product/validate) | Validate product configuration against the SPL |
 | [`product:missing`](/cli/product/missing) | List features required by UVL but not declared |
 | [`product:auto-require`](/cli/product/auto-require) | Add missing required features to pyproject |
+| [`product:frontend:audit`](/cli/product/frontend-audit) | Audit the npm packages the features' bundles ship against npm's advisories |
 | [`product:test`](/cli/product/test) | Run the features' tests, then the product's own, for one or more products |
 | [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
 | [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |
 | [`product:signals`](/cli/product/signals) | Show all feature signals and their listeners |
-| [`product:clean`](/cli/product/clean) | Full reset (stop containers, wipe volumes, reset DB, clear files) |
-| [`product:commands`](/cli/product/commands) | List all CLI commands contributed by features |
+| [`product:clean`](/cli/product/clean) | Full reset, stopping containers, wiping volumes, resetting the database and clearing files |
+| [`product:commands`](/cli/product/commands) | List the CLI commands of the features and of the product itself |
 | [`check:product`](/cli/check/product) | Validate env vars, symlinks, config overwrites, blueprint registration, and contracts |
