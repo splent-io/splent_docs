@@ -8,8 +8,15 @@ nav_order: 14
 ---
 
 # Cache
+{: .no_toc }
 
-The cache commands inspect and clean `.splent_cache/features/`, where every pinned feature version lives as a read-only snapshot. [SPLENT Cache](/cache) explains what the cache is and how products link to it.
+## Introduction
+
+Every feature version a product pins lives in `.splent_cache/features/` as a read-only snapshot. The cache commands show what is there, which products use it, and delete what you no longer need. [SPLENT Cache](/cache) explains how products link to it.
+
+```bash
+splent cache:status
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 316" role="img" aria-labelledby="cc-fig-title">
@@ -71,12 +78,18 @@ The cache commands inspect and clean `.splent_cache/features/`, where every pinn
 | Command | What it does |
 |---------|--------------|
 | [`cache:status`](/cli/cache/status) | Every entry, pinned in the cache or editable at the workspace root |
-| [`cache:size`](/cli/cache/size) | Disk usage per namespace and entry |
+| [`cache:orphans`](/cli/cache/orphans) | Entries no product references |
 | [`cache:versions`](/cli/cache/versions) | Every cached version of one feature |
 | [`cache:usage`](/cli/cache/usage) | Which products declare each feature |
-| [`cache:orphans`](/cli/cache/orphans) | Entries no product references |
+| [`cache:size`](/cli/cache/size) | Disk usage per namespace and entry |
 | [`cache:outdated`](/cli/cache/outdated) | Products on an older version than one in the cache |
 | [`cache:prune`](/cli/cache/prune) | Deletes the orphans and the broken links |
 | [`cache:clear`](/cli/cache/clear) | Deletes the whole cache, one namespace or one feature |
 
-`cache:prune` only removes what no product uses. `cache:clear` removes whatever you name, in use or not. Both manage `features/` only and never touch `.splent_cache/spls/` or `.splent_cache/marketplace/`.
+---
+
+## Pruning or clearing
+
+`cache:prune` deletes only what no product pins. `cache:clear` deletes whatever you name, in use or not.
+
+Both work on `features/` only. They never touch `.splent_cache/spls/` or `.splent_cache/marketplace/`.
