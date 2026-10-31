@@ -10,7 +10,59 @@ nav_order: 2
 # feature:upgrade
 {: .no_toc }
 
-Upgrades the active product's features to the newest versions that install together. pip's resolver makes the plan, a version that would rewrite a feature's migration history is refused, and applying changes only the pins.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+`feature:upgrade` moves your product's features to the newest versions that install together. pip makes the plan, a version that would rewrite a feature's migration history is refused, and applying changes only the pins.
+
+```bash
+splent feature:upgrade
+```
+
+```
+  feature:upgrade  my_product
+
+  Reading 4 features from the forge and from PyPI...
+  Asking pip for the newest versions that install together, with splent_framework and splent_cli==1.27.1...
+
+    Feature             Pinned   Planned
+    landing             v0.10.0  v0.12.1  upgrade
+    notes               v1.6.2   v1.18.0  upgrade, adds 1 migration
+    shop                v1.0.2   v1.5.0   upgrade
+    reports             v0.1.3   v0.1.3   up to date
+
+  Migrations db:upgrade will apply
+    notes  notes0002_visibility  Add visibility to notes (private unless the product says otherwise).
+
+  pip resolves these 4 features together with splent_framework 1.17.0 and splent_cli 1.27.1.
+  3 features to upgrade.
+
+  Upgrade 3 features as planned? [y/N]: y
+
+  Applying
+    cache    cloning splent_io/splent_feature_notes@v1.18.0
+    pin      landing v0.10.0 to v0.12.1
+    pin      notes v1.6.2 to v1.18.0
+    pin      shop v1.0.2 to v1.5.0
+  pyproject.toml pins the new versions. Its comments and layout are untouched.
+
+  Validating the product
+    config      passed
+    compat      passed
+    refinement  passed
+
+  Next steps
+    splent product:derive    installs the new versions and restarts the product
+    splent product:resolve   only refreshes the cache and the links
+    splent db:upgrade        applies the 1 new migration listed above
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 292" role="img" aria-labelledby="fu-fig-title">
@@ -75,147 +127,135 @@ Upgrades the active product's features to the newest versions that install toget
 
 ---
 
-## Example
+## Previewing the plan
 
 ```bash
-splent feature:upgrade --dry-run      # print the plan only
-splent feature:upgrade                # every pinned feature, after you confirm
-splent feature:upgrade notes shop     # these two, the rest stay at their pins
-splent feature:upgrade reports        # pin an editable feature to its newest release
-splent feature:upgrade --yes          # no prompt, for CI and scripts
+splent feature:upgrade --dry-run
 ```
 
-```
-  feature:upgrade  my_product
-
-  Reading 4 features from the forge and from PyPI...
-  Asking pip for the newest versions that install together, with splent_framework and splent_cli==1.27.1...
-
-    Feature             Pinned   Planned
-    landing             v0.10.0  v0.12.1  upgrade
-    notes               v1.6.2   v1.18.0  upgrade, adds 1 migration
-    shop                v1.0.2   v1.5.0   upgrade
-    reports             v0.1.3   v0.1.3   up to date
-
-  Migrations db:upgrade will apply
-    notes  notes0002_visibility  Add visibility to notes (private unless the product says otherwise).
-
-  pip resolves these 4 features together with splent_framework 1.17.0 and splent_cli 1.27.1.
-  3 features to upgrade.
-
-  Upgrade 3 features as planned? [y/N]: y
-
-  Applying
-    cache    cloning splent_io/splent_feature_notes@v1.18.0
-    pin      landing v0.10.0 to v0.12.1
-    pin      notes v1.6.2 to v1.18.0
-    pin      shop v1.0.2 to v1.5.0
-  pyproject.toml pins the new versions. Its comments and layout are untouched.
-
-  Validating the product
-    config      passed
-    compat      passed
-    refinement  passed
-
-  Next steps
-    splent product:derive    installs the new versions and restarts the product
-    splent product:resolve   only refreshes the cache and the links
-    splent db:upgrade        applies the 1 new migration listed above
-```
-
-## Options
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `FEATURE` | Optional, one or more. Upgrade only these (`splent_feature_notes`, `notes` or `splent-io/splent_feature_notes`). The others stay at their pins. Without it, every pinned feature is planned. |
-| `--dry-run` | Print the plan and change nothing. |
-| `--yes` | Skip the confirmation prompt. |
+It prints the plan and changes nothing, not even `.splent_cache`.
 
 ---
 
-## What it does
+## Upgrading some features
 
-1. **Reads** every list of the product, `features`, `features_dev` and `features_prod`, and the tags of each feature on the forge.
-2. **Asks pip** which versions install together (see [The plan](#the-plan-comes-from-pip)).
-3. **Checks the migrations** of every planned version (see [Migration history](#every-upgrade-continues-the-migration-history)).
-4. **Prints the plan** and asks you to confirm it.
-5. **Applies it** (see [Applying](#applying-changes-only-the-pins)).
-6. **Validates the product** and prints the next steps.
+```bash
+splent feature:upgrade notes shop
+```
 
-### The plan comes from pip
+Only the features you name move, and the rest stay at their pins. A name can be `notes`, `splent_feature_notes` or `splent-io/splent_feature_notes`.
 
-pip's own resolver answers, against PyPI, with `pip install --dry-run --ignore-installed --report`, which installs nothing. The command asks it for
+---
 
-- every feature being upgraded at or above its pin, never below,
-- every other feature at exactly its pin, when you name only some,
-- the framework range the product declares,
-- the newest `splent_cli` on PyPI, which is what the production image installs.
+## Pinning an editable feature
 
-Features are asked for by their PyPI name, the one in `[tool.splent.distributions]` when the product records one. When pip finds no set, the command prints `pip could not resolve the set. This is what it said.`, pip's explanation and `Nothing was changed.`, and exits 1.
+```bash
+splent feature:upgrade reports
+```
 
-The plan says when it does not take the newest tag.
+A whole-product upgrade leaves editable features alone and lists them under `Editable, left as they are`. Name one to pin it to its newest release.
 
-| Case | What the plan does |
-|------|--------------------|
-| A tag PyPI does not serve | Takes the newest version PyPI serves, noting `v1.19.0 is tagged on the forge and not on PyPI, so a production image could only get it through the git fallback.` |
-| A version that does not install with the rest | Leaves it out and says so |
-| A version PyPI serves and the forge has not tagged | Refuses it, since the cache is cloned from the tag |
-| A feature PyPI does not serve, or whose pin it does not serve | Lists it, and it stays as it is |
-| PyPI cannot be read | Asks once more after an HTTP 429 or a server error, then reports it, as in `Could not check 1 feature on PyPI (cache, HTTP 429).` |
-| A feature pinned differently in two lists | Leaves it alone. Make the pins agree and run again |
-
-### Every upgrade continues the migration history
-
-The new version must ship every migration revision of the pinned one, each with the same parent. A version that drops a revision or changes its parent is refused, since a database migrated with the old version would point at revisions the new code does not have. The feature stays at its pin and pip is asked again with it held there, so the rest of the plan still installs together.
-
-The plan lists the migrations each upgrade adds, under `Migrations db:upgrade will apply`. They are read from the cache, otherwise from the wheel PyPI serves, otherwise from the tag cloned into a temporary directory. A dry run writes nothing, not even to `.splent_cache`. Since continuity protects the database, the lifecycle state *migrated* does not block an upgrade.
-
-Read the listed migrations before running `db:upgrade`. Some need a decision from the product first. `notes0002_visibility`, in the example, stops on a database that holds notes until the product declares `NOTES_MIGRATION_LEGACY_VISIBILITY`. See [A migration that needs a decision](/cli/database/upgrade#a-migration-that-needs-a-decision).
-
-### Editable features stay editable unless you name them
-
-Pinning an editable feature drops whatever its copy has that the release does not. An upgrade of the whole product leaves editable features alone and lists them under `Editable, left as they are`.
-
-Name one to pin it. The command reads the copy's git history, without fetching, and pins it only when the copy has no commits after the release tag and no uncommitted changes. The plan shows it as `pin to release`.
+It is pinned only when the copy has no commits after the release tag and no uncommitted changes, so no work is dropped.
 
 ```
   Not upgraded
     reports  the editable copy has 2 commits after v0.3.0 that no release has. Pinning it to v0.3.0 would drop them, so it stays editable. Release them first with splent feature:release.
 ```
 
-A copy that is not a git checkout, or whose history lacks the tag (`git fetch --tags` in the copy brings it), is refused too. So are migrations the copy has and the release does not.
-
-### Applying changes only the pins
-
-1. The new versions are cloned into `.splent_cache`. If one cannot be fetched, the command prints `Nothing in the product was changed.` and exits 1.
-2. `pyproject.toml` is edited in place. Only the characters of each pin change, so comments, order, layout and quote style stay, and the same text elsewhere in the file is left alone. The edited file is parsed again and compared with the plan before it is written.
-3. The links in `<product>/features/<namespace>/` move to the new versions, and the manifest records each one as *declared* until the product installs it.
-
-### Validation
-
-The command then runs the product phases of [`product:validate`](/cli/product/validate), config, compat and refinement, one line each. A failing phase shows its problems, and the command ends with `The upgrade is applied and the product does not validate.` and exits 1. Nothing is rolled back, so fix what it reports or restore the previous pins.
+A copy that is not a git checkout, or lacks the tag, is refused too. Run `git fetch --tags` in it to bring the tags.
 
 ---
 
-## Special cases
+## Running it in CI
 
-- **A feature no list declares.** `'<name>' is not declared in this product.`, exit 1.
-- **A `SPLENT_APP` with no folder in the workspace.** `There is no product <name> in <workspace>.`, exit 1.
-- **A CLI without pip** (a CLI installed with uv may lack it). The command says so and how to add it, before reading anything.
-- **A forge rate limit.** `The forge rate limit stopped the check of <repo> (HTTP 403).`, with the variable that raises it.
-- **Exit codes.** 1 when pip cannot resolve the set, when applying fails, when a feature was refused (migration history, unreleased work in an editable copy, or differing pins) or when validation fails. A dry run exits 0 unless pip cannot resolve the set.
-- **Another platform.** pip resolves with the Python and platform the CLI runs on. The production image is Linux, so only a dependency with platform markers could resolve differently there.
+```bash
+splent feature:upgrade --yes
+```
+
+`--yes` skips the confirmation prompt.
+
+---
+
+## How the plan is made
+{: #the-plan-comes-from-pip }
+
+pip resolves the set against PyPI without installing anything. It gets the features being upgraded at or above their pins, the others at exactly their pins, your framework range and the newest `splent_cli`, as the production image installs it. The plan says when it does not take the newest tag.
+
+| Case | What the plan does |
+|------|--------------------|
+| A tag PyPI does not serve | Takes the newest version PyPI serves, and says the tag could only come through the git fallback |
+| A version that does not install with the rest | Takes an older one, and says why |
+| A version on PyPI that the forge has not tagged | Refuses it, since the cache is cloned from the tag |
+| A feature or pin PyPI does not serve | Leaves it as it is |
+| A feature pinned differently in two lists | Leaves it alone. Make the pins agree and run again |
+
+---
+
+## Keeping the migration history
+{: #every-upgrade-continues-the-migration-history }
+
+The new version must ship every migration of the pinned one, each with the same parent. Otherwise it is refused, since your database would point at history the new code lacks. That feature stays at its pin and pip plans the rest around it.
+
+The plan lists the migrations each upgrade adds. Read them before you run `db:upgrade`, since some need a decision from the product first (see [A migration that needs a decision](/cli/database/upgrade#a-migration-that-needs-a-decision)).
+
+---
+
+## What applying changes
+{: #applying-changes-only-the-pins }
+
+1. The new versions are cloned into `.splent_cache`. If one cannot be fetched, nothing in the product changes.
+2. Only the pins in `pyproject.toml` change. Comments, order, layout and quote style stay, and the result is checked against the plan before it is written.
+3. The links in `features/<namespace>/` move to the new versions, recorded as *declared* until the product installs them.
+
+Then the command runs the config, compat and refinement phases of [`product:validate`](/cli/product/validate). A failure is not rolled back, so fix what it reports or restore the previous pins.
+
+{: .note }
+> Once the upgrade succeeds, the product's CI workflows are written again to match the new pins (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)).
+
+---
+
+## Reference
+
+### Options
+
+| Argument / Option | Description |
+|-------------------|-------------|
+| `FEATURE` | Optional, one or more. Upgrade only these. Without it, every pinned feature is planned |
+| `--dry-run` | Print the plan and change nothing |
+| `--yes` | Skip the confirmation prompt |
+
+### Exit codes
+
+| Code | When |
+|------|------|
+| 0 | Upgraded, nothing to upgrade, cancelled at the prompt, or any dry run pip could resolve |
+| 1 | pip cannot resolve the set, applying fails, a feature was refused, or validation fails |
+
+### Errors
+
+| Message | What to do |
+|---------|------------|
+| `pip could not resolve the set. This is what it said.` | Read pip's explanation. Nothing was changed |
+| `'<name>' is not declared in this product.` | Check the name, or add the feature first |
+| `pip is not installed in the Python the CLI runs on ...` | Run `python -m ensurepip`, or reinstall the CLI with `uv tool install --with pip splent_cli` |
+| `The forge rate limit stopped the check of <repo> (HTTP 403).` | Set `SPLENT_FORGE_TOKEN` |
+| `Could not check 1 feature on PyPI (cache, HTTP 429).` | PyPI was asked twice. That feature is left alone, so run again later |
+| `Nothing in the product was changed.` | A release could not be fetched or a pin could not be edited. Fix what the line above says |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`).
 - pip in the Python the CLI runs on.
-- `SPLENT_FORGE_TOKEN` to read the forge (`GITHUB_TOKEN` is read as a fallback).
+- `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) raises the forge's rate limit for reading tags.
+
+---
 
 ## See also
 
-- [`feature:outdated`](/cli/feature/outdated). Which pinned features have newer tags, and `--upgrade` to run this command on them
-- [`feature:attach`](/cli/feature/attach). Pin a specific version instead of the newest
-- [`product:derive`](/cli/product/derive). Install the new versions
-- [`db:upgrade`](/cli/database/upgrade). Apply the migrations the plan listed
-- [`feature:pull`](/cli/feature/pull). Update editable features with `git pull`
+- [`feature:outdated`](/cli/feature/outdated) shows which pinned features have newer tags.
+- [`feature:attach`](/cli/feature/attach) pins a specific version.
+- [`product:derive`](/cli/product/derive) installs the new versions.
+- [`db:upgrade`](/cli/database/upgrade) applies the migrations the plan listed.
+- [`feature:pull`](/cli/feature/pull) updates editable features with `git pull`.
