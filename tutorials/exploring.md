@@ -246,10 +246,10 @@ splent check:infra
   [OK] my_first_app/my_first_app_web: Dockerfile found
 
   Health checks
-  [OK] 1 service(s) with health checks
+  [OK] 2 service(s) with health checks
 
   Volumes
-  [OK] No volume name conflicts (2 volumes)
+  [OK] No volume name conflicts (3 volumes)
 
   All 9 checks passed.
 ```
