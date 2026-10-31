@@ -9,10 +9,6 @@ nav_order: 9
 # Features that run a server
 {: .no_toc }
 
-Some features need more than Python. Search needs a search node, a session backend needs Redis, a reverse proxy needs nginx. Such a feature ships a top-level `docker/` directory, and every product that installs it gets **its own instance** of that stack, so two products of one line run side by side on one machine without knowing about each other.
-
-{: .fs-6 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,7 +18,15 @@ Some features need more than Python. Search needs a search node, a session backe
 
 ---
 
-## One product, one instance
+## Introduction
+
+Some features need more than Python. Search needs a search node, and a session backend needs Redis. Such a feature ships a `docker/` directory, and every product that installs it gets its own instance of that stack, so two products of a line run side by side on one machine.
+
+```bash
+splent feature:create splent-io/splent_feature_indexer --type service --docker
+```
+
+The scaffold follows the four rules below and marks every value to fill in with `CHANGEME`.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 250" role="img" aria-labelledby="fds-fig-title">
@@ -59,8 +63,6 @@ Some features need more than Python. Search needs a search node, a session backe
 <figcaption>Both products reach their search node by the same name, <code>splent_feature_indexer</code>, and each name resolves only inside its own product's network.</figcaption>
 </figure>
 
-The CLI does its half automatically. The feature keeps four rules in its compose files, and [`check:infra`](/cli/check/infra) reports each one.
-
 ---
 
 ## What a feature ships
@@ -70,36 +72,32 @@ splent_feature_indexer/
 └── docker/
     ├── docker-compose.dev.yml     the stack in development
     ├── docker-compose.prod.yml    the stack in production
-    └── .env.example               its defaults, per variable
+    └── .env.example               its defaults
 ```
 
-`splent feature:create <org>/<name> --docker` scaffolds all three with the rules applied and every value to fill in marked `CHANGEME`.
-
-### 1. The service is named after the package
+### Name the service after the package
 
 ```yaml
 services:
   splent_feature_indexer:      # not "indexer", not "search"
 ```
 
-The name is the hostname other containers use, and what the feature's own configuration points at (`ELASTICSEARCH_URL=http://splent_feature_indexer:9200`). A short name would have to be known by every product.
+The name is the hostname other containers use, as in `ELASTICSEARCH_URL=http://splent_feature_indexer:9200`.
 
-### 2. No `container_name`
+### Leave out `container_name`
 
-Compose prefixes the names it derives with the project name, which is per product. It does **not** prefix a `container_name` you write, so the second product to start collides with the first and Docker refuses.
+Compose prefixes the names it derives with the project name, which is per product. It does not prefix a `container_name` you write, so a second product would collide with the first.
 
-### 3. Every published port comes from a `*_HOST_PORT` variable
+### Publish ports from a `*_HOST_PORT` variable
 
 ```yaml
     ports:
       - "${INDEXER_HOST_PORT}:9200"
 ```
 
-`product:env --merge` gives each product its own value through the [port offset](/foundations/port-offset). A literal number defeats it, and the second product fails with *port is already allocated*. The container side stays fixed.
+`product:env --merge` gives each product its own value through the [port offset](/foundations/port-offset). Give the variable a default in `docker/.env.example`, since Compose publishes an unset one on a random port without an error.
 
-The variable **must** have a default in `docker/.env.example`. Compose publishes an unset variable in a port mapping on a random host port, without an error, so the stack reports success and listens where nobody can predict.
-
-### 4. Data goes in a named volume
+### Keep data in a named volume
 
 ```yaml
     volumes:
@@ -108,29 +106,30 @@ volumes:
   indexer_data:
 ```
 
-Compose prefixes a named volume with the project name, so each product keeps its own data. A host path is not prefixed, and every product would write into the same directory. Mounting a host path **read-only** is fine, and is how a feature ships configuration files.
+Compose prefixes a named volume with the project name, so each product keeps its own data. A writable host path would be shared. A read-only host path is fine for configuration files.
 
 ---
 
-## What the CLI does
+## What the CLI does for you
+{: #what-the-cli-does }
 
-### A project name per product
+### A project per product
+{: #a-project-name-per-product }
 
-`product:up` runs each feature's stack as a Compose project named after the product and the feature.
+`product:up` runs each feature's stack as a Compose project named after the product and the feature, without the version.
 
 ```
 my_shop_splent_io_splent_feature_indexer_dev
 ```
 
-The version is not part of the name, so a new release of the feature reuses the volume of the previous one. A release that cannot reuse it, such as an engine upgrade with an incompatible on-disk format, needs a migration the feature describes. `product:down`, `product:restart`, `product:clean`, `product:containers` and `feature:install` derive the same name, so every command addresses the same stack.
+A new release of the feature reuses the volume of the previous one. Every command that touches the stack (`product:down`, `product:restart`, `product:clean`, `product:containers`, `feature:install`) derives the same name.
 
-In production there is no separate stack. `product:build` merges every feature's compose fragment into the deploy bundle, `deploy/docker-compose.yml`, whose project is `<product>_deploy`. `product:deploy` runs it, and so does `docker compose up -d` on a host that only cloned the product. `product:down --prod` stops it. A feature service that builds its own image gets its build context copied to `deploy/features/<service>/`, and a file it bind-mounts is copied there too and mounted from `${SPLENT_HOST_DEPLOY_DIR:-.}/features/<service>/`, so the bundle needs nothing outside `deploy/`.
-
-`product:derive` and `check:infra` look for running containers that already hold a declared host port, leaving out the product's own projects, its main stack and each feature stack.
+In production, `product:build` merges every feature's compose file into `deploy/docker-compose.yml`, the project `<product>_deploy`. Build contexts and bind-mounted files are copied under `deploy/features/<service>/`, so the bundle needs nothing outside `deploy/`.
 
 ### A network per product
+{: #a-network-per-product }
 
-Compose gives every container a DNS alias equal to its service name. On a network shared by two products running the same feature, the resolver would answer with both containers, in any order. So each product gets a network of its own.
+Compose gives every container a DNS alias equal to its service name. On a shared network, two products running the same feature would both answer to it. So each product gets its own network.
 
 ```yaml
 networks:
@@ -139,21 +138,16 @@ networks:
     name: ${SPLENT_NETWORK:-splent_network}
 ```
 
-The key stays `splent_network`, so nothing that references it changes. `product:env --merge` writes `SPLENT_NETWORK=<product>_network` into the merged env, and `product:up` creates the network before the first container starts. The product's database is reachable only from its own network too.
-
-The CLI's container joins the selected product's network whenever it builds that product's app, and leaves the other products' networks. A command for another product than the selected one ([`SPLENT_APP=<product> splent ...`](/cli/product/select#another-product-for-one-command)) leaves it where it is, and the commands of that product that need its services run in its web container.
-
-The deploy bundle drops every network a compose file declares `external`, this one included. Its services meet on the network Compose creates for the project, `<product>_deploy_default`, so a host creates nothing beforehand and production never shares a network with the development stack of the same product. The CLI joins that network when it builds the production app.
+`product:env --merge` writes `SPLENT_NETWORK=<product>_network`, and `product:up` creates it. The CLI's container joins the selected product's network while it builds that product's app. The deploy bundle drops external networks and uses the project's own, `<product>_deploy_default`.
 
 ### The env file it reads
 
-A feature's compose file sits in the feature's directory, so Compose would read the **feature's** `.env` and never see the product's values. Every command passes `--env-file` with the merged file for the environment, `docker/.env` in development and `deploy/.env` in production. In the deploy bundle every service's `env_file` is that same `deploy/.env`.
+A feature's compose file would read the feature's own `.env`. Every command passes `--env-file` with the merged file instead, `docker/.env` in development and `deploy/.env` in production.
 
 ### Restart and health in production
+{: #restart-and-health-in-production }
 
-`product:build` gives every service of the deploy compose that does not say how it restarts `restart: unless-stopped`, so a feature's server comes back after a reboot or a crash like the app. The scaffolded `docker-compose.prod.yml` of a feature says `restart: always`, which it keeps. A service that declares a `deploy.restart_policy` keeps it too.
-
-A service that runs once and exits, an init or migration job, must say so.
+`product:build` gives every deploy service without a restart policy `restart: unless-stopped`, so servers come back after a reboot. A job that runs once must say so, with the `"no"` quoted, since YAML reads a bare `no` as `false`.
 
 ```yaml
   splent_feature_indexer_init:
@@ -161,13 +155,12 @@ A service that runs once and exits, an init or migration job, must say so.
     restart: "no"
 ```
 
-Quote the `"no"`. YAML reads a bare `no` as `false`, which Compose rejects. The build writes a `false` back as `"no"`, but the quoted form means what it says everywhere. A job with no `restart` gets `unless-stopped` and runs again after every exit.
-
-The build adds healthchecks only to the product's web and database services. A feature declares its own in `docker-compose.prod.yml`, where the scaffold leaves a `healthcheck` with its command marked `CHANGEME`. See [`product:build`](/cli/product/build) for the merge rules.
+The build adds healthchecks only to the web and database services. Declare your own in `docker-compose.prod.yml`, where the scaffold leaves one marked `CHANGEME`.
 
 ---
 
-## Checking it
+## Checking a feature
+{: #checking-it }
 
 ```bash
 splent check:infra
@@ -178,20 +171,15 @@ splent check:infra
   [OK] 1 feature stack(s) isolate per product
 ```
 
-Every rule above is checked against the compose file **as written**, because `docker compose config` resolves `${INDEXER_HOST_PORT}` to a number that looks hardcoded. None of these mistakes breaks a single product. They show up the first time two products of one line run together, as a random port or an intermittently wrong answer, which is why they need a check.
+[`check:infra`](/cli/check/infra) reads the compose files as written. None of these mistakes breaks a single product. They show up the first time two products run together, which is why they need a check.
 
----
+To fix a feature it flags,
 
-## Fixing a feature the check flags
+1. remove any `container_name`,
+2. replace literal host ports with `${<FEATURE>_HOST_PORT}` and add the default to `docker/.env.example`,
+3. add `name: ${SPLENT_NETWORK:-splent_network}` to the external network,
+4. move writable host paths to named volumes,
+5. run `splent check:infra` until Isolation is clean.
 
-1. Remove any `container_name`.
-2. Replace literal host ports with `${<FEATURE>_HOST_PORT}` and add the default to `docker/.env.example`.
-3. Add `name: ${SPLENT_NETWORK:-splent_network}` to the external network.
-4. Move writable host paths to named volumes.
-5. Run `splent check:infra` until the Isolation section is clean.
-
-A named volume starts empty, and the old host path is left untouched. For a cache or an index, rebuild it rather than copy it, with the command the feature ships for it.
-
-```bash
-splent feature:indexer reindex
-```
+{: .note }
+> A named volume starts empty. Rebuild a cache or an index with the command the feature ships for it, rather than copying the old host path.
