@@ -9,9 +9,6 @@ nav_order: 6
 # Build, deploy and release
 {: .no_toc }
 
-A product reaches production through three commands. `product:build` compiles it into a deploy bundle and an image, `product:deploy` runs that bundle on the machine you are on, and `product:release` publishes a version for everyone else. A server that only runs the product needs none of them, since a clone of the repository deploys with `docker compose` alone.
-{: .fs-4 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -21,7 +18,14 @@ A product reaches production through three commands. `product:build` compiles it
 
 ---
 
-## Three verbs
+## Introduction
+
+Your product reaches production through three commands. `product:build` compiles it, `product:deploy` runs it on this machine, and `product:release` publishes a version for everyone else. A server that only runs the product needs none of them, since a clone of the repository starts with `docker compose`.
+
+```bash
+splent product:build
+splent product:deploy
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 260" role="img" aria-labelledby="bdr-fig1-title">
@@ -63,21 +67,12 @@ A product reaches production through three commands. `product:build` compiles it
 <figcaption>Build and deploy stay on the machine that runs them. Release is the one that sends things out.</figcaption>
 </figure>
 
-Build and deploy never leave your machine. Release is the only one that sends anything out, and the only one you cannot undo.
-
-| | `product:build` | `product:deploy` | `product:release` |
-|---|---|---|---|
-| In one word | Compile | Run | Publish |
-| Reads | The product's `pyproject.toml`, its `docker/` directory and the `docker/` directory of every declared feature, at the releases the product pins | The bundle in `deploy/`, written by build, and the registry image it runs, when there is one | The product's git repository and `pyproject.toml`, and what build reads |
-| Writes | The bundle `deploy/`, the runtime pins in `pyproject.toml`, `docker/requirements.lock`, `splent.contracts.json`, `docker/spl/`, and the image `<product>:<version>` on the local daemon | `deploy/.env`, then the containers of the `<product>_deploy` Compose project | A release commit with the version bump and the bundle and pins for that version, and a git tag |
-| Sends outside the machine | Nothing | Nothing | The commit, the tag and a release page to the forge, the package to PyPI, the image to the image registries (the forge's container registry by default) |
-| Needs | Every production feature pinned to a version that is on PyPI or tagged on the forge | A previous build, and the required values the first time | Every feature pinned and resolved, a product that validates, a framework and a CLI that PyPI serves, lint and tests passing, credentials for the three channels |
-| Undo | Run it again | `product:deploy --down` | None. A PyPI version is permanent |
-| Typical place | Your workspace | Your workspace, to rehearse, or a host with the CLI | Your workspace |
+Build and deploy never leave your machine. Release sends things out, and it is the only one you cannot undo.
 
 ---
 
-## Build, then deploy
+## Building and deploying
+{: #build-then-deploy }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 470" role="img" aria-labelledby="bdr-fig2-title">
@@ -141,13 +136,14 @@ Build and deploy never leave your machine. Release is the only one that sends an
 <figcaption>Deploy consumes what build produced. The web container runs the image a release published when there is one, or the one build made from the repository, and <code>SPLENT_IMAGE</code> in <code>deploy/.env</code> names another.</figcaption>
 </figure>
 
-Build checks the product, writes the bundle `deploy/` and the pins the image is built from, and builds the image. Deploy runs the bundle. It writes `deploy/.env`, asks for the secrets and starts the containers of the `<product>_deploy` project.
+Build checks the product, writes the bundle `deploy/` and the pins the image is built from, and builds the image. Deploy writes `deploy/.env`, asks for the secrets and starts the `<product>_deploy` project.
 
-To put a change into production, run both again, or [`product:derive --prod`](/cli/product/derive), which runs them in one command. Commit what the build changed, since a server deploys what the repository says. Every file and rule is in [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy).
+To put a change into production, run both again, or [`product:derive --prod`](/cli/product/derive), which does both. Commit what the build changed, since a server deploys what the repository says.
 
 ---
 
 ## Deploying from a clone
+{: #deploying-from-a-clone }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 300" role="img" aria-labelledby="bdr-fig4-title">
@@ -206,20 +202,22 @@ cp .env.example .env      # then fill in the required values
 docker compose up -d
 ```
 
-`.env.example` has every setting with a working default except the secrets, which are empty and marked `# required`. `docker compose up` starts nothing until each one is set. Choose the database passwords before the first start, since MariaDB keeps the ones it starts with.
+`.env.example` gives every setting a working default except the secrets, which are empty and marked required. `docker compose up` starts nothing until each one is set. Choose the database passwords before the first start, since MariaDB keeps the ones it starts with.
 
-| | The product's releases publish an image | They do not |
+| | Your releases publish an image | They do not |
 |---|---|---|
-| The web service runs | The `stable` image of the product's registry, `<forge host>/<org>/<product>:stable` by default | `<product>:<version>` |
-| The image is built | By the release, and the host pulls it | On the host, on the first `up`, installing the framework, the CLI and every feature from PyPI at the versions the repository pins |
-| To build instead of pulling | `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` | Already the case |
+| The web service runs | `<forge host>/<org>/<product>:stable` | `<product>:<version>` |
+| The image is built | By the release. The host pulls it | On the host, on the first `up`, from PyPI at the pinned versions |
 | To upgrade | `git pull`, `docker compose pull`, `docker compose up -d` | `git pull`, `docker compose up -d --build` |
 
-The database and the uploads live on named volumes, so they survive upgrades, and the app applies its migrations when it starts. The bundle names the `stable` tag, which only a release moves. To hold a server on one version, set `SPLENT_IMAGE=<image>:<version>` in `.env`. A feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) can keep a server on `stable` by itself.
+The database and uploads live on named volumes, so they survive upgrades, and the app applies its migrations when it starts.
+
+To hold a server on one version, set `SPLENT_IMAGE=<image>:<version>` in `.env`. To build instead of pulling, run `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
 
 ---
 
-## Release stands apart
+## Releasing a version
+{: #release-stands-apart }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 300" role="img" aria-labelledby="bdr-fig3-title">
@@ -271,35 +269,51 @@ The database and the uploads live on named volumes, so they survive upgrades, an
 <figcaption>PyPI goes first because a version there can never be replaced. The image registries go last because the image is the channel most able to diverge.</figcaption>
 </figure>
 
-`product:release` names a version and publishes it. Before changing anything it refuses a release that a clone could not deploy, such as a product that does not validate, a pin nobody published or a `.gitignore` that leaves out the bundle. Then it runs lint and tests, bumps the version, commits the bundle for that version, and publishes the package to PyPI, the tag to the forge and the image to the registries, `<forge host>/<org>/<product>:<version>` and `:stable` by default. If a step fails, [`release:resume`](/cli/release/resume) finishes the rest without bumping the version again.
+```bash
+splent product:release
+```
 
-Build and release do not depend on each other, and nothing here is automatic. A release does not deploy anything, unless the product includes a feature that [deploys it](/foundations/continuous-delivery#automatic-deployment) by following `stable`. See [`product:release`](/cli/product/release) for the checks, the channels and the credentials.
+`product:release` first refuses a release a clone could not deploy, such as a product that does not validate, a pin nobody published, or a `.gitignore` that leaves out the bundle. Then it runs lint and tests, bumps the version, commits the bundle, and publishes to PyPI, the forge and the image registries.
+
+If a step fails, [`release:resume`](/cli/release/resume) finishes the rest without bumping the version again. A release deploys nothing, unless your product has a feature that [deploys it](/foundations/continuous-delivery#automatic-deployment).
 
 ---
 
-## Which one do I run
+## Which one to run
+{: #which-one-do-i-run }
 
 | You want to | Run |
 |---|---|
-| Put the product, or a change to it, into production on this machine | `product:build`, then `product:deploy` |
+| Put a change into production on this machine | `product:build`, then `product:deploy` |
 | The same, in one command | `product:derive --prod` |
-| Check that the production image builds, without deploying | `product:build` |
-| Regenerate the deploy files without the slow image build | `product:build --no-image` |
+| Check that the production image builds | `product:build` |
+| Regenerate the deploy files without the image | `product:build --no-image` |
 | Stop production | `product:deploy --down` |
-| Name a version of the product and publish it to the forge, PyPI and the image registries | `product:release` |
-| Run a released version on a host without SPLENT | `git clone` (or `git pull`), then `docker compose up -d` in `deploy/` |
-| Run another image than the one the bundle names | `SPLENT_IMAGE` in `deploy/.env`, or `product:deploy --image <ref>` for one deploy |
-| Finish a release that stopped halfway | `release:resume product:<name>`, the command `product:release` prints |
-| Release a feature, not the product | [`feature:release`](/cli/feature/release), see [Editable and pinned features](/foundations/editable-and-pinned) |
+| Publish a version | `product:release` |
+| Run a released version on a host without SPLENT | `git clone`, then `docker compose up -d` in `deploy/` |
+| Run another image for one deploy | `product:deploy --image <ref>` |
+| Finish a release that stopped halfway | `release:resume product:<name>` |
+| Release a feature | [`feature:release`](/cli/feature/release) |
+
+---
+
+## Reference
+
+| | `product:build` | `product:deploy` | `product:release` |
+|---|---|---|---|
+| Reads | The product's `pyproject.toml` and `docker/`, and each feature's `docker/` at its pin | `deploy/` and the image it names | The product's repository, plus what build reads |
+| Writes | `deploy/`, the runtime pins, `docker/requirements.lock`, `splent.contracts.json`, `docker/spl/`, and the image `<product>:<version>` | `deploy/.env` and the `<product>_deploy` containers | A release commit and a tag |
+| Sends out | Nothing | Nothing | The tag and release page to the forge, the package to PyPI, the image to the registries |
+| Needs | Every production feature pinned to a published version | A previous build | A valid product, every feature pinned, lint and tests passing, credentials |
+| Undo | Run it again | `product:deploy --down` | None. A PyPI version is permanent |
 
 ---
 
 ## See also
 
-- [`product:build`](/cli/product/build), [`product:deploy`](/cli/product/deploy) and [`product:release`](/cli/product/release). The reference for each command
-- [`product:derive`](/cli/product/derive). Build and deploy in one command with `--prod`
-- [`release:resume`](/cli/release/resume). Finish an interrupted release, Docker image included
-- [Editable and pinned features](/foundations/editable-and-pinned). Why production accepts pinned features only
-- [Env files](/foundations/sources-of-truth/env-files). Where each variable of `deploy/.env.example` comes from
-- [Features that run a server](/foundations/feature-docker-services). How a feature's own containers reach the deploy stack
-- [Tutorial 5, Release and deploy](/tutorials/release-deploy). The whole flow, step by step
+- [`product:build`](/cli/product/build), [`product:deploy`](/cli/product/deploy) and [`product:release`](/cli/product/release), every file and rule
+- [Continuous delivery](/foundations/continuous-delivery), the release channel and automatic deployment
+- [Editable and pinned features](/foundations/editable-and-pinned), why production takes pinned features only
+- [Env files](/foundations/sources-of-truth/env-files), where each variable of `deploy/.env.example` comes from
+- [Features that run a server](/foundations/feature-docker-services), how a feature's containers reach the deploy stack
+- [Tutorial 5, Release and deploy](/tutorials/release-deploy), the whole flow step by step
