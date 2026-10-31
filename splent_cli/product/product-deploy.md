@@ -10,7 +10,43 @@ nav_order: 2
 # product:deploy
 {: .no_toc }
 
-Runs the product in production from its deploy bundle, `deploy/`, the way a server that cloned the repository runs it. On top of that it does what you would otherwise do by hand. It writes `deploy/.env`, asks for the missing secrets, checks the ports, and waits until the app answers.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+`product:deploy` runs your product in production from its deploy bundle, `deploy/`, the way a server that cloned the repository runs it. It also does the chores you would do by hand. It writes `deploy/.env`, asks for the missing secrets, frees the ports and waits until the app answers.
+
+```bash
+splent product:build
+splent product:deploy
+```
+
+```
+  env      creating deploy/.env from deploy/.env.example
+  secret   SECRET_KEY generated
+  Value required for MARIADB_PASSWORD [YpVeEV2Wrd6hFfeErFbxK3gzbMHm33t9]:
+  Value required for MARIADB_ROOT_PASSWORD [uhmhXDdtCW0NjzLEMD6MWVTReUIaVSHM]:
+
+  deploying my_first_app (prod)...
+
+  health   waiting for app to respond...
+  health   ready
+
+  URL: http://localhost:5591
+  done.
+```
+
+Press Enter to take each suggested value. A value only you know, such as a mail host, is asked with no suggestion. [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from [`product:build`](/cli/product/build) and [`product:release`](/cli/product/release).
+
+---
+
+## What a deploy does
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 290" role="img" aria-labelledby="pd-fig-title">
@@ -64,125 +100,123 @@ Runs the product in production from its deploy bundle, `deploy/`, the way a serv
 <figcaption>Both start the same Compose project from the same bundle. The command adds the steps a person would do by hand.</figcaption>
 </figure>
 
-{: .note }
-> [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from `product:build` and `product:release`.
+1. Creates `deploy/.env` from `deploy/.env.example`, or [merges the new template](#environment-sync-strategy) into it.
+2. Asks for every `# required` value still empty. `SECRET_KEY` is always generated.
+3. Checks the ports the deployment publishes, and offers to stop the containers that hold them. Your own running deployment is never a conflict.
+4. Marks the product as deployed, with `SPLENT_ENV=prod` in `docker/.env`, so the CLI works [against production](#the-cli-while-production-is-deployed).
+5. Pulls the web image when it names a registry, so a new `stable` is never missed.
+6. Starts the bundle and waits up to about 90 seconds for the app to answer.
+
+```
+docker compose -p <product>_deploy --project-directory deploy -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+```
+
+The containers come back after a reboot or a crash. Only `docker stop` or `product:deploy --down` keeps them down.
 
 ---
 
-## Example
-
-```bash
-splent product:build
-splent product:deploy
-```
-
-```
-  env      creating deploy/.env from deploy/.env.example
-  secret   SECRET_KEY generated
-  Value required for MARIADB_PASSWORD [YpVeEV2Wrd6hFfeErFbxK3gzbMHm33t9]:
-  Value required for MARIADB_ROOT_PASSWORD [uhmhXDdtCW0NjzLEMD6MWVTReUIaVSHM]:
-  deploying my_first_app (prod)...
-
-  health   waiting for app to respond...
-  health   ready
-
-  URL: http://localhost:5591
-  done.
-```
-
-Press Enter to take each suggested value. On the first deploy, run the first steps the product's features ask for, such as a feature's own command that creates the first account (see [The CLI while production is deployed](#the-cli-while-production-is-deployed)).
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--ci` | Never prompt. Missing values come from environment variables of the same name, or are generated when a value can be made up. A port held by another stack fails the deploy. |
-| `--down` | Stop the deployment instead of starting it. |
-| `--image REF` | Run the image `REF` for this deploy only, without changing `deploy/.env`. See [Running a published image](#running-a-published-image). |
-
----
-
-## What it does
-{: #description }
-
-1. **Writes `deploy/.env`.** It creates it from `deploy/.env.example` the first time, and afterwards merges the new template into it, keeping every value you set (see [below](#environment-sync-strategy)). The file is written with mode 0600.
-2. **Asks for missing values**, those marked `# required` and still empty. `SECRET_KEY` is generated, a password or secret gets a random suggestion, and a value only you know (a mail host, a third party's key) is asked with no suggestion.
-3. **Checks the ports** the deployment publishes. Interactively it offers to stop the containers that hold them. The product's own running deployment is never a conflict.
-4. **Marks the product as deployed** (`SPLENT_ENV=prod` in `docker/.env`), so the CLI works against the production database (see [below](#the-cli-while-production-is-deployed)).
-5. **Pulls the web image** when it names a registry, so a new `stable` is not missed.
-6. **Starts the bundle**, exactly as a server would.
-   ```
-   docker compose -p <product>_deploy --project-directory deploy -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
-   ```
-7. **Waits for the app** (about 90 seconds at most) and prints its URL.
-
-The containers come back by themselves after a reboot or a crash. Only `docker stop` or `product:deploy --down` keeps them down.
-
-### On a server, without SPLENT
+## Deploying on a server without SPLENT
 {: #the-deploy-bundle }
 
 ```bash
 git clone <the product's repository> && cd <product>/deploy
-cp .env.example .env      # then fill in the required values
+cp .env.example .env
 docker compose up -d
 ```
 
-`docker compose up` refuses to start until every required value is set, and names the one that is missing. See [Deploying from a clone](/foundations/build-deploy-release#deploying-from-a-clone).
+Fill in the required values in `.env` before you start. `docker compose up` refuses to start until every one is set, and names the one missing. See [Deploying from a clone](/foundations/build-deploy-release#deploying-from-a-clone).
 
 ---
 
-## Configuration
+## Running a published image
+{: #running-a-published-image }
 
-### How `deploy/.env` is kept across deploys
+```
+SPLENT_IMAGE=git.splent.io/my-org/my_first_app:stable
+```
+
+Once a release of the product publishes an image, the web service runs the `stable` tag of the first registry, and `deploy/.env` names it. `stable` moves only when [`product:release`](/cli/product/release#the-stable-tag) publishes, and a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) follows the same tag. A product never released builds its image from the repository.
+
+For a private image, run `docker login <registry host>` on the host once. The deploy never logs in itself.
+
+To run another image for one deploy, without touching `deploy/.env`, pass `--image`.
+
+```bash
+splent product:deploy --image my_first_app:latest
+```
+
+[`product:derive --prod`](/cli/product/derive) does this to rehearse the image `product:build` just made.
+
+---
+
+## Stopping the deployment
+
+```bash
+splent product:deploy --down
+```
+
+Runs `docker compose down` on the bundle. The volumes, and so the data, stay.
+
+---
+
+## Deploying from CI
+
+```bash
+export MARIADB_PASSWORD=secret
+export MARIADB_ROOT_PASSWORD=rootsecret
+splent product:deploy --ci
+```
+
+`--ci` never prompts. A missing value comes from the environment variable of the same name. When the environment does not set it, a password, a secret or a database name is generated and reported as `secret   <KEY> generated`. A value nobody can make up, such as a third party's key, fails the deploy and is named.
+
+A port held by another stack fails the deploy too, since `--ci` never stops other containers.
+
+---
+
+## Keeping your settings across deploys
 {: #environment-sync-strategy }
 
-Each deploy records the template it merged in `deploy/.env.base`. On the next deploy, a value still equal to that record was never touched and follows the new template. Any other value is yours and stays.
+Each deploy records the template it merged in `deploy/.env.base`. Next time, a value you never changed follows the new template, and a value you changed stays.
 
 | Template | Your `deploy/.env` | Result |
 |---|---|---|
-| `SITE_NAME=Two` (was `One` last time) | `SITE_NAME=One`, never edited | **Updated** |
-| `MAIL_SERVER=` | `MAIL_SERVER=smtp.example.org` | **Kept** |
-| `# required` + `MARIADB_PASSWORD=` | `MARIADB_PASSWORD=secret123` | **Kept** |
-| `SPLENT_ENV=prod` | missing | **Added** |
-| no longer there | `OLD_FEATURE_SETTING=x` | **Dropped**, and named |
-| not in the template | `GUNICORN_WORKERS=3`, uncommented by you | **Kept** |
+| `SITE_NAME=Two`, was `One` | `SITE_NAME=One`, never edited | Updated |
+| `MAIL_SERVER=` | `MAIL_SERVER=smtp.example.org` | Kept |
+| `MARIADB_PASSWORD=`, required | `MARIADB_PASSWORD=secret123` | Kept |
+| `SPLENT_ENV=prod` | missing | Added |
+| gone | `OLD_FEATURE_SETTING=x` | Dropped |
+| not in it | `GUNICORN_WORKERS=3`, uncommented by you | Kept |
 
-To take the template's value back for a key you edited, delete the line and deploy again. Keys marked `# user-tunable` are yours even if you delete them, so deleting one falls back to the compose default. The output names the keys it changed, never their values.
+The output names the keys, never their values.
 
 ```
   env      updated 1 variable(s) from the template: SITE_NAME
   env      kept your value for 1 variable(s) the template sets differently: MAIL_SERVER
+  env        delete a line from deploy/.env to take the template's value
   env      dropped 1 variable(s) the template no longer has: OLD_FEATURE_SETTING
 ```
 
-The [optional settings](/foundations/sources-of-truth/env-files#optional-settings-in-deployenv) you have not set (proxies, gunicorn workers and timeout, cookie security, the image, the ports, the upload size) are appended at the end, commented out, each with its explanation.
+To take the template's value back, delete the line and deploy again. A deleted `# user-tunable` key stays deleted, so the compose default applies. The [optional settings](/foundations/sources-of-truth/env-files#optional-settings-in-deployenv) you have not set come last, commented out.
 
-### Behind a proxy
+---
+
+## Running behind a proxy
 {: #the-trusted-proxies-warning }
 
-Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies whose `X-Forwarded` values reach the app, each proxy adding one. Without it the app takes the proxy for the caller. Every visitor shares one address, so anything that counts per address counts them together, and the app does not see the `https` the proxy reports, so it builds `http://` links and leaves cookies without `Secure`. `0` says nothing is in front. The deploy never sets it for you, since trusting a proxy that is not there lets any client forge its address.
-
-| In front of the app | `SPLENT_TRUSTED_PROXIES` |
-|---------------------|--------------------------|
-| A reverse-proxy feature of the product, as the edge | `1` |
-| That feature behind a TLS front on the host (nginx, Caddy, Traefik) | `1` |
-| A TLS front on the host that forwards to the app's port | `1` |
-| Several proxies, each adding its value to `X-Forwarded-For` and `X-Forwarded-Proto` | one per proxy |
-| Nothing | `0` |
-
-A proxy feature that is the only hop the app talks to, and decides itself whether to believe the TLS front, forwards one `X-Forwarded-For` (the client), one `X-Forwarded-Proto` and one `X-Forwarded-Host`, so the number stays `1` whatever is in front of it. With `2` the app looks for two values in each header, finds one and ignores them all, so the links are `http://`, the cookies lack `Secure` and HSTS is never sent.
-
-Such a feature says so in its `[tool.splent.config]`, as it declares any setting it knows the value of, and the deploy reads it from the first feature of `features` or `features_prod` that declares a number.
-
-```toml
-# The gateway feature's pyproject.toml
-[tool.splent.config]
-# The only hop the app talks to, at the edge or behind a TLS front: one
-# value of each X-Forwarded header reaches the app through it.
-SPLENT_TRUSTED_PROXIES = 1
+```
+SPLENT_TRUSTED_PROXIES=1
 ```
 
-The deploy says what to set, before the compose run and again at the end, while the value is unset, naming that feature and its number when the product deploys one, and, with one, while the value is above the number it declares (CLI 1.49 and later; up to 1.48 it knew one feature of the catalog by name).
+Set `SPLENT_TRUSTED_PROXIES` in `deploy/.env` to the number of proxies whose `X-Forwarded` values reach the app. Without it the app takes the proxy for the caller, so every visitor shares one address, links use `http://` and cookies lack `Secure`.
+
+| In front of the app | Value |
+|---------------------|-------|
+| A TLS front on the host (nginx, Caddy, Traefik) | `1` |
+| A reverse-proxy feature of the product, alone or behind a TLS front | What the feature declares, usually `1` |
+| Several proxies, each adding its own values | One per proxy |
+| Nothing | `0` |
+
+The deploy never sets it for you, since trusting a proxy that is not there lets any client forge its address. While it is unset, it warns you.
 
 ```
   SPLENT_TRUSTED_PROXIES is not set in deploy/.env, so the app believes no X-Forwarded header.
@@ -190,26 +224,19 @@ The deploy says what to set, before the compose run and again at the end, while 
   Change it in deploy/.env and run product:deploy again.
 ```
 
-```
-  SPLENT_TRUSTED_PROXIES is 2 in deploy/.env, and the app talks to gateway alone, which declares that 1 value(s) of each X-Forwarded header reach the app.
-  The app looks for 2, finds 1 and ignores them all: http:// links, cookies without Secure, no HSTS. Set it to 1.
-  Change it in deploy/.env and run product:deploy again.
-```
+A proxy feature declares its number as `SPLENT_TRUSTED_PROXIES = 1` in its own `[tool.splent.config]`. The deploy then names it in the warning, and also warns when your value is higher, since a higher value makes the app ignore the headers.
 
-Without a feature that declares it, a number that is set is left alone, since nothing says how many proxies are in front.
+### HTTPS and cookies
+{: #https-and-cookies }
 
-### One canonical host
+Cookies are `Secure` when the request arrived over HTTPS, which behind a proxy needs `SPLENT_TRUSTED_PROXIES`. `SPLENT_COOKIE_SECURE=true` forces it for every cookie, and `false` never sets it. See [Cookies](/framework/configuration#cookies).
+
+---
+
+## Serving one canonical host
 {: #one-canonical-host }
 
-A site reached by more than one name should answer by one, so that the links it mails, the OAuth callbacks and the addresses a search engine keeps all name the same host, and so that a forged `Host` never gets into a reset link. Three settings in `deploy/.env` do it.
-
-| Setting | Set by | Does |
-|---------|--------|------|
-| The names the proxy serves | the product's reverse-proxy feature | A `default_server` closes the connection of any other `Host` (444) |
-| The site's other names | the same feature | The bare domain of a `www.` site, say, sent with a 301 to the first name served, path and query included |
-| `SERVER_NAME` | the product | The public host in the app. Flask builds every absolute link with it, inside a request too |
-
-A proxy that forwards the `Host` the request matched, never an `X-Forwarded-Host` a client sent through the TLS front, lets the app hear only a name it serves. The app can check again with Flask's `TRUSTED_HOSTS`: a request with any other `Host` gets a 400 and no page. Since Flask 3.1, `SERVER_NAME` no longer limits which hosts are routed, so it takes both. The framework sets neither, and a product sets them in the production class of its `config.py`, here from the environment, with `TRUSTED_HOSTS` defaulting to `SERVER_NAME` and `localhost`:
+A site reached by several names should answer by one, so its mails and OAuth callbacks name the same host and a forged `Host` never reaches a reset link.
 
 ```python
 class ProductionConfig(BaseProd):
@@ -219,14 +246,16 @@ class ProductionConfig(BaseProd):
         self.TRUSTED_HOSTS = [self.SERVER_NAME, "localhost"]
 ```
 
-`/healthz` and `/readyz` are answered before Flask and take any `Host`, so Docker's healthcheck, the wait of `product:deploy` and a deploy agent, which all ask `/readyz`, are not affected. `/` is: with `TRUSTED_HOSTS` set it answers 400 to a request for `127.0.0.1`, which is why no probe asks it any more.
+Flask builds every absolute link with `SERVER_NAME`, and answers 400 to a `Host` outside `TRUSTED_HOSTS`. The framework sets neither, so set both in the production class of your `config.py`. `/healthz` and `/readyz` take any `Host`, so the healthcheck still works.
 
-### Backups
+In front, the reverse proxy should forward only the `Host` it matched and redirect the site's other names to the main one.
+
+---
+
+## Keeping uploads and data
 {: #backups }
 
-A deployment that must survive the loss of its host needs a copy of the database and of every storage root on another machine. Taking it is a feature's job, or the host's, not the CLI's: a product selects a feature that dumps the database, archives the storage roots and sends both elsewhere, or the host runs a job of its own.
-
-Whatever takes them, every storage root has to be the target of a named volume, or its files live in the container's layer and go with it on the next deploy. The product's `docker-compose.prod.yml` gives the app the path from the same expression as the mount, so the two cannot disagree:
+Every directory the app writes to must be the target of a named volume, or its files live in the container and go with it on the next deploy. Give the app the path from the same expression as the mount, in the product's `docker-compose.prod.yml`.
 
 ```yaml
 environment:
@@ -235,57 +264,49 @@ volumes:
   - <product>_web_deploy_protected_uploads:${PROTECTED_UPLOADS_DIR:-/workspace/<product>/protected_uploads}
 ```
 
-### HTTPS and cookies
-{: #https-and-cookies }
-
-Cookies are `Secure` when the request arrived over HTTPS, which behind a proxy needs `SPLENT_TRUSTED_PROXIES`. `SPLENT_COOKIE_SECURE=true` forces it for every cookie, and `false` never sets it. See [Cookies](/framework/configuration#cookies).
-
-### Running a published image
-{: #running-a-published-image }
-
-When the product's releases publish an image, the web service runs the `stable` tag of the first registry the product lists, for instance `git.splent.io/my-org/my_first_app:stable`, and `deploy/.env` names it.
-
-```
-SPLENT_IMAGE=git.splent.io/my-org/my_first_app:stable
-```
-
-`stable` moves only when [`product:release`](/cli/product/release#the-stable-tag) publishes, and a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) follows the same line. Change it to run another image. A product never released builds its image from the repository instead.
-
-Every deploy pulls a registry image first. A pull that fails stops the deploy before any container changes. For a private image, run `docker login <registry host>` on the host once, since the deploy never logs in itself. `--image REF` runs another image for one deploy. [`product:derive --prod`](/cli/product/derive) uses it to rehearse `<product>:latest`, the image `product:build` just made.
+The deploy warns when `PROTECTED_UPLOADS_DIR` or `ARCHIVE_DIR` is set and no volume mounts it. A copy on another machine, of the database and of every volume, is a feature's job or the host's, not the CLI's.
 
 ---
 
-## The CLI while production is deployed
+## Using the CLI against production
 {: #the-cli-while-production-is-deployed }
 
-While the product is deployed, the CLI builds the production app. It reads `deploy/.env` and joins the bundle's network, so a feature's own commands work on the deployment, such as `splent feature:notes export-notes`. Commands that rewrite or invent data, [`db:seed`](/cli/database/seed), [`db:reset`](/cli/database/reset) and [`db:rollback`](/cli/database/rollback), refuse to run against production.
-
-`deploy/.env` and `deploy/.env.base` hold secrets, so they are written with mode 0600 and owned by the owner of `deploy/`, editable from the host.
-
-## CI/CD
-
 ```bash
-export MARIADB_PASSWORD=secret
-export MARIADB_ROOT_PASSWORD=rootsecret
-splent product:build
-splent product:deploy --ci
+splent feature:notes export-notes
 ```
 
-With `--ci` a missing value comes from the environment variable of the same name. `SECRET_KEY` is always generated, and so is any other secret the environment does not set, reported as `secret   <KEY> generated`. A value nobody can make up, a mail host or a third party's key, fails the deploy and names it.
+While the product is deployed, the CLI builds the production app. It reads `deploy/.env` and joins the bundle's network, so a feature's own commands work on the deployment. Commands that rewrite or invent data, [`db:seed`](/cli/database/seed), [`db:reset`](/cli/database/reset) and [`db:rollback`](/cli/database/rollback), refuse to run against production.
+
+On the first deploy, run the first steps your features ask for this way, such as the command that creates the first account.
 
 ---
 
-## Special cases
+## Reference
 
-- **A deploy without `deploy/`.** It stops with `<file> not found. Run 'splent product:build' first.`
-- **Port held by another stack with `--ci`.** The deploy lists the conflicts and exits 1, without stopping anything.
-- **A failed pull.** The deploy stops before touching any container and prints Docker's last lines.
-  ```
-    Could not pull git.splent.io/my-org/my_first_app:stable.
-    Check SPLENT_IMAGE in deploy/.env, and docker login to that registry when the image is private.
-  ```
-- **`deploy/.env` missing while the product is marked as deployed.** Commands that build the app say so instead of failing.
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--ci` | Never prompt. Missing values come from the environment or are generated, and a port conflict fails |
+| `--down` | Stop the deployment instead of starting it |
+| `--image REF` | Run this image for this deploy only, without changing `deploy/.env` |
+
+### Errors
+
+| Message | What to do |
+|---------|------------|
+| `deploy/<file> not found. Run 'splent product:build' first.` | Run [`product:build`](/cli/product/build) |
+| `Missing required variables: <keys>` | Set them in the environment, or run without `--ci` |
+| `<n> port conflict(s) found` | Stop the listed containers, or answer yes to stop them |
+| `Could not pull <image>.` | Check `SPLENT_IMAGE` in `deploy/.env`, and `docker login` for a private image. No container was touched |
+| `Deployment failed.`, `app not responding` | Read the Docker output, or `docker logs <product>_web_deploy` |
+| `<VAR> is set to '<path>' but no volume ... mounts that path.` | Add a named volume for it to `docker/docker-compose.prod.yml` and build again |
+
+`deploy/.env` and `deploy/.env.base` hold secrets, so they are written with mode 0600 and owned by the owner of `deploy/`.
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`), built with [`product:build`](/cli/product/build).
+- Docker.
