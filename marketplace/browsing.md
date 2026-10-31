@@ -9,8 +9,6 @@ nav_order: 1
 # Browsing the catalog
 {: .no_toc }
 
-The marketplace web app is a read-only view of the published index. Every card is a rendered feature contract.
-
 ---
 
 ## Table of contents
@@ -21,37 +19,44 @@ The marketplace web app is a read-only view of the published index. Every card i
 
 ---
 
-## The catalog
+## Introduction
 
-The landing page is a grid of every indexed feature, with a free-text search box and two filters.
+The marketplace web app at [marketplace.splent.io](https://marketplace.splent.io) is a read-only view of the published index. Every card is a rendered feature contract, so what you read is what the feature's code declares.
+
+---
+
+## Finding a feature
+{: #the-catalog }
+
+The landing page is a grid of every indexed feature, with a search box and two filters.
 
 | Filter | Values | Comes from |
-|--------|--------|-----------|
-| **Archetype** | `full`, `light`, `service`, `config` | Source analysis when the contract is generated |
-| **Category** | For example `content`, `infrastructure`, `integration` | The `category` the author sets once in the contract, kept across regeneration |
+|--------|--------|------------|
+| Archetype | `full`, `light`, `service`, `config` | The contract, inferred from the source |
+| Category | Such as `content`, `infrastructure`, `integration` | The `category` the author sets in the contract |
 
-The search matches name, repository, description and tags. [`feature:search`](/cli/feature/search) runs the same kind of substring match offline, and also looks at the services and models a feature provides.
+The search matches name, repository, description and tags. When the marketplace runs with a search engine, it switches to full-text search with fuzzy matching, and falls back to memory when the engine is away. That is a [soft dependency](/marketplace/architecture#dependency-kinds). [`feature:search`](/cli/feature/search) does the same offline.
 
-### Full-text search
+---
 
-The catalog searches in memory. When the marketplace runs with a search engine, it switches to full-text search with fuzzy matching and relevance ranking, with no configuration. It is a **soft dependency**: the marketplace tries the search service and falls back to memory when it is absent or unreachable. See [dependency kinds](/marketplace/architecture#dependency-kinds).
-
-## The feature sheet
-
-Clicking a feature opens its sheet, the whole contract plus what the indexer computed around it.
+## Reading a feature sheet
+{: #the-feature-sheet }
 
 | Section | Shows |
 |---------|-------|
-| **What it provides** | Routes, blueprints, models, services, hooks, signals, commands, translations and Docker services |
-| **Hard requirements** | `requires.features`, the features that must be in the product or this one breaks. `feature:install` enforces them |
-| **Works better with** | `requires.features_optional`, the soft dependencies the feature works without (for example a shop that shows ratings only when a reviews feature is installed). Never enforced |
-| **Used by** | The indexed features that require this one |
-| **Collisions** | Features that provide the same route, service or model, and so cannot coexist in one product unless the SPL puts them in an `alternative` group |
-| **Distribution** | The latest released tag, whether the package is on PyPI, and the source repository |
-| **Install command** | The [`feature:install`](/cli/feature/install) line to copy |
+| What it provides | Routes, models, services, hooks, signals, commands, translations and Docker services |
+| Hard requirements | The features that must be in the product. `feature:install` enforces them |
+| Works better with | The optional dependencies, never enforced |
+| Used by | The features that require this one |
+| Collisions | Features that provide the same route, service or model, which cannot share a product unless the line puts them in an `alternative` group |
+| Distribution | The latest tag, the PyPI state and the repository |
+| Install command | The [`feature:install`](/cli/feature/install) line to copy |
 
-The CLI equivalent is [`feature:info`](/cli/feature/info).
+[`feature:info`](/cli/feature/info) shows the same in the terminal.
 
-## Product lines
+---
 
-The **Product lines** page lists every SPL in the index with its parsed model, showing mandatory features, optional features and `alternative` groups (pick at most one, for example `sessions_on_disk` or `sessions_in_cache`). When the marketplace offers its configurator, each line has a *Configure this line* action that opens [the configurator](/marketplace/configurator). Without it, the page renders without the button.
+## Exploring product lines
+{: #product-lines }
+
+The **Product lines** page lists every line with its model, its mandatory and optional features and its `alternative` groups. When the marketplace offers its configurator, each line has a *Configure this line* button that opens [the configurator](/marketplace/configurator).

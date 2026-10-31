@@ -8,7 +8,11 @@ nav_order: 7
 
 # SPLENT Marketplace
 
-The SPLENT Marketplace is where features and product lines are found. It is a public catalog at [marketplace.splent.io](https://marketplace.splent.io) with a UVL configurator that turns a feature selection into the `splent` commands that build the product. The same index feeds [`feature:search`](/cli/feature/search) and [`feature:info`](/cli/feature/info) in the CLI.
+The SPLENT Marketplace is where you find features and product lines. It is a public catalog at [marketplace.splent.io](https://marketplace.splent.io), with a configurator that turns a feature selection into the `splent` commands that build your product. The same index feeds [`feature:search`](/cli/feature/search) and [`feature:info`](/cli/feature/info) in the CLI.
+
+```bash
+splent feature:search --category content
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 344" role="img" aria-labelledby="mkt-fig-title">
@@ -85,17 +89,18 @@ The SPLENT Marketplace is where features and product lines are found. It is a pu
 
 ---
 
-## The rule
+## How the marketplace knows things
+{: #the-rule }
 
-**The index is a cache you can rebuild, never a second source of truth.**
+The index is a cache you can rebuild, never a second source of truth.
 
-- **Everything is derived.** What the marketplace knows about a feature comes from the feature's generated [`[tool.splent.contract]`](/foundations/sources-of-truth/pyproject) in `pyproject.toml`, read at its **latest released tag**. What it knows about product lines comes from their [UVL models](/foundations/sources-of-truth/uvl). Nothing is typed in by hand.
-- **Releasing a feature publishes it.** [`feature:release`](/cli/feature/release) bumps the version, regenerates the contract, uploads the package to PyPI and then pushes the tag and the release to the forge (`git.splent.io` by default). There is no upload form, account or publish API for features.
-- **Publishing a model goes through the marketplace.** [`spl:publish`](/cli/spl/publish) sends the `.uvl` to the marketplace, which relays it to UVLHub on its own key and returns the DOI. You log in to the marketplace with [`splent login`](/cli/marketplace/login) and never touch UVLHub yourself.
-- **A stale or lost index is rebuilt.** [`marketplace:index`](/cli/marketplace/index) regenerates the whole `index.json` from the sources. Nothing is edited in place.
-- **No data server.** The published index is a static `index.json` that CI builds in [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index) and serves as a raw file from the repository. The web catalog reads it by default, and the CLI reads the workspace copy first. The [architecture page](/marketplace/architecture#local-first-resolution) gives each consumer's order.
+- **Everything is derived.** A feature's entry comes from its generated [contract](/foundations/feature-anatomy/contract), read at its latest released tag. A line's entry comes from its [UVL model](/foundations/sources-of-truth/uvl). Nothing is typed in by hand.
+- **Releasing a feature publishes it.** [`feature:release`](/cli/feature/release) pushes the tag and the package. There is no upload form.
+- **Publishing a model goes through the marketplace.** [`spl:publish`](/cli/spl/publish) sends the model, and the marketplace relays it to UVLHub and returns the DOI. You sign in with [`splent login`](/cli/marketplace/login).
+- **A stale index is rebuilt**, never edited, with [`marketplace:index`](/cli/marketplace/index).
+- **No data server.** The index is a static `index.json` that CI builds in [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index). See [which copy each reader uses](/marketplace/architecture#local-first-resolution).
 
-[`spl:fetch`](/cli/spl/fetch) reads models from UVLHub by DOI and needs no account. The DOI travels in the product's `pyproject.toml`, so a clone resolves its model from its own repository and UVLHub alone.
+[`spl:fetch`](/cli/spl/fetch) reads models from UVLHub by DOI, with no account, so a clone of a product resolves its model alone.
 
 ## In this section
 
