@@ -9,7 +9,7 @@ nav_order: 1
 # Product line
 {: .no_toc }
 
-The product line is a UVL model. It names every feature a product of the line may have and the rules that combine them, and it is the top layer: everything below follows from it.
+The product line is a UVL model. It names every feature a product of the line may have and the rules that combine them, and it is the top layer, so everything below follows from it.
 
 ## What it holds
 
@@ -53,7 +53,7 @@ It lives in `splent_spl_<name>/`, as `<name>.uvl` with a `metadata.toml`, and ev
 | [`spl:publish`](/cli/spl/publish) | Publishes a new version through the marketplace |
 | [`spl:pin`](/cli/spl/pin) | Points a product at a published version |
 
-## Go deeper
+## See also
 
 - [The UVL model](/foundations/sources-of-truth/uvl)
 - [SPL commands](/cli/spl)

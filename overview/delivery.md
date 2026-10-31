@@ -26,7 +26,7 @@ If a release stops halfway, [`release:resume`](/cli/release/resume) finishes it 
 - **Infrastructure.** The image a product release publishes is the one its deploy bundle runs.
 - **Ecosystem.** The forge, PyPI and the image registries are where releases go.
 
-## Go deeper
+## See also
 
 - [Continuous delivery](/foundations/continuous-delivery)
 - [Release commands](/cli/release)

@@ -9,7 +9,7 @@ nav_order: 3
 # Product
 {: .no_toc }
 
-A product is one configuration of a product line: the features it selects, the version of each, and the few things that are its own, such as its name, settings and base templates. It is a thin shell, and almost all of its behaviour comes from its features.
+A product is one configuration of a product line. It holds the features it selects, the version of each, and the few things that are its own, such as its name, settings and base templates. It is a thin shell, and almost all of its behaviour comes from its features.
 
 ## What it holds
 
@@ -41,7 +41,7 @@ A product is one configuration of a product line: the features it selects, the v
 | [`product:validate`](/cli/product/validate) | Checks the configuration and the contracts |
 | [`product:env`](/cli/product/env) | Writes its environment from every layer's settings |
 
-## Go deeper
+## See also
 
 - [`pyproject.toml`](/foundations/sources-of-truth/pyproject)
 - [Sources of truth](/foundations/sources-of-truth)

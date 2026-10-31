@@ -9,7 +9,7 @@ nav_order: 2
 # Features
 {: .no_toc }
 
-A feature is a versioned Python package that adds one capability to a product: its routes, models, migrations, templates, assets, tests and, when it needs one, its own service such as Redis or Nginx. Products of a line share the same released features.
+A feature is a versioned Python package that adds one capability to your product. It brings its routes, models, migrations, templates, assets, tests and, when it needs one, its own service such as Redis or Nginx. Products of a line share the same released features.
 
 ## What it holds
 
@@ -40,7 +40,7 @@ A feature is **editable** while you work on it (a checkout at the workspace root
 | [`feature:test`](/cli/feature/test) | Runs its tests in the product |
 | [`feature:release`](/cli/feature/release) | Publishes a version |
 
-## Go deeper
+## See also
 
 - [Feature anatomy](/foundations/feature-anatomy)
 - [Editable and pinned features](/foundations/editable-and-pinned)

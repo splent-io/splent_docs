@@ -9,8 +9,7 @@ permalink: /overview
 # SPLENT overview
 {: .no_toc }
 
-SPLENT is built in layers. A product line describes what can be combined, features are the pieces, a product is one combination, the framework assembles it, containers run it and releases ship it. Every file and every command belongs to one layer, so knowing the layers tells you where a change goes and what it touches.
-{: .fs-4 .fw-300 }
+SPLENT is built in layers. A product line describes what can be combined, features are the pieces, a product is one combination, the framework assembles it, containers run it and releases ship it. Every file and every command belongs to one layer, so knowing the layers tells you where a change goes.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 500" role="img" aria-labelledby="ov-fig-title">
@@ -105,19 +104,20 @@ SPLENT is built in layers. A product line describes what can be combined, featur
 | [Features](/overview/features) | Versioned Python packages, one capability each | `splent_feature_<name>/` |
 | [Product](/overview/product) | One configuration of the line, with the versions it pins | `<product>/` |
 | [Framework](/overview/framework) | The runtime that builds the app from the product's features | `splent_framework` |
-| [Infrastructure](/overview/infrastructure) | The containers the product runs in, in development and in production | `<product>/docker/`, `<product>/deploy/` |
-| [Delivery](/overview/delivery) | Releases, the `stable` channel and the servers that follow it | the forge, PyPI, image registries |
+| [Infrastructure](/overview/infrastructure) | The containers the product runs in | `<product>/docker/`, `<product>/deploy/` |
+| [Delivery](/overview/delivery) | Releases, the `stable` channel and the servers that follow it | The forge, PyPI, image registries |
 
-Two things span all six. The [workspace and the CLI](/overview/workspace-and-cli) are where you work on every layer, and [the ecosystem](/overview/ecosystem) is where the layers are published and found.
+The [workspace and the CLI](/overview/workspace-and-cli) are where you work on every layer, and [the ecosystem](/overview/ecosystem) is where the layers are published and found.
 
-## How they relate
+## How they connect
+{: #how-they-relate }
 
-1. **The line names the features.** Each feature of the UVL model points at a package. The model's constraints decide which features need which, and so the order they load and migrate in.
-2. **Features extend each other through contracts.** A feature declares the hooks, services and models others may extend, and nothing else crosses from one feature to another. The contracts are checked before anything runs.
-3. **A product is a configuration.** It selects features from the line and pins a version of each, and of the model. The selection is checked against the model before it is applied.
-4. **The framework assembles the product at boot.** It reads the product's selection, loads each feature in the model's order and wires its routes, models, templates and extensions into one Flask app.
-5. **The same app runs in two kinds of containers.** In development the features are your checkouts and the cache's snapshots. In production they are the pinned releases, installed in an image.
-6. **A release ships a layer.** A feature release publishes its package, a product release its image, and a server that follows the `stable` channel deploys it.
+- The line names the features, and its constraints decide which need which, and so the order they load in.
+- Features extend each other only through their contracts, checked before anything runs.
+- A product selects features from the line and pins a version of each, checked against the model.
+- The framework reads that selection at boot and wires every feature into one Flask app.
+- The same app runs in development containers and in a production image.
+- A release ships a layer, and a server that follows the `stable` channel deploys it.
 
 ## Where a change goes
 
@@ -137,8 +137,8 @@ The layers are the same in both. What changes is where the features come from an
 
 | | Development | Production |
 |---|---|---|
-| Features | Editable checkouts at the workspace root, pinned snapshots from the cache | Pinned releases, installed from PyPI or their tag |
+| Features | Working copies and snapshots from the cache | Pinned releases, installed from PyPI or their tag |
 | Product | The same `pyproject.toml` | The same `pyproject.toml` |
-| Framework | Flask's development server | gunicorn, inside the image |
-| Infrastructure | The dev stack, with each feature's own services | The deploy bundle `deploy/` and the image |
+| Server | Flask's development server | gunicorn, inside the image |
+| Containers | The dev stack, with each feature's services | The deploy bundle `deploy/` and the image |
 | Delivery | Nothing leaves your machine | A release, and servers that follow `stable` |

@@ -26,7 +26,7 @@ The marketplace is itself a SPLENT product, derived from its own line and deploy
 - **Features.** Released to PyPI and tagged on the forge, and listed in the marketplace.
 - **Delivery.** Product images go to the forge's container registry, where servers pull them.
 
-## Go deeper
+## See also
 
 - [SPLENT Marketplace](/marketplace)
 - [Continuous delivery](/foundations/continuous-delivery)
