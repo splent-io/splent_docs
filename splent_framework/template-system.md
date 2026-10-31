@@ -451,6 +451,106 @@ register_template_hook("layout.scripts", notes_scripts)
 
 ---
 
+## The page script
+
+Every page of every shell loads a small script the framework serves, `splent-ui.js`, in the `layout.scripts` slot. It gives your templates a few behaviours through `data-` attributes, and your own scripts a `SPLENT` object. You add nothing to use it.
+
+### Asking before a form is sent
+
+{% raw %}
+```html
+<form method="post" action="{{ url_for('notes.delete', note_id=note.id) }}"
+      data-confirm="{{ _('Delete this note?') }}"
+      data-confirm-button="{{ _('Delete') }}"
+      data-confirm-tone="danger">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-outline-danger">{{ _('Delete') }}</button>
+</form>
+```
+{% endraw %}
+
+`data-confirm` on a form asks before the form is sent. On a link, or a button outside a form, it asks before the link is followed or the button pressed. Put it on one submit button instead of the form to ask only for that button.
+
+The question opens in Bootstrap's modal when the page has Bootstrap, and in the browser's `<dialog>` otherwise, in the page's language.
+
+| Attribute | Means |
+|-----------|-------|
+| `data-confirm` | The question |
+| `data-confirm-title` | Its title, "Are you sure?" by default |
+| `data-confirm-button` | The words of the button that goes ahead, "Confirm" by default |
+| `data-confirm-tone="danger"` | Paints that button red |
+
+{: .note }
+> Use it instead of `onsubmit="return confirm(...)"`. A Content-Security-Policy without `'unsafe-inline'` does not run inline handlers, so the action would go ahead unasked.
+
+### Copying to the clipboard
+
+{% raw %}
+```html
+<code id="api-key">{{ key }}</code>
+<button type="button" class="btn btn-sm btn-light" data-copy-target="api-key">{{ _('Copy') }}</button>
+
+<button type="button" class="btn btn-sm btn-light" data-copy="{{ invite_url }}">{{ _('Copy link') }}</button>
+```
+{% endraw %}
+
+`data-copy` copies its own value, and `data-copy-target` the value or text of the element with that id. The button says "Copied" for two seconds, or the words of `data-copied-label`, and a screen reader hears it too.
+
+A button with an icon changes only its `[data-copy-label]` part, and one with a Bootstrap tooltip says it in the tooltip.
+
+### Showing a password
+
+```html
+<input type="password" name="password" id="password" class="form-control" data-reveal>
+```
+
+`data-reveal` adds a button after the field that shows what was typed, and hides it again. Only the fields on the page when it loads get the button.
+
+### Calling the site from a script
+
+```js
+const note = await SPLENT.json('/api/v2/notes', {
+    method: 'POST',
+    body: { title: 'Groceries' },
+});
+```
+
+`SPLENT.json` sends the request and answers the body, already parsed. A failed answer throws an `Error` whose message is the server's own words, the `detail`, `message`, `error` or `title` of its body, or a general message in the page's language. The error also carries `status` and `body`.
+
+```js
+try {
+    await SPLENT.json(`/notes/${noteId}/archive`, { method: 'POST' });
+    SPLENT.notify('Archived');
+} catch (error) {
+    SPLENT.notify(error.message, 'danger');
+}
+```
+
+`SPLENT.fetch(url, options)` is the same request without reading the answer, and returns the `Response`. Both add the page's CSRF token to every call to this site that is not a `GET`, `HEAD` or `OPTIONS`, send a plain object as JSON, ask for JSON and keep the session cookie.
+
+### Showing a notice
+
+```js
+SPLENT.notify('Saved');
+SPLENT.notify('The file is too large.', 'danger');
+```
+
+`SPLENT.notify(text, tone)` shows a notice in a corner of the page, which a screen reader reads too. The tone is `success`, the default, `danger`, `warning` or `info`. It goes after five seconds, ten for `danger`, or when closed.
+
+### Marking a button at work
+
+{% raw %}
+```html
+<button type="submit" class="btn btn-primary" data-busy="{{ _('Saving...') }}">{{ _('Save') }}</button>
+```
+{% endraw %}
+
+While its form is sent, a submit button with `data-busy` is disabled and shows a spinner, with the words of `data-busy` when it has some. A form that `data-confirm` held back leaves it as it is. A page the browser brings back from its history has the button ready again.
+
+From a script, call `SPLENT.busy(button, true)` and `SPLENT.busy(button, false)`.
+
+---
+
 ## Summary of variables available in every template
 
 | Variable | Type | Source |
@@ -469,6 +569,9 @@ register_template_hook("layout.scripts", notes_scripts)
 | `shell(name)` | `function` | `JinjaManager` global. The layout of the `"app"`, `"public"` or `"login"` shell, for `{% raw %}{% extends shell('app') %}{% endraw %}` |
 | `csp_nonce()` | `function` | `JinjaManager` global. The request's Content-Security-Policy nonce |
 | `value \| rich_text` | filter | `JinjaManager` filter. Stored HTML cut down to the [rich text allowlist](#stored-rich-text), as `Markup`, for element content only |
+| `pager(page)` | `function` | `JinjaManager` global. The pagination under a list paged with `page_of`, see [Content helpers](/framework/content#paging-a-list) |
+| `external_url_for(endpoint, **values)` | `function` | `JinjaManager` global. A link on the site's own address, for a mail or a document, see [The site](/framework/site#building-links-for-mails-and-documents) |
+| `value \| summary(length=160)` | filter | `JinjaManager` filter. Plain text for a description, see [Content helpers](/framework/content#writing-a-summary) |
 | `html_lang`, `current_locale`, `supported_locales` | `str`, `str`, `list` | `LocaleManager` context processor |
 | Everything each feature's `inject_context_vars(app)` returns | varies | Feature context processors |
 | Standard Flask globals | varies | `request`, `session`, `g`, `url_for`, `config`, ... |
