@@ -70,22 +70,20 @@ A feature gates its screens with `role_required`, hides the links to them with `
 
 The framework reads the signed-in account's `role` attribute, a column the feature that owns the accounts gives its user model, and an account without one gets past no gate. The examples here use `admin`, `staff` and `user`, and a product adds a role by using a new name in its gates and seeders.
 
-Features usually follow two conventions.
+The framework names the two groups of roles features use.
 
 | Constant | Roles | Used for |
 |----------|-------|----------|
 | `PANEL_ROLES` | `("admin", "staff")` | Content and inbox screens in the panel, such as notes, shop items or messages |
 | `ADMIN_ROLES` | `("admin",)` | The site's secrets and site-wide switches, such as a third party's keys |
 
-Each feature declares the constant it uses next to its routes, so the gate and the sidebar link read the same tuple.
+Import them from `splent_framework.roles`, so every gate and every sidebar link reads the same tuple.
 
 ## Gate a screen
 
 ```python
 from splent_framework.decorators.decorators import role_required
-
-# Who manages the shop in the panel.
-PANEL_ROLES = ("admin", "staff")
+from splent_framework.roles import PANEL_ROLES
 
 
 @shop_bp.route("/admin/shop")
