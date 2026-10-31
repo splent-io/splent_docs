@@ -9,8 +9,33 @@ nav_order: 8
 # Theme system
 {: .no_toc }
 
-A product's look comes from its features, like everything else it has. The framework gives a product its shells, loads the stylesheets features register in a fixed order and lets features fill the slots a shell opens. A theme feature draws the public website on top of that, and an optional skin feature lays a concrete aesthetic over the theme, so a product changes how it looks by selecting features and setting values, not by rewriting CSS.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+A product's look comes from its features, like everything else it has. A theme feature draws the public website, and a skin feature lays a palette and fonts over it. You change how a product looks by selecting features and setting values, not by rewriting CSS.
+
+A public page names its shell and fills the content block. The theme draws the rest.
+
+{% raw %}
+```jinja
+{% extends shell('public') %}
+
+{% block content %}
+  <h1>{{ _('Upcoming events') }}</h1>
+{% endblock %}
+```
+{% endraw %}
+
+---
+
+## How the parts fit
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 300" role="img" aria-labelledby="th-fig-title">
@@ -65,45 +90,30 @@ A product's look comes from its features, like everything else it has. The frame
 <figcaption>The framework orders the stylesheets and resolves the shell, the theme draws the website, and the other features fill it.</figcaption>
 </figure>
 
-## Table of contents
-{: .no_toc .text-delta }
-
-1. TOC
-{:toc}
-
----
-
-## Who does what
-
 | Part | Gives |
 |------|-------|
 | The framework | The shells and `shell()`, the asset registry and its order, template hooks, the nav and menu registries, `param()` |
-| A theme feature | The public shell's layout (`public_base.html`), its base stylesheet, the helpers and context it hands templates, and the settings a product decides its identity with |
+| A theme feature | The public layout (`public_base.html`), its base stylesheet, the context its templates read, and the settings a product sets its identity with |
 | A skin feature | A palette and fonts for the theme, and a stylesheet that loads last |
-| The product | Which theme and skin it selects, and the values it decides in `[tool.splent.config]` |
-| Content features | Their nav entries, their pages, and what they put in the shell's slots |
+| The product | Which theme and skin it selects, and the values it sets in `[tool.splent.config]` |
+| Content features | Their pages, their nav entries and what they put in the shell's slots |
 
 ---
 
-## 1. Two shells
+## Extending the public shell
 
-A product renders through two shells. The application shell is the signed-in interface every product has, `base_template.html`, which [`product:create`](/cli/product/create) writes. The public shell is the website, `public_base.html`, which the product's theme feature ships. A page names its shell instead of a file.
+`shell('public')` resolves to `public_base.html`, the layout the theme ships. A product points its website at a layout of its own with `SPLENT_SHELL_PUBLIC`, and no page changes.
 
-{% raw %}
-```jinja
-{% extends shell('public') %}
+```toml
+[tool.splent.config]
+SPLENT_SHELL_PUBLIC = "my_site_base.html"
 ```
-{% endraw %}
 
-`shell('public')` resolves to `public_base.html` unless `SPLENT_SHELL_PUBLIC` names another template, so a product can point its website at a layout of its own and no page that extends the shell changes. [Layouts by shell](/framework/menus-and-shells#layouts-by-shell) covers the three shells and their settings.
-
-The public shell is the page skeleton: a `<head>` with the stylesheets, a header with the brand and the nav, the regions a page fills through Jinja blocks, and a footer. Named hook slots let other features fill it, and it never hardcodes a product name, palette or font.
+The shell never hardcodes a product name, a palette or a font. [Layouts by shell](/framework/menus-and-shells#layouts-by-shell) covers every shell and its setting.
 
 ---
 
-## 2. Stylesheets in order
-
-Every feature registers its stylesheets and scripts with the asset registry, and the shell loads what the registry holds for it, by `order`.
+## Loading stylesheets in order
 
 ```python
 def init_feature(app):
@@ -114,37 +124,34 @@ def init_feature(app):
     )
 ```
 
+Every feature registers its stylesheets and scripts, and the shell loads them by `order`, lowest first. A skin then overrides the base look without editing it.
+
 | Order | By convention |
 |-------|---------------|
 | Around `0` | The theme's base stylesheet |
-| Around `100` | The stylesheets of the features, the default |
+| Around `100` | Each feature's stylesheet, the default |
 | Around `200` | A skin, which wins last |
 
-The cascade is deterministic, so a skin overrides the base look and every feature's style without anybody editing them. `shell=` says which shell loads the file, see [Assets per shell](/framework/menus-and-shells#assets-per-shell).
+`shell=` says which shell loads the file. See [Assets per shell](/framework/menus-and-shells#assets-per-shell).
 
-### Design tokens
+---
 
-A theme reads its palette, fonts and radii from settings and writes them as CSS custom properties in `<head>`, before the stylesheets. Its stylesheet then reads every colour from a variable, never a literal, so reskinning a product means changing values.
+## Styling with design tokens
 
 ```css
-.site {
-    background: var(--brand-bg);
-    color: var(--brand-text);
-    font-family: var(--brand-font-body);
-}
 .btn-primary {
     background: var(--brand-primary);
     color: var(--brand-primary-contrast);
 }
 ```
 
-The values are the theme's settings, declared in its `[tool.splent.config]` with the defaults the theme ships, so a product decides the ones it changes in its own `[tool.splent.config]` (see [Feature settings](/foundations/feature-settings)). One a settings panel should let an administrator change is a `runtime` parameter, read with `param()`.
+A theme writes its palette, fonts and radii as CSS custom properties in `<head>`, and its stylesheet reads every colour from a variable, never a literal. Reskinning a product then means changing values.
+
+The values are the theme's settings, with the defaults it ships. Your product changes them in its `[tool.splent.config]` (see [Feature settings](/foundations/feature-settings)). One an administrator should change from a panel is a `runtime` parameter, read with `param()`.
 
 ---
 
-## 3. Hook slots in the public shell
-
-Any feature can add markup to the shell through its slots without editing it. The shell renders every callback registered for each slot, as the product's layout does (see [Template hooks](/foundations/extensibility/template-hooks)).
+## Filling the public shell's slots
 
 {% raw %}
 ```jinja
@@ -152,67 +159,81 @@ Any feature can add markup to the shell through its slots without editing it. Th
 ```
 {% endraw %}
 
-Which slots a public shell opens is the theme's choice, and the theme documents them. Naming them like the product layout's (`layout.head`, `layout.nav`, `layout.footer`, `layout.scripts`) lets a feature fill the same slot in either shell.
+A feature adds markup to the shell through its slots, without editing it, as in the product's layout (see [Template hooks](/foundations/extensibility/template-hooks)). Which slots a public shell opens is the theme's choice, and the theme documents them. Name them like the product layout's (`layout.head`, `layout.nav`, `layout.footer`, `layout.scripts`) and a feature fills the same slot in either shell.
 
-A page that has its own markup for a slot, and steps aside only when a feature contributes, uses `render_template_hooks(name)`, which returns the slot's joined output, empty when nobody contributed or every hook declined for this page. A home page can open a hero slot this way.
+### Keeping a fallback for an empty slot
 
 {% raw %}
 ```jinja
-{% set contributed_hero = render_template_hooks("home.hero") %}
-{% if contributed_hero %}{{ contributed_hero }}{% else %}…the page's own hero…{% endif %}
+{% set hero = render_template_hooks("home.hero") %}
+{% if hero %}{{ hero }}{% else %}<section class="hero">{{ _('Welcome') }}</section>{% endif %}
 ```
 {% endraw %}
 
-A hook meant for one page checks `request.endpoint` and returns `""` elsewhere.
+`render_template_hooks(name)` returns the slot's joined output, empty when no hook drew anything, so the page keeps its own markup. A hook meant for one page checks `request.endpoint` and returns `""` elsewhere.
 
 ---
 
-## 4. Skins
-
-A skin is a light feature with no domain logic, models or routes. It sets the theme's palette and fonts and registers its own stylesheet at order 200, so it cascades last.
+## Adding a skin
 
 ```python
 from splent_framework.blueprints.base_blueprint import create_blueprint
 
 skin_ocean_bp = create_blueprint(__name__)
 
-OCEAN_TOKENS = {
-    "primary": "#1E63BD",
-    "accent": "#0E9F8E",
-    "bg": "#F5FAFC",
-    # ... the other tokens the theme reads
-}
+OCEAN_TOKENS = {"primary": "#1E63BD", "accent": "#0E9F8E", "bg": "#F5FAFC"}
 
 
 def init_feature(app):
-    # The skin's palette for the theme, and its stylesheet (order 200, so it
-    # cascades last) on top of the theme's base public.css.
     from splent_framework.assets.asset_registry import register_asset
 
     app.config["MY_THEME_TOKENS"] = OCEAN_TOKENS
     register_asset(
-        "css",
-        "skin_ocean.assets",
-        order=200,
-        subfolder="css",
-        filename="skin_ocean.css",
+        "css", "skin_ocean.assets", order=200, subfolder="css", filename="skin_ocean.css"
     )
 ```
 
-`skin_ocean.css` lives under the feature's `assets/css/` and is served by its blueprint's asset route. It comes after the theme's base and every feature stylesheet, so it can override the base look while inheriting every variable. A skin's `init_feature` runs after the product's config, so the setting it writes is the one in force. Installing or removing a skin changes the whole public aesthetic with no edit to the theme or the product's templates.
+A skin is a light feature with no models and no routes of its own. It gives the theme its tokens and registers a stylesheet from its `assets/css/` at order 200, after every other style.
+
+A skin requires the theme, so it loads after it and its tokens are the ones the theme reads. Install or remove a skin and the whole public look changes, with no edit to the theme or your templates.
 
 ---
 
-## 5. The main nav
+## Adding an entry to the main nav
 
-Each content feature declares its public nav entry in `init_feature` with `register_nav_item(key, label, href, order)` from `splent_framework.nav.nav_registry`, so the menu follows the product's derivation. Remove a feature and its entry is gone, add one and it shows up. The theme reads `get_nav_items()` and draws them by `order`, with whatever overrides of its own it offers on top. An entry with `children` (a list, or a callable read on every render) is drawn as a dropdown.
+```python
+from splent_framework.nav.nav_registry import register_nav_item
+
+
+def init_feature(app):
+    register_nav_item("events", "Events", "/events", order=20)
+```
+
+Each content feature declares its public nav entry, so the menu follows the product's features. The theme reads `get_nav_items()`, sorted by `order`, and draws them.
+
+`children` turns an entry into a dropdown. It takes a list of `{"label", "href"}` dicts, or a function that returns one on every render. If the function fails, the entry is a plain link.
 
 The signed-in application's menus come from another registry, the [menu registry](/framework/menus-and-shells#menu-entries).
 
 ---
 
+## Reference
+
+### register_nav_item
+
+| Argument | Default | Meaning |
+|----------|---------|---------|
+| `key` | Required | Stable identifier. Registering it again replaces the entry |
+| `label` | Required | The text, translated when the theme draws it |
+| `href` | Required | The URL the entry opens |
+| `order` | `100` | Lower first, ties by label |
+| `icon` | `None` | An icon name |
+| `children` | `None` | A list of `{"label", "href"}`, or a function that returns one |
+
+---
+
 ## See also
 
-- [Menus and shells](/framework/menus-and-shells). `shell()`, the menu registry and the assets of each shell
-- [Template system](/framework/template-system). Template hooks and the product layout
-- [Feature settings](/foundations/feature-settings). Where a theme's values come from
+- [Menus and shells](/framework/menus-and-shells), for `shell()`, the menu registry and the assets of each shell.
+- [Template system](/framework/template-system), for template hooks and the product layout.
+- [Feature settings](/foundations/feature-settings), for where a theme's values come from.
