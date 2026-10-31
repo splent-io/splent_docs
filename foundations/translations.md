@@ -9,10 +9,6 @@ nav_order: 11
 # Translations
 {: .no_toc }
 
-A product speaks the language its `.env` names, and every feature ships the catalogue for its own strings. A translation that goes wrong raises no error. The page renders and the label simply reads in English, so this page covers where that happens.
-
-{: .fs-6 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,26 +18,34 @@ A product speaks the language its `.env` names, and every feature ships the cata
 
 ---
 
-## Which language a product speaks
+## Introduction
+
+Your product speaks the language its `.env` names, and every feature ships the catalogue of its own strings. A translation that goes wrong raises no error. The page renders and the label reads in English, so this page shows where that happens.
 
 ```bash
 BABEL_DEFAULT_LOCALE=es
 BABEL_SUPPORTED_LOCALES=es,en
 ```
 
-The framework reads both, so the product does nothing else. The order of `BABEL_SUPPORTED_LOCALES` is the order a language switcher shows. Each request gets, in this order,
+---
 
-1. the reader's choice from the switcher, kept in the session, when it is a supported language,
-2. the product's `BABEL_DEFAULT_LOCALE`,
-3. the browser's `Accept-Language`, only when the product sets `BABEL_NEGOTIATE_FROM_HEADER=true`.
+## Choosing which language a product speaks
+{: #which-language-a-product-speaks }
 
-The product's language comes before the browser's, because a site built for an institution speaks that institution's language. A product with no home country sets `BABEL_NEGOTIATE_FROM_HEADER=true`. Outside a request, in a mail body or a command, the answer is the default.
+The framework reads both variables, and the order of `BABEL_SUPPORTED_LOCALES` is the order a language switcher shows. Each request gets
+
+1. the reader's choice from the switcher, when it is supported,
+2. else your `BABEL_DEFAULT_LOCALE`,
+3. else the browser's `Accept-Language`, only with `BABEL_NEGOTIATE_FROM_HEADER=true`.
+
+The product's language comes before the browser's, since a site built for an institution speaks its language. Outside a request, in a mail or a command, the answer is the default.
 
 ---
 
 ## Writing a translatable string
+{: #writing-a-translatable-string }
 
-In templates and in request-time code, use `_()`.
+In templates and request-time code, use `_()`.
 
 ```python
 from flask_babel import gettext as _
@@ -49,23 +53,24 @@ from flask_babel import gettext as _
 flash(_("Saved %(name)s.", name=page.name), "success")
 ```
 
-### In a form class, `_l()` and nothing else
+In a form class, use `_l()` and nothing else.
 
 ```python
 from flask_babel import lazy_gettext as _l
 
 class PageForm(FlaskForm):
     name = StringField(_l("Title"), validators=[DataRequired()])
-    body_md = TextAreaField(_l("Body"))
 ```
 
-A form class is built **once, at import time**, before any request has asked for a language. An eager `gettext` there freezes whichever locale was active at startup into every label. `lazy_gettext` returns a proxy that resolves when the label is rendered.
+A form class is built once, when it is imported, before any request asks for a language. `gettext` there would freeze the startup language into every label. `lazy_gettext` resolves when the label renders.
 
-[`feature:translate --extract`](/cli/feature/translate) passes `-k _l -k lazy_gettext -k _n:1,2` to `pybabel`, which only knows `_`, `gettext` and `ngettext` by itself. If you add another alias, add it there too, or its strings never reach a catalogue. The symptom is a form whose placeholders translate and whose labels do not.
+{: .note }
+> `feature:translate --extract` knows `_`, `gettext`, `ngettext`, `_l`, `lazy_gettext` and `_n`. Strings behind any other alias never reach a catalogue.
 
 ---
 
-## The workflow
+## Translating a feature
+{: #the-workflow }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 196" role="img" aria-labelledby="tr-fig-title">
@@ -119,55 +124,46 @@ splent feature:translate notes --init es      # .pot    -> es/messages.po
 splent feature:translate notes --compile      # .po     -> .mo
 ```
 
-`--init` on a locale that already exists runs `pybabel update`, which merges the new strings and keeps the translated ones.
+`--init` on a locale that exists merges the new strings and keeps the translated ones.
 
-### Read every entry it marks fuzzy
+### Reading every fuzzy entry
+{: #read-every-entry-it-marks-fuzzy }
 
-`pybabel update` guesses new strings from similar old ones and marks the guesses `#, fuzzy`. A fuzzy entry is **left out of the compiled catalogue**, so it shows in English, and clearing the marker without reading the entry ships the guess. The guesses are rarely close. These come from this workspace.
+The merge guesses new strings from similar old ones and marks the guesses `#, fuzzy`. A fuzzy entry is left out of the compiled catalogue, so it shows in English. The guesses are rarely close, so read each one before clearing the mark.
 
 | Written | Guessed |
 |---|---|
 | `Compare` | `Curso` |
 | `Body` | `Por` |
-| `Hidden` | `Cuándo` |
 | `History of %(name)s` | `Se ha eliminado %(name)s.` |
 
 ---
 
-## Product-supplied text
+## Translating text the product writes
+{: #product-supplied-text }
 
-A string the **product** writes cannot be in any catalogue, because it is chosen after the feature's release and a product cannot add entries to a feature's `.po`. A single string in the product's settings stays in one language whatever the reader picks. Write one variant per language instead, in the product's [`[tool.splent.config]`](/foundations/feature-settings).
+A string your product writes in its settings cannot be in a feature's catalogue. Write one variant per language in your [`[tool.splent.config]`](/foundations/feature-settings).
 
 ```toml
 SEARCH_PLACEHOLDER = "es:Buscar en esta wiki|en:Search this wiki"
 ```
 
-Templates resolve it with `localized`, from `splent_framework.i18n`.
-
 ```jinja
 placeholder="{% raw %}{{ localized(config.SEARCH_PLACEHOLDER, _('Search this site')) }}{% endraw %}"
 ```
 
-- It tries the exact locale, then the base language (`pt-BR` finds `pt`), then the first variant written.
-- A plain value with no language tags is used for every language, which suits a proper noun and not a sentence.
-- A value is split only when **every** piece carries a language tag Babel knows, such as `es`, `en`, `pt-BR` or `pt_BR`, and a single-tag value only when the tag is a language the product serves. So `Lab: software engineering`, `Tel:+34 954 55 00 00`, a URL or a time of day is left alone.
+`localized` tries the exact locale, then the base language (`pt-BR` finds `pt`), then the first variant. A value without language tags serves every language. A value is split only when every piece carries a language tag Babel knows, so a URL or a time of day is left alone.
 
 ---
 
 ## Shipping the catalogue
+{: #shipping-the-catalogue }
 
-gettext reads the compiled `.mo`, so it must be committed and packaged. Without it, every release of the feature ships untranslated, while development, which reads the `.mo` on disk, looks fine. [`feature:create`](/cli/feature/create) sets this up. A feature without it needs this line in `MANIFEST.in`, and no `*.mo` line in `.gitignore`.
+gettext reads the compiled `.mo`, so commit it and package it. Without it, every release ships untranslated while development looks fine. [`feature:create`](/cli/feature/create) sets this up. A feature without it needs this line in `MANIFEST.in`, and no `*.mo` line in `.gitignore`.
 
 ```
 recursive-include src/<org>/<feature>/translations *.mo *.po *.pot
 ```
 
----
-
-## Checking a product
-
-```bash
-splent product:run              # then read the pages
-```
-
-Every failure on this page renders a good page in the wrong language and raises nothing. The tests pass and the logs are clean, so look at the pages in each language.
+{: .warning }
+> Every failure on this page renders a good page in the wrong language. The tests pass and the logs are clean, so look at your pages in each language.

@@ -9,10 +9,6 @@ nav_order: 10
 # Markdown and code
 {: .no_toc }
 
-Every feature that stores written material renders it through one function, `render_markdown`. Cutting a stored body down to an allowlist is a security decision, and one copy of it is easier to keep right than several.
-
-{: .fs-6 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,7 +18,9 @@ Every feature that stores written material renders it through one function, `ren
 
 ---
 
-## Using it
+## Introduction
+
+Every feature that stores written material renders it through one function, `render_markdown`. Cutting a stored body down to an allowlist is a security decision, and one copy of it is easier to keep right than several.
 
 ```python
 from splent_framework.markdown import render_markdown
@@ -33,11 +31,15 @@ def page(slug):
     return render_template("page.html", body_html=render_markdown(page.body_md))
 ```
 
-The return value is `Markup`, so a template renders it with `{% raw %}{{ body_html }}{% endraw %}` and no filter. Never mark a stored body safe any other way. `| safe` on raw `body_md` runs whatever it contains. A body stored as HTML, written in a rich text editor, goes through the [`rich_text` filter](/framework/template-system#stored-rich-text) instead.
+The result is `Markup`, so your template renders it with `{% raw %}{{ body_html }}{% endraw %}` and no filter.
+
+{: .warning }
+> Never write `| safe` on a raw stored body, which runs whatever it contains. A body stored as HTML, from a rich text editor, goes through the [`rich_text` filter](/framework/template-system#stored-rich-text) instead.
 
 ---
 
-## What it does, in this order
+## What it does to a body
+{: #what-it-does-in-this-order }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 222" role="img" aria-labelledby="md-fig-title">
@@ -97,44 +99,43 @@ The return value is `Markup`, so a template renders it with `{% raw %}{{ body_ht
 <figcaption>Nothing reaches the page without passing the allowlist, the framework's own markup included.</figcaption>
 </figure>
 
-### The dialect
+It reads GitHub-flavoured markdown, with tables, strikethrough and bare URLs. Raw HTML is allowed and cleaned afterwards, since imported bodies contain it. Heading anchors, definition lists, footnotes and task lists are on.
 
-GitHub-flavoured markdown, since written material uses tables, strikethrough and bare URLs, which a strict CommonMark reader shows as literal text. Raw HTML is enabled, because bodies imported from other wikis contain it, and it is cleaned afterwards rather than dropped. Four plugins are on, heading anchors (so a section can be linked), definition lists, footnotes and task lists.
+Then it sanitises everything with nh3, against nh3's own allowlist plus a little more.
 
-### The allowlist
-
-Built from nh3's own list, so an element the library drops as dangerous is dropped here too. On top of it,
-
-- `id`, `class`, `lang` and `title` are allowed on any element. `id` and `class` carry the heading anchors, the plugins' markup, the highlighter's token names and the classes an imported body was styled with. None of them can execute anything.
-- `<input>` is allowed only as a checkbox, which is what a task list is. Every input that survives becomes `type="checkbox" disabled`, so a body cannot show a text or password box.
-- URLs may be `http`, `https` or `mailto`.
-
-### Links that leave the site
-
-`render_markdown(body_md, external_links_new_tab=True)` opens links with an absolute `http` or `https` address in a new tab, with `target="_blank"`. It is off by default, since the feature that owns the material decides. Every link already carries `rel="noopener noreferrer"` from nh3, and an author cannot choose a target, because the allowlist removes any target a body writes. The rewrite runs after sanitising and reads each link's attributes by name, and its result is sanitised again with `target` allowed on `<a>` only as `_blank`.
+- `id`, `class`, `lang` and `title` on any element, for anchors, highlighting and imported styles. None of them can execute anything.
+- `<input>` only as a disabled checkbox, which is what a task list is.
+- URLs only with `http`, `https` or `mailto`.
 
 ---
 
-## Code highlighting
+## Opening external links in a new tab
+{: #links-that-leave-the-site }
 
-Server side, at render time, by Pygments. Nothing is vendored and no JavaScript is loaded, so code is never on screen uncoloured, and a page still works with JavaScript off, printed or pasted elsewhere. A fenced block keeps the class markdown-it gives it.
+```python
+render_markdown(page.body_md, external_links_new_tab=True)
+```
+
+Links with an absolute `http` or `https` address get `target="_blank"`. It is off by default, since the feature that owns the material decides. Every link already carries `rel="noopener noreferrer"`, and an author cannot choose a target, because the allowlist removes any target a body writes.
+
+---
+
+## Highlighting code
+{: #code-highlighting }
+
+Code is coloured on the server, at render time, by Pygments. No JavaScript is loaded, so code is never on screen uncoloured, and a page works printed or with JavaScript off.
 
 ```html
 <pre><code class="language-bash">vagrant init ubuntu/trusty32 <span class="tok-c1">#comentario</span>
 </code></pre>
 ```
 
-### What it never does
+A language without a lexer renders plain, and never raises. Blocks tagged `text`, `txt` or `plaintext` are left alone, since colouring pasted output invents structure. Whitespace is never wrapped in markup.
 
-- **Raise.** A language with no lexer is ordinary, since a person may write `console`, `Bash` or a typo. The block renders plain.
-- **Colour terminal output.** Blocks tagged `text`, `txt` or `plaintext` are left alone. Colouring pasted output invents structure that is not there.
-- **Emit markup for whitespace.** Whitespace is folded into plain text and adjacent plain runs are merged, so an ordinary command line is one string rather than a dozen spans.
+### Styling the colours
+{: #styling-it }
 
-### Styling it
-
-Token classes carry a `tok-` prefix, because Pygments' own names are one or two letters (`k`, `nb`, `s1`) and an imported body may carry classes of its own.
-
-A theme maps the classes to a few custom properties, tuned for its code panel, and a skin with a dark panel overrides them in one block and inherits every rule.
+Token classes carry a `tok-` prefix, so they never clash with classes an imported body brings. Your theme maps them to a few custom properties, and a skin with a dark panel overrides them in one block.
 
 ```css
 .site {
@@ -149,4 +150,4 @@ A theme maps the classes to a few custom properties, tuned for its code panel, a
 }
 ```
 
-A skin decides the palette, not which token gets which colour. Check the contrast against the panel it sits on, 4.5:1 at least. Only what carries meaning is coloured. Punctuation and plain names inherit the text colour, so the colours help a reader find a line instead of decorating every token.
+Check the contrast against the panel, 4.5:1 at least. Colour only what carries meaning, and let punctuation and plain names inherit the text colour.
