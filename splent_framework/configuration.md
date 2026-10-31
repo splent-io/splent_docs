@@ -356,6 +356,16 @@ A feature asks in `splent.csp` of its `frontend/package.json` (see [`feature:com
 "csp": { "script-src": ["'wasm-unsafe-eval'"], "connect-src": ["https://models.example.org"] }
 ```
 
+A feature with no frontend build, or one whose host the deployment chooses, asks from its code in `init_feature`. Pass a table, or a function of the app that returns one. Where its markup goes into another feature's page, it calls `mark_painted("turnstile")` so that page gets its sources.
+
+```python
+from splent_framework.managers import csp
+
+csp.ask("turnstile", {"script-src": ["https://challenges.example.com"],
+                      "frame-src": ["https://challenges.example.com"]})
+csp.ask("stats", lambda app: {"connect-src": [app.config["STATS_ORIGIN"]]})
+```
+
 Your product approves in its `pyproject.toml`, one line per directive.
 
 ```toml
@@ -363,7 +373,7 @@ Your product approves in its `pyproject.toml`, one line per directive.
 sandbox = ["script-src 'wasm-unsafe-eval'", "connect-src https://models.example.org"]
 ```
 
-A source is added only when both sides say so, and [`product:validate`](/cli/product/validate#phase-7-frontend) lists the rest. `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, `*`, `http:`, and `data:` or `blob:` in `script-src`, are never added. A view's own policy, or one in `SPLENT_CONTENT_SECURITY_POLICY`, wins.
+A source is added only when both sides say so. [`product:validate`](/cli/product/validate#phase-7-frontend) lists the requests of `splent.csp` it does not approve, and the log names, once, a request from code it does not approve, with the line to add. `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, `*`, `http:`, and `data:` or `blob:` in `script-src`, are never added. A view's own policy, or one in `SPLENT_CONTENT_SECURITY_POLICY`, wins.
 
 The base, where `<n>` is the request's [nonce](/framework/menus-and-shells#the-csp-nonce), is this.
 
