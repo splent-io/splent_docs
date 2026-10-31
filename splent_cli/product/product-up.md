@@ -10,7 +10,33 @@ nav_order: 1
 # product:up
 {: .no_toc }
 
-Starts the active product and the Docker stacks of its features, each feature in load order and healthy before the next, and the product last.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+`product:up` starts your product and the Docker stacks of its features. Each feature starts in load order and must be healthy before the next one, and the product starts last.
+
+```bash
+splent product:up --dev
+```
+
+```
+    ⏳ splent_feature_cache@v1.5.6 waiting... ✓
+    ⏳ splent_feature_proxy ✓
+    ⏳ my_first_app ✓
+```
+
+A pinned feature shows its `@<version>`. `waiting...` appears for a feature with a health check, and `✓` means its stack started and is healthy.
+
+---
+
+## How the stacks start
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 206" role="img" aria-labelledby="pu-fig-title">
@@ -50,71 +76,69 @@ Starts the active product and the Docker stacks of its features, each feature in
 <figcaption>A feature that fails to start keeps the product from starting. The other features still start.</figcaption>
 </figure>
 
+The order is the one [`feature:order`](/cli/feature/order) shows, from the UVL constraints and the refinements. The command waits up to 60 seconds for each feature's health checks, then prints `timeout` and moves on. A feature without a compose file is skipped.
+
+Each stack has its own Compose project, named after the product too, so two products of one line never share containers or volumes. Every stack reads the product's merged env file and joins the product's network, which is created when missing. See [Features that run a server](/foundations/feature-docker-services).
+
+A pinned feature starts from its release in `.splent_cache/features/`, an editable one from its checkout at the workspace root.
+
 ---
 
-## Example
+## Starting in production mode
 
 ```bash
-splent product:up --dev
+splent product:up --prod
 ```
 
-```
-    ⏳ splent_feature_cache@v1.5.6 waiting... ✓
-    ⏳ splent_feature_proxy ✓
-    ⏳ my_first_app ✓
-```
+This runs the production image as the Compose project `<product>_prod`, from `docker-compose.prod.yml`. It is not the deployment. [`product:deploy`](/cli/product/deploy) runs `<product>_deploy` from the bundle in `deploy/`. Both use the same container names, so only one can run at a time, and `splent product:down --prod` stops both.
 
-A feature shows by its package name, with `@<version>` when pinned. `waiting...` appears for a feature with a health check. `✓` means the stack started, and is healthy if it has a health check.
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--dev` | Start development, from `docker-compose.dev.yml`, or `docker-compose.yml`. |
-| `--prod` | Start the production image as the Compose project `<product>_prod`, from `docker-compose.prod.yml`, or `docker-compose.yml`. |
-
-Without either it uses `SPLENT_ENV`, which must be `dev` or `prod` (`production` counts as `prod`). Otherwise it exits 1 with `Unknown environment '<env>'. Use --dev or --prod, or set SPLENT_ENV to dev or prod.`
-
-`--prod` is not the deployment. [`product:deploy`](/cli/product/deploy) runs `<product>_deploy` from the bundle in `deploy/`. Both use the same container names (`<product>_web_deploy`, `<product>_db_deploy`), so only one can run at a time, and `splent product:down --prod` stops both.
+Without `--dev` or `--prod`, the command uses `SPLENT_ENV`, which must be `dev` or `prod`.
 
 ---
 
-## What it does
+## Before you start
 
-1. Checks Docker and the product's compose file.
-2. Reads the features of the environment from `pyproject.toml` (`features` plus `features_<env>`).
-3. Resolves their load order from the UVL constraints and the refinements, a refiner after its base, the order [`feature:order`](/cli/feature/order) shows. Without a UVL model the refinements still order them.
-4. Starts each feature's stack in that order, from its `docker/` directory, and waits up to 60 seconds for its health checks before the next. Past that it prints `timeout` and moves on. A service without a health check is ready once created. A feature without a compose file is skipped.
-5. Writes `SPLENT_ENV` into `<product>/docker/.env`, when that file exists, atomically. A run that failed earlier leaves it untouched.
-6. Starts the product's stack from `<product>/docker/`.
-
-| Feature | Its `docker/` directory |
-|---------|-------------------------|
-| Editable | `<workspace>/<feature>/docker/` |
-| Pinned (`name@version`) | `<workspace>/.splent_cache/features/<org>/<feature>@<version>/docker/`, even when a checkout of the feature sits at the workspace root |
-
-### Stacks, env file and network
-
-Each stack starts with `docker compose up -d` under its own project name. A feature's carries the product too, so two products of one line get their own containers and volumes. Every stack gets the product's merged env file, `docker/.env` in dev and `deploy/.env` in prod (or `docker/.env.deploy` when that exists and `deploy/.env` does not), which is how Compose interpolates the bind hosts and paths of `deploy/.env`. Each feature stack joins the product's network, which is created when missing. See [Features that run a server](/foundations/feature-docker-services).
-
-The env file is not created. When it is missing, the command says so before starting anything, and the stacks start without the product's values. In prod the notice names `deploy/.env` and suggests `--merge --prod`.
+The env file must exist, `docker/.env` in dev and `deploy/.env` in prod. When it is missing, the command says so before starting anything, and the stacks start without your product's values.
 
 ```
   docker/.env does not exist, so the product and its feature stacks start without this product's values: host ports fall back to whatever is free.
   Run: splent product:env --merge --dev
 ```
 
+Once every feature is up, the command writes `SPLENT_ENV` into `docker/.env`. A failed run leaves it untouched.
+
 ---
 
-## Special cases
+## Reference
 
-- **A feature fails to start.** It is marked `✗` with the error under it. The other features still start, but the product does not, and the command prints `N service(s) failed to start: <names>` with `The product was not launched. Fix the failing services and retry.` and exits 1.
-- **The load order cannot be resolved.** It prints `Could not resolve the feature load order:` (or `Could not resolve UVL load order from <uvl>:`) with the reason, and starts the stacks in declared order.
-- **A pinned feature missing from the cache.** It uses the workspace checkout, with `<feature>@<version> is not in .splent_cache, so the workspace checkout <feature> is used instead and may not match that version.` and `Run: splent product:resolve`.
-- **No compose file.** `No Docker Compose file found for <product> (<env>). Expected <product>/docker/docker-compose.<env>.yml or <product>/docker/docker-compose.yml.`, exit 1.
-- **No `pyproject.toml`.** `pyproject.toml not found in product path.`
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--dev` | Start development, from `docker-compose.dev.yml` or `docker-compose.yml` |
+| `--prod` | Start the production image as `<product>_prod`, from `docker-compose.prod.yml` or `docker-compose.yml` |
+
+### Errors
+
+| Message | What to do |
+|---------|------------|
+| `N service(s) failed to start: <names>` | The failing features show `✗` and the error. The other features started, the product did not. Fix them and run it again |
+| `Could not resolve the feature load order:` | A warning. The stacks start in declared order |
+| `<feature>@<version> is not in .splent_cache, ...` | The workspace checkout is used instead. Run `splent product:resolve` |
+| `No Docker Compose file found for <product> (<env>).` | Add `docker/docker-compose.<env>.yml` or `docker/docker-compose.yml` |
+| `Unknown environment '<env>'.` | Pass `--dev` or `--prod`, or set `SPLENT_ENV` to `dev` or `prod` |
+| `pyproject.toml not found in product path.` | Run it on a product |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`) with `pyproject.toml` and a compose file in `docker/`.
 - Docker running.
+
+---
+
+## See also
+
+- [`product:down`](/cli/product/down) stops what this starts.
+- [`product:run`](/cli/product/run) runs the entrypoint once the stacks are up.

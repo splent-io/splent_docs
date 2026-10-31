@@ -10,74 +10,78 @@ nav_order: 4
 # product:restart
 {: .no_toc }
 
-Restarts the active product's app without recreating its containers, and waits until it answers. In prod it restarts the web container. Run it when a change was not picked up by the hot reload, or after changing `.env` variables.
+## Table of contents
+{: .no_toc .text-delta }
 
-{: .note }
-> `feature:add`, `feature:attach`, `feature:unlock`, `feature:remove` and `feature:detach` reload the app themselves. Use `product:restart` when something was not picked up.
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
+
+`product:restart` restarts your product's app without recreating its containers, and waits until it answers. Run it when the hot reload missed a change, or after you change `.env`.
 
 ```bash
 splent product:restart
-splent product:restart --prod
 ```
 
-It ends with `done.` once the app answers.
+```
+    ⏳ cache@v1.5.6 ✓
+    ⏳ proxy ✓
+  restarting my_first_app (dev)
+  waiting for the app to answer...
+  done.
+```
 
-## Options
+`feature:add`, `feature:attach`, `feature:unlock`, `feature:remove` and `feature:detach` reload the app themselves, so you rarely need it after them.
 
-| Option | Description |
-|--------|-------------|
-| `--dev` | Restart the development app. |
-| `--prod` | Restart the production web container. |
-| `--full` | Run the whole entrypoint again, which reinstalls dependencies and applies migrations. |
+---
 
-Without `--dev` or `--prod` it uses `SPLENT_ENV`, and `dev` when that is unset. It works on the Compose project `<product>_<env>`.
+## Restarting in development
+
+In development the command does this, in order.
+
+1. Links the features again and installs, with `pip install -e`, each one the container does not have yet.
+2. Checks that bash can read `docker/.env`. If it cannot, nothing is restarted and the running app keeps running.
+3. Restarts the feature containers (a proxy, a cache) in load order.
+4. Stops Flask and starts it again with the current `docker/.env`.
+5. Waits up to 120 seconds for the app to answer on port 5000 in the container. Any HTTP status counts, a 500 included.
+
+Nothing is uninstalled. A feature that switched between editable and pinned is not reinstalled, so use `--full` for that.
+
+---
+
+## Running the whole entrypoint again
+
+```bash
+splent product:restart --full
+```
+
+This runs `entrypoint.dev.sh` again, which reinstalls dependencies, applies migrations and compiles the assets. The wait is up to 10 minutes, and a step that prints `FAIL [<step>]` ends it at once.
 
 {: .warning }
 > Do not use `--full` after `db:rollback`. The entrypoint runs `db:upgrade`, which applies the migrations you just rolled back.
 
 ---
 
-## What it does
+## Restarting production
 
-### Development
+```bash
+splent product:restart --prod
+```
 
-1. Finds the product's web container.
-2. Resolves the feature links again (`product:resolve` without `--force`), and compares the features of the environment (`features` plus `features_<env>`, the env of `--dev` or `--prod` when given) with `pip list` in the container. It runs `pip install -e` for each one not installed, an editable one from `/workspace/<feature>` and a pinned one from its link in `features/`. Nothing is uninstalled, and a feature that switched between editable and pinned is not reinstalled, so use `--full` for that. A failed install aborts the restart.
-3. Reads `docker/.env` with bash, as the start script will. When bash cannot read it, nothing is restarted and the running app keeps running.
-   ```
-     my_first_app/docker/.env cannot be read by bash, so the app would not start. Nothing was restarted.
-       /workspace/my_first_app/docker/.env: line 4: syntax error near unexpected token `('
-     Write it again with  splent product:env --merge --dev
-   ```
-4. Restarts the feature containers (a proxy, a cache and the like) in the load order of `product:up`, so they pick up their configuration before Flask starts. A failed one is marked `✗` with Compose's last lines, the restart goes on, and the command ends with an error even when the app comes up.
-   ```
-       ⏳ cache@v1.5.6 ✓
-       ⏳ proxy ✓
-   ```
-5. Kills the running Flask, watchmedo and gunicorn processes.
-6. Loads the current `docker/.env`, so changed variables are picked up. Files the CLI writes quote every value bash would misread (see [product:env](/cli/product/env#values-the-shell-would-misread-are-quoted)).
-7. Runs `scripts/05_0_start_app_dev.sh`, detached, in the container.
-8. Waits up to 120 seconds for the app to answer on port 5000 in the container. Any HTTP status counts, a 500 included, since that is the app's own error.
+This restarts the feature stacks, then the web container with `docker restart`, so the whole production entrypoint runs again, migrations included. When `<product>_prod` has no web container, it restarts the deployment's `<product>_web_deploy`.
 
-With `--full`, steps 2 and 3 are skipped, since the entrypoint reinstalls everything, and step 7 runs `entrypoint.dev.sh`. The wait is up to 10 minutes, because the entrypoint also compiles the assets. A step that prints `FAIL [<step>]`, a migration for instance, ends the wait at once, and the command shows the end of `/var/log/splent/entrypoint.log`.
+The command waits up to 180 seconds until the app answers below 500, the bar a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) can roll back on.
 
-### Production
-
-1. Restarts the feature stacks.
-2. Restarts the web container with `docker restart`. Its command is `entrypoint.prod.sh`, so the whole entrypoint runs again, migrations included, and gunicorn starts as the main process. When `<product>_prod` has no web container, it restarts the deployment's `<product>_web_deploy`, so a deployment started with [`product:deploy`](/cli/product/deploy) is reached too.
-3. Waits up to 180 seconds, the start period of the image's healthcheck, until the app answers below 500, the bar a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) can roll back on. It stops waiting as soon as the container stops or restarts again.
-
-Nothing is pip-installed, because the image carries its features. A feature change needs `product:build` and a deploy. Values in `deploy/.env` are read when a container is created, not when it restarts. `--full` does the same as without it.
+Nothing is installed, because the image carries its features. A feature change needs `product:build` and a deploy. Values in `deploy/.env` are read when a container is created, not when it restarts. `--full` changes nothing in production.
 
 ---
 
 ## When the app does not come up
 
-The command says why, shows the end of what the start wrote, and exits 1. Only what the logs gained after the restart is read, so an old traceback does not count. In dev, watchmedo starts Flask again every time it exits, so the command stops waiting at the first traceback.
+The command says why, shows the end of what the start wrote after the restart, and exits 1. In development it stops waiting at the first traceback.
 
 ```
   restarting my_first_app (dev)
@@ -92,27 +96,49 @@ The command says why, shows the end of what the start wrote, and exits 1. Only w
   See the whole log with  docker exec 1a2b3c4d5e6f tail -n 100 /var/log/entrypoint.log
 ```
 
+When bash cannot read `docker/.env`, write it again.
+
 ```
-  restarting my_first_app (prod) container
-  waiting for the app to answer...
-  my_first_app (prod) did not start, the container keeps restarting.
-
-    ...
-    alembic.util.exc.CommandError: Can't locate revision identified by '3f2a'
-
-  See the whole log with  docker logs 1a2b3c4d5e6f
+  my_first_app/docker/.env cannot be read by bash, so the app would not start. Nothing was restarted.
+    /workspace/my_first_app/docker/.env: line 4: syntax error near unexpected token `('
+  Write it again with  splent product:env --merge --dev
 ```
 
-## Special cases
+Files the CLI writes quote every value bash would misread (see [product:env](/cli/product/env#values-the-shell-would-misread-are-quoted)).
 
-- **Nothing fails and nothing answers.** It gives up after 120 seconds with `the app did not answer within 120 s`.
-- **The start cannot be launched.** `Failed to start <product> (<env>).`, exit 1. In prod, `Failed to restart <product> (prod).`
-- **No compose file.** `No docker-compose file found for <product> (<env>)`, exit 1.
-- **No web container running.** `No running container found for <product> (<env>)`, exit 1.
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--dev` | Restart the development app |
+| `--prod` | Restart the production web container |
+| `--full` | Run the whole entrypoint again, in development |
+
+Without `--dev` or `--prod`, it uses `SPLENT_ENV`, and `dev` when that is unset.
+
+### Errors
+
+| Message | What to do |
+|---------|------------|
+| `N feature(s) failed to install; aborting restart.` | Fix the install error shown above it |
+| `The app is up, but N feature service(s) did not restart: <names>.` | Check those features' containers. Exits 1 |
+| `the app did not answer within <N> s` | Look at the log the command names |
+| `the container keeps restarting` | The production entrypoint fails. Look at `docker logs` |
+| `Failed to start <product> (<env>).` | The start could not be launched in the container |
+| `No docker-compose file found for <product> (<env>)` | The product has no compose file for that environment |
+| `No running container found for <product> (<env>)` | Start it with `splent product:up` |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`) and Docker running.
+
+---
 
 ## See also
 
