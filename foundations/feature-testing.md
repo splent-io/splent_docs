@@ -9,7 +9,11 @@ nav_order: 4
 
 # Feature testing
 
-Every feature ships its own test suite, in layers. The framework provides the fixtures and helpers, so test setup is the same in every feature.
+Every feature ships its own test suite, in layers. The framework provides the fixtures and helpers, so setting up a test looks the same in every feature.
+
+```bash
+splent feature:test notes
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 206" role="img" aria-labelledby="ft-fig-title">
@@ -53,7 +57,7 @@ Every feature ships its own test suite, in layers. The framework provides the fi
 <figcaption>Every level lives under the feature's <code>tests/</code>, next to a <code>conftest.py</code> that imports the framework's fixtures.</figcaption>
 </figure>
 
-- [Test environment](/foundations/feature-testing/environment). How the test database and the Flask app are set up
-- [Fixtures](/foundations/feature-testing/fixtures). Framework fixtures, your own fixtures, scope rules
-- [Test levels](/foundations/feature-testing/levels). Unit, integration, functional and e2e, with real examples
-- [Running tests](/foundations/feature-testing/running). Commands, flags and keyword filters
+- [Test environment](/foundations/feature-testing/environment), how the test database and the app are set up
+- [Fixtures](/foundations/feature-testing/fixtures), the framework's fixtures, your own, and scope rules
+- [Test levels](/foundations/feature-testing/levels), unit, integration, functional and e2e, with examples
+- [Running tests](/foundations/feature-testing/running), commands, flags and keyword filters

@@ -6,12 +6,8 @@ grand_parent: Foundations
 permalink: /foundations/feature-testing/fixtures
 nav_order: 2
 ---
-
 # Fixtures
 {: .no_toc }
-
-The framework's fixtures create the app and reset the database. A feature adds its own on top, for its test data.
-{: .fs-4 .fw-300 }
 
 <details open markdown="block">
   <summary>Table of contents</summary>
@@ -22,73 +18,56 @@ The framework's fixtures create the app and reset the database. A feature adds i
 
 ---
 
-## Framework fixtures
+## Introduction
 
-`splent_framework.fixtures.fixtures` provides them. Import them in your `conftest.py`.
+The framework's fixtures build the app and reset the database. Your feature adds its own on top, for its test data. Import the framework's in your `conftest.py`.
 
 ```python
+# splent_feature_notes/tests/conftest.py
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 ```
 
-They share a `_reset_db()` helper that, with foreign key checks off, drops every table of the test database, then creates the app's. The test database is shared by the product's tests and by the [neutral app](/cli/feature/test#the-neutral-app) of a feature, which loads only a few features, so a table only the product knows would otherwise keep the rows its last test left, pointing at ids the reset hands out again. `splent_migrations` stays. Before framework 1.23 only the app's own tables were reset.
+---
 
-### `test_app` (session scope)
-
-Creates the Flask app once and initialises the schema.
-
-```python
-@pytest.fixture(scope="session")
-def test_app():
-    app = get_create_app_in_testing_mode()
-    with app.app_context():
-        _reset_db()
-    yield app
-```
-
-Use it when a data fixture needs the app, or a test needs its config.
-
-The app is the product's, built with its testing configuration, and it keeps its files in a temporary store of the test process, removed when the process ends, never where the product keeps them:
-
-| What | In the test app |
-|------|-----------------|
-| `PROTECTED_UPLOADS_DIR` | `<store>/protected_uploads`, whatever the product's `.env` or the container's environment says. The app's config for it is left empty, as in development, so the environment decides when a file is written |
-| `UPLOADS_DIR` | `<store>/uploads`, where uploads wait (under `temp/<user id>`, say) |
-| The instance folder | `<store>/instance`, where protected uploads go when `PROTECTED_UPLOADS_DIR` is empty |
-| The static folder | `<store>/static`, whose entries link to the product's, but for `uploads`, which is empty |
-
-Before framework 1.23 the test app kept the product's: a test that removed a record sent the development app's files of the same id to the trash, since the test database repeats the ids. The store is a default. A test that wants a folder of its own sets the variable (`monkeypatch.setenv("PROTECTED_UPLOADS_DIR", str(tmp_path))`), per test against the session's app, or before it builds an app, and that folder wins: one set before the app is built, to a value neither the process started with nor the product's `.env` gave, is kept, and the app's config says it.
+## Using the framework's fixtures
+{: #framework-fixtures }
 
 ### `test_client` (function scope)
+{: #test_client-function-scope }
 
-A Flask test client with a **clean database for every test**.
+A Flask test client with a clean database for every test. Use it for most tests.
 
 ```python
-@pytest.fixture(scope="function")
-def test_client(test_app):
-    with test_app.app_context():
-        _reset_db()
-    with test_app.test_client() as client:
-        yield client
+def test_the_index_loads(test_client):
+    assert test_client.get("/notes/").status_code == 200
 ```
 
-Use it for most tests.
+### `test_app` (session scope)
+{: #test_app-session-scope }
 
-### `test_client_module` (module scope)
+The product's app, built once with its testing configuration. Use it when a data fixture needs the app, or a test needs its config.
 
-The same, scoped to the file, so its tests share the database. Use it when tests form a sequence (create, update, delete).
+The test app keeps its files in a temporary store, removed when the test process ends, never where the product keeps them. `PROTECTED_UPLOADS_DIR`, `UPLOADS_DIR`, the instance folder and the static `uploads` folder all point there. To give a test a folder of its own, set the variable.
 
-{: .warning }
-> Module-scoped tests are order-dependent. Default to function scope.
+```python
+def test_a_private_file(test_client, monkeypatch, tmp_path):
+    monkeypatch.setenv("PROTECTED_UPLOADS_DIR", str(tmp_path))
+    ...
+```
 
-### `clean_database` (function scope)
+### The other fixtures
+{: #test_client_module-module-scope }
 
-Resets the database inside a test. Combine it with `test_client_module` to reset only where you choose.
+- `test_client_module` shares one database across a file, for tests that form a sequence. They depend on their order, so default to function scope.
+- `clean_database` resets the database inside a test, where you choose.
+- `no_access_policies` runs a test with no access policies registered, to test your feature's own role gate.
+
+Every reset drops every table of the test database and creates the app's, so no table keeps rows from another product's tests. `splent_migrations` stays.
 
 ---
 
-## Custom fixtures
-
-Add the feature's fixtures after the framework import.
+## Writing your own fixtures
+{: #custom-fixtures }
 
 ```python
 # splent_feature_notes/tests/conftest.py
@@ -111,49 +90,33 @@ def note_page(test_client, sample_note):
     return test_client.get(f"/notes/{sample_note.id}", follow_redirects=True)
 ```
 
-### Why `db.session.expunge()`
+`db.session.expunge()` detaches the object, so a test can use it without `DetachedInstanceError`. Expunge every object a fixture returns. pytest resolves the chain, from `test_app` through `test_client` and `sample_note` to `note_page`.
 
-It detaches the object from the session, so a test can use it without `DetachedInstanceError`. Expunge every object a fixture returns.
-
-### Composing fixtures
-
-```
-test_app (session)
-  └─ test_client (function) ─── resets DB
-       └─ sample_note (function) ─── creates a note
-            └─ note_page (function) ─── opens its page
-```
-
-pytest resolves the chain.
-
-### Cross-feature data
-
-Import the models of features this one depends on. The tests of `reports`, which requires `notes`, do this.
+### Using another feature's models
+{: #cross-feature-data }
 
 ```python
 from splent_io.splent_feature_notes.models import Notes
 ```
 
-It works because `feature:test` puts on `PYTHONPATH` every feature the product declares, at the version it pins (see [Which copy is tested](/cli/feature/test#which-copy-is-tested)). A feature the product does not declare cannot be imported.
+The tests of `reports`, which requires `notes`, import its models. `feature:test` puts every feature your product declares on `PYTHONPATH`, at the version it pins. See [Which copy is tested](/cli/feature/test#which-copy-is-tested).
 
 ---
 
-## Scope rules
+## Choosing a scope
+{: #scope-rules }
 
-| Scope | Resets DB? | Shared across | Use for |
-|-------|-----------|---------------|---------|
-| `function` | Per test | Nothing | Independent tests (default) |
-| `module` | Per file | Tests in same file | Sequential flows |
-| `session` | Once | All tests | App creation only |
+| Scope | Resets the database | Use for |
+|-------|---------------------|---------|
+| `function` | Per test | Independent tests, the default |
+| `module` | Per file | Sequential flows |
+| `session` | Once | Building the app only |
 
-1. Default to function scope.
-2. Use module scope only for sequential flows.
-3. Never create data at session scope.
-4. Match the fixture's scope to the client's.
+Never create data at session scope, and match a fixture's scope to its client's.
 
 ---
 
 ## See also
 
-- [Test levels](/foundations/feature-testing/levels). Where to use each fixture type
-- [Test environment](/foundations/feature-testing/environment). How the test DB is configured
+- [Test levels](/foundations/feature-testing/levels), where to use each fixture
+- [Test environment](/foundations/feature-testing/environment), how the test database is set up
