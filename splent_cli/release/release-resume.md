@@ -20,7 +20,7 @@ nav_order: 3
 
 ## Introduction
 
-`release:resume` finishes a release that reached some channels and not others, without bumping the version. It reads the version in `pyproject.toml`, asks each channel what it lacks, and publishes only that. Run it whenever a release prints `The channels have DIVERGED`.
+`release:resume` finishes a release that reached some channels and not others, without bumping the version. It reads the version in `pyproject.toml`, asks each channel what it lacks, and publishes only that. Run it when a release prints `The channels have DIVERGED`.
 
 ```bash
 splent release:resume splent_feature_notes
@@ -40,8 +40,6 @@ splent release:resume splent_feature_notes
 
   Publish what is missing? [Y/n]
 ```
-
-When every channel already has the version, it says `already complete on every channel it publishes to. Nothing to do.`
 
 ---
 
@@ -102,17 +100,13 @@ When every channel already has the version, it says `already complete on every c
 <figcaption>Each step runs only when its channel lacks it, and your checkout is never moved.</figcaption>
 </figure>
 
-Each step runs only when its channel lacks it, in this order. The commit goes before everything, and PyPI before the tag, as in a release.
-
-Two rules hold throughout. A blocked channel never stops another, so if the forge rejects your token and only PyPI is missing, the upload still runs. And your checkout never moves. When `HEAD` is not at the tag, the package is built from a temporary worktree of the tag.
+A blocked channel never stops another, so a rejected forge token does not stop the PyPI upload. Your checkout never moves either. When `HEAD` is not at the tag, the package is built from a temporary worktree of the tag.
 
 ---
 
 ## Choosing what to resume
 
 ```bash
-splent release:resume cli
-splent release:resume product
 splent release:resume product:my_first_app
 ```
 
@@ -121,7 +115,7 @@ splent release:resume product:my_first_app
 | `cli` or `splent_cli` | `splent_cli` |
 | `framework` or `splent_framework` | `splent_framework` |
 | `product` | The selected product |
-| `product:<name>` | The product in that directory of the workspace, whatever is selected. `product:release` prints this form |
+| `product:<name>` | That product directory, whatever is selected. `product:release` prints this form |
 | A feature reference | `splent_feature_notes` or `splent-io/splent_feature_notes`, as in [`feature:release`](/cli/feature/release#feature-reference) |
 
 ---
@@ -132,31 +126,27 @@ splent release:resume product:my_first_app
 splent release:resume splent_feature_notes --no-pypi
 ```
 
-`--no-pypi`, `--no-forge` and `--no-docker` leave that channel untouched, even when something is missing there. The command a release prints already carries the flags that release had.
-
-A resume with `--no-pypi` is a pause, not a decision. The forge release still gives the PyPI install line when the package declares PyPI, and the version stays unfinished until you upload it.
+`--no-pypi`, `--no-forge` and `--no-docker` leave that channel untouched. The command a release prints already carries its flags. With `--no-pypi` the version stays unfinished until you upload it.
 
 ---
 
-## Resuming without questions
+## Resuming in CI
 
 ```bash
-splent release:resume splent_feature_notes --yes
+splent release:resume splent_feature_notes --yes --wait
 ```
 
-`--yes` publishes what is missing without asking, for CI. When the upload would create a new PyPI project, the [new-project budget](/cli/release#pypi-new-project-limits) is checked before anything is built or pushed. `--wait` waits for it however long it takes.
+`--yes` skips the question. `--wait` waits however long PyPI's [new-project limit](/cli/release#pypi-new-project-limits) asks, which is checked before anything is built or pushed.
 
 ---
 
 ## Finishing a product image
 
-The image is built from your product's checkout, with the same `docker build` as [`product:build`](/cli/product/build#docker-image), and pushed to the [registries and mirrors](/cli/product/release#image-registries) `product:release` uses. It is built only while `HEAD` is at the tag and nothing is uncommitted.
-
 ```
     docker   not built, HEAD is not at v1.0.4
 ```
 
-Check out the tag with a clean tree, run the command again, then switch back.
+The image is built from your checkout, as [`product:build`](/cli/product/build#docker-image) does, and goes to the [registries](/cli/product/release#image-registries) `product:release` uses. Check out the tag with a clean tree, run the command again, then switch back.
 
 ---
 
@@ -166,24 +156,26 @@ Check out the tag with a clean tree, run the command again, then switch back.
 
 | Step | Runs when |
 |------|-----------|
-| Push the release commit | The tag is not on the forge and the branch lacks its commit. Only that commit is pushed, as a fast-forward |
+| Push the release commit | The tag is not on the forge and the branch lacks its commit. Only a fast-forward |
 | Upload to PyPI | The version is not on PyPI |
 | Push the tag | The tag is not on the forge |
 | Create the forge release | The tag has no release |
-| Build and push the image | Products only, when a registry lacks `<image>:<version>` |
-| Create the local snapshot | Features only, when `.splent_cache/features/<org>/<name>@<tag>` is missing and the tag is on the forge |
+| Build and push the image | A registry lacks `<image>:<version>` |
+| Create the local snapshot | A feature's `.splent_cache` snapshot is missing and the tag is on the forge |
 
 ### When it cannot finish
 
-The command lists what is stuck under `Cannot be finished in this run`, publishes the rest, and exits 1. Fix the cause and run it again.
+What is stuck is listed under `Cannot be finished in this run`. The rest is published and the command exits 1.
 
 | Message | What to do |
 |---------|------------|
-| `origin/main and the commit vX.Y.Z describes have diverged, so the tag was not pushed` | Reconcile the branch yourself. With no local tag, nothing is built either |
-| `not built, vX.Y.Z is on the forge but not in this checkout` | Run `git fetch origin tag vX.Y.Z`, then resume |
-| `the working tree has uncommitted changes` | Commit or stash. The package is never built from uncommitted changes |
-| `no channel can be reached, so nothing can be finished` | Fix the credentials the gate names |
-| `origin did not answer 'git fetch' within 10 minutes`, or `could not push vX.Y.Z, origin did not answer within 10 minutes` | Check the network, then resume |
+| `origin/main and the commit vX.Y.Z describes have diverged` | Reconcile the branch |
+| `not built, vX.Y.Z is on the forge but not in this checkout` | `git fetch origin tag vX.Y.Z` |
+| `the working tree has uncommitted changes` | Commit or stash |
+| `no channel can be reached` | Fix the credentials the gate names |
+| `... did not answer within 10 minutes` | Check the network |
+
+Then run the command again.
 
 ---
 
@@ -197,13 +189,13 @@ The command lists what is stuck under `Cannot be finished in this run`, publishe
 | `--no-docker` | Products only. Do not build or push the image |
 | `--wait` | Wait for PyPI's new-project limit however long it takes |
 
-It exits 0 when every channel has the version and 1 when something is still missing.
+It exits 0 when every channel has the version.
 
 ---
 
 ## Requirements
 
-- The version committed in `[project].version`, and an `origin` remote.
+- The version in `[project].version`, and an `origin` remote.
 - For the `product` target, a selected product (`SPLENT_APP`).
 
 ---
