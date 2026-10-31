@@ -10,44 +10,74 @@ nav_order: 7
 # spl:deps
 {: .no_toc }
 
-Shows what a feature requires according to the UVL constraints of a model, or with `--reverse` what requires it. It follows the `A => B` constraints transitively, so you get the full closure, not only the direct ones. It runs in **detached mode** (no product selected).
+## Introduction
+
+`spl:deps` shows what a feature requires according to the constraints of a model. It follows them transitively, so you get every feature a product must also select, not only the direct ones.
+
+```bash
+splent spl:deps confirmemail sample_splent_spl
+```
+
+```
+SPL deps
+SPL      : sample_splent_spl
+UVL      : /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
+Features : 17
+
+Dependencies of 'confirmemail' (features it requires):
+- auth
+- mail
+```
+
+The feature comes first, then the line.
 
 ---
 
-## Example
+## Finding what requires a feature
 
-```
-$ splent spl:deps reports my_spl
-
-SPL deps
-SPL      : my_spl
-UVL      : /workspace/.splent_cache/spls/my_spl@<version>/my_spl.uvl
-Features : <n>
-
-Dependencies of 'reports' (features it requires):
-- notes
+```bash
+splent spl:deps auth sample_splent_spl --reverse
 ```
 
-What requires `notes`.
-
 ```
-splent spl:deps notes my_spl --reverse
+Reverse dependencies of 'auth' (features that require it):
+- admin
+- confirmemail
+- profile
+- reset
 ```
 
-## Options
+Check it before you remove a feature. `- (none)` means the feature requires nothing or, with `--reverse`, that nothing requires it.
+
+---
+
+## Advanced
+
+{: .note }
+> Only simple constraints of the form `a => b` are followed. A compound one such as `a => b & c` is left out, so check those in the model itself.
+
+---
+
+## Reference
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<feature>` | The feature's name in the model, as constraints use it (`reports`), or its package (`splent_feature_reports`). |
-| `<spl_name>` | The SPL. |
-| `--reverse` | Show which features require the given one. |
+| `<feature>` | The feature's name in the model, or its package |
+| `<spl_name>` | The product line |
+| `--reverse` | Show the features that require it |
 
-`- (none)` means the feature is in the model and requires nothing, or nothing requires it.
+A name the model does not have exits 1 with `'<feature>' is not a feature of <spl>.` and a `Did you mean ...?` line when one is close.
 
-## Special cases
+---
 
-- **A name the model does not have.** It exits 1. When no name is close, the second line reads `  List them with: splent spl:features <spl>`.
-  ```
-    'reprots' is not a feature of my_spl.
-    Did you mean reports?
-  ```
+## Requirements
+
+- Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
+- `flamapy`, to parse the model. The CLI container has it. Elsewhere, `pip install splent_cli[uvl]`.
+
+---
+
+## See also
+
+- [`spl:features`](/cli/spl/features) lists the features of the model.
+- [`spl:add-constraints`](/cli/spl/add-constraints) adds the constraints your code needs.

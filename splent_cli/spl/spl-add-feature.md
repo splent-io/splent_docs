@@ -10,15 +10,23 @@ nav_order: 5
 # spl:add-feature
 {: .no_toc }
 
-Adds a feature to an SPL model, with the dependency constraints it detects in the feature's code. It runs in **detached mode** (no product selected).
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
+
+`spl:add-feature` adds a feature to your product line's model. It reads the feature's code, finds the features it depends on, and writes the matching constraints with it, so you never edit the UVL by hand.
+
+```bash
+splent spl:add-feature my_spl splent_feature_reports
+```
 
 ```
-$ splent spl:add-feature my_spl splent_feature_reports
-
   Adding reports to my_spl
 
   Scanning for dependencies...
@@ -28,44 +36,45 @@ $ splent spl:add-feature my_spl splent_feature_reports
 
   Add 'reports' to my_spl? [Y/n]: y
 
-  my_spl came from the cache (.splent_cache/spls/my_spl@v3/my_spl.uvl), which is never edited.
-  Created your working copy at splent_spl_my/ and changed it there. It now wins over the cache for every product that uses this line.
-
   ✅ Feature 'reports' added to my_spl.
      Model: splent_spl_my/my_spl.uvl
      Constraints: reports => notes
 ```
 
-## Options
-
-| Argument / Option | Default | Description |
-|-------------------|---------|-------------|
-| `<spl_name>` | | The SPL to change |
-| `<feature_package>` | | The feature, such as `splent_feature_reports`. Its short name (without `splent_feature_`) becomes the feature's name in the model |
-| `--org` | `splent-io` | The feature's organization |
+The feature must be at the workspace root, as `splent_feature_reports/`. Its name in the model is the package without `splent_feature_`.
 
 ---
 
-## What it does
+## What it detects
+
+It looks for dependencies on features already in the model.
+
+| Source | Example |
+|--------|---------|
+| Refinement | `refines` under `[tool.splent.refinement]` in its `pyproject.toml` |
+| Python imports | `from splent_io.splent_feature_notes import ...` |
+| Foreign keys | `db.ForeignKey("notes.id")`, matched to the feature whose model owns the `notes` table |
+| Templates | `url_for('notes.index')` in an `.html` file |
+
+Each one becomes a constraint such as `reports => notes`. Answer **n** at the prompt and nothing is written.
+
+---
+
+## Editing a model that only exists in the cache
+
+```
+  my_spl came from the cache (.splent_cache/spls/my_spl@v3/my_spl.uvl), which is never edited.
+  Created your working copy at splent_spl_my/ and changed it there. It now wins over the cache for every product that uses this line.
+```
+
+A later download would undo an edit made in the cache, so the model and its `metadata.toml` are copied to a working copy first, and the edit goes there. From then on that copy wins for every product of the line. Publish it with [`spl:publish`](/cli/spl/publish).
+
+---
+
+## How it edits the model
 {: #how-it-works }
 
-1. **Resolves the model** like every `spl:*` command, from the working copy `splent_spl_<name>/`, else the cache, else UVLHub into the cache.
-2. **Finds the feature** at `<workspace>/<feature_package>/` and stops if it is not there. A feature already in the model is reported and left alone.
-3. **Scans the feature** for dependencies on features already in the model.
-
-   | Source | Example |
-   |--------|---------|
-   | Refinement | `[tool.splent.refinement].refines` in its `pyproject.toml` |
-   | Foreign keys | `db.ForeignKey("notes.id")`, matched to the feature that owns the `notes` table |
-   | Python imports | `from splent_io.splent_feature_notes import ...` |
-   | Template references | `url_for('notes.index')` in `.html` files |
-
-4. **Shows the constraints** and asks for confirmation. Answering **No** creates nothing.
-5. **Writes the working copy.** The cache is never edited, since a later download would undo the change. When the model only exists in the cache, its `.uvl` and `metadata.toml` are first copied to `splent_spl_<name>/` (with a `.gitignore` for the backups), and from then on the working copy wins over the cache for every product of the line.
-6. **Adds the declaration** with `{org, package}` attributes to the last `optional` group directly under the root, after its last child, and adds the constraints, creating a `constraints` section only when there is one to add.
-7. **Checks the result.** It keeps the previous model as `<file>.uvl.bak`, writes atomically and re-reads the file, parsing it with flamapy when installed. If the feature is missing or the model does not parse, the `.bak` is restored and the command exits non-zero, asking you to add the feature by hand.
-
-A feature never joins a `mandatory` group, so adding one never makes it compulsory for every product. In `my_spl`, whose last root group is the mandatory `session_type`, the new feature lands in the `optional` group before it.
+The feature joins the last `optional` group directly under the root, after its last child. A feature never joins a `mandatory` group, so adding one never makes it compulsory for every product.
 
 ```
 		optional
@@ -75,16 +84,45 @@ A feature never joins a `mandatory` group, so adding one never makes it compulso
 			session_type
 ```
 
-## Special cases
+With no `optional` group under the root, a new one opens at the end of the features. The constraints go under `constraints`, which is created only when there is one to add.
 
-- **No `optional` group under the root.** A new one is opened at the end of the features block. The group is matched by the tab indentation `spl:create` writes (two tabs, children at three), so a model re-indented with spaces also gets a new `optional` group.
-- **A short name that is not a UVL identifier** (`[A-Za-z_][A-Za-z0-9_]*`). It exits 1 before writing anything.
-  ```
-    'my-notes' is not a valid UVL feature name. Use letters, digits and underscores, starting with a letter or underscore, in the part of the package after splent_feature_.
-  ```
+The previous model is kept as `my_spl.uvl.bak`. The new one is written atomically and parsed again. If it does not parse, or the feature is missing, the backup is restored and the command exits 1.
+
+{: .note }
+> Groups are found by the tab indentation `spl:create` writes, two tabs for a group and three for its children. A model indented with spaces gets a new `optional` group.
+
+---
+
+## Reference
+
+### Arguments and options
+
+| Argument / Option | Default | Description |
+|-------------------|---------|-------------|
+| `<spl_name>` | | The product line to change |
+| `<feature_package>` | | The feature's package, such as `splent_feature_reports` |
+| `--org` | `splent-io` | The organisation written in the declaration |
+
+### Results
+
+| Message | Exit | What to do |
+|---------|------|------------|
+| `<feature> is already declared in <spl>.` | 0 | Nothing. The model is left alone |
+| `'<name>' is not a valid UVL feature name. ...` | 1 | The part after `splent_feature_` must use letters, digits and underscores, starting with a letter or underscore |
+| `Feature not found at workspace root: <path>` | 1 | Clone or create the feature at the workspace root |
+| `Cancelled.` | 0 | You answered no. Nothing was written |
+| `UVL did not validate after editing (...)` | 1 | The model's layout is not what the command expects. Add the feature by hand |
+
+---
+
+## Requirements
+
+- Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
+
+---
 
 ## See also
 
-- [`spl:add-constraints`](/cli/spl/add-constraints) adds missing constraints between features already in the SPL.
-- [`spl:features`](/cli/spl/features) lists the features in the SPL.
-- [`spl:deps`](/cli/spl/deps) shows feature dependencies.
+- [`spl:add-constraints`](/cli/spl/add-constraints) adds missing constraints between features already in the model.
+- [`spl:remove-feature`](/cli/spl/remove-feature) undoes this command.
+- [`spl:deps`](/cli/spl/deps) shows what a feature requires.

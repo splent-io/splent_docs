@@ -10,15 +10,15 @@ nav_order: 9
 # spl:compare
 {: .no_toc }
 
-Compares two products of the workspace by their feature sets, what they share and what is specific to each. The header gives a **reuse** percentage (shared over union), a quick health signal for a product line. It runs in detached mode (no product selected).
+## Introduction
 
----
+`spl:compare` puts two products of your workspace side by side, the features they share and the ones only each has. The reuse percentage in the header is a quick health signal for your product line.
 
-## Example
+```bash
+splent spl:compare my_product my_other_product
+```
 
 ```
-$ splent spl:compare my_product my_other_product
-
   my_product  ↔  my_other_product
   8 feature(s) in my_product   ·   8 feature(s) in my_other_product
   Reuse: 6/10 shared (60%)
@@ -40,10 +40,35 @@ $ splent spl:compare my_product my_other_product
     splent_io/splent_feature_notes_tags
 ```
 
+Reuse is the shared features over all the features of both. Two products that share little are hardly one line.
+
 ---
 
-## What it does
+## How features are matched
 
-1. Reads every feature list in each product's `pyproject.toml` (`features`, `features_dev` and `features_prod`), so a feature only one environment uses still counts.
-2. Matches features by organisation and package. The version is ignored, so two products pinned to different versions of a feature still share it.
-3. Prints the shared features and those only in each product.
+Two entries are the same feature when the organisation and the package coincide. The version is ignored, so products pinned to different releases of a feature still share it.
+
+Every list counts, `features`, `features_dev` and `features_prod`, so a feature only one environment uses is still compared.
+
+---
+
+## Reference
+
+| Argument | Description |
+|----------|-------------|
+| `<product_a>`, `<product_b>` | Two product directories of the workspace |
+
+A name with no `pyproject.toml` in the workspace fails with `Product not found: '<name>'`.
+
+---
+
+## Requirements
+
+- Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
+
+---
+
+## See also
+
+- [`spl:configurations`](/cli/spl/configurations) shows every product a line allows.
+- [`product:validate`](/cli/product/validate) checks one product against its line.
