@@ -9,8 +9,31 @@ nav_order: 5
 # SPLENT Framework
 {: .no_toc }
 
-`splent_framework` is the library every SPLENT product runs on. It wires Flask, SQLAlchemy, Alembic, Flask-Session and a feature loading pipeline into one application factory. The CLI scaffolds the hooks features need and the factory wires everything at startup, so these pages are for contributors and for anyone who wants to know what happens when `create_app()` runs.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+`splent_framework` is the library every SPLENT product runs on. It builds one Flask app out of your product's features, and gives those features what every web app needs, such as configuration, a database, templates, menus, storage and background tasks. Read this section when you write a feature, or when you want to know what your app does as it starts.
+
+Your product's code to start the app is one call.
+
+```python
+from splent_framework.app_factory import create_splent_app
+
+
+def create_app(config_name=None):
+    return create_splent_app(__name__, config_name)
+```
+
+---
+
+## How the pieces fit
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 290" role="img" aria-labelledby="fw-fig-title">
@@ -40,8 +63,8 @@ nav_order: 5
   <rect x="246" y="162" width="208" height="30" rx="15" fill="var(--brand)"/>
   <text x="350" y="182" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ffffff">FeatureManager</text>
   <rect x="246" y="200" width="208" height="30" rx="15" fill="var(--bg-panel)"/>
-  <text x="350" y="220" text-anchor="middle" font-size="12" fill="var(--fg)">sessions, .env wins, CSRF</text>
-  <text x="350" y="256" text-anchor="middle" font-size="11" fill="var(--fg-muted)">21 steps, fixed order</text>
+  <text x="350" y="220" text-anchor="middle" font-size="12" fill="var(--fg)">storage, sessions, probes</text>
+  <text x="350" y="256" text-anchor="middle" font-size="11" fill="var(--fg-muted)">25 steps, fixed order</text>
 
   <path d="M 456 177 H 478 V 80 H 496" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fw-arrow)"/>
 
@@ -73,11 +96,61 @@ nav_order: 5
 <figcaption>The product hands its app to the framework's pipeline. One step loads the features, which register what they offer in the framework's registries.</figcaption>
 </figure>
 
+The factory runs the same [25 steps](/framework/application-initialization#the-startup-steps) in every product. One of them loads your features in the order of the UVL model. Each feature registers what it offers, such as services, hooks, menu entries and assets, and the rest of the app reads it from there.
+
 ---
 
-## Package layout
+## What a feature gives the framework
 
-Each subsystem belongs to one manager class. The pipeline in `create_splent_app()` runs each manager once, as one step, and the managers are not used again at runtime. `FeatureLoader` and `FeatureLoadOrderResolver` are not pipeline steps, `FeatureManager` creates them during the feature step.
+```python
+from splent_framework.blueprints.base_blueprint import create_blueprint
+
+notes_bp = create_blueprint(__name__)
+
+
+def init_feature(app):
+    ...
+```
+
+A feature brings a blueprint and, when it needs them, `inject_config(app)` in its `config.py`, `init_feature(app)` and `inject_context_vars(app)`. The framework calls each at the right moment. [What a feature gives the framework](/framework/feature-loading#feature-hooks) has the full list.
+
+---
+
+## Finding what you need
+
+| You want to | Read |
+|-------------|------|
+| Know what happens when the app starts, or change an error page | [Application initialization](/framework/application-initialization) |
+| Set or read a setting | [Configuration](/framework/configuration) |
+| Know in which order features load, or why one did not | [Feature loading](/framework/feature-loading) |
+| Write a blueprint, a service, a repository or a seeder | [Architecture layers](/framework/architecture-layers) |
+| Define models and migrate them | [Database](/framework/database) |
+| Add to another feature's page, or pass variables to templates | [Template system](/framework/template-system) |
+| React to what another feature does | [Signals](/framework/signals) |
+| Style the public site with a theme or a skin | [Theme system](/framework/theme-system) |
+| Translate your feature | [Internationalization (i18n)](/framework/i18n) |
+| Open a screen to some roles only | [Access control](/framework/access-control) |
+| Add an entry to a menu, or a page to a shell | [Menus and shells](/framework/menus-and-shells) |
+| Record who did what, or report a degraded service | [Audit and reports](/framework/audit-and-reports) |
+| Run work outside the request | [Background tasks](/framework/tasks) |
+| Keep files | [Storage](/framework/storage) |
+| Serve an HTTP API | [HTTP APIs](/framework/http-apis) |
+| Limit how often a form is sent | [Rate limits and forms](/framework/rate-limits-and-forms) |
+| Read the site's name, time zone or address | [The site](/framework/site) |
+| Give items a slug, preview drafts, page lists, fill the sitemap | [Content helpers](/framework/content) |
+| Keep a value that is slow to make | [Cache](/framework/cache) |
+| Fetch an address a user typed | [Fetching URLs](/framework/fetch) |
+| Make your feature's content searchable | [Search](/framework/search) |
+| Test your feature with the framework's fixtures | [Testing the framework](/contributing/testing-the-framework) |
+
+---
+
+## Reference
+
+### Package layout
+{: #package-layout }
+
+Each startup step belongs to one manager in `managers/`, which runs once, at start. The other packages are what features call while they run.
 
 ```
 splent_framework/
@@ -99,10 +172,12 @@ splent_framework/
 │   ├── proxy_manager.py           ProxyManager
 │   ├── security_headers_manager.py SecurityHeadersManager, csp_nonce
 │   ├── cookie_security_manager.py CookieSecurityManager
+│   ├── csp.py                     the Content-Security-Policy of each page
 │   ├── static_cache_manager.py    StaticCacheManager
 │   ├── task_manager.py            TaskManager (checks TASKS_MODE at start)
 │   ├── health_manager.py          HealthManager, the /healthz and /readyz probes
 │   ├── csrf_manager.py            CSRFManager
+│   ├── mapper_guard.py            models of features the app does not load
 │   └── db_manager.py              MigrateManager, an alias of MigrationManager
 ├── blueprints/
 │   └── base_blueprint.py          create_blueprint, BaseBlueprint
@@ -120,6 +195,7 @@ splent_framework/
 │   ├── registry.py                Signal registry (register_signal, get_registry)
 │   └── signal_utils.py            define_signal, connect_signal
 ├── refinement/
+│   ├── __init__.py                refine_model, refine_service
 │   ├── parser.py                  parse_extensible, parse_refinement
 │   ├── validator.py               validate_refinements
 │   ├── conflicts.py               find_conflicts, RefinerFacts, BaseFacts, Conflict
@@ -195,6 +271,14 @@ splent_framework/
 │   └── render.py                  render_markdown
 ├── rich_text/
 │   └── sanitize.py                sanitize_html (the rich_text filter)
+├── dates/
+│   └── __init__.py                the date, datetime and time_tag filters
+├── sizes/
+│   └── __init__.py                the filesize filter
+├── empty/
+│   └── __init__.py                empty_state
+├── icons/
+│   └── __init__.py                icon, register_icon_set
 ├── migrations/
 │   └── feature_env.py             run_feature_migrations (called from every feature's env.py)
 ├── utils/
@@ -226,84 +310,7 @@ splent_framework/
 
 ---
 
-## Initialization sequence
+## See also
 
-`create_app()` runs the same 21 steps in every product, from making the declared features importable to wrapping the app in its health probes, with `FeatureManager` in the middle. [Application initialization](/framework/application-initialization) has the order, why each step sits where it does, and what every step does.
-
----
-
-## What features must provide
-
-`FeatureManager` calls these in order.
-
-| Hook | Where | Required | Purpose |
-|------|-------|----------|---------|
-| `inject_config(app)` | `config.py`, at the feature root | No | Modify `app.config` before any blueprint is registered |
-| `init_feature(app)` | `__init__.py` | No | One-time setup (register services, hooks, extensions) |
-| `<name>_bp = create_blueprint(__name__)` | `__init__.py` | Expected | The blueprint registered with Flask. Without one the feature loads with a warning, with `strict=True` it is an error |
-| `inject_context_vars(app)` | `__init__.py` | No | A dict merged into every template's context |
-
----
-
-## Manager reference
-
-| Manager | File | Responsibility |
-|---------|------|---------------|
-| `ConfigManager` | `managers/config_manager.py` | Load the product's or the default config into `app.config` |
-| `MigrationManager` | `managers/migration_manager.py` | SQLAlchemy, Flask-Migrate and the `splent_migrations` table |
-| `FeatureManager` | `managers/feature_manager.py` | Orchestrates feature registration |
-| `FeatureLoader` | `managers/feature_loader.py` | Loads one feature (resolve, validate, import, integrate) |
-| `FeatureLoadOrderResolver` | `managers/feature_order.py` | Kahn topological sort on UVL constraints and refinements |
-| `NamespaceManager` | `managers/namespace_manager.py` | Puts the active product's declared features on `sys.path` and imports their org namespaces |
-| `SessionManager` | `managers/session_manager.py` | Flask-Session, backend chosen by a session feature |
-| `ProxyManager` | `managers/proxy_manager.py` | Werkzeug `ProxyFix` for `SPLENT_TRUSTED_PROXIES` (prefix and port only with `SPLENT_TRUSTED_PROXY_HEADERS`) |
-| `CSRFManager` | `managers/csrf_manager.py` | Flask-WTF `CSRFProtect` for every form, off when `WTF_CSRF_ENABLED` is false |
-| `LoggingManager` | `managers/logging_manager.py` | Log handlers, with a product `logging.py` override |
-| `JinjaManager` | `managers/jinja_manager.py` | Context processor, Jinja globals (template hooks among them) and the `rich_text` filter |
-| `SecurityHeadersManager` | `managers/security_headers_manager.py` | nosniff, frame, referrer and permissions policies, `no-store` for signed-in users, HSTS over HTTPS, opt-in CSP, the request's nonce (`csp_nonce`) |
-| `CookieSecurityManager` | `managers/cookie_security_manager.py` | Marks every cookie `Secure` when the request arrived over HTTPS (`SPLENT_COOKIE_SECURE` unset), the session cookie included |
-| `StaticCacheManager` | `managers/static_cache_manager.py` | `?v=<mtime>` on every asset URL, a year of caching for a matching version |
-| `TaskManager` | `managers/task_manager.py` | Reads `TASKS_MODE` once the config is final, stops the app on a mode that cannot work, and adds the `tasks` readiness check in `rq` mode |
-| `HealthManager` | `managers/health_manager.py` | The WSGI middleware of `/healthz` and `/readyz`, around every other one |
-| `ErrorHandlerManager` | `managers/error_handler_manager.py` | 400, 401, 403, 404, 413 and 500 handlers with product override, the 403 page inside the product's shell |
-| `LocaleManager` | `managers/locale_manager.py` | Flask-Babel, the framework's own catalog, per-feature translation directories |
-
----
-
-## Base classes reference
-
-| Class | File | What it gives you |
-|-------|------|------------------|
-| `BaseBlueprint` | `blueprints/base_blueprint.py` | Blueprint with automatic template folder and asset routes |
-| `BaseRepository[T]` | `repositories/BaseRepository.py` | Generic CRUD over a SQLAlchemy model |
-| `BaseService` | `services/BaseService.py` | Service layer wrapping a repository |
-| `BaseSeeder` | `seeders/BaseSeeder.py` | Database seeding with error handling |
-
----
-
-## Docs in this section
-
-| Page | What it covers |
-|------|---------------|
-| [Application initialization](/framework/application-initialization) | `create_app()` factory, manager wiring, initialization order |
-| [Configuration](/framework/configuration) | Config layers (framework defaults, product, features, operator) |
-| [Feature loading](/framework/feature-loading) | `FeatureManager`, `FeatureLoader`, `FeatureLoadOrderResolver`, `FeatureRef` |
-| [Architecture layers](/framework/architecture-layers) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
-| [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |
-| [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars`, the page script (`data-confirm`, `SPLENT.json`, `SPLENT.notify`) |
-| [Signals](/framework/signals) | `define_signal`, `connect_signal`, the signal registry, `product:signals` |
-| [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |
-| [Access control](/framework/access-control) | `role_required`, `has_role`, `register_access_policy`, the panel role conventions, file access resolvers |
-| [Menus and shells](/framework/menus-and-shells) | `register_menu_item`, the menus a shell draws, `shell()`, assets per shell, `csp_nonce()` |
-| [Audit and reports](/framework/audit-and-reports) | `record_event`, `report_degraded`, `request_id`, readiness listeners |
-| [Background tasks](/framework/tasks) | `@task`, `enqueue`, `TASKS_MODE`, the rq worker, `report_progress` |
-| [Storage](/framework/storage) | `feature_storage`, public and private files, scratch folders, locks, `storage:migrate` |
-| [HTTP APIs](/framework/http-apis) | problem+json errors, `paginate`, `conditional`, `accepted`, `deprecate` |
-| [Rate limits and forms](/framework/rate-limits-and-forms) | `SharedThrottle`, `rate_limited`, `form_guard` |
-| [The site](/framework/site) | `site_name`, `local_now`, `external_url_for`, `safe_next_url`, `optional_module`, the role groups |
-| [Content helpers](/framework/content) | `unique_slug`, `public_or_preview`, `page_of` and `pager`, the sitemap, `summary`, `form_int` |
-| [Cache](/framework/cache) | `feature_cache`, Redis or memory |
-| [Fetching URLs](/framework/fetch) | `fetch`, reading an address someone typed without reaching the server's network |
-| [Search](/framework/search) | `register_search_source`, fields, facets and sorts |
-| [Theme system](/framework/theme-system) | The public and admin shells, the order of stylesheets, design tokens, skins |
-| [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |
+- [Feature anatomy](/foundations/feature-anatomy), the files a feature is made of.
+- [Extensibility](/foundations/extensibility), how a feature refines, extends or composes another.
