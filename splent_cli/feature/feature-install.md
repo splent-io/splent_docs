@@ -10,8 +10,40 @@ nav_order: 1
 # feature:install
 {: .no_toc }
 
-Installs a feature into the active product in one step. It clones the feature, installs its missing dependencies first, registers it, merges its environment variables and starts its own services. It is the usual way to add a feature, and it runs the lower-level commands for you.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+`feature:install` is the usual way to put a feature in your product. In one step it fetches the feature, installs what it requires, registers it, merges its environment variables and starts its own services. It asks what it needs to know.
+
+```bash
+splent feature:install splent-io/splent_feature_notes
+```
+
+```
+  Install as (editable, pinned) [pinned]: pinned
+
+  installing notes (pinned)
+  version  fetching available versions...
+
+    1)  v1.3.0 (latest)
+    2)  v1.2.0
+    3)  v1.1.0
+
+  Select version [1]: 1
+  version  selected v1.3.0
+  cache    notes@v1.3.0 already cached
+  attach   notes@v1.3.0
+  env      generate + merge
+
+  notes installed.
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 146" role="img" aria-labelledby="fi-fig-title">
@@ -53,83 +85,58 @@ Installs a feature into the active product in one step. It clones the feature, i
 
 ---
 
-## Example
+## Installing a release without prompts
 
 ```bash
-splent feature:install splent-io/splent_feature_proxy                         # asks the mode and the version
-splent feature:install splent-io/splent_feature_cache --pinned --version v1.5.6   # no prompts
-splent feature:install drorganvidez/fake_users --editable --dev                 # editable, dev only
+splent feature:install splent-io/splent_feature_notes --pinned --version v1.3.0
 ```
 
-```
-  installing cache (pinned)
+`--pinned` skips the mode prompt and `--version` the version prompt. The tag is cloned into `.splent_cache` when it is not there, with the line `clone    notes@v1.3.0`, and [`feature:attach`](/cli/feature/attach) pins it.
 
-  version  fetching available versions...
-
-    1)  v1.5.6 (latest)
-    2)  v1.5.5
-    3)  v1.5.4
-
-  Select version [1]: 1
-  version  selected v1.5.6
-  cache    cache@v1.5.6 already cached
-  attach   cache@v1.5.6
-  env      generate + merge
-  docker   starting cache services
-
-  cache installed.
-```
+A tag that does not exist installs nothing.
 
 ```
-  installing proxy (editable)
-
-  clone    proxy (editable)
-  add      proxy
-  env      generate + merge
-  docker   starting proxy services
-
-  proxy installed.
+  splent_feature_notes has no version v1.4.0 on the forge, so nothing was installed.
+  Run 'splent feature:versions splent_feature_notes' to see the versions that exist.
 ```
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--editable` | Clone as an editable copy at the workspace root. |
-| `--pinned` | Pin a released version, from the cache. |
-| `--version <tag>` | The version to pin, such as `v1.2.3`. Pinned mode only. Skips the version prompt. |
-| `--dev` | Add to `features_dev`, development only. |
-| `--prod` | Add to `features_prod`, production only. |
-
-Without `--editable` or `--pinned`, a feature that already exists at the workspace root is installed as editable. Otherwise the command asks.
 
 ---
 
-## What it does
+## Installing a copy you will edit
 
-| Step | Pinned | Editable |
-|------|--------|----------|
-| **1. Fetch** | Lists the newest semver tags on the forge, up to ten, latest by default, unless `--version` names one. Clones exactly that tag into `.splent_cache/` with [`feature:clone`](/cli/feature/clone) when it is not cached, with no fallback to the default branch. | `git clone` to the workspace root at the latest tag, or the default branch when there is none, SSH first and HTTPS as fallback. A fresh clone is switched to `main` with its full history, as [`feature:unlock`](/cli/feature/unlock) does. Skipped when the directory exists. |
-| **2. Dependencies** | See [Dependency resolution](#dependency-resolution). | The same. |
-| **3. Register** | [`feature:attach`](/cli/feature/attach) pins `ns/feature@version`, links it, runs `pip install -e` in the web container and reloads Flask. | [`feature:add`](/cli/feature/add) declares `ns/feature`, links it, runs `pip install -e` and reloads Flask. |
-| **4. Env merge** | `product:env --generate` and `--merge`, so the new variables (ports, upstream hosts) are available. | The same. |
-| **5. Services** | Starts the feature's own Docker services, when it has a compose file. The product is not restarted. | The same. |
-
-Once the install succeeds, the product's forge workflows follow the new feature, as after any command that changes the features (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)). `feature:attach` and `feature:add` run with their output captured, so they write the workflow and `feature:install` prints the line, `Updated .forgejo/workflows/splent-validate.yml for the product's features.`
-
-A version whose tag does not exist is refused with `<feature> has no version <version> on the forge, so nothing was installed.` and exit 1, and nothing is cached or pinned. An editable clone that cannot switch to `main` prints `Could not switch <short> to its main branch.` and the install goes on, at the release it was cloned from.
-
-### Dependency resolution
-
-After cloning and before registering, the command reads `[tool.splent.contract.requires].features` from the feature's `pyproject.toml`. The contract is used rather than the UVL because a new or third-party feature may be in no UVL model yet.
-
-```toml
-# splent_feature_notes_tags/pyproject.toml
-[tool.splent.contract.requires]
-features = ["notes"]
+```bash
+splent feature:install splent-io/splent_feature_notes --editable
 ```
 
-When a required feature is missing from the product, the command lists it and asks.
+The feature is cloned to the workspace root at its latest tag, then switched to `main` with its full history, so you can commit and release. [`feature:add`](/cli/feature/add) then links it into the product.
+
+```
+  installing notes (editable)
+  clone    notes (editable)
+  add      notes
+  env      generate + merge
+
+  notes installed.
+```
+
+A feature already at the workspace root is installed as editable without asking, and is not cloned again.
+
+---
+
+## Installing for one environment
+
+```bash
+splent feature:install splent-io/splent_feature_fake_users --editable --dev
+```
+
+`--dev` declares it in `features_dev` and `--prod` in `features_prod`. Without either, the `env` of the feature's contract decides.
+
+---
+
+## When it requires other features
+{: #dependency-resolution }
+
+Before it registers the feature, the command reads `[tool.splent.contract.requires].features` from its `pyproject.toml`. What your product lacks, it offers to install first.
 
 ```
   notes_tags requires features not installed in my_first_app:
@@ -138,31 +145,70 @@ When a required feature is missing from the product, the command lists it and as
   Install them first? [Y/n]: y
 ```
 
-Yes runs `feature:install` for each one, recursively, so the dependencies of `notes` are resolved too.
+Yes runs `feature:install` for each one, so their own requirements are resolved too. No stops with `Aborted.`
 
-| Rule | Detail |
-|------|--------|
-| Compared against | Every feature the product declares, in `features`, `features_dev` and `features_prod`, whatever `SPLENT_ENV` is |
-| Matching | By short name, so `"notes"` matches `splent-io/splent_feature_notes` and `splent-io/splent_feature_notes@v1.5.7` |
-| Namespace of a missing one | As it is declared in any product of the workspace. Failing that, the namespace of its copy in `.splent_cache`, then of an editable copy at the workspace root, then `splent-io`. Never the namespace of the feature that requires it |
+Requirements match by short name, so `notes` matches `splent-io/splent_feature_notes@v1.3.0`. Every list counts, `features`, `features_dev` and `features_prod`.
+
+A missing feature is installed from the namespace a product of your workspace declares it under. Failing that, from the namespace of its copy in `.splent_cache`, then of a copy at the workspace root, then `splent-io`.
+
+---
+
+## What happens after it registers
+
+The new variables go to the product's environment, with `product:env --generate` and `product:env --merge` for the current `SPLENT_ENV`.
+
+A feature with a compose file of its own gets its services started, with the line `docker   starting notes services`. The product is not restarted.
+
+The product's forge workflows follow the new feature, when SPLENT wrote them and nobody edited them since. See [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step).
+
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--pinned` | Pin a released version from the cache |
+| `--editable` | Clone as an editable copy at the workspace root |
+| `--version TEXT` | The version to pin, such as `v1.3.0`. Pinned mode only |
+| `--dev` | Declare it in `features_dev` |
+| `--prod` | Declare it in `features_prod` |
+
+The version prompt lists the ten newest tags on the forge.
+
+### Messages
+
+| Message | Exit | What to do |
+|---------|------|------------|
+| `No versions found for <ns>/<feature>.` | 1 | Check the name, or release a first version |
+| `<feature> has no version <version> on the forge` | 1 | Pick a tag `feature:versions` lists |
+| `Could not clone <ns>/<feature> (tried SSH and HTTPS)` | 1 | Check your access to the forge |
+| `Could not switch <short> to its main branch.` | 0 | Check out `main` in the copy before you commit |
+| `Aborted.` | 1 | You declined to install its requirements |
+| `Installing dependency <name> failed.` | 1 | Read the output of that install above |
+| `Attach failed: ...` or `Add failed: ...` | 1 | Read the error of the inner command |
+| `Env generate failed` or `Env merge failed` | 1 | Run `splent product:env --merge` and read its error |
+| `Docker failed: ...` | 0 | The feature is installed. Start its services with `product:up` |
 
 ### When to use the lower-level commands
 
-| Command | Use it directly when |
-|---------|----------------------|
-| [`feature:clone`](/cli/feature/clone) | You only want a version in the cache |
-| [`feature:add`](/cli/feature/add) | The feature is at the workspace root and you need no env merge or services |
-| [`feature:attach`](/cli/feature/attach) | The feature is cached and you need no env merge or services |
+| Command | Use it when |
+|---------|-------------|
+| [`feature:clone`](/cli/feature/clone) | You only want a release in the cache |
+| [`feature:add`](/cli/feature/add) | The copy is at the workspace root and you need no env merge or services |
+| [`feature:attach`](/cli/feature/attach) | You only want to pin a release |
 
 ---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`). `SPLENT_ENV`, `dev` by default, chooses the environment for the env merge and the services.
-- Pinned mode reaches the forge (`git.splent.io` by default) for the tags and the clone, unless `--version` names a cached version.
-- Editable mode reaches the repository over SSH or HTTPS.
+- Access to the forge, unless the release is already in `.splent_cache`.
+
+---
 
 ## See also
 
-- [`feature:remove`](/cli/feature/remove). Take a feature out of the product
-- [Env placeholders](/foundations/env-placeholders). `__PRODUCT__` and `__FEATURE_HOST_DIR__`, resolved during the env merge
+- [`feature:remove`](/cli/feature/remove) takes a feature out of the product.
+- [Env placeholders](/foundations/env-placeholders) explains `__PRODUCT__` and `__FEATURE_HOST_DIR__`, resolved during the env merge.
