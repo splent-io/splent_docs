@@ -83,10 +83,61 @@ A run that waited for the commit cannot undo it when it cannot be queued (Redis 
 | `enqueued_at`, `started_at`, `finished_at` | In UTC |
 | `error` | The last error's type and message. The traceback goes to the log |
 | `overdue` | Whether the last attempt took, or is taking, longer than its timeout |
+| `progress_done`, `progress_total`, `progress_note`, `progress` | How far the task says it is, see [Reporting progress](#reporting-progress) |
 
 Every run gets an app context of its own, so a database session of its own. In the `sync` and `thread` modes the runs live in the process, the last 500 of them. In `rq` mode the job in Redis is the record, and lives for `TASKS_RUN_TTL` seconds after it ends.
 
 `wait(timeout=None)` blocks until the tasks this process started are over, in `thread` mode, for a test or a command. It answers `False` when the timeout passed first. `sync` mode has nothing to wait for, and `rq` mode does not wait for a worker.
+
+---
+
+## Reporting progress
+
+```python
+from splent_framework.tasks import report_progress, task
+
+
+@task(timeout=600)
+def import_files(batch_id):
+    files = batch_files(batch_id)
+    for done, file in enumerate(files, start=1):
+        ingest(file)
+        report_progress(done, len(files), file.name)
+```
+
+A long task can say how far it is. `report_progress(done, total=None, note=None)` stores it on the run, and whoever follows the run reads it from `get_run`.
+
+```python
+run = get_run(run_id)
+run.progress          # 0.75, or None until the task names a total
+run.progress_done     # 3
+run.progress_total    # 4
+run.progress_note     # "notes_2026.csv"
+```
+
+`progress` is the share done, from 0 to 1. `run.as_dict()` includes it, ready for a page that asks every few seconds.
+
+Outside a task `report_progress` does nothing, so the same function runs unchanged in a request or a command. A note longer than 200 characters is cut.
+
+In `rq` mode the progress reaches the job in Redis at most twice a second, so a task may report after every file. The last report always arrives.
+
+### Showing progress from a command
+
+```python
+import click
+
+from splent_framework.tasks.runs import reporting
+
+
+def show(done, total, note):
+    click.echo(f"{done}/{total or '?'} {note or ''}")
+
+
+with reporting(show, every=1):
+    import_files(batch_id)
+```
+
+When you call the task's function yourself, `reporting(reporter, every=0.0)` sends each `report_progress` inside the block to your own function, at most once every `every` seconds, and always the last one.
 
 ---
 
