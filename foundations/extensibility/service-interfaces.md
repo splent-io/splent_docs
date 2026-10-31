@@ -10,9 +10,6 @@ nav_order: 3.5
 # Service interfaces
 {: .no_toc }
 
-When a product picks one of several features that do the same job, a concrete parent feature declares the interface they implement, and each of them registers itself as a provider. The parent owns the wiring, the configuration and the choice. The providers implement an abstract class and do nothing else, so a product swaps one for another without a refinement.
-{: .fs-4 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,54 +19,9 @@ When a product picks one of several features that do the same job, a concrete pa
 
 ---
 
-## When to use one
+## Introduction
 
-A provider is a feature of an `alternative` or `or` group in the product line's model, whose children are interchangeable ways of doing one thing. Without an interface each child wires itself on its own, the copies drift, and a product that wants a different behaviour ends up with a refinement of one of them. With one, the parent says once what a provider answers, and the model can say which providers a product may pick.
-
-| Group | Parent | Interface | Providers | How many a product installs |
-|-------|--------|-----------|-----------|------------------------------|
-| `payments` (alternative) | `splent_feature_shop` | `PaymentService` | card_payments, bank_transfer | One |
-| `exports` (or) | `splent_feature_reports` | `ExportProvider` | pdf_export, sheet_export | One or more, chosen per report |
-| `report_review` (optional) | `splent_feature_reports` | `ReportReviewer` | report_review | None, or one when the sharing policy is `reviewed` |
-
----
-
-## The parent declares it
-
-The interface is an abstract class in the parent's package, with the methods every provider implements marked `abstractmethod` and the rest given a default. Next to it, a registration function checks a class before it accepts it.
-
-```python
-# splent_feature_reports/exports.py
-from abc import ABC, abstractmethod
-
-
-class ExportProvider(ABC):
-    name: str = ""        # what a report records, "pdf"
-    media_type: str = ""  # what it produces, "application/pdf"
-
-    @abstractmethod
-    def render(self, report) -> bytes: ...
-
-    @abstractmethod
-    def deliver(self, export_id): ...
-
-    def filename(self, report):  # a default: the report's slug
-        return None
-
-
-def register_export_provider(app, provider):
-    accept_provider(app, provider)  # TypeError, RuntimeError
-    _registry(app)[provider.name] = provider.__name__
-    register_service(app, provider.__name__, provider)
-```
-
-`accept_provider` raises `TypeError` for a class that does not subclass the interface, that leaves an abstract method unimplemented, or that names no valid `name`. It raises `RuntimeError` for a second provider where the group allows one (payments), or for a second class under a name already taken (exports). The same class registered again is accepted, because an app built again registers its features again.
-
-The provider is registered in the service locator as well, under its class name for reports and under the generic `PaymentService` for shop, so a refinement can still replace it with `refine_service`.
-
----
-
-## A provider registers itself
+When your line has several features that do the same job, such as two ways of paying, a parent feature declares the interface they implement and each of them registers as a provider. The parent owns the wiring, the configuration and the choice. A product swaps one provider for another without a refinement.
 
 ```python
 # splent_feature_pdf_export/__init__.py
@@ -81,72 +33,107 @@ def init_feature(app):
     register_export_provider(app, PdfExportProvider)
 ```
 
-The provider imports its parent, so its contract requires it (`requires.features = ["reports>=0.7.0"]`) and the model says so (`pdf_export => reports`), which also makes it load after the parent. The parent never imports a provider.
-
-{: .important }
-> A provider never builds a Flask response and never sees the request. It raises the errors the interface declares, and the parent's routes turn them into statuses and messages. `ExportProvider`'s errors carry `http_status` and `user_message` for that.
+The provider imports its parent, never the other way round.
 
 ---
 
-## The parent chooses
+## When to use one
+{: #when-to-use-one }
 
-For an alternative, the provider is the one registered. For an or-group, the parent keeps a registry by name and picks with a rule the product configures. reports takes the provider a report is bound to, else the one the request names, else `REPORTS_EXPORT_PROVIDER`, else the only one installed.
+Use an interface when the line's model groups interchangeable features under one parent.
+
+| Group | Parent | Interface | A product installs |
+|-------|--------|-----------|--------------------|
+| `payments` (alternative) | `shop` | `PaymentService` | One provider |
+| `exports` (or) | `reports` | `ExportProvider` | One or more, chosen per report |
+| `report_review` (optional) | `reports` | `ReportReviewer` | None, or one when a setting needs it |
+
+Without an interface, each child wires itself, the copies drift, and changing one behaviour ends in a refinement.
 
 ---
 
-## An optional provider that a setting needs
+## Declaring the interface in the parent
+{: #the-parent-declares-it }
 
-Some interfaces have no provider most of the time and need one only for a
-value of a parameter. reports shares a report without anybody looking first
-unless `REPORTS_SHARE_POLICY` is `reviewed`; then an account the reviewer does
-not trust sends its report to review instead, and a reviewer approves it. The
-reviewer is the provider of `ReportReviewer`, which report_review implements:
+Write an abstract class in the parent's package. Mark what every provider must implement with `abstractmethod`, and give the rest a default.
 
 ```python
-# splent_feature_reports/policy.py
-class ReportReviewer(ABC):
-    @abstractmethod
-    def is_trusted(self, user) -> bool: ...  # shares without review
+# splent_feature_reports/exports.py
+from abc import ABC, abstractmethod
+
+from splent_framework.services.service_locator import register_service
+
+
+class ExportProvider(ABC):
+    name: str = ""        # what a report records, "pdf"
+    media_type: str = ""  # what it produces, "application/pdf"
 
     @abstractmethod
-    def may_review(self, user) -> bool: ...  # reads what waits for review
+    def render(self, report) -> bytes: ...
+
+    def filename(self, report):
+        return None
 
 
+def register_export_provider(app, provider):
+    accept_provider(app, provider)  # the parent's own checks
+    _registry(app)[provider.name] = provider.__name__
+    register_service(app, provider.__name__, provider)
+```
+
+Next to it, write the parent's own `accept_provider`. Raise `TypeError` for a class that does not subclass the interface, leaves an abstract method out, or has no valid `name`. Raise `RuntimeError` for a second provider where the group allows one, or a second class under a taken name. Accept the same class twice, since a rebuilt app registers its features again.
+
+Registering the provider in the [service locator](/foundations/extensibility/service-locator) too keeps it replaceable with `refine_service`.
+
+---
+
+## Requiring the parent
+{: #a-provider-registers-itself }
+
+The provider's contract requires the parent (`requires.features = ["reports>=0.7.0"]`), and the model says so (`pdf_export => reports`), which also makes it load after the parent.
+
+{: .important }
+> A provider never builds a Flask response and never sees the request. It raises the errors the interface declares, and the parent's routes turn them into statuses and messages.
+
+---
+
+## Letting the parent choose
+{: #the-parent-chooses }
+
+For an alternative, the provider is the one registered. For an or-group, the parent keeps a registry by name and picks with a rule your product configures. `reports` takes the provider a report is bound to, else the one the request names, else `REPORTS_EXPORT_PROVIDER`, else the only one installed.
+
+---
+
+## Requiring a provider for a setting
+{: #an-optional-provider-that-a-setting-needs }
+
+Some interfaces need a provider only for one value of a parameter. `reports` sends a report to review only when `REPORTS_SHARE_POLICY` is `reviewed`, and the reviewer is a `ReportReviewer` provider.
+
+```python
 # splent_feature_report_review/__init__.py
 def init_feature(app):
     register_report_reviewer(app, BoardReviewer)
 ```
 
-A setting that cannot work without its provider stops the start with a
-message that says what to install, rather than letting the product run and
-fail on the first request. Here every report would wait for a review
-nobody makes. The provider loads after the parent, which it requires, so the
-parent cannot ask for it while it loads itself; it reads what the product
-declares instead (`get_features_from_pyproject`). And it still refuses at a
-request if no provider registered, rather than act as if there were one.
-
-The model says the same, so `product:validate` catches it before any start:
-the values of the parameter are nodes of the model (`uvl = true` in the
-schema, see [Feature settings](/foundations/feature-settings#in-the-feature-model)),
-and the value that needs the provider requires it.
+When the setting cannot work without its provider, stop the start with a message that says what to install. The parent loads first, so it reads what the product declares (`get_features_from_pyproject`) rather than waiting for the registration. Say the same in the model, so `product:validate` catches it before any start.
 
 ```
 reports_share_policy {param 'REPORTS_SHARE_POLICY'}
     alternative
         share_open {value 'open'}
-        share_verified {value 'verified'}
         share_reviewed {value 'reviewed'}
 
 share_reviewed => report_review
 ```
 
+See [Letting a value select features](/foundations/feature-settings#in-the-feature-model).
+
 ---
 
-## Testing
+## Testing providers
+{: #testing }
 
-The parent's tests register a fake provider of their own and put the app's registry back afterwards, so they run the same with any provider installed, or none. For reports it is `tests/providers.py`, whose exports live in memory and which fails where a test says, and whose `FakeReviewer` trusts and lets review the accounts a test names. They also pin the settings a product may change underneath them: the tests of reports run with open sharing (an autouse fixture) whatever policy the product chose, and the policy's own tests set it themselves.
-
-A provider's tests cannot import the parent's: the `tests` package is left out of a feature's wheel, so the neutral app of a release gate does not have it. report_review brings its own fake provider and mail service.
+The parent's tests register a fake provider of their own and restore the registry afterwards, so they pass with any provider installed, or none. Pin the settings a product may change underneath them, with a fixture.
 
 ```python
 def test_a_failure_before_the_deliver_step_discards_the_file(report, provider):
@@ -155,11 +142,11 @@ def test_a_failure_before_the_deliver_step_discards_the_file(report, provider):
     assert provider.names() == ["render", "discard"]
 ```
 
-A provider's tests mock the third party one layer below (`requests.request` for one that calls a web service) and check that each answer becomes the right error of the interface.
+A provider's tests cannot import the parent's, since the `tests` package is left out of a feature's wheel. Bring your own fakes, mock the third party one layer below (such as `requests.request`), and check that each answer becomes the right error of the interface.
 
 ---
 
 ## See also
 
-- [Service locator](/foundations/extensibility/service-locator). Where the providers are registered
-- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose). A provider composes with its parent
+- [Service locator](/foundations/extensibility/service-locator), where providers are registered
+- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose), a provider composes with its parent
