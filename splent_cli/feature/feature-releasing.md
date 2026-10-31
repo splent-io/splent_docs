@@ -9,7 +9,7 @@ nav_order: 6
 
 # Feature Release
 
-Commands that publish a feature and move products to its new versions. A release refreshes the contract, bumps the version, tags it and publishes it to the forge and PyPI. An upgrade moves a product's pins to the newest versions that install together.
+These commands publish a feature and move products to its new versions. A release bumps the version, tags it and publishes it to the forge and PyPI. An upgrade moves a product's pins to the newest versions that install together.
 
 ---
 
@@ -17,7 +17,7 @@ Commands that publish a feature and move products to its new versions. A release
 
 | Command | Description |
 |---------|-------------|
-| [`feature:release`](/cli/feature/release) | Refresh the contract, bump the version, tag, publish to the forge and PyPI |
+| [`feature:release`](/cli/feature/release) | Bump the version, tag, publish to the forge and PyPI |
 | [`feature:upgrade`](/cli/feature/upgrade) | Upgrade the product's features to the newest versions that install together |
 | [`feature:outdated`](/cli/feature/outdated) | Report pinned features with a newer tag on the forge |
 | [`feature:pin`](/cli/feature/pin) | Pin editable features to their newest cached version |
@@ -26,26 +26,12 @@ Commands that publish a feature and move products to its new versions. A release
 
 ## Retiring a feature
 
-A feature that another one replaces, two merged into one or a product's
-feature brought into the catalog, is retired rather than kept as a shim.
-Products pin exact releases, so its last release is what keeps them
-working: it stays on the forge and on PyPI, and gets no other one. Its
-README says it is retired and which feature replaces it, and the SPL's model
-drops its node in the version that adds the new one, so a product derived
-from that version cannot select both. A shim release that re-exported the
-new feature would need a node of its own in the model, next to the one it
-stands for, and the model would name a variability point that is not one.
+When a new feature replaces an old one, or two merge into one, retire the old feature instead of keeping a shim. Products pin exact releases, so its last release keeps them working. It stays on the forge and on PyPI, and gets no other release.
 
-The new feature takes the old one's routes, services (under the same names,
-when other features reach them through the service locator) and tables. How
-it keeps the tables without migrating a database again is in
-[Database](/framework/database#taking-over-another-features-tables). The
-features that named the old one move to the new one in releases of their
-own, which can go out before the product switches when they reach it
-through the service locator rather than an import. A product switches in
-one change: the old feature out, the new one and those releases pinned, and
-the model that holds the new node.
+Say `memos` and `jottings` merge into `notes`.
 
-Say `memos` and `jottings` merge into `notes`. Their last releases stay
-where they are, their READMEs name `notes`, and the line's model drops
-their nodes in the version that adds `notes`.
+1. Their READMEs say they are retired and that `notes` replaces them.
+2. The SPL's model drops their nodes in the version that adds `notes`, so no product can select both.
+3. `notes` takes over their routes, their services under the same names, and their tables. [Database](/framework/database#taking-over-another-features-tables) shows how it keeps the tables without migrating again.
+4. The features that named `memos` or `jottings` move to `notes` in releases of their own. Those that reach it through the service locator, not an import, can release before any product switches.
+5. Each product switches in one change. The old features go, `notes` and those releases are pinned, and the product moves to the model that has the new node.
