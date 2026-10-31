@@ -10,11 +10,9 @@ nav_order: 6
 # product:console
 {: .no_toc }
 
-Opens a Python shell inside the Flask application context, with the database and every feature model already imported. Use it to inspect or query data without writing imports. It uses IPython when it is installed.
+## Introduction
 
----
-
-## Example
+`product:console` opens a Python shell inside your product's application context, with the database and every model already imported. Use it to look at your data without writing a single import. It needs a selected product (`SPLENT_APP`) and a reachable database.
 
 ```
 $ splent product:console
@@ -32,12 +30,13 @@ $ splent product:console
 
 >>> db.session.execute(db.text("SELECT COUNT(*) FROM user")).scalar()
 42
-
->>> app.config['SQLALCHEMY_DATABASE_URI']
-'mysql+pymysql://...'
 ```
 
-## In the namespace
+It uses IPython when it is installed, and the plain Python shell otherwise.
+
+---
+
+## What is loaded
 
 | Name | What it is |
 |------|------------|
@@ -46,11 +45,15 @@ $ splent product:console
 | Model classes | Every `db.Model` subclass, such as `User` or `Note` |
 | Services | Every service in `app.extensions['splent_services']`, by class name |
 
-## Requirements
+---
 
-- A selected product (`SPLENT_APP`) and a reachable database.
+## Where it runs
 
-The command builds the product's app, in development unless `SPLENT_ENV` says otherwise. It runs in the product's web container, `<product>_web`, when that container is up and the product is another one than the selection (`SPLENT_APP=<name> splent product:console`), or when the features need a package the CLI's image lacks; otherwise it runs in the CLI's container. Up to CLI 1.44 it always built the app in the CLI's container, and failed on the first package only the product's image installs.
+The console builds your product's app, in development unless `SPLENT_ENV` says otherwise.
+
+It runs in the product's web container, `<product>_web`, when that container is up and either you work on another product than the selected one (`SPLENT_APP=<name> splent product:console`) or the features need a package the CLI's image lacks. Otherwise it runs in the CLI's container.
+
+---
 
 ## See also
 
