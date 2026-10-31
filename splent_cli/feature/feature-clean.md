@@ -10,115 +10,140 @@ nav_order: 15
 # feature:clean
 {: .no_toc }
 
-Removes the scaffold a feature does not use. It detects the feature's real [archetype](/foundations/feature-anatomy/archetypes) from its code and lists what [`feature:create`](/cli/feature/create) wrote that is still untouched or empty. Run it after scaffolding or before a release. Nothing is deleted without `--apply`.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
 
-A feature scaffolded as `full`. The developer deleted `models.py` and `routes.py`, wrote real code only in `config.py` and left the rest untouched.
+`feature:clean` removes the scaffold your feature does not use. It reads your code to find the feature's real [archetype](/foundations/feature-anatomy/archetypes), then lists what [`feature:create`](/cli/feature/create) wrote and you never filled in. Run it after you scaffold, or before a release.
+
+```bash
+splent feature:clean splent_feature_cache
+```
 
 ```
-$ splent feature:clean splent_feature_cache
-
   feature:clean — splent_feature_cache
   ────────────────────────────────────────────────────────
 
   Detected archetype: config
   Infrastructure feature (config.py only)
 
-  Will remove (13 items):
+  Will remove (8 items):
 
     📁 assets  (not needed)
        commands.py  (not needed)
        forms.py  (not needed)
        hooks.py  (not needed)
     📁 migrations  (no migrations)
-       seeders.py  (not needed)
-       signals.py  (not needed)
     📁 templates  (not needed)
-    📁 translations  (empty)
-    📁 tests/e2e  (not needed)
     📁 tests/functional  (not needed)
     📁 tests/integration  (not needed)
-    📁 tests/load  (not needed)
 
   Dry-run — run with --apply to remove these files.
 ```
 
-A file you had edited would not appear. `services.py` and `repositories.py` stay because `__init__.py` imports `services.py`, which imports `repositories.py`.
-
-```
-$ splent feature:clean splent_feature_cache --apply
-  ...
-  Proceed? [y/N]: y
-
-  ✅ Removed 13 item(s).
-  ✅ Contract updated.
-```
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--apply` | Delete the listed files, after a confirmation that defaults to No. Without it the command only lists them. |
+Nothing is deleted until you pass `--apply`.
 
 ---
 
-## What it does
+## Removing the files
 
-1. Reads the package `src/<namespace>/<feature>/` of the editable copy at the workspace root.
-2. Detects the archetype from the file contents (see [below](#how-archetype-detection-works)).
-3. Lists what it would remove (see [What gets removed](#what-gets-removed)).
-4. With `--apply`, checks every target, asks for confirmation and deletes them.
-5. Updates the feature contract, with the same `update_contract()` that `feature:contract --write` uses.
+```bash
+splent feature:clean splent_feature_cache --apply
+```
 
-## How archetype detection works
+It lists the same files and asks first. The answer defaults to No.
 
-| Check | Result |
-|-------|--------|
-| `models.py` has `db.Column`, or `migrations/versions/` holds a migration (`.py`) | **full** |
-| `routes.py` has `@<bp>.route(...)` or `add_url_rule(...)` | **light** |
-| `services.py` has real methods | **service** |
-| None of the above | **config** |
+```
+  Proceed? [y/N]: y
 
-The first check that matches decides. A feature with migrations of its own and no model is `full` since CLI 1.45: it owns a schema history every product runs, as a feature does once it drops its scaffold model and keeps the migrations that removed its table. It used to be labelled `light`, the archetype without migrations, although its `migrations/` was kept.
+  ✅ Removed 8 item(s).
+  ✅ Contract updated.
+```
 
-## What gets removed
+The feature's contract is then written again, as `feature:contract --write` writes it.
 
-Only what `feature:create` writes is considered. A file the archetype does not use goes (**not needed**) when it is an empty stub or still exactly what `feature:create` wrote. A file the archetype uses goes only when it is an empty stub. A file you added code to stays, and so does a module another module of the package imports.
+---
 
-| File or directory | Removed when |
-|---------------|-------------|
-| `routes.py` | No route decorators, no `add_url_rule` calls and no other code. A file that only imports the blueprint counts as empty |
-| `services.py` | No method other than dunders does more than `pass`, `...` or a docstring, annotated signatures included |
-| `repositories.py` | Same as `services.py`, and no `__init__` that calls `super().__init__(<model>)` |
-| `seeders.py` | Every call is `self.seed(...)` with nothing to seed (an empty list, or a name bound only to an empty list) |
-| `hooks.py`, `signals.py`, `config.py`, `commands.py`, `forms.py`, `models.py` | Nothing but docstrings, imports, `pass`, names bound to an empty value (`cli_commands = []`) and undecorated functions whose body is only `pass`, `...` or a docstring. Any call (`replace_template_hook`, a `.connect(...)`), class, decorated function or function that does something is code. `models.py` also keeps any `db.Column` |
-| `templates/`, `assets/` | Empty, or, when the archetype does not use it, holding only the files `feature:create` wrote |
-| `translations/` | Empty (only `.gitkeep`) |
-| `migrations/` | The archetype is not `full` and `versions/` holds no `.py` file. A `full` feature always keeps `migrations/`, even before its first `db:migrate`, because nothing recreates `env.py`, `alembic.ini` or `script.py.mako` |
-| `tests/integration/`, `tests/e2e/`, `tests/load/` | The archetype is not `full` and the directory holds only the files `feature:create` wrote |
-| `tests/functional/` | The archetype is `config` or `service` and the directory holds only the files `feature:create` wrote |
+## How the archetype is detected
+{: #how-archetype-detection-works }
 
-Apart from `models.py` and `routes.py`, a file exactly as `feature:create` generated it also counts as a stub, so the sample `hello` command of an untouched `commands.py` goes. That holds for a file an earlier release of the CLI generated too, before the scaffold's wording changed.
+| Your code has | Archetype |
+|---------------|-----------|
+| A `db.Column` in `models.py`, or a migration in `migrations/versions/` | `full` |
+| A `@<bp>.route(...)` or `add_url_rule(...)` in `routes.py` | `light` |
+| A method in `services.py` that does something | `service` |
+| None of these | `config` |
 
-Never removed are `__init__.py`, `tests/conftest.py`, `tests/unit/`, any module `feature:create` never writes (form helpers, `decorators.py`, `seed_media/` and so on) and everything outside the package (`pyproject.toml`, `.gitignore`, `MANIFEST.in`, `docker/`).
+The first row that matches decides.
 
-## Special cases
+---
 
-- **Nothing to remove.** It prints `Feature is already clean.`
-- **A target outside the package.** It prints `Refusing to remove a path outside the feature package: <path>` and `Nothing was removed.`
-- **A package that resolves outside the workspace.** It prints `Refusing to clean a package outside the workspace: <path>`.
-- **A symlinked entry.** It is unlinked, and its target is left alone.
+## What it removes and what it keeps
+{: #what-gets-removed }
+
+Only what `feature:create` writes is a candidate. A file goes when it is an empty stub, or when the archetype does not need it and it is still exactly as the scaffold wrote it. A directory goes when it is empty, or holds only scaffold files the archetype does not need.
+
+A file you added code to stays. So does a module another module of the package imports.
+
+| Kept always | Why |
+|-------------|-----|
+| `__init__.py`, `tests/conftest.py`, `tests/unit/` | Every feature needs them |
+| `migrations/` of a `full` feature | Nothing recreates `env.py`, `alembic.ini` or `script.py.mako` |
+| Anything `feature:create` never writes | It is yours |
+| Everything outside the package | `pyproject.toml`, `docker/` and the rest are never read |
+
+Test folders follow the archetype. `full` keeps them all, `light` keeps `unit` and `functional`, and the others keep `unit`.
+
+---
+
+## Advanced
+
+{: .note }
+> A stub is a file with nothing but docstrings, imports, `pass`, names bound to an empty value (`cli_commands = []`) and undecorated functions that do nothing. Any call, class or decorated function is code. A file that only imports the blueprint counts as an empty `routes.py`.
+
+{: .note }
+> A symlinked entry is unlinked, and its target is left alone. A symlinked `tests/` is never searched.
+
+---
+
+## Reference
+
+### Arguments and options
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_REF` | The feature, `splent_feature_cache` or `splent-io/splent_feature_cache`, at the workspace root |
+| `--apply` | Delete the listed files, after a confirmation |
+
+### Messages
+
+| Message | Exit | What to do |
+|---------|------|------------|
+| `Feature is already clean.` | 0 | Nothing to do |
+| `Feature not found: <path>` | 1 | Clean an editable copy at the workspace root |
+| `Source directory not found: <path>` | 1 | Pass the namespace the package uses |
+| `Refusing to clean a package outside the workspace` | 1 | Check the feature's links |
+| `Refusing to remove a path outside the feature package` | 1 | Nothing was removed. Check the symlinks inside the package |
+| `Could not remove <path>` | 1 | Fix the cause, such as permissions, and run it again |
+| `Could not update contract` | 0 | Run `splent feature:contract --write` |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`).
-- The feature as an editable copy at the workspace root, `<workspace>/<feature_name>/`.
+- The feature as an editable copy at the workspace root, `<workspace>/<feature>/`.
+
+---
 
 ## See also
 
-- [`feature:create`](/cli/feature/create). Scaffold the right type from the start
-- [`feature:contract`](/cli/feature/contract). Infer and write the contract
-- [Feature archetypes](/foundations/feature-anatomy/archetypes). When to use each type
+- [`feature:create`](/cli/feature/create) scaffolds the right type from the start.
+- [`feature:contract`](/cli/feature/contract) infers and writes the contract.
+- [Feature archetypes](/foundations/feature-anatomy/archetypes) explains when to use each type.

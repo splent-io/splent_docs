@@ -10,84 +10,118 @@ nav_order: 8
 # feature:pip-install
 {: .no_toc }
 
-Installs the features the active product declares from PyPI, or from their git tag when PyPI does not serve them. It is what the production image and CI run. Development installs the local checkouts instead.
-{: .fs-4 .fw-300 }
+## Introduction
 
----
-
-## Example
+`feature:pip-install` installs the features your product declares from PyPI, or from their git tag when PyPI does not serve them. The production image and CI run it. In development the local copies are installed instead, so you rarely run it by hand.
 
 ```bash
 splent feature:pip-install
 ```
 
 ```
-  Installing 7 feature(s)...
+  Installing 3 feature(s)...
 
-  installing splent_feature_notes==1.5.3
-  ok splent_feature_notes==1.5.3
-  installing splent_feature_landing==1.5.2
-  ok splent_feature_landing==1.5.2
+  installing splent_feature_auth==1.2.0
+  ok splent_feature_auth==1.2.0
+  installing splent_feature_notes==1.3.0
+  ok splent_feature_notes==1.3.0
   installing splent_feature_tags==0.1.0
   pypi does not serve splent_feature_tags==0.1.0, installing its git tag v0.1.0 instead
   ok git+https://git.splent.io/splent-io/splent_feature_tags.git@v0.1.0
-  ...
 
   Installed from their git tag because PyPI does not serve them. A tag is immutable, so the image is still reproducible:
     splent_feature_tags v0.1.0
 
-  All 7 feature(s) installed from PyPI and git tags.
+  All 3 feature(s) installed from PyPI and git tags.
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--pypi-only` | Fail instead of falling back to the git tag of a feature PyPI does not serve. |
+Only `[tool.splent].features` is read. A failure does not stop the run, and the command exits 1 at the end.
 
 ---
 
-## What it does
-
-1. **Reads `[tool.splent].features`** from the product's `pyproject.toml`. `features_dev` and `features_prod` are not installed (see [Special cases](#special-cases)).
-2. **Installs each entry from PyPI** with `pip install`.
-3. **Falls back to the git tag** when pip fails because PyPI has no such package or version, and the entry is pinned and namespaced. It installs `<name> @ git+https://git.splent.io/<org>/<name>.git@<tag>`, trying the namespace as written and then with `_` turned into `-`. The tag and the PyPI package come from the same commit, so both name one immutable release. Any other pip failure (network, build, dependency conflict) is reported as it is.
-4. **Reports** every feature installed from its tag and every failure. A failure does not stop the run, and the command exits non zero at the end.
-
-The fallback covers a feature PyPI does not serve yet, for instance while PyPI refuses to create new projects (see [PyPI new-project limits](/cli/release#pypi-new-project-limits)), and a private feature never published there.
+## How each entry is installed
 
 | Entry in `pyproject.toml` | What pip installs |
-|-----------------|-------------|
-| `splent-io/splent_feature_notes@v1.5.3` | `splent_feature_notes==1.5.3`, falling back to `git+https://<forge>/splent-io/splent_feature_notes.git@v1.5.3` |
-| `splent-io/splent_feature_notes`, no version | `splent_feature_notes`, whatever PyPI serves |
-| `splent-io/splent_feature_notes@v1.0.0`, with `splent_feature_notes = "splent-feature-notes-alice"` in `[tool.splent.distributions]` | `splent-feature-notes-alice==1.0.0`, and the fallback names the same distribution |
+|---------------------------|-------------------|
+| `splent-io/splent_feature_notes@v1.3.0` | `splent_feature_notes==1.3.0`, or the git tag `v1.3.0` |
+| `splent-io/splent_feature_notes` | `splent_feature_notes`, whatever PyPI serves |
+| The same, with a name in `[tool.splent.distributions]` | That PyPI name, such as `splent-feature-notes-alice==1.3.0` |
 
-A feature published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) is installed by that name, which [`feature:attach`](/cli/feature/attach) records in `[tool.splent.distributions]`. The import package does not change.
+A feature published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) is installed by that name, which [`feature:attach`](/cli/feature/attach) records. The import package stays the same.
 
-### Where each path applies
+---
+
+## Falling back to the git tag
+
+The tag and the PyPI package come from the same commit, so both are the same release. When PyPI has no such package or version, the command installs `<name> @ git+https://<forge>/<namespace>/<name>.git@<tag>` instead. It tries the namespace as written, then with `_` turned into `-`.
+
+That covers a feature PyPI does not serve yet, as while PyPI refuses new projects (see [PyPI new-project limits](/cli/release#pypi-new-project-limits)), and a private feature never published there.
+
+Only a pinned, namespaced entry can fall back. Any other pip failure, such as the network or a wheel that will not build, is reported as it is.
+
+---
+
+## Requiring PyPI
+
+```bash
+splent feature:pip-install --pypi-only
+```
+
+A feature PyPI does not serve fails, instead of falling back to its tag.
+
+---
+
+## Where each path applies
 
 | Context | What installs the features | From where |
-|---------|---------------------------|----------------------|
-| Development | `scripts/00_install_features.sh` (`pip install -e`), run by `entrypoints/entrypoint.dev.sh` | `<product>/features/<org>/<name>`, which [`product:resolve`](/cli/product/resolve) fills from the git tag into `.splent_cache/features/`, or links to a checkout at the workspace root |
+|---------|----------------------------|------------|
+| Development | `scripts/00_install_features.sh`, with `pip install -e` | `<product>/features/`, linked to the cache or the workspace root |
 | Production image | `splent feature:pip-install`, in the builder stage of `docker/Dockerfile.<product>.prod` | PyPI, or the git tag |
 | CI | `splent feature:pip-install` | PyPI, or the git tag |
 
-Your local code reaches a container only in development. A production build takes nothing from the workspace.
+A production build takes nothing from your workspace.
 
 ---
 
-## Special cases
+## Advanced
 
-- **A feature declared only in `features_dev` or `features_prod`.** It is not installed, though `product:build` merges it into the deploy env and Compose, so it fails at import time. The command lists every such entry before it starts.
-- **An entry without `@version`.** It is installed by bare name from PyPI, whatever version PyPI serves, and not from the workspace checkout. It cannot fall back to a tag. Every one is reported at the end.
+{: .warning }
+> A feature declared only in `features_dev` or `features_prod` is not installed, though `product:build` merges it into the deploy env and Compose, so it fails at import time. The command lists every such entry first. Move it to `features` if the image needs it.
+
+{: .note }
+> An entry without `@version` is installed by bare name from PyPI, never from your workspace copy, and cannot fall back to a tag. Each one is listed at the end.
+
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--pypi-only` | Fail instead of falling back to the git tag of a feature PyPI does not serve |
+
+### Messages
+
+| Message | Exit | What to do |
+|---------|------|------------|
+| `Declared elsewhere and NOT installed by this command` | 0 | Move them to `[tool.splent].features` if the image needs them |
+| `No features declared in [tool.splent].features.` | 0 | Nothing to install |
+| `FAIL <spec>: ...` | 1 | Read pip's last line, printed after it |
+| `FAIL <spec>: not on PyPI, and its git tag <tag> could not be installed either` | 1 | Check the tag exists and your forge token can read the repository |
+| `Installed without a version, so pip chose what PyPI serves` | 0 | Pin the entries it lists |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`).
 - Features released with [`feature:release`](/cli/feature/release), on PyPI, tagged on the forge, or both.
-- PyPI reachable, and the forge for a feature that falls back to its tag. A private repository needs `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`). The token reaches the git that pip runs through its environment, never the requirement URL, and any credential in pip's output is printed as `***`.
+- For a private repository, `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`). The token reaches git through its environment, never the URL, and any credential in pip's output is printed as `***`.
+
+---
 
 ## See also
 
-- [`product:build`](/cli/product/build). Build the production image that runs this command
-- [`product:resolve`](/cli/product/resolve). Clone pinned features from their tag for development
+- [`product:build`](/cli/product/build) builds the production image that runs this command.
+- [`product:resolve`](/cli/product/resolve) clones pinned features from their tag for development.
