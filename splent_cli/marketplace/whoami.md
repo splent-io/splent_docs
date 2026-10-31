@@ -11,15 +11,15 @@ nav_order: 3
 # whoami
 {: .no_toc }
 
-Shows who this machine is on the SPLENT marketplace and which credential won. `SPLENT_MARKETPLACE_TOKEN` always takes precedence over the credential file, which is why CI and a laptop can behave differently, so the source line is always printed.
+## Introduction
 
----
+`whoami` shows who you are on the SPLENT marketplace and which token the CLI is using. Run it when a publish is refused, or when CI and your laptop disagree.
 
-## Example
+```bash
+splent whoami
+```
 
 ```
-splent whoami
-
   Registry   https://marketplace.splent.io (default)
   Identity   dev@example.com
   Scopes     read_spl, write_spl
@@ -28,38 +28,49 @@ splent whoami
   Source     file /workspace/.splent/credentials.json
 ```
 
-The registry line names who chose it, `--registry`, `SPLENT_MARKETPLACE_URL` or `default`.
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--registry URL` | The marketplace to ask. Defaults to `SPLENT_MARKETPLACE_URL`, then `https://marketplace.splent.io`. |
+The registry line says who chose the marketplace, `--registry`, `SPLENT_MARKETPLACE_URL` or `default`. The source line says where the token came from, the credential file or `SPLENT_MARKETPLACE_TOKEN`, which always wins. Each registry has its own token, so ask the one you are about to publish to.
 
 ---
 
-## What it does
+## When the marketplace does not answer
 
-1. Asks the marketplace who the token belongs to.
-2. Refreshes the cached identity in the store. A failed refresh never fails the command.
-3. Exits 0 only when the marketplace confirmed the identity. No usable credential, a rejected token or no answer exits non-zero.
+```
+  Marketplace unreachable at https://marketplace.splent.io
+  Connection refused
+  You are still logged in locally, this is not a logout.
 
-## Special cases
+  Registry   https://marketplace.splent.io (default)
+  Identity   dev@example.com (cached)
+  ...
+```
 
-- **Marketplace unreachable or rate limiting.** The stored credential is untouched. It says so and shows the cached identity, marked as cached.
-  ```
-    Marketplace unreachable at https://marketplace.splent.io
-    Connection refused
-    You are still logged in locally, this is not a logout.
+Your token is kept. `whoami` shows the identity it saved last time, marked as cached, and exits 1. A rate limit is reported the same way, with how long to wait.
 
-    Registry   https://marketplace.splent.io (default)
-    Identity   dev@example.com (cached)
-    ...
-  ```
-- **A token from `SPLENT_MARKETPLACE_TOKEN`.** No cached identity is shown, since the file describes a different token.
-- **A stored token refused as expired or revoked.** The entry is dropped, so the next command says "not logged in". A 429 never drops it, and neither does a token from the environment.
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--registry URL` | The marketplace to ask. Defaults to `SPLENT_MARKETPLACE_URL`, then `https://marketplace.splent.io` |
+
+### Results
+
+It exits 0 only when the marketplace confirms who you are.
+
+| What you see | What it means |
+|--------------|---------------|
+| `Not logged in to <url>` | No token for this registry. Run [`login`](/cli/marketplace/login) |
+| `Your marketplace token has expired.` or `... was revoked on the server.` | The stored token is removed, so the next run says not logged in. Log in again |
+| `The token comes from SPLENT_MARKETPLACE_TOKEN, so unset or replace it there.` | The marketplace refused the token in the environment. The CLI never removes that one |
+
+A token from `SPLENT_MARKETPLACE_TOKEN` has no cached identity, since the file describes another token.
+
+---
 
 ## See also
 
 - [`login`](/cli/marketplace/login) logs in and stores the token.
-- [`logout`](/cli/marketplace/logout) revokes and removes it.
+- [`logout`](/cli/marketplace/logout) revokes it and removes it.

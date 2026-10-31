@@ -10,62 +10,86 @@ nav_order: 1.5
 # marketplace:search
 {: .no_toc }
 
-Searches features in the marketplace index, or lists a forge organisation live. With an index the search works offline and understands the feature contracts, so you can filter by what a feature provides or requires.
+## Introduction
 
----
+`marketplace:search` finds features in the marketplace index. The index knows every feature's contract, so you can ask which features provide a service or need another feature.
 
-## Example
-
-```
-splent marketplace:search
+```bash
 splent marketplace:search notes
-splent marketplace:search --archetype service
-splent marketplace:search --provides GalleryService
-splent marketplace:search --requires notes
-splent marketplace:search --org my-org        # live listing of a forge org
 ```
 
 ```
-  Marketplace search — requires=notes
+  Marketplace search — 'notes'
   ────────────────────────────────────────────────────────────────────────
-  ● reports     1.1.0     full     Counts and charts of the product's notes
+  ● notes       1.4.0     full     Notes owned by their author
     notes_tags  0.0.1     full     Tags on notes, and the notes of a tag
 
   2 feature(s) · index from cache · details: splent feature:info <name>
 ```
 
-`●` marks features installed in the active product. `index from` reads `cache` or `url`.
-
-## Options
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `QUERY` | Substring match over name, repository, description, tags and provided services and models. |
-| `--category` | Filter by contract `category`. |
-| `--archetype` | Filter by archetype (`full`, `light`, `service`, `config`). |
-| `--tag` | Filter by contract tag. |
-| `--provides` | Filter by a provided route, service, model, hook or signal (exact name). |
-| `--requires` | Filter by a required feature's short name, such as `notes`. |
-| `--refresh` | Fetch the index from `SPLENT_INDEX_URL` and replace the local copy. |
-| `--org` | Live mode. List this forge organisation instead of reading the index. |
-| `--all` | Live mode. Show every repository, not only those with `feature` in the name. |
-
-Filters combine with AND.
+The query matches the name, description, tags and provided services and models. `●` marks the features your selected product already has.
 
 ---
 
-## What it does
+## Filtering by contract
 
-1. **Finds an index.** The local copy in `.splent_cache/marketplace/index.json`, built by [`marketplace:index`](/cli/marketplace/index) or saved by an earlier fetch, wins whenever it exists. `SPLENT_INDEX_URL` is fetched only when there is no copy or with `--refresh`. See [Marketplace](/cli/marketplace#the-model).
-2. **Searches it** with the query and the filters.
-3. **Falls back to live mode** with `--org` or `--all`, or when no index exists anywhere. It lists the organisation's repositories on the configured forge (`git.splent.io` unless `SPLENT_FORGE_HOST` says otherwise, `splent-io` without `--org`), each with its latest semver tag and description. `QUERY` matches the repository name only, the other filters are ignored, and without an index it suggests building one.
+```bash
+splent marketplace:search --provides GalleryService
+splent marketplace:search --requires notes
+splent marketplace:search --archetype service
+```
 
-Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the forge API rate limit and see private repositories.
+`--provides` takes the exact name of a route, service, model, hook or signal, and `--requires` a feature's short name. Filters combine with AND.
 
-## Special cases
+---
 
-- **`feature:search`.** The same command under another name, see [`feature:search`](/cli/feature/search). In a product that installs a feature called `search`, `feature:search` is that feature's namespace and this command answers only to `marketplace:search`.
+## Getting a fresh index
+
+```bash
+splent marketplace:search --refresh
+```
+
+The local copy, `.splent_cache/marketplace/index.json`, is used whenever it exists. `SPLENT_INDEX_URL` is fetched only when there is no copy, or with `--refresh`. To build an index yourself, run [`marketplace:index`](/cli/marketplace/index).
+
+---
+
+## Listing a forge organisation live
+
+```bash
+splent marketplace:search --org my-org
+```
+
+With `--org` or `--all`, it skips the index and lists the repositories on the forge with their latest release. The query then matches the repository name, and the other filters do not apply. With no index at all, it lists `splent-io` this way.
+
+---
+
+## Advanced
+
+{: .note }
+> `feature:search` is the same command. In a product with a feature called `search`, that name belongs to the feature.
+
+{: .note }
+> Live mode calls the forge API. Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the rate limit and see private repositories.
+
+---
+
+## Reference
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `QUERY` | Text to look for. Optional |
+| `--category TEXT` | Filter by contract `category` |
+| `--archetype` | Filter by archetype, `full`, `light`, `service` or `config` |
+| `--tag TEXT` | Filter by contract tag |
+| `--provides NAME` | Filter by a provided route, service, model, hook or signal |
+| `--requires SHORT` | Filter by a required feature's short name |
+| `--refresh` | Fetch the index again from `SPLENT_INDEX_URL` |
+| `--org ORG` | List this forge organisation live instead of searching the index |
+| `--all` | Live mode. Show every repository of the organisation, `splent-io` without `--org` |
+
+---
 
 ## See also
 
-- [`feature:info`](/cli/feature/info) shows the full contract of one result.
+- [`feature:info`](/cli/feature/info) shows one feature's contract.
+- [`marketplace:index`](/cli/marketplace/index) builds the index.
