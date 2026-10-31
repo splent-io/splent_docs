@@ -10,9 +10,6 @@ nav_order: 1
 # Template hooks
 {: .no_toc }
 
-A hook is a named slot in a template. Features register callbacks for it, and the template renders whatever they return, so a feature adds UI to a page without editing the page's file.
-{: .fs-4 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,7 +19,31 @@ A hook is a named slot in a template. Features register callbacks for it, and th
 
 ---
 
+## Introduction
+
+A hook is a named slot in a template. Features register callbacks for it, and the template renders whatever they return, so your feature adds UI to a page without editing the page's file.
+
+{% raw %}
+```html
+{% for hook in get_template_hooks("notes.create.form_extra") %}
+    {{ hook() | safe }}
+{% endfor %}
+```
+{% endraw %}
+
+```python
+# hooks.py of another feature
+from splent_framework.hooks.template_hooks import register_template_hook
+
+register_template_hook("notes.create.form_extra", tags_form_field)
+```
+
+A slot nobody fills renders nothing.
+
+---
+
 ## How a slot fills
+{: #how-a-slot-fills }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 236" role="img" aria-labelledby="th-fig-title">
@@ -75,18 +96,25 @@ A hook is a named slot in a template. Features register callbacks for it, and th
 <figcaption>The homepage knows only the slot's name. A product without one of these features simply renders one section fewer.</figcaption>
 </figure>
 
+Hooks add up. Any number of features can register for one slot. Callbacks run sorted by their `order` argument (default `100`), then in feature load order, and their HTML is joined.
+
+```python
+register_template_hook("home.section", latest_notes, order=30)
+```
+
+Slots live in two places, with the same API.
+
 | Level | Slot lives in | Example |
 |-------|---------------|---------|
-| **Product hooks** | The product's `base_template.html`, listed in its `pyproject.toml` | `layout.navbar.authenticated` |
-| **Inter-feature hooks** | A feature's own templates | `home.section`, `notes.create.form_extra` |
-
-Both use the same API. Only the place of the slot differs.
+| Product hooks | The product's `base_template.html` | `layout.scripts` |
+| Feature hooks | A feature's own templates | `home.section`, `notes.create.form_extra` |
 
 ---
 
-## Product layout hooks
+## Filling the product's layout
+{: #product-layout-hooks }
 
-The product's `base_template.html` declares the slots, and its `pyproject.toml` lists them.
+The product's `base_template.html` renders the layout slots, and its `pyproject.toml` lists them.
 
 ```toml
 [tool.splent.layout]
@@ -104,50 +132,7 @@ hooks = [
 ]
 ```
 
-### The 9 standard hooks
-
-| Hook | Location in layout | Typical use |
-|------|--------------------|-------------|
-| `layout.head.css` | `<head>` | Feature CSS |
-| `layout.sidebar.top` | Sidebar, above the first section | Home link |
-| `layout.anonymous_sidebar` | Sidebar, logged out | Sign-in links |
-| `layout.authenticated_sidebar` | Sidebar, logged in | Logout link, admin screens |
-| `layout.sidebar.authenticated.items` | Sidebar, logged in, below the main items | A feature's own pages, preferences |
-| `layout.navbar.anonymous` | Navbar, logged out | Sign in button |
-| `layout.navbar.authenticated` | Navbar, logged in | User name, avatar |
-| `layout.footer` | Footer | Footer links |
-| `layout.scripts` | Before `</body>` | Feature JavaScript bundles |
-
-The six slots of the sidebar and the navbar are menu slots, on their way out. Features declare their entries in the [menu registry](/framework/menus-and-shells#menu-entries) and keep these hooks for one more minor, and a shell draws the registry or the menu slots, never both (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)). A shell that draws the registry keeps `layout.head.css`, `layout.footer` and `layout.scripts`, and adds `layout.header.menu`, `layout.navbar.items` and `layout.navbar.user` (see [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides)).
-
-### Rendering a slot
-
-{% raw %}
-```html
-{% for hook in get_template_hooks("layout.navbar.authenticated") %}
-    {{ hook() | safe }}
-{% endfor %}
-```
-{% endraw %}
-
-`JinjaManager` registers `get_template_hooks` as a Jinja global when the app starts.
-
-### Registering a callback
-
-```python
-# splent_feature_notes/hooks.py
-from splent_framework.hooks.template_hooks import register_template_hook
-from flask import render_template
-
-def notes_sidebar_item():
-    return render_template("hooks/sidebar_notes.html")
-
-register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
-```
-
-Hooks are **additive**. Any number of features can register for one slot. Callbacks run sorted by their `order` argument (default `100`), then in feature load order, and their HTML is concatenated.
-
-Features add their compiled JavaScript the same way, through `layout.scripts`, so adding or removing a feature adds or removes its bundle with no manual edit.
+A feature adds its compiled JavaScript through `layout.scripts`, so adding or removing the feature adds or removes its bundle.
 
 ```python
 def notes_scripts():
@@ -156,36 +141,27 @@ def notes_scripts():
 register_template_hook("layout.scripts", notes_scripts)
 ```
 
+{: .note }
+> Declare menu entries in the [menu registry](/framework/menus-and-shells#menu-entries) rather than in the sidebar and navbar slots. A shell draws the registry or the menu slots, never both. See [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides).
+
 ---
 
-## Inter-feature hooks
+## Opening a slot in your feature
+{: #inter-feature-hooks }
 
-A feature opens a slot in its own template, and other features fill it.
-
-{% raw %}
-```html
-{% for hook in get_template_hooks("notes.create.form_extra") %}
-    {{ hook() | safe }}
-{% endfor %}
-```
-{% endraw %}
-
-```python
-register_template_hook("notes.create.form_extra", tags_form_field)
-```
-
-A slot nobody fills renders nothing. Filling a slot is composition and needs no refinement declaration. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose).
+Render `get_template_hooks(name)` where other features may add something. Name the slot `feature.view.slot`, starting with your feature's short name.
 
 ### Passing context
+{: #passing-context }
 
-Callbacks can receive arguments.
+Callbacks can take arguments.
 
 {% raw %}
 ```html
 {% for note in notes %}
     <h5>{{ note.title }}</h5>
     {% for hook in get_template_hooks("notes.index.note_extra") %}
-        {{ hook(note) | safe }}
+        {{ (hook(note) or "") | safe }}
     {% endfor %}
 {% endfor %}
 ```
@@ -201,9 +177,12 @@ def note_tag_badges(note):
 register_template_hook("notes.index.note_extra", note_tag_badges)
 ```
 
-### Form fields from a hook
+`or ""` tolerates a callback that returns `None`.
 
-When a hook injects a form field, the base route passes the extra data through.
+### Accepting form fields from a hook
+{: #form-fields-from-a-hook }
+
+When a hook injects a form field, the base route passes the extra data through without knowing it.
 
 ```python
 FORM_BASE_FIELDS = {"title", "content"}
@@ -218,22 +197,12 @@ def create():
         notes_service.create(user_id=current_user.id, title=title, content=content, **extra)
 ```
 
-The base route knows nothing about tags. Without the refinement, `**extra` is empty.
+Without a feature filling the slot, `extra` is empty.
 
-### Naming
+### Keeping your own markup until a feature fills the slot
+{: #slots-with-a-fallback }
 
-Use dot-separated names, `feature.view.slot`. Product hooks start with `layout.`, feature hooks with the feature's short name.
-
-| Hook name | Where it renders |
-|-----------|------------------|
-| `notes.index.before_list` | Above the notes list |
-| `notes.create.form_extra` | Extra fields in the create form |
-| `shop.detail.before_meta` | Above the meta row of an item |
-| `layout.sidebar.authenticated.items` | Product sidebar items |
-
-### Slots with a fallback
-
-A page that has its own markup for a slot, and steps aside only when a feature contributes, uses `render_template_hooks(name)`. It calls every callback of the slot and returns their joined output as one `Markup` string, empty when nobody rendered anything.
+`render_template_hooks(name)` calls every callback and returns their joined output as one `Markup` string, empty when nobody rendered anything.
 
 {% raw %}
 ```jinja
@@ -242,56 +211,57 @@ A page that has its own markup for a slot, and steps aside only when a feature c
 ```
 {% endraw %}
 
-A homepage can use it for `home.hero`, which a feature that owns the headline moment fills, next to the additive `home.section`. `feature:contract` infers both `render_template_hooks(...)` and `get_template_hooks(...)` slots into the contract.
+`feature:contract` records the slots you open with either function in your contract.
 
-### Slots a content feature opens
+---
 
-`splent_feature_shop` opens slots on its own pages, so other features add to them instead of copying its templates.
+## Replacing a base's callbacks
+{: #hook-replacement }
 
-| Slot | Page | How it is rendered |
-|------|------|--------------------|
-| `shop.list.title` | `shop/list.html` | Fallback. Replaces the leading text of the page title |
-| `shop.list.hero` | `shop/list.html` | Fallback. Replaces the whole hero block |
-| `shop.list.content` | `shop/list.html` | Fallback. Replaces the whole content block |
-| `shop.detail.before_meta` | `shop/detail.html` | Per item, `hook(item)`, above the meta row |
-| `shop.admin.list.actions` | `shop/admin/list.html` | Additive header buttons next to **+ Add item** |
-| `shop.admin.list.item_meta` | `shop/admin/list.html` | Per row, `hook(i)`, at the end of the meta line |
-| `shop.admin.form.fields` | `shop/admin/form.html` | `hook(item)` after the Kind field, `item` is `None` on create |
+A refiner can swap what its base puts in a slot.
 
-When nobody contributes, or every callback returns an empty string, the pages render their own markup. The per-item slots use this pattern, which also tolerates a callback that returns `None`.
+```python
+from splent_framework.hooks.template_hooks import replace_template_hook
 
-{% raw %}
-```jinja
-{% for hook in get_template_hooks("shop.detail.before_meta") %}
-    {{ (hook(item) or "") | safe }}
-{% endfor %}
+replace_template_hook("layout.navbar.authenticated", navbar_with_coupon_badge)
 ```
-{% endraw %}
 
-`splent_feature_collections` fills all seven, with the featured collection, the collection of each item and the collection selector of the admin form.
+It removes the callbacks the caller's base registered there, keeps everyone else's, and adds yours.
 
-### Hook replacement
-
-| Function | Behaviour | Use case |
-|----------|-----------|----------|
-| `register_template_hook(name, func)` | **Additive**, appends | Any feature contributes to a slot |
-| `replace_template_hook(name, func)` | Removes the callbacks **the caller's base** registered in the slot, keeps everyone else's, then adds `func` | A refiner replaces what its base puts there |
-
-Each callback remembers the feature whose code registered it. A replacement follows these rules.
-
-- The caller must be a refiner that lists the slot in `[tool.splent.refinement.overrides] hooks`, or startup stops with `FeatureError`. Only one refiner of a base may replace a given slot.
-- A replacement asked for while the features are loading (any `hooks.py` runs then) waits until every feature has loaded, so the base's callbacks are there to replace. The new callback takes the place of the call in the render order.
-- A declared hook override that is never applied logs a WARNING at startup, since the base's callbacks stay in the slot.
-- A call from a feature that is not in the product is ignored with a WARNING. A call from outside any feature (the product's own code, a test, a script) replaces the whole slot.
+- The refiner must list the slot in `[tool.splent.refinement.overrides] hooks`, or startup stops with `FeatureError`. One refiner of a base may replace a given slot.
+- A replacement asked for while features load waits until every feature has loaded, so the base's callbacks are there to replace.
+- A declared override never applied logs a warning, since the base's callbacks stay.
+- A call from outside any feature, such as a test or a script, replaces the whole slot.
 
 {: .warning }
-> Prefer filling a slot to replacing it. A replacement claims the slot for one refiner of the base, while any number of features can add to it.
+> Prefer filling a slot to replacing it. A replacement claims the slot for one refiner, while any number of features can add to it.
+
+---
+
+## Reference
+
+| Function | Does |
+|----------|------|
+| `register_template_hook(name, func, order=100)` | Adds `func` to the slot |
+| `replace_template_hook(name, func, order=100)` | Swaps the base's callbacks for `func` |
+| `remove_template_hook(name, func)` | Takes `func` out of the slot |
+| `get_template_hooks(name)` | The slot's callbacks in order. A Jinja global |
+| `render_template_hooks(name)` | Their joined output, empty when nothing rendered. A Jinja global |
+
+| Layout hook | Where | Typical use |
+|-------------|-------|-------------|
+| `layout.head.css` | `<head>` | Feature CSS |
+| `layout.sidebar.top` | Sidebar, above the first section | Home link |
+| `layout.anonymous_sidebar`, `layout.authenticated_sidebar` | Sidebar, signed out or in | Sign-in links, admin screens |
+| `layout.sidebar.authenticated.items` | Sidebar, signed in, below the main items | A feature's own pages |
+| `layout.navbar.anonymous`, `layout.navbar.authenticated` | Navbar, signed out or in | Sign-in button, user name |
+| `layout.footer` | Footer | Footer links |
+| `layout.scripts` | Before `</body>` | Feature JavaScript bundles |
 
 ---
 
 ## See also
 
-- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose). When a slot is enough
-- [Refinement](/foundations/extensibility/refinement). How features override other features
-- [Extension points](/foundations/extensibility/extension-points). Declaring what can be overridden
-- [`feature:xray`](/cli/feature/xray). Visualise hook usage
+- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose), when a slot is enough
+- [Refinement](/foundations/extensibility/refinement), how a feature overrides another
+- [`feature:xray`](/cli/feature/xray), see which features fill which slots
