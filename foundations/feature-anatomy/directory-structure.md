@@ -10,9 +10,6 @@ nav_order: 2
 # Directory structure
 {: .no_toc }
 
-The file tree of a full feature, its Docker infrastructure, and where features live on disk.
-{: .fs-4 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,7 +19,18 @@ The file tree of a full feature, its Docker infrastructure, and where features l
 
 ---
 
-## Full feature tree
+## Introduction
+
+`feature:create` scaffolds the whole tree of a feature. This page shows what a full feature holds, what a feature with a server adds, and where features live on disk.
+
+```bash
+splent feature:create splent-io/splent_feature_notes
+```
+
+---
+
+## What a full feature holds
+{: #full-feature-tree }
 
 ```
 splent_feature_notes/
@@ -66,13 +74,14 @@ splent_feature_notes/
     └── .env.example            # Defaults, one per variable
 ```
 
-At start, only the features the product declares are put on `sys.path`, through the product's `features/<org>/` links. A sibling feature that is not declared cannot be imported, in development or in production, and the framework never writes into `.splent_cache`.
+At start, only the features your product declares go on `sys.path`, through its `features/<org>/` links. A feature you do not declare cannot be imported, in development or in production.
 
 ---
 
-## Docker infrastructure
+## What a feature with a server adds
+{: #docker-infrastructure }
 
-A feature that needs an external service ships its own Docker infrastructure.
+A feature that needs an external service ships its own Docker files.
 
 ```
 splent_feature_proxy/
@@ -87,25 +96,23 @@ splent_feature_proxy/
             └── default.prod.conf.template
 ```
 
-- `feature:create --docker` generates `docker-compose.dev.yml`, `docker-compose.prod.yml` and `.env.example`. The two compose files are alternatives, one per environment, not layers over a base file.
-- `product:up` picks `docker-compose.<env>.yml`, and a plain `docker-compose.yml` when the feature has no file for the environment.
-- `product:build` copies Dockerfiles and supporting files into the product's deploy bundle, `deploy/features/<service>/`, which a host builds and mounts from.
-- Port variables use the `_HOST_PORT` suffix for the [port offset](/foundations/port-offset). [Features that run a server](/foundations/feature-docker-services) has the full rules.
+`feature:create --docker` generates the two compose files and `.env.example`. The compose files are alternatives, one per environment, and `product:up` falls back to a plain `docker-compose.yml` when there is none for the environment. `product:build` copies Dockerfiles and supporting files into `deploy/features/<service>/`. [Features that run a server](/foundations/feature-docker-services) has the full rules.
 
 ---
 
 ## Where features live
+{: #where-features-live }
 
 | Mode | Location | Permissions |
 |------|----------|-------------|
 | **Editable** | The workspace root (`/workspace/splent_feature_notes/`) | Read-write |
 | **Pinned** | The cache (`.splent_cache/features/splent_io/splent_feature_notes@v1.5.8/`) | Read-only |
 
-Products reach features through relative symlinks in `<product>/features/<org>/`. See [Editable and pinned features](/foundations/editable-and-pinned).
+Your product reaches them through relative symlinks in `<product>/features/<org>/`. See [Editable and pinned features](/foundations/editable-and-pinned).
 
 ---
 
 ## See also
 
-- [Key files](/foundations/feature-anatomy/key-files). What each file does
-- [Archetypes](/foundations/feature-anatomy/archetypes). Which files each type needs
+- [Key files](/foundations/feature-anatomy/key-files), what each file does
+- [Archetypes](/foundations/feature-anatomy/archetypes), which files each type needs

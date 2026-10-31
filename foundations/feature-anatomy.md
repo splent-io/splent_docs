@@ -9,7 +9,7 @@ nav_order: 2
 
 # Feature anatomy
 
-A feature is an **independent Python package** that adds one capability to a product. It ships its own models, routes, templates, migrations, assets, tests and configuration, and it is a unit of variability in the SPL, with declared dependencies, a versioned contract and an observable [lifecycle](/foundations/feature-lifecycle).
+A feature is an independent Python package that adds one capability to your product. It ships its own models, routes, templates, migrations, assets, tests and configuration. It is also a unit of variability in the SPL, with declared dependencies, a versioned contract and a [lifecycle](/foundations/feature-lifecycle) you can observe.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 232" role="img" aria-labelledby="fa-fig-title">
@@ -56,9 +56,9 @@ A feature is an **independent Python package** that adds one capability to a pro
 <figcaption>Everything a capability needs travels in one package. Which parts a feature has depends on its archetype.</figcaption>
 </figure>
 
-- [Archetypes](/foundations/feature-anatomy/archetypes). The four feature types, full, light, config and service
-- [Directory structure](/foundations/feature-anatomy/directory-structure). Files, folders, Docker infrastructure and where features live
-- [Key files](/foundations/feature-anatomy/key-files). What each file does, with real code
-- [Contract and dependencies](/foundations/feature-anatomy/contract). The contract, extension points, dependency rules and naming
-- [Content features](/foundations/feature-anatomy/content-features). A feature that owns a content type and its public pages
-- [Settings](/foundations/feature-settings). Where a feature declares what it reads, and how a product overrides it
+- [Archetypes](/foundations/feature-anatomy/archetypes), the four types, full, light, config and service
+- [Directory structure](/foundations/feature-anatomy/directory-structure), files, folders and where features live
+- [Key files](/foundations/feature-anatomy/key-files), what each file does
+- [Contract and dependencies](/foundations/feature-anatomy/contract), the contract, dependency rules and naming
+- [Content features](/foundations/feature-anatomy/content-features), a feature that owns a content type and its pages
+- [Settings](/foundations/feature-settings), what a feature reads and how your product changes it

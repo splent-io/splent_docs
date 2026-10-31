@@ -10,9 +10,6 @@ nav_order: 3
 # Key files
 {: .no_toc }
 
-What each file of a feature does, with real code from the shipped features.
-{: .fs-4 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,9 +19,15 @@ What each file of a feature does, with real code from the shipped features.
 
 ---
 
+## Introduction
+
+Every feature follows the same layout, so once you know what each file does you can find your way around any feature. This page walks through the files of `notes`, a typical full feature.
+
+---
+
 ## `__init__.py`
 
-The entry point. It defines the blueprint, registers services and gives the framework its hooks.
+The entry point. It defines the blueprint and registers services. The framework calls `init_feature` when the feature loads.
 
 ```python
 # splent_feature_notes/__init__.py
@@ -45,24 +48,22 @@ def inject_context_vars(app):
 
 ## `config.py`
 
-Puts environment variables into `app.config`, so a product changes what a feature reads by setting a variable instead of editing the feature. Here is the one of `splent_feature_notes`.
+Puts environment variables into `app.config`, so a product changes what the feature reads by setting a variable.
 
 ```python
 import os
 
 
 def inject_config(app):
-    # setdefault: respect anything the product/.env already set; only fill gaps.
     app.config.setdefault("NOTES_PATH", os.getenv("NOTES_PATH", "notes"))
     app.config.setdefault("NOTES_PAGE_SIZE", int(os.getenv("NOTES_PAGE_SIZE", "20")))
-    # product:env writes TOML booleans as "true"/"false"; accept those and the
-    # usual spellings, like every other SPLENT feature does.
     app.config.setdefault(
         "NOTES_NAV",
         os.getenv("NOTES_NAV", "1").strip().lower() in ("1", "true", "yes", "on"),
     )
-    app.config.setdefault("NOTES_PLACEHOLDER", os.getenv("NOTES_PLACEHOLDER", ""))
 ```
+
+`setdefault` keeps whatever your product already set. Declare the same keys and defaults in the feature's `pyproject.toml`, as [Feature settings](/foundations/feature-settings) shows.
 
 {: .important }
 > Without `config.py`, variables read with `os.getenv()` are invisible to the framework. [`feature:inject-config`](/cli/feature/inject-config) generates it.
@@ -149,7 +150,7 @@ def index():
 
 ## `hooks.py`
 
-Registers template hook callbacks, the HTML this feature puts into named slots. `notes` adds its link to the sidebar signed-in users see.
+Registers template hook callbacks, the HTML this feature puts into named slots.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -163,15 +164,13 @@ def notes_sidebar_item():
 register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
 ```
 
-The slot must be one a template renders, such as `layout.authenticated_sidebar` or `layout.anonymous_sidebar` in the product's base template. A callback registered under a name no template renders shows nowhere.
-
-See [Template hooks](/foundations/extensibility/template-hooks).
+A callback under a name no template renders shows nowhere. See [Template hooks](/foundations/extensibility/template-hooks).
 
 ---
 
 ## `commands.py`
 
-CLI commands, run as `splent feature:<name> <command>`. `notes` ships two, and `splent feature:notes export-notes` runs the one below.
+Commands run as `splent feature:<name> <command>`, here `splent feature:notes export-notes`.
 
 ```python
 import click
@@ -189,7 +188,7 @@ def export_notes():
 cli_commands = [export_notes, purge_drafts]
 ```
 
-They run inside the active product's app context, so they reach its database directly.
+They run inside the selected product's app, so they reach its database directly.
 
 ---
 
@@ -207,7 +206,7 @@ def on_note_created(sender, note, **kwargs):
     ...  # count the note in today's report
 ```
 
-The framework imports `signals.py` when it loads the feature, so `__init__.py` does not. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
+The framework imports `signals.py` when it loads the feature. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
 
 ---
 
@@ -263,6 +262,6 @@ Alembic migrations of this feature only, tracked in its own `alembic_<feature>` 
 
 ## See also
 
-- [Directory structure](/foundations/feature-anatomy/directory-structure). The full file tree
-- [Architecture layers](/framework/architecture-layers). How services, repositories, and seeders work
-- [Extensibility](/foundations/extensibility). Hooks, refinement, service locator
+- [Directory structure](/foundations/feature-anatomy/directory-structure), the full file tree
+- [Architecture layers](/framework/architecture-layers), services, repositories and seeders
+- [Extensibility](/foundations/extensibility), hooks, refinement and the service locator
