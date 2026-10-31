@@ -10,10 +10,52 @@ nav_order: 7
 # product:derive
 {: .no_toc }
 
-Derives the product in one command. It checks that the configuration is valid, then resolves, configures, builds and starts the product, in development or in production. A product that does not pass the checks is never derived.
+## Table of contents
+{: .no_toc .text-delta }
 
-{: .warning }
-> The first run takes several minutes. It builds the web image, pulls `mariadb`, installs every feature, runs the migrations and starts the server. Later runs reuse Docker's cache and are much faster.
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+`product:derive` takes your product from its configuration to a running app in one command. It checks that the configuration is valid, then resolves, configures, builds and starts it, in development or in production. A product that fails the checks is never derived.
+
+```bash
+splent product:derive --dev
+```
+
+```
+  Deriving my_first_app (dev)
+
+  validate UVL configuration is satisfiable
+  contract no conflicts detected
+  refiners no collisions detected (0 refiners)
+  ports    no conflicts detected
+
+  sync     resolving feature symlinks...
+  ...
+  env      generating .env files
+  env      merging .env files
+  up       starting containers
+  run      launching application
+  ...
+
+  Product:  my_first_app
+  Env:      dev
+  Port:     5591 -> 5000
+
+  URL: http://localhost:5591
+
+  my_first_app (dev) derived successfully.
+```
+
+The first run takes several minutes, since it builds the web image, pulls MariaDB, installs every feature and runs the migrations. Later runs reuse Docker's cache.
+
+---
+
+## How a derivation runs
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 282" role="img" aria-labelledby="pdv-fig-title">
@@ -27,13 +69,14 @@ Derives the product in one command. It checks that the configuration is valid, t
   <text x="20" y="26" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">PRE-FLIGHT</text>
   <rect x="20" y="38" width="165" height="230" rx="12" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
   <g font-size="12.5" fill="var(--fg-strong)">
-    <text x="34" y="70">pyproject sanity</text>
-    <text x="34" y="108">SAT on the model</text>
-    <text x="34" y="146">contracts, refiners</text>
-    <text x="34" y="184">feature readiness</text>
-    <text x="34" y="240">ports</text>
+    <text x="34" y="66">pyproject sanity</text>
+    <text x="34" y="96">SAT on the model</text>
+    <text x="34" y="126">contracts, refiners</text>
+    <text x="34" y="156">params, frontend</text>
+    <text x="34" y="192">feature readiness</text>
+    <text x="34" y="246">ports</text>
   </g>
-  <text x="34" y="201" font-size="11" fill="var(--fg-muted)">with --prod only</text>
+  <text x="34" y="209" font-size="11" fill="var(--fg-muted)">with --prod only</text>
 
   <path d="M 187 153 H 199 V 70 H 211" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
   <path d="M 187 153 H 199 V 220 H 211" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
@@ -79,84 +122,59 @@ Derives the product in one command. It checks that the configuration is valid, t
 <figcaption>Each box on the right is a product command. A failed check or step stops the derivation.</figcaption>
 </figure>
 
----
-
-## Example
-
-```bash
-splent product:derive --dev
-```
-
-```
-  Deriving my_first_app (dev)
-
-  validate UVL configuration is satisfiable
-  contract no conflicts detected
-  refiners no collisions detected (0 refiners)
-  ports    no conflicts detected
-
-  sync     resolving feature symlinks...
-  ...
-  env      generating .env files
-  env      merging .env files
-  up       starting containers
-  run      launching application
-  ...
-
-  Product:  my_first_app
-  Env:      dev
-  Port:     5591 -> 5000
-
-  URL: http://localhost:5591
-
-  my_first_app (dev) derived successfully.
-```
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--dev` | Derive for development. |
-| `--prod` | Derive for production, with `product:resolve --prod`, `product:build` and `product:deploy --image <product>:latest`. |
-| `--skip-validate` | With `--dev` only: derive although pre-flight phases 1 and 2 fail (see [below](#deriving-past-a-failed-pre-flight)). Refused with `--prod`. |
-
-`--dev` or `--prod` is required.
-
----
-
-## What it does
-
-1. **Runs the pre-flight checks** (see [below](#pre-flight-checks)). Errors stop the derivation, warnings and info findings do not.
-2. **Checks the ports** (see [below](#port-check)).
-3. **Runs the pipeline** of the mode, one product command per step. A failed step prints `Derivation stopped: <command> failed.` and exits with that step's code.
-
 | Step | `--dev` | `--prod` |
 |------|---------|----------|
-| 1 | `product:resolve --dev --strict` links the base and `features_dev` features, cloning a pinned one that is not cached | `product:resolve --prod --strict` clones the pinned releases into the cache and links them |
-| 2 | `product:env --generate --all --dev` writes the `.env` files of the product and its features | [`product:build`](/cli/product/build) writes the bundle and builds the image, with its pre-flight skipped since the derive just ran it |
-| 3 | `product:env --merge --dev` merges them into the product's `.env` | [`product:deploy --image <product>:latest`](/cli/product/deploy#running-a-published-image) starts production on the image the build just made, even when the bundle names a published one |
+| 1 | `product:resolve --dev --strict` links the base and `features_dev` features | `product:resolve --prod --strict` clones the pinned releases into the cache and links them |
+| 2 | `product:env --generate --all --dev` writes the `.env` files | [`product:build`](/cli/product/build) writes the bundle and builds the image |
+| 3 | `product:env --merge --dev` merges them into the product's `.env` | [`product:deploy --image <product>:latest`](/cli/product/deploy#running-a-published-image) starts production on that image |
 | 4 | `product:up --dev` starts every stack | |
-| 5 | `product:run --dev` runs the entrypoint in the main container | |
-| 6 | `product:port` prints the ports and the URL | |
+| 5 | `product:run --dev` runs the entrypoint | |
+| 6 | `product:port` prints the URL | |
 
-`product:resolve` fails when a pinned feature cannot be cloned or an editable one is not found. In prod it comes before the build because the build [refuses releases that are not resolved](/cli/product/build#pre-flight-checks).
+A failed step prints `Derivation stopped: <command> failed.` and exits with that step's code. You can also run each step on its own.
 
-### Pre-flight checks
+---
+
+## Deriving for production
+
+```bash
+splent product:derive --prod
+```
+
+This rehearses a production deployment on your machine. It deploys the image the build just made, even when `deploy/.env` names a published one.
+
+---
+
+## Pre-flight checks
 {: #pre-flight-checks }
 
-| Phase | Checks | Runs |
-|-------|--------|------|
-| 0. pyproject sanity | No feature twice across `features`, `features_dev` and `features_prod`, consistent namespaces (`splent_io` against `splent-io`), and an SPL named by `[tool.splent].spl` or `[tool.splent.uvl]`. A failure here skips the other phases | Always |
-| 1. SAT | The selection of the mode (base plus `features_dev` or `features_prod`) satisfies the UVL model | Always |
-| 2. Contracts and refiners | No ERROR-level collision between the features' contracts (routes, blueprint names), then the product part of the [refinement phase](/cli/product/validate#phase-4-refinement) of `product:validate`, since colliding refiners would stop the app at boot | Always |
-| 3. Feature readiness | Every prod feature is versioned, and on PyPI or tagged on the forge | `--prod` |
+| Check | What it checks | Runs |
+|-------|----------------|------|
+| pyproject sanity | No feature twice across `features`, `features_dev` and `features_prod`, and an SPL model that can be found. A failure skips the other checks | Always |
+| SAT | The selection of the mode satisfies the UVL model | Always |
+| Contracts and refiners | No error-level collision between the features' contracts, and the product part of the [refinement phase](/cli/product/validate#phase-4-refinement) | Always |
+| Parameters and frontend | The errors of phases 6 and 7 of `product:validate` | Always |
+| Feature readiness | Every prod feature is versioned, and on PyPI or tagged on the forge | `--prod` |
 
-`splent product:validate` shows the same checks without deriving.
+Errors stop the derivation. Warnings do not. Run [`product:validate`](/cli/product/validate) to see the same checks in full without deriving.
 
-### Deriving past a failed pre-flight
+```
+  validate UVL configuration is NOT satisfiable
+           run 'splent product:validate' to inspect
+
+  Pre-flight checks failed. Fix the issues above before deriving.
+```
+
+---
+
+## Deriving past a failed pre-flight
 {: #deriving-past-a-failed-pre-flight }
 
-A product that needs a change of its line's model, before the model is published, fails the pre-flight, and up to CLI 1.44 the only way on was to run each step of the pipeline by hand. `--dev --skip-validate` derives it all the same: the checks run and print their findings, a warning says the product is not a valid product of its line as it stands, and the pipeline goes on. The port check still stops it. A production derivation is always a valid product, so `--prod --skip-validate` is refused. Check the change of the model first with [`product:validate --model`](/cli/product/validate#a-candidate-pyproject-or-model), and publish it before any release: the product's CI runs the same validation.
+```bash
+splent product:derive --dev --skip-validate
+```
+
+Use it to try a selection your line's model does not allow yet, before you publish the new model. The checks still run and print their findings, then a warning says the product is not valid as it stands, and the pipeline goes on.
 
 ```
   WARNING  --skip-validate: the checks above failed and the derivation goes on.
@@ -164,45 +182,72 @@ A product that needs a change of its line's model, before the model is published
            fix the selection or publish the model before any release, as its CI will refuse it.
 ```
 
-### Port check
-{: #port-check }
-
-When a port is taken by another container, the command lists the blocking containers, tags each as `dev` or `prod`, suggests a fix (such as `run 'splent product:down --prod' to stop the production deployment first`) and offers to stop and remove them. Declining stops the derivation.
-
-| Mode | Ports read from | Not a conflict |
-|------|-----------------|----------------|
-| `--dev` | The product's dev stacks | The product's own `<product>_dev` project and its feature projects, which Compose reuses, so re-deriving a running or half-derived product works |
-| `--prod` | `deploy/docker-compose.yml` with `deploy/.env`, or `docker/docker-compose.prod.yml` while the bundle does not exist | The product's own `<product>_deploy` project, which a redeploy replaces |
-
-With neither compose file the check prints `ports    no compose file yet, product:build will generate it` and moves on.
+The port check still stops it. `--prod --skip-validate` is refused, since a production derivation is always a valid product. Check the new model with [`product:validate --model`](/cli/product/validate#a-candidate-pyproject-or-model) and publish it before any release.
 
 ---
 
-## Special cases
+## Freeing a busy port
+{: #port-check }
 
-- **A failed pre-flight.**
-  ```
-    validate UVL configuration is NOT satisfiable
-             run 'splent product:validate' to inspect
+When a port is taken by another container, the command lists the containers that block it, tags each as `dev` or `prod`, and offers to stop and remove them. Declining stops the derivation.
 
-    Pre-flight checks failed. Fix the issues above before deriving.
-  ```
-- **Colliding refiners.** One line per conflict, with its code.
-  ```
-    refiners [attribute-twice] splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
-             run 'splent product:validate' to inspect
-  ```
-  A refinement declaration the boot would reject prints `  refiners <error>` the same way.
-- **A feature with no local copy** is not checked, and named in `  refiners not checked, no local copy of <names>`, which does not stop the derivation.
-- **The refiner check crashes.** It prints `  refiners check crashed: <error>` and the derivation stops.
+```
+  ports    1 conflict(s) found:
+           port  5591 <- my_first_app/my_first_app_web  (blocked by: my_first_app_web_deploy (prod))
+           run 'splent product:down --prod' to stop the production deployment first
+
+  Stop and remove the conflicting containers? [y/N]:
+```
+
+Your product's own containers never count as a conflict, so you can derive again a product that is running or was derived halfway.
+
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--dev` | Derive for development |
+| `--prod` | Derive for production |
+| `--skip-validate` | With `--dev` only, derive although the pre-flight checks fail |
+
+`--dev` or `--prod` is required.
+
+### Ports checked
+
+| Mode | Ports read from | Not a conflict |
+|------|-----------------|----------------|
+| `--dev` | The compose files of the product and its features, with the product's `.env` | The product's `<product>_dev` project and its feature projects |
+| `--prod` | `deploy/docker-compose.yml` with `deploy/.env`, or `docker/docker-compose.prod.yml` before the bundle exists | The product's `<product>_deploy` project |
+
+With neither compose file, the check prints `ports    no compose file yet, product:build will generate it` and moves on.
+
+### Pre-flight messages
+
+| Message | Meaning |
+|---------|---------|
+| `pyproject duplicate '<feature>': ...` | A feature is listed twice |
+| `pyproject SPL '<name>' has no model available` | The model is not on disk and cannot be fetched. See [`spl:pin`](/cli/spl/pin) |
+| `contract [<field>] <message>` | Two features' contracts collide |
+| `refiners [<code>] <message>` | Two refiners collide, with what to do |
+| `params   <error>` | A value does not fit its feature's schema |
+| `frontend [<code>] <message>` | A bundle does not fit the page |
+| `refiners not checked, no local copy of <names>` | A warning. The derivation goes on |
+| `<check> crashed: <error>` | The checker failed, and the derivation stops |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`) with `pyproject.toml` and a `docker/` directory.
 - Docker.
-- The product's SPL model, in a working copy (`splent_spl_<name>/`), in the cache (`.splent_cache/spls/`), or pinned by DOI in `[tool.splent.spl_model]`, from which the pre-flight downloads it (see [`spl:pin`](/cli/spl/pin)). `[tool.splent.uvl]` is accepted too.
+- The product's SPL model, in a working copy, in the cache, or pinned by DOI in `[tool.splent.spl_model]` so the pre-flight can download it.
+
+---
 
 ## See also
 
 - [`product:validate`](/cli/product/validate) runs the checks without deriving.
-- Each step can be run on its own for finer control.
+- [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy) are the production steps.
