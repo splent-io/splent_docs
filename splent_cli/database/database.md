@@ -22,6 +22,7 @@ Commands for the active product's database. Each feature owns its Alembic migrat
 | [`db:dump`](/cli/database/dump) | Writes a SQL dump |
 | [`db:seed`](/cli/database/seed) | Fills the database from the seeders |
 | [`db:restore`](/cli/database/restore) | Loads a SQL dump |
+| [`storage:migrate`](/cli/database/storage-migrate) | Moves the features' files of an older layout into their own folders |
 
 `db:migrate`, `db:upgrade`, `db:reset` and `db:seed` visit the features in the UVL dependency order that [`feature:order`](/cli/feature/order) shows.
 
