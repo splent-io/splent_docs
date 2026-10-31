@@ -10,9 +10,6 @@ nav_order: 5
 # Validation guardrails
 {: .no_toc }
 
-The framework checks refinement declarations, and the collisions between refiners, every time the app starts. The CLI runs the same rules before that, so an invalid or colliding refinement never reaches a running product.
-{: .fs-4 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,7 +19,23 @@ The framework checks refinement declarations, and the collisions between refiner
 
 ---
 
-## One set of rules, three places
+## Introduction
+
+The framework checks refinement declarations, and the collisions between refiners, every time your app starts. The CLI runs the same rules earlier, so an invalid or colliding refinement never reaches a running product.
+
+```bash
+splent product:validate --only refinement
+```
+
+```
+  4. Refinement  (refiners, splent product:validate --only refinement)
+     ✅ No collisions between the refiners of this product (1 refiner)
+```
+
+---
+
+## Where the rules run
+{: #one-set-of-rules-three-places }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 206" role="img" aria-labelledby="val-fig-title">
@@ -59,78 +72,70 @@ The framework checks refinement declarations, and the collisions between refiner
 <figcaption>The boot reads the live classes, <code>product:validate</code> the same facts statically, so both reach the same verdict.</figcaption>
 </figure>
 
-| Where | When | What happens on a collision |
-|-------|------|-----------------------------|
-| [`feature:refine`](/cli/feature/refine) | While you configure a refiner | Refiners are not offered as a base, and a target another refiner overrides is shown as taken |
-| [`product:validate`](/cli/product/validate) | Before boot, and in the pre-flight of `product:derive` and `product:build` | Phase 4 fails the product. Two refiners the UVL allows together that collide get a warning with the `!(a & b)` constraint to add |
-| The boot | When the product starts | One `FeatureError` listing every collision, in strict and non-strict mode alike |
+| Where | When | On a collision |
+|-------|------|----------------|
+| [`feature:refine`](/cli/feature/refine) | While you configure a refiner | A taken target is shown as taken, and a refiner is not offered as a base |
+| [`product:validate`](/cli/product/validate) | Before boot, and before `product:derive` and `product:build` | Phase 4 fails the product |
+| The boot | When the product starts | One `FeatureError` lists every collision, and the app does not start |
 
 ---
 
-## Startup validation
+## What a declaration must respect
+{: #startup-validation }
 
-At startup, `FeatureManager` reads `[tool.splent.contract.extensible]` from every base feature and `[tool.splent.refinement]` from every refiner, and `validate_refinements()` (`refinement/validator.py`) checks them. Each error starts with the refiner's name.
+Each refiner may only touch what its base declares extensible in `[tool.splent.contract.extensible]`. If a rule fails, the app stops with `Refinement validation failed:` and every error.
 
-| Rule | Error message |
-|------|---------------|
-| The base feature is in the product | `"<refiner>: refines 'shop' but it is not declared in the product."` |
-| An override targets an extensible service, template or hook | `"<refiner>: overrides service 'X' from shop, but shop does not declare it as extensible."` |
-| An extended model is declared extensible | `"<refiner>: extends model 'X' from shop, but shop does not declare it as extensible."` |
-| Added routes target a base with `routes = true` | `"<refiner>: adds routes to blueprint 'x_bp' from shop, but shop does not declare routes as extensible."` |
-
-If any rule fails, the app does not start. The `FeatureError` begins `Refinement validation failed:` and lists every error, before any collision is reported. Model extensions are **additive**, unlike overrides, so several refiners may add their own columns to one extensible model as long as the names do not collide.
+| Rule | Error |
+|------|-------|
+| The base is in the product | `<refiner>: refines 'shop' but it is not declared in the product.` |
+| An overridden service, template or hook is extensible | `<refiner>: overrides service 'X' from shop, but shop does not declare it as extensible.` |
+| An extended model is extensible | `<refiner>: extends model 'X' from shop, but shop does not declare it as extensible.` |
+| Added routes target a base with `routes = true` | `<refiner>: adds routes to blueprint 'x_bp' from shop, but shop does not declare routes as extensible.` |
 
 ---
 
 ## Collisions between refiners
+{: #collisions-between-refiners }
 
-Once the declarations are valid, and before any feature loads, `FeatureManager` collects what each refiner declares and brings (the imported mixin classes, the base model classes, the `templates/` folders found through each package) and calls `find_conflicts`.
-
-| Code | Collision | Fix the message suggests |
-|------|-----------|--------------------------|
-| `chain` | A refiner refines a feature that is itself a refiner | Refine the original base directly |
-| `duplicate-override` | Two refiners override the same template path or service name anywhere in the product, or the same hook slot among the refiners of one base | Keep the override in one of them, or `!(a & b)` in the UVL |
-| `attribute-twice` | Two refiners of one base add an attribute with the same name to the same model, or two columns that map to the same table column | Rename it in one mixin, or `!(a & b)` in the UVL |
-| `shadows-base` | A refiner adds an attribute its base model defines. Only a method, property, classmethod or staticmethod marked with `@typing.override` may, and never over a column or relationship | Rename it, or mark the method with `@typing.override` |
-| `undeclared-template` | A refiner ships a template its base also ships, without declaring it in `overrides.templates` | Declare it, or rename or remove the file |
-| `missing-template` | A refiner declares a template override it does not ship | Add the file, or remove the declaration |
-| `duplicate-route` | A route added through `extends.routes` repeats a URL of the base blueprint or of another refiner for an overlapping HTTP method, found when the blueprint is registered | Give the route another URL |
+Once the declarations are valid, and before any feature loads, the framework compares what every refiner declares and brings.
 
 ```
 The refiners of this product collide, so it cannot start.
   - splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
 ```
 
-The same checks run again as each piece is applied, for what the declarations do not show. A collision found while applying a mixin (from a `refine_model` call nobody declared, which also logs a WARNING asking to declare it), two different definitions of one attribute in one refiner, and a `refine_service` or `replace_template_hook` call without its declaration all stop startup with the same wording. See [Refinement](/foundations/extensibility/refinement).
+| Code | Collision | Fix |
+|------|-----------|-----|
+| `chain` | A refiner refines another refiner | Refine the original base |
+| `duplicate-override` | Two refiners override the same template or service, or the same slot of one base | Keep it in one, or `!(a & b)` in the UVL |
+| `attribute-twice` | Two refiners add the same attribute, or the same table column, to one model | Rename it in one mixin, or `!(a & b)` |
+| `shadows-base` | A refiner adds an attribute its base model defines | Rename it, or mark a method with `@typing.override` |
+| `undeclared-template` | A refiner ships a template its base ships, without declaring it | Declare it, or rename the file |
+| `missing-template` | A refiner declares a template override it does not ship | Add the file, or drop the declaration |
+| `duplicate-route` | An added route repeats a URL for the same method | Give the route another URL |
+
+The same checks run again as each piece is applied, so an undeclared `refine_service` or `replace_template_hook` call stops startup with the same wording.
 
 ---
 
-## CLI validation
+## Checking before boot
+{: #cli-validation }
 
-```bash
-splent product:validate --only refinement
-```
-
-Phase 4 of [`product:validate`](/cli/product/validate) runs the declaration rules and every collision rule on the product's features without importing any of them. Declarations come from each feature's `pyproject.toml` (the working copy, or the snapshot of the pinned version), mixin and model attributes from reading the source, and template files from walking `templates/`. Any error fails the product. It also checks the whole SPL, and warns about each pair of refiners that collide and that the UVL model allows in one product.
+Phase 4 of [`product:validate`](/cli/product/validate#phase-4-refinement) runs every rule without importing any feature. It reads declarations from each `pyproject.toml`, mixin attributes from the source, and templates from `templates/`. It also checks the whole SPL, and warns about each pair of colliding refiners the UVL allows together.
 
 ```
-  4. Refinement  (refiners, splent product:validate --only refinement)
-     ✅ No collisions between the refiners of this product (1 refiner)
      ⚠️  The UVL model allows collections and sales in one product, and they collide. Add !(collections & sales) to its constraints.
-         splent_feature_collections and splent_feature_sales both add collection_id to the model Item of splent_feature_shop. Rename it in one of the mixins, or declare them incompatible in the UVL with !(collections & sales).
 ```
 
-`product:derive` and `product:build` run the product part in their pre-flight, so colliding refiners stop a derivation before anything is built.
+[`feature:xray --validate`](/cli/feature/xray) runs the declaration rules without Flask, but not the collision rules.
 
-Reading the source makes two assumptions. A class body is read as if every branch of an `if` in it ran, so an attribute a mixin adds only under a runtime condition can be reported as a collision the boot would not see. A decorator it does not know is taken to keep the `@typing.override` mark, as `functools.wraps` does. The boot still checks the live classes.
+{: .note }
+> Reading the source assumes every branch of an `if` in a class body runs, and that an unknown decorator keeps the `@typing.override` mark. The boot still checks the live classes.
 
-```bash
-splent feature:xray --validate
-```
+---
 
-Runs the declaration rules without starting Flask. It does not check collisions, which is what [`product:validate --only refinement`](/cli/product/validate#phase-4-refinement) is for.
-
-### Visualising refinements
+## Seeing who refines what
+{: #visualising-refinements }
 
 ```bash
 splent feature:xray
@@ -141,18 +146,14 @@ splent feature:xray
        service: NotesService  ← overridden by splent_feature_notes_tags
          model: Notes  ← extended by splent_feature_notes_tags
           hook: notes.create.form_extra  ← splent_feature_notes_tags
-          hook: notes.index.before_list  ← splent_feature_notes_tags
-          hook: notes.index.note_extra  ← splent_feature_notes_tags
 ```
 
-`--full` shows every extensible point, not just the active connections.
+`--full` shows every extensible point, not only the ones in use.
 
 ---
 
 ## See also
 
-- [Extension points](/foundations/extensibility/extension-points). Declaring what can be overridden
-- [Refinement](/foundations/extensibility/refinement). The override mechanism
-- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose). Choosing the lightest mechanism
-- [`feature:xray`](/cli/feature/xray). Visualise refinements
-- [`product:validate`](/cli/product/validate). Full product validation
+- [Extension points](/foundations/extensibility/extension-points), declaring what can be overridden
+- [Refinement](/foundations/extensibility/refinement), the override mechanism
+- [`product:validate`](/cli/product/validate), the full product validation
