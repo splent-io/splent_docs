@@ -32,6 +32,9 @@ VOLATILE = [
     # Python 3.13.15: the patch level comes from whichever python:3.13 image
     # the host has cached, so the docs and the run may legitimately differ
     (re.compile(r"(\bPython\s+\d+\.\d+)\.\d+\b"), r"\1.<patch>"),
+    # splent-io/splent_feature_auth@v1.27.0: the catalog's latest release,
+    # which moves with every release and is not what a tutorial teaches
+    (re.compile(r"(\bsplent_feature_[a-z0-9_]+)@v\d+\.\d+\.\d+\b"), r"\1@v<version>"),
     # git shas, image ids, fingerprints: hex with at least one digit and letter
     (re.compile(r"(?<![0-9A-Za-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,64}(?![0-9A-Za-z])"), "<hex>"),
 ]

@@ -23,3 +23,10 @@ def test_version_block_matches_across_patch_levels():
     expected = "  Python         3.13.16\n  Product        (not selected)\n"
     output = "  Python         3.13.15\n  Product        (not selected)\n"
     assert match.check(expected, output) is None
+
+
+def test_a_features_released_version_is_volatile():
+    docs = match.normalise("  splent-io/splent_feature_auth@v1.19.4")
+    run = match.normalise("  splent-io/splent_feature_auth@v1.27.0")
+    assert docs == run == "splent-io/splent_feature_auth@v<version>"
+
