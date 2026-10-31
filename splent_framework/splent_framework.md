@@ -83,6 +83,7 @@ Each subsystem belongs to one manager class. The pipeline in `create_splent_app(
 splent_framework/
 ├── app_factory.py                 create_splent_app, _PIPELINE
 ├── db.py                          SQLAlchemy singleton (db)
+├── optional.py                    optional_module, optional_attr
 ├── managers/
 │   ├── config_manager.py          ConfigManager, resolve_config_name
 │   ├── migration_manager.py       MigrationManager
@@ -137,9 +138,21 @@ splent_framework/
 ├── tasks/
 │   ├── registry.py                task, TaskSpec
 │   ├── dispatch.py                enqueue, get_run, wait, TaskSettings
-│   ├── runs.py                    TaskRun and its statuses
+│   ├── runs.py                    TaskRun, its statuses, report_progress, reporting
 │   ├── backends.py                the sync, thread and rq executors
 │   └── worker.py                  python -m splent_framework.tasks.worker
+├── storage/
+│   └── __init__.py                feature_storage, register_storage_move, /files/<feature>/...
+├── cache/
+│   └── __init__.py                feature_cache
+├── fetch/
+│   └── __init__.py                fetch, Fetched, FetchError
+├── api/
+│   └── __init__.py                Problem, paginate, page_answer, conditional, accepted, deprecate
+├── ratelimit/
+│   └── __init__.py                SharedThrottle, rate_limited, use_table, client_ip
+├── guard/
+│   └── __init__.py                form_guard, Refused
 ├── keys/
 │   └── __init__.py                purpose_key, serializer, KeyRing (SPLENT_DERIVED_KEYS)
 ├── params/
@@ -153,7 +166,23 @@ splent_framework/
 ├── layout/
 │   └── shells.py                  shell (the layout a page extends, by shell)
 ├── search/
-│   └── search_registry.py         register_search_source, get_search_sources
+│   ├── search_registry.py         register_search_source, register_search_field, resolve_search_hits
+│   └── schema.py                  text, keyword, nested..., register_search_facet, register_search_sort
+├── ui/
+│   ├── __init__.py                the page script in layout.scripts
+│   └── static/splent-ui.js        data-confirm, data-copy, data-reveal, data-busy, SPLENT.fetch/json/notify
+├── site/
+│   └── __init__.py                site_name, site_timezone, local_now, local_today
+├── urls/
+│   └── __init__.py                site_root, external_url_for, has_endpoint, safe_next_url
+├── roles/
+│   └── __init__.py                PANEL_ROLES, ADMIN_ROLES
+├── content/
+│   └── __init__.py                unique_slug, public_or_preview
+├── pages/
+│   └── __init__.py                page_of, pager
+├── sitemap/
+│   └── __init__.py                register_sitemap, /sitemap.xml
 ├── assets/
 │   └── asset_registry.py          register_asset, get_assets (per shell)
 ├── i18n/
@@ -172,9 +201,9 @@ splent_framework/
 │   ├── path_utils.py              PathUtils, protected_uploads_dir
 │   ├── pyproject_reader.py        PyprojectReader
 │   ├── feature_utils.py           get_features_from_pyproject
-│   ├── form_helpers.py            form_success, form_error
+│   ├── form_helpers.py            form_success, form_error, form_int
 │   ├── app_loader.py              get_create_app_in_testing_mode
-│   ├── text.py                    slugify
+│   ├── text.py                    slugify, summary (the summary filter)
 │   └── uvl_resolver.py            resolve_product_uvl (finds the SPL model on disk)
 ├── translations/                  the framework's own catalog (es), for the pages it draws
 ├── configuration/
@@ -261,12 +290,20 @@ splent_framework/
 | [Feature loading](/framework/feature-loading) | `FeatureManager`, `FeatureLoader`, `FeatureLoadOrderResolver`, `FeatureRef` |
 | [Architecture layers](/framework/architecture-layers) | `BaseBlueprint`, `BaseRepository`, `BaseService`, `BaseSeeder` |
 | [Database](/framework/database) | `db` singleton, `MigrationManager`, `splent_migrations` table |
-| [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars` |
+| [Template system](/framework/template-system) | `JinjaManager`, template hooks, `inject_context_vars`, the page script (`data-confirm`, `SPLENT.json`, `SPLENT.notify`) |
 | [Signals](/framework/signals) | `define_signal`, `connect_signal`, the signal registry, `product:signals` |
 | [Internationalization (i18n)](/framework/i18n) | `LocaleManager`, per-feature translations, Flask-Babel integration |
 | [Access control](/framework/access-control) | `role_required`, `has_role`, `register_access_policy`, the panel role conventions, file access resolvers |
 | [Menus and shells](/framework/menus-and-shells) | `register_menu_item`, the menus a shell draws, `shell()`, assets per shell, `csp_nonce()` |
 | [Audit and reports](/framework/audit-and-reports) | `record_event`, `report_degraded`, `request_id`, readiness listeners |
-| [Background tasks](/framework/tasks) | `@task`, `enqueue`, `TASKS_MODE`, the rq worker |
+| [Background tasks](/framework/tasks) | `@task`, `enqueue`, `TASKS_MODE`, the rq worker, `report_progress` |
+| [Storage](/framework/storage) | `feature_storage`, public and private files, scratch folders, locks, `storage:migrate` |
+| [HTTP APIs](/framework/http-apis) | problem+json errors, `paginate`, `conditional`, `accepted`, `deprecate` |
+| [Rate limits and forms](/framework/rate-limits-and-forms) | `SharedThrottle`, `rate_limited`, `form_guard` |
+| [The site](/framework/site) | `site_name`, `local_now`, `external_url_for`, `safe_next_url`, `optional_module`, the role groups |
+| [Content helpers](/framework/content) | `unique_slug`, `public_or_preview`, `page_of` and `pager`, the sitemap, `summary`, `form_int` |
+| [Cache](/framework/cache) | `feature_cache`, Redis or memory |
+| [Fetching URLs](/framework/fetch) | `fetch`, reading an address someone typed without reaching the server's network |
+| [Search](/framework/search) | `register_search_source`, fields, facets and sorts |
 | [Theme system](/framework/theme-system) | The public and admin shells, the order of stylesheets, design tokens, skins |
 | [Testing](/contributing/testing-the-framework) | pytest fixtures, test client, DB isolation |
