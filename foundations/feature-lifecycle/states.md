@@ -6,12 +6,8 @@ grand_parent: Foundations
 permalink: /foundations/feature-lifecycle/states
 nav_order: 1
 ---
-
 # Feature states
 {: .no_toc }
-
-Each state is a checkpoint in a feature's integration with a product, from code on disk to routes the app serves.
-{: .fs-4 .fw-300 }
 
 <details open markdown="block">
   <summary>Table of contents</summary>
@@ -22,7 +18,13 @@ Each state is a checkpoint in a feature's integration with a product, from code 
 
 ---
 
-## State machine
+## Introduction
+
+Each state is a checkpoint in a feature's integration with your product, from code on disk to routes the app serves. `feature:status` shows where each feature stands.
+
+```bash
+splent feature:status
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 454" role="img" aria-labelledby="fst-fig-title">
@@ -68,33 +70,27 @@ Each state is a checkpoint in a feature's integration with a product, from code 
 <figcaption>Forward moves on the right, the commands that undo them on the left. A feature without a <code>migrations/</code> directory can become active from any earlier state.</figcaption>
 </figure>
 
-`feature:discard` and `feature:delete` only remove files, the working copy and one cache snapshot. Neither touches a product's `pyproject.toml`. Undeclaring is `feature:remove`. `feature:detach` keeps the declaration and drops its version, so the entry becomes editable.
-
----
-
-## absent
-
-The feature is not in the workspace. No cache entry, no product reference.
-
 ---
 
 ## cached
+{: #cached }
 
-The feature's code is on disk and no product declares it. An editable working copy lives at the workspace root (`<workspace>/<name>/`), and a versioned snapshot in `.splent_cache/features/<namespace>/<name>@<version>/`.
+The code is on disk and no product declares it. A working copy lives at the workspace root, and a snapshot in `.splent_cache/features/<namespace>/<name>@<version>/`.
 
 | Reached by | Gives |
 |------------|-------|
 | `splent feature:create <ns>/<name>` | A working copy at the workspace root |
 | `splent feature:clone <ns>/<name>@<version>` | A snapshot in the cache |
-| `splent feature:fork <name>` | A snapshot in the cache, made writable |
+| `splent feature:fork <name>` | A fork on the forge, cloned into the cache and made writable |
 
-Left by `splent feature:discard <name>` (the working copy) and `splent feature:delete <ns>/<name> <version>` (one snapshot), which delete files and nothing else.
+`feature:discard <name>` deletes the working copy, and `feature:delete <ns>/<name> <version>` one snapshot. Neither touches a product.
 
 ---
 
 ## declared
+{: #declared }
 
-The feature is in the product's `pyproject.toml` and a symlink exists under `features/`. Nothing is installed or imported yet, and the manifest records `state: declared`.
+The feature is in your `pyproject.toml` with a symlink under `features/`. Nothing is installed yet.
 
 | Reached by | Note |
 |------------|------|
@@ -103,51 +99,47 @@ The feature is in the product's `pyproject.toml` and a symlink exists under `fea
 | `splent feature:install` | Clones and declares in one step |
 | `splent product:resolve` | Gives every declared feature at least this state |
 
-Reversed by `feature:remove`, back to *cached*, and by `feature:detach`, which returns the snapshot to *cached* and leaves the entry in `pyproject.toml` without its version, as an editable declaration.
+`feature:remove` takes it back to cached. `feature:detach` does too, and leaves the entry without its version, as an editable declaration.
 
 ---
 
 ## installed
+{: #installed }
 
-The feature's package and its dependencies are installed, so models, services and forms import. No Flask app context exists yet.
-
-Reached through the `00_install_features.sh` startup script (`pip install -e`) or a manual `pip install -e .`. `product:resolve` does not reach it. It clones and links the features and records them as *declared*, and the install happens when the product's container starts.
+The package and its dependencies are installed, so its code imports. The `00_install_features.sh` startup script reaches it with `pip install -e` when the product's container starts. `product:resolve` only links features and records them as declared.
 
 ---
 
 ## migrated
+{: #migrated }
 
-The feature's schema is applied, and every model has its table.
+The feature's tables exist. `db:upgrade`, `db:reset` and the `04_handle_migrations.sh` startup script reach it. `db:migrate` does not, since it only writes a revision file.
 
-Reached by `splent db:upgrade`, `splent db:reset` (drops every table and applies again) and the `04_handle_migrations.sh` startup script, which runs `splent db:upgrade`. `splent db:migrate` does not reach it, since it only writes a revision file.
-
-A feature can go straight from *declared* to *migrated*. A feature added to a running product is installed in the container without the manifest recording *installed*, and a successful `db:upgrade` proves it imports. `db:upgrade` also records a linked feature without a `migrations/` directory as *migrated*, since it has nothing to apply.
-
-Reversed by `splent db:rollback`, back to *installed*.
+A feature can go straight from declared to migrated, since a successful `db:upgrade` proves it imports. A feature without a `migrations/` directory is recorded as migrated too. `db:rollback` takes it back to installed.
 
 {: .warning }
-Removing a *migrated* feature needs `splent db:rollback <feature> --steps 999` first. `feature:remove` and `feature:detach` refuse in that state and accept `--force`. `feature:upgrade` does not refuse, it checks that the new version continues the migration history. See [State guards](/foundations/feature-lifecycle/state-guards).
+> To remove a migrated feature, roll it back first with `splent db:rollback <feature> --steps 999`. `feature:remove` and `feature:detach` refuse until then, unless you pass `--force`. See [State guards](/foundations/feature-lifecycle/state-guards).
 
 ---
 
 ## active
+{: #active }
 
-The feature runs inside Flask, with its blueprints registered, its routes served and its templates and hooks connected. It is the only state users can observe.
+The feature runs inside Flask, with its blueprints registered, its routes served and its hooks connected. It is the only state users can see.
 
-`FeatureManager(app).register_features()` advances each feature at start. A feature that ships migrations becomes *active* only once it is *migrated*. A feature without a `migrations/` directory can become *active* from any earlier state.
+The app advances each feature when it starts. A feature with migrations becomes active only once migrated, and one without migrations from any earlier state.
 
 ---
 
 ## disabled
-
-Meant for a feature that is installed, and possibly migrated, but not activated, for gradual rollout or feature flags.
+{: #disabled }
 
 {: .warning }
-`disabled` is reserved. The manifest accepts it, but no command sets it, and `FeatureManager` loads every feature declared in `pyproject.toml` whatever its recorded state. To keep a feature out of a product, remove it from `pyproject.toml`, or move it to `features_dev` or `features_prod`.
+> `disabled` is reserved. The manifest accepts it, but no command sets it, and the app loads every declared feature whatever its recorded state. To keep a feature out of a product, remove it from `pyproject.toml`, or move it to `features_dev` or `features_prod`.
 
 ---
 
 ## See also
 
-- [State guards](/foundations/feature-lifecycle/state-guards). Blocked operations and automatic transitions
-- [Feature state](/foundations/sources-of-truth/feature-state). The manifest's format and when it changes
+- [State guards](/foundations/feature-lifecycle/state-guards), blocked operations and automatic transitions
+- [Feature state](/foundations/sources-of-truth/feature-state), the manifest's format

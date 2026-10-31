@@ -9,7 +9,7 @@ nav_order: 1
 
 # Feature lifecycle
 
-A feature goes through explicit states, from code on disk to a running part of the app. CLI commands, the container's startup scripts and the Flask application factory move it forward, and `splent.manifest.json` records where it stands.
+A feature goes through explicit states, from code on disk to a running part of your app. CLI commands, the container's startup scripts and the app itself move it forward, and `splent.manifest.json` records where it stands.
 
 ```
 (absent) → [cached] → [declared] → [installed] → [migrated] → [active]
@@ -22,7 +22,7 @@ A feature goes through explicit states, from code on disk to a running part of t
 | Persistence | migrated | The database schema (Alembic) | `db:upgrade`, `db:reset` |
 | Runtime | active, disabled | The Flask app, its blueprints | `FeatureManager.register_features()` |
 
-- [States](/foundations/feature-lifecycle/states). What each state means and how to reach it
-- [State guards](/foundations/feature-lifecycle/state-guards). Blocked operations and automatic transitions
-- [Signals](/foundations/feature-lifecycle/signals). Decoupling features through business events
-- [Manifest](/foundations/feature-lifecycle/manifest). How `splent.manifest.json` is inspected and kept clean
+- [States](/foundations/feature-lifecycle/states), what each state means and how to reach it
+- [State guards](/foundations/feature-lifecycle/state-guards), blocked operations and automatic transitions
+- [Signals](/foundations/feature-lifecycle/signals), decoupling features through business events
+- [Manifest](/foundations/feature-lifecycle/manifest), inspecting `splent.manifest.json` and keeping it clean
