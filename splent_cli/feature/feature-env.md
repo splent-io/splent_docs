@@ -10,38 +10,54 @@ nav_order: 6
 # feature:env
 {: .no_toc }
 
-Shows or creates the `.env` in a feature's `docker/` directory, for a feature the selected product declares. It reaches the feature through its symlink under `<product>/features/`, so it works on the copy the product runs, editable or pinned.
+## Introduction
+
+`feature:env` shows or creates the `.env` in a feature's `docker/` folder. It works on the copy the product runs, editable or pinned, through the product's symlink.
+
+```bash
+splent feature:env splent-io/splent_feature_notes --dev
+```
+
+```
+📍 Feature: splent-io/splent_feature_notes@v1.2.0
+🔗 Symlink: /workspace/my_first_app/features/splent_io/splent_feature_notes@v1.2.0 → /workspace/.splent_cache/features/splent_io/splent_feature_notes@v1.2.0
+🧾 Env file: (not created)
+```
+
+Write the feature as the product's `pyproject.toml` writes it, namespace included. The match is on the start of each entry.
 
 ---
 
-## Example
+## Creating the .env
 
 ```bash
-splent feature:env splent-io/splent_feature_notes
 splent feature:env splent-io/splent_feature_notes --generate --dev
 ```
 
-Pass the feature as the product's `pyproject.toml` writes it, namespace included. The name is matched against the beginning of each entry, so a bare `splent_feature_notes` matches only an entry written without a namespace.
+```
+📄 Created splent-io/splent_feature_notes@v1.2.0/docker/.env from .env.dev.example
+```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--generate` | Create `docker/.env`. Without it the command prints the entry, the symlink and the `.env` path. |
-| `--dev` | Use the development features and template. |
-| `--prod` | Use the production features and template. |
-
-Without `--dev` or `--prod` it uses `SPLENT_ENV`, and stops when that is not set either, also when only showing the paths.
+It copies `docker/.env.<env>.example`, or `docker/.env.example` when there is none for that environment. An existing `.env` is never overwritten.
 
 ---
 
-## What it does
+## Reference
 
-1. Finds the feature's entry in the product's `pyproject.toml`, version included.
-2. Resolves its symlink in `<product>/features/<namespace>/`.
-3. With `--generate`, copies `docker/.env.<env>.example` to `docker/.env`, or `docker/.env.example` when there is no file for that environment. An existing `docker/.env` is never overwritten.
+| Option | Description |
+|--------|-------------|
+| `--generate` | Create `docker/.env`. Without it, only print the paths |
+| `--dev` | Use the development features lists and template |
+| `--prod` | Use the production features lists and template |
+
+Without `--dev` or `--prod` the command uses `SPLENT_ENV`, and stops when that is unset too. It exits 1 when the feature is not declared, has no symlink (run [`product:resolve`](/cli/product/resolve)) or has no `docker/` folder.
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`) that declares and links the feature.
-- A `docker/` directory in the feature.
+
+## See also
+
+- [`product:env`](/cli/product/env) builds the product's `.env` from its features.

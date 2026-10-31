@@ -10,65 +10,78 @@ nav_order: 9
 # feature:translate
 {: .no_toc }
 
-Extracts, initializes and compiles the translations of one feature, or of every feature of the active product, with `pybabel`. Only editable features are translated. A feature named need not be declared by the product: its working copy at the workspace root is translated, with no product selected at all.
+## Introduction
 
----
-
-## Example
-
-The usual flow for a new locale.
+`feature:translate` extracts, creates and compiles a feature's translations with `pybabel`. They live in the feature's own `translations/` folder, so they travel with it to every product. Run it after you wrap new strings in `_()`.
 
 ```bash
-# 1. Extract all translatable strings
-splent feature:translate notes --extract
-
-# 2. Create the locale (or update if it already exists)
-splent feature:translate notes --init es
-
-# 3. Edit the .po file with translations
-#    src/splent_io/splent_feature_notes/translations/es/LC_MESSAGES/messages.po
-
-# 4. Compile to .mo for runtime use
-splent feature:translate notes --compile
+splent feature:translate notes --extract --init es --compile
 ```
 
-The flags combine, as in `splent feature:translate notes --extract --init es --compile`, and without a feature they apply to every feature. After adding strings to the code, run `--extract` and then `--init <locale>` again to merge them into the existing `.po` files, keeping the translations you have.
+```
+  splent_feature_notes: extracted to messages.pot
+  splent_feature_notes: es initialized
+  splent_feature_notes: compiled
+```
 
-## Options
-
-| Argument / Option | Description |
-|-------------------|-------------|
-| `<feature>` | Optional. One feature, by short name (`notes`), package name (`splent_feature_notes`) or `<namespace>/splent_feature_notes`. An `@<version>` suffix is ignored, and only the exact name matches (`notes` does not also take `notes_tags`). A feature the active product does not declare is taken from its working copy at the workspace root, whose namespace a `<namespace>/` given must be (CLI 1.49 and later). Without it, every feature in the product's `pyproject.toml`. |
-| `--extract` | Extract the translatable strings of the Python and Jinja2 files into `translations/messages.pot`. |
-| `--init LOCALE` | Create `translations/<locale>/LC_MESSAGES/messages.po` from the `.pot`, or merge new strings into an existing one with `pybabel update`. |
-| `--compile` | Compile every `.po` file into the `.mo` file Flask-Babel reads at runtime. |
-
-At least one of `--extract`, `--init` or `--compile` is required.
+`--extract` collects the strings of the Python files and templates into `messages.pot`. `--init es` creates `translations/es/LC_MESSAGES/messages.po`, which you translate. `--compile` turns it into the `.mo` Flask-Babel reads. The three always run in that order.
 
 ---
 
-## What it does
+## Adding new strings to a locale
 
-For each feature it targets, the command runs these steps.
+```bash
+splent feature:translate notes --extract --init es
+```
 
-1. **Finds the feature.** Among the features the product declares, or, for a feature named that it does not declare, its working copy at the workspace root. A translation is the feature's own files, so a feature being written, or one released for other products, is translated where it is edited.
-2. **Finds the source**, at the workspace root first, then in an unversioned copy at `.splent_cache/features/<namespace>/<name>/`. Pinned snapshots (`<name>@<version>`) are read-only and skipped silently.
-3. **`--extract`** runs `pybabel extract` with a temporary `babel.cfg` for `**.py` and `**/templates/**.html`, so no `babel.cfg` is written into the feature. Besides `_`, `gettext` and `ngettext`, it extracts `_l`, `lazy_gettext` and the plural `_n`.
-4. **`--init`** runs `pybabel init` for a new locale, or `pybabel update` for an existing one.
-5. **`--compile`** runs `pybabel compile` on every `.po` file in the feature's `translations/`.
+When the locale exists, `--init` merges the new strings into its `.po` and keeps your translations.
 
-### Exit status
+---
 
-It exits 1 in these cases.
+## Translating every feature of the product
 
-- `<feature>` is neither declared nor a working copy at the workspace root (`Feature '<feature>' is not declared in <product>, and has no working copy at the workspace root.`).
-- No feature is named and no product is selected (`No product selected. Run: splent product:select <name>, or name a feature.`).
-- The named feature has no editable source (`<name>: no editable source in the workspace, skipped.`).
-- An extract, init or compile step fails (`<N> step(s) failed.`). A missing `.pot` for `--init` counts as a failed step, so run `--extract` first.
+```bash
+splent feature:translate --compile
+```
+
+Without a feature, it works on every feature the selected product declares for the current `SPLENT_ENV`. Pinned features are read-only, so they are skipped.
+
+---
+
+## Translating a feature no product uses yet
+
+`notes`, `splent_feature_notes` and `splent-io/splent_feature_notes` name the same feature, and the match is exact. A feature the product does not declare is taken from its working copy at the workspace root, with no product selected at all.
+
+---
+
+## Reference
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_REF` | Optional. One feature. An `@<version>` suffix is ignored |
+| `--extract` | Extract the strings into `translations/messages.pot` |
+| `--init LOCALE` | Create the locale's `.po`, or merge new strings into it |
+| `--compile` | Compile every `.po` of the feature into `.mo` |
+
+Strings are extracted from `**.py` and `**/templates/**.html`, wrapped in `_`, `gettext`, `ngettext`, `_l`, `lazy_gettext` or `_n`.
+
+| Message | What to do |
+|---------|------------|
+| `No product selected. Run: splent product:select <name>, or name a feature.` | Select a product, or name one feature |
+| `Feature '<ref>' is not declared in <product>, and has no working copy at the workspace root.` | Check the name |
+| `<name>: no editable source in the workspace, skipped.` | The feature is only pinned |
+| `<name>: no .pot file` | Run `--extract` before `--init` |
+| `<N> step(s) failed.` | Read the `pybabel` error above it |
+
+Each of these exits 1. Without any flag, the command prints a hint and does nothing.
 
 ---
 
 ## Requirements
 
-- A selected product (`SPLENT_APP`), unless a feature is named.
-- Flask-Babel and Babel installed. Run the command in the CLI container, not on the host.
+- A selected product (`SPLENT_APP`), unless you name a feature.
+- Babel, as installed in the CLI container.
+
+## See also
+
+- [Translations](/foundations/translations) explains how a product picks its languages.
