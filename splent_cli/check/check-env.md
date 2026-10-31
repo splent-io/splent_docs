@@ -10,36 +10,50 @@ nav_order: 4
 # check:env
 {: .no_toc }
 
-Checks the workspace environment variables and the versions of Python, the CLI and the framework. [`splent doctor`](/cli/doctor) runs it in its Environment section.
+## Introduction
 
----
+`check:env` checks the workspace environment variables and the versions of Python, the CLI and the framework. Run it when a command complains about `SPLENT_APP`, a token or a version mismatch.
 
-## Example
-
-```
+```bash
 splent check:env
 ```
 
 ```
+  [✔] Python 3.13.18
+  [✔] WORKING_DIR = /workspace
+  [✔] .env file found
+  [✔] SPLENT_APP = my_first_app
+  [✔] SPLENT_ENV = dev
+  [✔] CLI 1.49.0 / Framework 1.30.0 — compatible
   [✔] SPLENT_FORGE_TOKEN set (git.splent.io)
   [⚠] PyPI token not set (set it with splent env:set pypi)
 ```
 
-Only failures make it exit non zero. Warnings do not.
+Only a failure makes it exit 1. Warnings do not. [`splent doctor`](/cli/doctor) runs it in its Environment section.
 
 ---
 
-## What it checks
+## Fixing what it reports
 
-| Check | Pass | Fail or warn |
-|-------|------|--------------|
-| Python version | Shows the version | n/a |
-| `WORKING_DIR` | Set | Warn, not set |
-| `.env` file | Exists in the workspace | Warn, not found |
-| `SPLENT_APP` | Set, and the directory exists | Fail, not set or missing |
-| `SPLENT_ENV` | Set | Warn, not set (dev is assumed) |
-| CLI and framework | Installed, same major version. An editable install reports its checkout's `pyproject.toml`, as [`splent version`](/cli/version) does | Fail, mismatch or missing |
-| Forge token | `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) set | Warn, not set |
-| PyPI token | `TWINE_PASSWORD` (or `PYPI_PASSWORD`) set | Warn, not set |
+A missing `SPLENT_APP`, or one that names no folder of the workspace, fails. Select a product with [`product:select`](/cli/product/select).
 
-The forge token line names the variable and host of the configured forge, `SPLENT_FORGE_TOKEN` for git.splent.io and `GITHUB_TOKEN` with `SPLENT_FORGE_HOST=github.com`. A PyPI token that is set reads `[✔] PyPI token set (TWINE_PASSWORD)`. [`env:set pypi`](/cli/env/set) writes the same variables this check, [`check:pypi`](/cli/check/pypi) and the release pipeline read.
+A CLI and a framework of different major versions fail. Install matching versions. For an editable install the version is the one in its checkout's `pyproject.toml`, as [`splent version`](/cli/version) reports it.
+
+A missing token only warns. [`env:set`](/cli/env/set) writes the forge and PyPI credentials under the names this check, [`check:pypi`](/cli/check/pypi) and the release pipeline read.
+
+---
+
+## Reference
+
+| Check | Passes when | Otherwise |
+|-------|-------------|-----------|
+| Python | Always, and shows the version | |
+| `WORKING_DIR` | Set | Warning, the current folder is used |
+| `.env` | Found in the workspace | Warning |
+| `SPLENT_APP` | Set, and the folder exists | Failure |
+| `SPLENT_ENV` | Set | Warning, `dev` is assumed |
+| CLI and framework | Both installed, same major version | Failure |
+| Forge token | `SPLENT_FORGE_TOKEN` set, or `GITHUB_TOKEN` | Warning |
+| PyPI token | `TWINE_PASSWORD` set, or `PYPI_PASSWORD` | Warning |
+
+The forge token line names the variable and the host of the configured forge, `GITHUB_TOKEN` when `SPLENT_FORGE_HOST=github.com`.

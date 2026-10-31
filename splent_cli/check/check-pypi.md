@@ -10,13 +10,11 @@ nav_order: 2
 # check:pypi
 {: .no_toc }
 
-Checks the PyPI credentials in `.env` with the same probe the [release gate](/cli/release#the-channel-gate) uses, so the two never disagree. It publishes nothing.
+## Introduction
 
----
+`check:pypi` checks the PyPI credentials in your workspace `.env`. It sends the same probe the [release gate](/cli/release#the-channel-gate) sends, so the two never disagree, and it publishes nothing. Run it before a release.
 
-## Example
-
-```
+```bash
 splent check:pypi
 ```
 
@@ -33,36 +31,40 @@ Contacting PyPI API...
 PyPI credentials OK (PyPI).
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--test` | Check against TestPyPI instead of PyPI. |
+A `400` is the expected refusal of an upload with no file, so it means the credentials work. [`splent doctor`](/cli/doctor) runs it in its Credentials section.
 
 ---
 
-## What it does
+## Checking TestPyPI
 
-1. Reads `TWINE_USERNAME` (or `PYPI_USERNAME`) and `TWINE_PASSWORD` (or `PYPI_PASSWORD`), the credentials the release upload uses, and checks both are set.
-2. Warns when the username is `__token__` and the password does not start with `pypi-`.
-3. Sends an upload with no file to the PyPI upload endpoint and reads the answer.
+```bash
+splent check:pypi --test
+```
+
+The same probe goes to TestPyPI instead of PyPI.
+
+---
+
+## Reading the answer
 
 | Answer | Meaning |
 |--------|---------|
-| `200` or `400` | The credentials are valid. `400` is the expected refusal of an upload with no file |
-| `401` or `403` | The credentials are invalid or expired |
-| `429` | PyPI is rate limiting the account. The credentials are not the problem |
-| Anything else, another `2xx` included | No verdict, and the command fails |
+| `200` or `400` | The credentials are valid |
+| `401` or `403` | The credentials are invalid or expired. Create a new token |
+| `429` | PyPI is rate limiting the account. The credentials are not the problem, and uploads fail until the limit clears |
+| Anything else, another `2xx` included | No verdict. The command fails, as a release would |
 
-The password is masked. Under 12 characters it prints as `****`, and longer it keeps at most its first and last four characters, never more than a quarter of it.
+Every failure exits 1. A username of `__token__` with a password that does not start with `pypi-` is a warning.
 
-It names no project, so it says nothing about the [limit on creating new projects](/cli/release#pypi-new-project-limits). No probe can see that one.
+It names no project, so it cannot see the [limit on creating new projects](/cli/release#pypi-new-project-limits).
 
-## Requirements
+---
+
+## Reference
 
 | Variable | Description |
 |----------|-------------|
-| `TWINE_USERNAME` | `__token__` for an API token. `PYPI_USERNAME` works too. |
-| `TWINE_PASSWORD` | The PyPI API token, starting with `pypi-`. `PYPI_PASSWORD` works too. |
+| `TWINE_USERNAME` | `__token__` for an API token. `PYPI_USERNAME` is read when it is unset |
+| `TWINE_PASSWORD` | The PyPI API token, starting with `pypi-`. `PYPI_PASSWORD` is read when it is unset |
 
-Create a token at [pypi.org/manage/account/#api-tokens](https://pypi.org/manage/account/#api-tokens), or set both with [`splent env:set pypi`](/cli/env/set).
+Create a token at [pypi.org/manage/account/#api-tokens](https://pypi.org/manage/account/#api-tokens) and store it with [`splent env:set pypi`](/cli/env/set). The password prints masked, as `****` under 12 characters and otherwise with at most its first and last four characters.

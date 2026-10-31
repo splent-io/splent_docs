@@ -10,13 +10,11 @@ nav_order: 3
 # check:docker
 {: .no_toc }
 
-Checks that Docker and Docker Compose are installed and that the daemon answers. Run it first when `product:up` or `product:clean` fails on Docker.
+## Introduction
 
----
+`check:docker` checks that Docker and Docker Compose are installed and that the daemon answers. Run it first when `product:up` or `product:clean` fails on Docker.
 
-## Example
-
-```
+```bash
 splent check:docker
 ```
 
@@ -31,13 +29,29 @@ splent check:docker
 ✅ Docker environment OK.
 ```
 
+It exits 1 when any check fails. [`splent doctor`](/cli/doctor) runs it in its Environment section.
+
 ---
 
-## What it does
+## Fixing a failed check
 
-1. **Docker binary.** `docker` is on the `PATH`, and its version.
-2. **Docker Compose.** `docker compose version`. With only the standalone `docker-compose` binary it passes with a warning.
-3. **Daemon.** `docker info` answers.
-4. **Socket access.** `docker ps` works for the current user, and how many containers run.
+| Line | What to do |
+|------|------------|
+| `Docker not found` | Install Docker Desktop or Docker Engine |
+| `Docker Compose not found` | Install the Compose plugin, so `docker compose` works |
+| `Legacy docker-compose found` | A warning. Only the standalone `docker-compose` binary is there, so install Compose V2 |
+| `Docker daemon not responding` | Start Docker Desktop or the Docker service |
+| `Cannot access Docker socket` | Add your user to the `docker` group, or start Docker Desktop |
 
-Any failed check exits 1. When the daemon answers but the socket check fails, add your user to the `docker` group or start Docker Desktop.
+---
+
+## Reference
+
+| Check | Command it runs |
+|-------|-----------------|
+| Docker | `docker --version` |
+| Compose | `docker compose version`, else `docker-compose --version` |
+| Daemon | `docker info` |
+| Socket | `docker ps`, and counts the running containers |
+
+Each command gives up after 10 seconds.

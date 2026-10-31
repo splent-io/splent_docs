@@ -10,13 +10,11 @@ nav_order: 10
 # check:contracts
 {: .no_toc }
 
-Checks that the feature contracts and the SPL's UVL constraints tell the same dependency story. A dependency lives in both places, the feature's `[tool.splent.contract.requires].features` and the UVL's `A => B`, and `feature:install` and the marketplace read only the first while `product:auto-require` and configuration checks read only the second.
+## Introduction
 
----
+`check:contracts` checks that the feature contracts and the SPL's UVL constraints tell the same dependency story. A dependency lives in two places, the feature's `[tool.splent.contract.requires].features` and the model's `A => B`. `feature:install` and the marketplace read the first, and `product:auto-require` and the configuration checks read the second.
 
-## Example
-
-```
+```bash
 splent check:contracts --spl my_spl
 ```
 
@@ -29,24 +27,40 @@ splent check:contracts --spl my_spl
   0 error(s), 1 warning(s).
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--spl SPL` | Check one SPL instead of every model [`spl:list`](/cli/spl/list) knows, `sample_splent_spl` included. |
+It exits 1 when there are errors and 0 otherwise, so it fits in CI next to `product:validate`.
 
 ---
 
-## What it reports
+## Checking every SPL
 
-| Level | Finding |
-|-------|---------|
-| Error | A contract dependency with no matching UVL constraint, so a product could select `A` without `B` and break at runtime. The output points to [`spl:add-constraints`](/cli/spl/add-constraints). |
-| Error | A contract dependency on a feature that is not in the model at all. |
-| Error | A feature the model offers that exists nowhere, not in the workspace, the cache or the forge, so `product:configure` would offer it and derive would fail. When the forge cannot be asked (no network, a rate limit) the feature is assumed to exist. |
-| Warning | A UVL implication no contract backs, invisible to `feature:install` and the marketplace. The output names the `requires.features_manual` entry to add, which survives a contract regeneration. |
-| Warning | A model that is not on disk, with the [`spl:fetch`](/cli/spl/fetch) command that gets it, or the note that no DOI records it. |
+```bash
+splent check:contracts
+```
 
-A feature the UVL names that exists on the forge but not locally is listed as `not local (skipped)`.
+Without `--spl` it checks every SPL the workspace knows, the ones [`spl:list`](/cli/spl/list) shows. With none it exits 1.
 
-It exits 1 when there are errors and 0 otherwise, so it fits in CI next to `product:validate`.
+---
+
+## Fixing what it reports
+
+Every finding prints its fix under it.
+
+| Level | Finding | What to do |
+|-------|---------|------------|
+| Error | A contract requires `B` and the model has no `A => B`, so a product could select `A` without `B` and break at runtime | Add the constraint, with [`spl:add-constraints`](/cli/spl/add-constraints) |
+| Error | A contract requires a feature that is not in the model | Add the feature to the model, or drop the requirement |
+| Error | The model offers a feature that exists nowhere, not in the workspace, the cache or the forge | Create and release it, or drop it from the model |
+| Warning | A UVL implication no contract backs, invisible to `feature:install` and the marketplace | Add the feature to `requires.features_manual`, which survives a contract regeneration |
+| Warning | The model is not on disk | Run the [`spl:fetch`](/cli/spl/fetch) command it prints. With no DOI recorded there is nothing to check against |
+
+A model that hardens a dependency the contract lists in `requires.features_optional` is fine.
+
+---
+
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--spl SPL` | Check this SPL only |
+
+A feature of the model with no local copy is skipped and listed as `not local (skipped)`. When the forge cannot be asked, offline or rate limited, such a feature is assumed to exist.

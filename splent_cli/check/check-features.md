@@ -10,13 +10,11 @@ nav_order: 6
 # check:features
 {: .no_toc }
 
-Checks every feature the active product declares, where it lives, its link in `features/`, whether it is installed and, for an editable one, its git state. [`splent doctor`](/cli/doctor) runs it in its Product section.
+## Introduction
 
----
+`check:features` checks every feature your selected product declares. It tells you where each one lives, whether its link in `features/` works, whether it is installed and, for an editable one, whether its git tree is clean.
 
-## Example
-
-```
+```bash
 splent check:features
 ```
 
@@ -35,26 +33,29 @@ splent check:features
   All features OK (5 checks passed).
 ```
 
-Warnings do not fail it. A failed check (`[✖]`) ends the run with `N check(s) failed.` and exit 1.
+Warnings do not fail it. A failed check (`[✖]`) ends the run with `N check(s) failed.` and exit 1. [`splent doctor`](/cli/doctor) runs it in its Product section.
 
 ---
 
-## What it checks
+## Fixing what it reports
 
-It reads `[tool.splent].features` plus the list of the current environment, `features_<env>` for the normalised `SPLENT_ENV`. `prod` or `production` reads `features_prod`, `test` or `testing` reads `features_test`, and an unset `SPLENT_ENV` reads `features_dev`.
+A feature that is not found, or a missing or broken link, is fixed by [`product:resolve`](/cli/product/resolve), which fetches the pinned releases and links every feature. A feature not installed yet is installed by [`product:derive`](/cli/product/derive).
+
+---
+
+## Reference
+
+It reads `features` plus the list of the current environment, `features_dev` when `SPLENT_ENV` is unset, `features_prod` for `prod` or `production` and `features_test` for `test` or `testing`.
 
 | Check | Pinned feature | Editable feature |
 |-------|----------------|------------------|
 | Location | In `.splent_cache/`, with `src/` | At the workspace root, with `src/` |
-| Symlink | Relative link in `features/` to the cache | Relative link in `features/` to the workspace root |
-| Install | Installed or further in the product manifest, which the dev container's install script updates, or package metadata in the CLI's own Python | The same |
-| Git state | Not checked | A clean working tree, or a warning |
+| Link | A relative link in `features/` to the cache | A relative link in `features/` to the workspace root |
+| Install | Installed according to the product's manifest, which the web container's install script updates, or present in the CLI's own Python | The same |
+| Git | Not checked | A clean working tree, else a warning |
 
-## Requirements
+An absolute link, or a folder where a link should be, is a warning.
 
-- A selected product. Without one it prints `❌ SPLENT_APP not set.` and exits 1.
+It needs a selected product (`SPLENT_APP`). Without one it prints `❌ SPLENT_APP not set.` and exits 1.
 
-## See also
-
-- [feature:status](/cli/feature/status). Lifecycle state and mode of each feature
-- [product:resolve](/cli/product/resolve). Fixes missing cache entries and links
+See [`feature:status`](/cli/feature/status) for the lifecycle state and mode of each feature.
