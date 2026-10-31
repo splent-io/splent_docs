@@ -10,17 +10,13 @@ nav_order: 8
 # make fix-app
 {: .no_toc }
 
-Clears a dangling `SPLENT_APP` and returns the workspace to detached mode. Run it when the prompt inside the container shows the product in yellow with a `?`, or when [`make env-check`](/cli/manage/env-check) reports a dangling `SPLENT_APP`.
+## Introduction
+
+`make fix-app` clears a dangling `SPLENT_APP` and returns the workspace to detached mode. You need it when the prompt shows the product in yellow with a `?`, which means its folder is gone, usually because you deleted or renamed it after [`splent product:select`](/cli/product/select).
 
 <span style="color:#d29922">`(my_product?)`</span> `/workspace$`
 
-The `?` means the product is selected but its folder is gone, usually because you deleted or renamed it after [`splent product:select`](/cli/product/select).
-
----
-
-## Example
-
-```
+```bash
 make fix-app
 ```
 
@@ -33,17 +29,17 @@ make fix-app
 
 ---
 
-## What it does
-
-It reads `SPLENT_APP` from `../.env`.
+## What it changes
 
 | `SPLENT_APP` | Action |
 |--------------|--------|
-| unset | Nothing, already detached |
-| set, the folder exists | Nothing, the selection is valid |
-| set, the folder is missing | Removes the line, so the workspace is detached |
+| Unset | Nothing, already detached |
+| Set, the folder exists | Nothing, the selection is valid |
+| Set, the folder is missing | Removes the line, so the workspace is detached |
 
 Running it again changes nothing. See [how the repairs write `.env`](/cli/manage#how-the-repairs-write-env).
+
+---
 
 ## See also
 
