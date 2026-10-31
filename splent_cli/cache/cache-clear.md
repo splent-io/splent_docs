@@ -10,32 +10,75 @@ nav_order: 8
 # cache:clear
 {: .no_toc }
 
-Deletes feature entries from the cache, all of them or those of one namespace or one feature, then removes the broken feature links in every product. Use [`cache:prune`](/cli/cache/prune) instead to delete only what no product uses.
+## Introduction
 
----
+`cache:clear` deletes feature entries from the cache, all of them or those of one namespace or one feature, in use or not. Then it removes the broken feature links in every product. To delete only what no product uses, run [`cache:prune`](/cli/cache/prune) instead.
 
-## Example
-
-```
+```bash
 splent cache:clear --feature splent_feature_notes@v1.0.0
 ```
 
-## Options
+```
+⚠️  This will permanently delete the 1 entry/entries for feature 'splent_feature_notes@v1.0.0'. Continue? [y/N]: y
+🧹 Cleared: 1 entry/entries for feature 'splent_feature_notes@v1.0.0'.
+✅ No broken symlinks found.
+```
 
-| Option | Description |
-|--------|-------------|
-| `--namespace NAMESPACE` | Only this namespace, such as `splent_io`. `splent-io` and `splent_io` are the same namespace. |
-| `--feature FEATURE` | Only this feature. A bare name (`splent_feature_notes`) takes the editable entry and every version, `name@version` takes that version, and `namespace/name[@version]` limits it to one namespace. |
-| `--yes` | Do not ask for confirmation. |
-
-An empty value or a path such as `..` in either option is a usage error (exit 2).
+{: .warning }
+The deletion cannot be undone. Check what goes with [`cache:status`](/cli/cache/status) or [`cache:usage`](/cli/cache/usage) first.
 
 ---
 
-## What gets deleted
+## Clearing one feature
+
+```bash
+splent cache:clear --feature splent_feature_notes
+```
+
+A bare name deletes the feature's editable entry and every version, in every namespace. Add `@<version>` to delete one version. Put a namespace in front, as in `splent-io/splent_feature_notes`, to stay inside it.
+
+---
+
+## Clearing a namespace
+
+```bash
+splent cache:clear --namespace splent_io
+```
+
+It deletes everything under `splent_io/`. `splent-io` names the same namespace.
+
+---
+
+## Clearing the whole cache
+
+```bash
+splent cache:clear --yes
+```
+
+Without a scope it deletes all of `.splent_cache/features/`. `--yes` skips the confirmation.
+
+---
+
+## Relinking what you still need
+
+The command removes every broken link in the products' `features/` folders, including links broken for another reason, such as an editable checkout that moved. [`product:resolve`](/cli/product/resolve) or [`product:derive`](/cli/product/derive) downloads and links again what a product declares. [`feature:clone`](/cli/feature/clone) downloads one feature.
+
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--namespace NAMESPACE` | Only this namespace, such as `splent_io` or `splent-io` |
+| `--feature FEATURE` | Only this feature, as `name`, `name@version` or `namespace/name[@version]` |
+| `--yes` | Do not ask for confirmation |
+
+### What each scope deletes
 
 | Options | Deleted |
-|---|---|
+|---------|---------|
 | (none) | The whole `.splent_cache/features/` |
 | `--namespace splent_io` | Everything under `splent_io/` |
 | `--feature splent_feature_notes` | `splent_feature_notes` and every `splent_feature_notes@<version>`, in every namespace |
@@ -43,16 +86,13 @@ An empty value or a path such as `..` in either option is a usage error (exit 2)
 | `--feature splent-io/splent_feature_notes` | `splent_feature_notes` and every version, under `splent_io/` only |
 | `--namespace splent_io --feature splent_feature_notes` | The same, under `splent_io/` only |
 
-A `--feature` that names a namespace other than `--namespace` is a usage error.
+### Errors
 
-## What it does
+| Situation | Result |
+|-----------|--------|
+| An empty value, or a path such as `..`, in `--namespace` or `--feature` | Usage error, exit 2 |
+| `--feature` names a namespace other than `--namespace` | Usage error, exit 2 |
+| Nothing matches, or the namespace is not in the cache | A warning, exit 0 |
+| An entry cannot be deleted, such as a root-owned file a container wrote | `Could not delete <namespace>/<entry>: <error>`, the others go on, exit 1 at the end |
 
-1. Asks for confirmation, unless `--yes`.
-2. Deletes the entries one at a time. An entry it cannot delete, such as a root-owned file a container wrote, prints `Could not delete <namespace>/<entry>: <error>` and the others go on.
-3. Removes every broken feature link in every product's `features/`, including links broken for another reason, such as an editable checkout that moved. [`product:resolve`](/cli/product/resolve) or [`product:derive`](/cli/product/derive) recreates the ones you still need.
-4. Exits 1 when an entry was left, after `<n> cache entry/entries could not be deleted. Check the filesystem permissions (files written by a container may belong to root) and remove them by hand.`
-
-It never touches `.splent_cache/spls/` and never follows a symlink. A symlinked namespace named with `--namespace` is refused, `--feature` skips it, and clearing the whole cache only unlinks it.
-
-{: .warning }
-The deletion cannot be undone. Check what goes with [`cache:status`](/cli/cache/status) or [`cache:usage`](/cli/cache/usage) first. [`feature:clone`](/cli/feature/clone), or `product:resolve` for everything a product declares, downloads an entry again.
+It never follows a symlink. A symlinked namespace named with `--namespace` is refused, `--feature` skips it, and clearing the whole cache only unlinks it. `.splent_cache/spls/` is never touched.
