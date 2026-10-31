@@ -254,7 +254,7 @@ A feature that works without another one, and uses it when the product has it, l
 |------|---------|-------------|
 | A service used only where its absence is tolerated | `service_proxy("ReviewsService")` inside a tolerant `try:`, see [below](#optional-service-use) | The feature that registers the service |
 | A feature imported where its absence is tolerated | `from splent_io.splent_feature_reviews.services import ReviewsService`, or `importlib.import_module("splent_io.splent_feature_gallery.forms")`, inside a `try:` that catches `ImportError`, `ModuleNotFoundError`, `Exception` or everything, or under an `if` that asks whether the product has it, see [below](#imports-under-a-guard) | The feature the module path names |
-| A page of another feature a template links to only where it is served | `url_for("reviews.index")` inside `{% if has_endpoint("reviews.index") %}`, or inside a `has_endpoint` on another page of the same blueprint | The feature the blueprint is named after |
+| A page of another feature a template links to only where it is served | `url_for("reviews.index")` inside `{% raw %}{% if has_endpoint("reviews.index") %}{% endraw %}`, or inside a `has_endpoint` on another page of the same blueprint | The feature the blueprint is named after |
 | A signal of another feature it listens to | `@connect_signal("note-submitting", ...)` in any source file | The feature whose `define_signal` (or `provides.signals`) defines it |
 | A slot of another feature it fills | `register_template_hook("shop.admin.form.fields", ...)` in any source file | The feature whose templates open the slot |
 
@@ -279,13 +279,15 @@ The name may be spelled out or come from a constant, and the container is whatev
 
 A template that links to another feature's page only where the product serves it works without that feature.
 
+{% raw %}
 ```html
 {% if has_endpoint("reviews.index") %}
   <a href="{{ url_for('reviews.index') }}">{{ _("Reviews") }}</a>
 {% endif %}
 ```
+{% endraw %}
 
-The templates are parsed with Jinja, so the guard holds in the body of the `if`, in an `elif` after it and in the `else` of `{% if not has_endpoint(...) %}`, and in the inline `url_for(...) if has_endpoint(...) else "#"`. A `has_endpoint` on any page of a blueprint guards every `url_for` to that blueprint, and `or` guards nothing. A blueprint is named after its feature (`create_blueprint`), so `reviews.index` is the feature reviews, when reviews is in reach (the workspace root or `.splent_cache`). A link to the feature's own pages, to the product's or to a blueprint no feature in reach is named after adds nothing, and so does a `url_for` no guard covers. A template that does not parse is left out. [`product:validate`](/cli/product/validate) needs no UVL constraint for a feature under `requires.features_optional`.
+The templates are parsed with Jinja, so the guard holds in the body of the `if`, in an `elif` after it and in the `else` of `{% raw %}{% if not has_endpoint(...) %}{% endraw %}`, and in the inline `url_for(...) if has_endpoint(...) else "#"`. A `has_endpoint` on any page of a blueprint guards every `url_for` to that blueprint, and `or` guards nothing. A blueprint is named after its feature (`create_blueprint`), so `reviews.index` is the feature reviews, when reviews is in reach (the workspace root or `.splent_cache`). A link to the feature's own pages, to the product's or to a blueprint no feature in reach is named after adds nothing, and so does a `url_for` no guard covers. A template that does not parse is left out. [`product:validate`](/cli/product/validate) needs no UVL constraint for a feature under `requires.features_optional`.
 
 A handler that ends with `raise` tolerates nothing, unless something before that `raise` returns, breaks or continues, as the handler below does when the missing module is the one it asked for. A `break` or `continue` inside a loop of the handler only leaves that loop, so it does not count. A `return` inside one does.
 
