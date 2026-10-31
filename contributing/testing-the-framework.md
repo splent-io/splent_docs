@@ -9,12 +9,6 @@ nav_order: 2
 # Testing the Framework
 {: .no_toc }
 
-`splent_framework` ships a set of pytest fixtures and helpers that handle app creation, database lifecycle, and test client setup for feature tests. Use them instead of writing your own to stay consistent with the framework conventions.
-{: .fs-4 .fw-300 }
-
-{: .note }
-> For a complete guide on how to set up and write tests in a feature (including fixtures, test users, scope selection, and examples at every level), see [Feature testing](/foundations/feature-testing).
-
 ---
 
 ## Table of contents
@@ -25,245 +19,84 @@ nav_order: 2
 
 ---
 
-## Fixtures
+## Introduction
 
-**File**. `splent_framework.fixtures.fixtures`
+`splent_framework` has its own unit suite under `tests/`, independent of any product. It also ships the pytest fixtures and helpers every feature's tests use. This page covers both, for contributors to the framework.
 
-Import all fixtures in your feature's `conftest.py`.
+```bash
+cd /workspace/splent_framework
+pip install -e ".[dev]"
+pytest
+```
+
+---
+
+## Running the framework's own tests
+{: #running-the-frameworks-own-tests }
+
+The `dev` extra brings `pytest` and `pytest-cov`, and `pyproject.toml` sets `testpaths = ["tests"]` and `pythonpath = ["src"]`.
+
+```bash
+pytest --cov=splent_framework --cov-report=term-missing
+```
+
+The tests of the testing helpers stub `locust`, `selenium`, `webdriver_manager` and `faker` through `sys.modules`, so the suite runs without those packages. The product's development image installs the framework the same way, `pip install -e "./splent_framework[dev]"`, which is where `feature:test` gets `pytest`.
+
+---
+
+## The fixtures features use
+{: #fixtures }
 
 ```python
-# tests/conftest.py
+# tests/conftest.py of a feature
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 ```
 
-All fixtures share a `_reset_db()` helper that disables MariaDB FK checks during drop, so cross-feature FK references don't block table cleanup. It drops every table of the test database, not only the app's: the database is shared with apps that load other features (a product, a feature's neutral app), and a table the app does not know would keep rows pointing at the ids the reset hands out again.
+| Fixture | Scope | Gives |
+|---------|-------|-------|
+| `test_app` | Session | The product's app in testing mode, built once |
+| `test_client` | Function | A test client with a clean database for every test |
+| `test_client_module` | Module | A test client whose database resets once per file |
+| `clean_database` | Function | A reset inside a test, without a client |
+| `no_access_policies` | Function | A test with no access policies registered |
 
-```python
-def _reset_db():
-    db.session.remove()
-    with db.engine.connect() as conn:
-        conn.execute(text("SET FOREIGN_KEY_CHECKS=0"))
-        db.metadata.drop_all(bind=conn)
-        quote = conn.dialect.identifier_preparer.quote
-        for name in inspect(conn).get_table_names():
-            if name != SPLENT_MIGRATIONS_TABLE:
-                conn.execute(text(f"DROP TABLE {quote(name)}"))
-        conn.execute(text("SET FOREIGN_KEY_CHECKS=1"))
-        db.metadata.create_all(bind=conn)
-        conn.commit()
-```
+Every reset turns foreign key checks off, drops every table of the test database (not only the app's, since other apps share it) except `splent_migrations`, and creates the app's tables again. [Fixtures](/foundations/feature-testing/fixtures) shows how a feature uses them.
 
----
-
-### `test_app` (session scope)
-
-Creates the Flask application in testing mode once per test session, then drops and recreates all database tables.
-
-```python
-@pytest.fixture(scope="session")
-def test_app():
-    app = get_create_app_in_testing_mode()
-    with app.app_context():
-        _reset_db()
-    yield app
-```
-
-**Use when**. You need direct access to the Flask app object (e.g., to read `app.config` or push a context manually).
-
-**Scope**. Session. The app is created once and shared across all tests in the session.
-
----
-
-### `test_client` (function scope)
-
-Provides a Flask test client with full database isolation per test. All tables are dropped and recreated before the test runs.
-
-```python
-@pytest.fixture(scope="function")
-def test_client(test_app):
-    with test_app.app_context():
-        _reset_db()
-    with test_app.test_client() as client:
-        yield client
-```
-
-**Use when**. You want a clean database for every single test function.
-
-**Example.**
-
-```python
-def test_login(test_client):
-    response = test_client.post("/login", data={
-        "email": "user@example.com",
-        "password": "secret",
-    })
-    assert response.status_code == 302
-```
-
----
-
-### `test_client_module` (module scope)
-
-Same as `test_client` but scoped to the module. The database is reset once at the start of the module, not between individual tests.
-
-```python
-@pytest.fixture(scope="module")
-def test_client_module(test_app):
-    with test_app.app_context():
-        _reset_db()
-        with test_app.test_client() as client:
-            yield client
-```
-
-**Use when**. Tests in the same module share state (e.g., a sequence of operations that build on each other) and resetting the database between each test would be too expensive or would break the intended flow.
-
----
-
-### `clean_database` (function scope)
-
-Manually resets the database within a test. Does not provide a client. Combine with `test_client_module` when you need selective resets within a module-scoped client.
-
-```python
-@pytest.fixture(scope="function")
-def clean_database(test_app):
-    with test_app.app_context():
-        _reset_db()
-        yield
-```
-
-**Use when**. You have module-scoped state for most tests but one specific test must start with an empty database.
-
----
-
-## Test helpers
-
-### Auth helpers
-
-**File**. `splent_framework.helpers.test_helpers_auth`
-
-Utilities for authenticating test clients.
+The auth helpers sign a test client in and out.
 
 ```python
 from splent_framework.helpers.test_helpers_auth import login, logout
 
 def test_protected_route(test_client):
     login(test_client, "user@example.com", "secret")
-    response = test_client.get("/notes/create")
-    assert response.status_code == 200
+    assert test_client.get("/notes/create").status_code == 200
     logout(test_client)
 ```
 
 ---
 
-## Writing tests for a feature
+## How the fixtures find the product
+{: #app_loader }
 
-A `full` feature scaffold generated by `feature:create` includes the
-whole layered test structure shown below. The other archetypes get fewer
-levels. Every archetype gets `conftest.py` and `unit/`, a `light` feature
-adds `functional/`, and `config` and `service` features stop at `unit/`.
-Add the other folders yourself when a feature needs them.
+`get_create_app_in_testing_mode()`, in `splent_framework.utils.app_loader`, imports the module `SPLENT_APP` names and calls its `create_app("testing")`. It loads the product's `.env` first and puts its `src/` on `sys.path`.
 
-```
-tests/
-├── conftest.py           # Shared fixtures (imports from splent_framework.fixtures)
-├── unit/                 # Mocked dependencies, no DB, no HTTP (fast)
-│   └── test_services.py
-├── integration/          # Real test DB, repositories, services
-│   └── test_repositories.py
-├── functional/           # Flask test_client, full HTTP request/response cycles
-│   └── test_routes.py
-├── e2e/                  # Selenium browser automation (real server required)
-│   └── test_browser.py
-└── load/                 # Locust performance tests
-    └── locustfile.py
-```
-
-The `conftest.py` imports framework fixtures and defines feature-specific fixtures (test users, seed data, etc.). See [Feature testing](/foundations/feature-testing) for a complete guide on fixture setup, scope selection, and examples at every level.
-
-### Running feature tests
-
-Run the tests from inside the SPLENT CLI container. A product must be
-selected and running in development (`splent product:up --dev`), because
-`feature:test` runs the suite inside the product's web container, where
-the features' dependencies are installed. When that container is not
-running, the command stops and tells you to start it. The fixtures also
-need the product's test database, which is MariaDB.
-
-```bash
-splent feature:test notes                    # Single feature, default levels
-splent feature:test notes --unit             # Unit tests only
-splent feature:test notes --integration -v   # Integration, verbose
-splent feature:test                          # All features
-```
+Precedence is shell environment, then the product's `.env`, then the workspace `.env`, as in the CLI. A variable you export, such as `MARIADB_TEST_DATABASE` in CI, is kept. A missing module, or one without `create_app()`, raises a `RuntimeError` that names it. The loader never imports the CLI, so the fixtures work in any environment with the product, its features and a test database.
 
 ---
 
-## app_loader
-
-**File**. `splent_framework.utils.app_loader`
-
-Used internally by the fixtures to import the active product's `create_app`.
-
-```python
-def get_create_app_in_testing_mode():
-    module_name = os.getenv("SPLENT_APP")
-    if not module_name:
-        raise RuntimeError("SPLENT_APP is not set.")
-
-    # the product's own .env beats the workspace .env, but never what the shell exported, and its src/ goes on sys.path
-    dotenv_path = PathUtils.get_app_env_file()
-    if os.path.exists(dotenv_path):
-        _load_product_env(dotenv_path)
-    src_path = os.path.join(PathUtils.get_app_base_dir(), "src")
-    if src_path not in sys.path:
-        sys.path.insert(0, src_path)
-
-    mod = importlib.import_module(module_name)
-    return mod.create_app("testing")
-```
-
-Precedence is shell environment > product `.env` > workspace `.env`, as in the CLI. A variable exported before running the tests (for example `MARIADB_TEST_DATABASE` in CI) is kept even when the product `.env` names another value.
-
-A missing module or a module without `create_app()` raises a
-`RuntimeError` that names it.
-
-`app_loader` itself never imports the CLI, so the fixtures work in any
-Python environment that has the product, its features and a reachable
-test database. `feature:test` is still the usual way to run them, and it
-needs the product running, as described above.
-
----
-
-## Running the framework's own tests
-
-`splent_framework` has its own unit suite under `tests/`, independent of any
-product. The `dev` extra brings `pytest` and `pytest-cov`.
+## Running a feature's tests
+{: #running-feature-tests }
 
 ```bash
-cd /workspace/splent_framework
-pip install -e ".[dev]"
-pytest                                    # testpaths = ["tests"], pythonpath = ["src"]
-pytest --cov=splent_framework --cov-report=term-missing
+splent feature:test notes                    # one feature, default levels
+splent feature:test notes --integration -v   # one level, verbose
 ```
 
-`tests/test_helpers_host.py`, `tests/test_helpers_locust.py`,
-`tests/test_helpers_selenium.py` and `tests/test_locustfile_bootstrap.py`
-cover the testing helpers. They stub `locust`, `selenium`,
-`webdriver_manager` and `faker` through `sys.modules`, so the suite runs
-without those packages installed.
-
-The product development image installs the workspace framework the same
-way (`pip install -e "./splent_framework[dev]"`), which is where
-`feature:test` and `product:test` get `pytest` from inside the product
-container.
-
-The source lives at
-[git.splent.io/splent-io/splent_framework](https://git.splent.io/splent-io/splent_framework).
+`feature:test` runs the suite inside the selected product's web container, so start it first with `splent product:up --dev`. A `full` feature's scaffold has every test level. A `light` one has `unit/` and `functional/`, and `config` and `service` features have `unit/`. Add the other folders when you need them. See [Feature testing](/foundations/feature-testing).
 
 ---
 
 ## See also
 
-- [`feature:test`](/cli/feature/test). CLI command to run a feature's test suite
-- [Application initialization](/framework/application-initialization). `TestingConfig` details
-- [Database](/framework/database). `db` singleton used by fixtures
+- [`feature:test`](/cli/feature/test), the command reference
+- [Application initialization](/framework/application-initialization), `TestingConfig`
