@@ -10,20 +10,20 @@ nav_order: 13
 # spl:outdated
 {: .no_toc }
 
-Reports the products pinned to an older SPL model than one that exists. A pin by DOI keeps a build reproducible, so a product stays on its version until you move it, and this command tells you when it fell behind. It runs in **detached mode** and reads every product of the workspace.
+## Introduction
 
----
+`spl:outdated` tells you which products derive from an older model than one that exists. A pin by DOI keeps a build reproducible, so a product stays on its version until you move it. This command says when it has fallen behind.
 
-## Example
+```bash
+splent spl:outdated
+```
 
 ```
-splent spl:outdated
-
   spl:outdated
 
   my_spl
-  my_product               pins v2, this workspace holds v3
-  my_other_product         pins v3, up to date
+  my_product               pins 2, this workspace holds 3
+  my_other_product         pins 3, up to date
 
   2 product(s) checked, 1 behind
   Only this workspace was consulted. Add --remote to ask UVLHub.
@@ -31,37 +31,61 @@ splent spl:outdated
 
 Move a product forward with [`spl:pin`](/cli/spl/pin).
 
-## Options
+---
 
-| Option | Description |
-|--------|-------------|
-| `--remote` | Also ask UVLHub whether the line has moved on. Needs a concept DOI. |
+## Comparing with what your workspace holds
+
+Without options it needs no network. It compares each product's pin with the model this workspace holds, the working copy or else the newest cache entry. That is what changes after you publish from here.
+
+Another product's pin is never the reference, and neither is the pin the CLI ships.
 
 ---
 
-## What it checks
+## Asking UVLHub whether the line moved on
 
-| Drift | Means | Compared with |
-|-------|-------|---------------|
-| Local | The workspace holds a newer model than the product pins, because someone published from the working copy here. No network | The working copy, else the newest cache entry. Never another product's pin or the CLI's built-in pin |
-| Remote, with `--remote` | The line has moved on elsewhere | UVLHub, through the product's `concept_doi` recorded by [`spl:pin`](/cli/spl/pin), or the workspace model's when the product records none |
-
-A product is behind only when the version labels show the reference is newer (v2 < v3 < v10). When there is no working copy or cache entry and the products pin different models, each is reported as differing from the others, not as behind.
-
-## It never reports "up to date" on a guess
-
-A product the command cannot judge is counted under "could not be determined", apart from the ones in sync. The concept DOI resolves to a landing page whose shape the CLI does not control, so an unrecognised shape lands here too.
-
-```
-pins <label>, this workspace holds <label>, could not tell which is newer
-pins <label>, other products pin <labels>, could not tell which is newer
-pins <label>, no concept DOI so the line cannot be checked
-pins <label>, UVLHub did not say what the newest version is
-no DOI recorded, run splent spl:pin
+```bash
+splent spl:outdated --remote
 ```
 
-An unreachable UVLHub, or an answer other than 200, fails the command instead of reading as "nothing has changed".
+```
+  my_product               pins 3, the line is on 5
+```
+
+`--remote` asks UVLHub for the newest version of each line, through the concept DOI the product's pin records. Without one, the workspace model's concept DOI is used.
+
+---
+
+## When it cannot tell
+
+A product is behind only when the version labels prove it (`2` < `3` < `10`, or `v2` < `v10`). When they do not, the product is counted under "could not be determined", never as up to date.
+
+| Line | Means |
+|------|-------|
+| `pins <v>, this workspace holds <v>, could not tell which is newer` | The labels are not numbers |
+| `pins <v>, other products pin <v>, could not tell which is newer` | Nothing is held locally and products pin different models |
+| `pins <v>, no concept DOI so the line cannot be checked` | `--remote` with no concept DOI. Record one with `spl:pin --concept-doi` |
+| `pins <v>, UVLHub did not say what the newest version is` | `--remote`, and UVLHub's answer did not name the newest version |
+| `no DOI recorded, run splent spl:pin` | The product names the line but pins no DOI |
+
+An unreachable UVLHub, or an answer other than 200, fails the command rather than reading as nothing changed.
+
+---
+
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--remote` | Also ask UVLHub whether the line has moved on |
+
+---
+
+## Requirements
+
+- Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
+
+---
 
 ## See also
 
+- [`spl:pin`](/cli/spl/pin) moves a product onto a newer model.
 - [`spl:publish`](/cli/spl/publish) creates the newer version.
