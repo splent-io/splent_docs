@@ -10,13 +10,11 @@ nav_order: 4
 # db:status
 {: .no_toc }
 
-Shows, for every declared feature and every feature still tracked in the database, the revision applied in `splent_migrations` next to the head revision of its migration files.
+## Introduction
 
----
+`db:status` shows, for each feature, the revision applied in the database next to the latest revision of its migration files. Run it to see what [`db:upgrade`](/cli/database/upgrade) would apply.
 
-## Example
-
-```
+```bash
 splent db:status
 ```
 
@@ -34,34 +32,55 @@ splent db:status
   Run 'splent db:rollback <feature>' to clean up, or ignore if tables should be kept.
 ```
 
+It lists every feature with a `migrations/` folder and every feature the database still tracks in `splent_migrations`.
+
 ---
 
-## Statuses
+## Reading the status
 
-| Status | Meaning |
-|--------|---------|
-| `✔ synced` | The applied revision is the latest file's |
-| `⚠ pending` | Files not applied yet. Run `db:upgrade` |
-| `⚠ not applied` | The feature has migration files and none is applied. Run `db:upgrade` |
-| `⚠ no files` | Declared, with a database entry, but no migration files on disk |
-| `⚠ orphan` | A database entry for a feature removed from `pyproject.toml` |
-| `— none` | No migrations, applied or on disk |
+| Status | Meaning | What to do |
+|--------|---------|------------|
+| synced | The applied revision is the latest file's | Nothing |
+| pending | Some files are not applied yet | `splent db:upgrade` |
+| not applied | The feature has migration files and none is applied | `splent db:upgrade` |
+| no files | Declared, applied, but no migration files on disk | Bring the files back, or roll back |
+| orphan | Applied, but the feature left `pyproject.toml` | [`db:rollback <feature>`](/cli/database/rollback) offers to remove its entry |
+| none | No migrations, applied or on disk | Nothing |
 
-When any feature is `⚠ pending`, `⚠ not applied` or `⚠ no files`, the table is followed by `N feature(s) out of sync. Run 'splent db:upgrade' to apply pending migrations.` Orphans are not counted there, since `db:upgrade` cannot fix them. [`db:rollback <feature>`](/cli/database/rollback) offers to remove an orphan's entry.
+Pending, not applied and no files are counted in the closing `N feature(s) out of sync` line. Orphans are not, since `db:upgrade` cannot fix them.
 
-The latest revision comes from the `revision` and `down_revision` lines of each script, the typed (`revision: str = ...`) and merge (`down_revision = ('a', 'b')`) forms included. A feature with two heads is synced when the database is at either of them.
+---
 
-## Options
+## Failing when the schema is behind
+
+```bash
+splent db:status --check
+```
+
+With `--check` it exits 1 when a feature is out of sync. The product's start runs it when `SPLENT_MIGRATE_ON_START=check`, so a web container never serves on a schema older than its code. See [Migrating when the product starts](/framework/database#startup-script-integration).
+
+---
+
+## Advanced
+
+{: .note }
+> The latest revision comes from the `revision` and `down_revision` lines of each script, typed (`revision: str = ...`) and merge (`down_revision = ('a', 'b')`) forms included. A feature with two heads is synced when the database is at either of them.
+
+---
+
+## Reference
 
 | Option | Description |
 |--------|-------------|
-| `--check` | Exit 1 when a feature is `⚠ pending`, `⚠ not applied` or `⚠ no files`, after the table. An orphan does not count. The product's start runs it with `SPLENT_MIGRATE_ON_START=check`, so a web container never serves on a schema its code is ahead of. See [Startup script integration](/framework/database#startup-script-integration) |
+| `--check` | Exit 1 when a feature is pending, not applied or with no files |
 
-## Special cases
+| Message | What to do |
+|---------|------------|
+| `❌ Could not read splent_migrations: ...` | The app creates that table when it starts. Check the database is reachable and run it again |
+| `Error: Cannot read the features of <product>/pyproject.toml: <reason>` | Fix the TOML, or the feature list it names |
 
-- **An unreadable `pyproject.toml`** stops it with `Error: Cannot read the features of <product>/pyproject.toml: <reason>`.
+---
 
 ## Requirements
 
-- `SPLENT_APP` set, and a reachable database.
-- The `splent_migrations` table, which `MigrationManager` creates when the app starts.
+- A selected product (`SPLENT_APP`), and a reachable database.
