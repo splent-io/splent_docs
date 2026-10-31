@@ -1,7 +1,7 @@
 ---
 layout: default
 title: The configurator
-parent: Marketplace
+parent: SPLENT Marketplace
 permalink: /marketplace/configurator
 nav_order: 2
 ---

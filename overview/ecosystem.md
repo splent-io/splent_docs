@@ -28,5 +28,5 @@ The marketplace is itself a SPLENT product, derived from its own line and deploy
 
 ## Go deeper
 
-- [Marketplace](/marketplace)
+- [SPLENT Marketplace](/marketplace)
 - [Continuous delivery](/foundations/continuous-delivery)

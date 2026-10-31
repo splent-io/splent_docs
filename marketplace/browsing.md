@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Browsing the catalog
-parent: Marketplace
+parent: SPLENT Marketplace
 permalink: /marketplace/browsing
 nav_order: 1
 ---

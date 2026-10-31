@@ -128,8 +128,8 @@ splent product:release 1.0.0
 |-------|------------|
 | [SPLENT Framework](/framework) | The runtime. Discovers and composes features inside a Flask application, with configuration layering, template hooks, per-feature migrations and refinement between features |
 | [SPLENT CLI](/cli) | The command line you and your CI drive the line from. Creates, configures, derives, tests, releases and deploys |
+| [SPLENT Marketplace](/marketplace) | Where features and product lines are published and found, with a configurator for every line |
 | [Product lines](/foundations/sources-of-truth/uvl) | UVL models published on UVLHub, each version with its DOI, so a clone of any product resolves the line it derives from |
-| [Marketplace](/marketplace) | Where features and product lines are published and found, with a configurator for every line |
 
 A product's state lives in four places, `pyproject.toml`, the UVL model, `splent.manifest.json` and the env files. See [Sources of truth](/foundations/sources-of-truth).
 
@@ -144,7 +144,7 @@ A product's state lives in four places, `pyproject.toml`, the UVL model, `splent
 | Understand features, refinement and delivery | [Foundations](/foundations) |
 | Look up a command | [Command index](/cli/commands) |
 | Let Claude Code drive the CLI | [Claude Code](/claude-code) |
-| Find or publish a feature | [Marketplace](/marketplace) |
+| Find or publish a feature | [SPLENT Marketplace](/marketplace) |
 
 ---
 

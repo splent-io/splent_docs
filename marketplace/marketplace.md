@@ -1,12 +1,12 @@
 ---
 layout: default
-title: Marketplace
+title: SPLENT Marketplace
 has_children: true
 permalink: /marketplace
 nav_order: 7
 ---
 
-# Marketplace
+# SPLENT Marketplace
 
 The SPLENT Marketplace is where features and product lines are found. It is a public catalog at [marketplace.splent.io](https://marketplace.splent.io) with a UVL configurator that turns a feature selection into the `splent` commands that build the product. The same index feeds [`feature:search`](/cli/feature/search) and [`feature:info`](/cli/feature/info) in the CLI.
 

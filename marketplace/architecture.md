@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Architecture
-parent: Marketplace
+parent: SPLENT Marketplace
 permalink: /marketplace/architecture
 nav_order: 5
 ---

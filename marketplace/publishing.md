@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Publishing your feature
-parent: Marketplace
+parent: SPLENT Marketplace
 permalink: /marketplace/publishing
 nav_order: 4
 ---

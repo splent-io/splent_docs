@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Installing features
-parent: Marketplace
+parent: SPLENT Marketplace
 permalink: /marketplace/installing
 nav_order: 3
 ---
