@@ -20,7 +20,7 @@ nav_order: 5
 
 ## Introduction
 
-`feature:versions` lists the released versions of a feature, from its tags on the forge and its releases on PyPI. Use it to pick a version to pin, or to see whether your product is behind.
+`feature:versions` lists the versions of a feature, from its tags on the forge and its releases on PyPI. Use it to pick a version to pin, or to see whether your product is behind.
 
 ```bash
 splent feature:versions splent_feature_notes
@@ -70,7 +70,7 @@ splent feature:versions splent_feature_notes --status
   Status:      ⚠  2 behind
 ```
 
-The feature is looked up in `features`, `features_dev` and `features_prod` of the selected product. `(editable)` means it is declared without a version, and `not declared` that the product does not have it.
+It looks in `features`, `features_dev` and `features_prod` of the selected product. `(editable)` means it is declared without a version.
 
 ---
 
@@ -88,7 +88,7 @@ splent feature:versions --all
   splent_feature_reports                (editable)    v1.0.0        (editable)
 ```
 
-`--all` checks every entry of the product's `features` list, with one forge request each. A repository the forge does not have, such as an unpushed local feature, shows `(not on forge)` and the table goes on.
+It checks every entry of the product's `features` list. A repository the forge does not have, such as an unpushed local feature, shows `(not on forge)`.
 
 ---
 
@@ -109,7 +109,7 @@ splent feature:versions splent_feature_notes --diff
   ↔  in sync   →  only on the forge   ←  only on PyPI
 ```
 
-Use it after a release to check that the upload reached PyPI. A version found only as a tag is checked once more against PyPI's page for that version, since PyPI's main listing can lag right after a release. A leading `v` is ignored, so `v1.4.0` and `1.4.0` are the same version.
+Use it after a release to check that the upload reached PyPI. A tag missing from PyPI's listing is checked once more on its own PyPI page, since the listing can lag. A leading `v` is ignored when comparing.
 
 ---
 

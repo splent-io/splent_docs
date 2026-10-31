@@ -40,7 +40,7 @@ splent feature:info notes
   install with: splent feature:install splent-io/splent_feature_notes
 ```
 
-Each required feature is marked `✔` when your selected product has it and `✗ missing` when it does not. When the product already has the feature itself, the header says `● installed` and the install line is left out.
+It lists what the feature provides, what it requires, with `✔` or `✗ missing` for your selected product, and who uses it. When your product already has the feature, the header says `● installed`.
 
 ---
 
@@ -52,15 +52,15 @@ splent feature:info splent_feature_notes
 splent feature:info splent-io/splent_feature_notes
 ```
 
-A short name, the package name or `org/repo` all work. Either spelling of the organisation, `splent-io` or `splent_io`, finds the same entry.
+A short name, the package name or `org/repo` all work, with the organisation spelt `splent-io` or `splent_io`.
 
 ---
 
 ## Where the data comes from
 
-The card is read from the marketplace index, `.splent_cache/marketplace/index.json`, or from `SPLENT_INDEX_URL` when there is no local copy. `--refresh` fetches the index from `SPLENT_INDEX_URL` again first.
+The card comes from the marketplace index, `.splent_cache/marketplace/index.json`, or from `SPLENT_INDEX_URL` when there is no local copy. `--refresh` fetches `SPLENT_INDEX_URL` again first.
 
-When the index does not list the feature, it reads the feature's `pyproject.toml` on the forge at its latest released tag. A bare name is looked up under `SPLENT_DEFAULT_ORG`, or `splent-io`. The card then ends with `source: <forge host> (live)`.
+When the index does not list the feature, it reads the feature's `pyproject.toml` on the forge at its latest tag, under `SPLENT_DEFAULT_ORG` or `splent-io` for a bare name. The card then ends with `source: <forge host> (live)`.
 
 ---
 
@@ -81,13 +81,6 @@ splent feature:info notes --json
 | `FEATURE_REF` | A short name, the package name or `org/repo` |
 | `--refresh` | Fetch the index from `SPLENT_INDEX_URL` again |
 | `--json` | Print the raw entry as JSON |
-
-| The card shows | From the contract |
-|----------------|-------------------|
-| Description, archetype, category, tags | The descriptive fields |
-| `models`, `services`, `routes`, `hooks`, `signals`, `commands`, `translations`, `docker` | What it provides |
-| `requires`, `env vars`, `config keys`, `needs signals`, `transitively` | What it needs, with the full dependency chain when the index has it |
-| `used by`, `refines`, `pypi`, `repo` | Who depends on it, what it refines, and where it is published |
 
 It exits 1 with `Feature '<name>' not found.` when neither the index nor the forge has it. Check the name and organisation, or build an index with [`marketplace:index`](/cli/marketplace/index).
 
