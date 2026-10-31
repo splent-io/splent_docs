@@ -10,38 +10,90 @@ nav_order: 5
 # feature:info
 {: .no_toc }
 
-Shows a feature's contract card without cloning it. The data is always the feature's real `[tool.splent.contract]`, read from the marketplace index or, failing that, from the forge.
+## Introduction
 
----
-
-## Example
+`feature:info` shows a feature's contract card without cloning it. Use it to see what a feature provides and needs before you install it.
 
 ```bash
-splent feature:info reports
-splent feature:info splent-io/splent_feature_shop
-splent feature:info gallery --json
+splent feature:info notes
 ```
 
-## Options
+```
+  splent-io/splent_feature_notes  v1.4.0  [full]
+  ────────────────────────────────────────────────────────────
+  Notes owned by their author
 
-| Argument or option | Description |
-|-------------------|-------------|
-| `FEATURE` | A short name (`notes`), the package (`splent_feature_notes`) or `org/repo`. |
-| `--refresh` | Fetch the index from `SPLENT_INDEX_URL` again before answering. |
-| `--json` | Print the raw index entry as JSON. |
+  models        Note
+  services      NotesService
+  routes        /notes
+  hooks         layout.authenticated_sidebar
+
+  requires      auth ✔
+
+  used by       notes_tags, reports
+
+  pypi          published (latest 1.4.0)
+  repo          https://git.splent.io/splent-io/splent_feature_notes
+
+  source: cache
+
+  install with: splent feature:install splent-io/splent_feature_notes
+```
+
+Each required feature is marked `✔` when your selected product has it and `✗ missing` when it does not. When the product already has the feature itself, the header says `● installed` and the install line is left out.
 
 ---
 
-## What it shows
+## Naming the feature
 
-- The description, archetype, category and tags.
-- What the feature **provides** (models, services, routes, hooks, signals, commands, translations, Docker services).
-- What it **requires** (features, each marked present or missing in the selected product, env vars, signals), and its transitive dependency closure.
-- Which features **use it**, its refinements, its PyPI publication state and the repository URL.
+```bash
+splent feature:info notes
+splent feature:info splent_feature_notes
+splent feature:info splent-io/splent_feature_notes
+```
 
-With a product selected, the card says whether the feature is installed, and prints the `feature:install` command when it is not.
+A short name, the package name or `org/repo` all work. Either spelling of the organisation, `splent-io` or `splent_io`, finds the same entry.
+
+---
 
 ## Where the data comes from
 
-1. The marketplace index, `.splent_cache/marketplace/index.json` or `SPLENT_INDEX_URL`.
-2. When there is no index, or it does not list the feature, the feature's `pyproject.toml` on the forge (`git.splent.io` by default) at its latest released tag. A bare name is looked up under `splent-io`, or under `SPLENT_DEFAULT_ORG` when set. The card then shows `source: <forge host> (live)`.
+The card is read from the marketplace index, `.splent_cache/marketplace/index.json`, or from `SPLENT_INDEX_URL` when there is no local copy. `--refresh` fetches the index from `SPLENT_INDEX_URL` again first.
+
+When the index does not list the feature, it reads the feature's `pyproject.toml` on the forge at its latest released tag. A bare name is looked up under `SPLENT_DEFAULT_ORG`, or `splent-io`. The card then ends with `source: <forge host> (live)`.
+
+---
+
+## Getting the raw entry
+
+```bash
+splent feature:info notes --json
+```
+
+`--json` prints the whole index entry, ready for `jq` or a script.
+
+---
+
+## Reference
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_REF` | A short name, the package name or `org/repo` |
+| `--refresh` | Fetch the index from `SPLENT_INDEX_URL` again |
+| `--json` | Print the raw entry as JSON |
+
+| The card shows | From the contract |
+|----------------|-------------------|
+| Description, archetype, category, tags | The descriptive fields |
+| `models`, `services`, `routes`, `hooks`, `signals`, `commands`, `translations`, `docker` | What it provides |
+| `requires`, `env vars`, `config keys`, `needs signals`, `transitively` | What it needs, with the full dependency chain when the index has it |
+| `used by`, `refines`, `pypi`, `repo` | Who depends on it, what it refines, and where it is published |
+
+It exits 1 with `Feature '<name>' not found.` when neither the index nor the forge has it. Check the name and organisation, or build an index with [`marketplace:index`](/cli/marketplace/index).
+
+---
+
+## See also
+
+- [`marketplace:search`](/cli/marketplace/search) finds features to look at.
+- [`feature:install`](/cli/feature/install) installs one.
