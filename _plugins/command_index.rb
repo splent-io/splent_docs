@@ -71,17 +71,23 @@ module SplentDocs
     end
 
     # The first paragraph after the page's `# heading`, skipping the kramdown
-    # attribute lines ({: .no_toc }) that follow it. Pipes are escaped so the
-    # summary can sit in a table cell, and a link to an anchor of the page
-    # gets the page's URL in front.
+    # attribute lines ({: .no_toc }), the table of contents block, rules and
+    # the `## Introduction` heading that may come before it. Pipes are escaped
+    # so the summary can sit in a table cell, and a link to an anchor of the
+    # page gets the page's URL in front.
     def lead(content, url)
       lines = content.lines.map(&:rstrip)
       start = lines.index { |l| l.start_with?("# ") }
       return "" unless start
 
-      rest = lines[(start + 1)..].drop_while { |l| l.empty? || l.start_with?("{:") }
+      rest = lines[(start + 1)..].drop_while { |l| skipped_before_lead?(l) }
       paragraph = rest.take_while { |l| !l.empty? && !l.start_with?("{:") && l != "---" }
       paragraph.join(" ").gsub("|", "\\|").gsub("](#") { "](#{url}#" }
+    end
+
+    def skipped_before_lead?(line)
+      line.empty? || line.start_with?("{:") || line.start_with?("## ") ||
+        line == "---" || line.match?(/\A1\. TOC\z/)
     end
   end
 end
