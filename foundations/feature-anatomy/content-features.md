@@ -10,9 +10,6 @@ nav_order: 5
 # Content features
 {: .no_toc }
 
-A content feature owns one content type, such as shop items, recipes or polls, with its own model and table, and renders public pages and admin screens for it.
-{: .fs-4 .fw-300 }
-
 <details open markdown="block">
   <summary>Table of contents</summary>
   {: .text-delta }
@@ -22,13 +19,17 @@ A content feature owns one content type, such as shop items, recipes or polls, w
 
 ---
 
-## What is a content feature?
+## Introduction
 
-A content feature is a `full` [archetype](/foundations/feature-anatomy/archetypes). It bundles everything for its type, a model and table, a repository and a service, public routes with themed templates, admin screens of its own, and a seeder. This page walks through one, `splent_feature_shop`, file by file.
+A content feature owns one content type, such as shop items, recipes or polls, with its own model and table. It renders public pages and admin screens for it. It is a `full` [archetype](/foundations/feature-anatomy/archetypes), and this page walks through one, `splent_feature_shop`.
+
+```bash
+splent feature:create splent-io/splent_feature_shop
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 252" role="img" aria-labelledby="cf-fig-title">
-  <title id="cf-fig-title">The layers of the events content feature</title>
+  <title id="cf-fig-title">The layers of the shop content feature</title>
   <defs>
     <marker id="cf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
@@ -80,68 +81,42 @@ A content feature is a `full` [archetype](/foundations/feature-anatomy/archetype
   <text x="674" y="172" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">base_template.html</text>
   <text x="674" y="188" text-anchor="middle" font-size="11" fill="var(--fg-muted)">the admin shell</text>
 
-  <text x="20" y="232" font-size="12" fill="var(--fg)"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">hooks.py</tspan> links the admin screens from the sidebar, and <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">seeders.py</tspan> ships demo content.</text>
+  <text x="20" y="232" font-size="12" fill="var(--fg)"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">init_feature</tspan> adds the admin screens to the sidebar, and <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">seeders.py</tspan> ships demo content.</text>
 </svg>
 <figcaption>Routes talk only to the service, and the templates take their look from the product's theme, so the feature looks native in any product.</figcaption>
 </figure>
 
-
-### One content type, one feature
-{: .text-purple-000 }
-
-**Each content type is its own feature.** Shop items, recipes and polls are three features (`splent_feature_shop`, `splent_feature_recipes`, …), each with its own table, never one generic collection or custom-post-type table.
-
-- Each type has a **typed model** (`Item`, with `price`, `stock`, `available_from` …), with no `meta` blob and no string keys.
-- Products share a type by **installing the feature**, not by copying rows between databases.
-- You compose a site by **selecting features**, like any other capability of the SPL.
-
-Every content type stays typed, versioned on its own and installable on its own.
+Each content type is its own feature, with its own typed table. Shop items, recipes and polls are three features, never one generic table. A product gets a type by installing the feature, and you compose a site by selecting features.
 
 ---
 
-## The model
-
-`models.py` defines a plain SQLAlchemy model on `splent_framework.db.db`, with the real fields of the domain as columns.
+## Writing the model
+{: #the-model }
 
 ```python
 from splent_framework.db import db
 
 
 class Item(db.Model):
-    """Something the shop offers: a book, a course, a ticket or a gift card."""
-
     __tablename__ = "item"
 
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(255), nullable=False)
     slug = db.Column(db.String(255), nullable=False, unique=True, index=True)
-    kind = db.Column(db.String(64), default="book")  # book|course|ticket|gift_card
     summary = db.Column(db.Text, default="")
-    description = db.Column(db.Text, default="")     # rich text / HTML
+    description = db.Column(db.Text, default="")     # rich text
     price = db.Column(db.Numeric(10, 2), nullable=False, default=0)
-    stock = db.Column(db.Integer, default=0)
     available_from = db.Column(db.DateTime)
-    available_until = db.Column(db.DateTime)
-    image = db.Column(db.String(512), default="")
-    link = db.Column(db.String(512), default="")
     published = db.Column(db.Boolean, default=True)
     order = db.Column(db.Integer, default=0)
-
-    def __repr__(self):
-        return f"Item<{self.slug}>"
 ```
 
-Three conventions are worth copying.
-
-- A unique, indexed **`slug`** for clean public URLs (`/shop/<slug>`).
-- A **`published`** flag, so editors hide drafts from the public site.
-- An **`order`** column, so editors control the listing order.
+Give the model the real fields of the domain as columns. A unique `slug` gives clean public URLs, `published` hides drafts, and `order` lets editors sort the list.
 
 ---
 
-## The repository
-
-`repositories.py` extends `BaseRepository` with the queries the type needs.
+## Writing the repository and the service
+{: #the-repository }
 
 ```python
 from __future__ import annotations
@@ -155,25 +130,14 @@ class ShopRepository(BaseRepository):
         super().__init__(Item)
 
     def list_published(self) -> list[Item]:
-        return (
-            Item.query.filter_by(published=True)
-            .order_by(Item.order.asc(), Item.title.asc())
-            .all()
-        )
+        return Item.query.filter_by(published=True).order_by(Item.order.asc()).all()
 
     def get_by_slug(self, slug: str) -> Item | None:
         return Item.query.filter_by(slug=slug).first()
 ```
 
 {: .warning }
-> **Start every repository with `from __future__ import annotations`.**
-> `BaseRepository` defines a method named `list()`. Inside a subclass the bare name `list` is that method, not the built-in, so an annotation like `-> list[Item]` fails when the class is defined. With the import, annotations stay strings (PEP 563) and are never evaluated.
-
----
-
-## The service
-
-`services.py` extends `BaseService`, delegates to the repository, and is the only layer routes talk to. It is what the feature registers in the service locator.
+> Start every repository with `from __future__ import annotations`. `BaseRepository` defines a method named `list()`, so inside a subclass an annotation like `-> list[Item]` would fail when the class is defined.
 
 ```python
 from splent_io.splent_feature_shop.repositories import ShopRepository
@@ -191,108 +155,12 @@ class ShopService(BaseService):
         return self.repository.get_by_slug(slug)
 ```
 
----
-
-## Public routes
-
-Public routes render templates that extend the public shell, `public_base.html`, and reach the service through `service_proxy`, never by importing the class.
-
-```python
-from flask import abort, render_template
-
-from splent_io.splent_feature_shop import shop_bp
-from splent_framework.services.service_locator import service_proxy
-
-shop_service = service_proxy("ShopService")
-
-
-@shop_bp.route("/shop", methods=["GET"])
-def index():
-    items = shop_service.list_published()
-    return render_template("shop/list.html", items=items)
-
-
-@shop_bp.route("/shop/<slug>", methods=["GET"])
-def detail(slug):
-    item = shop_service.get_by_slug(slug)
-    if item is None:
-        abort(404)
-    return render_template("shop/detail.html", item=item)
-```
-
-The usual pair is a **list** (`/shop`) and a **detail** (`/shop/<slug>`).
+The service is the only layer routes talk to.
 
 ---
 
-## Templates extend the theme
-
-Templates live under `templates/<type>/` and {% raw %}`{% extends "public_base.html" %}`{% endraw %}, the layout of the public shell, which the product's theme feature ships (see [Theme system](/framework/theme-system)). They use the blocks the shell defines (`title`, `hero`, `content` here), the helpers the theme puts in the context and `_()` for translations. The contract does not record this dependency on the theme, as explained [below](#the-pyproject-contract).
-
-Here is `templates/shop/list.html`.
-
-{% raw %}
-```jinja
-{% extends "public_base.html" %}
-
-{% block title %}Shop — {{ SPLENT_APP }}{% endblock %}
-
-{% block hero %}
-    <header class="hero">
-        <h1>{{ _('Shop') }}</h1>
-        <p>{{ _('Books, courses and tickets.') }}</p>
-    </header>
-{% endblock %}
-
-{% block content %}
-<div class="container section">
-    <div class="card-grid">
-        {% for i in items %}
-        <a class="card" href="{{ url_for('shop.detail', slug=i.slug) }}">
-            {% if i.image %}<img class="card__img" src="{{ i.image }}" alt="">{% endif %}
-            <span class="badge">{{ i.kind }}</span>
-            <h3 class="card__title">{{ i.title }}</h3>
-            {% if i.summary %}<p class="card__text">{{ i.summary }}</p>{% endif %}
-        </a>
-        {% else %}
-        <p class="card__text">{{ _('Nothing for sale yet.') }}</p>
-        {% endfor %}
-    </div>
-</div>
-{% endblock %}
-```
-{% endraw %}
-
-`templates/shop/detail.html` does the same for one record, with a `prose` container for the rich-text `description`. The description is stored HTML, so it goes through the [`rich_text` filter](/framework/template-system#stored-rich-text), which cuts it down to an allowlist, and never through `| safe`, which would run any script stored in it.
-
-{% raw %}
-```jinja
-{% extends "public_base.html" %}
-
-{% block hero %}
-    <header class="hero">
-        <h1>{{ item.title }}</h1>
-        <p>{{ item.summary }}</p>
-    </header>
-{% endblock %}
-
-{% block content %}
-<article class="container section">
-    <div class="prose">{{ item.description | rich_text }}</div>
-    <p><a href="{{ url_for('shop.index') }}">← {{ _('Back to the shop') }}</a></p>
-</article>
-{% endblock %}
-```
-{% endraw %}
-
-The styling comes from the theme, so the **same feature looks native in any product** that installs it.
-
----
-
-## Admin screens of its own
-
-Public routes are read-only, and editors work in the admin panel. A content feature can ship its own admin screens under `/admin/<type>`, the WordPress-plugin pattern, and link them through the `layout.authenticated_sidebar` hook, instead of describing its model to the [admin resource registry](/foundations/extensibility/admin-resources).
-
-Here is `__init__.py`, trimmed to what every content feature has.
+## Registering the feature
+{: #registering-the-feature }
 
 ```python
 from splent_framework.blueprints.base_blueprint import create_blueprint
@@ -305,23 +173,69 @@ shop_bp = create_blueprint(__name__)
 
 
 def init_feature(app):
-    from splent_framework.assets.asset_registry import register_asset
-
-    # The items are managed through the feature's OWN admin screens (routes.py
-    # and hooks.py), the WordPress-plugin pattern, so it does not call
-    # register_admin_resource.
     register_service(app, "ShopService", ShopService)
-    label = app.config.get("SHOP_NAV_LABEL", "") or "Shop"
-    register_nav_item(key="shop", label=label, href="/shop", order=10)
-    # The public stylesheet of the shop pages.
-    register_asset(
-        "css", "shop.assets", order=100, subfolder="css", filename="shop.css"
-    )
+    register_nav_item(key="shop", label="Shop", href="/shop", order=10)
 ```
 
-`register_service` is what makes `service_proxy("ShopService")` resolve. `init_feature` also registers the public nav entry and the feature's stylesheet, and it is where a call to `register_settings` puts the feature's editorial settings in the admin panel (see [Feature settings](/foundations/feature-settings)).
+`register_service` makes `service_proxy("ShopService")` resolve, and `register_nav_item` adds the public menu entry. `init_feature` is also where `register_settings` puts editorial settings in the admin panel. See [Feature settings](/foundations/feature-settings).
 
-The admin screens are plain routes in `routes.py`, behind `@login_required`, rendering templates under `templates/shop/admin/` that extend `base_template.html`, the product's admin shell. Here are the list and create screens.
+---
+
+## Serving the public pages
+{: #public-routes }
+
+```python
+from flask import abort, render_template
+
+from splent_io.splent_feature_shop import shop_bp
+from splent_framework.services.service_locator import service_proxy
+
+shop_service = service_proxy("ShopService")
+
+
+@shop_bp.route("/shop", methods=["GET"])
+def index():
+    return render_template("shop/list.html", items=shop_service.list_published())
+
+
+@shop_bp.route("/shop/<slug>", methods=["GET"])
+def detail(slug):
+    item = shop_service.get_by_slug(slug)
+    if item is None:
+        abort(404)
+    return render_template("shop/detail.html", item=item)
+```
+
+The usual pair is a list and a detail page.
+
+### Extending the theme
+{: #templates-extend-the-theme }
+
+Templates live under `templates/shop/` and extend `public_base.html`, the public layout the product's theme ships. See [Theme system](/framework/theme-system).
+
+{% raw %}
+```jinja
+{% extends "public_base.html" %}
+
+{% block title %}{{ _('Shop') }}{% endblock %}
+
+{% block content %}
+<article class="container section">
+    <h1>{{ item.title }}</h1>
+    <div class="prose">{{ item.description | rich_text }}</div>
+</article>
+{% endblock %}
+```
+{% endraw %}
+
+The styling comes from the theme, so the same feature looks native in any product. Stored HTML goes through the [`rich_text` filter](/framework/template-system#stored-rich-text), never through `| safe`, which would run any script stored in it.
+
+---
+
+## Adding admin screens of its own
+{: #admin-screens-of-its-own }
+
+Editors work in the admin panel. A content feature can ship its own screens under `/admin/<type>`, behind `@login_required`, rendering templates that extend `base_template.html`, the product's admin shell.
 
 ```python
 @shop_bp.route("/admin/shop", methods=["GET"])
@@ -329,58 +243,27 @@ The admin screens are plain routes in `routes.py`, behind `@login_required`, ren
 def admin_index():
     items = Item.query.order_by(Item.order.asc()).all()
     return render_template("shop/admin/list.html", items=items)
-
-
-@shop_bp.route("/admin/shop/new", methods=["GET", "POST"])
-@login_required
-def admin_new():
-    if request.method == "POST":
-        data = _form_to_data(request.form)
-        if not data["title"]:
-            flash("Title is required.", "danger")
-            return redirect(url_for("shop.admin_new"))
-        data["slug"] = _unique_slug(data["title"])
-        db.session.add(Item(**data))
-        db.session.commit()
-        flash(f"Added {data['title']}.", "success")
-        return redirect(url_for("shop.admin_index"))
-    return render_template("shop/admin/form.html", item=None)
 ```
 
-`/admin/shop/<int:item_id>/edit`, `/move` and `/delete` complete the set. `_form_to_data` builds the saved data from `Item.__table__.columns`, so a column a refiner adds to the model is saved by the same route. That is how [collections](/foundations/extensibility/refinement#worked-example-of-collections-refining-shop) gets its collection selector saved, after putting it in the form through the `shop.admin.form.fields` slot, which `admin/form.html` renders with `hook(item)`.
+Add `new`, `edit` and `delete` the same way. Build the saved data from `Item.__table__.columns`, so a column a refiner adds is saved by the same route, as [collections](/foundations/extensibility/refinement#worked-example-of-collections-refining-shop) does.
 
-The link in the admin sidebar comes from `hooks.py`.
+Link the screens from the admin sidebar through the [menu registry](/framework/menus-and-shells#menu-entries).
 
 ```python
-def shop_admin_link():
-    """Sidebar entry for the shop's management screen (the WP-plugin pattern)."""
-    active = (
-        "active"
-        if request.endpoint and request.endpoint.startswith("shop.admin")
-        else ""
-    )
-    return (
-        f'<li class="sidebar-item {active}">'
-        f'<a class="sidebar-link" href="{url_for("shop.admin_index")}">'
-        '<i class="align-middle" data-feather="shopping-bag"></i> '
-        '<span class="align-middle">Shop</span>'
-        "</a>"
-        "</li>"
-    )
+from splent_framework.nav.menu_registry import register_menu_item
 
-
-register_template_hook("layout.authenticated_sidebar", shop_admin_link)
+register_menu_item("shop_admin", "Shop", endpoint="shop.admin_index",
+                   icon="shopping-bag", section="admin")
 ```
+
+Or describe the model to the [admin resource registry](/foundations/extensibility/admin-resources) and let a panel draw the screens.
 
 ---
 
-## Seeders
-
-A `BaseSeeder` ships demo content, so a freshly derived product has something to show. It builds real model instances and hands them to `self.seed()`.
+## Shipping demo content
+{: #seeders }
 
 ```python
-from datetime import datetime
-
 from splent_framework.seeders.BaseSeeder import BaseSeeder
 
 from splent_io.splent_feature_shop.models import Item
@@ -388,64 +271,24 @@ from splent_io.splent_feature_shop.models import Item
 
 class ShopSeeder(BaseSeeder):
     def run(self):
-        self.seed(
-            [
-                Item(
-                    slug="field-guide", title="A Field Guide to Software Lines", kind="book",
-                    price=24, stock=40, order=1, available_from=datetime(2026, 1, 15),
-                    summary="An introduction to variability, one feature at a time.",
-                    description="<p>Twelve chapters, each one a small product.</p>",
-                ),
-                Item(
-                    slug="spring-workshop", title="Spring Workshop", kind="ticket",
-                    price=60, stock=25, order=2, available_from=datetime(2026, 3, 1),
-                    link="https://example.org/workshop",
-                    summary="A day of hands-on sessions.",
-                ),
-            ]
-        )
+        self.seed([
+            Item(slug="field-guide", title="A Field Guide to Software Lines",
+                 price=24, order=1, summary="Variability, one feature at a time."),
+        ])
 ```
+
+A freshly derived product then has something to show.
 
 ---
 
-## The pyproject contract
+## Checking the contract
+{: #the-pyproject-contract }
 
-The contract makes a content feature composable. `splent feature:contract --write` generates it from the source, so it records what the code does, and `check:contracts`, `product:validate` and the `product:derive` pre-flight check it. This is the contract of `shop`.
-
-```toml
-[tool.splent.contract]
-description = "A shop (books, courses, tickets and gift cards) with public list/detail and admin CRUD"
-archetype = "full"
-
-[tool.splent.contract.provides]
-routes     = ["/admin/shop", "/admin/shop/<int:item_id>/delete", "/admin/shop/<int:item_id>/edit", "/admin/shop/<int:item_id>/move", "/admin/shop/new", "/shop", "/shop/<slug>"]
-blueprints = ["shop_bp"]
-models     = ["Item"]
-commands   = ["hello"]
-hooks      = ["home.section", "layout.authenticated_sidebar"]
-services   = ["ShopService"]
-signals    = []
-translations = ["en", "es"]
-docker     = []
-
-[tool.splent.contract.requires]
-features = ["gallery"]
-features_optional = ["reviews"]
-env_vars = ["SHOP_NAV_LABEL", "SHOP_SHOW_SOLD_OUT"]
-signals  = []
-
-[tool.splent.contract.extensible]
-services  = ["ShopService"]
-templates = ["shop/admin/form.html", "shop/admin/list.html", "shop/detail.html", "shop/hooks/home_section.html", "shop/list.html"]
-models    = ["Item"]
-hooks     = ["home.section", "layout.authenticated_sidebar", "shop.admin.form.fields", "shop.admin.list.actions", "shop.admin.list.item_meta", "shop.detail.before_meta", "shop.list.content", "shop.list.hero", "shop.list.title"]
-routes    = true
+```bash
+splent feature:contract splent_feature_shop --write
 ```
 
-- **`provides.routes`** and **`provides.models`** are the public and admin surface and the `Item` table.
-- **`requires.features = ["gallery"]`** comes from the seeder, which imports `GalleryService` to store the seed pictures. **`features_optional = ["reviews"]`** comes from a `service_proxy("ReviewsService")` call wrapped in `try`, which shows an item's rating when `reviews` is installed.
-- **Extending `public_base.html` is invisible to the generator**, which reads imports and `service_proxy` calls, not template inheritance, so nothing here names the theme feature. A dependency that must be enforced and that static analysis cannot find goes in `requires.features_manual`, which survives regeneration.
-- **`extensible.templates`** lists the templates a refiner may override, and **`extensible.hooks`** the slots the feature opens or fills. `collections` fills the seven slots `shop` opens on its pages, without overriding any template. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#worked-example-of-shop-and-collections).
+Read what it inferred. The generator reads imports and `service_proxy` calls, not template inheritance, so nothing names the theme feature your templates extend. Put a dependency it cannot see in `requires.features_manual`. See [Contract and dependencies](/foundations/feature-anatomy/contract).
 
 ---
 
@@ -453,19 +296,19 @@ routes    = true
 
 To build a new content feature, `recipes` say, copy the shape of shop.
 
-1. **Model**. A typed `Recipe` model with its own `__tablename__`, a unique indexed `slug`, `published` and `order`.
-2. **Repository**. Extends `BaseRepository`; **start the file with `from __future__ import annotations`**; add `list_published()` / `get_by_slug()`.
-3. **Service**. Extends `BaseService`, delegates to the repository.
-4. **Routes**. Public `index` + `detail`, resolved via `service_proxy`, rendering templates. Admin `list`, `new`, `edit` and `delete` under `/admin/recipes`, behind `@login_required`.
-5. **Templates**. Public ones under `templates/recipes/`, extending `public_base.html`. Admin ones under `templates/recipes/admin/`, extending `base_template.html`.
-6. **`init_feature`** and **`hooks.py`**. Call `register_service(...)` and `register_nav_item(...)`, and register a `layout.authenticated_sidebar` hook for the admin link.
-7. **Seeder**. A `BaseSeeder` with a few real records.
-8. **Contract**. Run `splent feature:contract --write` and read what it inferred. Put in `requires.features_manual` anything static analysis cannot see.
+1. A typed `Recipe` model with its own table, a unique `slug`, `published` and `order`.
+2. A repository on `BaseRepository`, starting with `from __future__ import annotations`.
+3. A service on `BaseService`, registered in `init_feature`.
+4. Public `index` and `detail` routes through `service_proxy`, and admin screens behind `@login_required`.
+5. Public templates extending `public_base.html`, admin ones extending `base_template.html`.
+6. A menu entry for the admin screens.
+7. A seeder with a few real records.
+8. `splent feature:contract --write`, then read what it inferred.
 
 ---
 
 ## See also
 
-- [Archetypes](/foundations/feature-anatomy/archetypes). Content features are the `full` archetype
-- [Feature contract](/foundations/feature-anatomy/contract). The `pyproject.toml` `[tool.splent.contract]` block
-- [Directory structure](/foundations/feature-anatomy/directory-structure). Where each file lives
+- [Archetypes](/foundations/feature-anatomy/archetypes), content features are `full`
+- [Contract and dependencies](/foundations/feature-anatomy/contract), the contract block
+- [Directory structure](/foundations/feature-anatomy/directory-structure), where each file lives
