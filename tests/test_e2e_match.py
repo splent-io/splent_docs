@@ -30,3 +30,9 @@ def test_a_features_released_version_is_volatile():
     run = match.normalise("  splent-io/splent_feature_auth@v1.27.0")
     assert docs == run == "splent-io/splent_feature_auth@v<version>"
 
+
+def test_a_cloned_features_version_is_volatile():
+    assert match.normalise("✓ auth v1.19.4 cloned") == match.normalise(
+        "✓ auth v1.27.0 cloned"
+    )
+
