@@ -10,8 +10,6 @@ nav_order: 11
 # product:frontend:audit
 {: .no_toc }
 
-Audits what the bundles of the product's features ship, as one set, against npm's advisory database, and names the features to release again. With `--sbom` it also writes the CycloneDX SBOM of all of them.
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -20,64 +18,69 @@ Audits what the bundles of the product's features ship, as one set, against npm'
 
 ---
 
-## Example
+## Introduction
+
+`product:frontend:audit` checks every npm package your features' bundles ship, as one set, against npm's advisory database. It names the features you need to release again. It needs a selected product (`SPLENT_APP`) and the network.
 
 ```bash
 splent product:frontend:audit
-splent product:frontend:audit --sbom frontend.sbom.cdx.json
 ```
 
 ```
   Auditing what the bundles of my_first_app ship...
 
-     ℹ️  SBOM of 9 component(s) written to frontend.sbom.cdx.json
      ⚠️  chart.js 2.9.3 (high): Prototype pollution in chart.js https://github.com/advisories/GHSA-h68q-55jf-x68w. Shipped by charts, to release again with a fixed version.
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--sbom FILE` | Also write the CycloneDX 1.5 SBOM of the product's bundles to this file. |
+A feature with [`frontend/`](/cli/feature/compile#a-feature-with-frontend) audits its own lock when it is [released](/cli/feature/release#licences-and-audit), and its bundle never changes after that. An advisory published later reaches your product only through a new release of every feature that ships the package. This command finds them.
 
 ---
 
-## Why the product audits too
+## Writing the SBOM
 
-A feature with [`frontend/`](/cli/feature/compile#a-feature-with-frontend) audits its own lock when it is [released](/cli/feature/release#licences-and-audit), and its bundle is immutable from then on. An advisory published after that release reaches the product only through a new release of every feature that ships the package, so the product audits the union of what its bundles ship, every time its CI runs.
+```bash
+splent product:frontend:audit --sbom frontend.sbom.cdx.json
+```
 
-## What it does
+`--sbom` also writes the CycloneDX 1.5 SBOM of your product's bundles. It has one component for each feature with `frontend/` (`pkg:pypi/<distribution>@<version>`, with the sha256 of its manifest), and one for each package a bundle ships (`pkg:npm/<name>@<version>`, with its licence). Each feature depends on what its bundle ships.
 
-1. **Reads** `docker/frontend.lock.json`, which [`product:build`](/cli/product/build#dockerfrontendlockjson) writes: each package each bundle ships, at its version. Without the file it stops and says to run `product:build`.
-2. **Asks** the npm registry's bulk advisory endpoint, the one `npm audit` asks, for those packages. The product has no lock `npm audit` could install, so nothing is installed: the request carries the names and versions alone. The registry is `NPM_CONFIG_REGISTRY` when it is set, `https://registry.npmjs.org` otherwise.
-3. **Matches** each advisory against the shipped versions, with npm's ranges, and lists the ones that cover a shipped version, with the features that ship it.
+A file a feature vendors outside npm, declared in `splent.vendored`, comes from the SBOM of its release, when the snapshot is in the workspace. The document carries a timestamp and a serial number, so keep it with the run and do not version it.
 
-| Finding | Result |
-|---------|--------|
-| A critical advisory | An error: the command exits 1, as a critical one stops a feature's release |
-| A high advisory | A warning |
-| A moderate, low or informational one | Counted in one line |
-| The registry cannot be asked | An error: an audit that did not run says nothing passed |
+---
 
-## The SBOM
+## Running it in CI
 
-`--sbom` writes a CycloneDX 1.5 document whose metadata names the product, with one component for each feature with `frontend/` (`pkg:pypi/<distribution>@<version>`, with the sha256 of its manifest) and one for each package a bundle ships (`pkg:npm/<name>@<version>`, with its licence). Each feature depends on what its bundle ships. A file a feature vendors outside npm, declared in its `splent.vendored`, comes from the release's own SBOM in its snapshot, when the snapshot is in the workspace. The document carries a timestamp and a serial number, so it is written for the run and is not versioned.
-
-## In the product's CI
-
-The `validate` job of the product's [CI](/foundations/continuous-delivery) runs it after `product:build --no-image`, which keeps `docker/frontend.lock.json` as the pins say, and keeps the SBOM with the run:
+The `validate` job of your product's [CI](/foundations/continuous-delivery) runs it after `product:build --no-image`, which writes `docker/frontend.lock.json` from the pins.
 
 ```yaml
 - name: Audit what the features' bundles ship
   run: splent product:frontend:audit --sbom frontend.sbom.cdx.json
 ```
 
-## Requirements
+---
 
-- A selected product (`SPLENT_APP`) with `docker/frontend.lock.json`.
-- The network, to reach the npm registry.
+## How it decides
+
+It reads `docker/frontend.lock.json`, which [`product:build`](/cli/product/build#dockerfrontendlockjson) writes, and sends the names and versions to the registry's bulk advisory endpoint, the one `npm audit` asks. Nothing is installed. The registry is `NPM_CONFIG_REGISTRY` when it is set, and `https://registry.npmjs.org` otherwise.
+
+| Finding | Result |
+|---------|--------|
+| A critical advisory | Error. The command exits 1, as a critical one stops a feature's release |
+| A high advisory | Warning |
+| A moderate, low or informational one | Counted in one line |
+| The registry cannot be asked | Error. An audit that did not run passes nothing |
 
 ---
+
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--sbom FILE` | Also write the CycloneDX 1.5 SBOM of the product's bundles to this file |
+
+| Error | What to do |
+|-------|------------|
+| `<product> has no docker/frontend.lock.json. Run splent product:build, which writes it.` | Run `splent product:build`, or `product:build --no-image` |
 
 ## See also
 
