@@ -10,36 +10,21 @@ nav_order: 1
 # feature:create
 {: .no_toc }
 
-Scaffolds a new feature at the workspace root, `<workspace>/<feature_name>/`, with only the files its type needs, and makes it a git repository with the scaffold as its first commit. It adds the feature to no product. Link it to the selected product with [`feature:add`](/cli/feature/add).
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
+
+`feature:create` scaffolds a new feature at the workspace root, with only the files its type needs. The feature becomes a git repository with the scaffold as its first commit. It joins no product until you link it with [`feature:add`](/cli/feature/add).
 
 ```bash
-# Domain feature with models, UI and migrations (the default type)
 splent feature:create splent-io/splent_feature_billing
-
-# Infrastructure, config.py only
-splent feature:create splent-io/splent_feature_cache --type config
-
-# UI without models or migrations
-splent feature:create splent-io/splent_feature_sidebar --type light
-
-# Backend service without UI
-splent feature:create splent-io/splent_feature_email_queue --type service
-
-# A service that runs a server of its own, such as a broker
-splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
-
-# A feature with a JavaScript bundle of its own, built by the SPLENT toolchain
-splent feature:create splent-io/splent_feature_charts --frontend
-
-# The same, in legacy mode, with a webpack.config.js of its own
-splent feature:create splent-io/splent_feature_charts --js
 ```
-
-The output says where the feature is and what became of its repository.
 
 ```
   ✅ Feature 'splent-io/splent_feature_billing' created (full)
@@ -47,103 +32,61 @@ The output says where the feature is and what became of its repository.
      git  a repository on main, the scaffold its first commit (3f9c2ab)
 ```
 
-Then link it to the product.
+Then link it to your product.
 
 ```bash
 splent feature:add splent-io/splent_feature_billing
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--type` | `full` (default), `light`, `config` or `service`. See [Feature types](#feature-types). |
-| `--docker` | Also scaffold `docker/`, for a feature that runs a server of its own. Works with any type. |
-| `--frontend` | Also scaffold `frontend/` and `assets/js/scripts.js`, for a feature whose bundle the SPLENT toolchain builds, with npm dependencies of its own. Works with any type. Not with `--js`. See [With `--frontend`](#with---frontend). |
-| `--js` | Also scaffold `assets/js/` with a `webpack.config.js`, the legacy mode, for a feature with a JavaScript bundle of its own. Works with any type. See [With `--js`](#with---js). |
-| `--no-git` | Leave the feature without a git repository. |
-
 ---
 
-## Feature types
+## Choosing a type
+{: #feature-types }
+
+```bash
+splent feature:create splent-io/splent_feature_sidebar --type light
+```
+
+`full` is the default.
 
 | Type | Use it for | What you get |
 |------|------------|--------------|
-| **`full`** (default) | Domain features with CRUD, UI and database | Models, routes, services, repositories, hooks, signals, seeders, commands, templates, migrations and the full test suite |
-| **`light`** | UI without database tables of its own | Routes, hooks, templates and functional tests. No models, migrations or seeders |
-| **`config`** | Infrastructure (Redis, session backends, mail providers) | Only `config.py` with `inject_config()`, and unit tests |
-| **`service`** | Backend services without UI (queues, integrations, APIs) | Services, config, commands, signals and unit tests. No routes or templates |
+| `full` | Domain features with CRUD, UI and database | Models, repositories, services, routes, forms, hooks, signals, commands, config, seeders, templates, migrations, translations and every test level |
+| `light` | UI without tables of its own | The blueprint, routes, hooks, a template and functional tests |
+| `config` | Infrastructure, such as Redis or a mail provider | `config.py` with `inject_config()` |
+| `service` | Backend services without UI | Services, config, signals and commands, registered with `register_service` |
 
-[Feature archetypes](/foundations/feature-anatomy/archetypes) explains when to pick each one.
+Every type also gets `pyproject.toml`, `README.md`, `MANIFEST.in`, `.gitignore`, the licence files and unit tests. [Feature archetypes](/foundations/feature-anatomy/archetypes) explains when to pick each one, and [Feature anatomy](/foundations/feature-anatomy) shows every file.
 
-## Generated structure
+---
 
-### full (default)
+## A feature that runs a server
 
-```
-splent_feature_billing/
-├── pyproject.toml
-├── README.md               ← What the feature is; how to add, test and release it
-├── MANIFEST.in
-├── COPYING.LESSER          ← LGPL-3.0-or-later, the license it starts with
-├── COPYING                 ← the GNU GPL the LGPL builds on
-├── .gitignore
-├── src/<namespace>/splent_feature_billing/
-│   ├── __init__.py          ← Blueprint + register_service
-│   ├── models.py            ← SQLAlchemy model
-│   ├── repositories.py      ← Data access layer
-│   ├── services.py          ← Business logic
-│   ├── routes.py            ← Flask routes
-│   ├── forms.py             ← WTForms
-│   ├── hooks.py             ← Template hook registration
-│   ├── signals.py           ← Signal definitions
-│   ├── commands.py          ← CLI commands (feature:billing ...)
-│   ├── config.py            ← Environment variable injection
-│   ├── seeders.py           ← Dev/test data
-│   ├── templates/billing/
-│   │   └── index.html
-│   ├── migrations/
-│   │   ├── env.py
-│   │   ├── alembic.ini
-│   │   ├── script.py.mako
-│   │   └── versions/
-│   ├── translations/
-│   └── tests/
-│       ├── conftest.py
-│       ├── unit/test_services.py
-│       ├── integration/test_repositories.py
-│       ├── functional/test_routes.py
-│       ├── e2e/test_browser.py
-│       └── load/locustfile.py
+```bash
+splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 ```
 
-### light, config and service
-
-Every type gets the same files at the feature root as `full`, and `tests/conftest.py` and `tests/unit/test_services.py` in the package. The rest of the package is this.
-
-| Type | `__init__.py` | Other files |
-|------|---------------|-------------|
-| `light` | The blueprint only | `routes.py`, `hooks.py`, `templates/<name>/index.html`, `tests/functional/test_routes.py` |
-| `config` | Calls `inject_config(app)` | `config.py` |
-| `service` | Registers the service with `register_service` | `services.py` (a plain class: with no models there is no repository for `BaseService` to wrap), `config.py`, `signals.py`, `commands.py` |
-
-### With `--docker`
-
-`--docker` adds three files next to `pyproject.toml`, always together.
+`--docker` adds a stack of the feature's own, with any type.
 
 ```
 docker/
 ├── docker-compose.dev.yml
 ├── docker-compose.prod.yml
-└── .env.example            ← the defaults product:env offsets per product
+└── .env.example
 ```
 
-Every product that installs the feature gets its own instance of that stack. The command reminds you to replace every `CHANGEME` and then run [`check:infra`](/cli/check/infra). See [Feature Docker services](/foundations/feature-docker-services).
+Every product that installs the feature gets its own instance of that stack. Replace every `CHANGEME`, then run [`check:infra`](/cli/check/infra). See [Feature Docker services](/foundations/feature-docker-services).
 
-### With `--frontend`
+---
+
+## A feature with JavaScript of its own
 {: #with---frontend }
 
-`--frontend` gives a feature of any type a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own: `package.json`, which declares the bundle and the npm packages it imports, the `.npmrc` SPLENT owns, and the entry point.
+```bash
+splent feature:create splent-io/splent_feature_charts --frontend
+```
+
+`--frontend` gives the feature a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) the SPLENT toolchain builds, with npm dependencies of its own.
 
 ```
 splent_feature_charts/
@@ -154,68 +97,95 @@ splent_feature_charts/
     └── scripts.js
 ```
 
-There is no `webpack.config.js`: the SPLENT toolchain builds `scripts.js` into `assets/dist/charts.bundle.js` with its preset ([`feature:compile`](/cli/feature/compile)). Add a dependency with [`feature:npm`](/cli/feature/npm), which also writes `frontend/package-lock.json`.
+There is no `webpack.config.js`. Add packages with [`feature:npm`](/cli/feature/npm) and build `assets/dist/charts.bundle.js` with [`feature:compile`](/cli/feature/compile).
 
 ```bash
 splent feature:npm charts install chart.js@4.5.1
 splent feature:compile charts
 ```
 
-`.gitignore` and `MANIFEST.in` are written in their `frontend/` variants: `assets/meta` is ignored like `assets/dist`, no `.map` ships, and the sdist carries `frontend/package.json` and the lock.
-
-### With `--js`
+### The legacy webpack mode
 {: #with---js }
 
-`--js` adds the entry point webpack compiles into `assets/dist/<feature>.bundle.js`, and its config, to a feature of any type. This is the legacy mode, which compiles against the product's `node_modules` and lasts until CLI 2.0; prefer [`--frontend`](#with---frontend).
-
-```
-src/<namespace>/splent_feature_charts/
-└── assets/js/
-    ├── scripts.js
-    └── webpack.config.js
+```bash
+splent feature:create splent-io/splent_feature_charts --js
 ```
 
-Without it the feature has no `assets/` and nothing compiles a bundle for it. Every `webpack.config.js` is a webpack that runs, a watcher at each development start of a product with the feature editable ([`feature:compile --watch`](/cli/feature/compile)) and a build in each image, so a feature with no JavaScript pays for neither. A plain stylesheet or a vendored library needs no bundle, and the feature registers it with `register_asset` (see [Assets per shell](/framework/menus-and-shells#assets-per-shell)). Up to CLI 1.36 every `full` feature got both files, `scripts.js` holding only a comment. [`feature:clean`](/cli/feature/clean) and [`feature:refine`](/cli/feature/refine) still recognise them as scaffold.
+`--js` writes `assets/js/scripts.js` and a `webpack.config.js` of the feature's own, built against the product's `node_modules`. Prefer `--frontend`. You cannot pass both.
 
-### License
-
-A new feature starts under LGPL-3.0-or-later, the license SPLENT's own features use. `COPYING.LESSER` and `COPYING` hold the texts of the GNU Lesser General Public License and of the GNU General Public License it builds on, and `pyproject.toml` declares them, so a release takes them to PyPI.
-
-```toml
-[project]
-license = "LGPL-3.0-or-later"
-license-files = ["COPYING", "COPYING.LESSER"]
-```
-
-A product that uses the feature can carry any license of its own, and changes to the feature itself stay under the LGPL. To publish your feature under another license, replace both files and those two lines before the first release.
+{: .note }
+> Without either flag the feature has no `assets/js/` and no bundle to build, so it costs no watcher and no build step. A plain stylesheet or a vendored library needs no bundle. Register it with `register_asset` (see [Assets per shell](/framework/menus-and-shells#assets-per-shell)).
 
 ---
 
-## Git repository
+## The git repository
 
-A release commits the version bump, tags it and pushes both, so a feature needs a repository of its own. `feature:create` runs `git init -b main` in the new feature, stages every file the scaffold wrote (the generated `.gitignore` applies) and commits them as `feat: scaffold <feature_name> with splent feature:create`.
-
-The commit uses the identity git is configured with, `user.name` and `user.email` or the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` variables. Git is never left to guess one from the user and host names. What remains for the first release is a repository on the forge, added as `origin`.
+A release commits, tags and pushes, so the feature gets a repository of its own on `main`, the scaffold its first commit. The commit uses your configured git identity (`user.name` and `user.email`, or the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` variables), never a guessed one. Before your first release, add the forge repository as `origin`.
 
 | Situation | Result |
 |-----------|--------|
-| Git has an identity | A repository on `main` with one commit, the scaffold |
-| Git has no identity, or the commit fails | A repository on `main` with the scaffold staged. The output says why and shows the `git -C <feature> commit` to run |
-| The workspace is itself inside a git repository | No repository of its own. The output names the one it is in |
-| Git is not installed, or `--no-git` | No repository |
+| Git has an identity | A repository on `main`, the scaffold its first commit |
+| No identity, or the commit fails | A repository on `main` with the scaffold staged. The output shows the `git -C <feature> commit` to run |
+| The workspace is inside a git repository | No repository of its own. The output names the one it is in |
+| Git is not installed, or you pass `--no-git` | No repository |
+
+---
 
 ## Naming
+{: #naming }
 
-A feature is named for what it does, never for a product. The command refuses a name that ends in a product's brand, the name of a product in the workspace without its generic words (`acme` for `acme_app`, `lumen` for `lumen_splent`): `splent_feature_notes_acme` is refused, `splent_feature_acme` is not, since there the brand is the whole name. What only one product wants goes in the product, its templates, seeders and `[tool.splent.config]`. What several want goes in the base feature, as a slot, a registry or a setting. [`feature:refine`](/cli/feature/refine) refuses such a refiner, and [`product:validate`](/cli/product/validate) warns about the ones a product already has.
+Name a feature for what it does, never for a product. The command refuses a name that ends in a product's brand. The brand is a workspace product's name without its generic words (`app`, `splent`, `product`, `site`, `web`), so `acme` for `acme_app`.
+
+```
+❌ notes_acme is named after the product acme_app. A feature is named for what it does, so another product can choose it. ...
+```
+
+`splent_feature_notes_acme` is refused, `splent_feature_acme` is not. What only one product wants goes in the product, and what several want goes in the base feature as a slot or a setting.
+
+---
+
+## The licence
+
+A new feature starts under LGPL-3.0-or-later, with the texts in `COPYING.LESSER` and `COPYING` and both declared in `pyproject.toml`. A product that uses it can carry any licence. To publish the feature under another one, replace both files and the `license` and `license-files` keys before the first release.
+
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--type TYPE` | `full` (default), `light`, `config` or `service` |
+| `--docker` | Also scaffold `docker/`, with any type |
+| `--frontend` | Also scaffold `frontend/` and `assets/js/scripts.js`, built by the SPLENT toolchain. Not with `--js` |
+| `--js` | Also scaffold `assets/js/` with a `webpack.config.js`, the legacy mode. Not with `--frontend` |
+| `--no-git` | Leave the feature without a git repository |
+
+### Errors
+
+| Message | What to do |
+|---------|------------|
+| `Invalid format. Use: <namespace>/<feature_name>` | Give the namespace too |
+| `Invalid namespace '...'` | Use letters, digits, `-` and `_`, starting with a letter or digit |
+| `Invalid feature name '...'` | Use `splent_feature_<name>`, where `<name>` starts with a lowercase letter and holds only lowercase letters, digits and `_` |
+| `... is named after the product ...` | Rename it for what it does. See [Naming](#naming) |
+| `The feature '...' already exists at ...` | Pick another name, or remove the directory. A partial one from a failed run is not completed |
+
+Each of these exits 1, before any file is written. `--js` with `--frontend` is a usage error.
+
+---
 
 ## Requirements
 
-- The `<namespace>/<feature_name>` format. The namespace uses letters, digits, `-` and `_` and starts with a letter or digit. The name is `splent_feature_<name>`, where `<name>` starts with a lowercase letter and holds only lowercase letters, digits and `_`. Anything else is refused before a file is written, with `Invalid namespace '...'` or `Invalid feature name '...'`.
-- No directory of that name at the workspace root. A directory left by a failed run is not completed, so remove it first.
+- No directory of that name at the workspace root.
+- No product needs to be selected.
+
+---
 
 ## See also
 
-- [`feature:add`](/cli/feature/add). Link the new feature to the selected product
-- [`feature:clean`](/cli/feature/clean). Remove the scaffold you did not use
-- [`feature:release`](/cli/feature/release). Publish the feature
-- [Feature anatomy](/foundations/feature-anatomy). The full directory structure
+- [`feature:add`](/cli/feature/add) links the new feature to the selected product.
+- [`feature:clean`](/cli/feature/clean) removes the scaffold you did not use.
+- [`feature:release`](/cli/feature/release) publishes the feature.
+- [Feature anatomy](/foundations/feature-anatomy) shows the full directory structure.
