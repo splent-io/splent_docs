@@ -9,24 +9,22 @@ nav_order: 4
 
 # Feature Development
 
-Day-to-day commands for working on features. They cover git, renaming, compiling frontend assets, tests, environment files, translations and keeping the scaffold files in step with the CLI's templates.
+These are the commands you use every day while you work on a feature, for git, tests, frontend assets, translations and the scaffold files.
 
----
-
-## Command reference
-
-| Command | Description |
-|---------|-------------|
-| [`feature:pull`](/cli/feature/pull) | `git pull` on one or all editable features |
-| [`feature:git`](/cli/feature/git) | Run any git command inside a feature's directory |
-| [`feature:rename`](/cli/feature/rename) | Rename a feature in the cache and update product references |
-| [`feature:compile`](/cli/feature/compile) | Compile frontend assets (JS and CSS) |
-| [`feature:test`](/cli/feature/test) | Run the test suite for one or all features |
-| [`feature:env`](/cli/feature/env) | Show or create a feature's `docker/.env` |
-| [`feature:pip-install`](/cli/feature/pip-install) | Install the declared features from PyPI, or from their git tag (production images) |
-| [`feature:drift`](/cli/feature/drift) | Show which SPLENT-owned scaffold files differ from the current templates |
-| [`feature:translate`](/cli/feature/translate) | Extract, init or compile translations (i18n) for features |
-| [`feature:sync-template`](/cli/feature/sync-template) | Apply template updates to SPLENT-owned feature scaffold files |
+| Command | What it does |
+|---------|--------------|
+| [`feature:pull`](/cli/feature/pull) | Runs `git pull` on one or every editable feature |
+| [`feature:git`](/cli/feature/git) | Runs any git command in a feature's folder |
+| [`feature:rename`](/cli/feature/rename) | Renames a feature and updates the products that use it |
+| [`feature:compile`](/cli/feature/compile) | Builds a feature's JavaScript and CSS |
+| [`feature:npm`](/cli/feature/npm) | Runs npm in a feature's `frontend/` |
+| [`feature:frontend:init`](/cli/feature/frontend-init) | Gives a feature a `frontend/` of its own |
+| [`feature:test`](/cli/feature/test) | Runs the tests of one or every feature |
+| [`feature:env`](/cli/feature/env) | Shows or creates a feature's `docker/.env` |
+| [`feature:pip-install`](/cli/feature/pip-install) | Installs the declared features from PyPI, or from their git tag |
+| [`feature:translate`](/cli/feature/translate) | Extracts, starts or compiles a feature's translations |
+| [`feature:drift`](/cli/feature/drift) | Shows which scaffold files differ from the current templates |
+| [`feature:sync-template`](/cli/feature/sync-template) | Brings those scaffold files up to date |
 
 {: .note }
-> `feature:status --integrity` checks that symlinks, pip packages and migrations match the manifest, reading the pip packages from the product's running web container. Add `--fix` to correct what it finds.
+> `feature:status --integrity` checks that links, installed packages and migrations match the manifest. Add `--fix` to correct what it finds.

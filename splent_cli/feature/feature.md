@@ -9,7 +9,7 @@ nav_order: 1
 # Working with features
 {: .no_toc }
 
-A feature is a self-contained, independently versioned Python package that adds functionality to a product. It owns its routes, models, migrations, templates, assets, seeders and tests, and a product is a composition of features.
+A feature is a Python package with its own version that adds one piece of functionality to a product. It owns its routes, models, migrations, templates, assets, seeders and tests, and a product is a set of features.
 {: .fs-4 .fw-300 }
 
 <figure class="splent-figure">
@@ -68,41 +68,41 @@ A feature is a self-contained, independently versioned Python package that adds 
 
 ## Editable and pinned
 
-| Kind | Where | Used for |
-|------|-------|----------|
-| **Editable** | A git working copy at the workspace root, `<workspace>/<feature_name>/`, with no version pin. Changes take effect at once | Development |
-| **Pinned** | A shallow clone of a tag, `.splent_cache/features/<namespace>/<feature_name>@<version>/`, read-only | Stable and production products |
+| Kind | Where it lives | Use it for |
+|------|----------------|------------|
+| Editable | A git working copy at the workspace root, `<workspace>/<feature>/`. Your edits take effect at once | Development |
+| Pinned | A read-only clone of a tag, `.splent_cache/features/<namespace>/<feature>@<version>/` | Stable and production products |
 
-[Editable and pinned features](/foundations/editable-and-pinned) explains how each is declared, how to move a feature from one to the other, and why production accepts only pinned ones.
+[Editable and pinned features](/foundations/editable-and-pinned) explains how to declare each and how to move a feature from one to the other.
 
-## Feature references
+---
 
-Most commands take a feature as `[namespace/]feature_name[@version]`.
+## Naming a feature
 
-| Example | Meaning |
-|---------|---------|
-| `splent_feature_notes` | Editable, default namespace (`splent_io`) |
-| `splent-io/splent_feature_notes` | Editable, explicit namespace |
-| `splent_feature_notes@v1.2.7` | Pinned, default namespace |
-| `splent-io/splent_feature_notes v1.2.7` | Pinned, in two arguments, as `feature:attach` takes it |
+Most commands take a feature as `[namespace/]feature[@version]`.
 
-Namespaces use `_` on the filesystem and `-` on the forge (`splent_io` and `splent-io`), and the CLI converts between them.
+| You write | It means |
+|-----------|----------|
+| `splent_feature_notes` | Editable, in the default namespace (`splent_io`) |
+| `splent-io/splent_feature_notes` | Editable, in an explicit namespace |
+| `splent_feature_notes@v1.2.7` | Pinned, in the default namespace |
+| `splent-io/splent_feature_notes v1.2.7` | Pinned, as two arguments, the way `feature:attach` takes it |
 
-A bare name works for commands that act on a feature you already have, such as `feature:test` or `feature:hook:add`. `feature:create`, `feature:add` and `feature:clone` create, declare or download a feature, so they need the namespace and stop with `Invalid format` without it. `splent feature:create splent-io/splent_feature_notes` works, `splent feature:create splent_feature_notes` does not.
+The namespace is `splent_io` on disk and `splent-io` on the forge, and the CLI accepts both. A bare name works for commands that act on a feature you already have, such as `feature:test`. `feature:create`, `feature:add` and `feature:clone` need the namespace, and stop with `Invalid format` without it.
 
-## Cache and links
+---
+
+## Where features live
 
 ```
 <workspace>/
-├── splent_feature_notes/              ← editable clone (workspace root)
-└── .splent_cache/features/
-    └── splent_io/
-        ├── splent_feature_notes@v1.2.6/   ← versioned snapshot (read-only)
-        ├── splent_feature_notes@v1.2.7/   ← versioned snapshot (read-only)
-        └── splent_feature_cache@v1.2.7/   ← versioned snapshot (read-only)
+├── splent_feature_notes/                  ← editable copy
+└── .splent_cache/features/splent_io/
+    ├── splent_feature_notes@v1.2.7/       ← pinned snapshot
+    └── splent_feature_auth@v1.5.8/        ← pinned snapshot
 ```
 
-A product reaches its features through relative links.
+A product reaches each feature through a relative link in its `features/` folder.
 
 ```
 my_first_app/features/splent_io/splent_feature_notes@v1.2.7
@@ -117,10 +117,10 @@ my_first_app/features/splent_io/splent_feature_notes
 
 | Section | Commands to |
 |---------|-------------|
-| [Feature Discovery](/cli/feature/discovery) | Browse, list and understand features |
-| [Feature Lifecycle](/cli/feature/lifecycle) | Create, fetch, link and remove features |
+| [Feature Discovery](/cli/feature/discovery) | Find, list and inspect features |
+| [Feature Lifecycle](/cli/feature/lifecycle) | Create, fetch, add and remove features |
 | [Feature Development](/cli/feature/development) | Work on a feature day to day |
 | [Feature Contracts & Hooks](/cli/feature/contracts) | Contracts, extension points and template hooks |
 | [Feature Release](/cli/feature/releasing) | Release and upgrade features |
 
-The full state machine is in [Feature lifecycle](/foundations/feature-lifecycle), and [`feature:order`](/cli/feature/order) shows the order the product loads its features in.
+The full state machine is in [Feature lifecycle](/foundations/feature-lifecycle).

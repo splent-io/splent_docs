@@ -10,18 +10,15 @@ nav_order: 22
 # doctor
 {: .no_toc }
 
-Runs the workspace's diagnostic checks in one go and sums them up. Run it when something is broken. It never prompts and never writes.
+## Introduction
 
----
-
-## Example
+`doctor` runs every diagnostic check of the workspace in one go and sums them up. Run it when something is broken and you do not know where to start. A failed check does not stop the others.
 
 ```bash
 splent doctor
-splent doctor --fast    # skip network and database checks
 ```
 
-Abridged. Each check prints its own full output where the `…` are.
+Shortened, each check prints its full output where the `…` are.
 
 ```
   SPLENT Doctor
@@ -34,18 +31,9 @@ Abridged. Each check prints its own full output where the `…` are.
   [✔] WORKING_DIR = /workspace
   [✔] .env file found
   [✔] SPLENT_APP = my_first_app
-  [✔] SPLENT_ENV = dev
-  [✔] CLI 1.44.0 / Framework 1.26.0 — compatible
-  [✔] SPLENT_FORGE_TOKEN set (git.splent.io)
-  [✔] PyPI token set (TWINE_PASSWORD)
+  …
 
   check:pyproject
-  …
-
-  check:docker
-  …
-
-  check:infra
   …
 
   ── Product ──
@@ -55,16 +43,6 @@ Abridged. Each check prints its own full output where the `…` are.
   …
 
   ── Credentials ──
-
-  check:forge
-
-git.splent.io Credentials Check
-
-[✔] SPLENT_FORGE_USER = splent-dev
-…
-Credentials for git.splent.io OK.
-
-  check:pypi
   …
 
   ── Summary ──
@@ -73,41 +51,56 @@ Credentials for git.splent.io OK.
   All checks passed.
 ```
 
-It exits 0 when every check passes and 1 otherwise.
+It exits 0 when every check passes and 1 when any fails, with `Some checks failed. Review the output above.`
 
-## Options
+---
 
-| Option | Description |
-|--------|-------------|
-| `--fast` | Skip the slow checks, `check:forge`, `check:pypi` and `db:status`. They print `(skipped)`, and the summary adds `Skipped: 3`. |
+## Running only the quick checks
+
+```bash
+splent doctor --fast
+```
+
+`--fast` skips the checks that need the network or the database, `db:status`, `check:forge` and `check:pypi`. They show `(skipped)`, and the summary adds `Skipped: 3`.
 
 ---
 
 ## What it runs
 
-Eleven standalone commands in four sections, each printing its own output under its name. A check that exits non zero or stops with an error counts as failed, and doctor goes on. A check that waits for input prints `aborted (no input)`. Before the first section, doctor warns once when `WORKING_DIR` or `SPLENT_APP` is unset or points to a missing directory, since nearly every check resolves its paths from them.
+| Section | Check | What it looks at |
+|---------|-------|------------------|
+| Environment | [`check:env`](/cli/check/env) | Python, environment variables, CLI and framework versions |
+| Environment | [`check:pyproject`](/cli/check/pyproject) | The product's `pyproject.toml`, its dependencies and UVL |
+| Environment | [`check:docker`](/cli/check/docker) | The Docker binary, Compose and the daemon |
+| Environment | [`check:infra`](/cli/check/infra) | Ports, services and networks |
+| Product | [`check:product`](/cli/check/product) | Static links, env vars, symlinks, config overwrites and stale contracts |
+| Product | [`check:features`](/cli/check/features) | The feature cache, symlinks and install state |
+| Product | [`feature:status`](/cli/feature/status) | The lifecycle state of each feature |
+| Services | [`product:containers`](/cli/product/containers) | The containers of the product and its features |
+| Services | [`db:status`](/cli/database/status) | The migration state of each feature |
+| Credentials | [`check:forge`](/cli/check/github) | Forge credentials and API access |
+| Credentials | [`check:pypi`](/cli/check/pypi) | PyPI credentials and token format |
 
-| Section | Command | What it checks |
-|---------|---------|----------------|
-| Environment | [`check:env`](/cli/check/env) | Python, env vars, CLI and framework versions |
-| Environment | [`check:pyproject`](/cli/check/pyproject) | pyproject.toml parsing, dependencies, UVL |
-| Environment | [`check:docker`](/cli/check/docker) | Docker binary, Compose, daemon |
-| Environment | [`check:infra`](/cli/check/infra) | Docker infrastructure (ports, services, networks) |
-| Product | [`check:product`](/cli/check/product) | Static links, env vars, symlinks, config overwrites |
-| Product | [`check:features`](/cli/check/features) | Feature cache, symlinks, install state |
-| Product | [`feature:status`](/cli/feature/status) | Lifecycle state of each feature |
-| Services | [`product:containers`](/cli/product/containers) | Docker containers of the product and its features |
-| Services | [`db:status`](/cli/database/status) | Migration status of each feature |
-| Credentials | [`check:forge`](/cli/check/github) | Forge credentials and API access, skipped with `--fast` |
-| Credentials | [`check:pypi`](/cli/check/pypi) | PyPI credentials and token format, skipped with `--fast` |
+Each check prints its own output under its name. One that exits with an error, or waits for input nobody gives, counts as failed and shows `aborted (no input)` in the second case.
 
-[`check:product`](/cli/check/product#stale-contracts) reports stale feature contracts with the hint `splent feature:contract <feature> --write`.
+{: .note }
+> When `WORKING_DIR` or `SPLENT_APP` is unset, or names a folder that does not exist, `doctor` warns once at the top. Nearly every check reads its paths from them, so fix those first.
 
-## doctor vs product:validate
+---
 
-| Command | Question |
-|---------|----------|
-| `splent doctor` | Is my **environment** healthy? Python, Docker, credentials, symlinks |
-| [`splent product:validate`](/cli/product/validate) | Is my **product** valid? UVL satisfiability, contracts, imports, collisions between refiners |
+## doctor or product:validate
 
-Run `doctor` when something is broken, and `product:validate` before deploying.
+| Command | Answers |
+|---------|---------|
+| `splent doctor` | Is my environment healthy? Python, Docker, credentials, links |
+| [`splent product:validate`](/cli/product/validate) | Is my product valid? The UVL selection, contracts, imports and refiners |
+
+Run `doctor` when something is broken, and `product:validate` before you deploy.
+
+---
+
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--fast` | Skip `db:status`, `check:forge` and `check:pypi` |
