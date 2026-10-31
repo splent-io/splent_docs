@@ -20,7 +20,7 @@ nav_order: 3
 
 ## Introduction
 
-`product:validate` checks that your product is a valid configuration of its SPL. It runs seven phases, from the UVL selection to the frontend bundles, and gives one verdict. Run it before you derive, build or release, and in CI.
+`product:validate` checks that your product is a valid configuration of its SPL. It runs eight phases, from the UVL selection to the SQL and XSS sinks in your features' code, and gives one verdict. Run it before you derive, build or release, and in CI.
 
 ```bash
 splent product:validate
@@ -51,6 +51,9 @@ splent product:validate
   7. Frontend
      ✅ No feature of this product has frontend/
 
+  8. Security
+     ✅ No SQL or XSS sink in the features' code and templates (9 features)
+
   ✅ Product is valid.
 ```
 
@@ -58,18 +61,18 @@ It exits 0 when the product is valid and 2 when it is not.
 
 ---
 
-## The seven phases
+## The eight phases
 
 <figure class="splent-figure">
-<svg viewBox="0 0 760 168" role="img" aria-labelledby="pv-fig-title">
-  <title id="pv-fig-title">The seven phases of product:validate and its verdict</title>
+<svg viewBox="0 0 850 168" role="img" aria-labelledby="pv-fig-title">
+  <title id="pv-fig-title">The eight phases of product:validate and its verdict</title>
   <defs>
     <marker id="pv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
     </marker>
   </defs>
 
-  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">SEVEN PHASES, ONE VERDICT</text>
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">EIGHT PHASES, ONE VERDICT</text>
   <g text-anchor="middle">
     <rect x="20" y="38" width="82" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
     <circle cx="61" cy="60" r="10" fill="var(--brand)"/>
@@ -113,17 +116,24 @@ It exits 0 when the product is valid and 2 when it is not.
     <text x="601" y="88" font-size="11" font-weight="600" fill="var(--fg-strong)">Frontend</text>
     <text x="601" y="108" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">frontend</text>
 
-    <rect x="658" y="38" width="82" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
-    <text x="699" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">Verdict</text>
-    <text x="699" y="90" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">exit 0</text>
-    <text x="699" y="108" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">or 2</text>
+    <rect x="650" y="38" width="82" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <circle cx="691" cy="60" r="10" fill="var(--brand)"/>
+    <text x="691" y="64" font-size="11" font-weight="700" fill="#ffffff">8</text>
+    <text x="691" y="88" font-size="11" font-weight="600" fill="var(--fg-strong)">Security</text>
+    <text x="691" y="108" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">security</text>
+
+    <rect x="748" y="38" width="82" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="789" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">Verdict</text>
+    <text x="789" y="90" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">exit 0</text>
+    <text x="789" y="108" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">or 2</text>
 
     <text x="421" y="144" font-size="10.5" fill="var(--fg-muted)">warns, fails with --strict</text>
   </g>
-  <line x1="644" y1="80" x2="655" y2="80" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="734" y1="80" x2="745" y2="80" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
 </svg>
 <figcaption>Every phase must pass. Menus only warns, unless you pass --strict.</figcaption>
 </figure>
+
 | Phase | `--only` | Checks that |
 |-------|----------|-------------|
 | 1. Configuration | `config` | The feature selection satisfies the UVL model |
@@ -133,6 +143,7 @@ It exits 0 when the product is valid and 2 when it is not.
 | 5. Menus | `menus` | Every key of `[tool.splent.layout.menu]` has a menu entry |
 | 6. Parameters | `params` | Every value of `[tool.splent.config]` fits its feature's schema |
 | 7. Frontend | `frontend` | Each feature's bundle finds on the page what it needs, and ships only what it may |
+| 8. Security | `security` | No feature builds SQL or markup from a variable string, or has a template that runs inline code |
 
 A menu table the app would refuse fails phase 5 even without `--strict`.
 
@@ -264,6 +275,59 @@ Phase 7 compares what each feature with [`frontend/`](/cli/feature/compile#a-fea
 
 Without it, the shell is read from `src/<product>/static/js/app.js`. The [codes](#phase-7-frontend) are listed below.
 
+### Fixing a security finding
+
+```
+     ❌ notes  routes.py:42 [sql-from-string] text() takes SQL built with an f-string
+        Bind the values, text("... WHERE id = :id").bindparams(id=value), or use the ORM.
+```
+
+The framework escapes what a template prints and binds what the ORM sends. Phase 8 finds the code that gets around both, SQL or HTML built from a string, and the template code the Content-Security-Policy blocks. The fix is printed under each finding.
+
+```python
+# Refused
+db.session.execute(text(f"SELECT id FROM notes WHERE title = '{title}'"))
+return Markup(f'<a href="{url}">{name}</a>')
+
+# Fine
+db.session.execute(
+    text("SELECT id FROM notes WHERE title = :title"), {"title": title}
+)
+return Markup('<a href="{}">{}</a>').format(url, name)
+```
+
+An order the request names goes through a mapping of the columns it may pick.
+
+```python
+from splent_framework.security import sort_by
+
+notes = sort_by(
+    Note.query,
+    request.args.get("sort"),
+    {"title": Note.title, "created": Note.created_at},
+)
+```
+
+In a template, bind events and run code from the feature's JavaScript. A `<script>` that must stay inline takes the request's nonce.
+
+{% raw %}
+```html
+<script nonce="{{ csp_nonce() }}">window.notes = {{ notes | tojson }};</script>
+```
+{% endraw %}
+
+A line you have reviewed and know is safe, such as a table name your code quotes, says so with the rule's name. [`feature:security`](/cli/feature/security) lists the findings of one feature, and [`feature:release`](/cli/feature/release#security) refuses a feature that has any.
+
+{% raw %}
+```python
+conn.execute(text(f"DROP TABLE {quote(name)}"))  # splent: allow sql-from-string
+```
+
+```html
+<a href="javascript:history.back()">Back</a>{# splent: allow javascript-url #}
+```
+{% endraw %}
+
 ---
 
 ## Advanced
@@ -385,6 +449,32 @@ The app is built for the current `SPLENT_ENV`, and a build over five minutes is 
 | `F-CSP-UNAPPROVED` | Warning | A [CSP source](/framework/configuration#content-security-policy-per-page) asked for and not approved, or the reverse |
 | `F-CSP-FORBIDDEN` | Error | A CSP source the policy never takes, or a malformed `[tool.splent.csp]` |
 
+### Phase 8. Security
+{: #phase-8-security }
+
+Every finding is an error. The phase reads each feature's Python and its `.html`, `.j2`, `.xml` and `.svg` files under `templates/`, and leaves its tests out.
+
+{% raw %}
+| Rule | Finding |
+|------|---------|
+| `sql-from-string` | The SQL of `text()`, `execute()`, `exec_driver_sql()` or `literal_column()`, or a string given to `filter()`, `where()`, `order_by()` or `having()`, built with an f-string, `%`, `+` or `format()` from a value that is not a literal |
+| `markup-from-string` | `Markup()` of a string built that way from a value not wrapped in `escape()`. `Markup("...").format()` escapes, so it is fine |
+| `template-from-string` | `render_template_string()` of a template that is not a literal |
+| `autoescape-off` | `{% autoescape false %}` |
+| `inline-handler` | An event handler attribute, such as `onclick=` |
+| `inline-script` | A `<script>` with code and no `src` or `nonce`. A data block, such as `type="application/json"`, is fine |
+| `javascript-url` | An `href`, `src`, `action` or `formaction` that starts with `javascript:` |
+{% endraw %}
+
+A literal, a module-level constant, a pick from a constant mapping and a local name only ever bound to one of those are not variable.
+
+{% raw %}
+| Exception | Holds on |
+|-----------|----------|
+| `# splent: allow <rule>` | Any line of the Python statement |
+| `{# splent: allow <rule> #}` | The template line, or the line its tag starts on |
+{% endraw %}
+
 ---
 
 ## Requirements
@@ -399,3 +489,4 @@ The app is built for the current `SPLENT_ENV`, and a build over five minutes is 
 - [`feature:compat`](/cli/feature/compat) compares two features.
 - [`feature:xray`](/cli/feature/xray) shows refinements and hook usage.
 - [`product:missing`](/cli/product/missing) lists the features the model requires and the product does not declare.
+- [`feature:security`](/cli/feature/security) lists the SQL and XSS sinks of one feature.
