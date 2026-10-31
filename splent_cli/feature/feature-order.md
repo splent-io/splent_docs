@@ -31,19 +31,7 @@ splent feature:order
   UVL: my_spl.uvl
 ```
 
-The app follows this order when it registers the features, and so do the migrations (`db:upgrade`, `db:migrate`, `db:reset`), the seeders (`db:seed`) and the feature stacks of `product:up` and `product:restart`.
-
-The features listed are `features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV`, as the app loads them. Unrelated features keep their `pyproject.toml` order.
-
----
-
-## Shortening the names
-
-```bash
-splent feature:order --short
-```
-
-`--short` prints bare names such as `splent_feature_auth`. `--no-namespace` hides only the `splent-io/` prefix, and `--no-version` only the `@v1.2.0` suffix.
+The app registers the features in this order, and the migrations, the seeders and the feature stacks of `product:up` follow it too. The list is `features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV`. Unrelated features keep their `pyproject.toml` order.
 
 ---
 
@@ -63,52 +51,21 @@ splent feature:order --reverse notes
     • splent_feature_reports  (direct)
 ```
 
-It takes the short name or the full one. The search is transitive, so a feature that needs one that needs `notes` is listed too, marked `(transitive)`.
-
-When nothing depends on it, you are told it can go.
-
-```
-  ✓ No features depend on splent_feature_mailer.
-  It can be safely removed.
-```
-
----
-
-## Reading it from a script
-{: #json-output }
-
-```bash
-splent feature:order --json
-```
-
-```json
-[
-  {
-    "position": 3,
-    "feature": "splent-io/splent_feature_notes@v1.3.0",
-    "namespace": "splent-io",
-    "name": "splent_feature_notes",
-    "version": "v1.3.0",
-    "requires": ["splent_feature_auth"]
-  }
-]
-```
+It takes the short name or the full one. The search is transitive, so a feature that needs one that needs `notes` is listed too, marked `(transitive)`. When nothing depends on it, you read `It can be safely removed.`
 
 ---
 
 ## Advanced
 
 {: .note }
-> **Requires** lists the direct dependencies from the UVL constraints. Refinements are not shown there, though a refiner is still placed after its base. [`feature:xray`](/cli/feature/xray) shows who refines whom.
+> **Requires** lists the direct dependencies from the UVL constraints. A refiner is placed after its base without showing it there. [`feature:xray`](/cli/feature/xray) shows who refines whom.
 
 {: .note }
-> Without a UVL model the order is the `pyproject.toml` order, with each refiner moved after its base. The footer says `No UVL found`, and `--reverse` stops with an error.
+> Without a UVL model the order is the `pyproject.toml` order, with each refiner moved after its base, and `--reverse` stops with an error.
 
 ---
 
 ## Reference
-
-### Options
 
 | Option | Description |
 |--------|-------------|
@@ -116,29 +73,24 @@ splent feature:order --json
 | `--no-namespace` | Hide the namespace prefix |
 | `--no-version` | Hide the version suffix |
 | `--reverse TEXT` | List the features that would break if this one were removed |
-| `--json` | Print the order as a JSON array |
-
-### Messages
+| `--json` | Print each row as an object with `position`, `feature`, `namespace`, `name`, `version` and `requires` |
 
 | Message | Exit | What to do |
 |---------|------|------------|
-| `No features declared in pyproject.toml.` | 0 | Add features to the product |
-| `Circular dependency detected among features: [...]` | 1 | Review the `constraints` section of your `.uvl` file |
+| `Circular dependency detected among features: [...]` | 1 | Review the `constraints` of your `.uvl` file |
 | `No UVL file found — cannot compute reverse dependencies.` | 1 | Fetch the model with `spl:fetch` |
 | `'<feature>' is not declared in this product.` | 1 | Pass a feature the product declares |
-| `Invalid TOML in <path>` | 1 | Fix the product's `pyproject.toml` |
 
 ---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`).
-- The product's SPL model on disk, as the working copy `splent_spl_<name>/` or in `.splent_cache/spls/<name>@<version>/`. Run [`spl:fetch`](/cli/spl/fetch) when it is missing. A product that names its model in `[tool.splent.uvl].file` reads `<product>/uvl/<file>`.
+- The product's SPL model, as the working copy `splent_spl_<name>/` or in `.splent_cache/spls/`. Run [`spl:fetch`](/cli/spl/fetch) when it is missing.
 
 ---
 
 ## See also
 
-- [`product:validate`](/cli/product/validate) checks that the selection satisfies the UVL constraints.
-- [`feature:xray`](/cli/feature/xray) shows refinements and hook usage.
+- [`product:validate`](/cli/product/validate) checks the selection against the UVL constraints.
 - [`db:seed`](/cli/database/seed) runs the seeders in this order.

@@ -12,7 +12,7 @@ nav_order: 5
 
 ## Introduction
 
-`feature:remove` takes a feature out of the selected product, pinned or editable. The running app picks up the change with no restart. To keep the feature and only unpin its release, use [`feature:detach`](/cli/feature/detach) instead.
+`feature:remove` takes a feature out of the selected product, pinned or editable. The running app picks up the change with no restart. To keep the feature and only unpin its release, use [`feature:detach`](/cli/feature/detach).
 
 ```bash
 splent feature:remove splent-io/splent_feature_notes
@@ -24,9 +24,7 @@ splent feature:remove splent-io/splent_feature_notes
   done.
 ```
 
-The entry leaves `pyproject.toml`, and its symlink and manifest entry go with it. The feature's own folder and `.splent_cache` are never touched.
-
-Only the entries this command changes are edited in `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were.
+The entry, its symlink and its manifest entry go. The feature's own folder and `.splent_cache` are never touched. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
 
 ---
 
@@ -46,9 +44,7 @@ splent feature:remove splent_feature_notes --dev
 splent feature:remove splent_feature_notes --namespace alice
 ```
 
-The namespace comes from the argument, from `--namespace` (`-n`), or is `splent-io`. Matching ignores the spelling (`splent-io` and `splent_io`) and any `@version`.
-
-When the feature lives under another namespace, the message says so.
+The namespace comes from the argument, from `--namespace` (`-n`), or is `splent-io`. When the feature lives under another one, you are told which.
 
 ```
   notes not found in pyproject.toml under 'splent-io'.
@@ -57,8 +53,7 @@ When the feature lives under another namespace, the message says so.
 
 ---
 
-## When a feature depends on it
-{: #dependency-guard }
+## When it refuses
 
 ```
   Cannot remove 'notes': the following features depend on it:
@@ -66,12 +61,7 @@ When the feature lives under another namespace, the message says so.
   Remove those first, or use --force.
 ```
 
-Another installed feature, pinned ones included, lists it in `[tool.splent.contract.requires]`, under `features` or `features_manual`. Remove that feature first.
-
----
-
-## When its migrations are applied
-{: #migration-guard }
+Another installed feature requires it in its contract. Remove that one first.
 
 ```
   notes has migrations applied (state: migrated).
@@ -79,40 +69,30 @@ Another installed feature, pinned ones included, lists it in `[tool.splent.contr
   Or use --force.
 ```
 
-Roll them back first, so no orphaned tables stay in the database. The state `active` does not block, since the framework marks every feature active on each start.
-
-`--force` skips this check and the one above.
+Roll its migrations back first, so no orphaned tables stay. The state `active` does not block. `--force` skips both checks.
 
 ---
 
 ## Reference
 
-### Options
-
 | Option | Description |
 |--------|-------------|
-| `--namespace`, `-n` | The feature's namespace, when the argument has none. Defaults to `splent-io` |
+| `--namespace`, `-n` | The namespace, when the argument has none. Defaults to `splent-io` |
 | `--dev` | Remove only from `features_dev` |
 | `--prod` | Remove only from `features_prod` |
 | `--force` | Skip the dependency and migration checks |
 
-### Messages
-
 | Message | Exit | What to do |
 |---------|------|------------|
-| `Invalid namespace '...'` | 1 | Use letters, digits, `-` and `_`, starting with a letter or a digit |
-| `Invalid feature name '...'` | 1 | Use `splent_feature_<name>`, in lowercase letters, digits and `_` |
-| `<short> not found in pyproject.toml under '<namespace>'.` | 1 | Pass the namespace it is declared under |
+| `Invalid namespace '...'` or `Invalid feature name '...'` | 1 | Use `<namespace>/splent_feature_<name>` |
 | `<short> is not in features_dev, it is declared in <lists>.` | 0 | Drop `--dev` or `--prod` |
-| `Cannot remove '<short>': the following features depend on it` | 1 | Remove the dependents first, or use `--force` |
-| `<short> has migrations applied` | 1 | Run `db:rollback`, or use `--force` |
 | `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
 
 ---
 
 ## Requirements
 
-- A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)).
+- A selected product (`SPLENT_APP`).
 
 ---
 

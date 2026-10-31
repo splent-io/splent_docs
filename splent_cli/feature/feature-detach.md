@@ -24,13 +24,11 @@ splent feature:detach splent-io/splent_feature_notes v1.2.0
   done.
 ```
 
-The feature is still declared, now as the editable copy. To take it out of the product, run [`feature:remove`](/cli/feature/remove) next, or delete the line.
-
-Only the entries this command changes are edited in `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were.
+The feature stays declared, now as the editable copy. Run [`feature:remove`](/cli/feature/remove) next to take it out. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
 
 ---
 
-## When a feature depends on it
+## When it refuses
 
 ```
   Cannot detach 'notes': the following features depend on it:
@@ -38,11 +36,7 @@ Only the entries this command changes are edited in `pyproject.toml`. Comments, 
   Remove those first, or use --force.
 ```
 
-Another installed feature lists it in `[tool.splent.contract.requires]`, under `features` or `features_manual`. Detach or remove that feature first.
-
----
-
-## When its migrations are applied
+Another installed feature requires it in its contract. Detach or remove that one first.
 
 ```
   notes has migrations applied (state: migrated).
@@ -50,23 +44,11 @@ Another installed feature lists it in `[tool.splent.contract.requires]`, under `
   Or use --force.
 ```
 
-Roll the migrations back first, so no orphaned tables stay in the database. The state `active` does not block, since the framework marks every feature active on each start.
-
----
-
-## Skipping the checks
-
-```bash
-splent feature:detach splent-io/splent_feature_notes v1.2.0 --force
-```
-
-`--force` skips both checks. Use it when you know the tables and the dependents can stay.
+Roll its migrations back first, so no orphaned tables stay. The state `active` does not block. `--force` skips both checks.
 
 ---
 
 ## Reference
-
-### Arguments and options
 
 | Argument or option | Description |
 |--------------------|-------------|
@@ -74,32 +56,17 @@ splent feature:detach splent-io/splent_feature_notes v1.2.0 --force
 | `VERSION` | The attached version, such as `v1.2.0` |
 | `--force` | Skip the dependency and migration checks |
 
-### What changes
-
-| Where | Change |
-|-------|--------|
-| `pyproject.toml` | `@<version>` dropped from the entry, in every list. The `[tool.splent.distributions]` entry goes |
-| `features/<ns>/<feature>@<version>` | Removed |
-| `splent.manifest.json` | The entry removed |
-| Web container | `pip uninstall`, then Flask reloads |
-| `.splent_cache` | Untouched |
-
-### Messages
-
 | Message | Exit | What to do |
 |---------|------|------------|
-| `Invalid version '...'` | 1 | Use letters, digits, `.`, `-` and `_`, as in `v1.2.0` |
 | `<short>@<version> is not attached to this product. Declared: ...` | 1 | Pass the version the product declares |
 | `<short> is not declared in this product under '<namespace>'.` | 1 | Check the namespace |
-| `Cannot detach '<short>': the following features depend on it` | 1 | Remove the dependents first, or use `--force` |
-| `<short> has migrations applied` | 1 | Run `db:rollback`, or use `--force` |
 | `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
 
 ---
 
 ## Requirements
 
-- A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)) with a `pyproject.toml`.
+- A selected product (`SPLENT_APP`) with a `pyproject.toml`.
 
 ---
 
@@ -108,4 +75,3 @@ splent feature:detach splent-io/splent_feature_notes v1.2.0 --force
 - [`feature:remove`](/cli/feature/remove) takes the feature out of the product.
 - [`feature:attach`](/cli/feature/attach) attaches a version again.
 - [`db:rollback`](/cli/database/rollback) rolls back migrations before detaching.
-- [`feature:status`](/cli/feature/status) shows the lifecycle states.

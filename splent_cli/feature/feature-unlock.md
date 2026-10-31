@@ -12,7 +12,7 @@ nav_order: 8
 
 ## Introduction
 
-`feature:unlock` turns a pinned feature into an editable one. It puts a git working copy on `main` at the workspace root, and the running product uses it at once. Run it when you need to change a feature your product pins.
+`feature:unlock` turns a pinned feature into an editable one, a git working copy on `main` at the workspace root. The running product uses it at once. Run it when you need to change a feature your product pins.
 
 ```bash
 splent feature:unlock splent_feature_notes
@@ -25,14 +25,7 @@ splent feature:unlock splent_feature_notes
     ready.
 ```
 
-The product's link moves from the read-only snapshot to your working copy.
-
-| | Link | Points at |
-|---|------|-----------|
-| Pinned | `features/splent_io/splent_feature_notes@v1.2.0` | `.splent_cache/features/splent_io/splent_feature_notes@v1.2.0` |
-| Editable | `features/splent_io/splent_feature_notes` | `../../../splent_feature_notes`, at the workspace root |
-
-Only the entry this command changes is edited in `pyproject.toml`, which loses its `@version`. Comments, blank lines, key order and quote style stay as they were.
+The product's link moves from the read-only snapshot in `.splent_cache` to `<workspace>/splent_feature_notes/`, and the entry loses its `@version`. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
 
 ---
 
@@ -42,10 +35,9 @@ Only the entry this command changes is edited in `pyproject.toml`, which loses i
 splent feature:unlock --all
 ```
 
-Every pinned feature of the product is converted, one after the other. When at least one converts, it then runs [`product:resolve`](/cli/product/resolve) and [`product:restart`](/cli/product/restart).
+Every pinned feature is converted in turn. When at least one converts, [`product:resolve`](/cli/product/resolve) and [`product:restart`](/cli/product/restart) run after.
 
 ```
-  2 feature(s) already editable, skipping.
   Converting 3 feature(s) to editable:
   ...
   3/3 converted.
@@ -55,17 +47,11 @@ Every pinned feature of the product is converted, one after the other. When at l
 
 ## What your working copy gets
 
-The snapshot is copied to `<workspace>/<feature>/` and made writable. A copy already there is kept and used.
+The snapshot is copied to the workspace root and made writable. A copy already there is kept.
 
-Then git is set up. `origin` points at the configured forge, over SSH when a key reaches it and over HTTPS otherwise. The full history is fetched, `main` is checked out and pulled.
+`origin` points at the configured forge, over SSH when a key reaches it and HTTPS otherwise. The full history is fetched, and `main` is checked out and pulled. When `origin` pointed at another namespace, you are told the old URL.
 
-When `origin` pointed at another namespace, you are told.
-
-```
-    origin pointed at <old url> and now points at <new url>. Add the old one back with 'git remote add' if you still need it.
-```
-
-A feature with webpack assets or a `frontend/` folder is compiled too, with the line `compiling assets...`.
+A feature with webpack assets or a `frontend/` folder is compiled too.
 
 ---
 
@@ -76,33 +62,22 @@ A feature with webpack assets or a `frontend/` folder is compiled too, with the 
     use 'splent feature:fork' to work on your own copy
 ```
 
-With a forge token set, the forge is asked whether you can push. When you cannot, fork the feature with [`feature:fork`](/cli/feature/fork) and work on your copy.
-
----
-
-## Advanced
+With a forge token set, the forge is asked whether you can push. When you cannot, work on your own copy with [`feature:fork`](/cli/feature/fork).
 
 {: .note }
-> A conversion that fails is undone. The copy this run made at the workspace root is removed, so a feature is never left half converted. With `--all`, the features that did convert are still resolved and restarted.
-
-{: .note }
-> A working copy that is not a git repository of its own, or that sits inside another one, is refused. Move it aside and run the command again.
+> A conversion that fails is undone, and the copy this run made is removed. A working copy that is not a git repository of its own is refused.
 
 ---
 
 ## Reference
 
-### Arguments and options
-
 | Argument or option | Description |
 |--------------------|-------------|
-| `FEATURE_NAME` | `splent_feature_notes` or `splent-io/splent_feature_notes`, looked up in `features`, `features_dev` and `features_prod` |
+| `FEATURE_NAME` | `splent_feature_notes` or `splent-io/splent_feature_notes` |
 | `--all` | Every pinned feature of the product |
-| `--force` | Accepted, with no effect. Unlock runs whatever the feature's lifecycle state |
+| `--force` | Accepted, with no effect |
 
 Pass a feature name or `--all`, not both.
-
-### Messages
 
 | Message | Exit | What to do |
 |---------|------|------------|
@@ -110,8 +85,6 @@ Pass a feature name or `--all`, not both.
 | `<feature> not found in pyproject.` | 1 | Check the name the product declares |
 | `cached version not found: <path>` | 1 | Fetch it with `feature:clone` |
 | `git setup failed: ...` | 1 | Read git's error. The copy was removed |
-| `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. The copy was removed |
-| `<n>/<m> converted.` with `n < m` | 1 | Read the error above each feature that failed |
 
 ---
 
@@ -125,6 +98,5 @@ Pass a feature name or `--all`, not both.
 ## See also
 
 - [`feature:release`](/cli/feature/release) publishes your changes and pins the release again.
-- [`feature:attach`](/cli/feature/attach) pins a specific release.
 - [`feature:add`](/cli/feature/add) adds an editable copy you already have.
 - [SPLENT Cache](/cache) explains pinned and editable features.

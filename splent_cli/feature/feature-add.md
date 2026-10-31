@@ -12,7 +12,7 @@ nav_order: 4
 
 ## Introduction
 
-`feature:add` puts a feature you are developing into the selected product. The product links to the editable copy at the workspace root, so every edit you make there is what the app runs. Use it right after [`feature:create`](/cli/feature/create).
+`feature:add` puts a feature you are developing into the selected product, linked to its editable copy at the workspace root. Use it right after [`feature:create`](/cli/feature/create).
 
 ```bash
 splent feature:add splent-io/splent_feature_notes
@@ -65,9 +65,7 @@ splent feature:add splent-io/splent_feature_notes
 <figcaption>The product links to the copy at the workspace root, so every edit you make there is what the app runs.</figcaption>
 </figure>
 
-The feature is declared in the product's `pyproject.toml`, linked under `features/` and reinstalled in the running web container. Flask reloads, so you need no restart and no `product:derive`.
-
-Only the entry this command writes changes in `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were.
+The feature is declared in `pyproject.toml`, linked under `features/` and reinstalled in the web container, so Flask reloads with no `product:derive`. Comments, blank lines, key order and quote style stay as they were in the file.
 
 ---
 
@@ -77,16 +75,7 @@ Only the entry this command writes changes in `pyproject.toml`. Comments, blank 
 splent feature:add splent-io/splent_feature_notes --dev
 ```
 
-`--dev` declares it in `features_dev` and `--prod` in `features_prod`.
-
-Without either, the `env` of the feature's contract decides, and says so.
-
-```
-  scope    contract declares env=dev → features_dev
-  fake_users added to features_dev (dev only)
-```
-
-A feature whose contract sets no `env` keeps the lists it is already in. A new one goes to `features`, for every environment.
+`--dev` declares it in `features_dev` and `--prod` in `features_prod`. Without either, the `env` of the feature's contract decides. A feature with no `env` keeps the lists it is in, and a new one goes to `features`.
 
 ---
 
@@ -96,52 +85,36 @@ A feature whose contract sets no `env` keeps the lists it is already in. A new o
 splent feature:add splent-io/splent_feature_notes
 ```
 
-When the product pins a release, such as `splent-io/splent_feature_notes@v1.2.0`, the pin is replaced by the editable entry. Its symlink and manifest entry go with it.
+A pin such as `splent_feature_notes@v1.2.0` is replaced by the editable entry, with its symlink and manifest entry.
 
 ```
   replacing splent-io/splent_feature_notes@v1.2.0 in features
   notes added to features
 ```
 
-[`feature:unlock`](/cli/feature/unlock) does the same, and makes the working copy for you from the pinned release.
+[`feature:unlock`](/cli/feature/unlock) does the same and makes the working copy for you.
 
 ---
 
 ## Reference
-
-### Options
 
 | Option | Description |
 |--------|-------------|
 | `--dev` | Declare it in `features_dev` |
 | `--prod` | Declare it in `features_prod` |
 
-### What changes
-
-| Where | Change |
-|-------|--------|
-| `pyproject.toml` | `<namespace>/<feature>` in the chosen list, in the namespace spelling the product already uses (`splent-io` or `splent_io`) |
-| `features/<namespace>/<feature>` | A relative symlink to `<workspace>/<feature>/` |
-| `splent.manifest.json` | The feature as `declared`, mode `editable` |
-| Web container | `pip install -e`, then a touch of the app's `__init__.py` so Flask reloads |
-| `.forgejo/workflows/` | Rewritten for the new feature, when SPLENT wrote it and nobody edited it |
-
-### Messages
-
 | Message | Exit | What to do |
 |---------|------|------------|
-| `Invalid format. Use: <namespace>/<feature_name>` | 1 | Pass the namespace too |
-| `<feature> not found at workspace root.` | 1 | Create it with `feature:create`, or clone it with `feature:clone` |
+| `<feature> not found at workspace root.` | 1 | Create it with `feature:create`, or clone it |
 | `<short> already in <list>.` | 0 | Nothing to do |
 | `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
 | `web container ... is not running; skipping hot reinstall.` | 0 | Start the product with `product:up` |
-| `pip install of '<feature>' failed in web container` | 1 | Read pip's error printed under it |
 
 ---
 
 ## Requirements
 
-- A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)).
+- A selected product (`SPLENT_APP`).
 - The feature at the workspace root, `<workspace>/<feature>/`.
 
 ---
@@ -150,5 +123,4 @@ When the product pins a release, such as `splent-io/splent_feature_notes@v1.2.0`
 
 - [`feature:attach`](/cli/feature/attach) adds a released version instead.
 - [`feature:remove`](/cli/feature/remove) undoes this command.
-- [`feature:install`](/cli/feature/install) finds the feature, adds it and migrates in one step.
-- [`product:resolve`](/cli/product/resolve) recreates every symlink of the product.
+- [`feature:install`](/cli/feature/install) fetches, adds and configures a feature in one step.

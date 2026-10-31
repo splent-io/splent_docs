@@ -12,7 +12,7 @@ nav_order: 6
 
 ## Introduction
 
-`feature:attach` pins a released version of a feature in the selected product. It fetches the release into the cache when it is not there, declares `<feature>@<version>` and installs it in the running app. Use it to adopt a release, or to move a pin to a newer one.
+`feature:attach` pins a released version of a feature in the selected product and installs it in the running app. Use it to adopt a release, or to move a pin to a newer one.
 
 ```bash
 splent feature:attach splent-io/splent_feature_notes v1.2.0
@@ -72,11 +72,7 @@ splent feature:attach splent-io/splent_feature_notes v1.2.0
 <figcaption>The product links to a read-only snapshot of the release in the cache, fetched from the forge the first time.</figcaption>
 </figure>
 
-A release that is not in the cache yet is cloned from its tag first, after the line `splent_feature_notes@v1.2.0 is not in the cache yet, fetching it.`
-
-The app picks the feature up without a restart or a `product:derive`. Only the entries this command writes change in `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were.
-
-The namespace is optional. `splent feature:attach splent_feature_notes v1.2.0` means `splent-io`.
+A release missing from the cache is cloned from its tag first. The app reloads with no `product:derive`. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
 
 ---
 
@@ -86,62 +82,40 @@ The namespace is optional. `splent feature:attach splent_feature_notes v1.2.0` m
 splent feature:attach splent-io/splent_feature_notes v1.3.0
 ```
 
-The new version takes the old one's place in the same list, next to its neighbours and the comment above them. The old symlink and manifest entry go.
+The new version takes the old one's place in the same list, next to the same comment. The old symlink and manifest entry go.
 
 ```
   replacing splent-io/splent_feature_notes@v1.2.0 in features
   notes@v1.3.0 attached
 ```
 
-A feature already in `features_dev` or `features_prod` stays there, and the line ends with `(kept in features_dev)`.
-
 ---
 
 ## Attaching for one environment
 
 ```bash
-splent feature:attach splent-io/splent_feature_fake_users v0.3.1 --dev
+splent feature:attach splent-io/splent_feature_notes v1.2.0 --dev
 ```
 
-`--dev` declares it in `features_dev` and `--prod` in `features_prod`. Without either, the `env` of the release's contract decides, and says so.
-
-```
-  scope    contract declares env=dev → features_dev
-  fake_users@v0.3.1 attached (dev only)
-```
+`--dev` declares it in `features_dev` and `--prod` in `features_prod`. Without either, the `env` of the release's contract decides, and a feature already declared keeps its lists.
 
 ---
 
 ## Attaching a release with a PyPI name of its own
 
-A release published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) keeps its import name in the pin. The PyPI name goes to `[tool.splent.distributions]`, so the production image knows what to install.
+A release published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) keeps its import name in the pin. Its PyPI name goes to `[tool.splent.distributions]`, so the production image knows what to install. [`feature:detach`](/cli/feature/detach) drops it again.
 
 ```toml
 [tool.splent.distributions]
 splent_feature_notes = "splent-feature-notes-alice"
 ```
 
-```
-  pypi     notes is published on PyPI as splent-feature-notes-alice
-```
-
-[`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) drop the entry again.
-
----
-
-## Advanced
-
 {: .note }
-> A product that keeps a deploy bundle gets it written again for the new pin. See [After a pin changes](/cli/product/build#after-a-pin-changes).
-
-{: .note }
-> `feature:release --attach` and `feature:install --pinned` attach the same way.
+> A product with a deploy bundle gets it written again for the new pin. See [After a pin changes](/cli/product/build#after-a-pin-changes).
 
 ---
 
 ## Reference
-
-### Arguments and options
 
 | Argument or option | Description |
 |--------------------|-------------|
@@ -150,34 +124,18 @@ splent_feature_notes = "splent-feature-notes-alice"
 | `--dev` | Declare it in `features_dev` |
 | `--prod` | Declare it in `features_prod` |
 
-### What changes
-
-| Where | Change |
-|-------|--------|
-| `.splent_cache/features/<ns>/<feature>@<version>/` | The release, cloned from its tag when missing |
-| `pyproject.toml` | `<namespace>/<feature>@<version>`, in the namespace spelling the product already uses |
-| `[tool.splent.distributions]` | The PyPI name, only when it differs from the feature's |
-| `features/<ns>/<feature>@<version>` | A relative symlink to the cached copy |
-| `splent.manifest.json` | The feature as `declared`, mode `pinned` |
-| Web container | `pip install -e` from the snapshot, then Flask reloads |
-| `.forgejo/workflows/` | Rewritten for the new pin, when SPLENT wrote it and nobody edited it |
-
-### Messages
-
 | Message | Exit | What to do |
 |---------|------|------------|
-| `<feature> has no version <version> on the forge` | 1 | Run `splent feature:versions <feature>` to see the tags |
-| `<feature>@<version> could not be fetched` | 1 | Check your access to the forge |
+| `<feature> has no version <version> on the forge` | 1 | Run `splent feature:versions <feature>` |
 | `<short>@<version> already in <list>.` | 0 | Nothing to do |
 | `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
 | `web container ... is not running; skipping hot reinstall.` | 0 | Start the product with `product:up` |
-| `pip install of '<feature>' failed in web container` | 1 | Read pip's error printed under it |
 
 ---
 
 ## Requirements
 
-- A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)).
+- A selected product (`SPLENT_APP`).
 - The version in `.splent_cache`, or tagged on the forge.
 
 ---
@@ -187,4 +145,3 @@ splent_feature_notes = "splent-feature-notes-alice"
 - [`feature:add`](/cli/feature/add) adds the editable copy instead.
 - [`feature:detach`](/cli/feature/detach) undoes this command.
 - [`feature:versions`](/cli/feature/versions) lists the releases you can attach.
-- [`product:resolve`](/cli/product/resolve) installs every declared feature.
