@@ -10,46 +10,69 @@ nav_order: 3
 # product:run
 {: .no_toc }
 
-Runs the product's entrypoint, `entrypoints/entrypoint.<env>.sh`, inside its web container. The entrypoint installs the features, applies the migrations and starts the server.
+## Introduction
 
----
-
-## Example
+`product:run` runs your product's entrypoint, `entrypoints/entrypoint.<env>.sh`, inside its web container. The entrypoint installs the features, applies the migrations and starts the server. [`product:derive`](/cli/product/derive) runs it after `product:up`.
 
 ```bash
 splent product:run --dev
 ```
 
-## Options
+```
+  ...
+  ok [05_0_start_app_dev]
 
-| Option | Description |
-|--------|-------------|
-| `--dev` | Run `entrypoint.dev.sh`. |
-| `--prod` | Run `entrypoint.prod.sh` in the `product:up --prod` stack. |
+  entrypoint finished
+  waiting for the web server to answer...
+```
 
-Without either it uses `SPLENT_ENV`, and `dev` when that is unset.
+In development, the command then waits up to 120 seconds for the server to answer on port 5000 in the container. Any HTTP status counts, a 500 included. Without `--dev` or `--prod`, it uses `SPLENT_ENV`, and `dev` when that is unset.
 
 ---
 
-## What it does
+## Running the production entrypoint
 
-1. Checks that the entrypoint exists, or prints `Entrypoint not found: <path>` and exits 1.
-2. Lists the running containers of the Compose project `<product>_<env>`, from `docker-compose.<env>.yml` or `docker-compose.yml`.
-3. Picks the web container, the one whose service is `<product>_web` (dev) or `<product>_web_deploy` (prod), or else the one that mounts `/workspace`. It never takes the first container of the project, which could be the database.
-4. Runs the entrypoint in it.
-   ```
-   docker exec -i <container> bash -lc "bash <entrypoint>"
-   ```
-5. In dev, waits for the server to answer HTTP on port 5000 in the container, once a second for up to 120 seconds, printing `waiting for the web server to answer...`. The dev entrypoint starts Flask in the background and returns at once, and the first start imports every feature. Any HTTP status counts, a 500 included.
+```bash
+splent product:run --prod
+```
 
-## Special cases
+This runs `entrypoint.prod.sh` in the stack `product:up --prod` started. A deployment started with [`product:deploy`](/cli/product/deploy) already runs that entrypoint as its command, so restart it with [`product:restart --prod`](/cli/product/restart) instead.
 
-- **The server does not answer in time.** It prints `The web server did not answer within 120s. Last lines of /var/log/entrypoint.log:` and the last 20 lines of that file, and exits 1. Flask writes there, not to the container's stdout, so `product:logs` would not show the cause.
-- **The entrypoint fails.** It prints `Entrypoint failed (exit N).` and exits with that code, without waiting, so `product:derive` stops too.
-- **No container running.** The entrypoint runs locally, with `No containers found, running locally (<env>)`.
-- **Containers, but no web one.** `No web container found for <product> (<env>) among its running containers.`, exit 1.
-- **`docker compose ps` fails.** `Failed to query running containers via 'docker compose ps'.`, with its exit code.
-- **A deployment.** `--prod` only looks at `<product>_prod`. A deployment started with [`product:deploy`](/cli/product/deploy) already runs `entrypoint.prod.sh` as its command, so restart it with [`product:restart --prod`](/cli/product/restart).
+---
+
+## When the server does not come up
+
+```
+  The web server did not answer within 120s. Last lines of /var/log/entrypoint.log:
+```
+
+The command prints the last 20 lines of that log, where Flask writes, and exits 1. `product:logs` would not show the cause.
+
+When the entrypoint itself fails, a migration for instance, the command prints `Entrypoint failed (exit N).` and exits with that code, so `product:derive` stops too.
+
+---
+
+## Reference
+
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `--dev` | Run `entrypoint.dev.sh` |
+| `--prod` | Run `entrypoint.prod.sh` in the `product:up --prod` stack |
+
+### Errors
+
+| Message | Meaning |
+|---------|---------|
+| `Entrypoint not found: <path>` | The product has no entrypoint for that environment |
+| `No web container found for <product> (<env>) among its running containers.` | Start it with `splent product:up` |
+| `No containers found, running locally (<env>)` | Nothing runs, so the entrypoint runs on the CLI's side |
+| `Failed to query running containers via 'docker compose ps'.` | Exits with Compose's code |
+
+The web container is the one whose service is `<product>_web` (dev) or `<product>_web_deploy` (prod), or else the one that mounts `/workspace`, never the database.
+
+---
 
 ## Requirements
 
