@@ -10,8 +10,24 @@ nav_order: 5
 # Navigation registry
 {: .no_toc }
 
-A content feature adds one entry to the public main menu from its `init_feature(app)`, so the menu is composed from the installed features instead of written per product. Install a feature and its entry appears, remove it and re-derive the product and the entry goes.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+A feature adds its entry to the public main menu from `init_feature(app)`. The menu is built from the features the product installs, so nobody writes it per product. Install a feature and its entry appears, remove it and the entry goes.
+
+```python
+from splent_framework.nav.nav_registry import register_nav_item
+
+def init_feature(app):
+    register_nav_item(key="recipes", label="Recipes", href="/recipes", order=50)
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 236" role="img" aria-labelledby="fnav-fig-title">
@@ -60,85 +76,73 @@ A content feature adds one entry to the public main menu from its `init_feature(
 <figcaption>The installed features make the base. The administrator's override reorders, hides, relabels and adds links on top of it, and never goes stale.</figcaption>
 </figure>
 
+{: .note }
+> This is the menu of the public site. The sidebar and user menu of the signed-in shell have their own registry, see [Menus and shells](/framework/menus-and-shells).
+
 ---
 
-## Registering an entry
-
-Call `register_nav_item` from `splent_framework.nav.nav_registry` inside `init_feature(app)`.
+## Ordering and nesting entries
 
 ```python
-from splent_framework.blueprints.base_blueprint import create_blueprint
-from splent_framework.nav.nav_registry import register_nav_item
-
-recipes_bp = create_blueprint(__name__)
-
-def init_feature(app):
-    register_nav_item(key="recipes", label="Recipes", href="/recipes", order=50)
-
-def inject_context_vars(app):
-    return {}
+register_nav_item(
+    key="help",
+    label="Help",
+    href="/help",
+    order=20,
+    children=[
+        {"label": "FAQ", "href": "/help/faq"},
+        {"label": "Contact", "href": "/help/contact"},
+    ],
+)
 ```
 
-| Parameter | Required | Description |
-|-----------|:--------:|-------------|
-| `key`     | yes | Stable identifier, unique per feature, such as `"recipes"`. Deduplicates entries and matches them against the override. |
-| `label`   | yes | Text in the menu, such as `"Recipes"`. |
-| `href`    | yes | Target URL or path, such as `"/recipes"`. |
-| `order`   | no  | Sort weight, lower first. Defaults to `100`. |
-| `icon`    | no  | Icon identifier, for themes that render icons. Defaults to `None`. |
-| `children` | no | A dropdown under the entry, as a list of `{"label", "href"}` dicts or a callable with no arguments that returns one. Defaults to `None`, a plain link. |
+Lower `order` comes first, and ties sort by label. The default is `100`. Children open as a dropdown, and the entry stays a link that works without JavaScript. A child with `"current": True` is marked as current.
 
-Registering the same `key` again replaces the entry. The entry is plain data, which the theme may reorder, relabel, hide or merge with custom links. To inject HTML into a layout slot instead, use a [template hook](/cli/feature/hooks).
+---
 
-### Dropdowns
-
-An entry with children stays a link that works with the keyboard and without JavaScript. Its children open on hover, focus or the caret button, and follow it in the stacked mobile menu. A child with `"current": true` is highlighted.
-
-A callable is resolved on every render with `resolve_children(item)`, so the dropdown can list content that changes at runtime. It never raises. Any iterable of entries works, and a lookup that fails (no database yet) or returns something else renders a plain link.
+## Listing content that changes
 
 ```python
 def _nav_children():
     service = service_proxy("CollectionsService")
-    featured = service.featured()
-    items = [{"label": featured.name, "href": ..., "current": True}] if featured else []
-    return items + [{"label": c.name, "href": ...} for c in service.others(featured)]
+    return [{"label": c.name, "href": f"/collections/{c.slug}"} for c in service.published()]
 
-register_nav_item(key="collections", label="Collections", href="/collections", order=12,
-                  children=_nav_children)
+register_nav_item(key="collections", label="Collections", href="/collections",
+                  order=12, children=_nav_children)
 ```
 
-This is how a collections feature lists every collection, the featured one first, as soon as an administrator publishes it.
-
-### Other functions
-
-| Function | Returns or does |
-|----------|-----------------|
-| `get_nav_items()` | Every entry, sorted by `(order, label)`. The theme calls it when it renders |
-| `resolve_children(item)` | The rendered sub-entries of an entry |
-| `clear_nav_items()` | Empties the registry. `FeatureManager.register_features()` calls it before loading features, so the registry holds only this product's entries |
+A function with no arguments runs on every render, so the dropdown follows what gets published. If it fails, or returns something that is not a list of entries, the entry renders as a plain link.
 
 ---
 
-## How a theme composes the menu
+## How a theme uses it
 
-The theme draws the menu from `get_nav_items()` on every render. A theme that lets an administrator change the menu keeps the changes as an override of its own, in the settings store say, and composes the two.
+The theme reads `get_nav_items()` on every render. A theme with a menu editor layers the administrator's changes on top, and the base always comes from the installed features, so the override never goes stale. For HTML in a layout slot, use a [template hook](/cli/feature/hooks).
 
-1. It starts from the base entries of `get_nav_items()`.
-2. It drops the override's entries whose feature is not installed.
-3. It appends the installed entries the override does not have yet.
-4. It makes the override's custom links safe, and deduplicates by `key`.
+---
 
-| Level | When | What it controls |
-|-------|------|------------------|
-| **Derivation** | `product:derive` | Which features registered an entry, the base menu |
-| **Runtime** | The theme's editor, when it has one | Order, visibility and labels of the entries, and custom links |
+## Reference
 
-The override layers on the base and never replaces it, so it never goes stale when the product's features change.
+| Parameter | Required | Description |
+|-----------|:--------:|-------------|
+| `key` | yes | Stable identifier. Registering it again replaces the entry |
+| `label` | yes | Text in the menu |
+| `href` | yes | Target URL or path |
+| `order` | no | Sort weight, lower first. `100` by default |
+| `icon` | no | Feather icon name, for themes that draw icons |
+| `children` | no | A list of `{"label", "href"}` dicts, or a function that returns one |
+
+| Function in `splent_framework.nav.nav_registry` | Returns |
+|------------------|---------|
+| `get_nav_items()` | Every entry, sorted by `(order, label)` |
+| `resolve_children(item)` | The entry's children as `{"label", "href", "current"}`. Never raises |
+| `clear_nav_items()` | Empties the registry, as each app does before it loads its features |
+
+Register from `init_feature`, never from a request handler.
 
 ---
 
 ## See also
 
-- [`hooks.py` and template hooks](/cli/feature/hooks). Inject HTML into layout slots
-- [Feature settings](/cli/feature/settings). The same declare-then-compose pattern for admin settings
-- [Feature loading](/framework/feature-loading). When `init_feature` runs and the registry is cleared
+- [Feature settings](/cli/feature/settings) uses the same pattern for admin settings.
+- [Feature loading](/framework/feature-loading) explains when `init_feature` runs.

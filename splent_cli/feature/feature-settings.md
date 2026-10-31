@@ -10,16 +10,17 @@ nav_order: 7
 # Feature settings
 {: .no_toc }
 
-A feature declares a typed schema of its admin-editable settings from `init_feature(app)`, and the feature that provides the settings panel renders one generic form for every schema. The feature then reads typed values with `get_config`, with no panel or config module of its own.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
 
-The admin surface follows the features. Install a feature that registers a schema and its form appears in the panel, remove it and re-derive the product and the form goes. Two products with different features get different panels, and nobody writes a settings form per feature.
+1. TOC
+{:toc}
 
 ---
 
-## Declaring a schema
+## Introduction
 
-Call `register_settings` from `splent_framework.settings.settings_schema` inside `init_feature(app)`. This is the full schema of a gallery's carousel.
+A feature can let an administrator change some of its settings from the admin panel. It declares a typed schema in `init_feature(app)`, and the feature that provides the settings panel draws the form. You write no panel.
 
 ```python
 def init_feature(app):
@@ -29,96 +30,99 @@ def init_feature(app):
         "gallery",
         "Gallery",
         [
-            {
-                "key": "scope",
-                "type": "select",
-                "default": "home",
-                "label": "Show on",
-                "options": [("home", "Home page only"), ("all", "All pages")],
-                "help": "Where the carousel appears.",
-            },
             {"key": "autoplay", "type": "bool", "default": "1", "label": "Autoplay"},
             {"key": "interval", "type": "int", "default": "6", "label": "Interval (seconds)"},
-            {
-                "key": "overlay",
-                "type": "bool",
-                "default": "1",
-                "label": "Shade the bottom half",
-                "help": "Darkens the lower half so the white caption stays legible.",
-            },
-            {"key": "caption_color", "type": "color", "default": "#ffffff", "label": "Caption colour"},
         ],
         icon="image",
     )
 ```
 
-| Parameter | Required | Description |
-|-----------|:--------:|-------------|
-| `feature` | yes | Stable key, such as `"gallery"`. Also the panel's URL segment and the prefix of its setting keys. |
-| `title`   | yes | Title in the panel and the sidebar, such as `"Gallery"`. |
-| `fields`  | yes | A list of field dicts. |
-| `icon`    | no  | Feather icon name for the sidebar entry. Defaults to `"sliders"`. |
-
-### Fields
-
-| Field key | Required | Description |
-|-----------|:--------:|-------------|
-| `key`     | yes | Short key, such as `"autoplay"`. Stored as `<feature>_<key>`, so `interval` in two features never collides. You only use the short key. |
-| `type`    | yes | `bool`, `int`, `text`, `color` or `select`. |
-| `default` | yes | Used until an administrator saves a value. |
-| `label`   | yes | Label in the form. |
-| `help`    | no  | Help text under the field. |
-| `options` | for `select` | A list of `(value, label)` pairs. |
-| `env`     | no  | The environment variable, and `app.config` key, the field shadows. Defaults to `<FEATURE>_<KEY>` in uppercase (`GALLERY_INTERVAL`). Set it when the variable is named otherwise, as a field `site_title` that shadows `SITE_TITLE` does. Declare the same variable under `[tool.splent.config]` in the feature's `pyproject.toml`. |
-
-| Type     | Renders as | Read as |
-|----------|------------|---------|
-| `bool`   | checkbox | `True` or `False` |
-| `int`    | number input | `int`, else the default, else `0` |
-| `text`   | text input | string |
-| `color`  | colour picker | a `#rgb` to `#rrggbbaa` hex string, else the default, else `#000000` |
-| `select` | dropdown from `options` | the chosen `value` |
+Install the feature and its form appears. Remove it and the form goes.
 
 ---
 
-## Reading values
-
-`get_config(feature)` returns a dict keyed by the short field keys, each value cast to its type. Each value comes from the first of these that has one.
-
-1. The stored setting, what an administrator saved in the panel.
-2. `app.config[<env key>]`, what the product's environment sets (see `env` above).
-3. The schema's default.
+## Taking the fields from your parameters
 
 ```python
-from splent_framework.settings.settings_schema import get_config
-
-cfg = get_config("gallery")
-# {"scope": "home", "autoplay": True, "interval": 6,
-#  "overlay": True, "caption_color": "#ffffff"}
+register_settings("gallery", "Gallery", icon="image")
 ```
 
-The gallery's `layout.hero` hook renders only when `cfg["scope"] == "all"` or the request is the home page, and passes `cfg` to the carousel template for its styling.
-
-`setting_value(feature, key)` returns one value resolved the same way, for a template that would otherwise read `config.SOMETHING` and miss what the panel changed. When `SettingsService` is unavailable, `get_config` returns the declared defaults.
+Leave the fields out and you get one per `bind = "runtime"` parameter of the feature's [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters), so each setting is declared once. With no such parameter, the call raises `ValueError`.
 
 ---
 
-## The admin panel
+## Reading the values
 
-The panel belongs to the feature that provides `SettingsService`, the service the framework reads the stored values through. It lists every feature with a schema, by `title` and `icon`, and builds a form from each one's `fields`, reading the registry with these functions.
+```python
+from splent_framework.settings.settings_schema import get_config, setting_value
 
-| Function | Returns or does |
-|----------|-----------------|
-| `get_schemas()` | Every schema, sorted by title |
-| `get_schema(feature)` | One schema |
-| `clear_settings_schemas()` | Empties the registry |
+get_config("gallery")                 # {"autoplay": True, "interval": 6}
+setting_value("gallery", "interval")  # 6
+```
 
-The registry is cleared for each app when features load, as the [navigation registry](/cli/feature/nav) is, so the panel lists only the features installed in this product.
+```jinja
+{% raw %}{{ feature_setting('gallery', 'interval') }}{% endraw %}
+```
+
+A value comes from the first place that has one. What an administrator saved, then `app.config` (the product's environment), then the schema's default. Without a feature that provides `SettingsService`, the first step is skipped.
+
+{: .warning }
+> `config.GALLERY_INTERVAL` in a template reads the environment alone, and misses what the panel changed.
+
+---
+
+## Shadowing an environment variable
+
+Each field shadows an `app.config` key, `<FEATURE>_<KEY>` in uppercase (`GALLERY_INTERVAL`). Set `env` when the variable is named otherwise, and declare it under `[tool.splent.config]` in the feature's `pyproject.toml`.
+
+```python
+{"key": "site_title", "env": "SITE_TITLE", "type": "text", "default": "", "label": "Site title"}
+```
+
+---
+
+## Reference
+
+### `register_settings(feature, title, fields=None, icon="sliders")`
+
+`feature` is a stable key, used in the panel's URL and as the prefix of the stored keys. `title` names the form, and `icon` is a Feather icon.
+
+### Field keys
+
+| Key | Required | Description |
+|-----|:--------:|-------------|
+| `key` | yes | Short key, stored as `<feature>_<key>` |
+| `type` | yes | `bool`, `int`, `text`, `color` or `select` |
+| `default` | yes | Used until somebody sets a value |
+| `label` | yes | Label in the form |
+| `help` | no | Help text under the field |
+| `options` | for `select` | A list of `(value, label)` pairs |
+| `env` | no | The `app.config` key it shadows |
+
+### Types
+
+| Type | Renders as | Read as |
+|------|------------|---------|
+| `bool` | Checkbox | `True` for `1`, `true`, `yes` or `on` |
+| `int` | Number input | `int`, else the default, else `0` |
+| `text` | Text input | A string. A list in `app.config` is joined with commas |
+| `color` | Colour picker | `#rgb` to `#rrggbbaa`, else the default, else `#000000` |
+| `select` | Dropdown | The chosen value |
+
+### Functions
+
+All in `splent_framework.settings.settings_schema`.
+
+| Function | Returns |
+|----------|---------|
+| `get_config(feature)` | Every value, typed, by short key |
+| `setting_value(feature, key)` | One value. In templates, `feature_setting` |
+| `get_schemas()`, `get_schema(feature)` | Every schema by title, or one |
+| `clear_settings_schemas()` | Empties the registry, as each app does before it loads its features |
 
 ---
 
 ## See also
 
-- [Asset registry](/cli/feature/assets). Declare CSS and JS files and let the shell compose them
-- [Navigation registry](/cli/feature/nav). The same pattern for the main menu
-- [`hooks.py` and template hooks](/cli/feature/hooks). Inject HTML into layout slots, deciding what to render with `get_config`
+- [Feature settings](/foundations/feature-settings) explains parameters, precedence and what not to make editable.
+- [Navigation registry](/cli/feature/nav) uses the same pattern for the main menu.
