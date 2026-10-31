@@ -10,21 +10,20 @@ nav_order: 4
 # product:missing
 {: .no_toc }
 
-Lists the features the UVL model requires, through its `=>` constraints, that `pyproject.toml` does not declare. Run it before [`product:validate`](/cli/product/validate) to find the missing dependencies, and [`product:auto-require`](/cli/product/auto-require) to add them.
+## Introduction
 
----
-
-## Example
+`product:missing` lists the features your SPL's UVL model requires, through its `=>` constraints, that your product does not declare. Run it when [`product:validate`](/cli/product/validate) says the selection is not satisfiable, then add them with [`product:auto-require`](/cli/product/auto-require). It needs a selected product (`SPLENT_APP`).
 
 ```bash
 splent product:missing
 ```
 
-The selection it checks is the one `product:validate` checks, `[tool.splent].features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset), and the nodes of parameters the product's values select ([In the feature model](/foundations/feature-settings#in-the-feature-model)), so their constraints count too.
-
-A node of a parameter that a constraint asks for is a value to set, never a feature to add: it has no package.
-
 ```
+UVL missing
+Product  : my_shop
+UVL      : /workspace/splent_spl_shop/shop_spl.uvl
+Features : 12
+
 Selected : app, billing, shop
 Values   : sells_items (SHOP_SELLS = items)
 
@@ -34,13 +33,33 @@ Missing dependencies detected:
 Values to set in [tool.splent.config]: SHOP_SELLS includes subscriptions
 ```
 
-## Options
+With nothing missing it prints `OK: no missing dependencies (implication constraints satisfied).`
+
+---
+
+## What it checks
+
+The selection is the one `product:validate` checks. That is `[tool.splent].features`, plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset), plus the nodes your parameter values select ([In the feature model](/foundations/feature-settings#in-the-feature-model)).
+
+A parameter node a constraint asks for has no package, so it is never a feature to add. The command names the value to set in `[tool.splent.config]` instead.
+
+---
+
+## Failing a pipeline
+
+```bash
+splent product:missing --fail
+```
+
+`--fail` exits with 2 when a dependency is missing. Without it the command always exits 0.
+
+---
+
+## Reference
 
 | Option | Description |
 |--------|-------------|
-| `--pyproject PATH` | Read this `pyproject.toml` instead of the product's. |
-| `--fail` | Exit with code 2 when a dependency is missing. |
+| `--pyproject PATH` | Read this `pyproject.toml` instead of the product's |
+| `--fail` | Exit with 2 when a dependency is missing |
 
-## Requirements
-
-- A selected product (`SPLENT_APP`).
+A feature in `pyproject.toml` that the model does not have stops the command with `pyproject contains features not present in UVL: ...`.

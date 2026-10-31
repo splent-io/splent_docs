@@ -10,11 +10,17 @@ nav_order: 15
 # product:commands
 {: .no_toc }
 
-Lists the CLI commands the active product's features contribute, and the product's own. It boots the app and reads `app.extensions["splent_feature_commands"]`, which the framework fills while it loads the features, then the product's `commands` module (see [below](#how-a-product-contributes-commands)).
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
+
+`product:commands` lists the CLI commands your product's features contribute, and your product's own. It needs a selected product (`SPLENT_APP`) whose app boots.
 
 ```bash
 splent product:commands
@@ -43,9 +49,9 @@ splent product:commands
 
 ---
 
-## How a feature contributes commands
+## Adding a command to a feature
 
-A feature defines `commands.py` with a `cli_commands` list.
+Give the feature a `commands.py` with a `cli_commands` list.
 
 ```python
 # splent_feature_notes/commands.py
@@ -59,26 +65,23 @@ def purge_drafts(older_than):
     count = service_proxy("NotesService").purge_drafts(days=older_than)
     click.secho(f"  Deleted {count} draft(s).", fg="green")
 
-@click.command("export-notes")
-@click.option("--format", default="jsonl", metavar="FORMAT", help="jsonl or csv.")
-def export_notes(format):
-    """Print every note of the active product."""
-    ...
-
-cli_commands = [export_notes, purge_drafts]
+cli_commands = [purge_drafts]
 ```
 
-The framework finds `commands.py` when it loads the feature, and the CLI exposes the commands under `feature:<name>`. [`feature:contract --write`](/cli/feature/contract) records them in the contract.
+The framework finds it when it loads the feature, and the CLI exposes the command under `feature:<name>`.
 
 ```bash
 splent feature:notes purge-drafts --older-than 30
-splent feature:notes export-notes --format csv
 ```
 
-## How a product contributes commands
+[`feature:contract --write`](/cli/feature/contract) records the commands in the feature's contract. Only the features your product declares contribute commands.
+
+---
+
+## Adding a command to the product
 {: #how-a-product-contributes-commands }
 
-A product declares its own commands as a feature does: a `commands.py` in its package, `<product>/src/<product>/commands.py`, with a `cli_commands` list. Name them without a prefix. The CLI runs each one as `product:<name>`, in the product's app context, as a feature's.
+Your product declares its own commands the same way, in `<product>/src/<product>/commands.py`. Name them without a prefix.
 
 ```python
 # my_shop/src/my_shop/commands.py
@@ -95,21 +98,26 @@ def reprice(dry_run):
 cli_commands = [reprice]
 ```
 
+The CLI runs each one as `product:<name>`, in your product's app context.
+
 ```bash
 splent product:reprice --dry-run
 ```
 
-- **Built-ins win.** A product command named like one of the CLI's (`test` would be `product:test`) cannot be reached. `product:commands` says `⚠ my_shop has a command product:test, which is the CLI's own and wins: rename it to reach it.`, so a CLI release that adds a built-in never takes a product's command away unnoticed. A feature's `feature:<name>` works the other way round, because the CLI does not get to reserve a feature's name.
-- **When they are found.** Once the product's app is built, like a feature's commands. Asking for a built-in `product:*` command never imports the product's `commands.py`.
-- **From the CLI container.** Where the app does not build (a feature needs a package only the product's image has), a `product:<name>` the CLI cannot see runs in the product's web container, as `feature:<name>` does.
-- **A module that fails to import.** Its commands are missing, built-ins work, and `product:commands` says why: `⚠ my_shop's own commands are not available: my_shop.commands: No module named '...'`.
-- **`splent --help`** lists them under `Product Commands`.
+`splent --help` lists them under `Product Commands`.
 
-## Special cases
+{: .warning }
+> A built-in command always wins. A product command named `test` would be `product:test`, which is the CLI's, so it cannot be reached. `product:commands` warns with `⚠ my_shop has a command product:test, which is the CLI's own and wins: rename it to reach it.`
 
-- **A feature the product does not declare** contributes no commands. Only the features the product loads do.
-- **While the product is deployed**, feature commands run against the production app and database (see [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed)). That is how a feature's command that creates the first account, or exports what the product holds, works on a production database.
+---
 
-## Requirements
+## Advanced
 
-- A selected product (`SPLENT_APP`) whose app boots.
+{: .note }
+> When the CLI's container cannot build the app because a feature needs a package only the product's image has, a `feature:<name>` or `product:<name>` command runs in the product's web container.
+
+{: .note }
+> A product `commands.py` that fails to import leaves its commands out, and the built-ins still work. `product:commands` says why, as in `⚠ my_shop's own commands are not available: my_shop.commands: No module named '...'`.
+
+{: .note }
+> While the product is deployed, these commands run against the production app and database, which is how a command that creates the first account works there. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).

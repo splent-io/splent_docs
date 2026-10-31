@@ -10,11 +10,9 @@ nav_order: 3
 # product:signals
 {: .no_toc }
 
-Lists the signals the active product's features define, with the feature that emits each one and the features that listen to it. It boots the app, so every feature's `signals.py` is imported, and reads the [signal](/framework/signals) registry.
+## Introduction
 
----
-
-## Example
+`product:signals` lists the [signals](/framework/signals) your product's features define, with the feature that emits each one and the features that listen to it. It needs a selected product (`SPLENT_APP`) and has no options.
 
 ```bash
 splent product:signals
@@ -29,13 +27,17 @@ splent product:signals
   note-deleting      splent_feature_notes  (none)
 ```
 
-Signals are sorted by name. `(none)` marks a signal no feature listens to. With no signals at all it prints `my_product: no signals registered.` It has no options.
+Signals are sorted by name, and `(none)` marks one no feature listens to. With no signals at all it prints `my_product: no signals registered.`
 
-## Requirements
+---
 
-- A selected product (`SPLENT_APP`).
+## Where it runs
 
-The command builds the product's app, in development unless `SPLENT_ENV` says otherwise. It runs in the product's web container, `<product>_web`, when that container is up and the product is another one than the selection (`SPLENT_APP=<name> splent product:signals`), or when the features need a package the CLI's image lacks; otherwise it runs in the CLI's container. Up to CLI 1.44 it always built the app in the CLI's container, and failed on the first package only the product's image installs.
+The command builds your product's app, so every feature's `signals.py` is imported, and reads the signal registry. The app is the development one unless `SPLENT_ENV` says otherwise.
+
+It runs in the product's web container, `<product>_web`, when that container is up and either you work on another product than the selected one (`SPLENT_APP=<name> splent product:signals`) or the features need a package the CLI's image lacks. Otherwise it runs in the CLI's container.
+
+---
 
 ## See also
 
