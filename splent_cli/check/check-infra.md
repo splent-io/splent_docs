@@ -20,7 +20,7 @@ nav_order: 8
 
 ## Introduction
 
-`check:infra` checks the Docker declarations of your selected product and its features, without starting a container. Run it when ports clash, a service will not start, or before a second product of the same line runs beside the first.
+`check:infra` checks the Docker declarations of your selected product and its features, without starting a container. Run it when ports clash or a service will not start.
 
 ```bash
 splent check:infra
@@ -61,34 +61,25 @@ Any failure exits 1. Warnings alone do not. [`splent doctor`](/cli/doctor) runs 
 
 ## What it reads
 
-It reads the product's compose file and each declared feature's for the current `SPLENT_ENV`, through `docker compose config` with the product's merged `.env`. So the ports and names it checks are the ones Docker would use.
+It reads the compose files of the product and of each declared feature for the current `SPLENT_ENV`, through `docker compose config` with the product's merged `.env`. So it checks the ports and names Docker would use.
 
-A compose file Compose cannot read fails under **Compose files**, with Compose's own error. When no file can be read, the other sections print `Not checked, no compose file could be read`.
+A file Compose cannot read fails under **Compose files**, with Compose's own error. When none can be read, the other sections print `Not checked, no compose file could be read`.
 
 ---
 
 ## Keeping one stack per product
 {: #isolation }
 
-Each feature that brings containers gets one stack per product. The **Isolation** section checks each feature's compose file as written, before Compose substitutes anything. These rules pass with one product and break the day a second product of the same line runs beside it.
+Each feature that brings containers gets one stack per product. The **Isolation** section checks each feature's compose file as written, against rules that pass with one product and break the day a second product of the line runs beside it. Each finding prints its fix.
 
-| Finding | Level | What to do |
-|---------|-------|------------|
-| `container_name` is set | Fail | Remove it and let Compose name the container |
-| A host port written literally | Fail | Publish it through `${<FEATURE>_HOST_PORT}`, such as `${INDEXER_HOST_PORT}` for `splent_feature_indexer@v1.2.3` |
-| A port variable that does not end in `_HOST_PORT` | Warn | Rename it, so [`product:env`](/cli/product/env) offsets it per product |
-| A port variable with no default in `docker/.env.example`, or no such file | Fail | Give it a default there |
-| A writable bind mount to a host path | Warn | Use a named volume, or mount it read-only |
-| A named volume missing from the top-level `volumes:` | Warn | Declare it |
-| An external network pinned to one name | Fail | Write `name: ${SPLENT_NETWORK:-splent_network}` |
-
----
-
-## When Docker cannot answer
-
-The running-container check warns `Could not query docker for running containers: <error>`. The network check warns `Could not query docker for networks: <error>` and reports no network as missing.
-
-With your product up, every declared port is held by the container meant to hold it, so nothing conflicts. [`product:derive`](/cli/product/derive) runs its own port check with the same rule.
+| Finding | Level |
+|---------|-------|
+| `container_name` is set, which Compose does not prefix | Fail |
+| A host port written literally instead of `${<FEATURE>_HOST_PORT}`, such as `${INDEXER_HOST_PORT}` for `splent_feature_indexer@v1.2.3` | Fail |
+| A port variable that does not end in `_HOST_PORT`, so [`product:env`](/cli/product/env) does not offset it | Warn |
+| A port variable with no default in `docker/.env.example`, or no such file | Fail |
+| A writable bind mount to a host path, or a named volume missing from the top-level `volumes:` | Warn |
+| An external network pinned to one name instead of `${SPLENT_NETWORK:-splent_network}` | Fail |
 
 ---
 
@@ -104,5 +95,9 @@ With your product up, every declared port is held by the container meant to hold
 | Build contexts | A service's `build:` points to a `Dockerfile` that does not exist | Fail |
 | Health checks | A service waits for another with `condition: service_healthy`, and that one has no `healthcheck` | Fail |
 | Volumes | Two features declare the same named volume | Warn |
+
+The containers of your product and its feature stacks never conflict with its own ports, so a product that is up passes. [`product:derive`](/cli/product/derive) checks ports with the same rule.
+
+When Docker cannot answer, the running-container and network checks warn `Could not query docker for ...` with Docker's error, and no network is reported missing.
 
 It needs a selected product (`SPLENT_APP`). See [`check:docker`](/cli/check/docker) for Docker itself.

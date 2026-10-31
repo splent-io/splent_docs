@@ -9,7 +9,7 @@ nav_order: 15
 
 # Check
 
-Read-only checks of credentials, services, infrastructure and the active product. [`splent doctor`](/cli/doctor) runs most of them at once.
+The `check:*` commands tell you what is wrong and never change anything. They read your credentials, Docker, the infrastructure, the workspace's releases and the active product. [`splent doctor`](/cli/doctor) runs most of them at once.
 
 | Command | What it checks |
 |---------|----------------|

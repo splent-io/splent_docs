@@ -10,16 +10,20 @@ nav_order: 12
 # check:vendor
 {: .no_toc }
 
-Finds Keenthemes code, the Metronic theme and its icons, in the active product and in the features it declares. Metronic is a commercial theme whose licence does not allow redistributing it, so neither a product of the line nor a feature any product can pin may carry it. A feature written against it also breaks as soon as the product that ships Metronic's files drops them: its icons go blank and its scripts call globals nobody defines.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
+
+`check:vendor` finds Keenthemes code, the Metronic theme and its icons, in your selected product and in the features it declares. Metronic's licence does not allow redistributing it, so no product of the line and no feature may carry it. A feature written against it also breaks once the product that ships Metronic's files drops them.
 
 ```bash
 splent check:vendor
-splent check:vendor --warn   # report, exit 0, while a product moves off it
-splent check:vendor --all    # every file, not the first ten of each place
 ```
 
 ```
@@ -36,51 +40,63 @@ splent check:vendor --all    # every file, not the first ten of each place
     Replace it with Bootstrap, feather icons or code of your own. In a feature, that takes a release the product then pins.
 ```
 
-Each line gives the file, the first line with a match, the patterns found and how many matches. With nothing found it ends with `✅ No Keenthemes code in <product> or its <n> features`.
-
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--warn` | Report what is found and exit 0, while a product moves off Keenthemes. The findings are marked `⚠️` instead of `✗`. |
-| `--all` | List every file found. Without it each place lists ten files and counts the rest, `… and <n> more files (--all lists them)`. |
+Each line gives the file, its first match, the patterns found and how many. It exits 1 when anything is found. With nothing found it ends with `✅ No Keenthemes code in <product> or its <n> features`.
 
 ---
 
-## What it looks for
+## Reporting without failing
 
-The code is found by what it contains, wherever it sits.
+```bash
+splent check:vendor --warn
+```
+
+Use it while a product moves off Keenthemes. It reports the same files, marked `⚠️` instead of `✗`, and exits 0.
+
+---
+
+## Listing every file
+
+```bash
+splent check:vendor --all
+```
+
+Without `--all` each place lists ten files and counts the rest, as `… and <n> more files (--all lists them)`.
+
+---
+
+## Running it in CI
+
+The validate job of `splent-validate.yml` runs `splent check:vendor`, without `--warn`, after it resolves the features of both environments (see [Continuous integration](/foundations/continuous-delivery#continuous-integration)).
+
+To add the step to an existing workflow, write it again with [`product:sync-template --ci`](/cli/product/sync-template#continuous-integration) once `splent check:vendor` passes, since the job fails until the last file is gone.
+
+---
+
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--warn` | Report and exit 0 |
+| `--all` | List every file found |
+
+### What it looks for
 
 | Pattern | What it is |
 |---------|------------|
-| `KTUtil`, `KTComponents`, `KTApp`, `KTMenu`, `KTStepper` | The globals Metronic's JavaScript defines, matched at the start of a word |
-| `ki-duotone`, `ki-outline`, `ki-solid` | The classes of its icon font, Keenicons |
+| `KTUtil`, `KTComponents`, `KTApp`, `KTMenu`, `KTStepper` | The globals Metronic's JavaScript defines, at the start of a word |
+| `ki-duotone`, `ki-outline`, `ki-solid` | The classes of Keenicons, its icon font |
 | `data-kt-` | Its data attributes |
-| `keenthemes`, `Metronic` | The names, in any case, `Metronic` as a whole word |
+| `keenthemes`, `Metronic` | The names in any case, `Metronic` as a whole word |
 
-Duotune, Keenthemes' SVG icon set, carries no mark of its own in its files, so a file whose path names `duotune`, `keenicons`, `keenthemes` or `metronic` is reported too, as `duotune in its path`.
+Duotune, Keenthemes' SVG icon set, carries no mark of its own, so a file whose path names `duotune`, `keenicons`, `keenthemes` or `metronic` is reported as `duotune in its path`.
 
-## Where it looks
+### Where it looks
 
 | Place | What is searched |
 |-------|------------------|
-| The product | Its whole tree, except `features/`, the links [`product:resolve`](/cli/product/resolve) makes, and `instance/` and `uploads/`, which the app writes while it runs |
-| Each feature the product declares, in `features`, `features_dev` and `features_prod` | The `src/` of the copy the product runs, the release it pins or the working copy of an editable one |
+| The product | Its whole tree, except `features/`, `instance/` and `uploads/` |
+| Each feature in `features`, `features_dev` and `features_prod` | The `src/` of the copy the product runs, the release it pins or the working copy of an editable one |
 
-Everywhere, `tests/` is left out, since a test may name the patterns it guards against, and so are `node_modules/`, `__pycache__/`, hidden folders such as `.git`, and binary files (images, fonts, archives, and any file with a NUL byte). A feature with no local copy is not searched, and the output says so with `ℹ️  Not searched, no local copy: <features>`.
+Everywhere it leaves out `tests/`, `node_modules/`, `__pycache__/`, hidden folders such as `.git`, and binary files. A feature with no local copy is not searched, and the output says so with `ℹ️  Not searched, no local copy: <features>`. Run [`splent product:resolve`](/cli/product/resolve) first so each feature has one.
 
-It exits 1 when anything is found, 0 otherwise or with `--warn`.
-
-## In continuous integration
-
-The validate job of `splent-validate.yml` runs `splent check:vendor`, without `--warn`, after resolving the features of both environments, so the product and every feature it pins are searched (see [Continuous integration](/foundations/continuous-delivery#continuous-integration)). A workflow an older CLI wrote gets the step when it is written again, by [`product:sync-template --ci`](/cli/product/sync-template#continuous-integration) or by a command that changes what it renders (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)). From then on a product still moving off Keenthemes fails there until the last file is gone, from the product and from the releases it pins, so write it again once `splent check:vendor` passes where the product runs.
-
-## Requirements
-
-- An active product (`SPLENT_APP`).
-- The features resolved, [`splent product:resolve`](/cli/product/resolve), so each one has a local copy to search.
-
-## See also
-
-- [check:contracts](/cli/check/contracts). Contracts and UVL constraints tell the same story
-- [product:validate](/cli/product/validate). Checks the product against its SPL
+It needs a selected product (`SPLENT_APP`).
