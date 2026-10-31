@@ -157,7 +157,7 @@ The pipeline and its gates are the same for every SPLENT release. [Release](/cli
 <figcaption>PyPI goes first because a version there can never be replaced, while a tag that was never pushed costs nothing.</figcaption>
 </figure>
 
-Nothing changes until the second gate passes, so a failing check leaves no version bumped. The release also refuses, before it starts, a contract requirement that is not PEP 440, a [migration id too long](#migrations) and a [breaking parameter change](#parameters) the version does not announce.
+Nothing changes until the second gate passes, so a failing check leaves no version bumped. The release also refuses, before it starts, a contract requirement that is not PEP 440, a [migration id too long](#migrations), an [SQL or XSS sink](#security) and a [breaking parameter change](#parameters) the version does not announce.
 
 ---
 
@@ -340,6 +340,17 @@ The release compares the feature's [`[tool.splent.config_schema]`](/foundations/
 
 No database could record that migration after running it. Shorten the revision id and every `down_revision` that names it. [`feature:contract`](/cli/feature/contract#special-cases) refuses it too.
 
+### An SQL or XSS sink
+{: #security }
+
+```
+  error: splent_feature_notes has 1 SQL or XSS sink(s) the toolchain refuses, so the release did not start.
+    routes.py:42 [sql-from-string] text() takes SQL built with an f-string
+      Bind the values, text("... WHERE id = :id").bindparams(id=value), or use the ORM.
+```
+
+The release reads the feature's code and templates as [`feature:security`](/cli/feature/security) does, and `--skip-checks` does not skip it. Fix each line, or mark a line you have reviewed with `# splent: allow <rule>`.
+
 ### A previous release that never finished
 
 The release refuses to start while the previous version is on one channel and missing from the other. Finish it with [`release:resume`](/cli/release/resume). If it will never be finished, name the new version and pass `--allow-unfinished`.
@@ -386,7 +397,7 @@ The feature is `name` or `namespace/name`, and the namespace defaults to `splent
 The snapshot is a read-only clone of the tag at `.splent_cache/features/<namespace>/<feature>@<version>/`. An existing clone of that tag is reused. Anything else at that path stops the run, so move it aside and run `release:resume`.
 
 {: .warning }
-> `--skip-checks` skips lint and tests, for emergencies only. The channel gate and the bundle still run.
+> `--skip-checks` skips lint and tests, for emergencies only. The channel gate, the security check and the bundle still run.
 
 ---
 
@@ -426,6 +437,7 @@ The snapshot is a read-only clone of the tag at `.splent_cache/features/<namespa
 | `is not a release version` | Use `MAJOR.MINOR.PATCH` |
 | `these requirements of the contract are not valid` | Write a PEP 440 specifier, see [Version floors](/cli/feature/contract#version-floors) |
 | `these revision ids are longer than the 32 characters` | See [A migration revision id too long](#migrations) |
+| `SQL or XSS sink(s) the toolchain refuses` | See [An SQL or XSS sink](#security) |
 | `the parameters of <feature> changed` | See [A breaking parameter change](#parameters) |
 | `That release never finished` | See [A previous release that never finished](#a-previous-release-that-never-finished) |
 | `lint failed` | Run `splent lint --fix` |
