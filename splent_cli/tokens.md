@@ -9,75 +9,83 @@ nav_order: 24
 # tokens:setup
 {: .no_toc }
 
-Prints how to get and configure the forge and PyPI tokens that releasing and the checks need. The instructions follow the forge your workspace is configured for. This page also covers the settings the command does not print.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
 
-```
+`tokens:setup` prints how to get the forge and PyPI tokens you need to release and to run the checks. The steps follow the forge your workspace uses. It takes no options.
+
+```bash
 splent tokens:setup
 ```
 
-It takes no arguments or options.
-
-| Token | Used by |
-|-------|---------|
-| `SPLENT_FORGE_USER` + `SPLENT_FORGE_TOKEN` | `feature:release`, `product:release` (also to push the product image to the forge's container registry), `release:*`, `feature:versions`, `feature:upgrade`, `feature:search`, `check:forge`, and any clone of a private repository |
-| `TWINE_USERNAME` + `TWINE_PASSWORD` | `feature:release`, `product:release`, `release:*`, `check:pypi` |
-
-Every token goes in the workspace `.env`. Check them afterwards.
-
 ```
-splent check:forge
-splent check:pypi
+  Required tokens for SPLENT
+  ────────────────────────────────────────────────────────
+
+  SPLENT_FORGE_TOKEN
+  Used by: feature:release, feature:versions, feature:upgrade,
+           feature:search, check:forge
+
+  How to get it:
+    1. Go to git.splent.io → Settings → Applications
+       → Access Tokens
+    2. Generate new token
+    3. Enable scopes: write:repository, write:organization and write:package (product images go to the forge registry)
+    4. Copy the token (shown only once)
+
+  Add to your .env:
+    SPLENT_FORGE_USER=<your git.splent.io username>
+    SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+  ────────────────────────────────────────────────────────
+
+  TWINE_USERNAME + TWINE_PASSWORD
+  Used by: feature:release, check:pypi
+
+  How to get it:
+    1. Go to pypi.org → Account settings → API tokens
+    2. Add API token
+    3. Scope: 'Entire account' or limit to a specific project
+    4. Copy the token (shown only once)
+
+  Add to your .env:
+    TWINE_USERNAME=__token__
+    TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+  Note: TWINE_USERNAME is always the literal string __token__,
+        not your PyPI username.
+
+  ────────────────────────────────────────────────────────
+
+  The CLI reads .env on every run, nothing to reload.
+  (A variable exported in your shell takes precedence over .env.)
+
+  Then verify:
+    splent check:forge
+    splent check:pypi
 ```
 
----
-
-## Reloading after an edit
-{: #reloading-after-an-edit }
-
-The command ends with `The CLI reads .env on every run, nothing to reload.` and `(A variable exported in your shell takes precedence over .env.)`. Both are true, and the second is the catch inside the CLI container.
-
-- The CLI loads `.env` with `load_dotenv()` on every run. A variable the shell does not export is picked up at once. A variable the shell exports keeps its shell value.
-- `make cli` exports every variable `.env` holds when you enter the container. It parses the file with python-dotenv instead of sourcing it, so `$`, backticks and spaces arrive literally and nothing in `.env` runs.
-- So inside the container, a value you change afterwards, by hand or with [`env:set`](/cli/env/set), stays stale in that shell until you run `source .env` or open a new shell with `make cli`. A key that was not in the file when you entered needs no reload.
-- On the host nothing exports `.env`, so editing the file is enough unless you exported the variable yourself.
-
-[`env:show`](/cli/env/show) tells the two states apart. `loaded but differs` is a stale shell export. `not loaded` is a variable the shell never exported, which the CLI still reads from the file.
+Put the tokens in the workspace `.env`, then run the two checks it names.
 
 ---
 
 ## The forge token
 {: #the-forge-token }
 
-The CLI talks to [git.splent.io](https://git.splent.io) (Forgejo) unless `SPLENT_FORGE_HOST` names another forge.
+Every release, [`product:release`](/cli/product/release) included, and every clone of a private repository use it. `write:package` lets `product:release` push the product image to the forge's registry.
 
-- The token variable is `SPLENT_FORGE_TOKEN`. On `github.com` the CLI asks for `GITHUB_TOKEN`. Either way it reads `SPLENT_FORGE_TOKEN` first and falls back to `GITHUB_TOKEN`.
-- `SPLENT_FORGE_USER` is your username on the forge (`GITHUB_USER` on github.com, read as a fallback everywhere). Set it on every forge. [`check:forge`](/cli/check/github) compares it with the token's owner and stops with `<variable> not set in .env` when it is missing.
-- The CLI never writes the token into a git URL. git gets it per command as an HTTP header for the forge host, so it is not stored in the `.git/config` of cached features or checkouts. This needs git 2.31 or later, since it relies on `GIT_CONFIG_COUNT`.
+Set `SPLENT_FORGE_USER` too. [`check:forge`](/cli/check/github) compares it with the token's owner and stops when it is missing.
 
-### git.splent.io (the default)
-
-The host and SSH on port 2223 are defaults, so you set only your username and the token.
-
-1. Go to [git.splent.io](https://git.splent.io), then **Settings**, **Applications**, **Access Tokens**.
-2. Click **Generate new token**.
-3. Enable `write:repository` and `write:organization`, and `write:package` if you release products.
-4. Copy the token. It is shown only once.
-
-```
-SPLENT_FORGE_USER=your-username
-SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-`write:package` lets [`product:release`](/cli/product/release#image-registries) push the product image to the forge's container registry, its default. Without it the release gate blocks the docker channel with `SPLENT_FORGE_TOKEN is invalid, expired or lacks the package scope.`
+The CLI never writes the token into a git URL. git gets it per command as an HTTP header for the forge host, which needs git 2.31 or later.
 
 ### Another Forgejo or Gitea
-
-The same token steps on that host, plus where it is.
 
 ```
 SPLENT_FORGE_HOST=git.example.org
@@ -86,23 +94,18 @@ SPLENT_FORGE_USER=your-username
 SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
+Create the token on that host with the same steps. The other forge settings have defaults.
+
 | Variable | Default |
 |----------|---------|
 | `SPLENT_FORGE_HOST` | `git.splent.io` |
 | `SPLENT_FORGE_SSH_HOST` | `SPLENT_FORGE_HOST` |
-| `SPLENT_FORGE_SSH_PORT` | `2223` on git.splent.io, `22` anywhere else. Two Forgejo instances behind one public address need different ports, since SSH carries no server name |
-| `SPLENT_FORGE_API` | `https://<host>/api/v1` (`https://api.github.com` for github.com) |
+| `SPLENT_FORGE_SSH_PORT` | `2223` on git.splent.io, `22` anywhere else |
+| `SPLENT_FORGE_API` | `https://<host>/api/v1`, or `https://api.github.com` for github.com |
 | `SPLENT_FORGE_KIND` | `github` for github.com, `forgejo` for anything else |
-| `SPLENT_CLONE_TRANSPORT` | Unset, clones try SSH and then HTTPS. `https` or `ssh` uses only that one. Set `https` on a machine with no SSH key, such as a CI runner or a server, so clones do not wait for SSH to fail twice. The forge workflows of a product set it |
+| `SPLENT_CLONE_TRANSPORT` | Unset, clones try SSH and then HTTPS. Set `https` on a machine with no SSH key, such as a CI runner |
 
 ### github.com
-
-Only when the workspace sets `SPLENT_FORGE_HOST=github.com`.
-
-1. Go to [github.com](https://github.com), then **Settings**, **Developer settings**, **Personal access tokens**, **Tokens (classic)**.
-2. Click **Generate new token (classic)**.
-3. Enable the `repo` scope.
-4. Copy the token. It is shown only once.
 
 ```
 SPLENT_FORGE_HOST=github.com
@@ -110,37 +113,40 @@ GITHUB_USER=your-username
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
----
-
-## TWINE\_USERNAME + TWINE\_PASSWORD
-
-A PyPI API token to publish packages.
-
-1. Go to [pypi.org](https://pypi.org), then **Account settings**, **API tokens**.
-2. Click **Add API token**.
-3. Choose the scope, `Entire account` or one project.
-4. Copy the token. It is shown only once.
-
-```
-TWINE_USERNAME=__token__
-TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-`TWINE_USERNAME` is always the literal `__token__`. `PYPI_USERNAME` and `PYPI_PASSWORD` are accepted instead.
-
-A project-scoped token uploads only that project. Releasing a package that is not on PyPI yet creates the project, which needs an account-wide token and is subject to PyPI's [new-project limits](/cli/release#pypi-new-project-limits).
+With this host the command prints GitHub's steps. Create a classic personal access token with the `repo` scope. The CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first on every forge, and falls back to `GITHUB_TOKEN` and `GITHUB_USER`.
 
 ---
 
-## Credentials this command does not cover
+## The PyPI token
+
+`TWINE_USERNAME` is always `__token__`. `PYPI_USERNAME` and `PYPI_PASSWORD` work too.
+
+A project-scoped token uploads only that project. Releasing a package that is not on PyPI yet creates the project, which needs an account-wide token and counts against PyPI's [new-project limits](/cli/release#pypi-new-project-limits).
+
+---
+
+## Reloading after an edit
+{: #reloading-after-an-edit }
+
+The CLI reads `.env` on every run, but a variable your shell exports wins over the file. Inside the CLI container this matters, since `make cli` exports every variable of `.env` when you enter.
+
+So after you change a value there, by hand or with [`env:set`](/cli/env/set), run `source .env` or open a new shell with `make cli`. A key that was not in the file when you entered needs nothing. On the host nothing exports `.env`, so saving the file is enough.
+
+[`env:show`](/cli/env/show) tells you which case you are in. `loaded but differs` is a stale shell export.
+
+---
+
+## Credentials it does not cover
 
 | Credential | Where it comes from |
 |------------|---------------------|
-| The SPLENT marketplace token | [`splent login`](/cli/marketplace/login), which stores it per registry in `.splent/credentials.json`, never in `.env`. Only [`spl:publish`](/cli/spl/publish) needs it |
-| A UVLHub API key | None. The marketplace holds one key for everybody, so you never generate your own, and reading a model needs no account |
-| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | Set them in `.env` by hand. Only [`product:release`](/cli/product/release) and `release:resume` read them, for a product that lists `dockerhub` under `registries` or `mirrors` (see [Image registries](/cli/product/release#image-registries)). The forge's registry, the default, uses the forge token |
+| The SPLENT marketplace token | [`splent login`](/cli/marketplace/login), stored in `.splent/credentials.json`, never in `.env`. Only [`spl:publish`](/cli/spl/publish) needs it |
+| A UVLHub API key | None. The marketplace holds one for everybody, so you never generate your own. Reading a model needs no account |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | Set them in `.env` by hand when a product lists `dockerhub` under `registries` or `mirrors` (see [Image registries](/cli/product/release#image-registries)) |
+
+---
 
 ## See also
 
-- [`check:forge`](/cli/check/github) checks the forge token and connectivity.
+- [`check:forge`](/cli/check/github) checks the forge token and the connection.
 - [`check:pypi`](/cli/check/pypi) checks the PyPI credentials.

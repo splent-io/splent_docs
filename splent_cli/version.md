@@ -10,48 +10,58 @@ nav_order: 23
 # version
 {: .no_toc }
 
-Shows a version snapshot of the workspace, with a fingerprint. Two workspaces with the same fingerprint have the same versions, so paste it when you report a bug or compare environments.
+## Introduction
 
----
+`splent version` shows the versions your workspace runs, with a fingerprint. Two workspaces with the same fingerprint run the same versions, so paste it when you report a bug or compare two machines.
 
-## Example
-
-```
+```bash
 splent version
 ```
 
 ```
 SPLENT workspace snapshot
 ────────────────────────────────────────────────────────
-  CLI            1.44.0
-  Framework      1.26.0      ✔ compatible
-  Python         3.13.12
+  CLI            1.49.0
+  Framework      1.30.0      ✔ compatible
+  Python         3.13.18
   Product        my_first_app  0.0.1
 
   Features declared in pyproject:
+  ├── splent_feature_auth              @v1.19.4            ✔ in cache
   ├── splent_feature_notes             editable            ✔ workspace root
-  ├── splent_feature_shop              @v1.5.8             ✔ in cache
-  ├── splent_feature_landing           @v1.6.1             ✔ in cache
-  └── splent_feature_sessions_on_disk  editable            ✔ workspace root
+  └── splent_feature_profile           @v1.4.2             ✔ in cache
 ────────────────────────────────────────────────────────
-  Fingerprint  7c2e91af
+  Fingerprint  cf65705b
 ```
 
-## Options
+---
 
-| Option | Description |
-|--------|-------------|
-| `--json` | Print JSON, for CI and scripts. |
+## Reading the snapshot
 
-```
+| Line | Shows |
+|------|-------|
+| CLI, Framework | The version this Python runs. For an editable install, the version in its checkout's `pyproject.toml`. `unknown` when neither is found |
+| `✔ compatible` | The CLI and the framework share their major version. Otherwise `✖ mismatch` |
+| Python | The running interpreter |
+| Product | The selected product and its version, or `(not selected)` |
+| Features | Each entry of `[tool.splent].features`, pinned or `editable`, and whether it was found `in cache`, at the `workspace root` or `not found` |
+| Fingerprint | Eight characters hashed from every version above, the Python patch level included |
+
+`features_dev` and `features_prod` are not listed.
+
+---
+
+## Getting JSON for a script
+
+```bash
 splent version --json
 ```
 
 ```json
 {
-  "cli": "1.44.0",
-  "framework": "1.26.0",
-  "python": "3.13.12",
+  "cli": "1.49.0",
+  "framework": "1.30.0",
+  "python": "3.13.18",
   "compatible": true,
   "product": {
     "name": "my_first_app",
@@ -64,34 +74,32 @@ splent version --json
       "version": null,
       "location": "workspace",
       "ref": "splent-io/splent_feature_notes"
-    },
-    {
-      "name": "splent_feature_shop",
-      "version": "v1.5.8",
-      "location": "cache",
-      "ref": "splent-io/splent_feature_shop@v1.5.8"
     }
   ],
   "warning": null,
-  "fingerprint": "7c2e91af"
+  "fingerprint": "cf65705b"
 }
 ```
 
+`location` is `cache`, `workspace` or `missing`. With no product selected, `product` is `null` and `features` is empty.
+
 ---
 
-## What it shows
+## Advanced
 
-| Line | Source |
-|------|--------|
-| CLI and Framework | The package this Python runs, as [`check:env`](/cli/check/env) reports it. An editable install answers with the `pyproject.toml` of the checkout it points at (its `direct_url.json`), so the value is right even when the install was not refreshed, and an installed wheel with its metadata. The workspace's checkout is read only when the package is not installed at all, and `unknown` when neither is there |
-| Python | The running interpreter |
-| Product | The active product and its version |
-| Features | Every feature in `[tool.splent].features`, with its pinned version or `editable`, and where it was found. `location` in JSON is `cache`, `workspace` or `missing` |
-| Fingerprint | An 8-character hash of the whole version state |
+{: .note }
+> When `SPLENT_APP` names a directory that does not exist, the text shows `✖ not found` and the JSON has `"found": false`. When the product's `pyproject.toml` is not valid TOML, the command prints the parser error in place of the features, puts it in `warning`, and still exits 0.
 
-## Special cases
+---
 
-- **No product selected.** `product` is `null` and `features` is empty.
-- **A declared feature found nowhere.** The text output shows `✖ not found`.
-- **`SPLENT_APP` names a directory that does not exist.** The text shows `Product  <name>  ✖ not found` and the JSON has `"found": false`.
-- **The product's `pyproject.toml` is not valid TOML.** The command still exits 0. It prints `⚠ <path>/pyproject.toml is not valid TOML (<parser error>); features could not be read.` instead of the features, and puts the same text in `warning` with `features` empty. Otherwise `warning` is `null`.
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--json` | Print JSON, for CI and scripts |
+
+---
+
+## See also
+
+- [`check:env`](/cli/check/env) checks the environment the versions run in.
