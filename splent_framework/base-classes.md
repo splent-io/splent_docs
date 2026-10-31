@@ -9,17 +9,17 @@ nav_order: 5
 
 # Architecture layers
 
-Every SPLENT feature is built in layers, and each one talks only to the layer below it.
+## Introduction
+
+Every feature is built in layers, and each layer talks only to the one below it. Routes never query the database, services never answer HTTP, and repositories hold no business rules.
 
 ```
-Route (HTTP)  →  Service (logic)  →  Repository (data)  →  Model (DB)
+Route (HTTP)  →  Service (rules)  →  Repository (queries)  →  Model (table)
 ```
 
-| Layer | Base | Does |
-|-------|------|------|
-| [Blueprints](/framework/architecture-layers/blueprints) | `create_blueprint` | HTTP routing and asset serving |
-| [Services](/framework/architecture-layers/services) | `BaseService` | Business logic, no HTTP concerns |
-| [Repositories](/framework/architecture-layers/repositories) | `BaseRepository` | Database access, one per model |
-| [Seeders](/framework/architecture-layers/seeders) | `BaseSeeder` | Initial and test data, run by `db:seed` |
-
-Routes never touch the database directly, services never produce HTTP responses, and repositories never contain business rules.
+| Layer | Start from | What it does |
+|-------|------------|--------------|
+| [Blueprints](/framework/architecture-layers/blueprints) | `create_blueprint` | Routes, templates and assets |
+| [Services](/framework/architecture-layers/services) | `BaseService` | Business rules, no HTTP |
+| [Repositories](/framework/architecture-layers/repositories) | `BaseRepository` | Queries, one repository per model |
+| [Seeders](/framework/architecture-layers/seeders) | `BaseSeeder` | Sample and starting data, run by `db:seed` |

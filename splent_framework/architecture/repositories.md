@@ -10,105 +10,102 @@ nav_order: 3
 # Repositories
 {: .no_toc }
 
-A repository holds every database access for one model. Routes and services call it instead of `db.session.query(...)`, so each model's queries are in one place, easy to find, test and reuse.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Creating a repository
+## Introduction
+
+A repository holds every database query for one model. Your services call it instead of `db.session`, so each model's queries live in one place, easy to find and to test.
 
 ```python
-# splent_feature_notes/repositories.py
 from splent_framework.repositories.BaseRepository import BaseRepository
-from splent_io.splent_feature_notes.models import Notes
+from splent_io.splent_feature_notes.models import Note
 
-class NotesRepository(BaseRepository):
+
+class NotesRepository(BaseRepository[Note]):
     def __init__(self):
-        super().__init__(Notes)
+        super().__init__(Note)
 ```
 
-CRUD is inherited. Add custom queries as methods.
+That gives you the methods in the [reference](#reference). The `[Note]` tells your editor what they return.
 
 ---
 
-## Example of a repository that overrides create
+## Adding a query
 
 ```python
-# splent_feature_notes/repositories.py
-from splent_framework.repositories.BaseRepository import BaseRepository
-from splent_io.splent_feature_notes.models import Notes
+from sqlalchemy import select
 
-class NotesRepository(BaseRepository):
+
+class NotesRepository(BaseRepository[Note]):
     def __init__(self):
-        super().__init__(Notes)
+        super().__init__(Note)
 
+    def get_by_slug(self, slug):
+        return self.session.scalars(select(Note).where(Note.slug == slug)).first()
+```
+
+Write each query as a method. `self.model` is the model and `self.session` the shared `db.session`.
+
+---
+
+## Saving several records in one transaction
+
+```python
+from splent_framework.db import db
+
+note = notes_repository.create(commit=False, title="First")
+tags_repository.create(commit=False, note_id=note.id, name="draft")
+db.session.commit()
+```
+
+`create` commits by default. With `commit=False` it only flushes, so `note.id` is ready and nothing is saved until you commit.
+
+---
+
+## Changing how a record is stored
+
+```python
+class NotesRepository(BaseRepository[Note]):
     def create(self, commit=True, **kwargs):
         content = kwargs.pop("content")
-        instance = self.model(**kwargs)
-        instance.set_content(content)
-        self.session.add(instance)
+        note = self.model(**kwargs)
+        note.set_content(content)
+        self.session.add(note)
         if commit:
             self.session.commit()
         else:
             self.session.flush()
-        return instance
-
-    def get_by_slug(self, slug, published=True):
-        return self.model.query.filter_by(slug=slug, published=published).first()
+        return note
 ```
 
-`NotesRepository` overrides `create()` so the model stores its content cleaned and its slug derived from the title, which belongs in the data layer because it is about how the model is stored.
+Override a method when the change is about how the model is stored. A business rule belongs in the [service](/framework/architecture-layers/services).
 
 ---
 
-## Method reference
+## Reference
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `create(commit=True, **kwargs)` | `T` | Create and persist |
-| `get_by_id(id)` | `T \| None` | Find by primary key |
-| `get_by_column(column, value)` | `list[T]` | Find all rows where the column equals value |
-| `get_or_404(id)` | `T` | Find or HTTP 404 |
-| `update(id, **kwargs)` | `T \| None` | Update and commit |
-| `delete(id)` | `bool` | Delete by primary key |
-| `delete_by_column(column, value)` | `bool` | Delete all rows where the column equals value |
-| `count()` | `int` | Total rows |
+| Method | Returns | What it does |
+|--------|---------|--------------|
+| `create(commit=True, **kwargs)` | The record | Adds it, then commits or flushes |
+| `get_by_id(id)` | The record or `None` | Finds by primary key |
+| `get_or_404(id)` | The record | Finds by primary key, or a 404 |
+| `get_by_column(column, value)` | A list | Every row whose column equals `value` |
+| `update(id, **kwargs)` | The record or `None` | Sets the fields and commits |
+| `delete(id)` | `bool` | Deletes by primary key and commits |
+| `delete_by_column(column, value)` | `bool` | Deletes every matching row and commits. `False` when none matched |
+| `count()` | `int` | How many rows there are |
 
-`get_by_column` and `delete_by_column` accept a mapped column, a relationship or a hybrid property. Any other name, such as a class constant, `__tablename__`, a method or a misspelled attribute, raises `ValueError` and touches no rows.
-
----
-
-## Transactions
-
-`create()` commits by default. Pass `commit=False` to flush without committing, to create related objects in one transaction.
-
-```python
-note = notes_repo.create(commit=False, title="First", content="...")
-entry = entries_repo.create(commit=False, note_id=note.id)
-db.session.commit()  # one transaction for both
-```
-
----
-
-## Type hints
-
-The base class is generic, so annotate the subclass for your IDE.
-
-```python
-class UserRepository(BaseRepository[User]):
-    ...
-```
+`get_by_column` and `delete_by_column` take a mapped column, a relationship or a hybrid property. Any other name, such as a method or a typo, raises `ValueError` and touches no row.
 
 ---
 
 ## See also
 
-- [Services](/framework/architecture-layers/services). The layer that calls repositories
-- [Database](/framework/database). The `db` instance used by repositories
+- [Services](/framework/architecture-layers/services), the layer that calls your repository.
+- [Database](/framework/database), the shared `db` instance.

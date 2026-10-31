@@ -10,106 +10,96 @@ nav_order: 4
 # Seeders
 {: .no_toc }
 
-Seeders fill the database with initial or test data, such as users or sample records. Each feature has its own, and `db:seed` runs them in dependency order, so notes seeds its notes before a feature whose rows reference them.
-{: .fs-4 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Creating a seeder
+## Introduction
+
+A seeder fills the database with sample or starting data, such as a few users or some notes to look at. Each feature keeps its own in `seeders.py`, and `db:seed` runs them all.
 
 ```python
-# splent_feature_notes/seeders.py
 from splent_framework.seeders.BaseSeeder import BaseSeeder
-from splent_io.splent_feature_notes.models import Notes
+from splent_io.splent_feature_notes.models import Note
+
 
 class NotesSeeder(BaseSeeder):
     def run(self):
-        notes = [
-            Notes(title="Welcome", content="Your first note.", published=True),
-            Notes(title="Draft", content="Not ready yet.", published=False),
-        ]
-        self.seed(notes)
+        self.seed([
+            Note(title="Welcome", content="Your first note.", published=True),
+            Note(title="Draft", content="Not ready yet.", published=False),
+        ])
 ```
 
-Implement `run()` and call `self.seed(data)` to insert a list of objects.
+```bash
+splent db:seed
+```
 
 ---
 
-## Example of a seeder that builds on another feature
+## Writing a seeder
 
-Reports depends on notes in the UVL, so its seeder runs after notes' and can assume the notes exist.
+Extend `BaseSeeder` and write `run()`. `self.seed(objects)` adds a list of objects of one model, commits, and returns them with their ids.
+
+- A list that mixes models raises `ValueError`.
+- A duplicate key or a broken constraint rolls back and raises `SeederError`.
+- An empty list returns `[]`.
+
+A `seeders.py` may hold several seeder classes, with any name. `db:seed` runs every class in it that extends `BaseSeeder`.
+
+---
+
+## Building on another feature's data
 
 ```python
-# splent_feature_reports/seeders.py
 from splent_framework.seeders.BaseSeeder import BaseSeeder
-from splent_io.splent_feature_notes.models import Notes
+from splent_io.splent_feature_notes.models import Note
 from splent_io.splent_feature_reports.models import ReportEntry
+
 
 class ReportsSeeder(BaseSeeder):
     def run(self):
-        notes = Notes.query.filter_by(published=True).all()
-
-        entries = []
-        for note in notes:
-            if not ReportEntry.query.filter_by(note_id=note.id).first():
-                entries.append(ReportEntry(note_id=note.id, kind="note"))
-
-        if entries:
-            self.seed(entries)
+        notes = Note.query.filter_by(published=True).all()
+        self.seed([ReportEntry(note_id=note.id) for note in notes])
 ```
 
+Seeders run in the order the features load, the UVL order with each refiner after its base. When reports requires notes in the model, the notes exist by the time this runs. There is no priority to set.
 
 ---
 
-## How `seed()` works
+## Seeding your product's own content
 
-1. Checks that every object is of the same model, or raises `ValueError`.
-2. Adds them with `db.session.add_all()` and commits.
-3. Returns the list, with the IDs the database assigned.
+What one product says about itself, such as its about page, goes in the product's `src/<product>/seeders.py`. Product seeders run after every feature seeder.
 
-An `IntegrityError` (duplicate key, constraint violation) rolls back and raises `SeederError`. An empty list returns `[]`.
+```python
+class AboutSeeder(BaseSeeder):
+    replaces = ("splent_io.splent_feature_about",)
+
+    def run(self):
+        ...
+```
+
+`replaces` skips the seeders of those features, so your product takes over their content without forking them.
 
 ---
 
 ## Running seeders
 
 ```bash
-splent db:seed                          # all seeders in UVL order
-splent db:seed splent_feature_notes     # only notes
-splent db:seed --reset -y               # wipe DB first, then seed all
+splent db:seed                  # every seeder, in load order
+splent db:seed notes            # one feature, or the product's name
+splent db:seed --reset -y       # delete the data first, keep the tables
 ```
 
----
-
-## Execution order
-
-`db:seed` finds the `seeders.py` of every declared feature and runs them in the order features load, the UVL topological order with each refiner after its base. If reports requires notes in the UVL model, `NotesSeeder` runs before `ReportsSeeder`. There is no priority attribute.
-
----
-
-## Convention
-
-- One `seeders.py` per feature
-- One or more seeder classes per file
-- `db:seed` instantiates every class in the module that extends `BaseSeeder` and runs each one
-- Name them whatever you want (`NotesSeeder`, `NotesSeed`, etc.)
-
----
-
-## Who seeds what
-
-A feature seeds the content every product of the line shares. What one website says about itself (its about page, its own copy) lives in the product, in `src/<product>/seeders.py`. Product seeders run after every feature seeder, and one may declare `replaces = ("splent_io.splent_feature_landing",)` to take over a feature's content entirely. See [`db:seed`](/cli/database/seed).
+`db:seed` refuses to run in production. See [`db:seed`](/cli/database/seed).
 
 ---
 
 ## See also
 
-- [`db:seed`](/cli/database/seed). The CLI command that runs seeders
-- [Repositories](/framework/architecture-layers/repositories). The data layer seeders write to
+- [`db:seed`](/cli/database/seed), the command that runs seeders.
+- [Repositories](/framework/architecture-layers/repositories), the other way to write data.
