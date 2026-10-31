@@ -59,7 +59,7 @@ sudo pacman -S --needed make git
 
 ## Configure Git
 
-The CLI container bind-mounts `~/.gitconfig` and `~/.ssh` from the host. If `~/.gitconfig` does not exist, Docker creates it as an empty **directory**, and Git fails inside the container with `feature:clone` and `feature:install` errors. Create the file and set your identity.
+The CLI container mounts your `~/.gitconfig` and `~/.ssh`. If `~/.gitconfig` does not exist, Docker creates it as an empty **directory**, and Git fails inside the container. Create the file and set your identity.
 
 ```
 touch ~/.gitconfig
@@ -86,9 +86,9 @@ ls -l ~/.gitconfig
 
 ## Configure forge access (optional)
 
-The framework, the CLI and every feature live on [git.splent.io](https://git.splent.io), and every repository there is public. The CLI clones over **SSH** when your key is registered on the forge and over **anonymous HTTPS** otherwise, so the installation and the tutorials need no account.
+Every repository on [git.splent.io](https://git.splent.io) is public. The CLI clones over **SSH** when your key is registered there and over **anonymous HTTPS** otherwise, so the installation and the tutorials need no account.
 
-You need an account only to push your own repositories and publish features. Tutorial 5 rehearses a release without one. Registration on git.splent.io is closed, so ask the SPLENT maintainers for an account.
+You need an account only to push your own repositories and publish features. Registration is closed, so ask the SPLENT maintainers for one.
 
 ### SSH key
 
@@ -106,7 +106,7 @@ ssh -T -p 2223 git@git.splent.io
 
 ### API token
 
-Releasing needs a forge token. Create one on git.splent.io under **Settings → Applications → Access Tokens** with the scopes `write:repository` and `write:organization`. Set `SPLENT_FORGE_USER` (your username) and `SPLENT_FORGE_TOKEN` in the workspace `.env`, the file `make setup` creates next to `splent_cli/`. Inside the container, [`splent tokens:setup`](/cli/tokens-setup) walks you through it and `splent check:forge` verifies it.
+Releasing needs a forge token. Create one on git.splent.io under **Settings → Applications → Access Tokens** with the scopes `write:repository` and `write:organization`. Set `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` in the workspace `.env`, which `make setup` creates next to `splent_cli/`. Inside the container, [`splent tokens:setup`](/cli/tokens-setup) walks you through it and `splent check:forge` checks it.
 
 ---
 

@@ -22,9 +22,9 @@ From feature model to production.
 
 **SPLENT** (**S**oftware **P**roduct **L**ine **En**gineering **T**oolkit) is a Software Product Line toolkit for Python. You pick features from a validated variability model, derive a running product with one command, and release it to a server that deploys itself.
 
-A product is a thin Flask shell that declares its features. Each feature is a versioned Python package with its routes, models, migrations, templates, assets and tests, and its own services such as Redis or Nginx when it needs them. The products of a line share the same released features, so a fix to one feature reaches every product that uses it.
+Your product is a thin Flask shell that declares its features. Each feature is a versioned Python package with its routes, models, migrations, templates and tests. The products of a line share the same released features, so a fix to one feature reaches every product that uses it.
 
-New to SPLENT? The [SPLENT overview](/overview) shows its layers and how they fit together, the quickest way to the big picture.
+New to SPLENT? The [SPLENT overview](/overview) shows the big picture.
 
 ---
 
@@ -105,7 +105,7 @@ splent product:derive --dev
 splent product:release 1.0.0
 ```
 
-`product:configure` checks the selection against the UVL model before it writes anything. `product:derive` checks it again with the feature contracts, then resolves the pinned features, merges their Compose files and settings, applies migrations in the order the model gives and starts the product. `product:release` publishes the tag, the package and the image, and a server with a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) picks the release up. [Build, deploy and release](/foundations/build-deploy-release) covers the way to production.
+`product:configure` checks your selection against the model before it writes anything. `product:derive` checks it again with the feature contracts, then resolves the features, applies migrations in the model's order and starts the product. `product:release` publishes the tag, the package and the image, and a server that [deploys the product](/foundations/continuous-delivery#automatic-deployment) picks it up. See [Build, deploy and release](/foundations/build-deploy-release).
 
 ---
 

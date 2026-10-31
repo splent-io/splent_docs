@@ -7,7 +7,7 @@ nav_order: 2
 # Getting started
 {: .no_toc }
 
-Install the {% include splent.html %} development environment.
+Install the {% include splent.html %} development environment. In a few steps you clone the framework and the CLI, start the CLI's container, and check that everything answers.
 {: .fs-4 .fw-300 }
 
 ---
@@ -24,9 +24,7 @@ Install the {% include splent.html %} development environment.
 
 {% include splent.html %} runs on Linux and macOS. On Windows, work inside **WSL** and run every command in its Linux terminal, not in PowerShell.
 
-You need Git, Docker and GNU Make.
-
-Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of free disk** for images and volumes. A running product is several containers at once (the CLI, the web app, MariaDB, Redis and a Selenium grid), and a smaller Docker VM tends to make `product:derive` stop halfway.
+You need Git, Docker and GNU Make. Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of free disk**. A running product is several containers at once, and a smaller Docker VM tends to make `product:derive` stop halfway.
 
 | Docker | Where to set the resources |
 |--------|----------------------------|
@@ -35,20 +33,18 @@ Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of fr
 | WSL (Windows) | The `memory` and `processors` keys of `.wslconfig` in your Windows user folder |
 | Docker Engine (Linux) | Nothing to set, it uses the machine's resources |
 
-On Windows, Docker Desktop must be integrated with WSL. The per-platform guides cover each step.
+On Windows, integrate Docker Desktop with WSL. The per-platform guides cover each step.
 
 - [Linux development environment]({% link linux-environment.md %})
 - [Windows development environment]({% link windows-environment.md %})
 
-Every {% include splent.html %} repository is public, so cloning works over HTTPS without an account. You need an SSH key registered on [git.splent.io](https://git.splent.io), or a token, only to push and release your own features.
+Every {% include splent.html %} repository is public, so cloning works over HTTPS without an account. You need an SSH key on [git.splent.io](https://git.splent.io), or a token, only to push and release your own features.
 
 ---
 
 ## Configure Git
 
-The CLI container bind-mounts your `~/.gitconfig` and `~/.ssh` from the host. If `~/.gitconfig` does not exist, Docker creates it as an empty **directory**, which breaks Git inside the container and makes `feature:clone` and `feature:install` fail.
-
-Create the file and set your identity before `make setup`. The first line removes `~/.gitconfig` only when it is a directory.
+The CLI container mounts your `~/.gitconfig` and `~/.ssh`. If `~/.gitconfig` does not exist, Docker creates it as an empty **directory**, and Git breaks inside the container. Create the file and set your identity before `make setup`. The first line removes `~/.gitconfig` only when it is a directory.
 
 ```
 [ -d ~/.gitconfig ] && rm -rf ~/.gitconfig
@@ -70,7 +66,7 @@ ls -l ~/.gitconfig
 
 ## Create the workspace
 
-The **workspace** is the directory where the framework, the CLI and your products live side by side. You develop products there. A server that only runs a finished product needs none of it, just Docker and a clone of the product (see [Deploying from a clone](/foundations/build-deploy-release#deploying-from-a-clone)).
+The **workspace** is the directory where the framework, the CLI and your products live side by side. A server that only runs a finished product needs none of it, just Docker and a clone of the product (see [Deploying from a clone](/foundations/build-deploy-release#deploying-from-a-clone)).
 
 ```
 mkdir splent_workspace
@@ -103,9 +99,7 @@ splent_workspace/
   splent_cli/             # Command-line interface
 ```
 
-Your products will sit next to them. Each product records in its `pyproject.toml` the DOI of the [variability model](/foundations/sources-of-truth/uvl) it derives from, and the CLI downloads that model once from UVLHub into `.splent_cache/spls/`. The CLI already knows `sample_splent_spl`, the product line the tutorials use.
-
-Features are cloned from [git.splent.io](https://git.splent.io), over SSH when your key is registered there and over HTTPS otherwise. There is nothing to configure.
+Your products will sit next to them. Each one pins the DOI of the [variability model](/foundations/sources-of-truth/uvl) it derives from, and the CLI downloads that model once from UVLHub. The CLI already knows `sample_splent_spl`, the product line the tutorials use. Features are cloned from [git.splent.io](https://git.splent.io), over SSH when your key is registered there and over HTTPS otherwise.
 
 ---
 
@@ -124,7 +118,7 @@ This builds the CLI container and drops you into its shell.
 ```
 
 {: .note }
-> **The first run takes several minutes.** It builds the CLI image from scratch (Python 3.13, Java and PlantUML, Node.js, the Docker CLI and every dependency). Later runs are cached and start almost at once. If the terminal looks idle, the build is still working.
+> **The first run takes several minutes**, since it builds the CLI image from scratch. Later runs are cached and start almost at once. If the terminal looks idle, the build is still working.
 
 Every command from here on runs inside this container.
 

@@ -72,7 +72,7 @@ docker ps
 
 ## Configure Git
 
-The CLI container bind-mounts `~/.gitconfig` from WSL. If the file does not exist, Docker mounts it as a directory and Git fails inside the container. Create the file and set your identity. The first line removes `~/.gitconfig` only when it is a directory.
+The CLI container mounts your `~/.gitconfig` from WSL. If the file does not exist, Docker mounts it as a directory and Git fails inside the container. Create the file and set your identity. The first line removes `~/.gitconfig` only when it is a directory.
 
 ```
 [ -d ~/.gitconfig ] && rm -rf ~/.gitconfig
