@@ -10,17 +10,21 @@ nav_order: 3
 # product:configure
 {: .no_toc }
 
-Walks the feature tree of the product's UVL model with you, propagating its constraints as you answer, and writes the resulting selection to `pyproject.toml`. It is fully interactive and has no options.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
+
+`product:configure` walks the feature tree of your product's UVL model with you, and writes the features you choose to `pyproject.toml`. It applies the model's constraints as you answer, so you can only reach a valid selection. It is interactive and has no options.
 
 ```bash
 splent product:configure
 ```
-
-With the `my_spl` of [UVL feature model](/foundations/sources-of-truth/uvl#format), whose `session_type` is a mandatory alternative group.
 
 ```
   SPL Configurator — my_spl
@@ -37,22 +41,13 @@ With the `my_spl` of [UVL feature model](/foundations/sources-of-truth/uvl#forma
         ↳ cache  (auto-selected)
       → sessions_in_cache
 
-    ✓ cache  (auto-selected by dependency)
     Optional features:
 
-    Include notes_tags? [y/N]: y
     Include reports? [y/N]: y
-    Include mailer? [y/N]: y
     Include followers?  (requires: mailer ✓) [y/N]: y
 
   ─── Configuration ───
-
-    ✓ landing  (mandatory)
-    ✓ notes  (mandatory)
-    ...
-    ✓ session_type  (mandatory)
-      ✓ sessions_in_cache
-      · sessions_on_disk
+  ...
 
   Validating configuration... satisfiable
 
@@ -60,9 +55,7 @@ With the `my_spl` of [UVL feature model](/foundations/sources-of-truth/uvl#forma
 
     splent-io/splent_feature_cache@v1.0.1
     splent-io/splent_feature_followers@v1.2.10
-    splent-io/splent_feature_landing@v1.5.3
     ...
-    splent-io/splent_feature_sessions_in_cache@v1.0.1
 
   Configuration applied.
 
@@ -70,49 +63,31 @@ With the `my_spl` of [UVL feature model](/foundations/sources-of-truth/uvl#forma
      splent product:resolve
 ```
 
-The tree, and the order of the questions, follow the UVL model the product pins.
+This example uses the `my_spl` of [UVL feature model](/foundations/sources-of-truth/uvl#format). Run [`product:resolve`](/cli/product/resolve) next to link the features.
 
 ---
 
-## What it does
+## Answering the questions
+{: #groups }
 
-1. Loads the UVL model of `[tool.splent].spl` with Flamapy, from the working copy, then `.splent_cache/spls/`, then UVLHub by the DOI in `[tool.splent.spl_model]`.
-2. Selects the mandatory features from the root down.
-3. Walks the tree and asks for each group, as its type says (see [Groups](#groups)).
-4. Propagates the constraints after every answer and shows what they select or block (see [Constraint propagation](#constraint-propagation)).
-5. Selects the nodes of parameters the product's values select, and what they imply (see [Parameters](#parameters)).
-6. Validates the configuration against the model with Flamapy's SAT solver. An unsatisfiable one is reported and nothing is written.
-7. Resolves a version for each selected feature (see [Versions](#versions)).
-8. Writes `features`, `features_dev` and `features_prod` under `[tool.splent]`, by the `env` each feature's contract declares, after a `pyproject.toml.bak` backup.
-9. Removes the old links in `<product>/features/`, so [`product:resolve`](/cli/product/resolve) creates them again.
-
-Only the entries this command changes are edited. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended, and when the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any link is removed.
-
-### Groups
+Each group of the model asks in its own way.
 
 | Group | Meaning | Prompt |
 |-------|---------|--------|
-| **mandatory** | Always selected | None |
-| **optional** | Your choice | Yes or no |
-| **alternative** | Exactly one of N | A numbered list |
-| **or** | One or more of N | Yes or no for each, minimum enforced |
-| **cardinality** | `[n..m]` of N | Yes or no for each, minimum and maximum enforced |
+| mandatory | Always selected | None |
+| optional | Your choice | Yes or no |
+| alternative | Exactly one of N | A numbered list |
+| or | One or more of N | Yes or no for each, minimum enforced |
+| cardinality | `[n..m]` of N | Yes or no for each, minimum and maximum enforced |
 
-Feature cardinality is recognised and displayed, but clone semantics are not implemented.
+A feature cardinality is shown, but clones are not supported.
 
-### Constraint propagation
+---
 
-The rules run in a loop until nothing changes.
+## How constraints follow your answers
+{: #constraint-propagation }
 
-| Rule | Example |
-|------|---------|
-| A selected and `A => B` selects B | Selecting `followers` selects `mailer` |
-| A selected child selects its parents | Selecting a leaf activates its ancestors |
-| A selected parent selects its mandatory children | Selecting a group parent adds its mandatory children |
-| A selected and `A excludes B` blocks B | With `sessions_on_disk excludes cache`, selecting `sessions_on_disk` blocks `cache` |
-| B blocked and `A => B` blocks A | If `cache` is blocked, `sessions_in_cache`, which requires it, is blocked too |
-
-`A <=> B` is supported as well. Mandatory features never show as requirements, a feature an earlier answer selected is not asked again, and a blocked feature is shown in red and cannot be selected.
+After every answer, the command applies the model's constraints until nothing changes, and shows what they select or block.
 
 ```
     Include followers?  (requires: + mailer)  [y/N]: y
@@ -121,10 +96,22 @@ The rules run in a loop until nothing changes.
     ✗ sessions_on_disk  (blocked by constraint)
 ```
 
-### Parameters
+| Rule | Example |
+|------|---------|
+| A selected and `A => B` selects B | Selecting `followers` selects `mailer` |
+| A selected child selects its parents | A leaf activates its ancestors |
+| A selected parent selects its mandatory children | A group parent adds its mandatory children |
+| A selected and `A excludes B` blocks B | Selecting `sessions_on_disk` blocks `cache` |
+| B blocked and `A => B` blocks A | A blocked `cache` blocks `sessions_in_cache` |
+
+`A <=> B` works too. A feature an earlier answer selected is not asked again, and a blocked one cannot be selected.
+
+---
+
+## Parameters
 {: #parameters }
 
-A node with a `param` or a `value` attribute stands for a parameter of a feature, or one of its values, not for a feature ([In the feature model](/foundations/feature-settings#in-the-feature-model)). It has no package and is never asked about: a group of the values of a parameter gets no prompt, and a constraint never selects one, since only a value does. After the walk, the nodes the product's values select are selected, as [`product:validate`](/cli/product/validate) selects them: the product's `[tool.splent.config]`, else each feature's default, read from the feature's working copy or its newest release in the cache. What they imply comes with them (notes ordered by their tags select `notes_tags`), and the summary marks them with the value that selected them.
+A node with a `param` or `value` attribute stands for a parameter of a feature, or one of its values (see [In the feature model](/foundations/feature-settings#in-the-feature-model)). It is never asked about. After the walk, the nodes your product's values select are selected, as [`product:validate`](/cli/product/validate) does, and the summary shows the value that selected each.
 
 ```
     ✓ notes
@@ -132,22 +119,34 @@ A node with a `param` or a `value` attribute stands for a parameter of a feature
         ✓ notes_newest  (NOTES_ORDER = newest)
 ```
 
-The command asks for no value. Change one in `[tool.splent.config]` and run it again; [`product:params`](/cli/product/params) shows the values in force. When the solver finds the configuration unsatisfiable, a value may need a feature the configuration leaves out, or a feature a value the product does not set.
+The values come from the product's `[tool.splent.config]`, else each feature's default. To change one, edit `[tool.splent.config]` and run the command again. [`product:params`](/cli/product/params) shows the values in force.
+
+---
+
+## What it writes
+
+When you apply the configuration, the command checks it with Flamapy's SAT solver. An unsatisfiable configuration is reported and nothing is written.
+
+Then it picks a version for each feature (see [Versions](#versions)) and writes `features`, `features_dev` and `features_prod` under `[tool.splent]`, by the `env` each feature's contract declares. The old file is saved as `pyproject.toml.bak`, and the old links in `<product>/features/` are removed so `product:resolve` creates them again.
+
+Only the feature lists change. Comments, blank lines, key order and quote style stay as they were. When the edit cannot be made exactly, nothing is written and the command prints `<path> was left as it was, because <reason>`.
 
 ### Versions
 {: #versions }
 
-1. **Cache.** The greatest `<package>@<version>` directory in `.splent_cache/features/<org>/`, by name. It is a string comparison, so `v1.9.0` wins over `v1.10.0`.
-2. **PyPI.** `pip index versions <package>` when the cache has none.
-3. **None.** A warning, and the feature is written without a version, which `product:build` rejects. Cache or publish the feature and run the command again.
+1. The cache. The last `<package>@<version>` directory in `.splent_cache/features/<org>/`, sorted by name, so `v1.9.0` wins over `v1.10.0`.
+2. PyPI, through `pip index versions <package>`, when the cache has none.
+3. None. A warning, and the feature is written without a version, which `product:build` refuses. Cache or publish the feature and run the command again.
 
 ---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`) with `[tool.splent].spl` set.
-- The SPL model in a working copy `splent_spl_<name>/`, in the cache, or reachable by a DOI under `[tool.splent.spl_model]`.
+- The SPL model in a working copy `splent_spl_<name>/`, in the cache, or reachable by the DOI under `[tool.splent.spl_model]`.
 - Flamapy (`pip install flamapy`).
+
+---
 
 ## See also
 
