@@ -9,7 +9,7 @@ nav_order: 2
 
 # Sources of truth
 
-Four files define a product. Three say what it is, and the env files say how it runs. Every CLI command and every part of the framework reads one or more of them.
+Four files define your product. Three say what it is, and the env files say how it runs. Every command of the CLI and every part of the framework reads one or more of them, so when something looks wrong, these are the files to check.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 236" role="img" aria-labelledby="sot-fig-title">
@@ -53,7 +53,7 @@ Four files define a product. Three say what it is, and the env files say how it 
 
 | Source | File | What it governs |
 |--------|------|-----------------|
-| [pyproject.toml](/foundations/sources-of-truth/pyproject) | `<product>/pyproject.toml` | Identity, versions, the feature lists, contracts, the pin of the SPL model |
-| [UVL feature model](/foundations/sources-of-truth/uvl) | `splent_spl_<core>/<spl>.uvl`, or `.splent_cache/spls/` when you only consume it | The features of the line, which are mandatory or optional, and the constraints between them |
-| [Feature state](/foundations/sources-of-truth/feature-state) | `<product>/splent.manifest.json` | The lifecycle state of every feature (declared, installed, migrated, active) |
-| [Environment files](/foundations/sources-of-truth/env-files) | `docker/.env*`, `deploy/.env*` | Runtime configuration such as hostnames, ports, credentials and service URLs |
+| [pyproject.toml](/foundations/sources-of-truth/pyproject) | `<product>/pyproject.toml` | The feature lists and their versions, contracts, the pin of the SPL model |
+| [UVL feature model](/foundations/sources-of-truth/uvl) | `splent_spl_<core>/<spl>.uvl`, or `.splent_cache/spls/` when you only consume it | The features of the line and the constraints between them |
+| [Feature state](/foundations/sources-of-truth/feature-state) | `<product>/splent.manifest.json` | Where each feature stands (declared, installed, migrated, active) |
+| [Environment files](/foundations/sources-of-truth/env-files) | `docker/.env*`, `deploy/.env*` | Hostnames, ports, credentials and service URLs |

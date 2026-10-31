@@ -10,9 +10,6 @@ nav_order: 3
 # Feature state (splent.manifest.json)
 {: .no_toc }
 
-`<product>/splent.manifest.json` records where each feature of the product stands in its lifecycle. `pyproject.toml` says which features the product has, the UVL says the combination is valid, and the manifest says whether each one is installed, migrated and active.
-{: .fs-5 .fw-300 }
-
 ---
 
 ## Table of contents
@@ -23,7 +20,20 @@ nav_order: 3
 
 ---
 
-## Format
+## Introduction
+
+`<product>/splent.manifest.json` records where each feature of your product stands. `pyproject.toml` says which features you have, the UVL says the combination is valid, and the manifest says whether each one is installed, migrated and active.
+
+```bash
+splent feature:status
+```
+
+The CLI and the app keep the file for you. You read it, you never edit it.
+
+---
+
+## What it holds
+{: #format }
 
 ```json
 {
@@ -41,71 +51,43 @@ nav_order: 3
       "installed_at": null,
       "migrated_at": null,
       "updated_at": "2026-03-23T12:00:00Z"
-    },
-    "splent_io/splent_feature_cache@v1.2.7": {
-      "namespace": "splent_io",
-      "name": "splent_feature_cache",
-      "version": "v1.2.7",
-      "mode": "pinned",
-      "state": "active",
-      "declared_at": "2026-03-22T09:00:00Z",
-      "installed_at": "2026-03-22T09:05:00Z",
-      "migrated_at": null,
-      "updated_at": "2026-03-23T10:00:00Z"
     }
   }
 }
 ```
 
-| Field | Description |
-|-------|-------------|
-| `namespace` | Filesystem-safe namespace (`splent_io`, `myorg`) |
-| `name` | Package name (`splent_feature_notes`) |
-| `version` | The pinned tag, or `null` for an editable feature |
-| `mode` | `"pinned"` or `"editable"`, derived from the entry in `pyproject.toml` |
-| `state` | `declared`, `installed`, `migrated`, `active` or `disabled` |
-| `declared_at` | When the feature was added to the product |
-| `installed_at` | When its install completed |
-| `migrated_at` | When `db:upgrade` completed |
-| `updated_at` | When the entry last changed |
-
-What each state means, and what moves a feature between them, is in [States](/foundations/feature-lifecycle/states). `cache` above is active without a migration date because it ships no `migrations/` directory.
+`version` is `null` for an editable feature, and `mode` follows the entry in `pyproject.toml`. `state` is `declared`, `installed`, `migrated`, `active` or `disabled`. [States](/foundations/feature-lifecycle/states) explains each one.
 
 ---
 
-## When it is updated
+## What updates it
+{: #when-it-is-updated }
 
 | Operation | Change |
 |-----------|--------|
-| `feature:add`, `feature:attach` | Entry created as `declared` |
-| `feature:remove`, `feature:detach` | Entry removed |
-| `product:resolve` | Entries no longer in `pyproject.toml` removed, every declared feature given at least a `declared` entry |
-| `00_install_features.sh` | Advanced to `installed`, after checking with `pip show` and the feature's path |
-| `db:upgrade`, `db:reset` (and `04_handle_migrations.sh`, which runs `db:upgrade`) | Advanced to `migrated` |
-| The app's start | Once every feature has loaded and the template overrides are applied, each feature at `migrated` or later is advanced to `active`, and so is any feature without a `migrations/` directory. Only when the CLI is installed. A failed start writes nothing |
+| `feature:add`, `feature:attach` | Creates the entry as `declared` |
+| `feature:remove`, `feature:detach` | Removes the entry |
+| `product:resolve` | Removes entries no longer in `pyproject.toml`, and adds a `declared` one for each missing feature |
+| `00_install_features.sh` | Advances to `installed`, after checking with `pip show` |
+| `db:upgrade`, `db:reset` | Advance to `migrated` |
+| The app's start | Advances to `active` each feature at `migrated` or later, and each feature without migrations, once all have loaded. A failed start writes nothing |
+
+The app updates the manifest only when the CLI is installed next to it.
 
 ---
 
 ## Who reads it
 
-| Consumer | Why |
-|----------|-----|
-| [`feature:status`](/cli/feature/status) | Shows each feature's progress |
-| `doctor` | Cross-checks the manifest against `pyproject.toml` |
-| `splent_framework` (`FeatureManager`) | Reads each state before advancing it to `active` |
+[`feature:status`](/cli/feature/status) shows each feature's progress, and `--json` prints the raw manifest. `doctor` cross-checks it against `pyproject.toml`. The framework reads each state only to advance it.
 
-The framework does not use the manifest to decide what to load. Every feature declared in `pyproject.toml` loads, whatever its recorded state.
+{: .note }
+> The manifest never decides what loads. Every feature declared in `pyproject.toml` loads, whatever its recorded state.
 
----
-
-## Inspecting it
-
-[`splent feature:status`](/cli/feature/status) shows each declared feature's progress, and `--json` prints the raw manifest. Without a manifest it reads `pyproject.toml` and reports every feature as `declared`. [Manifest](/foundations/feature-lifecycle/manifest) shows the output and how `product:resolve` cleans stale entries.
+[Manifest](/foundations/feature-lifecycle/manifest) shows the output of `feature:status` and how `product:resolve` cleans stale entries.
 
 ---
 
 ## See also
 
-- [Feature lifecycle](/foundations/feature-lifecycle). The states and what moves a feature between them
-- [`feature:status`](/cli/feature/status). Inspect the manifest
-- [pyproject.toml](/foundations/sources-of-truth/pyproject). Declares which features are included
+- [Feature lifecycle](/foundations/feature-lifecycle), the states and what moves a feature between them
+- [pyproject.toml](/foundations/sources-of-truth/pyproject), which features are included
