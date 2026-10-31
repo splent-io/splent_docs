@@ -285,7 +285,7 @@ def create_app(config_name=None):
     return create_splent_app(__name__, config_name, strict=True)
 ```
 
-By default a feature without `config.py`, `init_feature(app)` or a blueprint still loads, with a warning for the blueprint. With `strict=True` each of those is a `FeatureError`. Use it in CI, or when a feature loads but serves nothing. [Errors while loading](/framework/feature-loading#error-handling) lists every case.
+By default a feature without `config.py`, `init_feature(app)` or a blueprint still loads, with a warning for the blueprint. With `strict=True` each of those is a `FeatureError`. Use it in CI, or when a feature loads but serves nothing. [Errors while loading](/framework/feature-loading#errors-while-loading) lists every case.
 
 ---
 
