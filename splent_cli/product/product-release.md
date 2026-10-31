@@ -10,7 +10,73 @@ nav_order: 3
 # product:release
 {: .no_toc }
 
-Publishes a version of the product. It bumps the version, commits the deploy bundle written for that version, and publishes the package to PyPI, the tag and a release page to the forge, and the production image to the product's [image registries](#image-registries). A clone of the tag deploys with `docker compose` alone.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Introduction
+
+`product:release` publishes a new version of your product. It bumps the version, commits the deploy bundle for it, and publishes the package to PyPI, the tag and a release page to the forge, and the image to your [registries](#image-registries). A clone of the tag then deploys with `docker compose` alone.
+
+```bash
+splent product:release
+```
+
+```
+  validate UVL configuration is satisfiable
+  contract no conflicts detected
+  features  all 7 feature(s) versioned and on PyPI
+  Reading the current version...
+  Current version: v1.0.3
+
+  Bump type:
+    [1] patch  v1.0.4   bug fixes, no new features
+    [2] minor  v1.1.0   new features, backward compatible
+    [3] major  v2.0.0   breaking changes
+    [4] cancel
+
+  Choice: 1
+
+  Will release as v1.0.4
+  Proceed? [y/N]: y
+
+  Releasing my_first_app v1.0.4
+
+  Release gate (channels)
+  forge    ready, my-org/my_first_app accepts push, tag and release as drorganvidez
+  pypi     ready, credentials accepted, my_first_app exists so this is a new version
+  docker   ready, credentials accepted for git.splent.io/my-org/my_first_app
+
+  Pre-release checks (lint + tests)
+  ...
+
+  Re-checking the channels, right before publishing
+  ...
+
+  version  1.0.4 written to pyproject.toml
+  ...
+  lock     45 third-party package(s) pinned in docker/requirements.lock
+  commit   changes committed locally
+  pypi     upload complete
+  push     origin/main updated
+  tag      v1.0.4 pushed to origin
+  forge    release created https://git.splent.io/my-org/my_first_app/releases/tag/v1.0.4
+  docker   git.splent.io/my-org/my_first_app:1.0.4, git.splent.io/my-org/my_first_app:stable
+  docker   push complete
+
+  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
+  my_first_app v1.0.4 released.
+```
+
+The wizard offers the next patch, minor and major version. [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy).
+
+---
+
+## What a release does
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 392" role="img" aria-labelledby="pr-fig-title">
@@ -77,168 +143,77 @@ Publishes a version of the product. It bumps the version, commits the deploy bun
 <figcaption>Nothing changes until the second gate passes. PyPI goes first because a PyPI version can never be replaced.</figcaption>
 </figure>
 
-{: .note }
-> [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from `product:build` and `product:deploy`.
+Nothing changes until the checks pass. The release first refuses a product it cannot reproduce (see [Fixing a refused release](#fixing-a-refused-release)), then checks your credentials and asks every channel whether it would accept this version. It runs lint and [`product:test`](/cli/product/test), and asks the channels again right before publishing.
+
+Then it writes `[project].version`, writes the [release commit](#the-release-commit) and publishes in a fixed order. PyPI goes first, because a PyPI version can never be replaced. The forge comes next with `main`, the tag `v<version>` and the release page, and the image comes last.
 
 ---
 
-## Example
-
-```bash
-splent product:release
-```
-
-```
-  validate UVL configuration is satisfiable
-  contract no conflicts detected
-  features  all 7 feature(s) versioned and on PyPI
-  Reading the current version...
-  Current version: v1.0.3
-
-  Bump type:
-    [1] patch  v1.0.4   bug fixes, no new features
-    [2] minor  v1.1.0   new features, backward compatible
-    [3] major  v2.0.0   breaking changes
-    [4] cancel
-
-  Choice: 1
-
-  Will release as v1.0.4
-  Proceed? [y/N]: y
-
-  Releasing my_first_app v1.0.4
-
-  Release gate (channels)
-  forge    ready, my-org/my_first_app accepts push, tag and release as drorganvidez
-  pypi     ready, credentials accepted, my_first_app exists so this is a new version
-  docker   ready, credentials accepted for git.splent.io/my-org/my_first_app
-
-  Pre-release checks (lint + tests)
-  checks   ruff (lint + format)...
-  checks   lint OK
-  checks   tests...
-  ...
-  checks   tests OK
-
-  Re-checking the channels, right before publishing
-  forge    ready, my-org/my_first_app accepts push, tag and release as drorganvidez
-  pypi     ready, credentials accepted, my_first_app exists so this is a new version
-  docker   ready, credentials accepted for git.splent.io/my-org/my_first_app
-
-  version  1.0.4 written to pyproject.toml
-📦 Generating deploy/.env.example...
-✅ Created: /workspace/my_first_app/deploy/.env.example
-
-🐳 Generating deploy/docker-compose.yml...
-✅ Created: /workspace/my_first_app/deploy/docker-compose.yml
-✅ Pinned splent_framework 1.26.0, splent_cli 1.44.0, gunicorn >=23,<24 in pyproject.toml [tool.splent.runtime]
-✅ Created: /workspace/my_first_app/splent.contracts.json
-✅ Staged the UVL model: /workspace/my_first_app/docker/spl/sample_splent_spl/sample_splent_spl.uvl
-  lock     resolving the third-party packages...
-  lock     45 third-party package(s) pinned in docker/requirements.lock
-  commit   changes committed locally
-  pypi     building package...
-  pypi     uploading...
-  pypi     upload complete
-  push     origin/main updated
-  tag      v1.0.4 created
-  tag      v1.0.4 pushed to origin
-  forge    release created https://git.splent.io/my-org/my_first_app/releases/tag/v1.0.4
-  docker   logging into git.splent.io...
-  docker   building image...
-  docker   pushing to git.splent.io...
-  docker   git.splent.io/my-org/my_first_app:1.0.4, git.splent.io/my-org/my_first_app:stable
-  docker   push complete
-
-  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
-  my_first_app v1.0.4 released.
-```
-
-Without a version, the wizard offers the next patch, minor and major version. The first three lines are the [deployable guard](#deployable-guard), and `...` stands for the output of [`product:test`](/cli/product/test).
-
-Pass the version to skip the wizard, and `--product` to release another product than the selected one.
+## Releasing a given version or product
 
 ```bash
 splent product:release v1.0.4
 splent product:release v1.0.4 --product other_app
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `<version>` | The version to release, such as `v1.2.1`. Without it the semver wizard asks. |
-| `--product NAME` | Release this product instead of the active one, with or without a selected product. |
-| `--skip-checks` | Skip lint and tests, for emergencies. The channel gate still runs. |
-| `--no-pypi` | Do not publish to PyPI. The product will not exist there for this version. Asks you to confirm. |
-| `--no-forge` | Push nothing to the forge. The commit and the tag stay on this machine. Asks you to confirm. `--no-github` means the same. |
-| `--no-docker` | Do not build or push the image. A warning says so. |
-| `--allow-unfinished` | Release even though the previous version never finished publishing. |
-| `--wait` | When PyPI's new-project limit is spent, wait however long it takes. See [PyPI new-project limits](#pypi-new-project-limits). |
+Pass the version and the wizard does not ask. `--product` releases that product, and runs its tests, whichever one is selected.
 
 ---
 
-## What it does
+## Leaving a channel out
 
-Steps 1 to 5 change nothing, so a refusal there leaves the product as it was.
+```bash
+splent product:release --no-docker
+splent product:release --no-pypi
+splent product:release --no-forge
+```
 
-1. **Guards.** Refuses a product with an editable feature ([pinning guard](#feature-pinning-guard)) or one a clone could not deploy ([deployable guard](#deployable-guard)).
-2. **Credentials.** Checks that the variables in [Requirements](#requirements) are set, and lists the missing ones under `Missing required environment variables`. A mirror's are never required.
-3. **[Channel gate](/cli/release#the-channel-gate).** Checks that the forge, PyPI and every registry would accept this version. When the upload creates the PyPI project, it checks the [new-project budget](#pypi-new-project-limits) too.
-4. **Lint and tests.** `ruff`, then `splent product:test --product <product>`, which runs the features' tests and then the product's own under `tests/`, so the released product is tested even when another one is selected. `--skip-checks` skips this step.
-5. **Channel gate again**, with the budget, right before publishing. This pass is the one the release acts on.
-6. **Bumps the version.** Only `[project].version` in `pyproject.toml` is written. See [The version bump](/cli/release#the-version-bump).
-7. **Writes the deploy bundle, the pins and the lock** for the new version. See [The release commit](#the-release-commit).
-8. **Commits** them with the bump. Files that were untracked before the release started stay out.
-9. **Uploads the package to PyPI.**
-10. **Publishes to the forge.** It pushes `main`, creates and pushes the tag `v<version>`, and creates the release page. See [Pushes and fetches](/cli/release#pushes-and-fetches).
-11. **Publishes the image** to every registry. See [The image](#the-image).
-12. **Asks the marketplace to rebuild its index**, best effort, after the release is done.
+`--no-docker` publishes no image, and a warning says so. The bundle of that version then builds its image from the repository.
 
-PyPI goes before anything is pushed, because a PyPI version can never be replaced or removed. If a later step fails, the run says the channels have diverged and prints the [`release:resume`](/cli/release/resume) command, which finishes what is missing, image included, without a new bump.
+`--no-pypi` and `--no-forge` leave this version off PyPI or off the forge for good, so the release asks you to confirm. With `--no-forge` the commit and the tag stay on your machine.
+
+---
+
+## Releasing in an emergency
+
+```bash
+splent product:release v1.0.5 --skip-checks
+```
+
+`--skip-checks` skips lint and tests. The guards and the channel gate still run.
+
+---
+
+## Finishing a release that stopped
+
+When a step after the PyPI upload fails, the channels have diverged. The release says so and prints the command that finishes the rest, image included, without a new bump.
 
 ```
+  The channels have DIVERGED for this version. Finish it, without bumping the version, with
     splent release:resume product:my_first_app
 ```
 
-The command names the product, also one given with `--product`, and carries `--no-pypi`, `--no-forge` and `--no-docker` when the run used them.
-
-### The release commit
-{: #the-release-commit }
-
-The release writes the files [`product:build`](/cli/product/build#what-it-writes) writes, from the releases the product pins, and the commit carries them with the version bump.
-
-| What | Detail |
-|------|--------|
-| `deploy/` | The compose file, `.env.example`, `features/`, `README.md`, and `docker-compose.build.yml` when the image is published |
-| [`[tool.splent.runtime]`](/cli/product/build#toolsplentruntime-in-pyprojecttoml) | The framework and CLI the image installs |
-| `splent.contracts.json` and `docker/spl/` | The contracts and the UVL model the image reads |
-| [`docker/requirements.lock`](/cli/product/build#dockerrequirementslock) | Resolved afresh, so every release picks up the fixes PyPI has and its tag pins exactly what its image runs |
-
-When the release publishes the image, the bundle runs `<registry>/<org>/<product>:stable`, even on the first release, before the tag exists. With `--no-docker` the bundle builds the image from the repository and the lock stays as it is.
-
-### The image
-{: #the-image }
-
-The release builds the image once with every tag and pushes it to each registry. It is the build of [`product:build`](/cli/product/build#docker-image), `docker/Dockerfile.<product>.prod` with the product's repository as its only context, run on the commit at `HEAD`, exported with `git archive`. A file git does not track, or a change not committed, never reaches the image, and the pins and the model are not written again, so the image a registry serves is the image a clone of the tag builds.
-
-The image carries no environment file. `Dockerfile.<product>.prod.dockerignore` keeps every `.env` and `.env.*` file out of the build context, except the `*.example` templates in `docker/`, and the builder stage deletes any `docker/.env*` file that still arrives.
-
-### PyPI new-project limits
-{: #pypi-new-project-limits }
-
-The first release of a product creates its PyPI project, and PyPI limits project creation on its own, 20 new projects per hour per user. SPLENT stops 2 short of that. When the budget is spent, the release waits with a countdown if the wait is about an hour or less, and otherwise stops before changing anything and says when to come back. `--wait` waits however long it takes. A new version of an existing project never waits. See [PyPI new-project limits](/cli/release#pypi-new-project-limits) for the ledger and its settings.
+The command names the product and carries `--no-pypi`, `--no-forge` and `--no-docker` when the run used them. Until it runs, the gate refuses a new release of the product. `--allow-unfinished` releases anyway.
 
 ---
 
-## Guards
+## Waiting out PyPI's new-project limit
+{: #pypi-new-project-limits }
 
-Both guards run first, before the credentials are read.
+```bash
+splent product:release --wait
+```
 
-### Feature pinning guard
+The first release of a product creates its PyPI project, and PyPI limits how many you create per hour. When the budget is spent, the release waits up to about an hour with a countdown, or stops before changing anything and says when to come back. `--wait` waits however long it takes. See [PyPI new-project limits](/cli/release#pypi-new-project-limits).
+
+---
+
+## Fixing a refused release
+
+Two guards run first, before any credential is read, and a refusal leaves the product as it was.
+
+### Every feature must be pinned
 {: #feature-pinning-guard }
-
-A release must be reproducible, so every feature in `features`, `features_dev` and `features_prod` must be pinned to a version.
 
 ```
   Cannot release: the following features are editable (no version pinned):
@@ -250,118 +225,123 @@ A release must be reproducible, so every feature in `features`, `features_dev` a
     splent feature:attach <feature> <version>
 ```
 
-### Deployable guard
+This covers `features`, `features_dev` and `features_prod`. Release the feature and pin it with [`feature:attach`](/cli/feature/attach), or pin every editable one with [`feature:pin`](/cli/feature/pin).
+
+### A clone must be able to deploy
 {: #deployable-guard }
 
-A clone of the tag has to deploy with `docker compose` alone and build the image the release pushed. The guard refuses, with a `Cannot release` line, what would stop that.
+A clone of the tag has to deploy and build the image on its own. Each refusal starts with `Cannot release` and says what to do.
 
-| Check | Fails when |
-|-------|------------|
-| The product validates | The pre-flight of `product:build` fails for this product. The prod selection must satisfy the UVL model, contracts and refiners must agree, and every pinned feature must be on PyPI or tagged on the forge |
-| Pins are resolved | A pinned feature is not in `.splent_cache` or not linked in `<product>/features/`, as for [`product:build`](/cli/product/build#pre-flight-checks) |
-| PyPI serves the runtime | PyPI says it does not serve the workspace's framework or the running CLI. When PyPI cannot be asked, the check passes |
-| The Dockerfile builds from the repository | `docker/Dockerfile.<product>.prod` copies `splent_framework/` from the workspace or installs `docker/requirements.prod.txt`, so a clone could not build it |
-| `.gitignore` keeps nothing out | It matches `deploy/`, `docker/requirements.lock`, `splent.contracts.json` or `docker/spl/` |
-
-```
-  Cannot release: the product does not validate (see above).
-
-  Cannot release: the deploy bundle is written from the pinned releases, and these are not resolved in this workspace.
-    splent_feature_reports@v0.2.1  not in .splent_cache
-  Run splent product:resolve and release again.
-
-  Cannot release: PyPI does not serve splent_framework==1.20.0, and the image installs it from there. Release it first.
-
-  Cannot release: docker/Dockerfile.my_first_app.prod comes from an older CLI, it installs docker/requirements.prod.txt, which [tool.splent.runtime] in pyproject.toml replaces. Run splent product:sync-template my_first_app --docker, commit it and release again.
-
-  Cannot release: .gitignore leaves out splent.contracts.json, docker/spl/, which a clone needs to deploy and to build the image. Remove the rules that match them from the product's .gitignore.
-```
+| Fails when | Fix |
+|------------|-----|
+| The product does not pass the [checks of `product:build`](/cli/product/build#pre-flight-checks) | Fix what they report |
+| A pinned feature is not in `.splent_cache` or not linked in `<product>/features/` | Run `splent product:resolve` |
+| PyPI does not serve the workspace's framework or the running CLI | Release it first |
+| `docker/Dockerfile.<product>.prod` cannot build from the repository | Run `splent product:sync-template <product> --docker` and commit it |
+| `.gitignore` matches `deploy/`, `docker/requirements.lock`, `docker/frontend.lock.json`, `splent.contracts.json` or `docker/spl/` | Remove the rules that match |
 
 ---
 
 ## Image registries
 {: #image-registries }
 
-The image goes to the container registries the product lists in `pyproject.toml`, in the table of its [release channels](/cli/release#declaring-channels).
-
 ```toml
 [tool.splent.release]
-registries = ["forge"]       # the default
+registries = ["forge"]
 mirrors = ["dockerhub"]
 ```
 
-A product that lists none publishes to the forge's registry only.
+The image goes to every registry in `registries`, `forge` by default, and to the `mirrors` it can reach, in the table of your [release channels](/cli/release#declaring-channels).
 
 | Name | Image | Tags | Login |
 |------|-------|------|-------|
-| `forge` | `<forge host>/<org>/<product>`, in the forge's own registry, with the organization of the `origin` remote lowercased, such as `git.splent.io/my-org/my_first_app` | `<version>`, `stable` | `docker login <forge host>` with `SPLENT_FORGE_TOKEN` as the password. The user is `SPLENT_FORGE_USER`, or the account the token belongs to |
-| `dockerhub` | `<DOCKERHUB_USERNAME>/<product>` | `<version>`, `stable`, `latest` | `docker login` with `DOCKERHUB_USERNAME` and `DOCKERHUB_PASSWORD` |
+| `forge` | `<forge host>/<org>/<product>`, the organization of `origin` lowercased | `<version>`, `stable` | `SPLENT_FORGE_TOKEN`, as `SPLENT_FORGE_USER` or the token's account |
+| `dockerhub` | `<DOCKERHUB_USERNAME>/<product>` | `<version>`, `stable`, `latest` | `DOCKERHUB_USERNAME` and `DOCKERHUB_PASSWORD` |
 
-**`registries` are required.** The image must reach every one of them. The [channel gate](/cli/release#the-channel-gate) checks that the credentials are set and accepted and that `<version>` is not in the registry yet, and a registry that is not ready blocks the whole release, with nothing changed. For the forge it asks `https://<forge host>/v2/token` for a token scoped to `repository:<org>/<product>:pull,push`, the exchange `docker login` makes, which pushes nothing. A token that is wrong, expired or without the package write scope (`write:package` on Forgejo, see [the forge token](/cli/tokens-setup#the-forge-token)) is refused.
+A registry is required. The [channel gate](/cli/release#the-channel-gate) blocks the release until it accepts the credentials and does not hold `<version>` yet. The forge token needs the package write scope, `write:package` on Forgejo (see [the forge token](/cli/tokens-setup#the-forge-token)).
 
 ```
   docker   blocked, git.splent.io rejected the credentials (HTTP 401)
            SPLENT_FORGE_TOKEN is invalid, expired or lacks the package scope. Run 'splent tokens:setup' for instructions on obtaining tokens.
 ```
 
-**`mirrors` are best effort.** A mirror that is not ready never stops the release. The gate names it and the release goes on without it.
-
-```
-  docker   ready, credentials accepted for git.splent.io/my-org/my_first_app
-           The Docker Hub mirror is left out of this release, Docker Hub credentials are not set.
-```
-
-When the image is pushed, a mirror whose login or push fails is left out with a warning. A required registry that refuses the login or the push stops the run, after PyPI and the forge are published, so the run reports the divergence and `release:resume` pushes the image later.
-
-```
-  error: could not log into <registry>. Check <user variable> and <token variable>.
-  error: the push to <registry> failed.
-```
-
-A name in both keys counts as a registry. An empty `registries`, a value that is not a list of names, or an unknown name is refused before the gate, with nothing changed.
-
-```
-  error: [tool.splent.release] registries is empty, so the image would be published nowhere. Remove the key to publish to the forge, or release with --no-docker.
-  error: [tool.splent.release] mirrors names an unknown registry: quay. Known registries are forge, dockerhub.
-```
+A mirror is best effort. When its credentials are missing or its login or push fails, it is left out with a warning and the release goes on.
 
 ### The stable tag
 {: #the-stable-tag }
 
-Every registry gets `stable` beside the version, and `stable` moves only when a release publishes, so a host that runs `<image>:stable` only runs released versions. The deploy bundle runs that tag by default, and [`SPLENT_IMAGE`](/cli/product/deploy#running-a-published-image) in `deploy/.env` names it. Docker Hub also gets `latest`.
+`stable` moves only when a release publishes, so a host that runs `<image>:stable` only runs released versions. The deploy bundle runs that tag by default, through [`SPLENT_IMAGE`](/cli/product/deploy#running-a-published-image) in `deploy/.env`.
 
 ---
 
-## Special cases
+## Reference
 
-- **No version under `[project]`.** Refused before anything is written, with `error: no version under [project] in <path>, so there is nothing to bump.`
-- **A push that hangs.** Pushes and fetches never wait for a password prompt and give up after 10 minutes. After the PyPI upload, that is reported as a divergence.
-- **The previous version never finished.** The gate refuses a new release and prints the `release:resume` command for it. `--allow-unfinished` releases anyway.
-- **The lock does not resolve.** When the image's build stage fails, the release stops before the commit. The version bump stays in `pyproject.toml`, to undo or to release again.
-- **No production Dockerfile.** The image step stops and says to run `splent product:sync-template`.
+### Options
+
+| Option | Description |
+|--------|-------------|
+| `VERSION` | The version to release, such as `v1.2.1`. Without it the wizard asks |
+| `--product NAME` | Release this product instead of the selected one |
+| `--skip-checks` | Skip lint and tests |
+| `--no-pypi` | Publish nothing to PyPI for this version. Asks you to confirm |
+| `--no-forge` | Push nothing to the forge. Asks you to confirm |
+| `--no-docker` | Build and push no image |
+| `--allow-unfinished` | Release even though the previous version never finished publishing |
+| `--wait` | Wait however long PyPI's new-project limit takes |
+
+### The release commit
+{: #the-release-commit }
+
+The release writes what [`product:build`](/cli/product/build#what-it-writes) writes, for the new version, and commits it with the bump. Files that were untracked when the release started stay out.
+
+| What | Detail |
+|------|--------|
+| `deploy/` | The bundle. With an image, it runs `<registry>/<org>/<product>:stable` from the first release on |
+| [`[tool.splent.runtime]`](/cli/product/build#toolsplentruntime-in-pyprojecttoml) | The framework and CLI the image installs |
+| `splent.contracts.json`, `docker/spl/`, `docker/frontend.lock.json` | What the image reads and checks |
+| [`docker/requirements.lock`](/cli/product/build#dockerrequirementslock) | Resolved afresh, so each release picks up PyPI's fixes. Left as it is with `--no-docker` |
+
+### The image
+{: #the-image }
+
+The image is the [build of `product:build`](/cli/product/build#docker-image), made once with every tag from the files of the commit at `HEAD`. A file git does not track never reaches it, so a registry serves exactly what a clone of the tag builds. No `.env` file but the `*.example` templates reaches it.
+
+### Errors
+
+| Message | What to do |
+|---------|------------|
+| `Missing required environment variables` | Set the [credentials](#credentials) it lists |
+| `no version under [project]` | Add `version` under `[project]` in `pyproject.toml` |
+| `registries is empty`, or an unknown registry | Remove the key, or name `forge` or `dockerhub` |
+| `the image's build stage did not build` | Nothing was committed. Undo the bump in `pyproject.toml`, or release again |
+| `production Dockerfile not found` | Run `splent product:sync-template` |
+| `could not log into <registry>`, `the push to <registry> failed` | Fix its credentials, then run `release:resume` |
+
+A push or fetch never waits for a password and gives up after 10 minutes.
+
+### Credentials
+
+| Variable | Needed | Description |
+|----------|--------|-------------|
+| `TWINE_USERNAME` or `PYPI_USERNAME` | Unless `--no-pypi` | PyPI user |
+| `TWINE_PASSWORD` or `PYPI_PASSWORD` | Unless `--no-pypi` | PyPI API token |
+| `SPLENT_FORGE_TOKEN` | Unless `--no-forge`, and for the image while `forge` is a registry | Forge token with the package write scope. `GITHUB_TOKEN` is read when it is unset |
+| `SPLENT_FORGE_USER` | No | The account of the forge registry login |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | When `dockerhub` is a registry | Docker Hub login. A mirror without them is left out |
+
+Check them before you release with `splent check:forge` and `splent check:pypi`.
+
+---
 
 ## Requirements
 
-A selected product, or `--product`.
+- A selected product (`SPLENT_APP`), or `--product`.
+- Every feature pinned, the credentials above, and Docker unless `--no-docker`.
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `TWINE_USERNAME` / `PYPI_USERNAME` | Unless `--no-pypi` | PyPI user |
-| `TWINE_PASSWORD` / `PYPI_PASSWORD` | Unless `--no-pypi` | PyPI API token |
-| `SPLENT_FORGE_TOKEN` | Unless `--no-forge`, and for the image while `forge` is in `registries` | Forge token, also the password of the forge's registry, so it needs the package write scope (`write:package` on Forgejo). `GITHUB_TOKEN` is read when it is unset. It also keeps the semver wizard off the anonymous rate limit |
-| `SPLENT_FORGE_USER` | No | The account of the forge registry login. When unset, the account the token belongs to |
-| `DOCKERHUB_USERNAME` / `DOCKERHUB_PASSWORD` | When `dockerhub` is in `registries` | Docker Hub login. For a mirror they are optional, and without them the mirror is left out |
-
-Check the credentials before you release.
-
-```bash
-splent check:forge
-splent check:pypi
-```
+---
 
 ## See also
 
 - [`feature:release`](/cli/feature/release) releases one feature.
-- [`feature:attach`](/cli/feature/attach) pins a released feature to the product, and [`feature:pin`](/cli/feature/pin) pins every editable one.
 - [`release:resume`](/cli/release/resume) finishes a release that stopped halfway.
 - [`release:cli`](/cli/release/cli) and [`release:framework`](/cli/release/framework) release the CLI and the framework.
