@@ -9,152 +9,6 @@ nav_order: 1
 # Application initialization
 {: .no_toc }
 
-Every SPLENT product boots through one function, `create_splent_app()`. It creates the Flask app, runs a fixed pipeline of 21 steps and returns the configured application. The pipeline is `_PIPELINE` in `app_factory.py` and cannot be reordered.
-{: .fs-4 .fw-300 }
-
-<figure class="splent-figure">
-<svg viewBox="0 0 760 486" role="img" aria-labelledby="ai-fig-title">
-  <title id="ai-fig-title">The order in which create_splent_app builds the app</title>
-  <defs>
-    <marker id="ai-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
-    </marker>
-  </defs>
-
-  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">BEFORE THE FEATURES</text>
-
-  <rect x="20" y="36" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="40" cy="59" r="11" fill="var(--brand)"/>
-  <text x="40" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">1</text>
-  <text x="60" y="55" font-size="12" font-weight="600" fill="var(--fg-strong)">Namespaces</text>
-  <text x="60" y="72" font-size="11" fill="var(--fg-muted)">features importable</text>
-
-  <rect x="203" y="36" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="223" cy="59" r="11" fill="var(--brand)"/>
-  <text x="223" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">2</text>
-  <text x="243" y="55" font-size="12" font-weight="600" fill="var(--fg-strong)">Configuration</text>
-  <text x="243" y="72" font-size="11" fill="var(--fg-muted)">loads config.py</text>
-
-  <rect x="386" y="36" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="406" cy="59" r="11" fill="var(--brand)"/>
-  <text x="406" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">3</text>
-  <text x="426" y="55" font-size="12" font-weight="600" fill="var(--fg-strong)">Reverse proxies</text>
-  <text x="426" y="72" font-size="11" fill="var(--fg-muted)">ProxyFix if trusted</text>
-
-  <rect x="569" y="36" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="589" cy="59" r="11" fill="var(--brand)"/>
-  <text x="589" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">4</text>
-  <text x="609" y="55" font-size="12" font-weight="600" fill="var(--fg-strong)">Security headers</text>
-  <text x="609" y="72" font-size="11" fill="var(--fg-muted)">on every response</text>
-
-  <rect x="20" y="92" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="40" cy="115" r="11" fill="var(--brand)"/>
-  <text x="40" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">5</text>
-  <text x="60" y="111" font-size="12" font-weight="600" fill="var(--fg-strong)">Cookie security</text>
-  <text x="60" y="128" font-size="11" fill="var(--fg-muted)">Secure over HTTPS</text>
-
-  <rect x="203" y="92" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="223" cy="115" r="11" fill="var(--brand)"/>
-  <text x="223" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">6</text>
-  <text x="243" y="111" font-size="12" font-weight="600" fill="var(--fg-strong)">Static cache</text>
-  <text x="243" y="128" font-size="11" fill="var(--fg-muted)">versioned asset URLs</text>
-
-  <rect x="386" y="92" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="406" cy="115" r="11" fill="var(--brand)"/>
-  <text x="406" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">7</text>
-  <text x="426" y="111" font-size="12" font-weight="600" fill="var(--fg-strong)">Database</text>
-  <text x="426" y="128" font-size="11" fill="var(--fg-muted)">db and Alembic</text>
-
-  <rect x="569" y="92" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="589" cy="115" r="11" fill="var(--brand)"/>
-  <text x="589" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">8</text>
-  <text x="609" y="111" font-size="12" font-weight="600" fill="var(--fg-strong)">Logging</text>
-  <text x="609" y="128" font-size="11" fill="var(--fg-muted)">handlers</text>
-
-  <rect x="20" y="148" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="40" cy="171" r="11" fill="var(--brand)"/>
-  <text x="40" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">9</text>
-  <text x="60" y="167" font-size="12" font-weight="600" fill="var(--fg-strong)">Error handlers</text>
-  <text x="60" y="184" font-size="11" fill="var(--fg-muted)">400 to 500 pages</text>
-
-  <rect x="203" y="148" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="223" cy="171" r="11" fill="var(--brand)"/>
-  <text x="223" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">10</text>
-  <text x="243" y="167" font-size="12" font-weight="600" fill="var(--fg-strong)">Locale</text>
-  <text x="243" y="184" font-size="11" fill="var(--fg-muted)">Flask-Babel</text>
-
-  <rect x="386" y="148" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="406" cy="171" r="11" fill="var(--brand)"/>
-  <text x="406" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">11</text>
-  <text x="426" y="167" font-size="12" font-weight="600" fill="var(--fg-strong)">Jinja context</text>
-  <text x="426" y="184" font-size="11" fill="var(--fg-muted)">globals and context</text>
-
-  <rect x="569" y="148" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="589" cy="171" r="11" fill="var(--brand)"/>
-  <text x="589" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">12</text>
-  <text x="609" y="167" font-size="12" font-weight="600" fill="var(--fg-strong)">CSRF preparation</text>
-  <text x="609" y="184" font-size="11" fill="var(--fg-muted)">exemptions allowed</text>
-
-  <line x1="380" y1="198" x2="380" y2="226" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ai-arrow)"/>
-  <text x="394" y="216" font-size="11" fill="var(--fg-muted)">config, db, Babel and Jinja are ready</text>
-
-  <rect x="20" y="230" width="720" height="72" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
-  <circle cx="50" cy="266" r="14" fill="var(--brand)"/>
-  <text x="50" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">13</text>
-  <text x="76" y="260" font-size="15" font-weight="700" fill="var(--fg-strong)">Features</text>
-  <text x="76" y="284" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">FeatureManager(app).register_features()</text>
-  <text x="450" y="260" font-size="12" fill="var(--fg)">every declared feature, in load order</text>
-  <text x="450" y="280" font-size="12" fill="var(--fg-muted)">config, init, blueprints, translations</text>
-
-  <line x1="380" y1="306" x2="380" y2="362" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ai-arrow)"/>
-  <text x="394" y="338" font-size="11" fill="var(--fg-muted)">they read what the features set</text>
-  <text x="20" y="352" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">AFTER THE FEATURES</text>
-
-  <rect x="20" y="366" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="40" cy="389" r="11" fill="var(--brand)"/>
-  <text x="40" y="393" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">14</text>
-  <text x="60" y="385" font-size="12" font-weight="600" fill="var(--fg-strong)">Sessions</text>
-  <text x="60" y="402" font-size="11" fill="var(--fg-muted)">type from a feature</text>
-  <rect x="203" y="366" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="223" cy="389" r="11" fill="var(--brand)"/>
-  <text x="223" y="393" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">15</text>
-  <text x="243" y="385" font-size="12" font-weight="600" fill="var(--fg-strong)">Session cookies</text>
-  <text x="243" y="402" font-size="11" fill="var(--fg-muted)">follow the request</text>
-  <rect x="386" y="366" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="406" cy="389" r="11" fill="var(--brand)"/>
-  <text x="406" y="393" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">16</text>
-  <text x="426" y="385" font-size="12" font-weight="600" fill="var(--fg-strong)">Operator settings</text>
-  <text x="426" y="402" font-size="11" fill="var(--fg-muted)">the .env wins</text>
-  <rect x="569" y="366" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="589" cy="389" r="11" fill="var(--brand)"/>
-  <text x="589" y="393" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">17</text>
-  <text x="609" y="385" font-size="12" font-weight="600" fill="var(--fg-strong)">Derived keys</text>
-  <text x="609" y="402" font-size="11" fill="var(--fg-muted)">a key per purpose</text>
-
-  <rect x="20" y="422" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="40" cy="445" r="11" fill="var(--brand)"/>
-  <text x="40" y="449" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">18</text>
-  <text x="60" y="441" font-size="12" font-weight="600" fill="var(--fg-strong)">Cookie policy</text>
-  <text x="60" y="458" font-size="11" fill="var(--fg-muted)">SameSite=None warned</text>
-  <rect x="203" y="422" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="223" cy="445" r="11" fill="var(--brand)"/>
-  <text x="223" y="449" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">19</text>
-  <text x="243" y="441" font-size="12" font-weight="600" fill="var(--fg-strong)">Background tasks</text>
-  <text x="243" y="458" font-size="11" fill="var(--fg-muted)">TASKS_MODE checked</text>
-  <rect x="386" y="422" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="406" cy="445" r="11" fill="var(--brand)"/>
-  <text x="406" y="449" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">20</text>
-  <text x="426" y="441" font-size="12" font-weight="600" fill="var(--fg-strong)">CSRF protection</text>
-  <text x="426" y="458" font-size="11" fill="var(--fg-muted)">binds CSRFProtect</text>
-  <rect x="569" y="422" width="171" height="46" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
-  <circle cx="589" cy="445" r="11" fill="var(--brand)"/>
-  <text x="589" y="449" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">21</text>
-  <text x="609" y="441" font-size="12" font-weight="600" fill="var(--fg-strong)">Health probes</text>
-  <text x="609" y="458" font-size="11" fill="var(--fg-muted)">/healthz and /readyz</text>
-</svg>
-<figcaption>Steps 1 to 12 prepare what a feature uses while it loads. Steps 14 to 21 depend on what the features set, and the probes wrap everything else.</figcaption>
-</figure>
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -163,256 +17,348 @@ Every SPLENT product boots through one function, `create_splent_app()`. It creat
 
 ---
 
-## The product's factory
+## Introduction
 
-A product's `src/<product>/__init__.py` is this.
+Every product builds its app with one call, `create_splent_app()`. It runs 25 steps in a fixed order, loads your features in the middle, and returns a Flask app ready to serve. You rarely change it, but it tells you where your code runs and what every app gets for free.
+
+This is the `src/<product>/__init__.py` that `product:create` writes.
 
 ```python
-from splent_framework import create_splent_app
+from splent_framework.app_factory import create_splent_app
 
 
 def create_app(config_name=None):
     return create_splent_app(__name__, config_name)
 ```
 
-| Argument | Default | Effect |
-|----------|---------|--------|
-| `config_name` | `None` | The config profile. `None` follows `SPLENT_ENV`, see [step 2](#2-configuration) |
-| `strict` | `False` | Turns an incomplete feature into a `FeatureError`, see [strict mode](#strict-mode) |
-| `extra_context` | `None` | Extra variables for every template, merged into the base context `{"SPLENT_APP": ...}` |
+---
 
-Besides the app, features fill a few module-level registries while they load (template hooks, signals, nav items, assets, settings schemas, file access resolvers, search sources). `FeatureManager` clears the nav, asset, settings, file access and search registries first, so a product only sees what its own features registered. A step that raises stops the boot, and the log names the step.
+## How the app is built
+
+<figure class="splent-figure">
+<svg viewBox="0 0 760 330" role="img" aria-labelledby="ai-fig-title">
+  <title id="ai-fig-title">The 25 steps of create_splent_app, before, during and after the features</title>
+  <defs>
+    <marker id="ai-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">25 STEPS, ALWAYS IN THIS ORDER</text>
+
+  <rect x="20" y="36" width="230" height="284" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="36" y="60" font-size="13" font-weight="600" fill="var(--fg-strong)">Before the features</text>
+  <text x="36" y="78" font-size="11" fill="var(--fg-muted)">what a feature uses as it loads</text>
+  <text x="58" y="102" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">1</text>
+  <text x="66" y="102" font-size="11.5" fill="var(--fg)">Namespaces</text>
+  <text x="58" y="118" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">2</text>
+  <text x="66" y="118" font-size="11.5" fill="var(--fg)">Configuration</text>
+  <text x="58" y="134" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">3</text>
+  <text x="66" y="134" font-size="11.5" fill="var(--fg)">Reverse proxies</text>
+  <text x="58" y="150" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">4</text>
+  <text x="66" y="150" font-size="11.5" fill="var(--fg)">Security headers</text>
+  <text x="58" y="166" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">5</text>
+  <text x="66" y="166" font-size="11.5" fill="var(--fg)">Cookie security</text>
+  <text x="58" y="182" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">6</text>
+  <text x="66" y="182" font-size="11.5" fill="var(--fg)">Static cache</text>
+  <text x="58" y="198" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">7</text>
+  <text x="66" y="198" font-size="11.5" fill="var(--fg)">Database</text>
+  <text x="58" y="214" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">8</text>
+  <text x="66" y="214" font-size="11.5" fill="var(--fg)">Logging</text>
+  <text x="58" y="230" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">9</text>
+  <text x="66" y="230" font-size="11.5" fill="var(--fg)">Error pages</text>
+  <text x="58" y="246" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">10</text>
+  <text x="66" y="246" font-size="11.5" fill="var(--fg)">API errors</text>
+  <text x="58" y="262" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">11</text>
+  <text x="66" y="262" font-size="11.5" fill="var(--fg)">Locale</text>
+  <text x="58" y="278" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">12</text>
+  <text x="66" y="278" font-size="11.5" fill="var(--fg)">Jinja context</text>
+  <text x="58" y="294" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">13</text>
+  <text x="66" y="294" font-size="11.5" fill="var(--fg)">CSRF preparation</text>
+
+  <line x1="252" y1="178" x2="270" y2="178" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ai-arrow)"/>
+
+  <rect x="274" y="36" width="212" height="284" rx="12" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.6"/>
+  <circle cx="300" cy="64" r="14" fill="var(--brand)"/>
+  <text x="300" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">14</text>
+  <text x="322" y="69" font-size="15" font-weight="700" fill="var(--fg-strong)">Features</text>
+  <text x="290" y="104" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">FeatureManager</text>
+  <text x="290" y="124" font-size="11" fill="var(--fg-muted)">every declared feature,</text>
+  <text x="290" y="140" font-size="11" fill="var(--fg-muted)">in the order of the UVL</text>
+  <text x="290" y="172" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">inject_config(app)</text>
+  <text x="290" y="192" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">init_feature(app)</text>
+  <text x="290" y="212" font-size="11.5" fill="var(--fg)">blueprints</text>
+  <text x="290" y="232" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">inject_context_vars</text>
+  <text x="290" y="252" font-size="11.5" fill="var(--fg)">translations</text>
+  <text x="290" y="272" font-size="11.5" fill="var(--fg)">CLI commands</text>
+
+  <line x1="488" y1="178" x2="506" y2="178" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#ai-arrow)"/>
+
+  <rect x="510" y="36" width="230" height="284" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.4"/>
+  <text x="526" y="60" font-size="13" font-weight="600" fill="var(--fg-strong)">After the features</text>
+  <text x="526" y="78" font-size="11" fill="var(--fg-muted)">what reads what they set</text>
+  <text x="548" y="102" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">15</text>
+  <text x="556" y="102" font-size="11.5" fill="var(--fg)">Page script</text>
+  <text x="548" y="118" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">16</text>
+  <text x="556" y="118" font-size="11.5" fill="var(--fg)">Storage</text>
+  <text x="548" y="134" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">17</text>
+  <text x="556" y="134" font-size="11.5" fill="var(--fg)">Sitemap</text>
+  <text x="548" y="150" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">18</text>
+  <text x="556" y="150" font-size="11.5" fill="var(--fg)">Sessions</text>
+  <text x="548" y="166" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">19</text>
+  <text x="556" y="166" font-size="11.5" fill="var(--fg)">Session cookies</text>
+  <text x="548" y="182" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">20</text>
+  <text x="556" y="182" font-size="11.5" fill="var(--fg)">Operator settings</text>
+  <text x="548" y="198" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">21</text>
+  <text x="556" y="198" font-size="11.5" fill="var(--fg)">Derived keys</text>
+  <text x="548" y="214" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">22</text>
+  <text x="556" y="214" font-size="11.5" fill="var(--fg)">Cookie policy</text>
+  <text x="548" y="230" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">23</text>
+  <text x="556" y="230" font-size="11.5" fill="var(--fg)">Background tasks</text>
+  <text x="548" y="246" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">24</text>
+  <text x="556" y="246" font-size="11.5" fill="var(--fg)">CSRF protection</text>
+  <text x="548" y="262" text-anchor="end" font-size="11" font-weight="700" fill="var(--brand-strong)">25</text>
+  <text x="556" y="262" font-size="11.5" fill="var(--fg)">Health probes</text>
+</svg>
+<figcaption>Steps 1 to 13 prepare what a feature uses while it loads. Steps 15 to 25 read what the features set, and the health probes wrap everything else.</figcaption>
+</figure>
+
+Your feature's code runs in step 14, when `FeatureManager` calls its `inject_config(app)` and `init_feature(app)`. Everything before it is ready by then, such as the config, `db`, Babel and the Jinja globals. Everything after it can read what your feature set. A step that raises stops the boot, and the log names the step. [The startup steps](#the-startup-steps) lists them all.
 
 ---
 
-## The pipeline
+## Running code at startup
 
-| # | Step | Manager | Must come after |
-|---|------|---------|-----------------|
-| 1 | Namespaces | `NamespaceManager.init_app` | Nothing, it runs first |
-| 2 | Configuration | `ConfigManager.init_app` | Namespaces (the product module is importable) |
-| 3 | Reverse proxies | `ProxyManager.init_app` | Config (`SPLENT_TRUSTED_PROXIES`) |
-| 4 | Security headers | `SecurityHeadersManager.init_app` | Proxies (HSTS needs to know the request came over HTTPS). Before the features |
-| 5 | Cookie security | `CookieSecurityManager.init_app` | Proxies. Before the features |
-| 6 | Static cache | `StaticCacheManager.init_app` | Security headers. Before the features |
-| 7 | Database | `MigrationManager` | Config (`SQLALCHEMY_*`) |
-| 8 | Logging | `LoggingManager` | Config |
-| 9 | Error handlers | `ErrorHandlerManager` | Config |
-| 10 | Locale | `LocaleManager` | Config (`BABEL_*`) |
-| 11 | Jinja context | `JinjaManager` | Nothing strict |
-| 12 | CSRF preparation | `CSRFManager.prepare` | Config (`WTF_CSRF_ENABLED`). Before the features |
-| 13 | Features | `FeatureManager` | Everything above |
-| 14 | Sessions | `SessionManager` | Features (a session feature sets `SESSION_TYPE`) |
-| 15 | Session cookies | `CookieSecurityManager.follow_the_request` | Sessions |
-| 16 | Operator settings | `apply_operator_settings` | Config and features |
-| 17 | Derived keys | `splent_framework.keys.init_app` | Operator settings: `SECRET_KEY` and `SPLENT_DERIVED_KEYS` are final. Before CSRF protection |
-| 18 | Cookie policy | `CookieSecurityManager.check_samesite` | Operator settings: the cookies' `SameSite` and `Secure` are final |
-| 19 | Background tasks | `TaskManager.init_app` | Operator settings: `TASKS_MODE` is the one the deployment chose |
-| 20 | CSRF protection | `CSRFManager` | CSRF preparation, features and sessions |
-| 21 | Health probes | `HealthManager.init_app` | Everything: its middleware wraps every other one |
+Put it in your feature's `init_feature(app)`. It runs once per boot, in load order, after the features you require.
 
-To run custom logic at startup, use a feature's `init_feature(app)`, which runs in step 13.
+```python
+from splent_framework.services.service_locator import register_service
+
+
+def init_feature(app):
+    register_service(app, "NotesService", NotesService)
+```
+
+Code that every product of the line needs belongs in a feature, not in a product's `create_app()`. [Feature loading](/framework/feature-loading) has the full order.
 
 ---
 
-## Before the features
+## Choosing the configuration profile
 
-### 1. Namespaces
-
-`NamespaceManager` reads the active product's `pyproject.toml` (`SPLENT_APP`) and puts on `sys.path` the `src/` of each feature declared for the current `SPLENT_ENV`, resolved through the product's `features/` link as the feature loader resolves it.
-
-- It runs before any feature is imported, so a feature can import another declared feature at module level whatever the load order.
-- Only declared features become importable, the same set a production image can import. Undeclared working copies and other cached versions stay out.
-- Nothing is written to `.splent_cache`. An entry that cannot be resolved on disk (a pip-installed feature in an image) is skipped. Without `SPLENT_APP` or a product `pyproject.toml` (the CLI container), `sys.path` is left alone.
-- It then imports the namespace package of each declared org, or `splent_io` when none is declared. One that cannot be imported logs a warning.
-
-### 2. Configuration
-
-`ConfigManager` imports `<SPLENT_APP>.config`, picks the class for the profile and copies its uppercase attributes into `app.config`. An explicit `config_name` (`development`, `testing` or `production`) names the profile. Without one, `SPLENT_ENV` decides, then `FLASK_ENV`.
+Leave `config_name` empty and `SPLENT_ENV` picks the class of your product's `config.py`. The CLI sets it for you.
 
 | `SPLENT_ENV`, else `FLASK_ENV` | Class |
 |--------------------------------|-------|
 | `prod`, `production` | `ProductionConfig` |
 | `test`, `testing` | `TestingConfig` |
-| `dev`, `development`, or neither set to one of these values | `DevelopmentConfig` |
+| `dev`, `development`, or anything else | `DevelopmentConfig` |
 
-A product without `config.py` runs on the framework's `default_config.py`, and [`product:config`](/cli/product/config) shows those keys as `framework default`. A `config.py` that exists but fails to import stops the boot with an error naming the missing module. The same rule applies to `<product>.logging` and `<product>.errors`. The layers and the [production defaults](/framework/configuration#production-defaults) are in [Configuration](/framework/configuration).
+Pass `"development"`, `"testing"` or `"production"` to force one, as tests do with `create_app("testing")`. A product without `config.py` runs on the framework's classes. A `config.py` that fails to import stops the boot, and names the package it needs. See [Configuration](/framework/configuration).
 
-### 3. Reverse proxies
-{: #reverse-proxies }
+---
 
-`ProxyManager` installs Werkzeug's `ProxyFix` when `SPLENT_TRUSTED_PROXIES` (from `app.config` or the environment) is greater than `0`, the number of proxies in front of the app whose values reach it in the `X-Forwarded` headers. `ProxyFix` takes the value that many places from the right of each header and ignores a header with fewer values, so a number above the real count leaves the app on plain `http` (behind one reverse proxy it is `1`, see [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning)). With the default `0`, `request.remote_addr` is the peer. Behind a proxy that peer is the proxy, so everything that counts per client sees one visitor, a login throttle included.
+## Customizing error pages
+{: #error-pages }
 
-| Header | Trusted when |
-|--------|--------------|
-| `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host` | `SPLENT_TRUSTED_PROXIES` is above `0`, for that many hops |
-| `X-Forwarded-Prefix`, `X-Forwarded-Port` | Also listed in `SPLENT_TRUSTED_PROXY_HEADERS` (`prefix`, `port`, comma separated) |
-
-The last two stay untrusted by default because a proxy that does not set them passes the caller's values through, and those would rewrite every external URL the app builds. Set `SPLENT_TRUSTED_PROXY_HEADERS=prefix` for an app mounted under a path behind a proxy that sets the header.
-
-### 4. Security headers
-
-`SecurityHeadersManager` adds an after-request hook that gives every response these headers.
-
-- `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`.
-- A `Permissions-Policy` that turns off camera, microphone, geolocation, payment and USB.
-- `Cache-Control: no-store` with `Vary: Cookie` on the pages of a signed-in user.
-- `Strict-Transport-Security` only on a request that arrived over HTTPS, directly or through a trusted proxy.
-- A `Content-Security-Policy` only when the product opts in.
-
-The hook never replaces a header a view or a feature already set. Every header has a `SPLENT_*` setting, read from `app.config` first and the environment second, listed in [Security headers](/framework/configuration#security-headers). When a request says `X-Forwarded-Proto: https` but `SPLENT_TRUSTED_PROXIES` is `0`, the app logs once that it does not believe the proxy, builds `http://` links and sends no HSTS.
-
-### 5. Cookie security
-{: #cookie-security }
-
-`CookieSecurityManager` adds an after-request hook that marks every cookie `Secure` when the request arrived over HTTPS, directly or through a trusted proxy, and leaves it alone over plain HTTP, where a browser would drop it. That covers Flask-Login's remember-me cookie and any cookie a feature sets. `SPLENT_COOKIE_SECURE=true` marks every cookie whatever the request, and `false` marks none. See [Cookies](/framework/configuration#cookies).
-
-### 6. Static cache
-
-`StaticCacheManager` adds `?v=<mtime>` to every asset URL `url_for` builds, for the `static` route, a blueprint's `static` route and the `<feature>.assets` route of [`BaseBlueprint`](/framework/architecture-layers/blueprints). A response whose `v` matches the file is sent with `Cache-Control: public, max-age=31536000, immutable`. An unversioned or stale URL keeps Flask's default and is revalidated. The asset registry (`get_assets`) does not add a second version. See [Versioned assets](/framework/configuration#versioned-assets).
-
-Steps 4 to 6 come before the features because Flask runs after-request hooks in the reverse order of registration. A feature's hook runs first, so its headers are kept and its cookies are there when the cookie hook looks. The static cache hook runs before the security hook, so a versioned asset already carries its caching when the `no-store` rule looks.
-
-### 7. Database
-
-`MigrationManager` initializes the `db` singleton with `SQLALCHEMY_ENGINE_OPTIONS` (see [Database connections](/framework/configuration#database-connections)), initializes Flask-Migrate and creates the `splent_migrations` table if it is missing. The per-feature version tables are not created here. See [Database](/framework/database).
-
-### 8. Logging
-
-`LoggingManager` calls `configure_logging(app)` from `<product>.logging` when the product defines it. Otherwise it adds a rotating file handler at `ERROR` (to `LOG_FILE`, default `app.log` in the working directory) and, in debug mode, a console handler at `INFO` that replaces Flask's own. Building the app again in one process adds no duplicate handlers.
-
-The rotating handler is not safe for several processes writing one file, such as gunicorn workers. The `logging.py` that `product:create` scaffolds logs to stderr instead, removes Flask's default handler, never adds a handler twice and, only when `LOG_FILE` is set, adds a `WatchedFileHandler` and leaves rotation to logrotate.
-
-### 9. Error handlers
-
-`ErrorHandlerManager` registers handlers for `400`, `401`, `403`, `404`, `413` and `500`. It first looks for `handle_400` to `handle_500` in `<product>.errors`, each called with the app and the error.
+Define a `handle_<code>(app, e)` in your product's `errors.py` for any of `400`, `401`, `403`, `404`, `413` and `500`.
 
 ```python
-# sample_splent_app/src/sample_splent_app/errors.py
 from flask import render_template
 
-def handle_500(app, e):
-    return render_template("errors/500.html"), 500
 
 def handle_404(app, e):
     return render_template("errors/404.html"), 404
 ```
 
-A missing handler falls back to a default. For `400`, `401`, `404`, `413` and `500` the default renders `<code>.html` from the product's templates (the framework ships none), or answers the plain error page when that template is missing too.
+Without one, the framework renders `<code>.html` from your templates, or the plain error page when that is missing too. The 403 has rules of its own, below. A feature can register a handler of its own in `init_feature`, as a theme does for the 404, and it wins over the framework's. Keep your 500 page self-contained, since the database may be what failed.
 
-A feature can register a handler of its own, as a [theme](/framework/theme-system) does for the 404. Its `init_feature` runs after the framework has registered its handlers, so the feature's wins, and the product gets the theme's `errors/404.html` inside the public shell. A 500 page is best left self-contained, since a 500 may mean the database or the theme's context is down, and a product that wants one declares `handle_500` as above. A product shadows either template in its own `templates/`.
+If drawing an error page fails, the app answers the plain page, or JSON to a client that asked for it, never an empty 500. Under `/api/` every error is [problem+json](/framework/http-apis#answering-errors) instead.
 
-#### 403, a screen the account cannot open
+### The 403 page
 {: #forbidden-page }
 
-`role_required` answers 403 in every feature, so the framework gives that status a page. The default takes the first of these.
+`role_required` answers 403 in every feature, so the framework always has a page for it. It takes the first of these.
 
-1. The product's `403.html`.
-2. An `errors/403.html` that a feature ships, a theme or a skin for instance.
-3. The framework's own page, inside the product's `base_template.html`, so the account keeps its sidebar.
+1. Your product's `403.html`.
+2. An `errors/403.html` a feature ships, such as a theme.
+3. The framework's own page, inside your application shell (`base_template.html`), so the account keeps its sidebar.
 
-The framework's page shows `403`, "Access denied" and a button back to `/`. It tells a signed-in account "Your account cannot open this screen." and a visitor "Sign in with an account that can open this screen." Its title is `Access denied · <SITE_NAME>` (or the `SPLENT_APP` name), and it asks search engines not to index it. The strings come from the framework's catalog (step 10), so a Spanish product shows "Acceso denegado". Without a `base_template.html`, or when the page cannot be drawn, the answer is the plain 403. `product:create` scaffolds no `403.html`.
+The framework's page says "Access denied", tells a signed-in account "Your account cannot open this screen." and a visitor to sign in with an account that can, and offers "Back to the site". It is translated, so a Spanish product shows "Acceso denegado", and search engines are told not to index it.
 
-#### 413, a request body that is too large
+### A request that is too large
 {: #request-body-too-large }
 
-A body over [`MAX_CONTENT_LENGTH`](/framework/configuration#request-size) is refused before any view reads it. A client that sent JSON, or prefers JSON in its `Accept` header (the splent CLI, any API client), gets this.
+A body over [`MAX_CONTENT_LENGTH`](/framework/configuration#request-size) is refused before any view reads it. A client that sent JSON, or prefers it, gets this.
 
 ```json
 {"error": "The request body is larger than the 16 MB limit.", "code": "body_too_large"}
 ```
 
-A browser gets the product's `413.html` when it ships one, otherwise the plain 413.
-
-### 10. Locale
-
-`LocaleManager` initializes Flask-Babel with the locale selector and adds `html_lang`, `current_locale` and `supported_locales` to every template. It registers the framework's own catalog (`splent_framework/translations/`, for the 403 page and the 413 message) before any feature, so a feature that words the same message differently wins in its product. Features register their `translations/` in step 13. See [Internationalization](/framework/i18n).
-
-### 11. Jinja context
-
-`JinjaManager` registers a context processor that merges the base context (`SPLENT_APP` plus `extra_context`) with each feature's `inject_context_vars(app)`, and adds the Jinja globals `get_template_hooks`, `render_template_hooks`, `get_assets`, `localized`, `feature_setting`, `feature_settings`, `param`, `has_endpoint`, `has_role`, `menu`, `menu_sections`, `user_menu`, `user_menu_sections`, `shell` and `csp_nonce`, the `rich_text` filter for stored HTML and the `safe_url` filter for a stored address. See [Template system](/framework/template-system).
-
-### 12. CSRF preparation
-
-`CSRFManager.prepare(app)` creates the product's `CSRFProtect`, unbound, in `app.extensions["splent_csrf"]`. A feature exempts a token-authenticated endpoint from its `init_feature(app)` with `app.extensions["splent_csrf"].exempt(view)`. Exemptions are read on every request, so they apply once step 20 binds the protection. With `WTF_CSRF_ENABLED = False` nothing is created.
+A browser gets your `413.html`, or the plain 413.
 
 ---
 
-## 13. Features
+## Changing how the app logs
+{: #logging }
 
-`FeatureManager` reads the features for the current `SPLENT_ENV`, orders them by the UVL model with each refiner after its base, validates the refinements and stops with `FeatureError` when two refiners collide. Then, for each feature in order, it finds its copy, imports it and its `routes`, `models`, `hooks` and `signals`, and calls `inject_config(app)`, applies refiner model mixins, calls `init_feature(app)`, registers its blueprints and registers its context processor, translations and CLI commands. [Feature loading](/framework/feature-loading) has every phase.
+Define `configure_logging(app)` in your product's `logging.py`. The one `product:create` writes logs to stderr and, when `LOG_FILE` is set, to a file that logrotate can rotate.
+
+```python
+import logging
+
+
+def configure_logging(app):
+    app.logger.setLevel(logging.INFO)
+```
+
+It may run more than once in one process, so never add a handler that is already there. Without the file, the app logs `ERROR` to a rotating `app.log` (or `LOG_FILE`) and, in debug mode, `INFO` to the console. That rotating file is not safe for several workers, so keep the scaffolded `logging.py` in production.
 
 ---
 
-## After the features
-
-### 14. Sessions
-
-`SessionManager` initializes Flask-Session from `SESSION_TYPE`, which the framework does not set. A session feature sets it in its `inject_config`, one that keeps the sessions in Redis or one that keeps them on disk, say. A product with none fails here with a `RuntimeError` that asks for a session feature or a `SESSION_TYPE`.
-
-### 15. Session cookies
-{: #session-cookies }
-
-The session cookie is written after every after-request hook, so the hook of step 5 never sees it. This step wraps the `get_cookie_secure` of the session interface the session feature installed, so the session cookie follows the request in the same way. `SPLENT_COOKIE_SECURE=false` keeps it from being `Secure` even when `SESSION_COOKIE_SECURE` says otherwise.
-
-### 16. Operator settings
-{: #operator-settings }
-
-Two settings describe the deployment, not the product, so the deployment's environment has the last word. The config classes apply them in step 2, and this step applies them again after every feature's `inject_config`.
-
-| Setting | Applied when |
-|---------|--------------|
-| `MAX_CONTENT_LENGTH` | The variable is set |
-| `SPLENT_COOKIE_SECURE` | In production, when the variable is `true` or `false`. It also sets `SESSION_COOKIE_SECURE`, `REMEMBER_COOKIE_SECURE` and `PREFERRED_URL_SCHEME`. Unset, it stays `auto` and cookies follow the request |
-| `SESSION_COOKIE_SAMESITE`, `SESSION_COOKIE_SECURE` | The variable is set. The remember-me cookie follows the session cookie unless its own `REMEMBER_COOKIE_SAMESITE` or `REMEMBER_COOKIE_SECURE` is set. A variable that names one cookie wins over `SPLENT_COOKIE_SECURE` |
-
-Each key it sets is traced with the source `operator environment`, which [`product:config`](/cli/product/config) shows. See [Cookies](/framework/configuration#cookies).
-
-### 17. Derived keys
-{: #derived-keys }
-
-With `SPLENT_DERIVED_KEYS` on, `splent_framework.keys.init_app` derives a key for each purpose from `SECRET_KEY` (sessions, CSRF, one-time tokens, signed URLs) and `SECRET_KEY` becomes the sessions' key. It comes once every layer has said what `SECRET_KEY` and the switch are, and before CSRF protection, which signs with its own key. Off, the default, it changes nothing. See [Keys per purpose](/framework/configuration#keys-per-purpose).
-
-### 18. Cookie policy
-{: #cookie-policy }
-
-Browsers refuse a `SameSite=None` cookie that is not `Secure`, so a client on another site would never stay signed in, with nothing in the log to say why. Once the operator's settings are in, `CookieSecurityManager.check_samesite` warns at start about the session or remember-me cookie when it is `SameSite=None` and may go out without `Secure`: always under `SPLENT_COOKIE_SECURE=false`, and over plain HTTP under `auto` unless the cookie's own `Secure` is forced.
-
-Under `Lax` a browser leaves the session off a `POST` from another site, so a view exempt from CSRF cannot be posted to as the user from elsewhere. Under `None` it can, so the step also names every view and blueprint exempt from CSRF, and one exempted later is named when it is (`<view> is exempt from CSRF while the session cookie is SameSite=None ...`). With `WTF_CSRF_ENABLED` off outside the tests it warns that a page on any site can post every form as the signed-in user.
-
-### 19. Background tasks
-{: #background-tasks }
-
-`TaskManager` reads `TASKS_MODE` once every layer of the config is in, so a typo, an `rq` mode without `rq` installed or without a Redis stops the app at start instead of at the first upload. In `rq` mode it also makes `/readyz` depend on that Redis. The executor itself is made on first use. See [Background tasks](/framework/tasks).
-
-### 20. CSRF protection
+## Exempting a view from CSRF
 {: #csrf-protection }
 
-`CSRFManager` binds the `CSRFProtect` of step 12, with the features' exemptions, for the whole product. It sets `SESSION_COOKIE_SAMESITE` (`Lax`) and `SESSION_COOKIE_HTTPONLY` (`True`) only when they are empty, which matters only for a config class that does not inherit from the framework's `Config`.
+Every `POST`, `PUT`, `PATCH` and `DELETE` of every feature must carry a CSRF token. A view authenticated by a token, not by the session cookie, can leave the check.
 
-From a view module, `splent_framework.managers.csrf_manager.exempt(view)` exempts on the current app, or on the app passed as `app=`. Used as a decorator at import time, it applies to every app created afterwards. `WTF_CSRF_ENABLED = False` (the testing configuration) turns the protection off. [Forms and CSRF](/framework/architecture-layers/blueprints#forms-and-csrf) shows how a form or a `fetch` call sends the token.
+```python
+from splent_framework.managers.csrf_manager import exempt
 
-### 21. Health probes
+
+def init_feature(app):
+    exempt(api_bp, app)
+```
+
+`exempt` takes a blueprint or a view, from `init_feature` or as a decorator. Never exempt a view the session can reach. `WTF_CSRF_ENABLED = False`, as in `TestingConfig`, turns the check off. [Forms and CSRF](/framework/architecture-layers/blueprints#forms-and-csrf) shows how a form or a `fetch` sends the token.
+
+---
+
+## Health probes
 {: #health-probes }
 
-`HealthManager` wraps the whole app in a WSGI middleware that answers two probes, `GET` and `HEAD` only.
+Every app answers two probes before any feature sees the request, for `GET` and `HEAD` only.
 
-| Probe | Answers | `200` when |
-|-------|---------|------------|
-| `/healthz` | Is the process alive | Always, while the process answers |
-| `/readyz` | Can it serve | Every readiness check passes within `SPLENT_READY_TIMEOUT` seconds (3 by default) |
+```
+GET /readyz
 
-The framework registers the `database` check (`SELECT 1`) when the app has one, `sessions` when the session store answers a ping (Redis), and `tasks` in `rq` mode. A feature adds its own service in `init_feature`.
+200 OK
+{"status": "ok"}
+```
+
+| Probe | Asks | `200` when |
+|-------|------|------------|
+| `/healthz` | Is the process alive | Always, while it answers |
+| `/readyz` | Can it serve | Every readiness check passes within `SPLENT_READY_TIMEOUT` seconds |
+
+Otherwise `/readyz` answers `503` with `{"status": "unavailable"}`. Which check failed, and why, goes to the log and to the [readiness listeners](/framework/audit-and-reports#readiness-listeners). The web service's healthcheck and `product:deploy` ask `/readyz` (see [`product:build`](/cli/product/build)).
+
+### Adding a readiness check
+
+The framework checks the database, the session store when it answers a ping, and Redis in the `rq` task mode. Add the service your feature needs in `init_feature`.
 
 ```python
 from splent_framework.health import register_readiness_check
 
-register_readiness_check("index", lambda: client.ping(), app)
+
+def init_feature(app):
+    register_readiness_check("index", lambda: client.ping(), app)
 ```
 
-A check is ready when it returns anything but `False` and raises nothing. The checks run in an app context, in a thread of their own, and while a slow one is still running the next probes answer `503` at once instead of piling up threads on the same hung service. The body is `{"status": "ok"}` or `{"status": "unavailable"}` and nothing else: which check failed, and why, goes to the log, and to the [readiness listeners](/framework/audit-and-reports#readiness-listeners).
+A check passes when it returns anything but `False` and raises nothing. While a slow check is still running, the next probes answer `503` at once.
 
-It is the last step, so a probe runs no feature's `before_request`, opens no session, sets no cookie and is never subject to CSRF, and a feature that redirects every request (a setup wizard, a maintenance page) cannot make the process look dead. The web service's healthcheck and `product:deploy`'s wait ask `/readyz` (see [`product:build`](/cli/product/build)), and so can a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment).
+{: .note }
+> A probe runs no `before_request`, opens no session and sets no cookie. A feature that redirects every request, such as a setup wizard, cannot make the process look dead.
+
+---
+
+## Checking the task mode at start
+{: #background-tasks }
+
+The app reads `TASKS_MODE` once every layer of the config is in. An unknown mode, or `rq` without the package or a Redis, stops the app at start instead of at the first upload. In `rq` mode `/readyz` also checks that Redis. See [Background tasks](/framework/tasks).
+
+---
+
+## Failing on an incomplete feature
+{: #strict-mode }
+
+```python
+def create_app(config_name=None):
+    return create_splent_app(__name__, config_name, strict=True)
+```
+
+By default a feature without `config.py`, `init_feature(app)` or a blueprint still loads, with a warning for the blueprint. With `strict=True` each of those is a `FeatureError`. Use it in CI, or when a feature loads but serves nothing. [Errors while loading](/framework/feature-loading#error-handling) lists every case.
+
+---
+
+## Testing the app
+
+```python
+app = create_app("testing")
+```
+
+`TestingConfig` sets `TESTING`, turns CSRF off, runs tasks in `sync` mode and uses `MARIADB_TEST_DATABASE`. Sessions still come from your session feature. The framework's pytest fixtures do this for you, see [Testing the framework](/contributing/testing-the-framework).
+
+---
+
+## Advanced
+
+{: .note }
+> Flask runs after-request hooks in reverse order, and the security headers, the cookie flags and the asset cache register before the features. So a header or a cookie flag your feature sets is kept.
+
+{: .note }
+> Features fill registries while they load, such as menus, assets, settings, file access and search. Each boot clears them first, so several apps built in one process see only their own features.
+
+{: .note }
+> The deployment's `MAX_CONTENT_LENGTH` and cookie variables are applied again after the features, so a feature never overrules them.
+
+---
+
+## Reference
+
+### The startup steps
+{: #the-startup-steps }
+
+| # | Step | What it does |
+|---|------|--------------|
+| 1 | Namespaces | Puts the `src/` of each feature the product declares for `SPLENT_ENV` on `sys.path`, so a feature can import a declared sibling at module level. Nothing undeclared becomes importable |
+| 2 | Configuration | Loads the class of your `config.py`, or the framework's, into `app.config` |
+| 3 | Reverse proxies | Trusts `X-Forwarded-*` from `SPLENT_TRUSTED_PROXIES` proxies. See [Securing cookies](/framework/configuration#cookies) |
+| 4 | Security headers | Adds the [security headers](/framework/configuration#security-headers) to every response, never replacing one already set |
+| 5 | Cookie security | Marks every cookie `Secure` when the request came over HTTPS |
+| 6 | Static cache | Versions asset URLs and caches them. See [Caching assets](/framework/configuration#versioned-assets) |
+| 7 | Database | Binds `db`, Flask-Migrate and the `splent_migrations` table. See [Database](/framework/database) |
+| 8 | Logging | Your `configure_logging(app)`, or the defaults. See [Changing how the app logs](#logging) |
+| 9 | Error pages | The 400, 401, 403, 404, 413 and 500 handlers. See [Customizing error pages](#error-pages) |
+| 10 | API errors | Errors under `/api/` as problem+json. See [HTTP APIs](/framework/http-apis) |
+| 11 | Locale | Flask-Babel and the framework's own catalog, before any feature's. See [i18n](/framework/i18n) |
+| 12 | Jinja context | The globals and filters of every template. See [Template system](/framework/template-system#summary-of-variables-available-in-every-template) |
+| 13 | CSRF preparation | Creates the product's `CSRFProtect`, so a feature can exempt a view while it loads |
+| 14 | Features | Loads every feature in order. See [Feature loading](/framework/feature-loading) |
+| 15 | Page script | Adds the framework's [page script](/framework/template-system#using-the-page-script) to the `layout.scripts` slot of every shell |
+| 16 | Storage | Serves `/files/<feature>/...` and adds `flask storage`. See [Storage](/framework/storage) |
+| 17 | Sitemap | Serves `/sitemap.xml` from what the features register. See [Adding pages to the sitemap](/framework/content#adding-pages-to-the-sitemap) |
+| 18 | Sessions | Flask-Session, with the `SESSION_TYPE` a feature set. Without one the app stops with a `RuntimeError` |
+| 19 | Session cookies | The session cookie follows the request's HTTPS like every other cookie |
+| 20 | Operator settings | Applies the deployment's `MAX_CONTENT_LENGTH` and cookie variables again, over any feature's value |
+| 21 | Derived keys | A key per purpose, with `SPLENT_DERIVED_KEYS`. See [Signing with a key per purpose](/framework/configuration#keys-per-purpose) |
+| 22 | Cookie policy | Warns when a `SameSite=None` cookie may go out without `Secure`, and names every view exempt from CSRF. See [Sharing the session](/framework/configuration#samesite) |
+| 23 | Background tasks | Checks `TASKS_MODE`. See [Checking the task mode](#background-tasks) |
+| 24 | CSRF protection | Binds `CSRFProtect` with the features' exemptions. See [Exempting a view](#csrf-protection) |
+| 25 | Health probes | Wraps the whole app in `/healthz` and `/readyz`. See [Health probes](#health-probes) |
+
+The order is `_PIPELINE` in `app_factory.py`.
+
+### `create_splent_app()`
+
+| Argument | Default | Effect |
+|----------|---------|--------|
+| `import_name` | Required | Your product package's `__name__` |
+| `config_name` | `None` | The profile. `None` follows `SPLENT_ENV` |
+| `strict` | `False` | An incomplete feature is a `FeatureError`. See [strict mode](#strict-mode) |
+| `extra_context` | `None` | Variables added to every template |
+
+### Health probe settings
+
+Each is read from the environment first, then from `app.config`.
 
 | Setting | Default | Effect |
 |---------|---------|--------|
@@ -420,31 +366,10 @@ It is the last step, so a probe runs no feature's `before_request`, opens no ses
 | `SPLENT_READY_PATH` | `/readyz` | Where the readiness probe answers. `off` turns it off |
 | `SPLENT_READY_TIMEOUT` | `3` | Seconds a readiness probe may take |
 
-Each is read from the environment first and the product's config second.
-
 ---
 
-## Strict mode
+## See also
 
-`create_splent_app()` loads features with `strict=False`.
-
-| Situation | `strict=False` | `strict=True` |
-|-----------|----------------|---------------|
-| A feature without `config.py`, `init_feature(app)` or a Blueprint | Loads, with a warning for the missing Blueprint | `FeatureError` |
-| A missing `routes`, `models`, `hooks` or `signals` submodule | Skipped | Skipped |
-| A submodule that exists but fails to import | `FeatureError` | `FeatureError` |
-
-Strict mode is useful in CI or when debugging feature loading.
-
-```python
-def create_app(config_name=None):
-    return create_splent_app(__name__, config_name, strict=True)
-```
-
-## Testing mode
-
-Tests call the factory with `"testing"`, which loads `TestingConfig`. It sets `TESTING = True` and `WTF_CSRF_ENABLED = False` and uses the database `MARIADB_TEST_DATABASE`. The session backend still comes from the product's session feature. The framework's pytest fixtures do this for you, see [Testing the Framework](/contributing/testing-the-framework).
-
-```python
-app = create_app("testing")
-```
+- [Configuration](/framework/configuration), the settings every step reads.
+- [Feature loading](/framework/feature-loading), everything step 14 does.
+- [Testing the framework](/contributing/testing-the-framework), the fixtures that build the app for tests.

@@ -9,7 +9,7 @@ nav_order: 3
 # Feature loading
 {: .no_toc }
 
-`FeatureManager` takes the features the product declares in `pyproject.toml`, orders them by the UVL model, checks their refinements and loads each one into the Flask app. It runs once per boot, as [step 13](/framework/application-initialization#13-features) of the factory.
+`FeatureManager` takes the features the product declares in `pyproject.toml`, orders them by the UVL model, checks their refinements and loads each one into the Flask app. It runs once per boot, during [startup](/framework/application-initialization#the-startup-steps).
 {: .fs-4 .fw-300 }
 
 <figure class="splent-figure">
@@ -295,7 +295,7 @@ Nobody sets it by hand. [`feature:test`](/cli/feature/test#which-copy-is-tested)
 
 `FeatureStructureValidator` checks for `<feature_dir>/src/<org_safe>/<name>/` and raises `FeatureError` when it is missing. `FeatureImporter` then does three things.
 
-1. Adds `src/` to `sys.path`. [`NamespaceManager`](/framework/application-initialization#1-namespaces) already did this for every declared feature at startup, so this matters only for a loader used on its own. Undeclared features never reach `sys.path`.
+1. Adds `src/` to `sys.path`. [`NamespaceManager`](/framework/application-initialization#the-startup-steps) already did this for every declared feature at startup, so this matters only for a loader used on its own. Undeclared features never reach `sys.path`.
 2. Imports the package, `importlib.import_module(ref.import_name())`.
 3. Imports the conventional submodules `routes`, `models`, `hooks` and `signals`. A missing one is skipped, in either mode. One that exists but fails to import raises `FeatureError` naming the missing module.
 
