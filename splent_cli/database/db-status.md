@@ -43,7 +43,7 @@ It lists every feature with a `migrations/` folder and every feature the databas
 | synced | The applied revision is the latest file's | Nothing |
 | pending | Some files are not applied yet | `splent db:upgrade` |
 | not applied | The feature has migration files and none is applied | `splent db:upgrade` |
-| no files | Declared, applied, but no migration files on disk | Bring the files back, or roll back |
+| no files | Declared and applied, with no migration files on disk | Bring the scripts back, since `db:upgrade` and `db:rollback` need them |
 | orphan | Applied, but the feature left `pyproject.toml` | [`db:rollback <feature>`](/cli/database/rollback) offers to remove its entry |
 | none | No migrations, applied or on disk | Nothing |
 
