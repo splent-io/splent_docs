@@ -11,18 +11,28 @@ nav_order: 5
 # E2E tests (Selenium)
 {: .no_toc }
 
-End-to-end tests drive a real browser with Selenium against the running application, for flows functional tests cannot cover, such as JavaScript or multi-page workflows. They live in each feature's `tests/e2e/` and run only with `--e2e`.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
 
 ---
 
-## Example
+## Introduction
 
-```
+End-to-end tests drive a real browser against your running product, for what functional tests cannot reach, such as JavaScript or flows across several pages. They live in each feature's `tests/e2e/` and run only when you ask.
+
+```bash
 splent feature:test --e2e
 splent feature:test notes --e2e
 ```
 
-A test gets the driver from a `browser` fixture and the base URL from the framework.
+The product must be selected (`SPLENT_APP`) and running (`splent product:up`).
+
+---
+
+## Writing a test
 
 ```python
 import pytest
@@ -41,42 +51,42 @@ def test_login_flow(browser):
     # ... interact with the page
 ```
 
+`initialize_driver()` gives you a Chrome driver, or Firefox with `initialize_driver("firefox")`. Every driver waits up to 30 seconds for a page and 10 seconds for an element.
+
 ---
 
-## Driver modes
+## Running on the Selenium grid
 
-`initialize_driver()` picks a mode from the environment.
+The product's dev Compose file starts a Selenium hub with a Chrome and a Firefox node. It sets `SELENIUM_GRID_URL` and `SELENIUM_TARGET_URL` on the web container, so the tests run on the grid with no setup.
 
-| Mode | When | Browser |
-|------|------|---------|
-| Local | By default | On the machine running the tests, with the driver binary from `webdriver_manager`. The browser must be installed |
-| Grid | `SELENIUM_GRID_URL` is set | A `webdriver.Remote` on that Selenium Grid hub, so the browser runs in a grid node. This is what works under Docker Compose, where the app container has no browser |
+The browser runs in a grid node, so `localhost` there is the node itself. `SELENIUM_TARGET_URL` points it at the web container instead, and `get_host_for_selenium_testing()` returns that.
 
-Both support Chrome (the default) and Firefox, chosen with `initialize_driver("firefox")` or `SELENIUM_BROWSER`. Any other value raises `ValueError`. Every driver has a 30 second page-load timeout and a 10 second implicit wait.
+---
 
-The product's compose file starts a Selenium hub with Chrome and Firefox nodes and sets both variables on the web service, pointing the driver at the hub and the browser at the web container.
+## Running with a local browser
 
-## The target host
+Without `SELENIUM_GRID_URL`, the driver starts a browser on the machine that runs the tests. Chrome or Firefox must be installed there, and `webdriver_manager` downloads the matching driver.
 
-The browser resolves the URL, not the test process. On a grid, `localhost` is the node itself, so the test must use a host the browser container can reach, such as the web or proxy container.
+`get_host_for_selenium_testing()` then returns `http://localhost:5000` when `WORKING_DIR` is unset, `/workspace` or `/vagrant`. Any other value raises `ValueError`, so set `SELENIUM_TARGET_URL`.
 
-`get_host_for_selenium_testing()` returns `SELENIUM_TARGET_URL` when set. Otherwise it reads `WORKING_DIR`, ignoring a trailing slash. Unset, `/workspace` and `/vagrant` give `http://localhost:5000`, where the dev server listens in the web container. Any other value raises `ValueError` naming `SELENIUM_TARGET_URL` as the fix.
+---
+
+## Reference
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `SELENIUM_GRID_URL` | unset | Attach to this Selenium Grid hub instead of launching a local browser |
-| `SELENIUM_BROWSER` | `chrome` | `chrome` or `firefox`, in both modes |
-| `SELENIUM_TARGET_URL` | unset | The base URL `get_host_for_selenium_testing()` returns. Required with a grid |
+| `SELENIUM_GRID_URL` | unset | Use this Selenium Grid hub instead of a local browser |
+| `SELENIUM_BROWSER` | `chrome` | `chrome` or `firefox`. Any other value raises `ValueError` |
+| `SELENIUM_TARGET_URL` | unset | The base URL `get_host_for_selenium_testing()` returns. Needed with a grid |
 
----
+| Situation | What to do |
+|-----------|------------|
+| `ModuleNotFoundError: No module named 'selenium'` | Add `selenium` and `webdriver-manager` to `[project.optional-dependencies].dev` and run `splent product:derive`, or `docker exec <product>_web pip install selenium webdriver-manager` once |
 
-## Special cases
+### The selenium command
 
-- **`ModuleNotFoundError: No module named 'selenium'`.** The dev image lacks the packages. Add `selenium` and `webdriver-manager` to `[project.optional-dependencies].dev` and rebuild with `splent product:derive`, or install them once with `docker exec <product>_web pip install selenium webdriver-manager`.
-- **`splent selenium [MODULE]`.** It runs each module's `tests/test_selenium.py` under `<product>/src/<product>/modules/` with its own `python <path>` process on the machine itself, and refuses to run inside the CLI container or Vagrant. It keeps going when one fails, prints `Selenium tests failed in: <paths>` and exits 1. A product composed from features has no `modules/` directory, so there it points to `splent feature:test --e2e` and exits 1.
+```bash
+splent selenium notes
+```
 
-## Requirements
-
-- A selected product (`SPLENT_APP`), running (`splent product:up`).
-- Without a grid, Chrome or Firefox installed locally. `webdriver_manager` downloads the matching driver.
-- With a grid, `SELENIUM_GRID_URL` and `SELENIUM_TARGET_URL`. No local browser.
+`splent selenium [MODULE]` is for a product with a `modules/` folder. It runs each module's `tests/test_selenium.py` with its own `python` process, on the machine itself, and refuses to run in the CLI container or under Vagrant. When one fails it goes on, prints `Selenium tests failed in: <paths>` and exits 1. A product composed from features has no `modules/`, so there it points to `splent feature:test --e2e` and exits 1.

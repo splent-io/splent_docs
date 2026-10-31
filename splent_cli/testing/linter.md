@@ -11,42 +11,51 @@ nav_order: 3
 # lint
 {: .no_toc }
 
-Runs Ruff over the workspace code, and with `--fix` fixes and reformats it. It exits `2` when a check fails, so it fits a CI pipeline.
+## Introduction
 
----
+`lint` runs Ruff over the code of your workspace. Without options it only reports, and `--fix` fixes and reformats. It exits 2 when a check fails, so it fits a CI pipeline.
 
-## Example
-
-```
+```bash
 splent lint
-splent lint --fix
-splent lint --target cli
-splent lint --fix --target app --target features
 ```
 
 It ends with `✔️  All checks passed.` or `✖  Some checks failed.`
 
-## Options
+---
 
-| Option | Description |
-|--------|-------------|
-| `--fix` | Fix lint issues and reformat in one step. Without it, the command only reports. |
-| `--target` | Limit the run to a target. Repeatable. All targets by default. |
+## Fixing what it finds
 
-| Target | Path linted |
-|--------|-------------|
-| `cli` | The workspace checkout of the CLI, `splent_cli/src/splent_cli`. Skipped when absent, never the installed package |
-| `framework` | `splent_framework/src/splent_framework` |
-| `app` | The active product, `<product>/src/<product>` |
-| `features` | Every editable feature at the workspace root (`splent_feature_*/` with a `pyproject.toml`). Pinned features in `.splent_cache` are never linted |
+```bash
+splent lint --fix
+```
+
+It runs `ruff check --fix` and `ruff format`. Without `--fix` it runs `ruff check` and `ruff format --check`, which change nothing.
 
 ---
 
-## What it does
+## Linting part of the workspace
 
-| Mode | Runs |
-|------|------|
-| Default | `ruff check` and `ruff format --check`, which report without changing files |
-| `--fix` | `ruff check --fix` and `ruff format` |
+```bash
+splent lint --target cli
+splent lint --fix --target app --target features
+```
 
-A target whose directory is missing is dropped. When none is left it fails with `No valid target directories found.`
+`--target` limits the run, and you can repeat it. Without it every target runs.
+
+| Target | Path |
+|--------|------|
+| `cli` | The workspace checkout of the CLI, `splent_cli/src/splent_cli`, never an installed package |
+| `framework` | `splent_framework/src/splent_framework` |
+| `app` | The selected product, `<product>/src/<product>` |
+| `features` | Every editable feature at the workspace root (`splent_feature_*/` with a `pyproject.toml`). Pinned features in `.splent_cache` are never linted |
+
+A target whose folder is missing is skipped. When none is left it fails with `No valid target directories found.`
+
+---
+
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--fix` | Fix lint issues and reformat |
+| `--target` | `cli`, `framework`, `app` or `features`. Repeatable. All by default |

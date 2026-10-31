@@ -11,39 +11,49 @@ nav_order: 2
 # coverage
 {: .no_toc }
 
-Runs pytest with coverage over the `modules/` directory of the active product, `<product>/src/<product>/modules/`. A product composed from features has no such directory, since its tests live in each feature, so run those with [`feature:test`](/cli/feature/test) or [`product:test`](/cli/product/test).
+## Introduction
+
+`coverage` runs pytest with coverage over the `modules/` folder of the selected product (`SPLENT_APP`), `<product>/src/<product>/modules/`.
+
+```bash
+splent coverage
+```
+
+A product composed from features has no `modules/` folder, since its tests live in each feature. Run those with [`feature:test`](/cli/feature/test) or [`product:test`](/cli/product/test).
 
 ---
 
-## Example
+## Covering one module
 
-```
-splent coverage
+```bash
 splent coverage notes
+```
+
+It covers only `modules/notes/`.
+
+---
+
+## Writing an HTML report
+
+```bash
 splent coverage --html
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `MODULE_NAME` | Cover only `modules/<MODULE_NAME>/`. |
-| `--html` | Write an HTML report to `htmlcov/` instead of the terminal summary. |
+The report goes to `htmlcov/`, in place of the summary in the terminal.
 
 ---
 
-## What it does
+## Reference
 
-It runs pytest with `pytest-cov`, skipping every path that matches `*selenium*`.
+| Argument or option | Description |
+|--------------------|-------------|
+| `MODULE_NAME` | Cover only `modules/<MODULE_NAME>/` |
+| `--html` | Write an HTML report to `htmlcov/` |
 
-```
-pytest --ignore-glob=*selenium* --cov=<path> <path> [--cov-report html]
-```
+It runs `pytest --ignore-glob=*selenium* --cov=<path> <path>`, with `--cov-report html` when you pass `--html`. All of these exit 1.
 
-## Special cases
-
-All of these exit 1.
-
-- **No `modules/` directory.** It prints `Error: <product> has no modules/ directory, so there is nothing for coverage to run. Composed products keep their tests inside each feature.` and then `Run them with splent feature:test <feature> or splent product:test`.
-- **A module that does not exist.** `Error: Module '<name>' does not exist.`, and nothing runs.
-- **Failing tests.** `❌ Coverage run failed (tests may be failing).`
+| Situation | Message |
+|-----------|---------|
+| No `modules/` folder | `Error: <product> has no modules/ directory, so there is nothing for coverage to run.` and a pointer to `feature:test` and `product:test` |
+| The module does not exist | `Error: Module '<name>' does not exist.` |
+| A test fails | `❌ Coverage run failed (tests may be failing).` |
