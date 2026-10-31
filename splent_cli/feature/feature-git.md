@@ -10,11 +10,9 @@ nav_order: 2
 # feature:git
 {: .no_toc }
 
-Runs any git command inside a feature's directory, wherever it lives on disk. It prints the directory before git's output, and exits with git's exit code, so it works in scripts and CI steps.
+## Introduction
 
----
-
-## Example
+`feature:git` runs any git command inside a feature's folder, wherever it lives on disk. You commit and push without moving into each feature.
 
 ```bash
 splent feature:git notes status
@@ -24,40 +22,50 @@ splent feature:git notes status
   📁 /workspace/splent_feature_notes
 On branch main
 Changes not staged for commit:
-  modified:   src/splent_io/splent_feature_notes/tests/unit/test_notes_service.py
+  modified:   src/splent_io/splent_feature_notes/services.py
 ```
 
-Any git subcommand works, and its arguments pass through untouched.
-
-```bash
-splent feature:git notes commit -m "fix test patch path"
-splent feature:git notes push
-splent feature:git notes log --oneline -5
-splent feature:git notes checkout -b fix/my-fix
-```
-
-## Options
-
-| Argument | Description |
-|----------|-------------|
-| `<feature_name>` | The feature, short (`notes`) or full (`splent_feature_notes`). |
-| `<git_args>` | The git subcommand and its arguments. |
+It prints the folder first, then git's output, and exits with git's exit code, so it works in scripts and CI steps.
 
 ---
 
-## Which directory
+## Committing and pushing
 
-1. The feature's symlink in `<product>/features/<namespace>/`, resolved to its target, the workspace root for an editable feature and the cache entry for a pinned one.
-2. Otherwise `.splent_cache/features/<namespace>/<name>[@version]/`.
-3. Otherwise `<workspace>/<name>/`.
+```bash
+splent feature:git notes commit -m "Fix the empty state"
+splent feature:git notes push
+splent feature:git notes log --oneline -5
+```
 
-A pinned snapshot is a shallow, read-only clone of a tag, so commit in the editable copy (see [`feature:unlock`](/cli/feature/unlock)).
+Every argument after the feature name goes to git untouched, options included.
 
-## Requirements
+---
 
-- A selected product (`SPLENT_APP`).
+## Which folder it uses
+
+It takes the feature's link in your product's `features/`, resolved to its target. That is the copy at the workspace root for an editable feature, and the cache snapshot for a pinned one. Without a link, it looks in `.splent_cache/features/` and then at `<workspace>/<feature>/`.
+
+{: .note }
+> A pinned snapshot is a shallow clone of a tag. To commit, work in an editable copy, see [`feature:unlock`](/cli/feature/unlock).
+
+---
+
+## Reference
+
+| Argument | Description |
+|----------|-------------|
+| `FEATURE_REF` | The feature, short (`notes`) or full (`splent_feature_notes`) |
+| `GIT_ARGS` | The git subcommand and its arguments |
+
+It needs a selected product (`SPLENT_APP`).
+
+| Message | What to do |
+|---------|------------|
+| `No git command provided.` | Add a git subcommand after the feature name |
+| `Feature '<name>' not found in cache or workspace.` | Check the name with [`feature:list`](/cli/feature/list) |
+
+---
 
 ## See also
 
-- [`feature:pull`](/cli/feature/pull). Pull every editable feature at once
-- [`feature:upgrade`](/cli/feature/upgrade). Move a feature to a newer version
+- [`feature:pull`](/cli/feature/pull) pulls every editable feature at once.

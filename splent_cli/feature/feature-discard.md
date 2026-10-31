@@ -10,33 +10,51 @@ nav_order: 10
 # feature:discard
 {: .no_toc }
 
-Deletes the editable copy of a feature, the working copy at `<workspace>/<feature_name>/` that `feature:create`, `feature:unlock` and `feature:install --editable` put there. The versioned snapshots in `.splent_cache` stay. Unpushed commits in that copy are lost, so check `feature:git <feature> status` first.
+## Introduction
 
----
-
-## Example
+`feature:discard` deletes the editable copy of a feature, the working copy at `<workspace>/<feature>/`. The pinned snapshots in `.splent_cache` stay. Use it when you are done developing a feature locally.
 
 ```bash
-splent feature:discard notepad
-splent feature:discard notepad --namespace splent_io
+splent feature:discard notes
 ```
 
-## Options
+```
+🧩 Editable feature detected at:
+   /workspace/splent_feature_notes
+🗑️ Removing editable feature folder...
+✅ Editable feature removed.
+🎯 All versioned snapshots preserved.
+```
 
-| Option | Description |
-|--------|-------------|
-| `--namespace` | The feature's namespace. Defaults to `splent_io`. |
+{: .warning }
+> Commits you have not pushed are lost with the copy. Check with `splent feature:git notes status` first.
 
 ---
 
-## What it does
+## When a product still uses it
 
-1. Finds the editable copy at the workspace root. Without one it prints that there is nothing to discard.
-2. Lists every product in the workspace that declares the feature without a version, and asks for confirmation when there is one.
-3. Deletes the copy.
+```
+⚠️ This editable feature is currently being used in:
+   - my_first_app
+Do you want to continue and break these products? [y/N]:
+```
 
-[Editable and pinned features](/foundations/editable-and-pinned) explains where each kind lives.
+A product that declares the feature without a version runs this copy. You are asked before it goes, and the default answer keeps it. Pin a release in that product first with [`feature:attach`](/cli/feature/attach), or remove the feature with [`feature:remove`](/cli/feature/remove).
 
-## Requirements
+---
 
-- A selected product (`SPLENT_APP`).
+## Reference
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_NAME` | The feature, with or without the `splent_feature_` prefix |
+| `--namespace` | Its namespace. Defaults to `SPLENT_DEFAULT_NAMESPACE`, then `splent_io` |
+
+It needs a selected product (`SPLENT_APP`). With no editable copy, it says there is nothing to discard. Answering no exits 1 and removes nothing.
+
+---
+
+## See also
+
+- [Editable and pinned features](/foundations/editable-and-pinned) explains where each kind lives.
+- [`feature:delete`](/cli/feature/delete) removes a pinned snapshot from the cache.

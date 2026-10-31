@@ -10,44 +10,58 @@ nav_order: 1
 # feature:pull
 {: .no_toc }
 
-Runs `git pull --ff-only` in the editable features, the working copies at the workspace root. Snapshots in `.splent_cache` are never touched. For any other git command, use [`feature:git`](/cli/feature/git).
+## Introduction
 
----
-
-## Example
+`feature:pull` runs `git pull --ff-only` in your editable features, the working copies at the workspace root. Use it to bring every feature you develop up to date in one go. Pinned snapshots in `.splent_cache` are never touched.
 
 ```bash
 splent feature:pull
+```
+
+```
+Pulling 3 editable feature(s):
+
+  ✔  splent_io/splent_feature_notes  Already up to date.
+  ✔  splent_io/splent_feature_reports  Updating a1b2c3d..e4f5a6b
+Fast-forward
+ src/splent_io/splent_feature_reports/config.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  ✖  splent_io/splent_feature_tags  not a git repo
+
+2/3 pulled successfully.
+```
+
+Each line shows git's own output. When any feature fails, the command exits 1.
+
+---
+
+## Pulling one feature
+
+```bash
 splent feature:pull splent_io/splent_feature_notes
 ```
 
-```
-Pulling 4 editable feature(s):
+The namespace and the `splent_feature_` prefix are optional, so `notes` works too. Without a namespace, every editable copy with that name is pulled.
 
-  ✔  splent_io/splent_feature_notes Already up to date.
-  ✔  splent_io/splent_feature_cache  Updating a1b2c3d..e4f5a6b
-Fast-forward
- src/splent_io/splent_feature_cache/config.py | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-  ✖  splent_io/splent_feature_mailer not a git repo
-  ✔  splent_io/splent_feature_reports  Already up to date.
+---
 
-3/4 pulled successfully.
-```
+## When a pull fails
 
-Each line shows git's whole output, so a feature that moved lists the files it changed. When any feature fails, the command exits 1.
+`--ff-only` never merges. A feature whose local commits diverge from the remote fails, and so does one with uncommitted changes to files the incoming commits touch. Commit, stash or rebase it with [`feature:git`](/cli/feature/git), then pull again.
 
-## Options
+---
+
+## Reference
 
 | Argument | Description |
 |----------|-------------|
-| `<feature_name>` | Optional. Pull only this feature, as `namespace/feature_name` or `feature_name`, with or without the `splent_feature_` prefix. Without a namespace, every editable copy with that name is pulled. Without the argument, every editable feature is pulled. |
+| `FEATURE_REF` | Optional. Pull only this feature. Without it, every editable feature at the workspace root is pulled |
 
-The editable features are the `<workspace>/splent_feature_*/` folders, where `feature:create`, `feature:unlock` and `feature:install --editable` put them.
+It needs a selected product (`SPLENT_APP`). Each pull gives up after 30 seconds.
 
-{: .note }
-`--ff-only` never merges, so a feature with local commits that diverge from the remote fails. So do uncommitted changes to files the incoming commits change. Uncommitted changes to other files do not block it. Commit, stash or rebase, then pull again.
+---
 
-## Requirements
+## See also
 
-- A selected product (`SPLENT_APP`).
+- [`feature:git`](/cli/feature/git) runs any other git command in a feature.
+- [`feature:status`](/cli/feature/status) shows which features are editable.
