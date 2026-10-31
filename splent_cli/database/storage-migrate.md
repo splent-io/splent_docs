@@ -10,13 +10,11 @@ nav_order: 10
 # storage:migrate
 {: .no_toc }
 
-Moves the files each feature kept in an older place into its own folder of the product's [storage](/framework/storage). The product's start runs it after the database migrations, so you rarely type it yourself.
+## Introduction
 
----
+`storage:migrate` moves each feature's files into the feature's own folder of the product's [storage](/framework/storage). A feature names the places its files may be with `register_storage_move` in its `init_feature`, and this command empties them. The product's start runs it after the database migrations, so you rarely type it yourself.
 
-## Example
-
-```
+```bash
 splent storage:migrate
 ```
 
@@ -25,26 +23,37 @@ splent storage:migrate
   storage /workspace/my_app/storage: 12 moved.
 ```
 
-Add `--dry-run` to see what would move, without moving anything.
+---
 
-```
+## Seeing what would move
+
+```bash
 splent storage:migrate --dry-run
 ```
 
-## Options
+It prints the same lines, ending in `would move`, and moves nothing.
+
+---
+
+## Running it twice
+
+What moved is gone from the old place, so a second run finds nothing and prints only the closing line.
+
+A file that is already in the feature's folder stays where it is and is never overwritten. That feature's line ends with `, N already in its folder`.
+
+---
+
+## Reference
 
 | Option | Description |
 |--------|-------------|
-| `--dry-run` | Says what would move, and moves nothing |
+| `--dry-run` | Say what would move, and move nothing |
 
-## What it does
-{: #description }
+### Requirements
 
-It needs a selected product (`SPLENT_APP`), because it builds the product's app to learn where each feature's files were. A feature says so with `register_storage_move` in its `init_feature`.
+- A selected product (`SPLENT_APP`). The command builds the product's app to learn where each feature's files are.
 
-For each of those places, every entry moves into the feature's folder. What moved is gone from the old place, so a second run finds nothing and prints only the closing line.
-
-A file that is already in the feature's folder stays where it was. The line of that feature ends with `, N already in its folder`, and nothing is overwritten.
+---
 
 ## See also
 

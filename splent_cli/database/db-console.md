@@ -10,30 +10,33 @@ nav_order: 6
 # db:console
 {: .no_toc }
 
-Opens an interactive MariaDB console on the active product's database, with the credentials of its environment, so you never type the connection parameters.
+## Introduction
 
----
+`db:console` opens an interactive MariaDB console on the selected product's database. It takes the credentials from the product's environment, so you never type them.
 
-## Example
-
-```
+```bash
 splent db:console
 ```
 
+It reads `MARIADB_HOSTNAME`, `MARIADB_USER`, `MARIADB_PASSWORD` and `MARIADB_DATABASE` from the environment the CLI loads, which is the product's `docker/.env`, or `deploy/.env` while production is deployed. See [Precedence in the CLI](/foundations/sources-of-truth/env-files#precedence-in-the-cli).
+
+The password travels in `MYSQL_PWD`, so it never shows on the command line or in the process list.
+
 ---
 
-## What it does
+## Fixing what it reports
 
-1. Reads `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME` and `MARIADB_DATABASE` from the environment the CLI loads, the product's `docker/.env`, or `deploy/.env` while production is deployed. See [Precedence in the CLI](/foundations/sources-of-truth/env-files#precedence-in-the-cli).
-2. Opens `mariadb`, or `mysql` when `mariadb` is not on the `PATH`, passing the password in `MYSQL_PWD` so it never shows on the command line or in the process list.
+| Message | What to do |
+|---------|------------|
+| `❌ Missing required environment variables:` and the list | Run `splent product:env --merge --dev` to bring them into `docker/.env` |
+| `❌ Could not open the MariaDB console (mariadb exited N).` | The database is down or unreachable. The message names the host and user it tried. Start it with `splent product:up` |
+| `'mysql' is required but was not found on PATH.` | Neither client is installed where the command runs. Install the `mariadb-client` package |
 
-## Special cases
+It uses `mariadb`, or `mysql` when `mariadb` is not on the `PATH`. The CLI image and the production image both install `mariadb-client`.
 
-- **A variable is missing.** It lists the missing ones and points you at `splent product:env --merge --dev`.
-- **The client fails.** It prints `❌ Could not open the MariaDB console (mariadb exited N).` (or `mysql exited N`), names the host and user it tried, suggests `splent product:up` and exits 1.
+---
 
 ## Requirements
 
-- An active product. Without one it prints `No product selected. Run: splent product:select <name>` and exits 1.
+- A selected product. Without one it prints `No product selected. Run: splent product:select <name>` and exits 1.
 - A reachable database.
-- The `mariadb` or `mysql` client where the command runs. The CLI image and the production image both install `mariadb-client`.
