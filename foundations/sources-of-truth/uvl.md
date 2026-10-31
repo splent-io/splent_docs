@@ -10,9 +10,6 @@ nav_order: 2
 # UVL feature model
 {: .no_toc }
 
-The UVL (Universal Variability Language) file is the formal model of an SPL. It says which features exist, which are mandatory or optional, and which combinations are valid. It is not stored in a product. It lives in its own repository while you author it, and everywhere else it is resolved from a DOI.
-{: .fs-5 .fw-300 }
-
 ---
 
 ## Table of contents
@@ -23,18 +20,85 @@ The UVL (Universal Variability Language) file is the formal model of an SPL. It 
 
 ---
 
-## What it governs
+## Introduction
 
-| Question | Answered by |
-|----------|-------------|
-| Which features does this product include, at which versions? | `pyproject.toml` |
-| Is this combination of features valid? | The UVL model |
+The UVL (Universal Variability Language) file is the formal model of an SPL. It says which features exist, which are mandatory or optional, and which combinations are valid. Your product does not store it. It pins it by DOI.
 
-The UVL has no version numbers. Versions live in `pyproject.toml` only, written by [`feature:attach`](/cli/feature/attach) and its siblings.
+```uvl
+features
+    my_spl
+        mandatory
+            notes {org 'splent-io', package 'splent_feature_notes'}
+        optional
+            reports {org 'splent-io', package 'splent_feature_reports'}
+
+constraints
+    reports => notes
+```
+
+`pyproject.toml` says which features your product runs, at which versions. The UVL says whether that combination is valid. The model has no version numbers.
 
 ---
 
-## Location
+## Writing a model
+{: #format }
+
+A fuller model of the invented line `my_spl` looks like this. The sample line the tutorials use, `sample_splent_spl`, has the same shape.
+
+```uvl
+features
+    my_spl
+        mandatory
+            notes {org 'splent-io', package 'splent_feature_notes'}
+        optional
+            notes_tags {org 'splent-io', package 'splent_feature_notes_tags'}
+        optional
+            reports {org 'splent-io', package 'splent_feature_reports'}
+        optional
+            cache {org 'splent-io', package 'splent_feature_cache'}
+        mandatory
+            session_type
+                alternative
+                    sessions_in_cache {org 'splent-io', package 'splent_feature_sessions_in_cache'}
+                    sessions_on_disk {org 'splent-io', package 'splent_feature_sessions_on_disk'}
+
+constraints
+    notes_tags => notes
+    reports => notes
+    sessions_in_cache => cache
+```
+
+Each feature sits in a `mandatory`, `optional` or `alternative` group, and `{org, package}` links it to its SPLENT package. `session_type` has no package. Its `alternative` group means a product picks exactly one session backend.
+
+The constraints are dependencies across the tree. `reports => notes` means selecting `reports` requires `notes`.
+
+A node with a `param` attribute and no package stands for a value of a feature's parameter, such as `sells_subscriptions {param 'SHOP_SELLS', value 'subscriptions'}`. See [Letting a value select features](/foundations/feature-settings#in-the-feature-model).
+
+---
+
+## Pinning the model in your product
+{: #the-pin-in-the-product }
+
+```toml
+[tool.splent]
+spl = "sample_splent_spl"
+
+[tool.splent.spl_model]
+mirror = "uvlhub.io"
+doi = "10.5281/zenodo.23076870"
+concept_doi = "10.5281/zenodo.18873371"
+version = "v4"
+file = "sample_splent_spl.uvl"
+```
+
+`doi` pins the exact bytes, the way `@v1.5.8` pins a feature. `concept_doi` identifies the line across versions, so [`spl:outdated`](/cli/spl/outdated) can find a newer model. `file` is the filename on UVLHub, `<spl>.uvl` when left out.
+
+[`spl:pin`](/cli/spl/pin) writes this block. With it, deriving needs only your product's repository and UVLHub. Several products can follow one SPL, each pinning its own version.
+
+---
+
+## Where the model is found
+{: #location }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 236" role="img" aria-labelledby="uvl-fig-title">
@@ -91,122 +155,38 @@ The UVL has no version numbers. Versions live in `pyproject.toml` only, written 
 
 ```
 <workspace>/
-├── splent_spl_<core>/                       <- 1. the working copy, yours
-│   ├── metadata.toml                        <-    name, description, DOI
-│   └── <spl_name>.uvl                       <-    the feature model, tracked
-├── .splent_cache/spls/                      <- 2. the cache, derived data
-│   └── <spl_name>@<version or DOI slug>/
-│       ├── metadata.toml
-│       └── <spl_name>.uvl
-├── <product_a>/
-│   └── pyproject.toml                       <- spl + DOI
-└── <product_b>/
-    └── pyproject.toml                       <- same SPL, its own pin
+├── splent_spl_<core>/                  <- 1. the working copy, yours
+│   ├── metadata.toml                   <-    name, description, DOI
+│   └── <spl_name>.uvl
+├── .splent_cache/spls/                 <- 2. the cache
+│   └── <spl_name>@<version>/
+└── <product>/pyproject.toml            <- spl + DOI
 ```
 
-- **The working copy** is `splent_spl_<name without _spl>/`, or the literal `splent_spl_<name>/`. A fetch never overwrites it.
-- **The cache** leaf is keyed on the pin's `version` when it has one, as a filesystem-safe slug (`v4` stays `v4`), and on the DOI slug otherwise. A cached copy whose `metadata.toml` records another DOI than the pin, or does not parse, is skipped, so a product never derives from another product's version of the same SPL. When a fetch finds its version directory holding another DOI's model, it caches under `<name>@<DOI slug>/` instead.
-- **UVLHub** is asked by DOI, and the download goes into the cache.
+The working copy is `splent_spl_<name without _spl>/` or `splent_spl_<name>/`, and a fetch never overwrites it. The cache is keyed on the pin's `version`, or on the DOI when there is none. A cached copy recording another DOI is skipped, so your product never derives from another product's version. UVLHub is asked by DOI, and what comes down is cached.
 
-The running application never downloads. `splent_framework.utils.uvl_resolver` looks in the working copy, then the cache (`<name>@<version>/`, `<name>@<DOI slug>/`, `<name>/`, and, with no version pinned, any other `<name>@*`), then `<product>/uvl/<file>` when the product names its model with `[tool.splent.uvl].file`. With no model on disk the app still starts and loads features in `pyproject.toml` order.
+The running app never downloads. It looks in the working copy, the cache, and `<product>/uvl/<file>` when you set `[tool.splent.uvl].file`. With no model on disk it still starts, and loads features in `pyproject.toml` order.
 
-An SPL name must be a single directory name. A path separator, `..`, a leading `.` or a control character is refused, and nothing is ever written outside `.splent_cache/spls/`.
-
-```
-'<name>' is not a valid SPL name: it must be a single directory name, with no path separators, no '..' and no control characters.
-```
-
-A name with a control character is shown in Python repr form, for example `'demo\x00spl'`. A directory under `.splent_cache/spls/` whose name cannot be an SPL, such as `.trash`, is ignored.
-
----
-
-## The pin in the product
-
-A product names its SPL and pins the model by DOI.
-
-```toml
-[tool.splent]
-spl = "sample_splent_spl"
-
-[tool.splent.spl_model]
-mirror = "uvlhub.io"
-doi = "10.5281/zenodo.23076870"
-concept_doi = "10.5281/zenodo.18873371"
-version = "v4"
-file = "sample_splent_spl.uvl"
-```
-
-- `doi` pins the exact bytes, the way `org/repo@version` pins a feature.
-- `concept_doi` identifies the line across versions. [`spl:outdated`](/cli/spl/outdated) uses it to report a newer model.
-- `file` is the model's filename on UVLHub. Without it the CLI asks for `<spl_name>.uvl`. A pin to v1 to v3 of the sample line needs `file = "sample_splent_app.uvl"`.
-
-[`spl:pin`](/cli/spl/pin) writes this block in the product, and [`spl:publish`](/cli/spl/publish) writes the same keys into the working copy's `metadata.toml`. With the DOI inside the product, deriving needs only the product's repository and UVLHub. Several products can derive from one SPL, each pinning its own version.
-
----
-
-## Format
-
-A line's model looks like this one, of an invented `my_spl`. The sample line the tutorials derive from, `sample_splent_spl`, has the same shape, and [`spl:fetch`](/cli/spl/fetch) downloads it.
-
-```uvl
-features
-    my_spl
-        mandatory
-            notes {org 'splent-io', package 'splent_feature_notes'}
-        mandatory
-            landing {org 'splent-io', package 'splent_feature_landing'}
-        optional
-            notes_tags {org 'splent-io', package 'splent_feature_notes_tags'}
-        optional
-            reports {org 'splent-io', package 'splent_feature_reports'}
-        optional
-            mailer {org 'splent-io', package 'splent_feature_mailer'}
-        optional
-            followers {org 'splent-io', package 'splent_feature_followers'}
-        optional
-            cache {org 'splent-io', package 'splent_feature_cache'}
-        mandatory
-            session_type
-                alternative
-                    sessions_in_cache {org 'splent-io', package 'splent_feature_sessions_in_cache'}
-                    sessions_on_disk {org 'splent-io', package 'splent_feature_sessions_on_disk'}
-
-constraints
-    notes_tags => notes
-    reports => notes
-    followers => notes
-    followers => mailer
-    sessions_in_cache => cache
-```
-
-**Features.** Each feature sits in a `mandatory`, `optional` or `alternative` group under the root. `session_type` is an abstract feature with no package, and its `alternative` group means a product picks exactly one session backend. The `{org, package}` attributes link the UVL name to the SPLENT package.
-
-**Constraints.** Cross-tree constraints are dependencies between features. `reports => notes` means selecting `reports` requires `notes`. `product:validate` enforces them before derivation.
-
-**Parameter nodes.** A node with a `param` attribute and no package stands for a value of a feature's parameter, `sells_subscriptions {param 'SHOP_SELLS', value 'subscriptions'}`. `product:validate` selects it from the product's `[tool.splent.config]` before solving, so `sells_subscriptions => billing` holds a product whose shop sells subscriptions to having billing. Only the parameters a feature marks `uvl = true` get nodes, and a model with them needs splent_cli 1.40.0 or later. See [In the feature model](/foundations/feature-settings#in-the-feature-model).
-
----
-
-## Who reads the UVL
-
-| Consumer | Reads | Why |
-|----------|-------|-----|
-| `product:validate` | The whole model | Checks the selection, with the nodes the parameters select, against every constraint with [Flamapy](https://www.flamapy.org), then checks contracts in load order and the parameter nodes against the features' schemas |
-| `feature:order` | The tree and the constraints | Shows the topological load order, dependencies first |
-| `db:seed` | The tree and the constraints | Runs seeders in that order |
-| `splent_framework` (`FeatureLoadOrderResolver`) | The tree and the constraints | Orders feature registration at runtime |
+{: .note }
+> An SPL name must be a single directory name, without a path separator, `..`, a leading `.` or a control character. Nothing is ever written outside `.splent_cache/spls/`.
 
 ---
 
 ## Working with a model
 
-**Fetching.** [`spl:fetch`](/cli/spl/fetch) downloads a published model into `.splent_cache/spls/` by the DOI that a product or the working copy records. It needs no account and no key, and runs detached, with no product selected. Commands that need a model fetch it themselves, so you rarely run it by hand.
+### Fetching it
+{: #fetching }
 
 ```bash
 splent spl:fetch <spl_name>
 ```
 
-**Creating.** [`spl:create`](/cli/spl/create) scaffolds `splent_spl_<core>/`, and runs detached (`splent product:deselect` first if a product is selected). Edit the `.uvl`, then publish and pin it.
+[`spl:fetch`](/cli/spl/fetch) downloads a published model into the cache, with no account, and runs with no product selected. Commands that need a model fetch it themselves, so you rarely run it.
+
+### Creating and publishing one
+{: #creating }
+
+[`spl:create`](/cli/spl/create) scaffolds `splent_spl_<core>/` with no product selected. Edit the `.uvl`, then publish it and pin it.
 
 ```bash
 splent login
@@ -215,11 +195,15 @@ splent product:select <product>
 splent spl:pin <spl_name>
 ```
 
-`spl:publish` runs with or without a product selected. It goes through the marketplace, which holds the only UVLHub key, and writes the DOI it gets back into `metadata.toml`. `spl:pin` needs a selected product and records the DOI there. A model without a DOI works locally, but nobody without the working copy can resolve it.
+`spl:publish` goes through the marketplace, which holds the only UVLHub key, and writes the DOI it gets back into `metadata.toml`. `spl:pin` records it in the selected product. A model without a DOI works locally, but nobody without your working copy can resolve it.
 
-**Changing constraints.** [`spl:add-constraints`](/cli/spl/add-constraints) writes to the model, not to a product, and runs detached. A new constraint reaches the products once the model is published and each product is pinned again.
+### Changing constraints
+{: #changing-constraints }
 
-**Validating.** Run [`product:validate`](/cli/product/validate) after adding or removing a feature. A product that fails cannot be derived.
+[`spl:add-constraints`](/cli/spl/add-constraints) writes to the model, with no product selected. A new constraint reaches your products once the model is published and each product is pinned again.
+
+### Validating a product
+{: #validating }
 
 ```bash
 splent product:validate
@@ -229,21 +213,24 @@ splent product:validate
   ✅ Product is valid.
 ```
 
+Run [`product:validate`](/cli/product/validate) after adding or removing a feature. It checks the selection against every constraint with [Flamapy](https://www.flamapy.org). A product that fails cannot be derived.
+
 ---
 
-## UVL and pyproject.toml
+## Who reads the model
 
-`pyproject.toml` is the operational truth, what to install and run. The UVL is the formal truth, proof that the selection is valid for the line. A product needs both. A selection that breaks the model, a missing mandatory feature included, is refused at derivation.
+| Reader | Why |
+|--------|-----|
+| `product:validate` | Checks the selection against the constraints |
+| `feature:order` | Shows the load order, dependencies first |
+| `db:seed` | Runs seeders in that order |
+| The framework (`FeatureLoadOrderResolver`) | Orders feature registration at runtime |
 
 ---
 
 ## See also
 
-- [`spl:fetch`](/cli/spl/fetch). Download a model from UVLHub by DOI
-- [`spl:publish`](/cli/spl/publish). Publish a model through the marketplace
-- [`spl:pin`](/cli/spl/pin). Record the DOI in a product
-- [`spl:outdated`](/cli/spl/outdated). Report products on an older model
-- [`product:validate`](/cli/product/validate). Validate the current feature selection
-- [`product:auto-require`](/cli/product/auto-require). Add the features the constraints require and `pyproject.toml` lacks
-- [`feature:order`](/cli/feature/order). Show the resolved load order
-- [UVLHub](https://www.uvlhub.io/). Public registry for UVL models
+- [`spl:fetch`](/cli/spl/fetch), [`spl:publish`](/cli/spl/publish), [`spl:pin`](/cli/spl/pin) and [`spl:outdated`](/cli/spl/outdated)
+- [`product:auto-require`](/cli/product/auto-require), add the features the constraints require
+- [`feature:order`](/cli/feature/order), the resolved load order
+- [UVLHub](https://www.uvlhub.io/), the public registry of UVL models
