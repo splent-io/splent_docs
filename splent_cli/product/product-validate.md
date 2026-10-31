@@ -453,7 +453,7 @@ The app is built for the current `SPLENT_ENV`, and a build over five minutes is 
 ### Phase 8. Security
 {: #phase-8-security }
 
-Every finding is an error. The phase reads each feature's Python and its `.html`, `.j2`, `.xml` and `.svg` files under `templates/`, and leaves its tests out.
+A finding in a feature you edit is an error. One in a feature pinned to a release is a warning, because only a later release of the feature fixes it, and [`feature:release`](/cli/feature/release#security) refuses that release while the finding is there. The phase reads each feature's Python and its `.html`, `.j2`, `.xml` and `.svg` files under `templates/`, and leaves its tests out.
 
 {% raw %}
 | Rule | Finding |
