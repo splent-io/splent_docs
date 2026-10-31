@@ -72,7 +72,7 @@ folder = files.ensure("attachments")       # the same folder, created if missing
 ## Serving a public file
 
 ```python
-with open(files.path("logo.png", public=True), "wb") as out:
+with open(os.path.join(files.ensure(public=True), "logo.png"), "wb") as out:
     out.write(image_bytes)
 
 files.url("logo.png")    # "/files/notes/logo.png"

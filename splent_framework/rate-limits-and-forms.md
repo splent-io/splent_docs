@@ -185,7 +185,7 @@ def send():
 
 `check()` answers `None` when the post may go on. Otherwise it answers a `Refused` whose `reason` is `RATE_LIMITED`, with `retry_after` seconds, or `NOT_VERIFIED`.
 
-`setting` names a config key that holds the budget, so an operator can change it without a release. A budget of 0 means none.
+`setting` names a config key that holds the budget, so an operator can change it without a release. A budget of 0 turns the limit off.
 
 Every post that reaches the veto counts against the budget, refused or not. Guessing a captcha spends it too.
 
