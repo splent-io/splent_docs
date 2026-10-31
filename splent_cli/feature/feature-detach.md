@@ -10,38 +10,27 @@ nav_order: 7
 # feature:detach
 {: .no_toc }
 
-Unpins a released version from the selected product, the reverse of [`feature:attach`](/cli/feature/attach). The entry in `pyproject.toml` goes back to the bare, editable `<namespace>/<feature_name>`, and the feature is uninstalled from the running web container. The snapshot in `.splent_cache` stays for reuse.
+## Introduction
 
----
-
-## Example
+`feature:detach` unpins a released version from the selected product, the reverse of [`feature:attach`](/cli/feature/attach). The entry goes back to the bare, editable `<namespace>/<feature>`, and the feature is uninstalled from the running app. The snapshot in `.splent_cache` stays for the next time.
 
 ```bash
-splent feature:detach splent-io/splent_feature_notes v1.2.7
+splent feature:detach splent-io/splent_feature_notes v1.2.0
 ```
 
-## Options
+```
+  notes@v1.2.0 removed from pyproject.toml
+    uninstalling from web container...
+  done.
+```
 
-| Option | Description |
-|--------|-------------|
-| `--force` | Skip the dependency guard and the migration guard. |
+The feature is still declared, now as the editable copy. To take it out of the product, run [`feature:remove`](/cli/feature/remove) next, or delete the line.
+
+Only the entries this command changes are edited in `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were.
 
 ---
 
-## What it does
-
-1. Checks the namespace, name and version, as [`feature:remove`](/cli/feature/remove) does, and that `<feature_name>@<version>` is declared in the product.
-2. Runs the [guards](#guards), unless `--force` is given.
-3. Drops the `@<version>` from the entry in `features`, `features_dev` or `features_prod`, leaving the bare editable entry. Delete that line, or [`feature:remove`](/cli/feature/remove) the feature, for it to leave the product. Any `[tool.splent.distributions]` entry for the feature goes too.
-4. Removes the symlink `<product>/features/<namespace>/<feature_name>@<version>`.
-5. Removes the feature from `splent.manifest.json`.
-6. Uninstalls it with `pip uninstall` in the web container, which reloads Flask.
-
-Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended. When the edit cannot be made exactly, the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
-
-## Guards
-
-**Dependency guard.** Another installed feature, pinned ones included, lists the feature (by short name, `notes`) in its `[tool.splent.contract.requires].features` or `features_manual`.
+## When a feature depends on it
 
 ```
   Cannot detach 'notes': the following features depend on it:
@@ -49,7 +38,11 @@ Only the entries this command changes are edited in the product's `pyproject.tom
   Remove those first, or use --force.
 ```
 
-**Migration guard.** The feature is `migrated` in `splent.manifest.json`. Roll its migrations back first so no orphaned tables stay in the database. `active` does not block, since the framework marks every feature active on each start.
+Another installed feature lists it in `[tool.splent.contract.requires]`, under `features` or `features_manual`. Detach or remove that feature first.
+
+---
+
+## When its migrations are applied
 
 ```
   notes has migrations applied (state: migrated).
@@ -57,18 +50,62 @@ Only the entries this command changes are edited in the product's `pyproject.tom
   Or use --force.
 ```
 
-## Special cases
+Roll the migrations back first, so no orphaned tables stay in the database. The state `active` does not block, since the framework marks every feature active on each start.
 
-- **An invalid version.** It prints `Invalid version '...'. Use letters, digits, '.', '-' and '_' only, as in v1.2.0.` and exits 1.
-- **A version that is not attached.** It prints `<short>@<version> is not attached to this product. Declared: <entries>.`, or `<short> is not declared in this product under '<namespace>'.`, and exits 1 with no change.
+---
+
+## Skipping the checks
+
+```bash
+splent feature:detach splent-io/splent_feature_notes v1.2.0 --force
+```
+
+`--force` skips both checks. Use it when you know the tables and the dependents can stay.
+
+---
+
+## Reference
+
+### Arguments and options
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_IDENTIFIER` | `<namespace>/<feature>`, or `<feature>` for `splent-io` |
+| `VERSION` | The attached version, such as `v1.2.0` |
+| `--force` | Skip the dependency and migration checks |
+
+### What changes
+
+| Where | Change |
+|-------|--------|
+| `pyproject.toml` | `@<version>` dropped from the entry, in every list. The `[tool.splent.distributions]` entry goes |
+| `features/<ns>/<feature>@<version>` | Removed |
+| `splent.manifest.json` | The entry removed |
+| Web container | `pip uninstall`, then Flask reloads |
+| `.splent_cache` | Untouched |
+
+### Messages
+
+| Message | Exit | What to do |
+|---------|------|------------|
+| `Invalid version '...'` | 1 | Use letters, digits, `.`, `-` and `_`, as in `v1.2.0` |
+| `<short>@<version> is not attached to this product. Declared: ...` | 1 | Pass the version the product declares |
+| `<short> is not declared in this product under '<namespace>'.` | 1 | Check the namespace |
+| `Cannot detach '<short>': the following features depend on it` | 1 | Remove the dependents first, or use `--force` |
+| `<short> has migrations applied` | 1 | Run `db:rollback`, or use `--force` |
+| `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)) with a `pyproject.toml`.
 
+---
+
 ## See also
 
-- [`feature:remove`](/cli/feature/remove). Remove an editable feature
-- [`feature:attach`](/cli/feature/attach). Attach a version again
-- [`db:rollback`](/cli/database/rollback). Roll back migrations before detaching
-- [`feature:status`](/cli/feature/status). Check the lifecycle states
+- [`feature:remove`](/cli/feature/remove) takes the feature out of the product.
+- [`feature:attach`](/cli/feature/attach) attaches a version again.
+- [`db:rollback`](/cli/database/rollback) rolls back migrations before detaching.
+- [`feature:status`](/cli/feature/status) shows the lifecycle states.

@@ -10,7 +10,19 @@ nav_order: 6
 # feature:attach
 {: .no_toc }
 
-Pins a released version of a feature in the selected product. It fetches that version into the cache when it is not there, declares `<feature>@<version>` in the product's `pyproject.toml`, links it under `features/` and installs it in the running web container, so the app picks it up without a restart or a `product:derive`.
+## Introduction
+
+`feature:attach` pins a released version of a feature in the selected product. It fetches the release into the cache when it is not there, declares `<feature>@<version>` and installs it in the running app. Use it to adopt a release, or to move a pin to a newer one.
+
+```bash
+splent feature:attach splent-io/splent_feature_notes v1.2.0
+```
+
+```
+  notes@v1.2.0 attached
+    reinstalling in web container...
+  done.
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 300" role="img" aria-labelledby="fatt-fig-title">
@@ -60,68 +72,119 @@ Pins a released version of a feature in the selected product. It fetches that ve
 <figcaption>The product links to a read-only snapshot of the release in the cache, fetched from the forge the first time.</figcaption>
 </figure>
 
+A release that is not in the cache yet is cloned from its tag first, after the line `splent_feature_notes@v1.2.0 is not in the cache yet, fetching it.`
+
+The app picks the feature up without a restart or a `product:derive`. Only the entries this command writes change in `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were.
+
+The namespace is optional. `splent feature:attach splent_feature_notes v1.2.0` means `splent-io`.
+
 ---
 
-## Example
+## Moving a pin to a new release
 
 ```bash
-splent feature:attach splent-io/splent_feature_dashboard v1.2.0
+splent feature:attach splent-io/splent_feature_notes v1.3.0
 ```
 
-A feature whose contract declares `env = "dev"` goes to `features_dev` on its own.
+The new version takes the old one's place in the same list, next to its neighbours and the comment above them. The old symlink and manifest entry go.
 
 ```
-$ splent feature:attach drorganvidez/fake_users v0.3.1
-  scope    contract declares env=dev → features_dev
-  fake_users@v0.3.1 attached (dev only)
-  done.
+  replacing splent-io/splent_feature_notes@v1.2.0 in features
+  notes@v1.3.0 attached
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `--dev` | Declare it in `features_dev`, for development only. |
-| `--prod` | Declare it in `features_prod`, for production only. |
-
-Without either, `[tool.splent.contract].env` in the feature's `pyproject.toml` decides when it is set. Otherwise a feature the product already declares keeps the list or lists it is in, so a new version of a dev-only feature stays in `features_dev`, and a new one goes to `features`, for every environment.
+A feature already in `features_dev` or `features_prod` stays there, and the line ends with `(kept in features_dev)`.
 
 ---
 
-## What it does
+## Attaching for one environment
 
-1. **Fetches the version** with [`feature:clone`](/cli/feature/clone) when `.splent_cache` does not have it yet, printing `<feature>@<version> is not in the cache yet, fetching it.`
-2. **Picks the list**, as described under [Options](#options).
-3. **Writes** `<namespace>/<feature_name>@<version>` to that list in the product's `pyproject.toml`, in the namespace spelling the product already uses (`splent-io` or `splent_io`). Any other declaration of the feature, another version, spelling or list, is replaced together with its symlink. A new version takes the old one's place in a list that already declares the feature, so it stays next to its neighbours and the comment above them (CLI 1.45 and later; before, it went to the end of the list); a list the feature is new to gets it at the end.
-4. **Records the PyPI name** in `[tool.splent.distributions]` when the version was published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own), so the production image knows what to install. A feature published under its own name writes nothing there.
-   ```toml
-   [tool.splent.distributions]
-   splent_feature_notes = "splent-feature-notes-alice"
-   ```
-5. **Links** `<product>/features/<namespace>/<feature_name>@<version>` to the cached copy.
-6. **Records** the feature in `splent.manifest.json` as `declared`, mode `pinned`.
-7. **Reinstalls** it with `pip install -e` in the web container, which reloads Flask. pip runs as the image's user, root in a development image, since the image's site-packages are root's, and writes the egg-info into the snapshot. Every file root then owns under the feature's link is given to the uid and gid that own the workspace, so you can still release the feature or remove the snapshot. A workspace that root owns is left as it is, and a failure only warns.
+```bash
+splent feature:attach splent-io/splent_feature_fake_users v0.3.1 --dev
+```
 
-Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended.
+`--dev` declares it in `features_dev` and `--prod` in `features_prod`. Without either, the `env` of the release's contract decides, and says so.
 
-A product that keeps a deploy bundle gets `deploy/`, `splent.contracts.json` and `docker/spl/` written again for the new pin, see [After a pin changes](/cli/product/build#after-a-pin-changes).
+```
+  scope    contract declares env=dev → features_dev
+  fake_users@v0.3.1 attached (dev only)
+```
 
-`feature:release --attach` and `feature:install --pinned` attach the same way. [`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) drop the `[tool.splent.distributions]` entry.
+---
 
-## Special cases
+## Attaching a release with a PyPI name of its own
 
-- **No such version on the forge.** It prints `<feature> has no version <version> on the forge, so there is nothing to attach.`, suggests `splent feature:versions <feature>` and exits 1 before writing anything.
-- **Already attached at that version and list.** It prints `<short>@<version> already in <list>.` and changes no declaration.
-- **An edit that cannot be made exactly.** It writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
+A release published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) keeps its import name in the pin. The PyPI name goes to `[tool.splent.distributions]`, so the production image knows what to install.
+
+```toml
+[tool.splent.distributions]
+splent_feature_notes = "splent-feature-notes-alice"
+```
+
+```
+  pypi     notes is published on PyPI as splent-feature-notes-alice
+```
+
+[`feature:detach`](/cli/feature/detach) and [`feature:remove`](/cli/feature/remove) drop the entry again.
+
+---
+
+## Advanced
+
+{: .note }
+> A product that keeps a deploy bundle gets it written again for the new pin. See [After a pin changes](/cli/product/build#after-a-pin-changes).
+
+{: .note }
+> `feature:release --attach` and `feature:install --pinned` attach the same way.
+
+---
+
+## Reference
+
+### Arguments and options
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_IDENTIFIER` | `<namespace>/<feature>`, or `<feature>` for `splent-io` |
+| `VERSION` | The release tag, such as `v1.2.0` |
+| `--dev` | Declare it in `features_dev` |
+| `--prod` | Declare it in `features_prod` |
+
+### What changes
+
+| Where | Change |
+|-------|--------|
+| `.splent_cache/features/<ns>/<feature>@<version>/` | The release, cloned from its tag when missing |
+| `pyproject.toml` | `<namespace>/<feature>@<version>`, in the namespace spelling the product already uses |
+| `[tool.splent.distributions]` | The PyPI name, only when it differs from the feature's |
+| `features/<ns>/<feature>@<version>` | A relative symlink to the cached copy |
+| `splent.manifest.json` | The feature as `declared`, mode `pinned` |
+| Web container | `pip install -e` from the snapshot, then Flask reloads |
+| `.forgejo/workflows/` | Rewritten for the new pin, when SPLENT wrote it and nobody edited it |
+
+### Messages
+
+| Message | Exit | What to do |
+|---------|------|------------|
+| `<feature> has no version <version> on the forge` | 1 | Run `splent feature:versions <feature>` to see the tags |
+| `<feature>@<version> could not be fetched` | 1 | Check your access to the forge |
+| `<short>@<version> already in <list>.` | 0 | Nothing to do |
+| `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
+| `web container ... is not running; skipping hot reinstall.` | 0 | Start the product with `product:up` |
+| `pip install of '<feature>' failed in web container` | 1 | Read pip's error printed under it |
+
+---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)).
-- The version in `.splent_cache`, or tagged on the forge so it can be cloned.
+- The version in `.splent_cache`, or tagged on the forge.
+
+---
 
 ## See also
 
-- [`feature:add`](/cli/feature/add). Add the editable copy instead
-- [`feature:detach`](/cli/feature/detach). Undo this command
-- [`feature:status`](/cli/feature/status). Check the feature's state
-- [`product:resolve`](/cli/product/resolve). Install every declared feature
+- [`feature:add`](/cli/feature/add) adds the editable copy instead.
+- [`feature:detach`](/cli/feature/detach) undoes this command.
+- [`feature:versions`](/cli/feature/versions) lists the releases you can attach.
+- [`product:resolve`](/cli/product/resolve) installs every declared feature.

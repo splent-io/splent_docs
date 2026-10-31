@@ -10,7 +10,19 @@ nav_order: 4
 # feature:add
 {: .no_toc }
 
-Links a feature you are developing, the editable copy at the workspace root, into the selected product. It declares the feature in the product's `pyproject.toml`, links it under `features/` and installs it in the running web container, so the app picks it up without a restart or a `product:derive`.
+## Introduction
+
+`feature:add` puts a feature you are developing into the selected product. The product links to the editable copy at the workspace root, so every edit you make there is what the app runs. Use it right after [`feature:create`](/cli/feature/create).
+
+```bash
+splent feature:add splent-io/splent_feature_notes
+```
+
+```
+  notes added to features
+    reinstalling in web container...
+  done.
+```
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 300" role="img" aria-labelledby="fadd-fig-title">
@@ -53,58 +65,90 @@ Links a feature you are developing, the editable copy at the workspace root, int
 <figcaption>The product links to the copy at the workspace root, so every edit you make there is what the app runs.</figcaption>
 </figure>
 
+The feature is declared in the product's `pyproject.toml`, linked under `features/` and reinstalled in the running web container. Flask reloads, so you need no restart and no `product:derive`.
+
+Only the entry this command writes changes in `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were.
+
 ---
 
-## Example
+## Adding a feature for one environment
 
 ```bash
-splent feature:add splent-io/splent_feature_dashboard
+splent feature:add splent-io/splent_feature_notes --dev
 ```
 
-A feature whose contract declares `env = "dev"` goes to `features_dev` on its own.
+`--dev` declares it in `features_dev` and `--prod` in `features_prod`.
+
+Without either, the `env` of the feature's contract decides, and says so.
 
 ```
-$ splent feature:add drorganvidez/fake_users
   scope    contract declares env=dev → features_dev
   fake_users added to features_dev (dev only)
-  done.
 ```
 
-## Options
+A feature whose contract sets no `env` keeps the lists it is already in. A new one goes to `features`, for every environment.
+
+---
+
+## Turning a pinned feature into an editable one
+
+```bash
+splent feature:add splent-io/splent_feature_notes
+```
+
+When the product pins a release, such as `splent-io/splent_feature_notes@v1.2.0`, the pin is replaced by the editable entry. Its symlink and manifest entry go with it.
+
+```
+  replacing splent-io/splent_feature_notes@v1.2.0 in features
+  notes added to features
+```
+
+[`feature:unlock`](/cli/feature/unlock) does the same, and makes the working copy for you from the pinned release.
+
+---
+
+## Reference
+
+### Options
 
 | Option | Description |
 |--------|-------------|
-| `--dev` | Declare it in `features_dev`, for development only. |
-| `--prod` | Declare it in `features_prod`, for production only. |
+| `--dev` | Declare it in `features_dev` |
+| `--prod` | Declare it in `features_prod` |
 
-Without either, `[tool.splent.contract].env` in the feature's `pyproject.toml` decides when it is set. Otherwise a feature the product already declares keeps the list or lists it is in, and a new one goes to `features`, for every environment.
+### What changes
+
+| Where | Change |
+|-------|--------|
+| `pyproject.toml` | `<namespace>/<feature>` in the chosen list, in the namespace spelling the product already uses (`splent-io` or `splent_io`) |
+| `features/<namespace>/<feature>` | A relative symlink to `<workspace>/<feature>/` |
+| `splent.manifest.json` | The feature as `declared`, mode `editable` |
+| Web container | `pip install -e`, then a touch of the app's `__init__.py` so Flask reloads |
+| `.forgejo/workflows/` | Rewritten for the new feature, when SPLENT wrote it and nobody edited it |
+
+### Messages
+
+| Message | Exit | What to do |
+|---------|------|------------|
+| `Invalid format. Use: <namespace>/<feature_name>` | 1 | Pass the namespace too |
+| `<feature> not found at workspace root.` | 1 | Create it with `feature:create`, or clone it with `feature:clone` |
+| `<short> already in <list>.` | 0 | Nothing to do |
+| `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
+| `web container ... is not running; skipping hot reinstall.` | 0 | Start the product with `product:up` |
+| `pip install of '<feature>' failed in web container` | 1 | Read pip's error printed under it |
 
 ---
-
-## What it does
-
-1. Checks that the feature exists at the workspace root, `<workspace>/<feature_name>/`.
-2. Picks the list, as described under [Options](#options).
-3. Writes `<namespace>/<feature_name>` to that list in the product's `pyproject.toml`, in the namespace spelling the product already uses (`splent-io` or `splent_io`). Any other declaration of the feature, a pinned version or another list, is replaced together with its symlink and manifest entry.
-4. Links `<product>/features/<namespace>/<feature_name>` to the copy at the workspace root, with a relative symlink.
-5. Records the feature in `splent.manifest.json` as `declared`, mode `editable`.
-6. Reinstalls it with `pip install -e` in the web container, which reloads Flask.
-
-Only the entries this command changes are edited in the product's `pyproject.toml`. Comments, blank lines, key order and quote style stay as they were. The edited file is parsed again and compared with what was intended.
-
-## Special cases
-
-- **Already declared in that list.** It prints `<short> already in <list>.` and changes nothing.
-- **An edit that cannot be made exactly.** It writes nothing, prints `<path> was left as it was, because <reason>` and exits 1, before any symlink or manifest entry changes.
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`, see [`product:select`](/cli/product/select)).
-- The feature at the workspace root. Create it first with [`feature:create`](/cli/feature/create).
+- The feature at the workspace root, `<workspace>/<feature>/`.
+
+---
 
 ## See also
 
-- [`feature:attach`](/cli/feature/attach). Add a released version instead
-- [`feature:remove`](/cli/feature/remove). Undo this command
-- [`feature:status`](/cli/feature/status). Check the feature's state
-- [`product:resolve`](/cli/product/resolve). Recreate every symlink of the product
+- [`feature:attach`](/cli/feature/attach) adds a released version instead.
+- [`feature:remove`](/cli/feature/remove) undoes this command.
+- [`feature:install`](/cli/feature/install) finds the feature, adds it and migrates in one step.
+- [`product:resolve`](/cli/product/resolve) recreates every symlink of the product.
