@@ -10,47 +10,63 @@ nav_order: 11
 # feature:frontend:init
 {: .no_toc }
 
-Moves a feature in legacy mode to a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own: from then on the SPLENT toolchain builds its bundle from `frontend/package.json`, against the feature's own `node_modules`, instead of its `webpack.config.js` against the product's. With `--adopt-vendor`, the npm packages it vendored become exact npm dependencies, and the copies go.
+## Introduction
 
----
-
-## Example
+`feature:frontend:init` gives a legacy feature a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own. From then on the SPLENT toolchain builds its bundle, against the feature's own dependencies instead of the product's. You run it once per feature.
 
 ```bash
-splent feature:frontend:init my_feature
-splent feature:frontend:init my_feature --adopt-vendor
+splent feature:frontend:init charts
 ```
 
 ```
-  ✅ splent_feature_my_feature has frontend/ of its own.
-     entries       my_feature
-     dependency    chart.js 4.5.1
-     removed       src/splent_io/splent_feature_my_feature/assets/vendor/chart.js-4.5.1.umd.min.js
-     removed       src/splent_io/splent_feature_my_feature/assets/vendor/chart.js.LICENSE.md
+  ✅ splent_feature_charts has frontend/ of its own.
+     entries       charts
      removed       assets/js/webpack.config.js
 
-  Build it with: splent feature:compile my_feature
+  Build it with: splent feature:compile charts
 ```
 
-## Options
-
-| Option | Description |
-|--------|-------------|
-| `<feature>` | The feature, `my_feature`, `splent_feature_my_feature` or `splent-io/splent_feature_my_feature`, in its working copy at the workspace root. |
-| `--adopt-vendor` | Make the npm packages vendored in `assets/vendor` exact `dependencies`, remove the vendored copies, and drop the `resolve.alias` and `resolve.modules` entries that pointed at them. |
+Build it, check the pages that load the bundle, and commit `frontend/` (without `node_modules`) with the rest of the changes.
 
 ---
 
-## What it does
+## What it writes
 
-1. **Reads the legacy config**, `assets/js/webpack.config.js`, in the toolchain image, since a config is code. Its entry and its `output.filename` become `splent.entries` under the bundle name the templates load (`output.filename: "my_feature.bundle.js"` is the entry `my_feature`), and `output.module` makes it a `module` entry. Without a config, the entry is `assets/js/scripts.js` when the feature has one, and none otherwise.
-2. **With `--adopt-vendor`, adopts what is vendored.** Each folder of `assets/vendor/npm` (`assets/vendor/npm/@scope/name` too) is a package by its own `package.json`, at its version. A single file an alias points at, such as `chart.js/auto$` → `assets/vendor/chart.js-4.5.1.umd.min.js`, is the package the alias names (`chart.js`) at the version in the file's name, and the licence files beside it named after the package (`chart.js.LICENSE.md`) go with it. The licence texts are not lost: a release writes those of every package the bundle ships into `assets/meta/third_party.json`.
-3. **Writes `frontend/`**: `package.json`, with the feature's licence from `[project].license` and the toolchain's `engines`, and `.npmrc`. A `resolve.fallback` the config set goes to `frontend/webpack.extra.js`.
-4. **Rewrites `.gitignore` and `MANIFEST.in`** with their `frontend/` variants, as [`feature:sync-template`](/cli/feature/sync-template) would: `assets/meta` is ignored like `assets/dist`, no `.map` ships, and the sdist carries `frontend/package.json` and the lock.
-5. **Installs the dependencies** with npm in the toolchain (`--save-exact --ignore-scripts`), which writes `frontend/package-lock.json`.
-6. **Removes the legacy config** once everything it set has moved. Anything else, a plugin, a rule, an alias it could not adopt, keeps it in place, unused, and the command lists it, for you to carry over to `frontend/webpack.extra.js` before deleting the file.
+| File | Content |
+|------|---------|
+| `frontend/package.json` | The entries of the old config, the feature's licence and the toolchain's `engines` |
+| `frontend/.npmrc` | `save-exact`, `ignore-scripts` and `engine-strict` |
+| `frontend/webpack.extra.js` | Only when the old config set a `resolve.fallback` |
+| `frontend/package-lock.json` | Only when there are dependencies |
+| `.gitignore`, `MANIFEST.in` | Their `frontend/` variants, as [`feature:sync-template`](/cli/feature/sync-template) writes them |
 
-A file of `assets/vendor` that is not an npm package stays, and the command says so. A library with no npm package of its own, a prebuilt file the feature serves as it is, can come from npm and be copied into `assets/dist` by `webpack.extra.js`:
+The entries keep the bundle names your templates load, so `charts.bundle.js` is the entry `charts`. Without a config, the entry is `assets/js/scripts.js` when it exists.
+
+---
+
+## Adopting the libraries you vendored
+
+```bash
+splent feature:frontend:init charts --adopt-vendor
+```
+
+```
+     dependency    chart.js 4.5.1
+     removed       src/splent_io/splent_feature_charts/assets/vendor/chart.js-4.5.1.umd.min.js
+```
+
+`--adopt-vendor` turns the npm packages copied into `assets/vendor` into exact dependencies, installs them, and removes the copies. A folder of `assets/vendor/npm` is a package at the version of its `package.json`. A file an alias points at is the package the alias names, at the version in the file name.
+
+---
+
+## Carrying over what it could not move
+
+```
+     kept          assets/js/webpack.config.js, which the toolchain no longer reads. Carry these over to frontend/webpack.extra.js, then delete it:
+                   resolve.alias ui-lib
+```
+
+When the old config sets more, it stays and the command lists what is left. Move each item to `frontend/webpack.extra.js`, then delete the config. A prebuilt file you serve as it is can be copied from npm into `assets/dist`.
 
 ```js
 // frontend/webpack.extra.js
@@ -65,17 +81,32 @@ module.exports = {
 };
 ```
 
-`info: { minimized: true }` keeps the file byte for byte, and the package counts as shipped for its licence. A feature whose bundle is only such copies sets `"entries": {}`.
+`info: { minimized: true }` keeps the file byte for byte. A feature whose bundle is only such copies sets `"entries": {}`.
 
-Then build and check the pages that load the bundle, and commit `frontend/` (without `node_modules`), the removals and the two rewritten files.
+---
+
+## Reference
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_REF` | `charts`, `splent_feature_charts` or `splent-io/splent_feature_charts`, its working copy |
+| `--adopt-vendor` | Make the npm packages in `assets/vendor` exact dependencies, remove the copies, and drop the aliases and `resolve.modules` that pointed at them |
+
+| Message | What to do |
+|---------|------------|
+| `<name> already has frontend/package.json.` | Nothing to do |
+| `<ref> names a pinned version, which never changes.` | Name the feature without `@<version>` |
+| `The legacy entry <key> is not one file` | Write `splent.entries` by hand |
+| `npm install failed, and frontend/package.json is written` | Fix what npm reports, then run `splent feature:npm <name> install` |
+
+---
 
 ## Requirements
 
 - A working copy at the workspace root without `frontend/package.json`.
-- Docker, and the network for npm. The toolchain image is built on first use (see [The toolchain](/cli/feature/compile#the-toolchain)).
+- Docker, and the network for npm.
 
 ## See also
 
-- [`feature:compile`](/cli/feature/compile). Build it
-- [`feature:npm`](/cli/feature/npm). Add the dependencies it did not find vendored
-- [`feature:create --frontend`](/cli/feature/create#with---frontend). A new feature with `frontend/` from the start
+- [`feature:compile`](/cli/feature/compile) builds the bundle.
+- [`feature:npm`](/cli/feature/npm) adds the dependencies it did not find vendored.
