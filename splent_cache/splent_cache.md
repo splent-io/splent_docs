@@ -8,125 +8,74 @@ nav_order: 8
 
 # SPLENT Cache
 
-The local feature cache stores **pinned (versioned) features** as read-only snapshots. Editable features live at the **workspace root**, not in the cache.
+The cache at `.splent_cache/features/` holds pinned features as read-only snapshots, one per version. Editable features live at the workspace root instead. The cache makes a pinned feature the same on every machine, and fast to reuse.
+
+```bash
+splent cache:status
+```
 
 ---
 
-## What is the cache
-
-The cache is a directory at `.splent_cache/features/` inside the workspace. It holds **only versioned snapshots**, shallow clones of specific git tags. The cache is **read-only** (filesystem-enforced) and developers should never edit files there directly. Older workspaces may still hold entries with no version suffix. Those are legacy, nothing writes them any more, and `cache:status` reports them as `editable (cache)`.
+## What the cache holds
 
 ```
 .splent_cache/features/
 └── splent_io/
-    ├── splent_feature_notes@v1.0.0/   ← versioned snapshot (read-only)
-    ├── splent_feature_notes@v1.2.7/   ← versioned snapshot (read-only)
-    └── splent_feature_cache@v1.2.7/   ← versioned snapshot (read-only)
+    ├── splent_feature_notes@v1.0.0/   ← snapshot, read-only
+    ├── splent_feature_notes@v1.2.7/   ← snapshot, read-only
+    └── splent_feature_cache@v1.2.7/   ← snapshot, read-only
 ```
 
-Editable features live at the workspace root, alongside `splent_framework/` and `splent_cli/`.
+Each entry is a shallow clone of one git tag, with its write bits removed. Never edit files there. To change a pinned feature, unlock it with `splent feature:unlock <name>`, which copies it to the workspace root. [Editable and pinned features](/foundations/editable-and-pinned) covers every command that moves a feature between the two.
 
-```
-splent_workspace/
-├── splent_feature_notes/              ← editable (read-write, workspace root)
-├── splent_feature_reports/            ← editable (read-write, workspace root)
-├── splent_framework/
-├── splent_cli/
-├── sample_splent_app/
-└── .splent_cache/                     ← pinned only, read-only
-```
-
-Namespaces map to organisations on the forge (`splent-io` on [git.splent.io](https://git.splent.io/splent-io) for the official features), with `-` and `.` replaced by `_` on the filesystem.
-
-### Other things under `.splent_cache/`
-
-`features/` is not the only subdirectory. Two more hold derived data that the
-CLI can always rebuild.
-
-```
-.splent_cache/
-├── features/                              ← pinned feature snapshots (above)
-├── spls/
-│   └── sample_splent_spl@v4/              ← an SPL model fetched from UVLHub
-│       ├── metadata.toml
-│       └── sample_splent_spl.uvl
-└── marketplace/
-    └── index.json                         ← written by marketplace:index
-```
-
-- **`spls/<name>@<version>/`** (or `<name>@<DOI slug>/` when the pin records
-  no version, for example `sample_splent_spl@10.5281_zenodo.20837624`) holds a
-  UVL model downloaded by DOI with [`spl:fetch`](/cli/spl/fetch), or on demand
-  when a product that pins it is derived. It is consulted after the working
-  copy `splent_spl_<name>/` and before UVLHub. Deleting it costs one download.
-  See [SPL commands](/cli/spl) for the resolution order.
-- **`marketplace/index.json`** is the local marketplace index, written by
-  [`marketplace:index`](/cli/marketplace/index) and read first by
-  `feature:search` and `feature:info`.
-
-The `cache:*` commands below manage `features/` only. They never touch
-`spls/` or `marketplace/`.
+Namespaces map to organisations on the forge, with `-` and `.` written as `_`.
 
 ---
 
-## Two kinds of features
+## How products reach a snapshot
+{: #symlinks }
 
-**Editable** features have no version suffix in `pyproject.toml` (e.g. `splent-io/splent_feature_notes`). They live at the workspace root as full git clones on the `main` branch. You edit code, commit, and push directly. Changes are reflected immediately without re-installing.
-
-**Pinned** features have a version (e.g. `splent-io/splent_feature_notes@v1.2.7`). They are read-only shallow clones (`--depth 1`) of a specific git tag, stored in `.splent_cache/`. Their files lose their write bits after clone. The CLI keeps away from operations that would modify them. For example, `db:migrate` skips pinned features and tells you to run `feature:unlock`.
-
-There are two transitions between modes.
-- **Pinned → editable**. `splent feature:unlock <name>` (copies to workspace root, unlocks, updates symlink, triggers Flask reload)
-- **Editable → pinned**. `splent feature:release` + `splent feature:attach` (publishes, clones snapshot, locks)
-
-[Editable and pinned features](/foundations/editable-and-pinned) covers the two kinds in full, including every command that moves between them and the rules for production builds.
-
----
-
-## Symlinks
-
-Products reference features through relative symlinks in `{product}/features/{org}/`.
+Your product holds relative symlinks in `<product>/features/<org>/`, which [`product:resolve`](/cli/product/resolve) creates and updates.
 
 ```
-# Pinned → cache
+# Pinned, into the cache
 features/splent_io/splent_feature_notes@v1.2.7 → ../../../.splent_cache/features/splent_io/splent_feature_notes@v1.2.7
 
-# Editable → workspace root
+# Editable, at the workspace root
 features/splent_io/splent_feature_notes → ../../../splent_feature_notes
 ```
 
-`product:resolve` creates and updates these symlinks automatically. If a cache entry or workspace root directory is deleted without going through the CLI, the symlink becomes broken. Cache cleanup commands handle this automatically.
+Several versions of one feature can sit side by side, so two products can pin different ones. A feature can be editable for one product and pinned for another.
 
 ---
 
-## What problems it solves
+## Keeping the cache tidy
+{: #managing-the-cache }
 
-**Reproducibility.** A product that declares `splent_feature_notes@v1.2.7` will behave identically on every machine that has that snapshot, with no dependency on network availability or upstream changes.
-
-**Speed.** Features are cloned once and reused. Running `product:resolve` on a machine that already has the cache is near-instant.
-
-**Multiple versions coexisting.** You can have `@v1.0.0` and `@v1.2.7` of the same feature cached at the same time. Different products can reference different versions without conflict.
-
-**Decoupled development.** You can develop a feature in editable mode (workspace root) while another product in the same workspace uses a pinned release (cache) of the same feature.
-
-**Safety.** Developers cannot accidentally modify pinned features. The files of a pinned snapshot have their write bits removed (exec bits are kept, so scripts stay executable), and the CLI guards block mutation commands. Symlinks inside a feature are never followed when the CLI locks, unlocks or deletes it.
-
----
-
-## Managing the cache
-
-The CLI provides a dedicated set of commands for inspecting and maintaining the cache. See the [Cache CLI reference](/cli/cache) for the full list.
-
-| Command | Description |
-|---------|-------------|
-| `cache:status` | Overview of all entries (pinned in cache + editable at workspace root) |
+| Command | Shows or does |
+|---------|---------------|
+| `cache:status` | Every entry, pinned in the cache and editable at the workspace root |
 | `cache:size` | Disk usage per namespace and entry |
-| `cache:versions` | All cached versions of a specific feature |
-| `cache:usage` | Which products reference each feature |
-| `cache:orphans` | Cache entries not referenced by any product |
-| `cache:outdated` | Products using an older version than what is cached |
-| `cache:prune` | Delete orphaned entries and clean broken symlinks |
-| `cache:clear` | Full or partial cache wipe (by namespace, by feature) |
+| `cache:versions` | The cached versions of one feature |
+| `cache:usage` | Which products use each feature |
+| `cache:orphans` | Entries no product uses |
+| `cache:outdated` | Products on an older version than one in the cache |
+| `cache:prune` | Deletes orphaned entries and cleans broken symlinks |
+| `cache:clear` | Wipes the cache, whole or by namespace or feature |
 
 {: .note }
-`cache:prune` is the safe option. It removes only what no product uses. `cache:clear` is the nuclear option.
+> `cache:prune` is the safe option, since it removes only what no product uses. See the [Cache CLI reference](/cli/cache).
+
+---
+
+## Other folders under `.splent_cache/`
+{: #other-things-under-splent_cache }
+
+```
+.splent_cache/
+├── features/                    ← pinned feature snapshots
+├── spls/sample_splent_spl@v4/   ← a model fetched from UVLHub
+└── marketplace/index.json       ← written by marketplace:index
+```
+
+`spls/` holds the [UVL models](/foundations/sources-of-truth/uvl#location) fetched by DOI, and `marketplace/index.json` the local [marketplace index](/marketplace/installing). Both are rebuilt on demand, and the `cache:*` commands never touch them.
