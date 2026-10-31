@@ -10,37 +10,61 @@ nav_order: 4
 # spl:features
 {: .no_toc }
 
-Lists every feature of an SPL's UVL model, sorted, with the root marked `(root)`. Use it to see what a line offers before configuring a product from it. The model is resolved as described in [Where a model lives](/cli/spl#where-a-model-lives). It runs in **detached mode** (no product selected).
+## Introduction
+
+`spl:features` lists every feature of a product line's model, sorted, with the root marked. Use it to see what a line offers before you configure a product from it.
+
+```bash
+splent spl:features sample_splent_spl
+```
+
+```
+SPL features
+SPL      : sample_splent_spl
+UVL      : /workspace/.splent_cache/spls/sample_splent_spl@v4/sample_splent_spl.uvl
+Features : 17
+
+- admin
+- auth
+- confirmemail
+- mail
+- mailhog
+- nginx
+- phpmyadmin
+- profile
+- public
+- redis
+- reset
+- sample_splent_spl  (root)
+- session_filesystem
+- session_redis
+- session_type
+- settings
+- theme
+```
+
+The model is read from the working copy, else the cache, else downloaded from UVLHub, as [Where a model lives](/cli/spl#where-a-model-lives) explains.
 
 ---
 
-## Example
+## Leaving out the root
 
-```
-$ splent spl:features my_spl
-
-SPL features
-SPL      : my_spl
-UVL      : /workspace/.splent_cache/spls/my_spl@<version>/my_spl.uvl
-Features : <n>
-
-- cache
-- followers
-- landing
-...
-- my_spl  (root)
-- notes
-- reports
-...
+```bash
+splent spl:features sample_splent_spl --no-root
 ```
 
-## Options
+The root is the line itself, not a feature you select. `--no-root` drops it from the list. The `Features` count still includes it.
 
-| Option | Description |
-|--------|-------------|
-| `--no-root` | Do not print the root feature. |
+---
+
+## Requirements
+
+- Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
+- `flamapy`, to parse the model. The CLI container has it. Elsewhere, `pip install splent_cli[uvl]`.
+
+---
 
 ## See also
 
-- [`spl:info`](/cli/spl/info) shows where the model lives.
 - [`spl:deps`](/cli/spl/deps) shows what a feature requires.
+- [`spl:info`](/cli/spl/info) shows where the model lives.

@@ -10,28 +10,29 @@ nav_order: 13
 # SPL commands
 {: .no_toc }
 
-Commands to create, query and maintain Software Product Line definitions and the UVL variability model each one carries.
+An SPL is your product line, and its UVL model says which features exist and how they combine. These commands create a model, grow it, query it, and publish it so your products can pin it by DOI.
 
 | Command | Description |
 |---------|-------------|
-| [spl:create](/cli/spl/create) | Start a new SPL model at `splent_spl_<name>/` |
+| [spl:create](/cli/spl/create) | Start a new model in its own working copy |
 | [spl:list](/cli/spl/list) | List the models this workspace knows |
 | [spl:info](/cli/spl/info) | Show where one model lives and what points at it |
-| [spl:features](/cli/spl/features) | List features in an SPL |
-| [spl:add-feature](/cli/spl/add-feature) | Add a feature with auto-detected constraints |
+| [spl:features](/cli/spl/features) | List the features of a model |
+| [spl:add-feature](/cli/spl/add-feature) | Add a feature, with the constraints its code implies |
 | [spl:remove-feature](/cli/spl/remove-feature) | Remove a feature and the constraints naming it |
-| [spl:add-constraints](/cli/spl/add-constraints) | Add missing constraints interactively |
-| [spl:deps](/cli/spl/deps) | Show feature dependencies |
-| [spl:configurations](/cli/spl/configurations) | Enumerate and count valid configurations |
-| [spl:compare](/cli/spl/compare) | Compare two products by feature set |
+| [spl:add-constraints](/cli/spl/add-constraints) | Add the constraints the code needs and the model lacks |
+| [spl:deps](/cli/spl/deps) | Show what a feature requires, or what requires it |
+| [spl:configurations](/cli/spl/configurations) | Count and list the valid configurations |
+| [spl:compare](/cli/spl/compare) | Compare two products by their features |
 | [spl:fetch](/cli/spl/fetch) | Download a model from UVLHub by DOI |
 | [spl:publish](/cli/spl/publish) | Publish a model through the marketplace |
-| [spl:pin](/cli/spl/pin) | Record the model DOI in the active product |
+| [spl:pin](/cli/spl/pin) | Record the model's DOI in the active product |
 | [spl:outdated](/cli/spl/outdated) | Report products pinned to an older model |
 
 ---
 
 ## Where a model lives
+{: #where-a-model-lives }
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 196" role="img" aria-labelledby="spl-fig-title">
@@ -67,21 +68,30 @@ Commands to create, query and maintain Software Product Line definitions and the
 <figcaption>The working copy always wins. The cache and UVLHub serve the published versions products pin.</figcaption>
 </figure>
 
-1. **The working copy**, `splent_spl_<name>/`, your own repository, like `splent_feature_<name>/` for a feature. You edit the model here, and a model never published lives only here. Nothing overwrites it.
-2. **The cache**, `.splent_cache/spls/<name>@<version or DOI>/`, like `.splent_cache/features/<org>/<feature>@<version>`. Deleting it costs one download. The leaf is keyed on the version when the pin records one, on the DOI when it records only that, and on the bare name (`.splent_cache/spls/<name>/`) when neither is known, so two products pinning two versions never share a directory.
-3. **UVLHub, by DOI.** What comes down is written into the cache, so every later resolution works offline.
+Every `spl:*` command, and every product derivation, looks for a model in this order.
 
-A name alone cannot be downloaded, so the product records the DOI in its `pyproject.toml` under `[tool.splent.spl_model]` (see [`spl:pin`](/cli/spl/pin)). Deriving a product then needs its own repository and UVLHub, never the marketplace.
+| Place | Path | What it is |
+|-------|------|------------|
+| Working copy | `splent_spl_<name>/` | Your own repository, where you edit the model. Nothing overwrites it |
+| Cache | `.splent_cache/spls/<name>@<version>/` | A downloaded release. Deleting it costs one download |
+| UVLHub | by DOI | Where published models live. A download lands in the cache |
 
-The CLI ships one pin of its own, for `sample_splent_spl`, the line every tutorial derives from. That is why a fresh workspace's [`spl:list`](/cli/spl/list) shows it as `not fetched` and why `splent spl:fetch sample_splent_spl` works at once. Any product, working copy or cache entry that records something else for that name wins over it.
+A trailing `_spl` is dropped from the working copy's directory, so `my_spl` lives in `splent_spl_my/`. A clone named `splent_spl_my_spl/` is found too.
+
+A cache entry is keyed on the version the pin records, else on the DOI (`my_spl@10.5281_zenodo.10000003/`), else on the bare name. Two products pinning two versions never share a directory.
+
+A name alone cannot be downloaded, so each product records the DOI in its `pyproject.toml` with [`spl:pin`](/cli/spl/pin). Deriving a product then needs only its repository and UVLHub.
+
+{: .note }
+> The CLI ships a pin for `sample_splent_spl`, the line the tutorials use, so `splent spl:fetch sample_splent_spl` works in a fresh workspace. Any product, working copy or cache entry that records something else for that name wins over it.
 
 ---
 
 ## Reading and writing
 
-| Direction | Goes through | You need |
-|-----------|--------------|----------|
-| Reading, [`spl:fetch`](/cli/spl/fetch) | UVLHub directly, by DOI | Nothing, no account |
-| Writing, [`spl:publish`](/cli/spl/publish) | The marketplace, which holds the only UVLHub key | [`splent login`](/cli/marketplace/login) |
+| To | Use | You need |
+|----|-----|----------|
+| Read a model | [`spl:fetch`](/cli/spl/fetch), straight from UVLHub | Nothing, no account |
+| Publish a model | [`spl:publish`](/cli/spl/publish), through the marketplace | [`splent login`](/cli/marketplace/login) |
 
-You never generate a UVLHub API key.
+The marketplace holds the only UVLHub key, so you never create one.
