@@ -145,7 +145,7 @@ The last line becomes `✅ Contract written to pyproject.toml.` An up-to-date co
 
 A write replaces only what the scan infers. It keeps `description`, `env`, `category`, `tags`, the hand-kept lists below, your comments inside the contract's tables, and every section the contract does not own, such as `[tool.splent.config]`.
 
-An entry of `requires.features` the code no longer shows goes on the next write, unless `requires.features_manual` lists it.
+An entry of `requires.features` the code does not use goes on the next write, unless `requires.features_manual` lists it.
 
 ---
 
@@ -243,9 +243,6 @@ When your feature calls an API another feature added in a given release, write a
      requires.features: 'notes>=soon' carries '>=soon', which is not a PEP 440 version specifier such as >=1.20.0
      Write a short name with an optional PEP 440 specifier, such as "notes>=1.20.0".
 ```
-
-{: .warning }
-> A specifier needs CLI 1.36.0 or later wherever the feature is read: the workspaces that install it, the marketplace's index builder and the `splent_cli` pin under `[tool.splent.runtime]` of the products that use it.
 
 ---
 
