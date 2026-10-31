@@ -20,51 +20,28 @@ nav_order: 4
 
 ## Introduction
 
-`feature:refine` turns a feature into a refiner of another one, through an interactive wizard. You pick the base and its extension points, and the wizard declares the refinement, scaffolds the code and adds the refiner to your product. Before you write a refiner, check whether filling the base's hook slots is enough (see [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose)).
+`feature:refine` turns a feature into a refiner of another one, through an interactive wizard. You pick the base and its extension points, and the wizard declares the refinement, scaffolds the code and adds the refiner to your product. Check first whether filling the base's hook slots is enough (see [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose)).
 
 ```bash
 splent feature:refine splent_feature_notes_tags
 ```
 
 ```
-  Updating editable feature contracts...
-
-  feature:refine
-  ────────────────────────────────────────────────────────
-
   Step 1: Which feature do you want to refine?
 
     1. notes
        1 service(s), 1 model(s), 3 template(s), 1 hook(s), routes
 
   Select: 1
-
-  Refining: notes
-
-  Step 2: What do you want to do?
-
-  Models (extend with mixins)
-
-  Available models to extend:
-    1. Notes
-    0. (none)
-
+  ...
   Select models to extend (space-separated numbers, or 0 for none) [0]: 1
     mixin: Notes <- NotesTagsMixin
-  ...
-
-  Step 3: Review
   ...
   Write to pyproject.toml and scaffold code? [Y/n]: y
   pyproject.toml updated.
   scaffolded: models.py <- NotesTagsMixin
   scaffolded: __init__.py
-  cleaned:    signals.py
-  cleaned:    config.py
-  kept:       migrations/env.py (the framework migrates the columns the mixin injects)
-  contract updated.
   ...
-
   done.
 ```
 
@@ -142,9 +119,7 @@ splent feature:refine splent_feature_notes_tags
 ## Choosing the base and its points
 {: #choosing-the-base }
 
-At `Select`, type the number of a listed feature or its name (`notes` or `splent_feature_notes`). The wizard refreshes the contracts of your editable features first, so the list is current.
-
-Then it asks about each kind of point. Type the numbers separated by spaces, or `0` for none.
+Answer `Select` with a number or a name (`notes` or `splent_feature_notes`). Then answer each kind of point with numbers separated by spaces, or `0` for none. The contracts of your editable features are refreshed first.
 
 | Point | What the refiner does |
 |-------|-----------------------|
@@ -155,14 +130,14 @@ Then it asks about each kind of point. Type the numbers separated by spaces, or 
 | Hooks the base registers | Overrides them with `replace_template_hook` |
 | Routes | Adds them to the base's blueprint (yes or no) |
 
-A refiner is never offered as a base, since chains of refiners are not supported. Naming one tells you which base to refine instead.
+A refiner is never offered as a base, since chains of refiners are not supported.
 
 ---
 
 ## Sharing a base with other refiners
 {: #other-refiners-of-the-base }
 
-When other features of your product already refine the base, the wizard lists what each one claims.
+When other refiners of the base are in your product, the wizard lists what each one claims.
 
 ```
   Refining: shop
@@ -174,14 +149,7 @@ When other features of your product already refine the base, the wizard lists wh
       extends model Item, adding created_by
 ```
 
-A target another refiner holds is marked and cannot be chosen.
-
-```
-  Available templates to override:
-    1. shop/list.html  (taken by sales)
-    2. shop/detail.html
-    0. (none)
-```
+A taken target is marked `(taken by <refiner>)` and cannot be chosen.
 
 | Target | Taken when |
 |--------|------------|
@@ -189,14 +157,14 @@ A target another refiner holds is marked and cannot be chosen.
 | A hook | Another refiner of the same base overrides it |
 | A model | Never. It shows who else extends it |
 
-Two refiners of one model must still add attributes with different names. [`product:validate`](/cli/product/validate#phase-4-refinement) checks that.
+Two refiners of one model must add attributes with different names, which [`product:validate`](/cli/product/validate#phase-4-refinement) checks.
 
 ---
 
 ## What it writes
 {: #what-it-generates }
 
-The refinement goes into the refiner's `pyproject.toml`. The old file is backed up, and the new one must parse before it is written.
+The refinement goes into the refiner's `pyproject.toml`, after a backup.
 
 ```toml
 [tool.splent.refinement]
@@ -209,53 +177,29 @@ models = [{ target = "Notes", mixin = "NotesTagsMixin" }]
 services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 ```
 
-And it scaffolds the code.
-
-```python
-# __init__.py
-from splent_framework.blueprints.base_blueprint import create_blueprint
-from splent_framework.refinement import refine_model, refine_service
-
-from .models import NotesTagsMixin
-from .services import NotesServiceWithTags
-
-notes_tags_bp = create_blueprint(__name__)
-
-
-def init_feature(app):
-    refine_model("Notes", NotesTagsMixin)
-    refine_service(app, "NotesService", NotesServiceWithTags)
-
-
-def inject_context_vars(app):
-    return {}
-```
+Then it scaffolds the code.
 
 | File | What you get |
 |------|--------------|
 | `models.py` | The mixin classes, instead of the scaffold's `db.Model` |
-| `services.py` | The replacement classes. `repositories.py` becomes a comment, since a refiner uses the base's repository |
-| `__init__.py` | The `refine_model()` and `refine_service()` calls |
-| `hooks.py` | One stub per slot you fill (`register_template_hook`) or hook you override (`replace_template_hook`). Each stub takes `*args, **kwargs` |
-| `templates/hooks/<slot>.html` | One per stub, the slot's dots turned into underscores. It holds a comment, so pages that open the slot render. Put the markup there |
-| `routes_<refiner>.py` | When you add routes, one sample view on the base blueprint. It imports only that blueprint, because the framework imports the module right before the base registers it |
-| `config.py`, `signals.py` | A one-line comment, while they are still the scaffold. Your code is kept |
-| `migrations/env.py` | Untouched. The framework already migrates the columns the mixins inject |
+| `services.py` | The replacement classes. `repositories.py` becomes a comment |
+| `__init__.py` | The blueprint, `refine_model()` and `refine_service()` in `init_feature`, and `inject_context_vars` |
+| `hooks.py` | One `*args, **kwargs` stub per slot you fill (`register_template_hook`) or hook you override (`replace_template_hook`) |
+| `templates/hooks/<slot>.html` | One per stub, dots turned into underscores. Put the markup there |
+| `routes_<refiner>.py` | A sample view on the base blueprint. Import only that blueprint at module level |
+| `config.py`, `signals.py` | A one-line comment, unless they hold your code |
+| `migrations/env.py` | Untouched. The framework migrates the injected columns |
 
-Then the wizard updates the refiner's contract and adds it to your product with [`feature:add`](/cli/feature/add).
-
-Class names join the target with the refiner's name, minus the base's prefix. `notes_tags` refining `notes` gets `NotesTagsMixin` and `NotesServiceWithTags`.
+Class names join the target with the refiner's name minus the base's, so `notes_tags` gets `NotesTagsMixin` and `NotesServiceWithTags`. Last, the wizard updates the refiner's contract and runs [`feature:add`](/cli/feature/add).
 
 ---
 
 ## Running it on code you already wrote
 
-The wizard overwrites `models.py`, `services.py`, `repositories.py`, `__init__.py` and `hooks.py` without asking only when the file is absent, holds only comments, `pass` or a docstring, or is still what `feature:create` wrote. So right after `feature:create` it asks nothing.
-
-Anything else gets `Overwrite it?`, which defaults to No. A kept file shows as `skipped:    <file> (kept)`.
+The wizard overwrites a code file without asking only when it is absent, holds only comments, `pass` or a docstring, or is still what `feature:create` wrote. Anything else gets `Overwrite it?`, which defaults to No.
 
 {: .warning }
-> A `hooks.py` that already calls `register_template_hook(` or `replace_template_hook(` at top level is kept as it is. Add the `replace_template_hook("<slot>", ...)` call of a new hook override yourself, or startup logs that the override is never applied.
+> A `hooks.py` that already registers hooks is kept. Add the `replace_template_hook("<slot>", ...)` call of a new override yourself, or startup warns that it is never applied.
 
 ---
 
@@ -271,27 +215,28 @@ Anything else gets `Overwrite it?`, which defaults to No. A kept file shows as `
 
 | Message | What to do |
 |---------|------------|
-| `<refiner> not found in workspace.` | Create it with `feature:create`, or check the name |
-| `<x> refines <refiner>, so <refiner> cannot refine another feature.` | A refined feature cannot become a refiner. Exits 1 |
-| `<refiner> is named after the product ...` | Rename it for what it does (see [Naming](/cli/feature/create#naming)). Exits 1 |
-| `Refinement already configured (refines: ...)` | Answer `Overwrite?` with yes to start again |
-| `No features with extensible points found in this product.` | Give the base a `[tool.splent.contract.extensible]` table. Exits 1 |
+| `<refiner> not found in workspace.` | Check the name |
+| `<x> refines <refiner>, so <refiner> cannot refine another feature.` | Pick another refiner |
+| `<refiner> is named after the product ...` | Rename it (see [Naming](/cli/feature/create#naming)) |
+| `Refinement already configured (refines: ...)` | Answer `Overwrite?` with yes |
+| `No features with extensible points found in this product.` | Declare `[tool.splent.contract.extensible]` in the base |
 | `Nothing selected. Aborting.` | Choose at least one point |
-| `Refusing to write pyproject.toml: the result is not valid TOML.` | Fix the refiner's `pyproject.toml` by hand. Exits 1 |
+| `Refusing to write pyproject.toml: the result is not valid TOML.` | Fix it by hand |
+
+All but `Refinement already configured` and `Nothing selected` exit 1.
 
 ---
 
 ## Requirements
 
 - A selected product (`SPLENT_APP`).
-- An editable refiner. The wizard looks for it at the workspace root, then through the product's `features/` links. A pinned one resolves to its read-only snapshot, so run [`feature:unlock`](/cli/feature/unlock) first.
+- An editable refiner, at the workspace root or behind the product's `features/` link. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one first.
 - A base with at least one extension point in `[tool.splent.contract.extensible]`.
 
 ---
 
 ## See also
 
-- [`feature:contract`](/cli/feature/contract) infers and updates feature contracts.
 - [`feature:xray`](/cli/feature/xray) maps composition and refinement.
 - [`product:validate`](/cli/product/validate#phase-4-refinement) checks that refiners do not collide.
 - [Tutorial 6, Extend with refinement](/tutorials/refinement) walks through it step by step.
