@@ -368,7 +368,7 @@ splent product:test --unit
 ```
 {: .e2e-cli data-e2e="t4-product-test"}
 
-It runs the unit tests of every feature that has some (auth, profile, session_redis, settings, theme and notes, since public and redis ship none) in one pass.
+It runs the unit tests of every feature that has some (auth, profile, public, redis, session_redis, settings, theme and notes) in one pass.
 
 ```
 ...
@@ -379,7 +379,7 @@ splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
 
 ============================== 3 passed in 0.03s ===============================
 
-✅ Test runs (feature × level): 6 passed.
+✅ Test runs (feature × level): 8 passed.
 
 ✅ All 1 product(s) passed.
 ```
