@@ -230,7 +230,7 @@ The `base_template.html` that `product:create` scaffolds defines 12 standard hoo
 
 The first six are the widget slots every application shell provides, listed with its blocks in [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides).
 
-The six menu slots are drawn only where the [menu registry](/framework/menus-and-shells#menu-entries) has nothing for the account, the sidebar and the account menu each on its own. Declare menu entries in the registry, not in these slots (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)).
+Where the [menu registry](/framework/menus-and-shells#menu-entries) has nothing for the account, the menu slots are the whole menu. Next to it, the sidebar draws `layout.anonymous_sidebar`, `layout.authenticated_sidebar` and `layout.sidebar.authenticated.items` for the features that register no entry, so no entry shows twice. Declare menu entries in the registry (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)).
 
 The public website has a shell and slots of its own, see [Theme system](/framework/theme-system#filling-the-public-shells-slots).
 

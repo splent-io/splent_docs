@@ -228,13 +228,17 @@ The table is read when the app starts, so restart after a change. A malformed ta
 ## Moving a shell from menu slots to the registry
 {: #from-menu-slots-to-the-registry }
 
-A shell that draws the menu slots, such as `layout.anonymous_sidebar`, shows entries features write as markup. A shell draws the registry or those slots, never both, or entries show twice.
+A shell that draws the menu slots, such as `layout.anonymous_sidebar`, shows entries features write as markup. A feature that registers its entries and still fills its slot would show each entry twice, so a shell that draws the registry reads its menu slots through `menu_slot(name)`, which leaves out the features that have entries.
 
 1. Each feature registers its entries and keeps its menu hooks for one minor version.
 2. Your product moves its shell to the registry in the change that pins those versions.
 3. The next minor of each feature drops its menu hooks.
 
-The scaffolded `base_template.html` draws the menu slots only where the registry has nothing for the account. Its other slots are not menus, see [What the application shell provides](#what-the-application-shell-provides).
+```html
+{% raw %}{% for hook in menu_slot("layout.sidebar.authenticated.items") %}{{ hook() | safe }}{% endfor %}{% endraw %}
+```
+
+The scaffolded `base_template.html` draws the registry and, after it, the menu slots of the features without entries. While the registry has nothing for the account, the menu slots are the whole menu. Its other slots are not menus, see [What the application shell provides](#what-the-application-shell-provides).
 
 ---
 
@@ -395,6 +399,7 @@ The headings ship translated in the framework's catalog. An entry with `roles` i
 | `menu_sections()` | `[{"key", "label", "entries"}]`, the sidebar's sections with something to show, in order. `label` is `""` for a section without a heading |
 | `user_menu()` | Every user menu entry the account sees |
 | `user_menu_sections()` | The user menu grouped by section, in the same shape |
+| `menu_slot(name)` | The callbacks of the slot `name` whose features register no menu entry |
 | `unknown_menu_keys(app=None, layout=None)` | The keys of the product's table that no entry has |
 | `parse_layout_menu(raw)` | The table checked and normalized, or `ValueError` |
 | `clear_menus()` | Empties both menus and restores the default sections, for tests |
@@ -411,7 +416,7 @@ Each entry is a dict with these keys.
 | `badge` | The badge value, or `None` |
 | `external` | `True` for an entry the shell opens in a new tab |
 
-`menu`, `menu_sections`, `user_menu`, `user_menu_sections`, `shell` and `csp_nonce` are globals of every template, next to the [others](/framework/template-system#summary-of-variables-available-in-every-template).
+`menu`, `menu_sections`, `menu_slot`, `user_menu`, `user_menu_sections`, `shell` and `csp_nonce` are globals of every template, next to the [others](/framework/template-system#summary-of-variables-available-in-every-template).
 
 ### Errors
 
