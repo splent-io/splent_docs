@@ -292,7 +292,7 @@ It creates `deploy/.env` from `deploy/.env.example`, generates a random `SECRET_
   deploying my_first_app (prod)...
 
   health   waiting for app to respond...
-  health   HTTP 200
+  health   ready
 
   URL: http://localhost:5591
   done.
