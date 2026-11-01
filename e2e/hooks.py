@@ -250,10 +250,10 @@ def t7_form_extra(ctx, snippet):  # "inside the <form>, right above the Cancel l
     return _insert(ctx, f"{NOTES_TPL}/create.html", snippet, ">Cancel</a>", after=False)
 
 
-# Step 3, Option A: overwrite y, then Tutorial 6's answers (6, 1, 1, Enter
+# Step 3, Option A: overwrite y, then Tutorial 6's answers (8, 1, 1, Enter
 # for templates), the hook slots 1 2 3 the docs show, Enter for hooks to
 # override and for routes, Y to write.
-T7_REFINE_ANSWERS = "y\n6\n1\n1\n\n1 2 3\n\n\nY\n"
+T7_REFINE_ANSWERS = "y\n8\n1\n1\n\n1 2 3\n\n\nY\n"
 
 
 def _tags_ui(ctx, present: bool) -> str | None:

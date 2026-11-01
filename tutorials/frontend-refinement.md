@@ -233,7 +233,7 @@ splent feature:refine splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t7-refine"}
 
-It first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**. It rewrites `[tool.splent.refinement]` and keeps your code. Give the same answers as in Tutorial 6 (`6` for notes, `1` for the `Notes` model, `1` for `NotesService`, **Enter** for templates) until the new question about hook slots.
+It first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**. It rewrites `[tool.splent.refinement]` and keeps your code. Give the same answers as in Tutorial 6 (`8` for notes, `1` for the `Notes` model, `1` for `NotesService`, **Enter** for templates) until the new question about hook slots.
 
 ```
   Hook slots (fill with register_template_hook)
