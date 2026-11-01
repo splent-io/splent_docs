@@ -144,9 +144,9 @@ def t5_dev_again(ctx, _res) -> str | None:
 
 # -- Tutorial 6 --------------------------------------------------------------
 
-# Step 2 describes the wizard's answers in prose: notes (6), model 1,
+# Step 2 describes the wizard's answers in prose: notes (8), model 1,
 # service 1, Enter for templates, hooks and routes, then Y to write.
-T6_REFINE_ANSWERS = "6\n1\n1\n\n\n\nY\n"
+T6_REFINE_ANSWERS = "8\n1\n1\n\n\n\nY\n"
 
 
 def _migration_ops(text: str, fn: str) -> list[str]:
