@@ -393,7 +393,7 @@ A contract may require `notes>=1.20.0` (see [Version floors in a contract](/cli/
 ### Phase 3. Dependencies
 {: #phase-3-dependencies }
 
-A feature that imports another without a UVL dependency on it is an error.
+A feature that imports another without a UVL dependency on it is an error. An import under a guard, or of a feature its contract lists as optional, is not (see [`check:deps`](/cli/check/deps)).
 
 ### Phase 4. Refinement
 {: #phase-4-refinement }

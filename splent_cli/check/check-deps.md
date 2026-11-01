@@ -49,7 +49,7 @@ It scans each feature of the model that your product has under `features/`. A fe
 | `UNDECLARED` | No UVL constraint between the two | Add `A => B` with [`spl:add-constraints`](/cli/spl/add-constraints), or remove the use |
 | `INVERTED` | The model says the opposite, `B => A` | Move the code to the feature that may depend on the other |
 
-A use that only works when the other feature is there, behind a tolerant import or a `has_endpoint` check, needs no constraint. List that feature in the contract's `requires.features_optional` and the use passes as `(optional: ...)`.
+An import under a `try` that tolerates `ImportError`, or under an `if` that asks whether the product has the feature, is no dependency, the same reading [`feature:release`](/cli/feature/release) gives it in the contract. Any other use that only works when the other feature is there, such as a `has_endpoint` check, needs no constraint either. List that feature in the contract's `requires.features_optional` and the use passes as `(optional: ...)`.
 
 ---
 
