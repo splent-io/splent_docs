@@ -281,10 +281,11 @@ splent product:deploy
 ```
 {: .e2e-cli data-e2e="t5-deploy" data-timeout="1800"}
 
-It creates `deploy/.env` from `deploy/.env.example`, generates a random `SECRET_KEY` and asks for the database passwords, each with a random suggestion, so pressing **Enter** twice is enough. Then it runs `docker compose up -d` in `deploy/` and waits for the app to answer.
+It creates `deploy/.env` from `deploy/.env.example`, generates a random `SECRET_KEY` and asks for the Redis and database passwords, each with a random suggestion, so pressing **Enter** three times is enough. Then it runs `docker compose up -d` in `deploy/` and waits for the app to answer.
 
 ```
   env      creating deploy/.env from deploy/.env.example
+  Value required for REDIS_PASSWORD [<random>]:
   secret   SECRET_KEY generated
   Value required for MARIADB_PASSWORD [<random>]:
   Value required for MARIADB_ROOT_PASSWORD [<random>]:
