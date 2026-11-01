@@ -130,6 +130,12 @@ splent release:resume splent_feature_notes --no-pypi
 
 ---
 
+## Resuming from a checkout in development
+
+When only your checkout has editable features, the command works from what `HEAD` holds, as [`product:release`](/cli/product/release#development-checkout) does.
+
+---
+
 ## Resuming in CI
 
 ```bash

@@ -160,6 +160,27 @@ Pass the version and the wizard does not ask. `--product` releases that product,
 
 ---
 
+## Releasing while you develop
+{: #development-checkout }
+
+A release is what is committed. So when your checkout lists features with no version and `HEAD` pins them all, you can release as usual.
+
+```bash
+splent product:release
+```
+
+```
+  checkout my_app has editable features, so this works from what HEAD holds (3f2a91c08b1d).
+```
+
+The release runs in a temporary workspace holding `HEAD`. Afterwards your checkout moves forward to the release commit and keeps your `pyproject.toml`, with the new version in it. Anything else you left uncommitted stays out of the release and stays in your checkout.
+
+If your checkout cannot move, because a file you changed is one the release changed too, it stays as it was and the release tells you what to run once it can.
+
+The release's tests run in your development stack, so they test what it loads, your working copies included. The CI tests the pinned releases.
+
+---
+
 ## Leaving a channel out
 
 ```bash
@@ -225,7 +246,7 @@ Two guards run first, before any credential is read, and a refusal leaves the pr
     splent feature:attach <feature> <version>
 ```
 
-This covers `features`, `features_dev` and `features_prod`. Release the feature and pin it with [`feature:attach`](/cli/feature/attach), or pin every editable one with [`feature:pin`](/cli/feature/pin).
+It refuses when `HEAD` has editable features too. When only your checkout has them, see [Releasing while you develop](#development-checkout). This covers `features`, `features_dev` and `features_prod`. Release the feature and pin it with [`feature:attach`](/cli/feature/attach), or pin every editable one with [`feature:pin`](/cli/feature/pin).
 
 ### A clone must be able to deploy
 {: #deployable-guard }
