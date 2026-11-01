@@ -274,6 +274,37 @@ A mirror is best effort. When its credentials are missing or its login or push f
 
 ---
 
+## Publishing to an official repository
+{: #official-repository }
+
+When your product's public home is not the forge, a release can reach it too.
+
+```toml
+[tool.splent.release.source_mirror]
+url = "https://github.com/org/repo"
+branches = ["main", "develop"]
+```
+
+The release moves those branches to the commit of its tag, pushes the tag and creates the release there, before it pushes the image. That way a version never reaches production before the page your app links to. `branches` is `main` when you leave it out.
+
+A branch only moves forward. The [channel gate](/cli/release#the-channel-gate) blocks the release when a branch there has commits your repository lacks, and says how to bring them in.
+
+```bash
+git fetch git@github.com:org/repo.git main
+git merge FETCH_HEAD
+```
+
+Use `git merge -s ours FETCH_HEAD` when your repository's tree is the one that stands.
+
+If that repository is down, leave it out and finish it later.
+
+```bash
+splent product:release --no-mirror
+splent release:resume product:<product>
+```
+
+---
+
 ## Reference
 
 ### Options
@@ -286,6 +317,7 @@ A mirror is best effort. When its credentials are missing or its login or push f
 | `--no-pypi` | Publish nothing to PyPI for this version. Asks you to confirm |
 | `--no-forge` | Push nothing to the forge. Asks you to confirm |
 | `--no-docker` | Build and push no image |
+| `--no-mirror` | Do not publish to the [official repository](#official-repository) now |
 | `--allow-unfinished` | Release even though the previous version never finished publishing |
 | `--wait` | Wait however long PyPI's new-project limit takes |
 
@@ -316,6 +348,8 @@ The image is the [build of `product:build`](/cli/product/build#docker-image), ma
 | `the image's build stage did not build` | Nothing was committed. Undo the bump in `pyproject.toml`, or release again |
 | `production Dockerfile not found` | Run `splent product:sync-template` |
 | `could not log into <registry>`, `the push to <registry> failed` | Fix its credentials, then run `release:resume` |
+| `mirror   blocked` | Follow what it says. Nothing has changed yet |
+| `<tag> on <url>` and `DIVERGED` | Fix what it names, then run `release:resume` |
 
 A push or fetch never waits for a password and gives up after 10 minutes.
 
