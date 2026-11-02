@@ -175,6 +175,8 @@ splent product:release
 
 The release runs in a temporary workspace holding `HEAD`. Afterwards your checkout moves forward to the release commit and keeps your `pyproject.toml`, with the new version in it. Anything else you left uncommitted stays out of the release and stays in your checkout.
 
+A setting in your `pyproject.toml` that `HEAD` does not have stays out too, and the release names it in a warning. Commit it if production needs it. Only the feature lists are expected to differ.
+
 If your checkout cannot move, because a file you changed is one the release changed too, it stays as it was and the release tells you what to run once it can.
 
 The release's tests run in your development stack, so they test what it loads, your working copies included. The CI tests the pinned releases.
