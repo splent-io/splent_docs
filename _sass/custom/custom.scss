@@ -1082,6 +1082,14 @@ figure.highlight:focus-within .copy-code-button,
 // `border-collapse: collapse` (the theme default) opts them out of the
 // rounded mask. Use `border-collapse: separate` and round only the corner
 // cells so the header no longer pokes past the rounded table corners.
+//
+// The theme also wraps each table in a box with its own small radius and a
+// shadow, which would draw a nearly square outline around the rounded table.
+.main-content .table-wrapper {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
 .main-content table {
   border-radius: 12px !important;
   border: 1px solid var(--border) !important;
