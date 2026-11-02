@@ -63,7 +63,7 @@ It walks the links from the first page and opens one page per route, at 1440, 10
 | A light box on a dark page | A large light background the dark theme did not reach |
 | Pictures that fail or fade away | An image that did not load, or a logo that disappears into its background |
 
-Disabled controls may be faint, and text over a picture or a gradient is not judged, because no single colour can be named behind it.
+Disabled controls and text marked `aria-hidden` may be faint, and text over a picture or a gradient is not judged, because no single colour can be named behind it. What is hidden from the eye for screen readers is not measured at all.
 
 ---
 
