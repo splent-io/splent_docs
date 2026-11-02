@@ -90,6 +90,8 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
+- **`product:ui-audit`** opens every page in a real browser, at five widths and in both themes, and fails on what leaves the screen, is cut off or covered, text too faint to read and pictures that fade away. `product:test` runs it when the product asks. See [`product:ui-audit`](/cli/product/ui-audit).
+- **A command's name has one colon.** `feature:hook-add`, `feature:hook-remove`, `feature:frontend-init` and `product:frontend-audit` replace the names with two, which keep working.
 - **SQL and XSS sinks.** A command reads a feature's sources for them, `product:validate` checks them in an eighth phase, and `feature:release` refuses a feature that has one.
 - **The product's storage** in one volume, migrated at start.
 - **`feature:contract`** reads the framework's `optional_module` and `optional_attr` as optional dependencies.
@@ -114,13 +116,13 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 - **`product:validate` checks the features' bundles** in a seventh phase. See [Phase 7. Frontend](/cli/product/validate#phase-7-frontend).
 - **`docker/frontend.lock.json`** records every bundle the image installs. See [`docker/frontend.lock.json`](/cli/product/build#dockerfrontendlockjson).
-- **`product:frontend:audit`** audits the bundles and writes their SBOM. See [`product:frontend:audit`](/cli/product/frontend-audit).
+- **`product:frontend-audit`** audits the bundles and writes their SBOM. See [`product:frontend-audit`](/cli/product/frontend-audit).
 - **`splent.licenseTexts`** gives a package its licence file. See [Licences and audit](/cli/feature/release#licences-and-audit).
 
 ### 1.46
 
 - **A feature's own JavaScript dependencies** in `frontend/`, built in the SPLENT toolchain image. See [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend).
-- **`feature:compile`, `feature:npm` and `feature:frontend:init`.** See [`feature:compile`](/cli/feature/compile), [`feature:npm`](/cli/feature/npm) and [`feature:frontend:init`](/cli/feature/frontend-init).
+- **`feature:compile`, `feature:npm` and `feature:frontend-init`.** See [`feature:compile`](/cli/feature/compile), [`feature:npm`](/cli/feature/npm) and [`feature:frontend-init`](/cli/feature/frontend-init).
 - **The release builds and gates the bundle**, its licences and its audit. See [Licences and audit](/cli/feature/release#licences-and-audit).
 
 ### 1.45

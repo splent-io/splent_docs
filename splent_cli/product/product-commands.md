@@ -81,7 +81,7 @@ splent feature:notes purge-drafts --older-than 30
 ## Adding a command to the product
 {: #how-a-product-contributes-commands }
 
-Your product declares its own commands the same way, in `<product>/src/<product>/commands.py`. Name them without a prefix.
+Your product declares its own commands the same way, in `<product>/src/<product>/commands.py`. Name them without a prefix and without a colon, with hyphens if you need them.
 
 ```python
 # my_shop/src/my_shop/commands.py

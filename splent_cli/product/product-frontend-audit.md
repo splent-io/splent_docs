@@ -1,13 +1,13 @@
 ---
 layout: default
-title: product:frontend:audit
+title: product:frontend-audit
 parent: Product Inspection
 grand_parent: SPLENT CLI
 permalink: /cli/product/frontend-audit
 nav_order: 11
 ---
 
-# product:frontend:audit
+# product:frontend-audit
 {: .no_toc }
 
 ## Table of contents
@@ -20,10 +20,10 @@ nav_order: 11
 
 ## Introduction
 
-`product:frontend:audit` checks every npm package your features' bundles ship, as one set, against npm's advisory database. It names the features you need to release again. It needs a selected product (`SPLENT_APP`) and the network.
+`product:frontend-audit` checks every npm package your features' bundles ship, as one set, against npm's advisory database. It names the features you need to release again. It needs a selected product (`SPLENT_APP`) and the network.
 
 ```bash
-splent product:frontend:audit
+splent product:frontend-audit
 ```
 
 ```
@@ -39,7 +39,7 @@ A feature with [`frontend/`](/cli/feature/compile#a-feature-with-frontend) audit
 ## Writing the SBOM
 
 ```bash
-splent product:frontend:audit --sbom frontend.sbom.cdx.json
+splent product:frontend-audit --sbom frontend.sbom.cdx.json
 ```
 
 `--sbom` also writes the CycloneDX 1.5 SBOM of your product's bundles. It has one component for each feature with `frontend/` (`pkg:pypi/<distribution>@<version>`, with the sha256 of its manifest), and one for each package a bundle ships (`pkg:npm/<name>@<version>`, with its licence). Each feature depends on what its bundle ships.
@@ -54,7 +54,7 @@ The `validate` job of your product's [CI](/foundations/continuous-delivery) runs
 
 ```yaml
 - name: Audit what the features' bundles ship
-  run: splent product:frontend:audit --sbom frontend.sbom.cdx.json
+  run: splent product:frontend-audit --sbom frontend.sbom.cdx.json
 ```
 
 ---

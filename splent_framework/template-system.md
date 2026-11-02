@@ -480,4 +480,4 @@ All in `splent_framework.hooks.template_hooks`.
 - [Application initialization](/framework/application-initialization), for when the template globals are set up.
 - [Theme system](/framework/theme-system), for the public shell and its slots.
 - [Extensibility](/foundations/extensibility), for how refiners extend and override base features.
-- [`feature:hooks`](/cli/feature/hooks), [`feature:hook:add`](/cli/feature/hook-add) and [`feature:hook:remove`](/cli/feature/hook-remove), to list, add and remove a feature's hooks.
+- [`feature:hooks`](/cli/feature/hooks), [`feature:hook-add`](/cli/feature/hook-add) and [`feature:hook-remove`](/cli/feature/hook-remove), to list, add and remove a feature's hooks.

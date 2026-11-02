@@ -89,6 +89,12 @@ They are not split by level. A run with a level flag says `<product>'s own tests
 
 ---
 
+## The look of its pages
+
+A product with a `[tool.splent.ui_audit]` table has [`product:ui-audit`](/cli/product/ui-audit) run last, and a problem it finds fails the run. It needs the product up, because it opens the pages in a browser. When the stack or the app is down it says `The UI audit did not run.` and goes on. A run with a level flag leaves it out.
+
+---
+
 ## Handing variables to the own tests
 {: #what-the-own-tests-are-handed }
 
@@ -155,3 +161,4 @@ A product counts as in production when `SPLENT_ENV=prod` is in its `docker/.env`
 ## See also
 
 - [`feature:test`](/cli/feature/test) tests the features of the active product, for day-to-day work.
+- [`product:ui-audit`](/cli/product/ui-audit) looks at every page in a real browser.

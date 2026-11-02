@@ -33,7 +33,7 @@ Answer `y` to the question. The skeleton is then decorated with `@requires_app` 
 
 ## Naming the command
 
-The name is lowercased and made of segments separated by `:`. Each segment starts with a letter and uses only letters, digits, `_` and `-`.
+The name is lowercased and has at most one `:`, as in `db:dump-all`. Each side starts with a letter and uses only letters, digits, `_` and `-`.
 
 The command keeps the name. The file and the function replace `:` and `-` with `_`, so `db:dump-all` becomes `db_dump_all.py`.
 
@@ -45,5 +45,5 @@ Python keywords and the names `click`, `current_app` and `requires_app`, which t
 
 | Error | When |
 |-------|------|
-| `Error: Invalid command name '<name>'. Use lowercase letters, digits, '_' and '-', starting with a letter, with ':' between segments (for example db:dump-all). Python keywords and the names click, current_app and requires_app are not allowed.` | The name breaks the rules above. It fails before the question |
+| `Error: Invalid command name '<name>'. Use lowercase letters, digits, '_' and '-', starting with a letter, and at most one ':' (for example db:dump-all). Python keywords and the names click, current_app and requires_app are not allowed.` | The name breaks the rules above. It fails before the question |
 | `Error: The command '<name>' already exists as file <file>.` | The file exists. Nothing is written |

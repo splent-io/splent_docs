@@ -444,7 +444,7 @@ The app is built for the current `SPLENT_ENV`, and a build over five minutes is 
 | `F-DIST-MISSING`, `F-DIST-STALE` | Error | A release whose bundle is missing or does not match its manifest |
 | `F-DIST-STALE` | Warning | A working copy built before its sources changed |
 | `F-GLOBAL-UNDECLARED` | Error | A template uses a page global its feature does not declare |
-| `F-LEGACY` | Warning | A feature without `frontend/`. `splent feature:frontend:init` moves it |
+| `F-LEGACY` | Warning | A feature without `frontend/`. `splent feature:frontend-init` moves it |
 | `F-CDN` | Error | A feature with `frontend/` loads from another origin. Ship it as an npm dependency or in `splent.vendored`. A host the feature asks for in `splent.csp` is fine. A warning in legacy features and product templates |
 | `F-CSP-UNAPPROVED` | Warning | A [CSP source](/framework/configuration#content-security-policy-per-page) asked for and not approved, or approved for a feature the product does not have |
 | `F-CSP-ASKED-IN-CODE` | Info | A source approved for a feature whose `splent.csp` does not ask for it. The page gets it when the feature asks from its code with `csp.ask` |

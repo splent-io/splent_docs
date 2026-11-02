@@ -95,7 +95,7 @@ A pinned feature is checked where the product finds it, and must hold a producti
 ## A feature with frontend/
 {: #a-feature-with-frontend }
 
-[`feature:create --frontend`](/cli/feature/create#with---frontend) writes `frontend/` for a new feature, and [`feature:frontend:init`](/cli/feature/frontend-init) adds it to an existing one.
+[`feature:create --frontend`](/cli/feature/create#with---frontend) writes `frontend/` for a new feature, and [`feature:frontend-init`](/cli/feature/frontend-init) adds it to an existing one.
 
 ```
 splent_feature_notes/
@@ -249,5 +249,5 @@ splent feature:compile notes --dev
 ## See also
 
 - [`feature:npm`](/cli/feature/npm) manages a feature's npm dependencies.
-- [`feature:frontend:init`](/cli/feature/frontend-init) moves a legacy feature to `frontend/`.
+- [`feature:frontend-init`](/cli/feature/frontend-init) moves a legacy feature to `frontend/`.
 - [Asset registry](/cli/feature/assets) draws the bundle in your templates.

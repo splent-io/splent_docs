@@ -18,7 +18,7 @@ These are the commands you use every day while you work on a feature, for git, t
 | [`feature:rename`](/cli/feature/rename) | Renames a feature and updates the products that use it |
 | [`feature:compile`](/cli/feature/compile) | Builds a feature's JavaScript and CSS |
 | [`feature:npm`](/cli/feature/npm) | Runs npm in a feature's `frontend/` |
-| [`feature:frontend:init`](/cli/feature/frontend-init) | Gives a feature a `frontend/` of its own |
+| [`feature:frontend-init`](/cli/feature/frontend-init) | Gives a feature a `frontend/` of its own |
 | [`feature:test`](/cli/feature/test) | Runs the tests of one or every feature |
 | [`feature:env`](/cli/feature/env) | Shows or creates a feature's `docker/.env` |
 | [`feature:pip-install`](/cli/feature/pip-install) | Installs the declared features from PyPI, or from their git tag |

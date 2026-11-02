@@ -1,21 +1,21 @@
 ---
 layout: default
-title: feature:hook:add
+title: feature:hook-add
 parent: Feature Contracts & Hooks
 grand_parent: SPLENT CLI
 permalink: /cli/feature/hook-add
 nav_order: 3
 ---
 
-# feature:hook:add
+# feature:hook-add
 {: .no_toc }
 
 ## Introduction
 
-`feature:hook:add` adds a template hook to an editable feature. It appends a callback stub and its `register_template_hook` call to `hooks.py`, and lists the slot in the feature's contract.
+`feature:hook-add` adds a template hook to an editable feature. It appends a callback stub and its `register_template_hook` call to `hooks.py`, and lists the slot in the feature's contract.
 
 ```bash
-splent feature:hook:add splent_feature_notes layout.sidebar render_notes_sidebar
+splent feature:hook-add splent_feature_notes layout.sidebar render_notes_sidebar
 ```
 
 ```
@@ -65,7 +65,7 @@ The slot is added to `[tool.splent.contract.provides].hooks`. Only that key chan
 | Message | What to do |
 |---------|------------|
 | `Editable feature not found: <name>` | It looks at the workspace root, then in `.splent_cache/features/<namespace>/`. Create the feature, or run `feature:unlock` on a pinned one |
-| `feature:hook:add only works on editable features.` | Drop the `@version` suffix |
+| `feature:hook-add only works on editable features.` | Drop the `@version` suffix |
 | `Slot '<slot>' is already registered in hooks.py.` | Pick another slot, or remove the old one first |
 | `Function name '<name>' is already defined in hooks.py.` | Pick another name |
 | `'<name>' is not a valid Python function name.` | Use an identifier that is not a keyword |
@@ -84,5 +84,5 @@ The slot is added to `[tool.splent.contract.provides].hooks`. Only that key chan
 ## See also
 
 - [`feature:hooks`](/cli/feature/hooks) lists the current hooks.
-- [`feature:hook:remove`](/cli/feature/hook-remove) removes a hook.
+- [`feature:hook-remove`](/cli/feature/hook-remove) removes a hook.
 - [Template system](/framework/template-system) covers slot naming.

@@ -1,21 +1,21 @@
 ---
 layout: default
-title: feature:hook:remove
+title: feature:hook-remove
 parent: Feature Contracts & Hooks
 grand_parent: SPLENT CLI
 permalink: /cli/feature/hook-remove
 nav_order: 4
 ---
 
-# feature:hook:remove
+# feature:hook-remove
 {: .no_toc }
 
 ## Introduction
 
-`feature:hook:remove` removes a template hook from an editable feature. It deletes the `register_template_hook` call from `hooks.py` and the slot from the feature's contract. The callback stays unless you ask for it to go.
+`feature:hook-remove` removes a template hook from an editable feature. It deletes the `register_template_hook` call from `hooks.py` and the slot from the feature's contract. The callback stays unless you ask for it to go.
 
 ```bash
-splent feature:hook:remove splent_feature_notes layout.sidebar
+splent feature:hook-remove splent_feature_notes layout.sidebar
 ```
 
 ```
@@ -29,7 +29,7 @@ Remove hook registration for slot 'layout.sidebar' from splent_feature_notes? [y
 ## Removing the callback too
 
 ```bash
-splent feature:hook:remove splent_feature_notes layout.sidebar --with-function
+splent feature:hook-remove splent_feature_notes layout.sidebar --with-function
 ```
 
 The function goes with its decorators. It is kept, with a warning, when `hooks.py` still uses it elsewhere, for example for another slot.
@@ -43,7 +43,7 @@ The function goes with its decorators. It is kept, with a warning, when `hooks.p
 ## Skipping the prompt
 
 ```bash
-splent feature:hook:remove splent_feature_notes layout.sidebar --with-function -y
+splent feature:hook-remove splent_feature_notes layout.sidebar --with-function -y
 ```
 
 ---
@@ -67,7 +67,7 @@ Only `[tool.splent.contract.provides].hooks` changes in `pyproject.toml`. `[tool
 |---------|------------|
 | `Hook slot '<slot>' not found in hooks.py.` | Run `feature:hooks` to see the registered slots |
 | `Editable feature not found: <name>` | Create the feature, or run `feature:unlock` on a pinned one |
-| `feature:hook:remove only works on editable features.` | Drop the `@version` suffix |
+| `feature:hook-remove only works on editable features.` | Drop the `@version` suffix |
 
 ---
 
@@ -81,5 +81,5 @@ Only `[tool.splent.contract.provides].hooks` changes in `pyproject.toml`. `[tool
 ## See also
 
 - [`feature:hooks`](/cli/feature/hooks) lists the current hooks.
-- [`feature:hook:add`](/cli/feature/hook-add) adds a hook.
+- [`feature:hook-add`](/cli/feature/hook-add) adds a hook.
 - [Template system](/framework/template-system) explains how hooks work at runtime.

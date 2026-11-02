@@ -25,7 +25,7 @@ splent feature:hooks splent_feature_notes
   ────────────────────────────────────────────────────────────
   layout.authenticated_sidebar               notes_sidebar
 
-  Manage hooks with:  splent feature:hook:add splent_feature_notes <slot> <function>
+  Manage hooks with:  splent feature:hook-add splent_feature_notes <slot> <function>
 ```
 
 ---
@@ -72,6 +72,6 @@ It prints an array of `{"slot": ..., "function": ...}` objects, for scripts.
 
 ## See also
 
-- [`feature:hook:add`](/cli/feature/hook-add) adds a hook registration.
-- [`feature:hook:remove`](/cli/feature/hook-remove) removes one.
+- [`feature:hook-add`](/cli/feature/hook-add) adds a hook registration.
+- [`feature:hook-remove`](/cli/feature/hook-remove) removes one.
 - [Template system](/framework/template-system) explains how hooks work at runtime.

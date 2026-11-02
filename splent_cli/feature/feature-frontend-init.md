@@ -1,21 +1,21 @@
 ---
 layout: default
-title: feature:frontend:init
+title: feature:frontend-init
 parent: Feature Development
 grand_parent: SPLENT CLI
 permalink: /cli/feature/frontend-init
 nav_order: 11
 ---
 
-# feature:frontend:init
+# feature:frontend-init
 {: .no_toc }
 
 ## Introduction
 
-`feature:frontend:init` gives a legacy feature a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own. From then on the SPLENT toolchain builds its bundle, against the feature's own dependencies instead of the product's. You run it once per feature.
+`feature:frontend-init` gives a legacy feature a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own. From then on the SPLENT toolchain builds its bundle, against the feature's own dependencies instead of the product's. You run it once per feature.
 
 ```bash
-splent feature:frontend:init charts
+splent feature:frontend-init charts
 ```
 
 ```
@@ -47,7 +47,7 @@ The entries keep the bundle names your templates load, so `charts.bundle.js` is 
 ## Adopting the libraries you vendored
 
 ```bash
-splent feature:frontend:init charts --adopt-vendor
+splent feature:frontend-init charts --adopt-vendor
 ```
 
 ```

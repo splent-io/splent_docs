@@ -107,7 +107,7 @@ Neither workflow releases or deploys. The runner clones the public features over
 
 It runs three jobs.
 
-- **`validate`** runs `product:resolve --prod --strict`, `product:validate` and `product:build --no-image`, and fails when the build changes anything versioned (`deploy/`, `docker/requirements.lock`, `docker/frontend.lock.json`, `splent.contracts.json`, `docker/spl/`). Then [`product:frontend:audit`](/cli/product/frontend-audit) audits the bundles and keeps their SBOM, and [`check:vendor`](/cli/check/vendor) fails on Keenthemes code.
+- **`validate`** runs `product:resolve --prod --strict`, `product:validate` and `product:build --no-image`, and fails when the build changes anything versioned (`deploy/`, `docker/requirements.lock`, `docker/frontend.lock.json`, `splent.contracts.json`, `docker/spl/`). Then [`product:frontend-audit`](/cli/product/frontend-audit) audits the bundles and keeps their SBOM, and [`check:vendor`](/cli/check/vendor) fails on Keenthemes code.
 - **`lint`** runs [`splent lint --target app`](/cli/testing/linter) on your product's code.
 - **`test`** runs the features' tests in your configuration, then your product's own. See [below](#the-features-tests).
 

@@ -64,7 +64,7 @@ npm runs in a throwaway container of the [toolchain image](/cli/feature/compile#
 
 ## Requirements
 
-- The feature's working copy at the workspace root, with `frontend/package.json`. Create it with [`feature:frontend:init`](/cli/feature/frontend-init), or [`feature:create --frontend`](/cli/feature/create#with---frontend).
+- The feature's working copy at the workspace root, with `frontend/package.json`. Create it with [`feature:frontend-init`](/cli/feature/frontend-init), or [`feature:create --frontend`](/cli/feature/create#with---frontend).
 - Docker, and the network to reach the npm registry.
 
 ## See also

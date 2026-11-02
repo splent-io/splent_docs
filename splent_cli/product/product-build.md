@@ -263,7 +263,7 @@ Read back from the built image with `pip freeze`, and used by the Dockerfile as 
 ### `docker/frontend.lock.json`
 {: #dockerfrontendlockjson }
 
-For each feature with `frontend/`, its release, its entries, the sha256 of its bundle's manifest, what it bundles with the licences, and who provides each peer, as [phase 7 of `product:validate`](/cli/product/validate#phase-7-frontend) reads them. The image checks the installed bundles against it, and [`product:frontend:audit`](/cli/product/frontend-audit) audits it.
+For each feature with `frontend/`, its release, its entries, the sha256 of its bundle's manifest, what it bundles with the licences, and who provides each peer, as [phase 7 of `product:validate`](/cli/product/validate#phase-7-frontend) reads them. The image checks the installed bundles against it, and [`product:frontend-audit`](/cli/product/frontend-audit) audits it.
 
 ### `splent.contracts.json`
 {: #splentcontractsjson }
