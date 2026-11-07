@@ -60,7 +60,7 @@ from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 | `clean_database` | Function | A reset inside a test, without a client |
 | `no_access_policies` | Function | A test with no access policies registered |
 
-Every reset turns foreign key checks off, drops every table of the test database (not only the app's, since other apps share it) except `splent_migrations`, and creates the app's tables again. [Fixtures](/foundations/feature-testing/fixtures) shows how a feature uses them.
+The first reset in each process turns foreign key checks off, drops every table of the test database (not only the app's, since other apps share it) except `splent_migrations`, and creates the app's tables again. It then records a digest of the schema from `information_schema`. Later resets compare the schema with that digest and, if it matches, only delete the rows of the app's tables and restart the id counters that moved. A different schema gets the full reset. Databases other than MariaDB and MySQL always get the full reset. [Fixtures](/foundations/feature-testing/fixtures) shows how a feature uses them.
 
 The auth helpers sign a test client in and out.
 

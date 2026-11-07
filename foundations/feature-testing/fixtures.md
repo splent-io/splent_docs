@@ -62,7 +62,7 @@ def test_a_private_file(test_client, monkeypatch, tmp_path):
 - `clean_database` resets the database inside a test, where you choose.
 - `no_access_policies` runs a test with no access policies registered, to test your feature's own role gate.
 
-Every reset drops every table of the test database and creates the app's, so no table keeps rows from another product's tests. `splent_migrations` stays.
+The first reset in a test run drops every table of the test database and creates the app's, so no table keeps rows from another product's tests. `splent_migrations` stays. Later resets only empty the app's tables and restart their id counters, which is much faster. If the schema changed since the first reset (a migration test, another app sharing the database), the reset drops and creates the tables again. On a database other than MariaDB or MySQL every reset drops and creates them.
 
 ---
 
