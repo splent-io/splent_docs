@@ -76,7 +76,7 @@ With `--check` it exits 1 when a feature is out of sync. The product's start run
 
 | Message | What to do |
 |---------|------------|
-| `❌ Could not read splent_migrations: ...` | The app creates that table when it starts. Check the database is reachable and run it again |
+| `❌ Could not read splent_migrations: ...` | The database did not answer. Check it is reachable and run it again |
 | `Error: Cannot read the features of <product>/pyproject.toml: <reason>` | Fix the TOML, or the feature list it names |
 
 ---

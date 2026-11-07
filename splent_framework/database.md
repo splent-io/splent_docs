@@ -271,7 +271,7 @@ The query that met the failure still raises, and querying that class keeps faili
 
 ### `MigrationManager`
 
-`MigrationManager(app)` binds `db` to the app, wires Flask-Migrate and creates `splent_migrations` when it is missing. It runs during [startup](/framework/application-initialization#the-startup-steps). The CLI uses its static methods.
+`MigrationManager(app)` binds `db` to the app and wires Flask-Migrate. It runs during [startup](/framework/application-initialization#the-startup-steps) and does not connect to the database, so the app builds while the database is down. The CLI uses its static methods.
 
 | Method | Returns or does |
 |--------|-----------------|
@@ -281,6 +281,8 @@ The query that met the failure still raises, and querying that class keeps faili
 | `update_feature_status(app, feature_name, revision)` | Writes the feature's row in `splent_migrations` |
 | `get_all_status(app)` | Every row as `(feature, last_migration)`, by feature |
 | `delete_feature_status(app, feature_name)` | Removes the feature's row |
+
+The three methods that read or write `splent_migrations` create it first when it is missing. Code of your own that writes to it calls `ensure_tracking_table(conn)` from the same module inside its transaction.
 
 ### The `splent_migrations` table
 
