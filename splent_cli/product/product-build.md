@@ -51,7 +51,7 @@ splent product:build
 🎯 product:build completed successfully.
 ```
 
-The image takes several minutes the first time. [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from [`product:deploy`](/cli/product/deploy) and [`product:release`](/cli/product/release).
+The image takes several minutes the first time. Later builds reuse what has not changed, see [Docker image](#docker-image). [Build, deploy and release](/foundations/build-deploy-release) tells this command apart from [`product:deploy`](/cli/product/deploy) and [`product:release`](/cli/product/release).
 
 ---
 
@@ -283,6 +283,17 @@ docker build -t <product>:<version> -t <product>:latest -f <product>/docker/Dock
 ```
 
 The context is the product's repository alone, so a clone builds the same image. The Dockerfile installs the runtime pins and every feature from PyPI, or from its git tag, under the lock. It builds the product's own frontend with `npm ci` when `package.json` has a `build` script, and runs [`feature:compile --verify`](/cli/feature/compile#verify) on the bundles the features bring.
+
+Each part goes in its own layer, slowest to change first, and a build only redoes the layers whose inputs changed.
+
+| What you changed | What the build redoes |
+|------------------|-----------------------|
+| The product's code, or its version | The product, its frontend and the bundle check |
+| A feature pin | The features and the product |
+| A runtime pin | The framework, the CLI, the features and the product |
+| `docker/requirements.lock` | Everything |
+
+pip keeps what it downloads and compiles in a BuildKit cache, so even a layer that is redone reinstalls only what changed. A server that updates the image downloads only the layers that changed.
 
 The app runs as the user `splent` (uid 10001), with `mariadb-client` for `db:dump`, `db:restore` and `db:console`, and without Node.js or compilers. No `.env` file but the `*.example` templates reaches the image.
 

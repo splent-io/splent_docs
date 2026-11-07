@@ -21,11 +21,12 @@ splent feature:pip-install
 ```
   Installing 2 feature(s)...
 
-  installing splent_feature_notes==1.3.0
-  ok splent_feature_notes==1.3.0
-  installing splent_feature_tags==0.1.0
-  pypi does not serve splent_feature_tags==0.1.0, installing its git tag v0.1.0 instead
-  ok git+https://git.splent.io/splent-io/splent_feature_tags.git@v0.1.0
+  pypi  splent_feature_notes==1.3.0
+  git   git+https://git.splent.io/splent-io/splent_feature_tags.git@v0.1.0 (3f2a9c1d07be)
+
+    Collecting splent_feature_notes==1.3.0
+    ...
+    Successfully installed splent_feature_notes-1.3.0 splent_feature_tags-0.1.0
 
   Installed from their git tag because PyPI does not serve them. A tag is immutable, so the image is still reproducible:
     splent_feature_tags v0.1.0
@@ -33,7 +34,7 @@ splent feature:pip-install
   All 2 feature(s) installed from PyPI and git tags.
 ```
 
-Only `[tool.splent].features` is read. A failure does not stop the run, and the command exits 1 at the end.
+Only `[tool.splent].features` is read. Every feature goes in a single pip run, so pip resolves them together and downloads in parallel. When that run fails, the command installs them again one at a time to tell you which one broke it, carries on past a failure and exits 1 at the end.
 
 ---
 
@@ -52,6 +53,8 @@ A feature published under a [PyPI name of its own](/cli/feature/release#a-pypi-n
 ## Falling back to the git tag
 
 The tag and the PyPI package come from the same commit, so both are the same release. When PyPI has no such package or version, pip installs `git+https://<forge>/<namespace>/<name>.git@<tag>`, with the namespace as written and then with `-` for `_`.
+
+Before the run, the command asks PyPI about every pinned feature and looks up the commit of each tag it falls back to. pip installs the commit, so it caches the wheel it builds and a later build reuses it. When PyPI cannot be asked, or a tag is not found, the features are installed one at a time instead.
 
 That covers a private feature, and one PyPI does not serve yet (see [PyPI new-project limits](/cli/release#pypi-new-project-limits)). Only a pinned, namespaced entry falls back. Any other pip failure is reported as it is.
 
