@@ -73,7 +73,7 @@ Every worker has its own test database, so no run empties another's tables. The 
   48 test runs on 4 workers, each with its own test database.
 ```
 
-Each run's output appears whole as soon as it ends, heaviest runs first, so the short ones never wait for a long one. `-j 1` runs one at a time and prints as the tests go. `--e2e` and `--load` always run one at a time, since they drive the product's running server. If the worker databases cannot be created, the command says why and runs one at a time.
+The heaviest runs start first, and each run's output appears whole as soon as it ends, so the short ones never wait for a long one. `-j 1` runs one at a time and prints as the tests go. `--e2e` and `--load` always run one at a time, since they drive the product's running server. If the worker databases cannot be created, the command says why and runs one at a time.
 
 Set `SPLENT_TEST_JOBS` in the product's `.env` to change the default for everyone.
 
