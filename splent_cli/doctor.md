@@ -83,6 +83,8 @@ splent doctor --fast
 
 Each check prints its own output under its name. One that exits with an error, or waits for input nobody gives, counts as failed and shows `aborted (no input)` in the second case.
 
+The credential checks start with the first one, so their wait on the network overlaps the rest, and their output still appears in its place.
+
 {: .note }
 > When `WORKING_DIR` or `SPLENT_APP` is unset, or names a folder that does not exist, `doctor` warns once at the top. Nearly every check reads its paths from them, so fix those first.
 
