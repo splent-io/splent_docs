@@ -41,7 +41,7 @@ tests/test_urls.py ....                                                  [100%]
 ✅ All 1 product(s) passed.
 ```
 
-Without `--product`, it tests the active product. [`product:release`](/cli/product/release) runs this command as one of its checks, and so does the test job of the product's [CI](/foundations/continuous-delivery#the-features-tests).
+Without `--product`, it tests the active product. The features' tests run [in parallel](/cli/feature/test#running-in-parallel), each worker on its own test database, and `-j 1` runs them one at a time. [`product:release`](/cli/product/release) runs this command as one of its checks, and so does the test job of the product's [CI](/foundations/continuous-delivery#the-features-tests).
 
 ---
 
@@ -145,6 +145,7 @@ A product counts as in production when `SPLENT_ENV=prod` is in its `docker/.env`
 | `--integration` | Integration tests only |
 | `--functional` | Functional tests only |
 | `-v` | Verbose output |
+| `-j, --jobs N` | Test runs at a time, passed to `feature:test`. See [Running in parallel](/cli/feature/test#running-in-parallel) |
 
 ### Messages
 

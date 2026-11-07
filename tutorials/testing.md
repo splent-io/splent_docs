@@ -290,10 +290,11 @@ splent feature:test notes
 ```
 {: .e2e-cli data-e2e="t4-all"}
 
-Each level runs as its own pytest session, and a summary closes the run.
+With one feature and several workers, each level gets a pytest run of its own and they go at once, each on its own test database. Their output comes back in level order, and a summary closes the run.
 
 ```
 🧪 Running tests for notes [unit, integration, functional]...
+  3 test runs on 3 workers, each with its own test database.
 
   ▶  splent_feature_notes
      unit
@@ -311,7 +312,7 @@ splent_io/splent_feature_notes/tests/functional/test_routes.py .....     [100%]
 
 ============================== 5 passed in 3.85s ===============================
 
-✅ Test runs (feature × level): 3 passed.
+✅ Test runs: 3 passed.
 ```
 {: .e2e-expect}
 
@@ -379,7 +380,7 @@ splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
 
 ============================== 3 passed in 0.03s ===============================
 
-✅ Test runs (feature × level): 8 passed.
+✅ Test runs: 8 passed.
 
 ✅ All 1 product(s) passed.
 ```

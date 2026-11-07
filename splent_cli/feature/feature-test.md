@@ -28,6 +28,7 @@ splent feature:test reports
 
 ```
 🧪 Running tests for reports [unit, integration, functional]...
+  3 test runs on 3 workers, each with its own test database.
 
   ▶  splent_feature_reports
      unit
@@ -37,10 +38,10 @@ splent feature:test reports
      functional
 1 passed in 1.22s
 
-✅ Test runs (feature × level): 3 passed.
+✅ Test runs: 3 passed.
 ```
 
-The summary counts pytest runs, one per feature and level. The test counts are pytest's own lines above it. A failing run makes the command exit 1, so it stops a CI job.
+The summary counts pytest runs. The test counts are pytest's own lines above it. A failing run makes the command exit 1, so it stops a CI job.
 
 ---
 
@@ -53,6 +54,31 @@ splent feature:test
 Without a feature, it tests every feature the product declares for the current `SPLENT_ENV`. A feature with no copy on disk is skipped with a warning.
 
 You can name a feature by its short name (`notes`), its package name (`splent_feature_notes`) or the entry the product declares (`splent-io/splent_feature_notes@v1.12.0`). A namespace or version you give must match the declaration, or the command stops.
+
+---
+
+## Running in parallel
+{: #running-in-parallel }
+
+```bash
+splent feature:test -j 4
+```
+
+Runs go four at a time by default, or one per two CPUs on a smaller machine. Each feature gets one pytest run for its unit, integration and functional tests, so its app starts once. With fewer features than workers, each level gets a run of its own so every worker has something to do.
+
+Every worker has its own test database, so no run empties another's tables. The first worker uses `MARIADB_TEST_DATABASE`, the next ones `<that name>_2`, `<that name>_3` and so on. They are created the first time, with the root password of the product's database, and kept for later runs. Each run also gets `SPLENT_TEST_WORKER`, the worker's number, for anything else your tests must keep apart, such as a search index or a cache prefix.
+
+```
+🧪 Running tests for 48 feature(s) [unit, integration, functional]...
+  48 test runs on 4 workers, each with its own test database.
+```
+
+Each run's output appears whole as soon as it ends, heaviest runs first, so the short ones never wait for a long one. `-j 1` runs one at a time and prints as the tests go. `--e2e` and `--load` always run one at a time, since they drive the product's running server. If the worker databases cannot be created, the command says why and runs one at a time.
+
+Set `SPLENT_TEST_JOBS` in the product's `.env` to change the default for everyone.
+
+{: .note }
+> Two levels with a test file of the same name, in folders without `__init__.py`, get separate runs, since pytest cannot collect both in one.
 
 ---
 
@@ -215,7 +241,7 @@ In a neutral app the database is `MARIADB_TEST_DATABASE`, which must be set, con
 > From the CLI container, `feature:test` runs itself again in `<product>_web` with `docker exec`, as the user who owns the workspace, so what the tests write stays yours. It exits with that run's code, and stopping the CLI with Ctrl-C stops the tests too.
 
 {: .note }
-> A product runs one test run at a time, since they share the test database. A second run prints `Another test run is using this product's test database. Waiting for it to finish...` and waits.
+> A product runs one `feature:test` at a time, since its runs share the test databases. A second one prints `Another test run is using this product's test database. Waiting for it to finish...` and waits.
 
 {: .note }
 > A test that imports a model of a feature the app does not load fails only the query that meets it. See [A model of a feature the app does not load](/framework/database#a-model-of-a-feature-the-app-does-not-load).
@@ -232,6 +258,7 @@ In a neutral app the database is `MARIADB_TEST_DATABASE`, which must be set, con
 | `--unit`, `--integration`, `--functional`, `--e2e`, `--load` | Run only these levels |
 | `-k KEYWORD` | Only tests whose name matches, passed to pytest |
 | `-v` | Verbose pytest output |
+| `-j, --jobs N` | Runs at a time. Default `SPLENT_TEST_JOBS`, or one per two CPUs up to 4 |
 | `--with FEATURE` | Load `FEATURE` from its working copy too. Repeatable |
 | `--neutral` | Test in a neutral app. Needs `FEATURE_REF` |
 
@@ -239,6 +266,8 @@ In a neutral app the database is `MARIADB_TEST_DATABASE`, which must be set, con
 
 | Message | Meaning |
 |---------|---------|
+| `<n> test runs on <w> workers, each with its own test database.` | The runs go in parallel. See [Running in parallel](#running-in-parallel) |
+| `Running the tests one at a time: <reason>.` | The worker databases could not be created, so the runs go one by one |
 | `<level>  skipped, no test_*.py files` | The level's folder has no tests. A missing folder is skipped quietly |
 | `No tests ran. No test_*.py files at the selected levels.` | Nothing ran. Exits 0 |
 | `<feature> not found on disk` | No copy of a declared feature |

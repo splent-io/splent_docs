@@ -109,7 +109,7 @@ Then it goes through the gates of a real release, in the same order.
   checks   lint OK
   checks   tests...
   ...
-  ✅ Test runs (feature × level): 3 passed.
+  ✅ Test runs: 3 passed.
   checks   tests OK
 
   Contract and package (in a temporary copy)
