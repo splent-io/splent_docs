@@ -20,7 +20,7 @@ splent product:run --dev
 
 ```
   ...
-  ok [05_0_start_app_dev]
+  ok [05_0_start_app_dev] (0s)
 
   entrypoint finished
   waiting for the web server to answer...
