@@ -44,7 +44,7 @@ In development the command does this, in order.
 
 1. Links the features again and installs, with `pip install -e`, each one the container does not have yet.
 2. Checks that bash can read `docker/.env`. If it cannot, nothing is restarted and the running app keeps running.
-3. Restarts the feature containers (a proxy, a cache) in load order.
+3. Restarts the feature containers (a proxy, a cache). A feature waits for the ones it depends on, and unrelated ones restart together.
 4. Stops Flask and starts it again with the current `docker/.env`.
 5. Waits up to 120 seconds for the app to answer on port 5000 in the container. Any HTTP status counts, a 500 included.
 
