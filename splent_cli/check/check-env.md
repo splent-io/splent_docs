@@ -24,7 +24,7 @@ splent check:env
   [✔] .env file found
   [✔] SPLENT_APP = my_first_app
   [✔] SPLENT_ENV = dev
-  [✔] CLI 1.56.0 / Framework 1.30.1 — compatible
+  [✔] CLI 1.57.0 / Framework 1.30.1 — compatible
   [✔] SPLENT_FORGE_TOKEN set (git.splent.io)
   [⚠] PyPI token not set (set it with splent env:set pypi)
 ```
