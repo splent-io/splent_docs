@@ -278,10 +278,10 @@ The image goes to every registry in `registries`, `forge` by default, and to the
 
 | Name | Image | Tags | Login |
 |------|-------|------|-------|
-| `forge` | `<forge host>/<org>/<product>`, the organization of `origin` lowercased | `<version>`, `stable` | `SPLENT_FORGE_TOKEN`, as `SPLENT_FORGE_USER` or the token's account |
+| `forge` | `<registry>/<org>/<product>`, the organization of `origin` lowercased. The registry is the default host, or `ghcr.io` when that host is github.com | `<version>`, `stable` | The token of the default host, as its user or the token's account |
 | `dockerhub` | `<DOCKERHUB_USERNAME>/<product>` | `<version>`, `stable`, `latest` | `DOCKERHUB_USERNAME` and `DOCKERHUB_PASSWORD` |
 
-A registry is required. The [channel gate](/cli/release#the-channel-gate) blocks the release until it accepts the credentials and does not hold `<version>` yet. The forge token needs the package write scope, `write:package` on Forgejo (see [the forge token](/cli/tokens-setup#the-forge-token)).
+A registry is required. The [channel gate](/cli/release#the-channel-gate) blocks the release until it accepts the credentials and does not hold `<version>` yet. The forge token needs the package write scope, `write:package` on Forgejo and `write:packages` on GitHub (see [the forge token](/cli/tokens-setup#the-forge-token)).
 
 ```
   docker   blocked, git.splent.io rejected the credentials (HTTP 401)

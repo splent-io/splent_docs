@@ -19,11 +19,14 @@ splent env:list
 ```
 
 ```
-  SPLENT
-    ✔ SPLENT_APP           sample_splent_app
-    ✔ SPLENT_ENV           dev
+  Forge credentials
+    ✔ GITHUB_TOKEN         ghp_****x9Qe
     ✔ SPLENT_FORGE_TOKEN   3f9a****0b1c
     ✔ SPLENT_FORGE_USER    splent-dev
+
+  SPLENT
+    ✔ SPLENT_APP   sample_splent_app
+    ✔ SPLENT_ENV   dev
 
   PyPI
     · PYPI_PASSWORD   pypi****AbTA
@@ -37,7 +40,7 @@ splent env:list
   Redis
     ✔ REDIS_URL   redis://redis:6379/0
 
-  10 variable(s) in /workspace/.env  (sensitive values masked)
+  11 variable(s) in /workspace/.env  (sensitive values masked)
 ```
 
 ---
@@ -75,7 +78,7 @@ One name per line, for scripts. Add `--no-mask` to any listing to show sensitive
 ## Reading the listing
 {: #what-it-shows }
 
-It reads `$WORKING_DIR/.env`, which is `/workspace/.env` in the CLI container. Variables are grouped by prefix, `SPLENT_`, `GITHUB_`, `PYPI_`, `DB_`, `REDIS_`, `MAIL_`, `AWS_` and `CELERY_`, and the rest go under **Other**.
+It reads `$WORKING_DIR/.env`, which is `/workspace/.env` in the CLI container. The user and token of every host come first, under **Forge credentials**, whatever host they belong to. The rest are grouped by prefix, `SPLENT_`, `PYPI_`, `DB_`, `REDIS_`, `MAIL_`, `AWS_` and `CELERY_`, and what is left goes under **Other**.
 
 | Indicator | Meaning |
 |-----------|---------|

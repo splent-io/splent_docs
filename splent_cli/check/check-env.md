@@ -53,7 +53,7 @@ A missing token only warns. [`env:set`](/cli/env/set) writes the forge and PyPI 
 | `SPLENT_APP` | Set, and the folder exists | Failure |
 | `SPLENT_ENV` | Set | Warning, `dev` is assumed |
 | CLI and framework | Both installed, same major version | Failure |
-| Forge token | `SPLENT_FORGE_TOKEN` set, or `GITHUB_TOKEN` | Warning |
+| Forge token, one line per host | The token of that host set | Warning |
 | PyPI token | `TWINE_PASSWORD` set, or `PYPI_PASSWORD` | Warning |
 
-The forge token line names the variable and the host of the configured forge, `GITHUB_TOKEN` when `SPLENT_FORGE_HOST=github.com`.
+There is one token line for the default host and one for every other host a feature of the product comes from, each naming its variable and host, such as `SPLENT_FORGE_TOKEN set (git.splent.io)` and `GITHUB_TOKEN not set (github.com)`.

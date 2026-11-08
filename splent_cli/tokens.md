@@ -19,7 +19,7 @@ nav_order: 24
 
 ## Introduction
 
-`tokens:setup` prints how to get the forge and PyPI tokens you need to release and to run the checks. The steps follow the forge your workspace uses. It takes no options.
+`tokens:setup` prints how to get the forge and PyPI tokens you need to release and to run the checks. It prints one section for the default host and one for every other host a feature of the selected product comes from, each with its own variables, scopes and token page. It takes no options.
 
 ```bash
 splent tokens:setup
@@ -31,15 +31,27 @@ splent tokens:setup
            feature:search, check:forge
 
   How to get it:
-    1. Go to git.splent.io → Settings → Applications
-       → Access Tokens
-    2. Generate new token
-    3. Enable scopes: write:repository, write:organization and write:package (product images go to the forge registry)
+    1. Open https://git.splent.io/user/settings/applications
+    2. Generate a new token
+    3. Enable scopes write:repository, write:organization, write:package
     4. Copy the token (shown only once)
 
   Add to your .env:
     SPLENT_FORGE_USER=<your git.splent.io username>
     SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+  GITHUB_TOKEN
+  Used to read private features on GitHub
+
+  How to get it:
+    1. Open https://github.com/settings/tokens
+    2. Generate a new token
+    3. Enable scopes repo, write:packages
+    4. Copy the token (shown only once)
+
+  Add to your .env:
+    GITHUB_USER=<your github.com username>
+    GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
   TWINE_USERNAME + TWINE_PASSWORD
   Used by: feature:release, check:pypi
@@ -55,7 +67,7 @@ splent tokens:setup
     TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Put them in the workspace `.env`, then run `splent check:forge` and `splent check:pypi`.
+The GitHub section shows up here because the product takes a feature from github.com. Put the tokens in the workspace `.env`, then run `splent check:forge` and `splent check:pypi`.
 
 ---
 
@@ -90,7 +102,7 @@ GITHUB_USER=your-username
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Create a classic token with the `repo` scope. On any forge the CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first, then `GITHUB_TOKEN` and `GITHUB_USER`, unless the product also uses github.com, where those two belong to GitHub.
+Create a classic token with the `repo` and `write:packages` scopes. Product images go to ghcr.io. On any forge the CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first, then `GITHUB_TOKEN` and `GITHUB_USER`, unless the product also uses github.com, where those two belong to GitHub.
 
 ### Features from several forges
 
@@ -133,5 +145,5 @@ The CLI reads `.env` on every run, but a variable your shell exports wins. `make
 
 ## See also
 
-- [`check:forge`](/cli/check/github) checks the forge token.
+- [`check:forge`](/cli/check/github) checks the token of every host.
 - [`check:pypi`](/cli/check/pypi) checks the PyPI credentials.

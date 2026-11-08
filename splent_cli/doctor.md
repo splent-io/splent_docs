@@ -78,7 +78,7 @@ splent doctor --fast
 | Product | [`feature:status`](/cli/feature/status) | The lifecycle state of each feature |
 | Services | [`product:containers`](/cli/product/containers) | The containers of the product and its features |
 | Services | [`db:status`](/cli/database/status) | The migration state of each feature |
-| Credentials | [`check:forge`](/cli/check/github) | Forge credentials and API access |
+| Credentials | [`check:forge`](/cli/check/github) | Credentials and API access on every host |
 | Credentials | [`check:pypi`](/cli/check/pypi) | PyPI credentials and token format |
 
 Each check prints its own output under its name. One that exits with an error, or waits for input nobody gives, counts as failed and shows `aborted (no input)` in the second case.

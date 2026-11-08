@@ -16,7 +16,7 @@ The `check:*` commands tell you what is wrong and never change anything. They re
 | [check:docker](/cli/check/docker) | Docker daemon and Compose availability |
 | [check:env](/cli/check/env) | Python, env vars, CLI and framework versions |
 | [check:features](/cli/check/features) | Feature cache, symlinks, install state |
-| [check:forge](/cli/check/github) | Forge credentials and API access (git.splent.io by default) |
+| [check:forge](/cli/check/github) | Credentials and API access on every host your features live on |
 | [check:infra](/cli/check/infra) | Docker infrastructure (ports, services, networks, images) |
 | [check:product](/cli/check/product) | Static links, env vars, symlinks, config overwrites |
 | [check:pypi](/cli/check/pypi) | PyPI credentials and token format |

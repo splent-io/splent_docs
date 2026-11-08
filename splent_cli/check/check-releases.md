@@ -97,4 +97,4 @@ Versions compare on the number, so `v1.2.3` and `1.2.3` are the same release. Ev
 
 A package that declares `channels = ["forge"]` in `[tool.splent.release]` is compared with the forge only, and shows as `forge only by declaration`. `"github"` is read as `"forge"`.
 
-Tags and releases come from the configured forge, [git.splent.io](https://git.splent.io) by default. A token is optional, read as in [`check:forge`](/cli/check/github). Without one the forge rate limits you quickly, private repositories stay invisible, and the run ends with `Set SPLENT_FORGE_TOKEN to avoid rate limits on this command.`
+Tags and releases come from the host each package lives on, [git.splent.io](https://git.splent.io) by default. A token is optional, read as in [`check:forge`](/cli/check/github). Without one the host rate limits you quickly, private repositories stay invisible, and the run ends with one line per host without a token, such as `Set SPLENT_FORGE_TOKEN to avoid rate limits on this command.`

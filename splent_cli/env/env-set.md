@@ -12,7 +12,7 @@ nav_order: 1
 
 ## Introduction
 
-`env:set` asks for your forge or PyPI credentials and writes them into the workspace `.env`, under the names the rest of the CLI reads. [`tokens:setup`](/cli/tokens-setup) explains how to get each token.
+`env:set` asks for the credentials of a host your features live on, or for your PyPI token, and writes them into the workspace `.env`, under the names the rest of the CLI reads. [`tokens:setup`](/cli/tokens-setup) explains how to get each token.
 
 ```bash
 splent env:set forge
@@ -33,7 +33,13 @@ The token is typed hidden.
 
 ## Setting the forge credentials
 
-`env:set forge` writes `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` for the forge the workspace uses. With `SPLENT_FORGE_HOST=github.com` it writes `GITHUB_USER` and `GITHUB_TOKEN` instead. `env:set github` is a hidden alias.
+`env:set forge` writes the user and token of one host, under the variables that host reads, `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` for the default host and `GITHUB_USER` and `GITHUB_TOKEN` for github.com. [check:forge](/cli/check/github#reference) lists them all. `env:set github` is a hidden alias.
+
+When the selected product takes features from more than one host, it asks which one first. `--host` skips the question.
+
+```bash
+splent env:set forge --host github.com
+```
 
 ---
 
@@ -66,7 +72,7 @@ Inside the CLI container the shell exported `.env` when you entered it, and `.en
 ## Advanced
 
 {: .note }
-> On github.com, `env:set forge` also removes `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` from `.env`, because the CLI reads them before `GITHUB_USER` and `GITHUB_TOKEN`. It says so, and when your shell exports either one itself it tells you to `unset` it.
+> When the CLI reads another variable before the ones it writes, `env:set forge` removes that one from `.env`, so the old value does not stay in use. On a workspace whose default host is github.com, that means `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN`. It says so, and when your shell exports one of them itself it tells you to `unset` it.
 
 ---
 
@@ -74,7 +80,8 @@ Inside the CLI container the shell exported `.env` when you entered it, and `.en
 
 | Subcommand or option | Asks for | Writes |
 |----------------------|----------|--------|
-| `forge` | Username and access token | `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN`, or `GITHUB_USER` and `GITHUB_TOKEN` on github.com |
+| `forge` | The host, when there is more than one, then username and access token | The variables of that host, such as `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` |
+| `forge --host <host>` | Username and access token | The variables of `<host>` |
 | `pypi` | PyPI token | `TWINE_USERNAME=__token__` and `TWINE_PASSWORD` |
 | `--wizard` | Either, from a menu | The same |
 
