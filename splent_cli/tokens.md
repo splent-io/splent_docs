@@ -90,7 +90,19 @@ GITHUB_USER=your-username
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Create a classic token with the `repo` scope. On any forge the CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first, then `GITHUB_TOKEN` and `GITHUB_USER`.
+Create a classic token with the `repo` scope. On any forge the CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first, then `GITHUB_TOKEN` and `GITHUB_USER`, unless the product also uses github.com, where those two belong to GitHub.
+
+### Features from several forges
+
+A product can take features from more than one host, as [Features from any forge](/foundations/feature-sources) explains. The variables above cover the default forge. Every other host reads its own token, named after it.
+
+```
+SPLENT_TOKEN_github_com=ghp_xxxxxxxxxxxxxxxxxxxxxxxx
+SPLENT_USER_github_com=your-username
+SPLENT_TOKEN_gitlab_com=glpat-xxxxxxxxxxxxxxxxxxxx
+```
+
+`GITHUB_TOKEN`, `GH_TOKEN` and `GITLAB_TOKEN` work for their hosts as well. Each token is sent to its own host only.
 
 ---
 

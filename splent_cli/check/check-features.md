@@ -41,6 +41,21 @@ Warnings do not fail it. A failed check (`[✖]`) ends the run with `N check(s) 
 
 A feature that is not found, or a missing or broken link, is fixed by [`product:resolve`](/cli/product/resolve), which fetches the pinned releases and links every feature. A feature not installed yet is installed by [`product:derive`](/cli/product/derive).
 
+Before the features it checks where they come from, and fails under `Sources` when one of these is wrong.
+
+```
+  Sources
+  [✖] acme/splent_feature_notes is declared from two hosts (github.com/acme/splent_feature_notes@v1.0.0 and gitlab.com/acme/splent_feature_notes@v1.0.0); a product can hold only one of them
+```
+
+| Problem | Fix |
+|---------|-----|
+| A `[tool.splent.forges]` entry it cannot use | Keep only the keys listed in [Feature sources](/foundations/feature-sources) |
+| A reference it cannot read | Write it as `host/namespace/repository@version`, `namespace/repository@version` or `repository@version` |
+| One repository declared from two hosts | Keep one. The cache and the package are keyed by namespace and repository, so a product holds only one copy |
+
+A feature from another host shows its host in front, as `github.com/acme/splent_feature_notes@v1.0.0`, and is looked up in the cache under its namespace like any other.
+
 ---
 
 ## Reference

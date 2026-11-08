@@ -23,6 +23,7 @@ The concepts the CLI and the framework are built on. Read them before you work w
 
 - [Sources of truth](/foundations/sources-of-truth), `pyproject.toml`, the UVL model, `splent.manifest.json` and the env files
 - [Editable and pinned features](/foundations/editable-and-pinned), working copies, released versions, and what production accepts
+- [Features from any forge](/foundations/feature-sources), GitHub, GitLab, Gitea and Forgejo features in one product
 - [Build, deploy and release](/foundations/build-deploy-release), the three production commands and how they fit together
 - [Continuous delivery](/foundations/continuous-delivery), checks on every push, upgrade pull requests and automatic deployment
 - [Port offset](/foundations/port-offset), a host port per product, derived from its name

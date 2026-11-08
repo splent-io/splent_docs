@@ -118,7 +118,7 @@ Use it after a release to check that the upload reached PyPI. A tag missing from
 | Argument or option | Description |
 |--------------------|-------------|
 | `FEATURE_IDENTIFIER` | `splent_feature_notes` or `splent-io/splent_feature_notes`. A `@version` suffix is ignored. Required unless you pass `--all` |
-| `--forge`, `--github` | Only the forge tags |
+| `--forge` | Only the forge tags |
 | `--pypi` | Only the PyPI releases |
 | `--latest` | Only the newest version of each source |
 | `--status` | Compare the version the product declares with the newest tag |
