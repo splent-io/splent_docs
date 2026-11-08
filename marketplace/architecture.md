@@ -59,7 +59,7 @@ One entry per feature, keyed by `id` (`org/repo`). Each is the full contract at 
 | Origin | `host`, where the code lives, and `ref`, the reference to install it by |
 | Presentation | `description`, `archetype`, `category`, `tags`, `env` |
 | Contract | `provides`, `requires` (with `feature_versions`), `extensible`, `docker`, `refinement` |
-| Settings | `config`, the keys under `[tool.splent.config]` |
+| Settings | `config`, the keys under `[tool.splent.config]`, and `schema`, the declarations under `[tool.splent.config_schema]` |
 | Tooling | `cli_version`, `requires_python`, `dependencies` |
 | Computed | `used_by`, `pypi` (`published`, `latest`, `has_current`), `repository` (`url`, `description`, `pushed_at`, `stars`, `private`) |
 
@@ -87,6 +87,8 @@ Indexes built before `host` existed called `source` `"github"` and the repositor
 ### `spls`
 
 One entry per product line, with `name`, `description`, the `uvl` pin (`mirror`, `doi`, `concept_doi`, `version`, `file`) and the parsed model, so consumers never need a UVL parser. `model.features` holds each feature's presence, org, package and group, `model.alternative_groups` the groups, and `model.constraints` the implications as `[a, b]` pairs.
+
+A feature's `presence` is `mandatory` when every product of the line has it, as the solver reads the model, and `optional` otherwise. Each group says whether it is `required`, which is true when its owner is in every product. `model.uvl` carries the UVL text itself, for a configurator that solves the model with its own solver, and `model.parameters` the default of every parameter node. A model the solver cannot read keeps the structural reading and `marketplace:index` warns about it.
 
 ### `collisions`
 
