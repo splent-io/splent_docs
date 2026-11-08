@@ -91,7 +91,7 @@ Every file has working boilerplate. The next steps fill in the real logic.
 
 ## Step 2. Define the model
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/models.py`.
+Open `splent_feature_notes/src/splent_io/splent_feature_notes/models.py` in your editor and replace all of it with this. The path starts at your `splent_workspace` folder, the same one the container sees as `/workspace`.
 
 ```python
 from datetime import datetime

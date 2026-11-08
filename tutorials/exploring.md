@@ -269,26 +269,45 @@ splent product:validate
 ```
   Validating my_first_app...
 
-  1. Configuration  (UVL — splent product:validate --only config)
+  1. Configuration  (UVL, splent product:validate --only config)
      ✅ Feature selection is satisfiable (9 features)
 
-  2. Compatibility  (contracts — splent product:validate --only compat)
+  2. Compatibility  (contracts, splent product:validate --only compat)
      ✅ No collisions detected
      ℹ️  4 informational note(s)
 
-  3. Dependencies  (imports — splent product:validate --only deps)
+  3. Dependencies  (imports, splent product:validate --only deps)
      ✅ All imports respect UVL constraints (7 checks)
+
+  4. Refinement  (refiners, splent product:validate --only refinement)
+     ✅ No refiners in this product
+
+  5. Menus  (layout keys, splent product:validate --only menus)
+     ✅ [tool.splent.layout.menu] names no keys
+
+  6. Parameters  ([tool.splent.config], splent product:validate --only params)
+     ✅ The product sets none of the keys its features declare a schema for
+
+  7. Frontend  (bundles, splent product:validate --only frontend)
+     ...
+
+  8. Security  (SQL and XSS sinks, splent product:validate --only security)
+     ✅ No SQL or XSS sink in the features' code and templates (7 features)
 
   ✅ Product is valid.
 ```
 {: .e2e-expect}
 
-Each check can run alone with `--only`.
+Each check can run alone with `--only`, as the label of each phase shows.
 
 1. **Configuration**. The selection satisfies every constraint of the SPL (mandatory features present, `profile => auth`, exactly one session backend). The count of 9 includes the SPL root and the `session_type` group
 2. **Compatibility**. No two contracts claim the same route, model or service
 3. **Dependencies**. Every import from one feature into another is backed by a UVL constraint
-4. **Refinement**. No two features that modify another one (refiners, the topic of [Tutorial 6](/tutorials/refinement)) collide. Your product has none yet, so it reports `No refiners in this product`
+4. **Refinement**. No two features that modify another one (refiners, the topic of [Tutorial 6](/tutorials/refinement)) collide. Your product has none yet
+5. **Menus**. Every menu entry the product hides or reorders in `[tool.splent.layout.menu]` exists. A problem here is only a warning, unless you pass `--strict`
+6. **Parameters**. Every key the product sets in `[tool.splent.config]` belongs to one of its features and fits the schema that feature declares
+7. **Frontend**. The features' JavaScript and CSS bundles match what they declare. Warnings here, such as a font licence to review or features built in legacy mode, do not make the product invalid
+8. **Security**. No feature builds SQL from a variable string or renders HTML without escaping it
 
 ---
 

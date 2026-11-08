@@ -175,6 +175,7 @@ A real release publishes to PyPI **before** it pushes anything, because a PyPI v
 >    ```bash
 >    splent feature:release splent-io/splent_feature_notes --bump major
 >    ```
+>    `splent-io/` here is the namespace the product knows the feature by, not your forge account. The tag and the release go to the repository `origin` points at, your `<you>/splent_feature_notes`.
 >    The product now pins `splent-io/splent_feature_notes@v1.0.0` from a read-only snapshot in `.splent_cache/`, and records your PyPI name under `[tool.splent.distributions]`, which the production image in Part 2 installs from. Skip the warning box at the start of Part 2, since your notes stays in the product.
 >
 > To go back to your editable copy before Tutorial 6, run `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then `splent feature:add splent-io/splent_feature_notes`.

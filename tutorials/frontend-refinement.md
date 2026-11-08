@@ -224,9 +224,9 @@ splent feature:contract splent_feature_notes --write
 ```
 {: .e2e-expect}
 
-### Option A. Use the refinement wizard
+### Scaffold hooks.py with the wizard
 
-Run the wizard again.
+The wizard writes `hooks.py` with an empty function for each slot, which you fill in the next section. If you would rather write the file by hand, skip to [Fill hooks.py](#fill-hookspy).
 
 ```bash
 splent feature:refine splent_feature_notes_tags
@@ -251,7 +251,7 @@ It first asks `Refinement already configured (refines: splent_feature_notes)  Ov
 ```
 {: .e2e-expect}
 
-Press **Enter** for the hooks to override and for the routes question, and **Y** to write.
+The next question is about hooks to override, which replaces a function another feature already put in a slot. Notes puts none, so press **Enter**. Press **Enter** again for routes, and **Y** to write.
 
 ```
   kept:       models.py (NotesTagsMixin already there)
@@ -265,11 +265,9 @@ Press **Enter** for the hooks to override and for the routes question, and **Y**
 ```
 {: .e2e-expect}
 
-The wizard scaffolds `hooks.py` with stub functions, their `register_template_hook` calls and an empty template for each.
+### Fill hooks.py
 
-### Option B. Write hooks.py manually
-
-Edit `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py`.
+Replace all of `splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py` with this, whether the wizard wrote it or you are creating it.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -316,9 +314,7 @@ register_template_hook("notes.create.form_extra", tags_form_field)
 ```
 {: .e2e-file data-path="splent_feature_notes_tags/src/splent_io/splent_feature_notes_tags/hooks.py"}
 
-### Either way
-
-If you used the wizard, replace the whole `hooks.py` with the code of Option B. The empty stub templates it created (`hooks/notes_*.html`) are then unused, and you can delete them.
+If you ran the wizard, the empty templates it created (`hooks/notes_*.html`) are now unused, and you can delete them.
 
 ---
 

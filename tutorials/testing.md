@@ -342,15 +342,17 @@ splent product:validate
 ```
   Validating my_first_app...
 
-  1. Configuration  (UVL — splent product:validate --only config)
+  1. Configuration  (UVL, splent product:validate --only config)
      ✅ Feature selection is satisfiable (10 features)
 
-  2. Compatibility  (contracts — splent product:validate --only compat)
+  2. Compatibility  (contracts, splent product:validate --only compat)
      ✅ No collisions detected
      ℹ️  5 informational note(s)
 
-  3. Dependencies  (imports — splent product:validate --only deps)
+  3. Dependencies  (imports, splent product:validate --only deps)
      ✅ All imports respect UVL constraints (8 checks)
+
+  ...
 
   ✅ Product is valid.
 ```

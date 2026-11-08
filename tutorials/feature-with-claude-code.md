@@ -27,7 +27,14 @@ In [Tutorial 3](./create-feature) you built a feature by hand. Here you build th
 
 ## Step 1. Describe what you want
 
-In Claude Code, say what the feature is.
+Start Claude Code on your machine, not in the container, from your `splent_workspace` folder.
+
+```bash
+cd splent_workspace
+claude
+```
+
+The plugin runs `splent` through the CLI container on its own, so leave the container running. Then say what the feature is.
 
 ```text
 add a bookmarks feature with a title and a URL, owned by the user
@@ -83,14 +90,14 @@ splent product:routes | grep bookmarks
 ```
 {: .e2e-cli data-e2e="t8-verify"}
 
-`product:routes` prints one line per route and method, shaped like the notes routes you built by hand.
+Run these in the CLI container's shell. `product:routes` prints one line per route and method. Claude picks the exact paths, so yours may differ a little from this.
 
 ```
-  /notes/                              GET     splent_feature_notes       notes.index
-  /notes/<int:note_id>/delete          POST    splent_feature_notes       notes.delete
-  /notes/<subfolder>/<filename>        GET     splent_feature_notes       notes.assets
-  /notes/create                        GET     splent_feature_notes       notes.create
-  /notes/create                        POST    splent_feature_notes       notes.create
+  /bookmarks/                                GET     splent_feature_bookmarks   bookmarks.index
+  /bookmarks/<int:bookmark_id>/delete        POST    splent_feature_bookmarks   bookmarks.delete
+  /bookmarks/<subfolder>/<filename>          GET     splent_feature_bookmarks   bookmarks.assets
+  /bookmarks/create                          GET     splent_feature_bookmarks   bookmarks.create
+  /bookmarks/create                          POST    splent_feature_bookmarks   bookmarks.create
 ```
 
 The `assets` route comes from the scaffold's `assets/` folder, whose JavaScript and CSS the feature serves under its prefix.

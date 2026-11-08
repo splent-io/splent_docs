@@ -122,6 +122,10 @@ This builds the CLI container and drops you into its shell.
 
 Every command from here on runs inside this container.
 
+`/workspace` is your `splent_workspace` folder, mounted from your machine. Whatever the CLI writes there shows up on your disk at once, and the other way round, so you edit code with the editor you already use on your machine and run `splent` in the container.
+
+`(detached)` in the prompt means no product is selected yet. Once you select one, its name takes that place, and most commands act on it without you naming it.
+
 ---
 
 ## Check the installation
