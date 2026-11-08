@@ -192,6 +192,16 @@ env = ["MIGRATION_V2_TEST_*"]
 
 `[tool.splent.config]` holds the feature settings your product decides. See [Feature settings](/foundations/feature-settings).
 
+### Overriding a dependency for the whole product
+{: #product-overrides }
+
+```toml
+[tool.uv]
+override-dependencies = ["python-sat==1.9.dev21"]
+```
+
+Your product's overrides join those of its features, and win over them for the same package. When two features override one package differently, [`product:build`](/cli/product/build#dockerrequirementsoverrides) stops and names both, and an entry here settles it. See [Overriding a dependency's pin](#feature-overrides).
+
 ---
 
 ## Commands that edit it
@@ -251,6 +261,18 @@ A feature that belongs in one environment says so with `env = "dev"` or `env = "
 
 A refiner declares what it refines in `[tool.splent.refinement]`. See [Refinement](/foundations/extensibility/refinement).
 
+### Overriding a dependency's pin
+{: #feature-overrides }
+
+Some packages pin a dependency tighter than they need. `flamapy-sat` asks for `python-sat~=0.1.7`, a release with no wheel for current Pythons, so every install compiled it for two minutes. Override it in the feature.
+
+```toml
+[tool.uv]
+override-dependencies = ["python-sat>=1.8.dev19"]
+```
+
+The override replaces whatever any requirement asks of that package, so only declare one you have tested. It is uv's own setting, so `uv pip install` in the feature's checkout already applies it. Every product that declares the feature applies it too, in development and in its image, through [`docker/requirements.overrides`](/cli/product/build#dockerrequirementsoverrides). pip has no overrides, so these installs go through uv.
+
 ### The Docker contract
 {: #docker-contract }
 
@@ -284,6 +306,7 @@ services = []
 | `[tool.splent.distributions]` | `feature:pip-install` |
 | `[tool.splent.config]` | `product:env --merge`, `product:build` |
 | `[tool.splent.test]` | `product:test` |
+| `[tool.uv] override-dependencies` | `product:build`, `feature:pip-install`, the startup scripts |
 | `[tool.splent.contract]` | `feature:install`, `feature:add`, `feature:attach`, `feature:remove`, `feature:detach`, `product:validate`, `product:build`, `export:puml` |
 | `[tool.splent.refinement]` | The framework, `product:validate`, `product:build` |
 

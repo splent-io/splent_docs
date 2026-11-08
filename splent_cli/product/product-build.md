@@ -136,6 +136,7 @@ Everything comes from the releases your `pyproject.toml` pins, never from the ed
 | `deploy/README.md` | How to run and upgrade the bundle, for whoever runs the server |
 | `[tool.splent.runtime]` | The framework, the CLI and gunicorn the image installs, in `pyproject.toml` |
 | `docker/requirements.lock` | Every third-party package the image installs, at an exact version |
+| `docker/requirements.overrides` | The dependency overrides of the product and its features, when there are any |
 | `docker/frontend.lock.json` | The bundle of every feature with `frontend/`, which the image checks |
 | `splent.contracts.json` | The contracts and parameter schemas of the features, which the image reads |
 | `docker/spl/<spl>/` | The UVL model the product pins |
@@ -260,6 +261,11 @@ A bare version means exactly that version, anything else is a pip specifier. [`p
 
 Read back from the built image with `pip freeze`, and used by the Dockerfile as a constraint, so a clone of a commit installs exactly what that commit's image had. Every image build resolves afresh and rewrites it.
 
+### `docker/requirements.overrides`
+{: #dockerrequirementsoverrides }
+
+The `[tool.uv] override-dependencies` of your product and of every feature it declares, one per package. Your product's own entry for a package wins. Two features that override one package differently stop the build, which names both, until your product overrides that package itself. The image installs the lock and the features with them, and the build removes the file when nothing overrides anything. See [Overriding a dependency's pin](/foundations/sources-of-truth/pyproject#feature-overrides).
+
 ### `docker/frontend.lock.json`
 {: #dockerfrontendlockjson }
 
@@ -291,9 +297,9 @@ Each part goes in its own layer, slowest to change first, and a build only redoe
 | The product's code, or its version | The product, its frontend and the bundle check |
 | A feature pin | The features and the product |
 | A runtime pin | The framework, the CLI, the features and the product |
-| `docker/requirements.lock` | Everything |
+| `docker/requirements.lock` or `docker/requirements.overrides` | Everything |
 
-pip keeps what it downloads and compiles in a BuildKit cache, so even a layer that is redone reinstalls only what changed. A server that updates the image downloads only the layers that changed.
+uv installs the third-party packages and the features, and pip the runtime pins. Both keep what they download and compile in a BuildKit cache, so even a layer that is redone reinstalls only what changed. A server that updates the image downloads only the layers that changed.
 
 The app runs as the user `splent` (uid 10001), with `mariadb-client` for `db:dump`, `db:restore` and `db:console`, and without Node.js or compilers. No `.env` file but the `*.example` templates reaches the image.
 
