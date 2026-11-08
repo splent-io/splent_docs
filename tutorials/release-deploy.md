@@ -71,13 +71,14 @@ splent feature:release splent-io/splent_feature_notes --dry-run --bump major
 ```
 {: .e2e-cli data-e2e="t5-dry-run" data-exit="1"}
 
-`--bump major` answers the version wizard, which otherwise offers patch, minor and major. The current version is the highest of the forge's tags, the local tags and the `version` in `pyproject.toml` (`0.0.1` from the scaffold). The forge has no repository for your notes yet, and the wizard says so.
+`--bump major` answers the version wizard, which otherwise offers patch, minor and major. The current version is the highest of the forge's tags, the local tags and the `version` in `pyproject.toml` (`0.0.1` from the scaffold). The forge has no repository for your notes yet, and the wizard says so. Without a token it also tells you which variable to set.
 
 ```
   DRY RUN  nothing will be written, committed, tagged, pushed or uploaded.
 
   Reading the current version...
   warn: the git host would not list the tags of splent-io/splent_feature_notes (splent-io/splent_feature_notes does not exist or this token cannot see it).
+  Set SPLENT_FORGE_TOKEN to raise the rate limit and read private repositories.
   Using the highest version this clone knows about, 0.0.1. It may be behind the remote.
   Current version: 0.0.1
   major bump: v1.0.0
