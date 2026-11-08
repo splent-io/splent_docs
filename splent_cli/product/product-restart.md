@@ -42,7 +42,7 @@ splent product:restart
 
 In development the command does this, in order.
 
-1. Links the features again and installs, with `pip install -e`, each one the container does not have yet.
+1. Links the features again and installs, with `pip install -e`, each one the container does not have yet. When the product or its features declare [dependency overrides](../feature/feature-pip-install.md), uv installs it with them instead, if the image has uv.
 2. Checks that bash can read `docker/.env`. If it cannot, nothing is restarted and the running app keeps running.
 3. Restarts the feature containers (a proxy, a cache). A feature waits for the ones it depends on, and unrelated ones restart together.
 4. Stops Flask and starts it again with the current `docker/.env`.
