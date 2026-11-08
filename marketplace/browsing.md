@@ -21,7 +21,7 @@ nav_order: 1
 
 ## Introduction
 
-The marketplace web app at [marketplace.splent.io](https://marketplace.splent.io) is a read-only view of the published index. Every card is a rendered feature contract, so what you read is what the feature's code declares.
+The marketplace web app at [marketplace.splent.io](https://marketplace.splent.io) is a read-only view of the published index. Every card is a rendered feature contract, so what you read is what the feature's code declares. Each card also says which host the feature comes from.
 
 ---
 
@@ -49,10 +49,13 @@ The search matches name, repository, description and tags. When the marketplace 
 | Works better with | The optional dependencies, never enforced |
 | Used by | The features that require this one |
 | Collisions | Features that provide the same route, service or model, which cannot share a product unless the line puts them in an `alternative` group |
+| Origin | The host the code lives on, such as `git.splent.io` or `github.com` |
 | Distribution | The latest tag, the PyPI state and the repository |
-| Install command | The [`feature:install`](/cli/feature/install) line to copy |
+| Install command | The [`feature:install`](/cli/feature/install) line to copy, with the host in front for a feature outside SPLENT's own forge |
 
 [`feature:info`](/cli/feature/info) shows the same in the terminal.
+
+A sheet's address is the feature's full address, the way pkg.go.dev names a package by its path. `/marketplace/github.com/acme/splent_feature_mail` and `/marketplace/splent-io/splent_feature_mail` are two different features. When only one feature carries a short name, `/marketplace/mail` opens it too.
 
 ---
 
