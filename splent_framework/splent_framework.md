@@ -175,7 +175,7 @@ splent_framework/
 │   ├── csp.py                     the Content-Security-Policy of each page
 │   ├── static_cache_manager.py    StaticCacheManager
 │   ├── task_manager.py            TaskManager (checks TASKS_MODE at start)
-│   ├── health_manager.py          HealthManager, the /healthz and /readyz probes
+│   ├── health_manager.py          HealthManager, the /healthz and /readyz probes and /version
 │   ├── csrf_manager.py            CSRFManager
 │   ├── mapper_guard.py            models of features the app does not load
 │   └── db_manager.py              MigrateManager, an alias of MigrationManager

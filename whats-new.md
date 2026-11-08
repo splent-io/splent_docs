@@ -22,6 +22,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
+- **`/version`** names the product and the release it is running. See [Which release is running](/framework/application-initialization#version).
 - **Storage per feature.** Each feature keeps its files in a folder of its own. See [Storage](/framework/storage).
 - **HTTP APIs.** problem+json errors, cursor pages, ETag and deprecation headers, and `accepted()` for work that runs later. See [HTTP APIs](/framework/http-apis).
 - **Background tasks** report their progress, and `run_isolated` runs heavy work in a child process with a time and memory limit. See [Background tasks](/framework/tasks).

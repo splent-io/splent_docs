@@ -447,6 +447,7 @@ The other variables the framework reads. The `.env` is generated and git-ignored
 | `SESSION_COOKIE_SECURE`, `REMEMBER_COOKIE_SECURE` | Unset | See [Sharing the session](#samesite) |
 | `REDIS_TASKS_URL`, `REDIS_URL` | None | The task queue's Redis when `TASKS_REDIS_URL` is empty |
 | `SPLENT_HEALTH_PATH`, `SPLENT_READY_PATH`, `SPLENT_READY_TIMEOUT` | `/healthz`, `/readyz`, `3` | See [Health probes](/framework/application-initialization#health-probes) |
+| `SPLENT_VERSION_PATH` | `/version` | See [Which release is running](/framework/application-initialization#version) |
 | `SPLENT_STORAGE_DIR` | The instance's `storage` | See [Storage](/framework/storage) |
 | `RICH_TEXT_EMBED_HOSTS` | None | See [Embedded players](/framework/template-system#embedded-players) |
 | `SPLENT_FEATURE_SOURCES` | None | Set by `feature:test`, never by hand |

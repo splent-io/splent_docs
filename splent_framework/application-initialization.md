@@ -268,6 +268,20 @@ A check passes when it returns anything but `False` and raises nothing. While a 
 {: .note }
 > A probe runs no `before_request`, opens no session and sets no cookie. A feature that redirects every request, such as a setup wizard, cannot make the process look dead.
 
+### Which release is running
+{: #version }
+
+`/version` names the product and the release it is running, so after a deploy you can tell the new one is live.
+
+```
+GET /version
+
+200 OK
+{"product": "splent_marketplace_app", "version": "0.3.2"}
+```
+
+The version is read once at start from the product's `pyproject.toml`, which [`product:release`](/cli/product/release) writes before it builds the image, or from the installed package when there is no `pyproject.toml`. It never shows the framework's or the features' versions. When no version can be read, the path is left to the app. Set `SPLENT_VERSION_PATH=off` to hide it.
+
 ---
 
 ## Checking the task mode at start
@@ -343,7 +357,7 @@ app = create_app("testing")
 | 22 | Cookie policy | Warns when a `SameSite=None` cookie may go out without `Secure`, and names every view exempt from CSRF. See [Sharing the session](/framework/configuration#samesite) |
 | 23 | Background tasks | Checks `TASKS_MODE`. See [Checking the task mode](#background-tasks) |
 | 24 | CSRF protection | Binds `CSRFProtect` with the features' exemptions. See [Exempting a view](#csrf-protection) |
-| 25 | Health probes | Wraps the whole app in `/healthz` and `/readyz`. See [Health probes](#health-probes) |
+| 25 | Health probes | Wraps the whole app in `/healthz`, `/readyz` and `/version`. See [Health probes](#health-probes) |
 
 The order is `_PIPELINE` in `app_factory.py`.
 
@@ -365,6 +379,7 @@ Each is read from the environment first, then from `app.config`.
 | `SPLENT_HEALTH_PATH` | `/healthz` | Where the liveness probe answers. `off` turns it off |
 | `SPLENT_READY_PATH` | `/readyz` | Where the readiness probe answers. `off` turns it off |
 | `SPLENT_READY_TIMEOUT` | `3` | Seconds a readiness probe may take |
+| `SPLENT_VERSION_PATH` | `/version` | Where the [product's version](#version) answers. `off` turns it off |
 
 ---
 
