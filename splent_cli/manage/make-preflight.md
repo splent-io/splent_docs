@@ -21,10 +21,10 @@ make preflight
 ```
 🩺 SPLENT CLI pre-flight
 
-  [✔] Docker installed — Docker version 29.2.1, build a5c7197d72
+  [✔] Docker installed, Docker version 29.2.1, build a5c7197d72
   [✔] Docker daemon is running (reachable without sudo)
-  [✔] Docker Compose v2 available — 2.38.1
-  [✔] Git identity configured — Your Name <you@example.com>
+  [✔] Docker Compose v2 available, 2.38.1
+  [✔] Git identity configured, Your Name <you@example.com>
   [✔] ~/.ssh present
   [✔] No duplicate variables
   [✔] No malformed lines

@@ -19,7 +19,7 @@ splent feature:search --requires notes
 ```
 
 ```
-  Marketplace search — requires=notes
+  Marketplace search · requires=notes
   ────────────────────────────────────────────────────────────────────────
   ● reports     1.1.0     full     Counts and charts of the product's notes
     notes_tags  0.0.1     full     Tags on notes, and the notes of a tag

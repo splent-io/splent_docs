@@ -22,7 +22,7 @@ make setup-rebuild
 ⚠️  setup-rebuild is DESTRUCTIVE:
      • docker compose down -v   → deletes this stack's volumes
      • docker image prune -a -f → deletes ALL unused images on this machine
-                                  (not just SPLENT — affects other projects)
+                                  (not just SPLENT, affects other projects)
    Continue? [y/N]
 ```
 

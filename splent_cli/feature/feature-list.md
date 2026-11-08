@@ -19,12 +19,12 @@ splent feature:list
 ```
 
 ```
-  All environments — [tool.splent.features] (3):
+  All environments · [tool.splent.features] (3)
     - splent-io/splent_feature_auth@v1.2.7
     - splent-io/splent_feature_notes@v1.4.0
     - splent-io/splent_feature_reports
 
-  Dev only — [tool.splent.features_dev] (1):
+  Dev only · [tool.splent.features_dev] (1)
     - splent-io/splent_feature_fake_users@v1.0.0
 
   Total: 4 features

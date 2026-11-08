@@ -27,7 +27,7 @@ splent feature:clean splent_feature_cache
 ```
 
 ```
-  feature:clean — splent_feature_cache
+  feature:clean · splent_feature_cache
   ────────────────────────────────────────────────────────
 
   Detected archetype: config
@@ -44,7 +44,7 @@ splent feature:clean splent_feature_cache
     📁 tests/functional  (not needed)
     📁 tests/integration  (not needed)
 
-  Dry-run — run with --apply to remove these files.
+  Dry-run, run with --apply to remove these files.
 ```
 
 Nothing is deleted until you pass `--apply`.

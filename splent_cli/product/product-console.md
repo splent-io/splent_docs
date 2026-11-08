@@ -17,7 +17,7 @@ nav_order: 6
 ```
 $ splent product:console
 
-🐍 SPLENT console — my_first_app
+🐍 SPLENT console · my_first_app
    app, db loaded.
    Models:   Note, User, UserProfile
    Services: (none)

@@ -23,10 +23,10 @@ splent db:status
 
   Feature                      Applied         Latest          Status
   ---------------------------  --------------  --------------  ------------
-  splent_feature_landing       —               —               — none
+  splent_feature_landing       -               -               none
   splent_feature_notes         990210b54b52    990210b54b52    ✔ synced
   splent_feature_reports       126da35a357f    126da35a357f    ✔ synced
-  splent_feature_memos         2dbb28857263    —               ⚠ orphan
+  splent_feature_memos         2dbb28857263    -               ⚠ orphan
 
   1 orphan(s) in DB no longer declared: splent_feature_memos
   Run 'splent db:rollback <feature>' to clean up, or ignore if tables should be kept.

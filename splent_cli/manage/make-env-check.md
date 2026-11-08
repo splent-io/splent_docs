@@ -21,7 +21,7 @@ make env-check
 ```
 🩺 SPLENT .env check  (/home/me/splent_workspace/.env)
 
-  [✖] Duplicate variable 'SPLENT_FORGE_TOKEN' (lines 18, 19) — last one silently wins.
+  [✖] Duplicate variable 'SPLENT_FORGE_TOKEN' (lines 18, 19), last one silently wins.
       Remove the redundant line(s); keep a single definition per key.
   [✔] No malformed lines
   [⚠] SPLENT_HOST_PROJECT_DIR is stale (breaks product bind-mounts):
@@ -32,7 +32,7 @@ make env-check
   [✔] SPLENT_APP unset (detached mode)
   [✔] No drift versus .env.example
 
-❌ .env has problems — resolve the items above.
+❌ .env has problems, resolve the items above.
 ```
 
 It exits 1 when a check fails, and 0 otherwise, warnings included.

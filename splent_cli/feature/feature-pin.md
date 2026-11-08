@@ -41,7 +41,7 @@ The newest in `.splent_cache/features/<namespace>/`, ordered as versions, so `v1
 A feature with no release in the cache is skipped. Release it, or fetch one with `feature:clone`.
 
 ```
-  ⚠  notes                no cached version found — skipping
+  ⚠  notes                no cached version found, skipping
 ```
 
 A release published under a PyPI name of its own also gets its `[tool.splent.distributions]` entry, as [`feature:attach`](/cli/feature/attach) writes it.

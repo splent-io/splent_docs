@@ -27,7 +27,7 @@ splent product:test --product my_first_app
 ```
 
 ```
-🧪 product:test — 1 product(s)
+🧪 product:test · 1 product(s)
 
   ▶  my_first_app  (7 features)
   ...
@@ -62,7 +62,7 @@ splent product:test --product app_a --product app_b --product app_c --unit
 ```
 
 ```
-🧪 product:test — 3 product(s)
+🧪 product:test · 3 product(s)
 
   ▶  app_a  (5 features)
   ...

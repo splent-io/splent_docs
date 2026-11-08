@@ -20,9 +20,9 @@ splent check:deps
 
 ```
   dashboard  (not in cache, skipped)
-  [✔] notes — no cross-feature dependencies
+  [✔] notes, no cross-feature dependencies
   [✔] reports imports notes  (allowed: reports => notes)
-  [✖] digest references (template) reports  UNDECLARED — no UVL constraint between digest and reports
+  [✖] digest references (template) reports  UNDECLARED, no UVL constraint between digest and reports
 
   1 violation(s) found. Fix the code or update the UVL.
 ```

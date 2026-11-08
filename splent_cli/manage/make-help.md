@@ -19,7 +19,7 @@ make help
 ```
 
 ```
-SPLENT CLI — host-side Make targets
+SPLENT CLI host-side Make targets
 
   cli-enter      Enter the running CLI container (quiet pre-flight)
   cli            Enter the CLI container (full pre-flight; day-to-day shortcut)
@@ -31,7 +31,7 @@ SPLENT CLI — host-side Make targets
   fix-workdir    Repair SPLENT_HOST_PROJECT_DIR / WORKING_DIR in ../.env
   help           Show this help (list of make targets)
   preflight      Run host pre-flight checks only (no container)
-  setup-rebuild  Tear down, rebuild images from scratch, re-enter (DESTRUCTIVE — asks first)
+  setup-rebuild  Tear down, rebuild images from scratch, re-enter (DESTRUCTIVE, asks first)
   setup          Full setup: ensure+validate .env, start Docker, enter CLI
 ```
 

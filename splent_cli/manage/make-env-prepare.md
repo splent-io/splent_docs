@@ -27,7 +27,7 @@ make env-prepare
 
 🛠️  SPLENT fix-app
 
-  [✔] No product selected (already detached) — nothing to fix
+  [✔] No product selected (already detached), nothing to fix
 ```
 
 ---

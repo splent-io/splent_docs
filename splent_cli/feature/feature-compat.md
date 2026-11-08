@@ -19,13 +19,13 @@ splent feature:compat splent_feature_notes splent_feature_auth
 ```
 
 ```
-  Compatibility — splent_feature_notes  vs  splent_feature_auth
+  Compatibility · splent_feature_notes  vs  splent_feature_auth
   ──────────────────────────────────────────────────────────────────────
   splent_feature_notes: Notes with title and body owned by the authenticated user
   splent_feature_auth: Accounts, login, logout, sessions and one password policy for every form that sets a password
 
   ℹ️  INFO     [hooks]
-           Hook slot 'layout.authenticated_sidebar' has callbacks in both — both will run.
+           Hook slot 'layout.authenticated_sidebar' has callbacks in both, both will run.
            Features: splent_feature_notes, splent_feature_auth
 
   ℹ️  INFO     [requires]

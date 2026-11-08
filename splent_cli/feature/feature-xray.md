@@ -27,7 +27,7 @@ splent feature:xray
 ```
 
 ```
-  Feature X-Ray — my_first_app
+  Feature X-Ray · my_first_app
 
   my_first_app (product layout)
       template: base_template.html
@@ -43,7 +43,7 @@ splent feature:xray
        service: NotesService → NotesServiceWithTags
          model: Notes + NotesTagsMixin
 
-  splent_feature_reports, splent_feature_landing — no active refinements
+  No active refinements for splent_feature_reports, splent_feature_landing
 
   2 refinement(s) across 1 feature(s).
 ```
@@ -96,7 +96,7 @@ splent feature:xray --validate
 `--validate` runs the checks below over every feature of the product. Each failure is one line, followed by `<n> issue(s) found, <m> passed.`, and the command exits 1.
 
 ```
-  ❌ Model 'Notes' — collision: splent_feature_notes, splent_feature_dashboard
+  ❌ Model 'Notes', collision: splent_feature_notes, splent_feature_dashboard
 ```
 
 | Check | Fails when |

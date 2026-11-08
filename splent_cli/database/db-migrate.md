@@ -43,7 +43,7 @@ splent db:migrate splent_feature_notes --empty -m "backfill note titles"
 ```
 
 ```
-  📝 splent_feature_notes: blank migration generated — edit upgrade()/downgrade() and run 'splent db:upgrade'
+  📝 splent_feature_notes: blank migration generated, edit upgrade()/downgrade() and run 'splent db:upgrade'
 ```
 
 `--empty` writes a blank migration and keeps it, for a data migration or a change autogenerate cannot see. It needs a feature.

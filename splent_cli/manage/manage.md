@@ -36,7 +36,7 @@ make setup
 
 🩺 SPLENT CLI pre-flight
 
-  [✔] Docker installed — Docker version 29.2.1, build a5c7197d72
+  [✔] Docker installed, Docker version 29.2.1, build a5c7197d72
   ...
 
 ✅ Pre-flight passed.

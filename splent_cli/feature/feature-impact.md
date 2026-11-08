@@ -19,12 +19,12 @@ splent feature:impact notes
 ```
 
 ```
-  feature:impact — notes
+  feature:impact · notes
   Product: my_product
   UVL:     my_spl.uvl
 
   Depends on
-    (none) — this feature is independent
+    (none), this feature is independent
 
   Depended on by
     ← followers  (direct)
@@ -51,7 +51,7 @@ splent feature:impact pdf_export
     → reports  (direct)
 
   Depended on by
-    (none) — safe to remove
+    (none), safe to remove
 
   Removing pdf_export has no impact on other features.
 ```

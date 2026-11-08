@@ -27,7 +27,7 @@ splent feature:status
 ```
 
 ```
-  Feature status — my_first_app
+  Feature status · my_first_app
   ──────────────────────────────────────────────────────────────────
   Feature                                    Mode      Progress   State
   ─────────────────────────────────────────────────────────────────────────

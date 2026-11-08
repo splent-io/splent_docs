@@ -27,7 +27,7 @@ splent check:product
 ```
 
 ```
-  check:product — my_first_app
+  check:product · my_first_app
 
   Static links
 

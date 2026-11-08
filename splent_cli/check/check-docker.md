@@ -21,10 +21,10 @@ splent check:docker
 ```
 🐳 Docker Check
 
-[✔] Docker installed  —  Docker version 26.1.4, build 5650f9b
-[✔] Docker Compose available  —  Docker Compose version v2.27.1
+[✔] Docker installed, Docker version 26.1.4, build 5650f9b
+[✔] Docker Compose available, Docker Compose version v2.27.1
 [✔] Docker daemon is running
-[✔] Docker socket accessible  —  3 container(s) running
+[✔] Docker socket accessible, 3 container(s) running
 
 ✅ Docker environment OK.
 ```

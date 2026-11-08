@@ -19,7 +19,7 @@ splent feature:inject-config splent_feature_followers
 ```
 
 ```
-  feature:inject-config — splent_feature_followers
+  feature:inject-config · splent_feature_followers
 
   Detected 2 env var(s):
     FOLLOWERS_DIGEST_HOUR               default: "8"

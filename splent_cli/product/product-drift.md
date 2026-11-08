@@ -22,22 +22,22 @@ splent product:drift myapp
   Drift report for myapp   (generated with CLI v1.0.0, current CLI v1.2.1)
   ────────────────────────────────────────────────────────────────────────────
 
-  scripts/  [SPLENT-owned — safe to update]
+  scripts/  [SPLENT-owned, safe to update]
     00_core_requirements_dev.sh                        ✔  up to date
     00_install_features.sh                             ⚠  4 line(s) changed
     ...
     04_handle_migrations.sh                            ⚠  1 line(s) changed
 
-  entrypoints/  [SPLENT-owned — safe to update]
+  entrypoints/  [SPLENT-owned, safe to update]
     entrypoint.dev.sh                                  ✔  up to date
     entrypoint.prod.sh                                 ✔  up to date
 
-  docker/  [SPLENT-owned — safe to update]
+  docker/  [SPLENT-owned, safe to update]
     Dockerfile.myapp.dev                               ⚠  2 line(s) changed
     Dockerfile.myapp.dev.dockerignore                  ⚠  missing
     ...
 
-  .forgejo/workflows/  [SPLENT-owned — safe to update]
+  .forgejo/workflows/  [SPLENT-owned, safe to update]
     splent-validate.yml                                ✔  up to date
     splent-upgrade.yml                                 ✔  up to date
 

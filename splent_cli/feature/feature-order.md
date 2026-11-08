@@ -19,12 +19,12 @@ splent feature:order
 ```
 
 ```
-  Feature load order — my_first_app
+  Feature load order · my_first_app
   ────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_auth@v1.2.0         —
-  2    splent-io/splent_feature_mailer@v1.3.2       —
+  1    splent-io/splent_feature_auth@v1.2.0         -
+  2    splent-io/splent_feature_mailer@v1.3.2       -
   3    splent-io/splent_feature_notes@v1.3.0        splent_feature_auth
   4    splent-io/splent_feature_reports@v1.0.0      splent_feature_notes
 
@@ -43,7 +43,7 @@ splent feature:order --reverse notes
 ```
 
 ```
-  Reverse dependencies — my_first_app
+  Reverse dependencies · my_first_app
   UVL: my_spl.uvl
 
   ⚠ Removing splent_feature_notes would break 1 feature(s):
@@ -78,7 +78,7 @@ It takes the short name or the full one. The search is transitive, so a feature 
 | Message | Exit | What to do |
 |---------|------|------------|
 | `Circular dependency detected among features: [...]` | 1 | Review the `constraints` of your `.uvl` file |
-| `No UVL file found — cannot compute reverse dependencies.` | 1 | Fetch the model with `spl:fetch` |
+| `No UVL file found, cannot compute reverse dependencies.` | 1 | Fetch the model with `spl:fetch` |
 | `'<feature>' is not declared in this product.` | 1 | Pass a feature the product declares |
 
 ---

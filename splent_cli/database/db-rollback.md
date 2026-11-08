@@ -66,7 +66,7 @@ When a feature reaches base it moves back to `installed`, and the command offers
 ```
   ⬇️  Rolling back splent_feature_notes_tags to base...
   ✅ splent_feature_notes_tags → base
-  ⚠️  Deleting migration files is IRREVERSIBLE — the files cannot be recovered and the feature will need new migrations to be re-applied.
+  ⚠️  Deleting migration files is IRREVERSIBLE, the files cannot be recovered and the feature will need new migrations to be re-applied.
   Permanently delete 1 migration file(s)? (irreversible) [y/N]: y
   deleted: 1 file(s)
 ```

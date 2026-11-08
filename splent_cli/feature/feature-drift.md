@@ -23,7 +23,7 @@ splent feature:drift notes
   ────────────────────────────────────────────────────────────────────────
   /workspace/splent_feature_notes
 
-  scaffold files  [SPLENT-owned — safe to update]
+  scaffold files  [SPLENT-owned, safe to update]
     .gitignore                                         ✔  up to date
     MANIFEST.in                                        ✔  up to date
     webpack.config.js                                  ⚠  3 line(s) changed

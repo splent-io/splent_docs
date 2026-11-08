@@ -19,7 +19,7 @@ splent product:signals
 ```
 
 ```
-  my_product  —  2 signal(s)
+  my_product · 2 signal(s)
 
   SIGNAL             EMITTED BY            LISTENERS
   ──────────────────────────────────────────────────────────────

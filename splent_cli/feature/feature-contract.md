@@ -27,7 +27,7 @@ splent feature:contract notes
 ```
 
 ```
-  feature:contract — splent_feature_notes
+  feature:contract · splent_feature_notes
   ────────────────────────────────────────────────────────────
   🔍 Scanning source code…
   Inferred contract:
@@ -63,7 +63,7 @@ splent feature:contract notes
       ~ extensible.routes: False → True
       + blueprints: notes_bp
 
-  Dry-run — run with --write to update pyproject.toml.
+  Dry-run, run with --write to update pyproject.toml.
 ```
 
 Without `--write` it only reads. It never bumps a version, tags or publishes.

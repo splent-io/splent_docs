@@ -19,7 +19,7 @@ splent cache:status
 ```
 
 ```
-Feature cache — 3 feature(s), 4 total entries:
+Feature cache · 3 feature(s), 4 total entries:
 
   splent_io/splent_feature_cache
     └── @v1.2.7 (pinned)

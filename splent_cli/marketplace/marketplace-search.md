@@ -19,7 +19,7 @@ splent marketplace:search notes
 ```
 
 ```
-  Marketplace search — 'notes'
+  Marketplace search · 'notes'
   ────────────────────────────────────────────────────────────────────────
   ● notes       1.4.0     full     Notes owned by their author
     notes_tags  0.0.1     full     Tags on notes, and the notes of a tag

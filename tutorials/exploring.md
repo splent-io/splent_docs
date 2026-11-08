@@ -46,7 +46,7 @@ splent feature:status
 Every feature and its lifecycle state.
 
 ```
-  Feature status — my_first_app
+  Feature status · my_first_app
   ──────────────────────────────────────────────────────────────────
   Feature                                         Mode      Progress   State
   ──────────────────────────────────────────────────────────────────────────────
@@ -78,15 +78,15 @@ splent feature:order --short
 {: .e2e-cli data-e2e="t2-order"}
 
 ```
-  Feature load order — my_first_app
+  Feature load order · my_first_app
   ──────────────────────────────────────────────
   #    Feature                            Requires
   ──────────────────────────────────────────────
-  1    splent_feature_auth                —
+  1    splent_feature_auth                -
   2    splent_feature_profile             splent_feature_auth
-  3    splent_feature_redis               —
+  3    splent_feature_redis               -
   4    splent_feature_session_redis       splent_feature_redis
-  5    splent_feature_settings            —
+  5    splent_feature_settings            -
   6    splent_feature_theme               splent_feature_settings
   7    splent_feature_public              splent_feature_theme
 
@@ -108,12 +108,12 @@ splent feature:impact auth
 {: .e2e-cli data-e2e="t2-impact-auth"}
 
 ```
-  feature:impact — auth
+  feature:impact · auth
   Product: my_first_app
   UVL:     sample_splent_spl.uvl
 
   Depends on
-    (none) — this feature is independent
+    (none), this feature is independent
 
   Depended on by
     ← profile  (direct)
@@ -132,7 +132,7 @@ splent feature:impact profile
 {: .e2e-cli data-e2e="t2-impact-profile"}
 
 ```
-  feature:impact — profile
+  feature:impact · profile
   Product: my_first_app
   UVL:     sample_splent_spl.uvl
 
@@ -140,7 +140,7 @@ splent feature:impact profile
     → auth  (direct)
 
   Depended on by
-    (none) — safe to remove
+    (none), safe to remove
 
   Removing profile has no impact on other features.
 ```
@@ -160,7 +160,7 @@ splent feature:xray
 It prints the composition of your product. **Product layout** lists which hooks of `base_template.html` are filled and by which features, **Features** lists the hooks each feature shares with others, and **Refinements** lists what refinement features override (none yet).
 
 ```
-  Feature X-Ray — my_first_app
+  Feature X-Ray · my_first_app
 
   my_first_app (product layout)
       template: base_template.html
@@ -192,7 +192,7 @@ It prints the composition of your product. **Product layout** lists which hooks 
           hook: layout.nav.end  ← splent_feature_auth
           hook: layout.scripts  ← splent_feature_auth, splent_feature_profile
 
-  splent_feature_public, splent_feature_redis, splent_feature_session_redis — no active refinements
+  No active refinements for splent_feature_public, splent_feature_redis, splent_feature_session_redis
 
   No refinements declared.
 ```

@@ -27,7 +27,7 @@ splent product:configure
 ```
 
 ```
-  SPL Configurator — my_spl
+  SPL Configurator · my_spl
   ───────────────────────────────────────────────────────
 
   Mandatory (auto-selected):

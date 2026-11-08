@@ -19,7 +19,7 @@ splent feature:hooks splent_feature_notes
 ```
 
 ```
-  Template hooks — splent_feature_notes
+  Template hooks · splent_feature_notes
   ────────────────────────────────────────────────────────────
   Slot                                       Function
   ────────────────────────────────────────────────────────────
