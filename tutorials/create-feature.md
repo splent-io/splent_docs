@@ -51,6 +51,8 @@ splent feature:create splent-io/splent_feature_notes
 ```
 {: .e2e-expect}
 
+The feature goes by three names in these tutorials. `splent-io/splent_feature_notes` is the full one, with the namespace, and it is what you give when you create, add or release the feature. Other commands also take the short `splent_feature_notes`. The variability model and its constraints call it just `notes`.
+
 The feature is also a git repository, with the scaffold as its first commit on `main`. The scaffold at `/workspace/splent_feature_notes/` looks like this.
 
 ```
@@ -437,7 +439,7 @@ splent db:status
   Feature                  Applied         Latest          Status
   -----------------------  --------------  --------------  ------------
   splent_feature_auth      auth0009_email  auth0009_email  ✔ synced
-  splent_feature_notes     —               ee9262d3b6c0    ⚠ not applied
+  splent_feature_notes     -               ee9262d3b6c0    ⚠ not applied
   splent_feature_profile   29f0c82ca134    29f0c82ca134    ✔ synced
   splent_feature_settings  settings0001    settings0001    ✔ synced
 
@@ -527,7 +529,7 @@ splent feature:contract splent_feature_notes
 {: .e2e-cli data-e2e="t3-contract"}
 
 ```
-  feature:contract — splent_feature_notes
+  feature:contract · splent_feature_notes
   ────────────────────────────────────────────────────────────
   🔍 Scanning source code…
   Inferred contract:
@@ -576,8 +578,7 @@ The contract is the feature's formal interface. It lists what the feature provid
 |---------|---------|
 | **Scaffold** | `feature:create` generates a complete feature package |
 | **Model** | Standard SQLAlchemy models with `db.Model`. Foreign keys across features are fine |
-| **Repository** | Extends `BaseRepository` for data access (CRUD + custom queries) |
-| **Service** | Extends `BaseService` for business logic, delegates to repository |
+| **Service** | Extends `BaseService` for business logic. The scaffold's repository already gives it CRUD and `get_by_column` |
 | **Routes** | Standard Flask routes on a `BaseBlueprint`, protected with Flask-Login's `@login_required` (auth provides the login flow and the user model) |
 | **Hooks** | `register_template_hook()` injects content into product layout extension points |
 | **UVL** | Features and constraints live in the SPL's `.uvl` file, edited in your working copy (`splent_spl_sample_splent/`), never in the cache |

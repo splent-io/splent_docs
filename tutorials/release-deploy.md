@@ -157,28 +157,24 @@ A real release publishes to PyPI **before** it pushes anything, because a PyPI v
 {: .note }
 > **Optional. Publish for real, under your own name.**
 >
-> The rest of this tutorial, and Tutorials 6 and 7, work on your editable copy of `splent_feature_notes`. Publish only to try the real thing, under your own name, knowing that **a PyPI release is permanent**.
+> The next tutorials work on your editable copy, so skip this unless you want to try a real release. **A PyPI release is permanent.**
 >
-> 1. **Accounts and tokens.** You need an account on [git.splent.io](https://git.splent.io), where registration is closed, so ask the SPLENT maintainers for one. Create a repository `<you>/splent_feature_notes` in your namespace. You also need a PyPI account with an API token. `splent tokens:setup` explains where to get both tokens. Put `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN`, `TWINE_USERNAME` and `TWINE_PASSWORD` in the workspace `.env`, and check them with `splent check:forge` and `splent check:pypi`.
-> 2. **A PyPI name of your own.** PyPI names are global, and the first upload of `splent_feature_notes` owns that name forever. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a name nobody else has, such as `splent-feature-notes-<you>`. Only the distribution name changes. The import package stays `splent_io.splent_feature_notes`, and the product keeps calling the feature `splent_feature_notes`.
-> 3. **The repository.** `feature:create` made the feature a git repository. Commit your work and point `origin` at your repository.
+> 1. Get an account on [git.splent.io](https://git.splent.io) from the SPLENT maintainers (registration is closed) and create the repository `<you>/splent_feature_notes`. Get a PyPI API token too. `splent tokens:setup` says where each token goes, and `splent check:forge` and `splent check:pypi` check them.
+> 2. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a PyPI name nobody has, such as `splent-feature-notes-<you>`. The import package and the feature name in the product stay the same.
+> 3. Commit the feature and push it to your repository.
 >    ```bash
 >    cd /workspace/splent_feature_notes
->    git add .
->    git commit -m "feat: the notes feature"
+>    git add . && git commit -m "feat: the notes feature"
 >    git remote add origin ssh://git@git.splent.io:2223/<you>/splent_feature_notes.git
->    git push -u origin main
->    cd /workspace
+>    git push -u origin main && cd /workspace
 >    ```
-> 4. **Rehearse again** with the same `--dry-run` command until it ends with `Ready. The same command without --dry-run would release v1.0.0.`
-> 5. **Release.** Run it without `--dry-run`, and answer **Y** when it asks to attach the new version to `my_first_app`.
+> 4. Rehearse until the dry run ends with `Ready.`, then release without `--dry-run` and answer **Y** to attach v1.0.0 to `my_first_app`.
 >    ```bash
 >    splent feature:release splent-io/splent_feature_notes --bump major
 >    ```
->    `splent-io/` here is the namespace the product knows the feature by, not your forge account. The tag and the release go to the repository `origin` points at, your `<you>/splent_feature_notes`.
->    The product now pins `splent-io/splent_feature_notes@v1.0.0` from a read-only snapshot in `.splent_cache/`, and records your PyPI name under `[tool.splent.distributions]`, which the production image in Part 2 installs from. Skip the warning box at the start of Part 2, since your notes stays in the product.
+>    `splent-io/` is the namespace the product knows the feature by. The tag goes to the repository `origin` points at.
 >
-> To go back to your editable copy before Tutorial 6, run `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then `splent feature:add splent-io/splent_feature_notes`.
+> The product now pins v1.0.0 and production installs it from PyPI, so skip the warning at the start of Part 2. To go back to your editable copy before Tutorial 6, run `splent feature:detach splent-io/splent_feature_notes v1.0.0`, then `splent feature:add splent-io/splent_feature_notes`.
 
 ---
 
@@ -328,7 +324,7 @@ Repeat for confirmation:
 While production is deployed, the CLI talks to the production database with the settings in `deploy/.env`, so the same command you would run in development reaches the right database. Open [http://localhost:5591/login](http://localhost:5591/login) and sign in as `admin@example.com`. `splent feature:auth list-users` lists the accounts, and `splent feature:auth set-password` changes a password.
 
 {: .note }
-> Your product has no admin panel, since Tutorial 1 left the optional `admin` feature out. The `admin` role still opens auth's own accounts screen, so this user sees a **Users** item in the sidebar, which opens `/admin/users` to create, edit and deactivate accounts. Other roles matter only to routes that check them with `role_required()`.
+> Your product has no admin panel, since Tutorial 1 left the optional `admin` feature out. The `admin` role still opens auth's own accounts screen, so this user sees a **Users** item in the sidebar of the app pages, such as [/notes/](http://localhost:5591/notes/). The home page you land on after login has no sidebar. The item opens `/admin/users` to create, edit and deactivate accounts. Other roles matter only to routes that check them with `role_required()`.
 
 {: .note }
 > The command refuses an email that already has an account. In a script, set `AUTH_NEW_USER_PASSWORD` instead of answering the prompt, to keep the password out of the shell history. `db:seed`, `db:reset`, `db:rollback` and other commands that rewrite or invent data refuse to run against production.
@@ -364,7 +360,7 @@ splent product:run --dev
 ```
 {: .e2e-cli data-e2e="t5-back-to-dev" data-timeout="1800"}
 
-`product:run` ends with `entrypoint finished` once the web server answers. [http://localhost:5591](http://localhost:5591) is your development app again, with `user1@example.com` and `1234`.
+These are the last two steps of `product:derive --dev`. Your features have not changed since you derived, so there is nothing to resolve or rebuild. `product:up` starts the development containers, and `product:run` installs the features, applies the migrations and starts the server. It ends with `entrypoint finished` once the web server answers. [http://localhost:5591](http://localhost:5591) is your development app again, with `user1@example.com` and `1234`.
 
 ---
 

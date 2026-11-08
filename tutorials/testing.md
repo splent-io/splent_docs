@@ -99,6 +99,8 @@ def sample_note(test_client, test_app, auth_test_user):
 
 The first line imports the framework's shared fixtures, `test_app` (a Flask app with a test database) and `test_client` (a Flask test client). Every test of the feature gets them through `conftest.py`.
 
+`logged_in_client` logs in by posting the form without a CSRF token. That works because the test configuration turns CSRF protection off. The development and production apps keep it on.
+
 ---
 
 ## Step 2. Write unit tests

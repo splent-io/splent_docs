@@ -168,7 +168,7 @@ The configurator walks the SPL's feature tree. The mandatory features `auth`, `p
 |---------|--------------|----------|
 | **mail** | Email sending | |
 | **confirmemail** | Email verification | mail, auth |
-| **profile** | User profile management | |
+| **profile** | User profile management | auth |
 | **reset** | Password reset | mail, auth |
 | **admin** | Admin panel | auth |
 | **mailhog** | Local email testing server | mail |
@@ -179,7 +179,7 @@ The configurator walks the SPL's feature tree. The mandatory features `auth`, `p
 > Pick **session_redis** (option 1, the default), which selects **redis** for you. Enable only **profile** and answer `N` to the rest. Then answer **`y`** to *Apply this configuration?*, whose default `N` cancels.
 
 ```
-  SPL Configurator — sample_splent_spl
+  SPL Configurator · sample_splent_spl
   ───────────────────────────────────────────────────────
 
   Mandatory (auto-selected):

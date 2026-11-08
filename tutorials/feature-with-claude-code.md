@@ -9,7 +9,7 @@ permalink: /tutorials/feature-with-claude-code
 # Build a feature with Claude Code
 {: .no_toc }
 
-In [Tutorial 3](./create-feature) you built a feature by hand. Here you build the same kind of feature, a list of bookmarks owned by the user, by **describing it**. The [Claude Code plugin](../claude-code) scaffolds it, writes the code and tests, wires it into the SPL and the product, migrates and verifies.
+In [Tutorial 3](/tutorials/create-feature) you built a feature by hand. Here you build the same kind of feature, a list of bookmarks owned by the user, by **describing it**. The [Claude Code plugin](/claude-code) scaffolds it, writes the code and tests, wires it into the SPL and the product, migrates and verifies.
 {: .fs-5 .fw-300 }
 
 <details open markdown="block">
@@ -21,8 +21,8 @@ In [Tutorial 3](./create-feature) you built a feature by hand. Here you build th
 
 ## Prerequisites
 
-- The Claude Code plugin installed. See [Installation](../claude-code/installation).
-- `my_first_app` as [Tutorial 3](./create-feature) or [Tutorial 7](./frontend-refinement) leaves it, with `splent_feature_notes` installed and the CLI container running.
+- The Claude Code plugin installed. See [Installation](/claude-code/installation).
+- `my_first_app` as [Tutorial 3](/tutorials/create-feature) or [Tutorial 7](/tutorials/frontend-refinement) leaves it, with `splent_feature_notes` installed and the CLI container running.
 - A feature name that is still free. The product already has `splent_feature_notes`, so this tutorial builds bookmarks.
 
 ## Step 1. Describe what you want
@@ -106,19 +106,19 @@ Open [http://localhost:5591/login](http://localhost:5591/login), log in and go t
 
 ## When the app won't boot
 
-If `product:derive` fails with `ValueError: Unrecognized value for SESSION_TYPE: null`, the product has no session backend. Ask Claude.
+If `product:derive` or the app fails, paste the error to Claude.
 
 ```text
-/splent:doctor the app won't start, SESSION_TYPE is null
+/splent:doctor product:derive fails with <the error>
 ```
 
-The **doctor** skill adds a session feature (`splent_feature_session_filesystem` or `_redis`) to the SPL and the product, then derives again.
+The **doctor** skill reads the product, the SPL and the logs, fixes the cause and derives again.
 
 ## What you end up with
 
-A tested feature, `splent_feature_bookmarks`, in the SPL with a `bookmarks => auth` constraint, installed and migrated into your product, serving a login-protected page. The result of [Tutorial 3](./create-feature), reached by describing the feature instead of writing every file.
+A tested feature, `splent_feature_bookmarks`, in the SPL with a `bookmarks => auth` constraint, installed and migrated into your product, serving a login-protected page. The result of [Tutorial 3](/tutorials/create-feature), reached by describing the feature instead of writing every file.
 
 ## Tips
 
-- Describe intent, and the right skill (`feature`, `product`, `doctor`) triggers on its own. See the [Skills reference](../claude-code/skills).
+- Describe intent, and the right skill (`feature`, `product`, `doctor`) triggers on its own. See the [Skills reference](/claude-code/skills).
 - Review the diff like any change. It is your feature.

@@ -515,6 +515,26 @@ splent product:validate
 ```
 {: .e2e-cli data-e2e="t6-validate"}
 
+```
+  Validating my_first_app...
+
+  1. Configuration  (UVL, splent product:validate --only config)
+     ✅ Feature selection is satisfiable (11 features)
+
+  ...
+
+  4. Refinement  (refiners, splent product:validate --only refinement)
+     ✅ No collisions between the refiners of this product (1 refiner)
+     ✅ The SPL has one refiner, so no pair of refiners can collide
+
+  ...
+
+  ✅ Product is valid.
+```
+{: .e2e-expect}
+
+Phase 4 now has something to check. Notes_tags is the product's only refiner, so nothing can collide with it.
+
 ---
 
 ## Step 8. Verify the refinement
@@ -547,7 +567,7 @@ Then it shows which features refine which, which models are extended and which s
        service: NotesService → NotesServiceWithTags
          model: Notes + NotesTagsMixin
 
-  splent_feature_public, splent_feature_redis, splent_feature_session_redis — no active refinements
+  No active refinements for splent_feature_public, splent_feature_redis, splent_feature_session_redis
 
   2 refinement(s) across 1 feature(s).
 
@@ -556,6 +576,8 @@ Then it shows which features refine which, which models are extended and which s
   ✅ All 10 checks passed.  (4 shared hook(s), 1 unused layout hook(s))
 ```
 {: .e2e-expect}
+
+There are two checks more than in [Tutorial 2](/tutorials/exploring), one for each refinement. They confirm that notes declares `NotesService` and `Notes` as extensible.
 
 ---
 

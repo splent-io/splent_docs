@@ -371,6 +371,8 @@ splent product:restart
 ```
 {: .e2e-expect}
 
+The running app has never imported `hooks.py`, so it needs a restart to register the new hooks. `product:restart` restarts the app in its web container, and first reinstalls any feature you added to or removed from the product. That is why Step 7 runs it after `feature:remove` and `feature:add`. Changes to templates, CSS or code the app already loaded show on a reload of the page.
+
 Open [http://localhost:5591/login](http://localhost:5591/login) and log in with `user1@example.com` / `1234`.
 
 - `/notes/create` has a **Tags** field
@@ -403,7 +405,7 @@ You replaced `hooks.py` after the wizard wrote the contract of `notes_tags`, so 
        service: NotesService → NotesServiceWithTags
          model: Notes + NotesTagsMixin
 
-  splent_feature_public, splent_feature_redis, splent_feature_session_redis — no active refinements
+  No active refinements for splent_feature_public, splent_feature_redis, splent_feature_session_redis
 
   2 refinement(s) across 1 feature(s).
 
