@@ -38,7 +38,7 @@ Only `[tool.splent].features` is read. Every feature goes in a single run, resol
 
 ## uv, and pip when there is no uv
 
-The run goes through uv when it is installed, as in the production image. uv resolves the features against what is already installed, applies the product's [`docker/requirements.overrides`](/cli/product/build#dockerrequirementsoverrides) and installs only what is missing. When there is no uv, or uv refuses, pip installs them, without the overrides. `PIP_CONSTRAINT`, `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL` and `PIP_USER` apply to both.
+The run goes through uv when it is installed, as in the production image. uv resolves the features against what is already installed, applies the product's [`docker/requirements.overrides`](/cli/product/build#dockerrequirementsoverrides) and installs only what is missing. When there is no uv, or uv refuses, pip installs them, without the overrides. `PIP_CONSTRAINT`, `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL` and `PIP_USER` apply to both. An override wins over a constraint file, so a lock written before it, still pinning the old version, does not stop the install.
 
 ---
 
