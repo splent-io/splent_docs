@@ -55,12 +55,22 @@ One entry per feature, keyed by `id` (`org/repo`). Each is the full contract at 
 
 | Group | Fields |
 |-------|--------|
-| Identity | `id`, `org`, `repo`, `short`, `version` (latest tag), `project_version`, `source` (`"github"` for a released tag on any forge, `"workspace"` with `--local`) |
+| Identity | `id`, `org`, `repo`, `short`, `version` (latest tag), `project_version`, `source` (`"forge"` for a released tag, `"workspace"` with `--local`) |
+| Origin | `host`, where the code lives, and `ref`, the reference to install it by |
 | Presentation | `description`, `archetype`, `category`, `tags`, `env` |
 | Contract | `provides`, `requires` (with `feature_versions`), `extensible`, `docker`, `refinement` |
 | Settings | `config`, the keys under `[tool.splent.config]` |
 | Tooling | `cli_version`, `requires_python`, `dependencies` |
-| Computed | `used_by`, `pypi` (`published`, `latest`, `has_current`), `github` (the forge repository, under that key on any forge) |
+| Computed | `used_by`, `pypi` (`published`, `latest`, `has_current`), `repository` (`url`, `description`, `pushed_at`, `stars`, `private`) |
+
+`ref` leaves the host out only for SPLENT's own forge, the way Terraform writes `hashicorp/aws` for its public registry and the full address for any other. A feature on another host keeps it.
+
+```json
+{"id": "acme/splent_feature_notes", "host": "github.com",
+ "ref": "github.com/acme/splent_feature_notes", "source": "forge"}
+```
+
+Indexes built before `host` existed called `source` `"github"` and the repository `github`. The marketplace still reads them.
 
 `config` lists the feature's settings in declaration order.
 

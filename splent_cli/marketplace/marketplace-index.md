@@ -29,7 +29,7 @@ splent marketplace:index
 ```
   marketplace:index
   ────────────────────────────────────────────────────────────
-  source   git.splent.io: splent-io
+  source   git.splent.io/splent-io
   index    indexing splent-io/splent_feature_auth
   index    indexing splent-io/splent_feature_notes
   spls     marketplace: https://marketplace.splent.io
@@ -62,6 +62,14 @@ splent marketplace:index --org my-org --repo other-org/splent_feature_billing
 
 Both can be repeated. `--repo` adds one repository outside the organisations, such as a third-party feature.
 
+Features can live on any host. Write the host in front, as in a product's feature list.
+
+```bash
+splent marketplace:index --org github.com/acme --repo gitlab.com/other/splent_feature_billing
+```
+
+Each entry of the index records its `host` and the `ref` to install it by. The marketplace shows the host on every card and sheet, and its install command uses that `ref`, so `feature:install` fetches the feature from where it lives. The token for each host comes from its own variable, see [Tokens setup](/cli/tokens-setup).
+
 ---
 
 ## Building the published index
@@ -72,8 +80,8 @@ splent marketplace:index --registry registry.toml --output ./public/index.json
 
 ```toml
 [registry]
-orgs  = ["splent-io"]
-repos = ["some-org/splent_feature_billing"]
+orgs  = ["splent-io", "github.com/acme"]
+repos = ["gitlab.com/some-org/splent_feature_billing"]
 ```
 
 The registry file is the curated list of sources. A third-party author is listed by a reviewed pull request that adds their organisation or repository.

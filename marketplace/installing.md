@@ -35,6 +35,12 @@ splent feature:install splent-io/splent_feature_reports
 | [`feature:info`](/cli/feature/info) | Shows a feature's contract card and the install command, without cloning it |
 | [`feature:install`](/cli/feature/install) | Clones, registers, configures and starts the feature, with its dependencies |
 
+Every feature in the index says where its code lives. A feature on SPLENT's own forge installs as `org/repo`, and one on any other host keeps the host in front, the way the marketplace shows it.
+
+```bash
+splent feature:install github.com/acme/splent_feature_notes
+```
+
 ---
 
 ## Where the index comes from
@@ -72,7 +78,7 @@ See [`marketplace:index`](/cli/marketplace/index).
 ## Installing a private feature
 {: #private-features }
 
-Set `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` in the workspace `.env`, and `feature:install` and the live search authenticate. See [Tokens setup](/cli/tokens-setup). A private feature is not in the public index, so install it by its `org/repo` name, or build an index that covers your organisation too.
+Set the token of the host the feature lives on in the workspace `.env`, `SPLENT_FORGE_TOKEN` for SPLENT's own forge and `SPLENT_TOKEN_github_com` or `GITHUB_TOKEN` for GitHub, and `feature:install` and the live search authenticate. See [Tokens setup](/cli/tokens-setup). A private feature is not in the public index, so install it by its reference, or build an index that covers your organisation too.
 
 ```bash
 splent marketplace:index --org splent-io --org my-company
