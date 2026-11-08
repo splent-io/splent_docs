@@ -245,17 +245,20 @@ splent check:infra
   Build contexts
   [OK] my_first_app/my_first_app_web: Dockerfile found
 
+  Images
+  [OK] Every image is pinned by digest
+
   Health checks
   [OK] 2 service(s) with health checks
 
   Volumes
   [OK] No volume name conflicts (3 volumes)
 
-  All 9 checks passed.
+  All 10 checks passed.
 ```
 {: .e2e-expect}
 
-It checks the product's Docker setup without starting anything. It looks for port conflicts between the product and its features, ports taken by containers of *other* products, duplicate service and container names, networks, build contexts, health checks and volumes. Run it when you add a feature that brings Docker services of its own.
+It checks the product's Docker setup without starting anything. It looks for port conflicts between the product and its features, ports taken by containers of *other* products, duplicate service and container names, networks, build contexts, images that are not pinned by digest, health checks and volumes. Run it when you add a feature that brings Docker services of its own.
 
 ---
 

@@ -72,7 +72,7 @@ splent doctor --fast
 | Environment | [`check:env`](/cli/check/env) | Python, environment variables, CLI and framework versions |
 | Environment | [`check:pyproject`](/cli/check/pyproject) | The product's `pyproject.toml`, its dependencies and UVL |
 | Environment | [`check:docker`](/cli/check/docker) | The Docker binary, Compose and the daemon |
-| Environment | [`check:infra`](/cli/check/infra) | Ports, services and networks |
+| Environment | [`check:infra`](/cli/check/infra) | Ports, services, networks and images |
 | Product | [`check:product`](/cli/check/product) | Static links, env vars, symlinks, config overwrites and stale contracts |
 | Product | [`check:features`](/cli/check/features) | The feature cache, symlinks and install state |
 | Product | [`feature:status`](/cli/feature/status) | The lifecycle state of each feature |

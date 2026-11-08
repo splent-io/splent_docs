@@ -46,13 +46,16 @@ splent check:infra
   Build contexts
   [OK] my_first_app/web: Dockerfile found
 
+  Images
+  [OK] Every image is pinned by digest
+
   Health checks
   [OK] 2 service(s) with health checks
 
   Volumes
   [WARN] Volume 'redis_data' declared by multiple features: cache, sessions_in_cache
 
-  All passed with 1 warning(s) (8 checks OK).
+  All passed with 1 warning(s) (9 checks OK).
 ```
 
 Any failure exits 1. Warnings alone do not. [`splent doctor`](/cli/doctor) runs it in its Environment section.
@@ -83,6 +86,28 @@ Each feature that brings containers gets one stack per product. The **Isolation*
 
 ---
 
+## Pinned images
+{: #images }
+
+A tag is a name its publisher can move. `latest` moves with every release, `11.4` with every patch, and even `11.4.13` can be pushed again. Only a digest names fixed bytes, so the **Images** section warns about every image that has none:
+
+```
+  Images
+  [WARN] cache: redis:7.4 (tag 7.4 without a digest), pin it by version and digest so every build is the same
+```
+
+It reads each compose file as written, before Compose fills in variables. An image given as `${SPLENT_IMAGE:-...}` is left to whoever sets the variable. For a service with `build:` it reads the Dockerfile and checks its `FROM` images and the images `COPY --from=` copies from.
+
+To pin an image, keep the version and add the digest Docker prints when it pulls it:
+
+```yaml
+    image: redis:7.4.12@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+```
+
+A service that builds its image and also names it needs `pull_policy: build`. Without it, `docker compose pull` asks a registry for an image of that name. [`product:build`](/cli/product/build) adds it to every feature image it builds.
+
+---
+
 ## Reference
 
 | Section | Finding | Level |
@@ -93,6 +118,8 @@ Each feature that brings containers gets one stack per product. The **Isolation*
 | Services | Two features use the same `container_name` | Fail |
 | Networks | An `external: true` network does not exist. It prints the `docker network create` command | Fail |
 | Build contexts | A service's `build:` points to a `Dockerfile` that does not exist | Fail |
+| Images | An image, or a base image in a Dockerfile, without a digest | Warn |
+| Images | A service builds an image and names it, without `pull_policy: build` | Warn |
 | Health checks | A service waits for another with `condition: service_healthy`, and that one has no `healthcheck` | Fail |
 | Volumes | Two features declare the same named volume | Warn |
 
