@@ -84,7 +84,9 @@ orgs  = ["splent-io", "github.com/acme"]
 repos = ["gitlab.com/some-org/splent_feature_billing"]
 ```
 
-The registry file is the curated list of sources. A third-party author is listed by a reviewed pull request that adds their organisation or repository.
+The registry file names the sources the index always reads, such as the official organisation.
+
+Without `--local`, the build also reads the features listed in the marketplace at `SPLENT_MARKETPLACE_URL`, from its public `/api/v1/features`. [`feature:release`](/cli/feature/release#listing-in-the-marketplace) adds them. `sources.listed` in the index names them. A listed repository that cannot be read, has no released tag or has a broken contract is reported under `source(s) could not be indexed` and never stops the build, since anyone can list one.
 
 ---
 
@@ -128,6 +130,7 @@ It exits 1, and writes nothing, on these.
 | `Org '<org>' not found or not accessible.` | Check the name, `splent-io` and not `splent_io`, and that your token can see it |
 | `Forge API rate limit exceeded.` | Set `SPLENT_FORGE_TOKEN` and run it again |
 | `Could not read the SPL lines. ...` | Check that the marketplace at `SPLENT_MARKETPLACE_URL` answers |
+| `Could not read the listed features. ...` | The same |
 
 A repository with no released tag is listed under `source(s) could not be indexed` and skipped. An SPL line whose name is not lowercase letters, digits and underscores is skipped with a warning.
 

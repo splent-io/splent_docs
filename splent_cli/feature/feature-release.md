@@ -184,6 +184,23 @@ At the end, the release offers to pin the new version in the active product with
 
 ---
 
+## Listing in the marketplace
+{: #listing-in-the-marketplace }
+
+```bash
+splent login
+```
+
+Signed in to the marketplace, every release lists the feature there, so the [index](/cli/marketplace/index) reads it on its next build. There is nothing to submit.
+
+```
+  listing  github.com/acme/splent_feature_notes listed in https://marketplace.splent.io
+```
+
+Not signed in, the release finishes and prints one line on how to list it. A feature in `splent-io` is not listed, since the index reads that organisation in full. A marketplace that cannot list it never fails the release, which is already published by then.
+
+---
+
 ## Rehearsing a release
 {: #dry-run }
 

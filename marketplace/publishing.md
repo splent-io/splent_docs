@@ -21,7 +21,7 @@ nav_order: 4
 
 ## Introduction
 
-There is no upload. You release your feature in your own organisation on the forge, open one pull request to get listed, and the marketplace derives everything else from your released tag.
+There is no upload and no submission. Sign in once, release your feature, and the marketplace lists it and derives everything else from your released tag.
 
 ```bash
 splent feature:release splent_feature_billing --bump patch
@@ -62,15 +62,24 @@ You need only your own forge and PyPI credentials, `SPLENT_FORGE_TOKEN` and `TWI
 ## 3. Get listed
 {: #3-get-listed }
 
-Open a pull request against [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index) that adds your organisation or repository to `registry.toml`. The repository must live on `git.splent.io`.
+Sign in once, with the same account you use for product lines. From then on every release lists the feature.
 
-```toml
-[registry]
-orgs  = ["splent-io"]
-repos = ["your-org/splent_feature_billing"]
+```bash
+splent login
+splent feature:release splent_feature_billing --bump patch
 ```
 
-Once it is merged, CI rebuilds `index.json`. Every later release asks for a rebuild, so a new version shows up within minutes, and a schedule every 6 hours catches the rest. See [the build pipeline](/marketplace/architecture#the-build-pipeline). A repository with no released tag, or a broken contract, is skipped and reported.
+```
+  listing  github.com/your-org/splent_feature_billing listed in https://marketplace.splent.io
+```
+
+The release sends the marketplace only where the repository is. The next build of the index reads the contract at your latest tag, so a new version shows up within minutes, and a schedule every 6 hours catches the rest. See [the build pipeline](/marketplace/architecture#the-build-pipeline). The repository can live on any forge.
+
+| Situation | What happens |
+|-----------|--------------|
+| You are not signed in | The release finishes and says so in one line. Sign in and release again |
+| The feature is in `splent-io` | Nothing to list, the index reads that organisation in full |
+| The repository cannot be read, has no released tag or a broken contract | The build skips it and reports it, and the rest of the index is written |
 
 ---
 
@@ -105,7 +114,7 @@ Minting can take minutes, and `spl:publish` waits and reports progress. The DOI 
 | Missing | Why |
 |---------|-----|
 | An upload form for features | The index is a cache over released tags. An upload would be a second source of truth |
-| An account to publish a feature | The forge and PyPI are the identity layer, and `feature:release` is the only publish action |
+| A submission step | `feature:release` lists the feature. Your marketplace account only says who listed it |
 | A UVLHub key of your own | The marketplace holds one for everybody |
 | Manual index edits | A wrong index is fixed in a contract or a tag, then rebuilt |
 
