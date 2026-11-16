@@ -115,6 +115,24 @@ It walks the site as an anonymous visitor and never logs in. The browser has to 
 
 ---
 
+## Several browsers at once
+{: #sessions }
+
+The audit uses every Chrome session the product's Selenium grid offers. Each visitor discovers its pages at the same time as the others, and as soon as one has, its views, a width and a theme each, go to whichever browser is free. The report comes out in the same order as if one browser had done everything.
+
+| How many | Where it comes from |
+|----------|---------------------|
+| Sessions the Chrome node offers | `SE_NODE_MAX_SESSIONS` in the product's development compose, from `SPLENT_BROWSER_SESSIONS`. [`product:env`](/cli/product/env) writes it for this machine: one per two CPUs, as many as the available memory holds at 512 MB each, at most 8. Set it in the product's `.env.dev.example` to choose another |
+| Sessions the audit uses | All of them, or fewer with `--sessions` |
+
+The discovery measures every page already, in light at the first width, so that view is kept and not measured again.
+
+The first error stops the audit: nothing more is started, every browser at work finishes its page and is closed, and the error is reported. Ctrl-C does the same.
+
+On uvlhub, 190 pages in 7 views each, 1330 measurements, went from about 30 minutes with one browser to about 5 with 7.
+
+---
+
 ## Reading the report
 
 The report and a screenshot of every page with a problem are in `.splent_cache/ui_audit/<product>/`. `--screenshots` keeps one of every page, which is the quickest way to look over a theme by eye. Screenshot names say who, which theme and which width, such as `public_dark_390_about.png`.
@@ -132,6 +150,7 @@ The report and a screenshot of every page with a problem are in `.splent_cache/u
 | `--public-only` | Skip the pages behind a login |
 | `--screenshots` | Keep a screenshot of every page |
 | `--max-pages <n>` | Stop discovering pages after this many, per visitor. 70 by default |
+| `--sessions <n>` | Browsers used at once. All the Chrome sessions of the grid by default, and never more |
 
 ---
 
