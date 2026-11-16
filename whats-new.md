@@ -22,6 +22,8 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
+- **Cheap password hashes in tests.** The framework's fixtures make werkzeug hash with `pbkdf2:sha256:1` in the test process. See [Fixtures](/foundations/feature-testing/fixtures#framework-fixtures).
+- **`MARIADB_TEST_HOSTNAME`**, a database server for the tests alone. See [Test environment](/foundations/feature-testing/environment#environment-variables).
 - **`SPLENT_APP_DIR`**, the folder of the workspace the product is checked out in, when it is not called like the product. See [Environment variables](/framework/configuration#environment-variables).
 - **`/version`** names the product and the release it is running. See [Which release is running](/framework/application-initialization#version).
 - **Storage per feature.** Each feature keeps its files in a folder of its own. See [Storage](/framework/storage).
@@ -95,6 +97,8 @@ What changed in the framework and the CLI, newest first, with the page that expl
 - **What a folder is comes from what it holds**, never from its name. A feature is one by its `[tool.splent.contract]`, a product by its `[tool.splent]` features, a product line by its `metadata.toml`. See [What each folder is](/cli/workspace#what-each-folder-is).
 - **A product in a folder of another name.** `SPLENT_APP` is the product's name and `SPLENT_APP_DIR` its folder; `product:select` takes either and writes both. Containers, images and Compose projects get a name Docker takes. See [A product in a folder of another name](/cli/workspace#product-folder).
 - **`workspace:status`** shows the products, features and product lines of the workspace, and which products use each feature, editable or pinned. See [`workspace:status`](/cli/workspace/status).
+- **`product:test-profile`** runs the product's tests and shows where their time goes, per feature, test and fixture, and how much is password hashing, sleeping, the network or the database, with what to do about each. See [`product:test-profile`](/cli/product/test-profile).
+- **The tests' own database server.** A new product's development compose has `<product>_db_test`, in memory and without durable commits, and the tests use it through `MARIADB_TEST_HOSTNAME`. See [Test environment](/foundations/feature-testing/environment#environment-variables).
 - **`product:upgrade`** upgrades a product's features and keeps only what the running product passes with: it installs, migrates, validates and runs the tests for the whole plan, then for one upgrade at a time when the plan fails, and brings the product back when nothing passes. See [`product:upgrade`](/cli/product/upgrade).
 - **`feature:upgrade` takes tags PyPI does not serve**, checking them through their dependencies, keeps the version requirements of every contract, and validates the planned product in every phase before it changes anything. `--pypi-only` plans from PyPI alone. See [`feature:upgrade`](/cli/feature/upgrade).
 - **`workspace:sync`** brings the whole workspace up to date: it fast-forwards every checkout, the framework and the CLI included, and clones the features, product lines and products of the marketplace the workspace lacks. What it cannot update safely it leaves alone and reports. See [`workspace:sync`](/cli/workspace/sync).

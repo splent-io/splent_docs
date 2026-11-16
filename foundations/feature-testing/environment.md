@@ -77,7 +77,10 @@ Tests refuse to run when `SPLENT_ENV=prod` is set in the tests' environment, in 
 |----------|---------|---------|
 | `MARIADB_USER`, `MARIADB_PASSWORD` | `default_user`, `default_password` | Credentials |
 | `MARIADB_HOSTNAME`, `MARIADB_PORT` | `localhost`, `3306` | Server |
+| `MARIADB_TEST_HOSTNAME` | `MARIADB_HOSTNAME` | The tests' own server, when the product has one |
 | `MARIADB_TEST_DATABASE` | `default_test_db` | The test database |
+
+A product made with `product:create` has a database server for its tests alone, `<product>_db_test` in its development compose. It keeps its data in memory and does not wait for the disk on every commit, which development's server must: the test workers reset tables between tests all the time, and on a shared server with durable commits a suite spent most of its time waiting for the disk. A product made before it has the server once its `docker/docker-compose.dev.yml` declares it and its `.env` names it in `MARIADB_TEST_HOSTNAME`; without that, the tests use development's server as before.
 
 ### Parallel runs
 {: #parallel-runs }

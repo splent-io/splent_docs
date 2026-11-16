@@ -32,6 +32,8 @@ from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 ## Using the framework's fixtures
 {: #framework-fixtures }
 
+Importing them also makes password hashing cheap for the whole test process: werkzeug's `generate_password_hash` defaults to `pbkdf2:sha256:1`. A real hash is slow on purpose, about 0.2 s and 32 MB for each hash and each check, and every test that signs a user in paid it. A hash names its method, so `check_password_hash` still reads any other.
+
 ### `test_client` (function scope)
 {: #test_client-function-scope }
 

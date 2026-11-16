@@ -124,6 +124,8 @@ A failure that names neither a test nor an audit finding, such as a run that cou
 
 Before the first change the database is copied with [`db:dump`](/cli/database/dump), and the product's `pyproject.toml` and `splent.manifest.json` are kept. Every attempt starts from both, and the feature links follow the pins through [`product:resolve`](/cli/product/resolve). If the command is interrupted or a step it cannot recover from fails, it brings the product back to how it was. If even that fails, it says where the database copy is.
 
+Ctrl-C and `SIGTERM` always stop it, whoever started it. The step running then ends together with everything it started, the tests in the product's container included, and bringing the product back is not cut short by a second signal. A step that a signal ended from outside, with an exit code of a killed process, stops the command the same way: it says nothing about the upgrade, so it is never counted as a failed test. Stopped before anything changed, the command says so and reinstalls nothing.
+
 ### Where the output goes
 {: #logs }
 
