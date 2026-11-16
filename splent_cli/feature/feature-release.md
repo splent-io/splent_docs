@@ -228,7 +228,7 @@ It exits 0 when a real release would go through, and 1 otherwise. Without a term
 splent feature:release splent_feature_notes --neutral
 ```
 
-The gate runs the tests of the working copy you release. Where they run depends on the active product.
+The gate runs the tests of the working copy you release. In a product that declares the feature, that copy is loaded in place of the version the product pins, as [`feature:test --with`](/cli/feature/test) does. Where they run depends on the active product.
 
 | The active product | Without `--neutral` | With `--neutral` |
 |--------------------|---------------------|------------------|
@@ -424,7 +424,7 @@ The snapshot is a read-only clone of the tag at `.splent_cache/features/<namespa
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `FEATURE_REF` | `splent_feature_notes` or `splent-io/splent_feature_notes` |
+| `FEATURE_REF` | `notes`, `splent_feature_notes` or `splent-io/splent_feature_notes` |
 | `VERSION` | The version to release, such as `v1.2.7`. Without it, the wizard asks |
 | `--bump [patch\|minor\|major]` | Bump the current version without asking. Not with `VERSION` |
 | `--dry-run` | [Rehearse](#dry-run) the release and change nothing |
@@ -469,9 +469,9 @@ The snapshot is a read-only clone of the tag at `.splent_cache/features/<namespa
 
 ## Requirements
 
-- The feature at the workspace root, an editable copy with an `origin` remote. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one first.
+- The feature at the workspace root, an editable copy with an `origin` remote. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one first. The copy is found by what it holds, a `[tool.splent.contract]` and the feature's package under `src/`, whatever its folder is called. With two copies of the same feature, the release uses the one the active product links, and refuses when it links neither.
 - A selected product (`SPLENT_APP`), except for `--dry-run`. Its web container runs the tests and a webpack bundle, so start it with `splent product:up --dev`.
-- PyPI credentials, `TWINE_USERNAME` and `TWINE_PASSWORD`, or `PYPI_USERNAME` and `PYPI_PASSWORD`.
+- PyPI credentials, `TWINE_PASSWORD` or `PYPI_PASSWORD`. With an API token (`pypi-...`) the username is `__token__` and need not be set. With a password, set `TWINE_USERNAME` or `PYPI_USERNAME` too.
 - `SPLENT_FORGE_TOKEN`, to push, tag and create the release page. `GITHUB_TOKEN` is read when it is not set.
 
 ---

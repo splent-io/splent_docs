@@ -120,7 +120,7 @@ SPLENT_TOKEN_gitlab_com=glpat-xxxxxxxxxxxxxxxxxxxx
 
 ## The PyPI token
 
-`TWINE_USERNAME` is always `__token__`, and `PYPI_USERNAME` and `PYPI_PASSWORD` work too. A project-scoped token uploads only that project, so creating a new project needs an account-wide token and counts against PyPI's [new-project limits](/cli/release#pypi-new-project-limits).
+With a token the username is always `__token__`. The CLI uses it whatever `TWINE_USERNAME` says, so you can leave it out. `PYPI_USERNAME` and `PYPI_PASSWORD` work too. A project-scoped token uploads only that project, so creating a new project needs an account-wide token and counts against PyPI's [new-project limits](/cli/release#pypi-new-project-limits).
 
 ---
 
