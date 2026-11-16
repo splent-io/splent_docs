@@ -116,19 +116,23 @@ splent feature:test -k test_publish -v
 ## Which copy is tested
 {: #which-copy-is-tested }
 
-The tests come from the first copy found.
+The tests come from the copy the product declares, the one its app loads.
 
-1. The working copy at the workspace root, `<workspace>/<feature>/`.
-2. The product's link under `features/` to the version it declares.
-3. That version in `.splent_cache`, when the product has no link to it yet.
+1. The product's link under `features/` to the version it declares: the release it pins, or the working copy of an editable declaration.
+2. That release in `.splent_cache`, when the product has no link to it yet.
+3. For an editable declaration with no link yet, its working copy at the workspace root, found by its `[tool.splent.contract]` whatever its folder is called (see [What each folder is](/cli/workspace#what-each-folder-is)).
 
-So a feature you are editing is tested from its working copy, even when the product pins a release. The command says so.
+A pinned feature is tested at the release the product pins, even when the workspace holds a working copy of it, as it does for every feature [`workspace:sync`](/cli/workspace/sync) clones. That is what the product runs, and what [`product:upgrade`](/cli/product/upgrade) has to try. To test your working copy of a pinned feature, name it with `--with`.
+
+```bash
+splent feature:test notes --with notes
+```
 
 ```
-  my_first_app pins splent_feature_notes at v1.18.0. This run tests the working copy in splent_feature_notes/ instead.
+  Loading splent_feature_notes from its working copy in splent_feature_notes/ instead of v1.18.0, the version my_first_app pins.
 ```
 
-The app under test loads that same copy, through `SPLENT_FEATURE_SOURCES`, as [Feature sources](/framework/feature-loading#feature-sources) explains. Every other feature loads at the version the product declares. To test the pinned release itself, remove the working copy.
+The app under test loads the copy whose tests run, through `SPLENT_FEATURE_SOURCES`, as [Feature sources](/framework/feature-loading#feature-sources) explains. Every other feature loads at the version the product declares. To work on a feature for a while, make it editable with [`feature:unlock`](/cli/feature/unlock): its working copy is then what the product declares.
 
 ---
 
@@ -139,7 +143,7 @@ The app under test loads that same copy, through `SPLENT_FEATURE_SOURCES`, as [F
 splent feature:test reports --with notes --with mailer
 ```
 
-When reports' tests write notes through notes' service, they run against the notes the product pins. If you are changing both, name the other one with `--with`. It loads from its working copy at the workspace root.
+When reports' tests write notes through notes' service, they run against the notes the product pins. If you are changing both, name each with `--with`. Each loads from its working copy at the workspace root, and a feature under test named with `--with` is tested from it too.
 
 ```
   Loading splent_feature_notes from its working copy in splent_feature_notes/ instead of v1.20.0, the version my_first_app pins.
