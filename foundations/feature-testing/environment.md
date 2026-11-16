@@ -84,7 +84,7 @@ Tests refuse to run when `SPLENT_ENV=prod` is set in the tests' environment, in 
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `SPLENT_TEST_JOBS` | One per two CPUs, up to 4 | How many runs `feature:test` starts at a time |
+| `SPLENT_TEST_JOBS` | Every CPU but two, up to 12 | How many runs `feature:test` starts at a time |
 | `SPLENT_TEST_WORKER` | Set by `feature:test` | The worker's number, from 1. Use it to keep apart anything else your tests share, such as a search index |
 
 Worker 1 uses `MARIADB_TEST_DATABASE`, worker `k` uses `<that name>_k`. See [Running in parallel](/cli/feature/test#running-in-parallel).

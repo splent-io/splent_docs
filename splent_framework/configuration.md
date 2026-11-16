@@ -438,7 +438,8 @@ The other variables the framework reads. The `.env` is generated and git-ignored
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SPLENT_APP` | Required | The product to load |
+| `SPLENT_APP` | Required | The product to load, by its name (its package) |
+| `SPLENT_APP_DIR` | `SPLENT_APP` | The folder of the workspace the product is checked out in, when it is not called like the product. Every path the framework builds starts there |
 | `SPLENT_ENV` | None | `dev`, `test` or `prod`. Picks the config class and the feature list. The CLI sets it |
 | `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_HOSTNAME`, `MARIADB_PORT` | `default_user`, `default_password`, `localhost`, `3306` | A bad port stops the app |
 | `MARIADB_DATABASE`, `MARIADB_TEST_DATABASE` | `default_db`, `default_test_db` | |

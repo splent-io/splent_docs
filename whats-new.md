@@ -22,6 +22,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
+- **`SPLENT_APP_DIR`**, the folder of the workspace the product is checked out in, when it is not called like the product. See [Environment variables](/framework/configuration#environment-variables).
 - **`/version`** names the product and the release it is running. See [Which release is running](/framework/application-initialization#version).
 - **Storage per feature.** Each feature keeps its files in a folder of its own. See [Storage](/framework/storage).
 - **HTTP APIs.** problem+json errors, cursor pages, ETag and deprecation headers, and `accepted()` for work that runs later. See [HTTP APIs](/framework/http-apis).
@@ -91,6 +92,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
+- **What a folder is comes from what it holds**, never from its name. A feature is one by its `[tool.splent.contract]`, a product by its `[tool.splent]` features, a product line by its `metadata.toml`. See [What each folder is](/cli/workspace#what-each-folder-is).
+- **A product in a folder of another name.** `SPLENT_APP` is the product's name and `SPLENT_APP_DIR` its folder; `product:select` takes either and writes both. Containers, images and Compose projects get a name Docker takes. See [A product in a folder of another name](/cli/workspace#product-folder).
+- **`workspace:status`** shows the products, features and product lines of the workspace, and which products use each feature, editable or pinned. See [`workspace:status`](/cli/workspace/status).
+- **`product:upgrade`** upgrades a product's features and keeps only what the running product passes with: it installs, migrates, validates and runs the tests for the whole plan, then for one upgrade at a time when the plan fails, and brings the product back when nothing passes. See [`product:upgrade`](/cli/product/upgrade).
+- **`feature:upgrade` takes tags PyPI does not serve**, checking them through their dependencies, keeps the version requirements of every contract, and validates the planned product in every phase before it changes anything. `--pypi-only` plans from PyPI alone. See [`feature:upgrade`](/cli/feature/upgrade).
 - **`workspace:sync`** brings the whole workspace up to date: it fast-forwards every checkout, the framework and the CLI included, and clones the features, product lines and products of the marketplace the workspace lacks. What it cannot update safely it leaves alone and reports. See [`workspace:sync`](/cli/workspace/sync).
 - **`feature:pull` updates like `workspace:sync`.** A feature with uncommitted changes or local commits is skipped and reported instead of failing, no product needs to be selected, and `--dry-run` shows what is behind. See [`feature:pull`](/cli/feature/pull).
 - **`feature:release` lists the feature in the marketplace** when you are signed in, and `marketplace:index` reads those listings. No pull request to the index. See [Listing in the marketplace](/cli/feature/release#listing-in-the-marketplace).

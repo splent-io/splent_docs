@@ -222,7 +222,8 @@ An exported variable always wins. While production is deployed (`SPLENT_ENV=prod
 
 | Variable | Set by | Used by |
 |----------|--------|---------|
-| `SPLENT_APP` | Product | CLI, framework, startup scripts |
+| `SPLENT_APP` | Product | CLI, framework, startup scripts. The product's name |
+| `SPLENT_APP_DIR` | `product:select`, the dev compose | CLI, framework, startup scripts. The product's folder, when it is not its name |
 | `SPLENT_ENV` | Developer, CI | CLI (which feature lists apply), startup scripts |
 | `WORKING_DIR` | Docker | CLI, framework (paths) |
 | `MARIADB_HOSTNAME`, `MARIADB_PORT`, `MARIADB_DATABASE` | Product env | Framework (database URI, port `3306` when unset), startup scripts |

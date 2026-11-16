@@ -25,3 +25,4 @@ These commands create a product, choose the active one, pick its features, link 
 | [`product:env`](/cli/product/env) | Generate and merge `.env` files |
 | [`product:configure`](/cli/product/configure) | Interactive feature configurator with constraint propagation |
 | [`product:derive`](/cli/product/derive) | Full SPL derivation pipeline (sync, env, up, run) |
+| [`product:upgrade`](/cli/product/upgrade) | Upgrades the features, proving each upgrade on the running product |

@@ -141,7 +141,8 @@ It sits at the workspace root, one level above `splent_cli/`, and starts as a co
 |----------|--------|---------|
 | `WORKING_DIR` | template | The workspace inside the container, always `/workspace` |
 | `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | The same folder on the host. Product containers bind-mount it through the Docker socket |
-| `SPLENT_APP` | `splent product:select` | The selected product. Unset means detached mode. See [Another product for one command](/cli/product/select#another-product-for-one-command) |
+| `SPLENT_APP` | `splent product:select` | The selected product's name. Unset means detached mode. See [Another product for one command](/cli/product/select#another-product-for-one-command) |
+| `SPLENT_APP_DIR` | `splent product:select` | The folder the selected product is checked out in, which need not be its name |
 | `SPLENT_ENV` | `splent product:up`, `splent product:deploy` | `dev` or `prod`, written into the product's `docker/.env`, which the CLI loads while the product is selected. `dev` when unset |
 | `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN` | you, or `splent env:set forge` | Your forge account, to clone and release over HTTPS. `GITHUB_USER` and `GITHUB_TOKEN` are read when they are unset |
 | `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API` | you, optional | The forge that hosts the features. Empty means `git.splent.io`, SSH on port 2223 |

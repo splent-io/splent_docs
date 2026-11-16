@@ -64,7 +64,7 @@ You can name a feature by its short name (`notes`), its package name (`splent_fe
 splent feature:test -j 4
 ```
 
-Runs go four at a time by default, or one per two CPUs on a smaller machine. Each feature gets one pytest run for its unit, integration and functional tests, so its app starts once. With fewer features than workers, each level gets a run of its own so every worker has something to do.
+By default as many runs go at once as the machine has CPUs, but two, up to twelve. Each feature gets one pytest run for its unit, integration and functional tests, so its app starts once. With fewer features than workers, each level gets a run of its own so every worker has something to do.
 
 Every worker has its own test database, so no run empties another's tables. The first worker uses `MARIADB_TEST_DATABASE`, the next ones `<that name>_2`, `<that name>_3` and so on. They are created the first time, with the root password of the product's database, and kept for later runs. Each run also gets `SPLENT_TEST_WORKER`, the worker's number, for anything else your tests must keep apart, such as a search index or a cache prefix.
 
@@ -258,7 +258,7 @@ In a neutral app the database is `MARIADB_TEST_DATABASE`, which must be set, con
 | `--unit`, `--integration`, `--functional`, `--e2e`, `--load` | Run only these levels |
 | `-k KEYWORD` | Only tests whose name matches, passed to pytest |
 | `-v` | Verbose pytest output |
-| `-j, --jobs N` | Runs at a time. Default `SPLENT_TEST_JOBS`, or one per two CPUs up to 4 |
+| `-j, --jobs N` | Runs at a time. Default `SPLENT_TEST_JOBS`, or every CPU but two, up to 12 |
 | `--with FEATURE` | Load `FEATURE` from its working copy too. Repeatable |
 | `--neutral` | Test in a neutral app. Needs `FEATURE_REF` |
 

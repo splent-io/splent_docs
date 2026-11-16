@@ -20,7 +20,7 @@ nav_order: 2
 
 ## Introduction
 
-`feature:upgrade` moves your product's features to the newest versions that install together. pip makes the plan, a version that would rewrite a feature's migration history is refused, and applying changes only the pins.
+`feature:upgrade` moves your product's features to the newest versions that install together and that the features' contracts accept. pip makes the plan, a version that would rewrite a feature's migration history is refused, the planned product is validated before anything changes, and applying changes only the pins.
 
 ```bash
 splent feature:upgrade
@@ -37,6 +37,9 @@ splent feature:upgrade
     notes  notes0002_visibility  Add visibility to notes (private unless the product says otherwise).
 
   Upgrade 2 features as planned? [y/N]: y
+
+  Validating the planned product
+    the whole plan validates
 
   Applying
     pin      notes v1.6.2 to v1.18.0
@@ -148,15 +151,24 @@ A whole-product upgrade leaves editable features alone, so name one to pin it. T
 ## How the plan is made
 {: #the-plan-comes-from-pip }
 
-pip resolves against PyPI without installing anything. It gets the upgraded features at or above their pins, the rest at their pins, your framework range and the newest `splent_cli`, as the production image installs it.
+pip resolves without installing anything. It gets the upgraded features at or above their pins, the rest at their pins, your framework range and the newest `splent_cli`, as the production image installs it.
+
+A feature's newest version is its newest tag on the forge. When PyPI serves that version, pip gets the package. When it does not, pip gets the dependencies that tag declares instead, read from the forge, so the version is checked all the same: development installs tags, and [`product:build`](/cli/product/build) falls back to the tag for a version PyPI lacks.
 
 | Case | What the plan does |
 |------|--------------------|
-| A tag PyPI does not serve | Takes the newest version PyPI serves |
-| A version that does not install with the rest | Takes an older one |
+| A tag PyPI does not serve | Takes it, checked through its dependencies, with a note |
+| A tag that does not install with the rest | Tries the older ones, up to three, and else keeps the pin with what pip said |
 | A version on PyPI the forge has not tagged | Refuses it |
-| A feature or pin PyPI does not serve | Leaves it as it is |
+| A pin PyPI does not serve | Checks it through its tag's dependencies |
 | A feature pinned differently in two lists | Leaves it alone until the pins agree |
+
+With `--pypi-only` the plan takes only what PyPI serves, as it did before: a newer tag is reported, and a feature PyPI does not serve is left as it is.
+
+### What the contracts require
+{: #contract-requirements }
+
+A contract may require a version of another feature, as in `features = ["auth>=1.23.0"]`. Every version the plan takes must meet the requirements of the other features at their planned versions. An upgrade that needs more than the plan has, or that another feature does not accept, stays at its pin and the plan says which requirement held it.
 
 ---
 
@@ -174,7 +186,17 @@ Read the migrations the plan lists before you run `db:upgrade`. Some need a deci
 
 The new versions are cloned into `.splent_cache`, then only the pins in `pyproject.toml` change, with comments and layout kept. The links in `features/<namespace>/` move, recorded as *declared*. If a release cannot be fetched, nothing changes.
 
-Then the config, compat and refinement phases of [`product:validate`](/cli/product/validate) run. A failure is not rolled back, so fix it or restore the old pins. On success the product's CI workflows follow the new pins (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)).
+Before that, the planned `pyproject.toml` goes through every phase of [`product:validate`](/cli/product/validate), with `--pyproject`, which reads the new versions from the cache and writes nothing.
+
+| The planned product | What happens |
+|---------------------|--------------|
+| Validates | Every upgrade is applied |
+| Does not validate, and the product as it is does | As many upgrades are kept as validate together, trying them in halves in the dependency order, the way [`product:upgrade`](/cli/product/upgrade#how) does. The others are listed with what `product:validate` said |
+| Does not validate, and neither does the product as it is | Nothing changes. Fix what `product:validate` reports first |
+
+On success the product's CI workflows follow the new pins (see [Keeping the workflows in step](/foundations/continuous-delivery#keeping-the-workflows-in-step)).
+
+To prove an upgrade on the running product, with its migrations and its tests, use [`product:upgrade`](/cli/product/upgrade).
 
 ---
 
@@ -185,8 +207,9 @@ Then the config, compat and refinement phases of [`product:validate`](/cli/produ
 | `FEATURE` | Optional, one or more. Upgrade only these |
 | `--dry-run` | Print the plan and change nothing |
 | `--yes` | Skip the confirmation prompt |
+| `--pypi-only` | Take only versions PyPI serves |
 
-It exits 1 when pip cannot resolve the set, applying fails, a feature was refused or validation fails. A dry run exits 0 unless pip cannot resolve.
+It exits 1 when pip cannot resolve the set, applying fails, a feature was refused or an upgrade did not validate. A dry run exits 0 unless pip cannot resolve.
 
 | Message | What to do |
 |---------|------------|

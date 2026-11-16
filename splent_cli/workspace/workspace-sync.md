@@ -4,7 +4,7 @@ title: workspace:sync
 parent: Workspace
 grand_parent: SPLENT CLI
 permalink: /cli/workspace/sync
-nav_order: 1
+nav_order: 2
 ---
 
 # workspace:sync
