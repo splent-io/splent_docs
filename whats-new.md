@@ -91,6 +91,8 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
+- **`workspace:sync`** brings the whole workspace up to date: it fast-forwards every checkout, the framework and the CLI included, and clones the features, product lines and products of the marketplace the workspace lacks. What it cannot update safely it leaves alone and reports. See [`workspace:sync`](/cli/workspace/sync).
+- **`feature:pull` updates like `workspace:sync`.** A feature with uncommitted changes or local commits is skipped and reported instead of failing, no product needs to be selected, and `--dry-run` shows what is behind. See [`feature:pull`](/cli/feature/pull).
 - **`feature:release` lists the feature in the marketplace** when you are signed in, and `marketplace:index` reads those listings. No pull request to the index. See [Listing in the marketplace](/cli/feature/release#listing-in-the-marketplace).
 - **`product:ui-audit`** opens every page in a real browser, at five widths and in both themes, and fails on what leaves the screen, is cut off or covered, text too faint to read and pictures that fade away. `product:test` runs it when the product asks. See [`product:ui-audit`](/cli/product/ui-audit).
 - **A command's name has one colon.** `feature:hook-add`, `feature:hook-remove`, `feature:frontend-init` and `product:frontend-audit` replace the names with two, which keep working.

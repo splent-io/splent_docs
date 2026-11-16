@@ -13,7 +13,7 @@ These are the commands you use every day while you work on a feature, for git, t
 
 | Command | What it does |
 |---------|--------------|
-| [`feature:pull`](/cli/feature/pull) | Runs `git pull` on one or every editable feature |
+| [`feature:pull`](/cli/feature/pull) | Fast-forwards one or every editable feature |
 | [`feature:git`](/cli/feature/git) | Runs any git command in a feature's folder |
 | [`feature:rename`](/cli/feature/rename) | Renames a feature and updates the products that use it |
 | [`feature:compile`](/cli/feature/compile) | Builds a feature's JavaScript and CSS |
