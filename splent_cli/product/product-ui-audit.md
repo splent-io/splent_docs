@@ -137,6 +137,8 @@ On uvlhub, 190 pages in 7 views each, 1330 measurements, went from about 30 minu
 
 The report and a screenshot of every page with a problem are in `.splent_cache/ui_audit/<product>/`. `--screenshots` keeps one of every page, which is the quickest way to look over a theme by eye. Screenshot names say who, which theme and which width, such as `public_dark_390_about.png`.
 
+A page the browser fails to load, a request that timed out, is visited once more before it is reported. One that fails both times is listed as `could not measure <address>`, apart from the problems: it says nothing about the page.
+
 ---
 
 ## Reference

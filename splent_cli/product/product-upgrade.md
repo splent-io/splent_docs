@@ -117,6 +117,8 @@ That run happens the first time an upgrade fails some test, never before: the pr
 
 A failure that names neither a test nor an audit finding, such as a run that could not start, cannot be compared. On the product as it is it stops the command, which changes nothing; with an upgrade, the upgrade is left out.
 
+A page the UI audit could not measure, a browser that timed out on it, is no finding about the page. When the audit of the upgrades leaves pages unmeasured, it runs once more before anything is held against them. A page still unmeasured that the product as it was had measured leaves the upgrades out, as `could not be measured`, and is never [kept for a later run](#memory), which tries them again.
+
 `--strict` asks for a product whose tests pass before any upgrade, and stops otherwise.
 
 ### What is brought back
