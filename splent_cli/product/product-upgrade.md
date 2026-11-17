@@ -126,6 +126,16 @@ Before the first change the database is copied with [`db:dump`](/cli/database/du
 
 Ctrl-C and `SIGTERM` always stop it, whoever started it. The step running then ends together with everything it started, the tests in the product's container included, and bringing the product back is not cut short by a second signal. A step that a signal ended from outside, with an exit code of a killed process, stops the command the same way: it says nothing about the upgrade, so it is never counted as a failed test. Stopped before anything changed, the command says so and reinstalls nothing.
 
+### What an earlier run found
+{: #memory }
+
+A run keeps two things, for the product exactly as it is, in `.splent_cache/upgrade/<product>/memory.json`:
+
+- An upgrade that failed alone, or on top of exactly the upgrades the run kept. A later run on the same product does not try it again: it lists it, with when it failed and the log, and reports it as kept.
+- What the UI audit found on the pages. A later run that needs the pages of the product as it was compares with those, instead of auditing them again. The audit takes minutes and runs twice when something is found, so this saves the longer half.
+
+"Exactly as it is" is a fingerprint of everything the tests and the audit can see: the product's `pyproject.toml`, its `src/`, `tests/` and `docker/`, the working copy of every feature it declares without a version, and the code of the framework and the CLI. A pinned release never changes, so its name and version say all there is. When any of that changes, nothing kept is used, and a newer release of a feature that failed is tried as usual. `--fresh` forgets it all and tries everything again.
+
 ### Where the output goes
 {: #logs }
 
@@ -144,8 +154,9 @@ Each step is a `splent` command, run with its output in a log of its own under `
 | `--no-tests` | Prove with validation and migrations only, without `product:test` or the UI audit |
 | `--no-baseline` | Do not check the product as it is first, so every failure counts against the upgrades |
 | `--strict` | Ask for a product whose tests pass before any upgrade, instead of judging the upgrades on what they add |
+| `--fresh` | Forget what [earlier runs found](#memory): try again the upgrades that failed, and audit the pages of the product as it is |
 
-It exits 1 when an upgrade was left out, the plan refused one, or the product as it is could not be proven: its validation or migrations fail, its tests fail on something unnamed, or they fail under `--strict`. It exits 130 when interrupted, after bringing the product back.
+It exits 1 when an upgrade was left out, or not tried because it failed before on the product as it is, the plan refused one, or the product as it is could not be proven: its validation or migrations fail, its tests fail on something unnamed, or they fail under `--strict`. It exits 130 when interrupted, after bringing the product back.
 
 ---
 
