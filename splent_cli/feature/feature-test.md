@@ -66,6 +66,8 @@ splent feature:test -j 4
 
 By default as many runs go at once as the machine has CPUs, but two, up to twelve. Each feature gets one pytest run for its unit, integration and functional tests, so its app starts once. With fewer features than workers, each level gets a run of its own so every worker has something to do.
 
+A feature with much more than its share of the tests would keep every other worker waiting, so its run is split into several of about that share, each test file whole, the longest files spread first. Within each part the files keep the order the whole run had, its levels in turn. How long each file takes comes from the last [`product:test-profile`](/cli/product/test-profile) of the product, matched to the same file in any version of the feature, or is guessed from the number of files. Its output shows `part 2 of 3` next to the levels.
+
 Every worker has its own test database, so no run empties another's tables. The first worker uses `MARIADB_TEST_DATABASE`, the next ones `<that name>_2`, `<that name>_3` and so on. They are created the first time, with the root password of the product's database, and kept for later runs. Each run also gets `SPLENT_TEST_WORKER`, the worker's number, for anything else your tests must keep apart, such as a search index or a cache prefix.
 
 ```
