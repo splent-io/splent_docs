@@ -119,14 +119,48 @@ Autouse fixtures keep the developer's machine out of every test.
 
 | Fixture | Does |
 |---------|------|
+| `no_real_workspace` | Points `WORKING_DIR` at an empty folder, so a test that builds no workspace never reads yours |
+| `cli_forgets_what_it_found` | Clears the commands and help the shared `cli` object found, as a fresh process would |
 | `forge_env_is_clean` | Removes every `SPLENT_FORGE_*` variable, then sets `SPLENT_FORGE_HOST=github.com`, whose URL shapes the suite asserts |
 | `splent_env_is_not_inherited` | Removes `SPLENT_ENV` |
 | `pypi_is_not_asked` | Answers "could not ask" for every PyPI check |
 | `no_builtin_spl_pins` | Empties the CLI's built-in SPL pins |
 | `contract_maps_are_not_shared` | Clears the memoised contract maps |
+| `host_tools_are_stubbed` | Puts stubs of `docker`, `mysqldump` and `mysql` first on `PATH`, so a command's check for them passes on any machine and a test that forgets to mock `subprocess.run` fails instead of reaching your Docker |
 
 {: .note }
 > `GITHUB_TOKEN` and `GITHUB_USER` are not removed. Unset them in your shell before you run the suite.
+
+---
+
+## In CI
+{: #ci }
+
+Every push to `main` runs `.forgejo/workflows/ci.yml` on the forge. It runs `ruff check` and `ruff format --check` with ruff 0.11.8, then the whole suite twice, as root like the CLI's container and as a plain user like a developer's host. Bugs about owners and permissions show in only one of them.
+
+The runner is Linux without Docker. A test that passes on your Mac and fails there usually depends on a tool your machine has or on BSD behaviour, such as `sed -i`. Reproduce it in a container.
+
+```bash
+docker run --rm -v "$PWD:/src/splent_cli" -v "$PWD/../splent_framework:/src/splent_framework" python:3.13 bash -c '
+  cp -r /src /w && cd /w/splent_cli && pip install -q uv &&
+  uv pip install --system -q -e ../splent_framework -e ".[dev,uvl]" &&
+  python -m pytest tests -q -n auto'
+```
+
+---
+
+## Checking contract inference on the published features
+{: #ecosystem }
+
+Contract inference is checked against every feature of the marketplace index as well as by unit tests. `tests/ecosystem/run.py` clones each one at a fixed tag and compares what `feature:contract --write` gives it with `tests/ecosystem/contracts.json`.
+
+```bash
+python tests/ecosystem/run.py                    # compare
+python tests/ecosystem/run.py --corpus ~/eco      # keep the clones between runs
+python tests/ecosystem/run.py --update           # latest tags, rewrite contracts.json
+```
+
+A difference prints the features it changes, field by field, and exits 1. If you meant it, run `--update` and commit `contracts.json` in the same commit, where the review reads it. `.forgejo/workflows/ecosystem.yml` runs the check when the inference changes and every night.
 
 ---
 
