@@ -39,7 +39,7 @@ pytest tests/unit/commands/env/test_env_list.py::TestFilter::test_filter_by_pref
 pytest tests/ --cov=splent_cli --cov-report=term-missing
 ```
 
-Tests live under `tests/unit/` (`services/`, `utils/`, `commands/<group>/`) and `tests/integration/`, with the shared fixtures in `tests/conftest.py`.
+Tests live under `tests/unit/` (`services/`, `utils/`, `commands/<group>/`), `tests/integration/` and `tests/scenarios/`, with the shared fixtures in `tests/conftest.py`.
 
 ---
 
@@ -94,6 +94,30 @@ def test_shows_running_containers(product_workspace):
     assert result.exit_code == 0
     assert "running" in result.output
 ```
+
+---
+
+## Testing a whole flow
+{: #scenarios }
+
+A unit test calls one command, so it misses what breaks between two of them, such as a file one writes and the next misreads, or a prompt nobody answers. `tests/scenarios/` runs the commands a developer runs, each in its own `splent` process, in a temporary workspace.
+
+```python
+def test_feature_pull_fast_forwards_a_clean_copy(sandbox, published, other):
+    sandbox.splent(other, "feature:install", FEATURE, "--editable")
+    head = _upstream_commit(sandbox, published, "upstream change")
+
+    sandbox.splent(other, "feature:pull")
+
+    assert sandbox.git(other / "splent_feature_notes", "rev-parse", "HEAD") == head
+```
+
+| Fixture | Gives |
+|---------|-------|
+| `sandbox` | A home, a git identity and a forge of its own. `sandbox.workspace(name)` makes a workspace, `sandbox.splent(ws, *args, input=...)` runs a command in it and fails the test unless it exits 0 (`ok=False` returns the result instead), `sandbox.publish(repo, namespace, tag=...)` pushes a repository to the forge |
+| `shop` | A workspace with the line `shop_line`, the feature `splent_feature_notes` in it and the product `shop` using it, selected |
+
+Nothing reaches the network. The forge is a folder of bare repositories that git reaches under the real `https://git.splent.io/` and `ssh://` URLs, and every HTTP request goes to a proxy that refuses it. A command that would download something fails in the scenario, so a flow that passes here passes offline.
 
 ---
 
