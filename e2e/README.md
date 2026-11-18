@@ -42,6 +42,28 @@ Started's own requirements apply too, `~/.gitconfig` being a file among them.
   in the workspace are root-owned (written by containers), so deleting an old
   run directory may need `sudo`.
 
+### On the forge
+
+`.forgejo/workflows/e2e.yml` runs it from the repository's Actions tab, with
+the CLI and framework refs to test as inputs. A failure opens an issue on
+this repository, and the logs are an artifact of the run.
+
+The tutorials start containers that mount the workspace, so the job cannot
+run inside a container. It needs a runner registered with the label `e2e`
+in host mode, on a machine with Docker, git, Python 3 and a `~/.gitconfig`
+for the user the runner runs as.
+
+```
+forgejo-runner register --no-interactive --instance https://git.splent.io \
+  --token <runner token> --name e2e --labels e2e:host
+forgejo-runner daemon
+```
+
+Take the token from the organisation's Actions settings. Use a machine that
+runs no other SPLENT workspace, because the tutorials' names are fixed. To
+run it every night, add a `schedule` to the workflow once the runner is
+there.
+
 ### Other workspaces
 
 The tutorials use fixed names (`splent_cli_container`, `my_first_app*`

@@ -1,0 +1,45 @@
+name: Docs e2e
+
+# Getting Started and Tutorials 1 to 7 in a new workspace, the way a reader
+# runs them (e2e/run.py). The tutorials start containers with bind mounts of
+# the workspace, so the job needs a runner labelled e2e that runs jobs on a
+# host with Docker, not in a container. e2e/README.md says how to add one.
+
+on:
+  workflow_dispatch:
+    inputs:
+      cli:
+        description: splent_cli ref to test
+        default: main
+      framework:
+        description: splent_framework ref to test
+        default: main
+
+jobs:
+  tutorials:
+    runs-on: e2e
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Getting Started to Tutorial 7
+        run: >
+          python3 e2e/run.py --root "$RUNNER_TEMP/splent_e2e"
+          --cli "${{ inputs.cli }}" --framework "${{ inputs.framework }}"
+          --keep-going
+
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: e2e-logs
+          path: ${{ runner.temp }}/splent_e2e/logs
+
+  alert:
+    needs: [tutorials]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://git.splent.io/splent-io/splent_ci_alert@v1
+        with:
+          needs: ${{ toJSON(needs) }}
