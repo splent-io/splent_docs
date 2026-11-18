@@ -44,7 +44,7 @@ splent product:drift myapp
   Run 'splent product:sync-template' to apply changes.
 ```
 
-Without a name, it inspects the active product (`SPLENT_APP`). A file the product lacks shows as `missing`, and `product:sync-template` creates it. The command always exits 0.
+Without a name, it inspects the active product (`SPLENT_APP`). A file the product lacks shows as `missing`, and `product:sync-template` creates it. The command exits 0 unless you pass `--check`.
 
 ---
 
@@ -55,6 +55,16 @@ splent product:drift myapp --verbose
 ```
 
 `--verbose` prints the full unified diff of every changed file.
+
+---
+
+## Failing a CI job on drift
+
+```bash
+splent product:drift myapp --check
+```
+
+`--check` exits 1 when a file drifted, is missing or could not be compared, so a pipeline stops until someone runs `product:sync-template`.
 
 ---
 
@@ -96,6 +106,7 @@ For an editable feature the row names `splent feature:install <namespace>/<featu
 |--------|-------------|
 | `<product_name>` | The product to inspect. Default, the active product |
 | `--verbose`, `-v` | Show the full unified diff of every changed file |
+| `--check` | Exit 1 when a file drifted or could not be compared |
 
 When the product does not record the CLI that created it, the header says `generated with unknown CLI version`.
 
