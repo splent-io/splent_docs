@@ -83,3 +83,14 @@ jobs:
             sleep 5
           done
           exit 1
+
+  # An issue on this repository while the workflow fails on main, closed
+  # again by the first run that passes.
+  alert:
+    needs: [test, deploy]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://git.splent.io/splent-io/splent_ci_alert@v1
+        with:
+          needs: ${{ toJSON(needs) }}
