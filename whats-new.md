@@ -25,7 +25,13 @@ What changed in the framework and the CLI, newest first, with the page that expl
 - **Cheap password hashes in tests.** The framework's fixtures make werkzeug hash with `pbkdf2:sha256:1` in the test process. See [Fixtures](/foundations/feature-testing/fixtures#framework-fixtures).
 - **`MARIADB_TEST_HOSTNAME`**, a database server for the tests alone. See [Test environment](/foundations/feature-testing/environment#environment-variables).
 - **`SPLENT_APP_DIR`**, the folder of the workspace the product is checked out in, when it is not called like the product. See [Environment variables](/framework/configuration#environment-variables).
+
+### 1.33
+
 - **`/version`** names the product and the release it is running. See [Which release is running](/framework/application-initialization#version).
+
+### 1.30
+
 - **Storage per feature.** Each feature keeps its files in a folder of its own. See [Storage](/framework/storage).
 - **HTTP APIs.** problem+json errors, cursor pages, ETag and deprecation headers, and `accepted()` for work that runs later. See [HTTP APIs](/framework/http-apis).
 - **Background tasks** report their progress, and `run_isolated` runs heavy work in a child process with a time and memory limit. See [Background tasks](/framework/tasks).
@@ -105,9 +111,18 @@ What changed in the framework and the CLI, newest first, with the page that expl
 - **`feature:upgrade` takes tags PyPI does not serve**, checking them through their dependencies, keeps the version requirements of every contract, and validates the planned product in every phase before it changes anything. `--pypi-only` plans from PyPI alone. See [`feature:upgrade`](/cli/feature/upgrade).
 - **`workspace:sync`** brings the whole workspace up to date: it fast-forwards every checkout, the framework and the CLI included, and clones the features, product lines and products of the marketplace the workspace lacks. What it cannot update safely it leaves alone and reports. See [`workspace:sync`](/cli/workspace/sync).
 - **`feature:pull` updates like `workspace:sync`.** A feature with uncommitted changes or local commits is skipped and reported instead of failing, no product needs to be selected, and `--dry-run` shows what is behind. See [`feature:pull`](/cli/feature/pull).
+
+### 1.63
+
 - **`feature:release` lists the feature in the marketplace** when you are signed in, and `marketplace:index` reads those listings. No pull request to the index. See [Listing in the marketplace](/cli/feature/release#listing-in-the-marketplace).
+
+### 1.54
+
 - **`product:ui-audit`** opens every page in a real browser, at five widths and in both themes, and fails on what leaves the screen, is cut off or covered, text too faint to read and pictures that fade away. `product:test` runs it when the product asks. See [`product:ui-audit`](/cli/product/ui-audit).
 - **A command's name has one colon.** `feature:hook-add`, `feature:hook-remove`, `feature:frontend-init` and `product:frontend-audit` replace the names with two, which keep working.
+
+### 1.50
+
 - **SQL and XSS sinks.** A command reads a feature's sources for them, `product:validate` checks them in an eighth phase, and `feature:release` refuses a feature that has one.
 - **The product's storage** in one volume, migrated at start.
 - **`feature:contract`** reads the framework's `optional_module` and `optional_attr` as optional dependencies.
