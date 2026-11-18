@@ -173,6 +173,33 @@ docker run --rm -v "$PWD:/src/splent_cli" -v "$PWD/../splent_framework:/src/sple
 
 ---
 
+## Finding what the tests do not check
+{: #mutation-testing }
+
+Coverage says a line ran, not that a test would notice it going wrong. [mutmut](https://mutmut.readthedocs.io) changes the code one small edit at a time, such as `<` for `<=` or a string for another, and runs the tests that reach it. A change no test notices is a survivor, and it points at a test to write.
+
+The modules it changes are listed under `[tool.mutmut]` in `pyproject.toml`. Pick code where a silent bug costs most, such as the TOML editor or the upgrade planner, and add a module there when it earns it.
+
+```bash
+docker run --rm -v "$PWD:/src/splent_cli" -v "$PWD/../splent_framework:/src/splent_framework" python:3.13 bash -c '
+  cp -r /src /w && cd /w/splent_cli && pip install -q uv &&
+  uv pip install --system -q -e ../splent_framework ".[dev,uvl]" mutmut==3.7.0 &&
+  mutmut run --max-children 4; mutmut results'
+```
+
+The CLI must not be installed editable, because mutmut runs the tests on a mutated copy that an editable install would hide. That is why the command uses a container, or use a virtualenv of its own.
+
+`mutmut results` lists the survivors, and `mutmut show <name>` prints the change one of them made.
+
+```bash
+mutmut results | awk -F'__mutmut_' '{print $1}' | sort | uniq -c | sort -rn   # survivors per function
+mutmut show splent_cli.utils.toml_edit.x__key__mutmut_2
+```
+
+Read each survivor before writing a test for it. Some change nothing a caller can see, such as a bound on an empty range, and those stay. `.forgejo/workflows/mutation.yml` runs it every Sunday and prints the survivors per function, without failing.
+
+---
+
 ## Checking contract inference on the published features
 {: #ecosystem }
 
