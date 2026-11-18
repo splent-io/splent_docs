@@ -97,6 +97,19 @@ def _top_level_names(path: Path) -> set[str]:
                     for sub in ast.walk(target):
                         if isinstance(sub, ast.Name):
                             names.add(sub.id)
+                    # A name in __all__ is one the module hands out, also
+                    # when a module __getattr__ loads it on first use.
+                    if (
+                        isinstance(target, ast.Name)
+                        and target.id == "__all__"
+                        and isinstance(node.value, (ast.List, ast.Tuple))
+                    ):
+                        names.update(
+                            item.value
+                            for item in node.value.elts
+                            if isinstance(item, ast.Constant)
+                            and isinstance(item.value, str)
+                        )
             elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
                 names.add(node.target.id)
             elif isinstance(node, (ast.Import, ast.ImportFrom)):

@@ -55,7 +55,7 @@ splent product:test-profile
       Much of the time is in database statements. ...
 ```
 
-The product must be running, as [`product:derive --dev`](/cli/product/derive) leaves it: the tests run in its web container, as with [`product:test`](/cli/product/test).
+It profiles the active product, which must be running, as [`product:derive --dev`](/cli/product/derive) leaves it. The tests run in its web container, as with [`product:test`](/cli/product/test).
 
 ---
 

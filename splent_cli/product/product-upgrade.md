@@ -70,7 +70,7 @@ splent product:upgrade
     auth    v1.28.0   v1.28.1   upgraded
 ```
 
-The product must be running, as [`product:derive --dev`](/cli/product/derive) leaves it.
+It works on the active product, which must be running, as [`product:derive --dev`](/cli/product/derive) leaves it.
 
 ---
 
