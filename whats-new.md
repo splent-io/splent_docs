@@ -111,6 +111,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 - **`feature:upgrade` takes tags PyPI does not serve**, checking them through their dependencies, keeps the version requirements of every contract, and validates the planned product in every phase before it changes anything. `--pypi-only` plans from PyPI alone. See [`feature:upgrade`](/cli/feature/upgrade).
 - **`workspace:sync`** brings the whole workspace up to date: it fast-forwards every checkout, the framework and the CLI included, and clones the features, product lines and products of the marketplace the workspace lacks. What it cannot update safely it leaves alone and reports. See [`workspace:sync`](/cli/workspace/sync).
 - **`feature:pull` updates like `workspace:sync`.** A feature with uncommitted changes or local commits is skipped and reported instead of failing, no product needs to be selected, and `--dry-run` shows what is behind. See [`feature:pull`](/cli/feature/pull).
+- **A failing product workflow opens an issue.** `splent-validate.yml` and `splent-upgrade.yml` end with an `alert` job that opens an issue on the product's repository while the workflow fails on `main` and closes it when it passes again. Bring it to an existing product with `product:sync-template --ci`. See [When a workflow fails](/foundations/continuous-delivery#when-a-workflow-fails).
 
 ### 1.63
 

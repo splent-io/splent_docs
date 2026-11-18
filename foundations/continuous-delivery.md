@@ -105,13 +105,20 @@ Neither workflow releases or deploys. The runner clones the public features over
 ### What the validate workflow checks
 {: #what-the-validate-workflow-checks }
 
-It runs three jobs.
+It runs three jobs, and the `alert` job after them.
 
 - **`validate`** runs `product:resolve --prod --strict`, `product:validate` and `product:build --no-image`, and fails when the build changes anything versioned (`deploy/`, `docker/requirements.lock`, `docker/frontend.lock.json`, `splent.contracts.json`, `docker/spl/`). Then [`product:frontend-audit`](/cli/product/frontend-audit) audits the bundles and keeps their SBOM, and [`check:vendor`](/cli/check/vendor) fails on Keenthemes code.
 - **`lint`** runs [`splent lint --target app`](/cli/testing/linter) on your product's code.
 - **`test`** runs the features' tests in your configuration, then your product's own. See [below](#the-features-tests).
 
 Runs on `main` queue and each runs to the end. A newer push to a pull request cancels that pull request's previous run.
+
+### When a workflow fails
+{: #when-a-workflow-fails }
+
+Both workflows end with an `alert` job. When a run on `main` fails, it opens an issue on the product's repository named after the workflow, for example "SPLENT validate is failing on main". Later failures comment on that issue, and the first run that passes closes it. Pull requests and cancelled runs change nothing.
+
+Watch the repository to get these issues as notifications. They arrive by email when the forge sends mail. The job uses [splent_ci_alert](https://git.splent.io/splent-io/splent_ci_alert) and the workflow's own token, so there is nothing to set up.
 
 {: .note }
 > The validate job installs no feature packages, so the menus phase of `product:validate` only warns there. Check menus where the product runs, with `splent product:validate --only menus --strict`.
