@@ -263,6 +263,8 @@ A clone of the tag has to deploy and build the image on its own. Each refusal st
 | `docker/Dockerfile.<product>.prod` cannot build from the repository | Run `splent product:sync-template <product> --docker` and commit it |
 | `.gitignore` matches `deploy/`, `docker/requirements.lock`, `docker/frontend.lock.json`, `splent.contracts.json` or `docker/spl/` | Remove the rules that match |
 
+It then warns, without refusing, about each image the release would deploy by a tag or `latest` instead of a digest, under the product or the feature it comes from. A newer release of the feature often pins it already, [`feature:outdated`](/cli/feature/outdated) shows it and [`product:upgrade`](/cli/product/upgrade) takes it. [`check:images`](/cli/check/images) lists the same at any time.
+
 ---
 
 ## Image registries

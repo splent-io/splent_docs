@@ -158,6 +158,7 @@ The pipeline and its gates are the same for every SPLENT release. [Release](/cli
 </figure>
 
 Nothing changes until the second gate passes, so a failing check leaves no version bumped. The release also refuses, before it starts, a contract requirement that is not PEP 440, a [migration id too long](#migrations), an [SQL or XSS sink](#security) and a [breaking parameter change](#parameters) the version does not announce.
+It also warns, and goes on, when its compose files run an [image by a tag instead of a digest](#floating-images).
 
 ---
 
@@ -367,6 +368,18 @@ No database could record that migration after running it. Shorten the revision i
 ```
 
 The release reads the feature's code and templates as [`feature:security`](/cli/feature/security) does, and `--skip-checks` does not skip it. Fix each line, or mark a line you have reviewed with `# splent: allow <rule>`.
+
+### An image by a tag
+{: #floating-images }
+
+```
+  WARNING  splent_feature_cache runs 1 image(s) that can be different bytes on every pull, so this release is not reproducible.
+    docker-compose.yml: redis: redis:latest (latest)
+  Pin each one by version and digest (name:1.2.3@sha256:...), and give a
+  service that builds its own image pull_policy: build.
+```
+
+Every product that pins the release would deploy whatever the name points to on the day. The release goes on, and `--dry-run` lists the same under Images. [`check:images`](/cli/check/images) shows how to pin one.
 
 ### A previous release that never finished
 
