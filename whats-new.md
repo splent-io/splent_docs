@@ -20,7 +20,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_framework
 
-### Not released yet
+### 1.34
 
 - **Cheap password hashes in tests.** The framework's fixtures make werkzeug hash with `pbkdf2:sha256:1` in the test process. See [Fixtures](/foundations/feature-testing/fixtures#framework-fixtures).
 - **`MARIADB_TEST_HOSTNAME`**, a database server for the tests alone. See [Test environment](/foundations/feature-testing/environment#environment-variables).
