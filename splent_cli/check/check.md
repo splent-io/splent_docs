@@ -25,3 +25,4 @@ The `check:*` commands tell you what is wrong and never change anything. They re
 | [check:contracts](/cli/check/contracts) | Contracts and UVL constraints tell the same story |
 | [check:releases](/cli/check/releases) | Forge and PyPI divergence across the workspace |
 | [check:vendor](/cli/check/vendor) | No Keenthemes (Metronic) code in the product or its features |
+| [check:images](/cli/check/images) | Every image the product deploys is pinned by digest |
