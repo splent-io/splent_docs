@@ -30,7 +30,7 @@ splent marketplace:index
   marketplace:index
   ────────────────────────────────────────────────────────────
   source   git.splent.io/splent-io
-  index    indexing splent-io/splent_feature_auth
+  index    indexing splent-io/splent_feature_accounts
   index    indexing splent-io/splent_feature_notes
   spls     marketplace: https://marketplace.splent.io
 

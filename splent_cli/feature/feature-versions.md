@@ -83,7 +83,7 @@ splent feature:versions --all
 ```
   Feature                               Declared      Latest (GH)   Status
   ──────────────────────────────────────────────────────────────────────────────────────
-  splent_feature_auth                   v1.2.7        v1.2.7        ✔ up to date
+  splent_feature_accounts               v1.2.7        v1.2.7        ✔ up to date
   splent_feature_notes                  v1.2.0        v1.4.0        ⚠  2 behind
   splent_feature_reports                (editable)    v1.0.0        (editable)
 ```

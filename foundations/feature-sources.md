@@ -25,7 +25,7 @@ A product can mix features from GitHub, GitLab, Gitea, Forgejo or any other git 
 ```toml
 [tool.splent]
 features = [
-    "splent-io/splent_feature_auth@v1.2.0",
+    "splent-io/splent_feature_accounts@v1.2.0",
     "github.com/drorganvidez/splent_feature_notes@v0.2.0",
     "gitlab.com/acme/splent_feature_billing@v1.0.0",
     "git.lab.example/lab/splent_feature_wiki",

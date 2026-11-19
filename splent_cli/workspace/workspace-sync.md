@@ -33,7 +33,7 @@ splent workspace:sync
 
   Updating 9 checkout(s)
   updated  toolchain splent_framework          8c3783b → 2aeed48  (175 commit(s))
-  updated  feature   splent_feature_auth       ef88c6e → fdac4b6  (67 commit(s))
+  updated  feature   splent_feature_accounts   ef88c6e → fdac4b6  (67 commit(s))
   skipped  feature   splent_feature_notes      uncommitted changes; 3 upstream commit(s) waiting
   updated  toolchain splent_cli                c47f51b → ed665ad  (371 commit(s))
 

@@ -55,7 +55,7 @@ The search matches name, repository, description and tags. When the marketplace 
 
 [`feature:info`](/cli/feature/info) shows the same in the terminal.
 
-A sheet's address is the feature's full address, the way pkg.go.dev names a package by its path. `/marketplace/github.com/acme/splent_feature_mail` and `/marketplace/splent-io/splent_feature_mail` are two different features. When only one feature carries a short name, `/marketplace/mail` opens it too.
+A sheet's address is the feature's full address, the way pkg.go.dev names a package by its path. `/marketplace/github.com/acme/splent_feature_newsletter` and `/marketplace/splent-io/splent_feature_newsletter` are two different features. When only one feature carries a short name, `/marketplace/newsletter` opens it too.
 
 ---
 

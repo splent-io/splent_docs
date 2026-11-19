@@ -99,7 +99,7 @@ The namespace is `splent_io` on disk and `splent-io` on the forge, and the CLI a
 ├── splent_feature_notes/                  ← editable copy
 └── .splent_cache/features/splent_io/
     ├── splent_feature_notes@v1.2.7/       ← pinned snapshot
-    └── splent_feature_auth@v1.5.8/        ← pinned snapshot
+    └── splent_feature_accounts@v1.5.8/    ← pinned snapshot
 ```
 
 A product reaches each feature through a relative link in its `features/` folder.

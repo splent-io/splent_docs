@@ -31,8 +31,8 @@ splent product:upgrade
 
     Feature   Pinned   Planned
     admin     v1.10.2  v1.10.3  upgrade
-    signup    v0.5.0   v0.6.1   upgrade
-    auth      v1.28.0  v1.28.1  upgrade
+    reports   v0.5.0   v0.6.1   upgrade
+    accounts  v1.28.0  v1.28.1  upgrade
 
   Upgrade 3 features, proving each on the running product? [y/N]: y
 
@@ -46,7 +46,7 @@ splent product:upgrade
       validate              ok
       migrations at head    ok
       tests                 ok
-    trying admin v1.10.3, signup v0.6.1, auth v1.28.1
+    trying admin v1.10.3, reports v0.6.1, accounts v1.28.1
       database restored     ok
       links                 ok
       install and migrate   ok
@@ -55,19 +55,19 @@ splent product:upgrade
       tests                 failed, comparing with the product as it was
       ...
       new since the product as it was:
-        test splent_io/splent_feature_signup/tests/unit/test_menu_entries.py::test_label
-    in halves, each after the features it requires; suspects last: signup
-    trying auth v1.28.1, admin v1.10.3
+        test splent_io/splent_feature_reports/tests/unit/test_menu_entries.py::test_label
+    in halves, each after the features it requires; suspects last: reports
+    trying accounts v1.28.1, admin v1.10.3
       ...
       tests                 ok
     the pages, once, with what passed the tests
-    looking at the pages with auth v1.28.1, admin v1.10.3
+    looking at the pages with accounts v1.28.1, admin v1.10.3
       look of the pages     ok
 
   Result
-    admin   v1.10.2   v1.10.3   upgraded
-    signup  v0.5.0    v0.5.0    kept: tests failed with v0.6.1
-    auth    v1.28.0   v1.28.1   upgraded
+    admin     v1.10.2   v1.10.3   upgraded
+    reports   v0.5.0    v0.5.0    kept: tests failed with v0.6.1
+    accounts  v1.28.0   v1.28.1   upgraded
 ```
 
 It works on the active product, which must be running, as [`product:derive --dev`](/cli/product/derive) leaves it.
@@ -97,7 +97,7 @@ A product often has failures of its own before any upgrade: a test that depends 
 
 | Kept from the first run | Named by |
 |-------------------------|----------|
-| A test that failed | Its pytest node id, as in `splent_io/splent_feature_signup/tests/unit/test_menu_entries.py::test_label` |
+| A test that failed | Its pytest node id, as in `splent_io/splent_feature_reports/tests/unit/test_menu_entries.py::test_label` |
 | A UI audit finding | Its page, its kind and its element, as in `/team`, `beyond`, `a.member-card__email`. The theme and width it showed at are left out, so a finding seen at one more width is not a new one |
 
 ```
@@ -107,7 +107,7 @@ A product often has failures of its own before any upgrade: a test that depends 
         links                 ok
         install and migrate   ok
         tests                 fails on 1 test(s) and 5 audit finding(s)
-        test splent_io/splent_feature_signup/tests/unit/test_menu_entries.py::test_the_label_says_request_access_when_sign_up_is_a_request
+        test splent_io/splent_feature_reports/tests/unit/test_menu_entries.py::test_the_label_names_the_month_of_the_report
         audit /cite-us: contrast button.btn.btn-outline-primary.active #ffffff on #107eff 3.85:1
         ...
         An upgrade passes when it adds nothing to these.

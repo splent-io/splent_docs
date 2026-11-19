@@ -23,9 +23,9 @@ splent feature:order
   ────────────────────────────────────────────────────────
   #    Feature                                      Requires
   ────────────────────────────────────────────────────────
-  1    splent-io/splent_feature_auth@v1.2.0         -
+  1    splent-io/splent_feature_accounts@v1.2.0     -
   2    splent-io/splent_feature_mailer@v1.3.2       -
-  3    splent-io/splent_feature_notes@v1.3.0        splent_feature_auth
+  3    splent-io/splent_feature_notes@v1.3.0        splent_feature_accounts
   4    splent-io/splent_feature_reports@v1.0.0      splent_feature_notes
 
   UVL: my_spl.uvl

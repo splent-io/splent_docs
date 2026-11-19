@@ -15,21 +15,21 @@ nav_order: 7
 `feature:compat` compares the contracts of two features and tells you what would clash if a product had both. Run it before you add a feature next to another one. To check every feature of a product at once, use [`product:validate`](/cli/product/validate).
 
 ```bash
-splent feature:compat splent_feature_notes splent_feature_auth
+splent feature:compat splent_feature_notes splent_feature_accounts
 ```
 
 ```
-  Compatibility · splent_feature_notes  vs  splent_feature_auth
+  Compatibility · splent_feature_notes  vs  splent_feature_accounts
   ──────────────────────────────────────────────────────────────────────
   splent_feature_notes: Notes with title and body owned by the authenticated user
-  splent_feature_auth: Accounts, login, logout, sessions and one password policy for every form that sets a password
+  splent_feature_accounts: User accounts with sign in, sign out and sessions
 
   ℹ️  INFO     [hooks]
            Hook slot 'layout.authenticated_sidebar' has callbacks in both, both will run.
-           Features: splent_feature_notes, splent_feature_auth
+           Features: splent_feature_notes, splent_feature_accounts
 
   ℹ️  INFO     [requires]
-           splent_feature_notes declares a dependency on splent_feature_auth.
+           splent_feature_notes declares a dependency on splent_feature_accounts.
 
   ──────────────────────────────────────────────────────────────────────
   2 info
@@ -44,7 +44,7 @@ With nothing to report, it prints `✅ Compatible.`
 ## Showing only what blocks you
 
 ```bash
-splent feature:compat splent_feature_notes splent_feature_auth --min-severity error
+splent feature:compat splent_feature_notes splent_feature_accounts --min-severity error
 ```
 
 `--min-severity` hides the findings below a level, `error`, `warning` or `info` (the default).
@@ -54,7 +54,7 @@ splent feature:compat splent_feature_notes splent_feature_auth --min-severity er
 ## Reading the result in a script
 
 ```bash
-splent feature:compat splent_feature_notes splent_feature_auth --json
+splent feature:compat splent_feature_notes splent_feature_accounts --json
 ```
 
 `--json` prints the findings as a JSON array, each with `severity`, `field`, `values`, `features` and `message`. `--min-severity` filters it too. The command exits 0 whatever it finds.

@@ -77,7 +77,7 @@ What one product says about itself, such as its about page, goes in the product'
 
 ```python
 class AboutSeeder(BaseSeeder):
-    replaces = ("splent_io.splent_feature_about",)
+    replaces = ("splent_io.splent_feature_pages",)
 
     def run(self):
         ...

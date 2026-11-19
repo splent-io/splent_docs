@@ -27,9 +27,9 @@ SPLENT workspace snapshot
   Product        my_first_app  0.0.1
 
   Features declared in pyproject:
-  ├── splent_feature_auth              @v1.19.4            ✔ in cache
+  ├── splent_feature_accounts          @v1.19.4            ✔ in cache
   ├── splent_feature_notes             editable            ✔ workspace root
-  └── splent_feature_profile           @v1.4.2             ✔ in cache
+  └── splent_feature_billing           @v1.4.2             ✔ in cache
 ────────────────────────────────────────────────────────
   Fingerprint  cf65705b
 ```

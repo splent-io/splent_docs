@@ -31,7 +31,7 @@ splent feature:status
   ──────────────────────────────────────────────────────────────────
   Feature                                    Mode      Progress   State
   ─────────────────────────────────────────────────────────────────────────
-  splent_io/splent_feature_auth@v1.2.0       pinned    ●─●─●─●  active
+  splent_io/splent_feature_accounts@v1.2.0   pinned    ●─●─●─●  active
   splent_io/splent_feature_mailer@v1.3.2     pinned    ●─●─○─○  installed
   splent_io/splent_feature_notes             editable  ●─●─●─●  active
 
