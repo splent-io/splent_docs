@@ -97,7 +97,7 @@ splent product:sync-template my_product --ci
 
 | Workflow | When | What it does |
 |----------|------|--------------|
-| `splent-validate.yml` | Every push to `main` and every pull request | Checks the product against its line, lints it and runs the tests |
+| `splent-validate.yml` | Every push to `main`, or `branch` under `[tool.splent.ci]`, and every pull request | Checks the product against its line, lints it and runs the tests |
 | `splent-upgrade.yml` | Mondays at 06:00 UTC, or `upgrade_schedule` under `[tool.splent.ci]` | Runs `feature:upgrade --yes` and opens a pull request on `splent/feature-upgrades` when the pins change |
 
 Neither workflow releases or deploys. The runner clones the public features over HTTPS.

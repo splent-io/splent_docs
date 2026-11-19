@@ -98,6 +98,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.65
+
+- **The validate workflow of a product whose default branch is not `main`.** Set `branch` under `[tool.splent.ci]` and run `product:sync-template --ci`. See [Continuous integration](/cli/product/create#continuous-integration).
+- **The validate workflow checks out the tags**, so the deploy artifacts it compares name the image a release published, as on your machine, instead of building one. Bring it to an existing product with `product:sync-template --ci`.
+
 ### 1.64
 
 - **`spl:add-feature` takes a feature like every other command**, as `reports`, `splent_feature_reports` or `acme/splent_feature_reports`, reads its code wherever the workspace or the cache holds it, and `--yes` skips the question. See [`spl:add-feature`](/cli/spl/add-feature).
