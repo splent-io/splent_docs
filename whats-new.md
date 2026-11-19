@@ -102,6 +102,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 - **The validate workflow of a product whose default branch is not `main`.** Set `branch` under `[tool.splent.ci]` and run `product:sync-template --ci`. See [Continuous integration](/cli/product/create#continuous-integration).
 - **The validate workflow checks out the tags**, so the deploy artifacts it compares name the image a release published, as on your machine, instead of building one. Bring it to an existing product with `product:sync-template --ci`.
+- **The deploy files of a product in a folder of another name name the product.** `product:build` writes its name, never its folder, in `deploy/` and the README it generates, so the bundle a server runs matches the one the CI generates.
 
 ### 1.64
 
