@@ -23,7 +23,7 @@ nav_order: 5
 `spl:add-feature` adds a feature to your product line's model, with the constraints its code implies, so you never edit the UVL by hand.
 
 ```bash
-splent spl:add-feature my_spl splent_feature_reports
+splent spl:add-feature my_spl reports
 ```
 
 ```
@@ -37,7 +37,21 @@ splent spl:add-feature my_spl splent_feature_reports
      Constraints: reports => notes
 ```
 
-The feature must be at the workspace root. Its name in the model is the package without `splent_feature_`.
+The feature is named like in a product. `reports`, `splent_feature_reports` and `acme/splent_feature_reports@v1.2.0` all work, and its name in the model is the package without `splent_feature_`. The model has no versions, so a version is left out.
+
+`--yes` skips the question, for scripts and CI.
+
+---
+
+## Where the code comes from
+
+The command reads the code of the feature to find what it needs. It takes the first of these.
+
+1. The working copy in the workspace, whatever its folder is called.
+2. A folder at the workspace root named after the package.
+3. The newest version in `.splent_cache/features/<org>/`.
+
+With none of them, it stops and suggests [`feature:clone`](/cli/feature/clone).
 
 ---
 
@@ -94,8 +108,9 @@ The previous model is kept as `my_spl.uvl.bak`. If the new one does not parse, o
 | Argument / Option | Default | Description |
 |-------------------|---------|-------------|
 | `<spl_name>` | | The product line to change |
-| `<feature_package>` | | The feature's package, such as `splent_feature_reports` |
-| `--org` | `splent-io` | The organisation written in the declaration |
+| `<feature>` | | The feature, as `reports`, `splent_feature_reports` or `acme/splent_feature_reports` |
+| `--org` | `splent-io` | The organisation written in the declaration, when `<feature>` names none |
+| `-y`, `--yes` | | Add it without asking |
 
 ### Results
 
@@ -103,7 +118,8 @@ The previous model is kept as `my_spl.uvl.bak`. If the new one does not parse, o
 |---------|------|------------|
 | `<feature> is already declared in <spl>.` | 0 | Nothing |
 | `'<name>' is not a valid UVL feature name. ...` | 1 | Use letters, digits and underscores after `splent_feature_`, not starting with a digit |
-| `Feature not found at workspace root: <path>` | 1 | Clone or create it there |
+| `<package> not found in the workspace or the cache. ...` | 1 | Run `feature:clone` for it |
+| `<feature> names the organization <a>, but --org says <b>.` | 2 | Drop one of them |
 | `Cancelled.` | 0 | You answered no |
 | `UVL did not validate after editing (...)` | 1 | Add the feature by hand |
 

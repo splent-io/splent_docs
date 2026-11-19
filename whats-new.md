@@ -100,6 +100,8 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### Not released yet
 
+- **`spl:add-feature` takes a feature like every other command**, as `reports`, `splent_feature_reports` or `acme/splent_feature_reports`, reads its code wherever the workspace or the cache holds it, and `--yes` skips the question. See [`spl:add-feature`](/cli/spl/add-feature).
+- **A product line's working copy may have any folder name.** Its `metadata.toml` says which line it is. See [Where a model lives](/cli/spl#where-a-model-lives).
 - **What a folder is comes from what it holds**, never from its name. A feature is one by its `[tool.splent.contract]`, a product by its `[tool.splent]` features, a product line by its `metadata.toml`. See [What each folder is](/cli/workspace#what-each-folder-is).
 - **A product in a folder of another name.** `SPLENT_APP` is the product's name and `SPLENT_APP_DIR` its folder; `product:select` takes either and writes both. Containers, images and Compose projects get a name Docker takes. See [A product in a folder of another name](/cli/workspace#product-folder).
 - **`workspace:status`** shows the products, features and product lines of the workspace, and which products use each feature, editable or pinned. See [`workspace:status`](/cli/workspace/status).

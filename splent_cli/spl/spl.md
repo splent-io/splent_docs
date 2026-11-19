@@ -76,7 +76,7 @@ Every `spl:*` command, and every product derivation, looks for a model in this o
 | Cache | `.splent_cache/spls/<name>@<version>/` | A downloaded release. Deleting it costs one download |
 | UVLHub | by DOI | Where published models live. A download lands in the cache |
 
-A trailing `_spl` is dropped from the working copy's directory, so `my_spl` lives in `splent_spl_my/`. A clone named `splent_spl_my_spl/` is found too.
+A trailing `_spl` is dropped from the working copy's directory, so `my_spl` lives in `splent_spl_my/`. A clone named `splent_spl_my_spl/` is found too, and so is a folder of any other name whose `metadata.toml` says `name = "my_spl"` under `[spl]`.
 
 A cache entry is keyed on the version the pin records, else on the DOI (`my_spl@10.5281_zenodo.10000003/`), else on the bare name. Two products pinning two versions never share a directory.
 
