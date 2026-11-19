@@ -185,11 +185,16 @@ def params(cmd):
         names.update(getattr(p, "secondary_opts", []))
     return sorted(names)
 
+# The CLI loads its commands on demand, so ask the group, not cli.commands.
+root = click.Context(cli, info_name="splent")
+commands = {name: cli.get_command(root, name) for name in cli.list_commands(root)}
+commands = {name: cmd for name, cmd in commands.items() if cmd is not None}
+
 request = json.load(open(sys.argv[1]))
 answers = {"invocations": [], "commands": {}}
 for argv in request["invocations"]:
     name, args = argv[0], argv[1:]
-    cmd = cli.commands.get(name)
+    cmd = commands.get(name) or cli.get_command(root, name)
     if cmd is None:
         answers["invocations"].append(["unknown", "no such command"])
         continue
@@ -209,7 +214,7 @@ for argv in request["invocations"]:
     else:
         answers["invocations"].append(["ok", ""])
 answers["visible"] = {}
-for name, cmd in cli.commands.items():
+for name, cmd in commands.items():
     answers["commands"][name] = params(cmd)
     answers["visible"][name] = sorted(
         opt
