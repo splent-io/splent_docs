@@ -407,7 +407,7 @@ It returns the first line of `WORKING_DIR/.version`, so a deployment can stamp i
 ## Advanced
 
 {: .note }
-> A key a feature declares in `[tool.splent.config_schema]` is resolved right after its `inject_config`, whatever that wrote. Weakest first, the schema's default, another feature's value, your `[tool.splent.config]` or `config.py`, then the environment. An environment value that only repeats what `product:env --merge` copied does not count as the deployment's.
+> A key a feature declares in `[tool.splent.config_schema]` is resolved right after its `inject_config`, whatever that wrote. Weakest first, the schema's default, a value an earlier feature set in its `inject_config` or `init_feature` (a skin's `THEME_TOKENS`), your `[tool.splent.config]` or `config.py`, then the environment. An environment value that only repeats what `product:env --merge` copied does not count as the deployment's.
 
 ---
 

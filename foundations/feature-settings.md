@@ -205,7 +205,7 @@ The values stay where they were. The framework checks them at boot, and [`produc
 ### What the app does at boot
 {: #at-boot }
 
-Right after a feature's `inject_config`, the framework writes each typed key to `app.config`. Weakest first, it takes the default, a value another feature set earlier, your product's `[tool.splent.config]` (else its `config.py`), and the environment, unless that only repeats what `product:env --merge` copied. A value the type refuses stops the start.
+Right after a feature's `inject_config`, the framework writes each typed key to `app.config`. Weakest first, it takes the default, a value a feature that loaded earlier set in its `inject_config` or `init_feature`, your product's `[tool.splent.config]` (else its `config.py`), and the environment, unless that only repeats what `product:env --merge` copied. A value the type refuses stops the start.
 
 ```
 splent_feature_notes cannot start with these values:
