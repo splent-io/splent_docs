@@ -93,6 +93,8 @@ The old tree is moved aside and deleted only once the new one is written, so a f
 
 ## What it writes
 
+Everything it writes belongs to the owner of the workspace folder, also when the CLI runs as root in its container.
+
 ```
 <workspace>/
 └── <product_name>/

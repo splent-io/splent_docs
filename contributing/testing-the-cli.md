@@ -162,14 +162,20 @@ Autouse fixtures keep the developer's machine out of every test.
 
 Every push to `main` runs `.forgejo/workflows/ci.yml` on the forge. It runs `ruff check` and `ruff format --check` with ruff 0.11.8, then the whole suite twice, as root like the CLI's container and as a plain user like a developer's host. Bugs about owners and permissions show in only one of them.
 
+Each test has five minutes (`--timeout 300`, from pytest-timeout) and each job twenty. A test that hangs fails with its name and a stack instead of holding the runner.
+
+Root ignores file modes, so a test that makes a folder read-only to see a removal refused passes as a user and fails as root. Make the call refuse instead, with `monkeypatch.setattr(os, "unlink", refuse)`.
+
 The runner is Linux without Docker. A test that passes on your Mac and fails there usually depends on a tool your machine has or on BSD behaviour, such as `sed -i`. Reproduce it in a container.
 
 ```bash
 docker run --rm -v "$PWD:/src/splent_cli" -v "$PWD/../splent_framework:/src/splent_framework" python:3.13 bash -c '
   cp -r /src /w && cd /w/splent_cli && pip install -q uv &&
   uv pip install --system -q -e ../splent_framework -e ".[dev,uvl]" &&
-  python -m pytest tests -q -n auto'
+  python -m pytest tests -q -n auto --timeout 300'
 ```
+
+To run it as a plain user, as the second job does, add `useradd -m splent && chown -R splent: /w` and run pytest through `su splent -c`.
 
 ---
 
@@ -195,6 +201,8 @@ The CLI must not be installed editable, because mutmut runs the tests on a mutat
 mutmut results | awk -F'__mutmut_' '{print $1}' | sort | uniq -c | sort -rn   # survivors per function
 mutmut show splent_cli.utils.toml_edit.x__key__mutmut_2
 ```
+
+Run it in Linux. On a Mac the disk ignores case, so a mutant that spells a path in capitals still finds the file and survives for no reason.
 
 Read each survivor before writing a test for it. Some change nothing a caller can see, such as a bound on an empty range, and those stay. `.forgejo/workflows/mutation.yml` runs it every Sunday and prints the survivors per function, without failing.
 

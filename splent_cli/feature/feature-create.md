@@ -101,6 +101,8 @@ A release commits, tags and pushes, so the feature needs a repository. The commi
 | The workspace is inside a git repository | No repository of its own |
 | No git, or `--no-git` | No repository |
 
+The feature, its `.git` included, belongs to the owner of the workspace folder, also when the CLI runs as root in its container. You can edit it from the host and git trusts the repository.
+
 ---
 
 ## Naming
