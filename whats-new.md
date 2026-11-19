@@ -98,7 +98,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
-### Not released yet
+### 1.64
 
 - **`spl:add-feature` takes a feature like every other command**, as `reports`, `splent_feature_reports` or `acme/splent_feature_reports`, reads its code wherever the workspace or the cache holds it, and `--yes` skips the question. See [`spl:add-feature`](/cli/spl/add-feature).
 - **A product line's working copy may have any folder name.** Its `metadata.toml` says which line it is. See [Where a model lives](/cli/spl#where-a-model-lives).
