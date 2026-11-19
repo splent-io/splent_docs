@@ -185,7 +185,7 @@ There is no `403.html`. The framework draws the [403 page](/framework/applicatio
 
 | Workflow | Runs | What it does |
 |----------|------|--------------|
-| `splent-validate.yml` | On every push to `main` (or the `branch` you set), every pull request, and by hand | Resolves and [validates](/cli/product/validate) the product, checks the committed deploy artifacts match [`product:build --no-image`](/cli/product/build), audits the bundles and runs [`check:vendor`](/cli/check/vendor). Other jobs run [`splent lint --target app`](/cli/testing/linter) and the [tests](/foundations/continuous-delivery#the-features-tests) |
+| `splent-validate.yml` | On every push to `main` (or the `branch` you set), every pull request, and by hand | Resolves and [validates](/cli/product/validate) the product, checks the committed deploy artifacts match [`product:build --no-image`](/cli/product/build), audits the bundles and runs [`check:images`](/cli/check/images) and [`check:vendor`](/cli/check/vendor). Other jobs run [`splent lint --target app`](/cli/testing/linter) and the [tests](/foundations/continuous-delivery#the-features-tests) |
 | `splent-upgrade.yml` | On the `upgrade_schedule` cron (Mondays at 06:00 UTC by default), and by hand | Runs [`feature:upgrade --yes`](/cli/feature/upgrade). When `pyproject.toml` changed, it pushes the branch `splent/feature-upgrades` and opens a pull request against `main` |
 
 Neither workflow releases or deploys. Features are cloned anonymously, so they must be readable without a token. You can tune both workflows in `pyproject.toml`.
