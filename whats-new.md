@@ -98,6 +98,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.66
+
+- **The test job installs features whose dependencies the overrides lift.** It installs uv, which applies `docker/requirements.overrides`. Without uv the install fell back to pip, which cannot. Bring it to an existing product with `product:sync-template --ci`.
+- **Another image for a server the CI already runs.** Declare `image` under `[tool.splent.ci.services.<service>]` and the rest stays. See [Giving the tests the servers they need](/foundations/continuous-delivery#the-servers-the-features-need).
+
 ### 1.65
 
 - **The validate workflow of a product whose default branch is not `main`.** Set `branch` under `[tool.splent.ci]` and run `product:sync-template --ci`. See [Continuous integration](/cli/product/create#continuous-integration).

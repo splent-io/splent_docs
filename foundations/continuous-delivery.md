@@ -180,7 +180,7 @@ When a service is unknown, the job is left out rather than failing for no fault 
   If they need splent_feature_ldap, add [tool.splent.ci.services.splent_feature_ldap] with image = "osixia/openldap:1.5.0".
 ```
 
-Declare the service yourself, with its `image` and optionally `env` and `options`. It replaces what the CLI would run under that name. No service may be called `db`.
+Declare the service yourself, with its `image` and optionally `env` and `options`. No service may be called `db`.
 
 ```toml
 [tool.splent.ci]
@@ -190,6 +190,13 @@ tests = true
 image = "osixia/openldap:1.5.0"
 env = { LDAP_ORGANISATION = "Test" }
 options = "--health-cmd \"ldapsearch -x -H ldap://localhost\" --health-retries 30"
+```
+
+For a server the CLI already runs, declaring only `image` swaps the image and keeps the rest. Its environment, health check and URL variables stay. Any `env` you add goes on top. This is useful when the runner cannot boot the image development uses. A kernel without seccomp, for example, stops Elasticsearch 8.15 and later at startup.
+
+```toml
+[tool.splent.ci.services.splent_feature_elasticsearch]
+image = "elasticsearch:8.14.3"
 ```
 
 ---
