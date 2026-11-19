@@ -233,8 +233,8 @@ splent check:infra
   [OK] No conflicts with running containers
 
   Services
-  [OK] No service name collisions (6 services)
-  [OK] No container name collisions (5 named containers)
+  [OK] No service name collisions (7 services)
+  [OK] No container name collisions (6 named containers)
 
   Isolation
   [OK] 1 feature stack(s) isolate per product
@@ -249,7 +249,7 @@ splent check:infra
   [OK] Every image is pinned by digest
 
   Health checks
-  [OK] 2 service(s) with health checks
+  [OK] 3 service(s) with health checks
 
   Volumes
   [OK] No volume name conflicts (3 volumes)
