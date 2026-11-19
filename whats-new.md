@@ -98,6 +98,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.68
+
+- **Releases say which images are not reproducible.** `feature:release` and `product:release` warn, before they change anything, about each image run by a tag or `latest` instead of a digest, and name the feature it comes from. See [An image by a tag](/cli/feature/release#floating-images).
+- **`check:images`** lists the images a product would deploy by a tag, and the validate workflow runs it. Bring the step to an existing product with `product:sync-template --ci`. See [`check:images`](/cli/check/images).
+
 ### 1.66
 
 - **The test job installs features whose dependencies the overrides lift.** It installs uv, which applies `docker/requirements.overrides`. Without uv the install fell back to pip, which cannot. Bring it to an existing product with `product:sync-template --ci`.
