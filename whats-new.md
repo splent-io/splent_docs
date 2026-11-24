@@ -98,6 +98,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.69.1
+
+- **The image is named after the product's repository on the forge, whatever the clone calls `origin`.** A checkout that kept, as `origin`, the fork it was cloned from, with the forge's repository under another remote, wrote `deploy/` with the image under the fork's owner, which the registry does not have. See [`product:build`](/cli/product/build#what-it-writes).
+- **`product:release` refuses an `origin` off the forge** when another remote is on it, and prints the `git remote set-url` that points `origin` at the forge's repository. See [Errors](/cli/product/release#errors).
+
 ### 1.69
 
 - **A checkout whose repository the forge deleted is `gone`, not `failed`.** `workspace:sync` and `feature:pull` ask the forge when a fetch fails, name each such folder and say what to do with it, and do not end in error for it. See [A repository the forge no longer has](/cli/workspace/sync#gone).

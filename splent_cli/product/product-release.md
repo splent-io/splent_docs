@@ -280,7 +280,7 @@ The image goes to every registry in `registries`, `forge` by default, and to the
 
 | Name | Image | Tags | Login |
 |------|-------|------|-------|
-| `forge` | `<registry>/<org>/<product>`, the organization of `origin` lowercased. The registry is the default host, or `ghcr.io` when that host is github.com | `<version>`, `stable` | The token of the default host, as its user or the token's account |
+| `forge` | `<registry>/<org>/<product>`, the organization of the product's repository on the default host, lowercased: `origin`, or the one remote on that host when `origin` is elsewhere. The registry is the default host, or `ghcr.io` when that host is github.com | `<version>`, `stable` | The token of the default host, as its user or the token's account |
 | `dockerhub` | `<DOCKERHUB_USERNAME>/<product>` | `<version>`, `stable`, `latest` | `DOCKERHUB_USERNAME` and `DOCKERHUB_PASSWORD` |
 
 A registry is required. The [channel gate](/cli/release#the-channel-gate) blocks the release until it accepts the credentials and does not hold `<version>` yet. The forge token needs the package write scope, `write:package` on Forgejo and `write:packages` on GitHub (see [the forge token](/cli/tokens-setup#the-forge-token)).
@@ -374,6 +374,8 @@ The image is the [build of `product:build`](/cli/product/build#docker-image), ma
 | `production Dockerfile not found` | Run `splent product:sync-template` |
 | `could not log into <registry>`, `the push to <registry> failed` | Fix its credentials, then run `release:resume` |
 | `mirror   blocked` | Follow what it says. Nothing has changed yet |
+| `origin is <url>, not the product's repository on <host>` | `origin` points elsewhere (the fork or host a clone was made from) while another remote is on the forge. Point `origin` at that one with the `git remote set-url` it prints. Nothing has changed yet |
+| `origin is the product's source mirror` | The checkout was cloned from the [official repository](#official-repository). Point `origin` at the product's repository on the forge |
 | `<tag> on <url>` and `DIVERGED` | Fix what it names, then run `release:resume` |
 
 A push or fetch never waits for a password and gives up after 10 minutes.
