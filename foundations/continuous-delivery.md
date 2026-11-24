@@ -195,7 +195,7 @@ options = "--health-cmd \"ldapsearch -x -H ldap://localhost\" --health-retries 3
 For a server the CLI already runs, declaring only `image` swaps the image and keeps the rest. Its environment, health check and URL variables stay. Any `env` you add goes on top. This is useful when the runner cannot boot the image development uses. A kernel without seccomp, for example, stops Elasticsearch 8.15 and later at startup.
 
 ```toml
-[tool.splent.ci.services.splent_feature_elasticsearch]
+[tool.splent.ci.services.splent_feature_fulltext]
 image = "elasticsearch:8.14.3"
 ```
 

@@ -29,16 +29,16 @@ splent check:images
 ```
   check:images  my_first_app (prod)
   ------------------------------------------------------------
-  splent_feature_redis@v1.5.7
-    splent_feature_redis: redis:7.4 (tag 7.4 without a digest)
-  splent_feature_nginx@v1.2.0
-    splent_feature_nginx: builds splent/splent_feature_nginx:latest here but Compose may pull that name from a registry first (add pull_policy: build)
-    splent_feature_nginx: Dockerfile.prod pulls nginx:1.27 (tag 1.27 without a digest)
+  splent_feature_cache@v1.5.7
+    splent_feature_cache: redis:7.4 (tag 7.4 without a digest)
+  splent_feature_proxy@v1.2.0
+    splent_feature_proxy: builds splent/splent_feature_proxy:latest here but Compose may pull that name from a registry first (add pull_policy: build)
+    splent_feature_proxy: Dockerfile.prod pulls nginx:1.27 (tag 1.27 without a digest)
 
   3 image(s) can be different bytes on every pull
-    Pin each one by version and digest (name:1.2.3@sha256:...). In a
-    feature that takes a release, so first see whether one exists with
-    splent feature:outdated.
+    Pin each one by version and digest (name:1.2.3@sha256:...). For an
+    image of a feature, run splent feature:outdated first: a newer
+    release may pin it already.
 ```
 
 Each image is listed under the product or the feature it comes from. When a feature's is the one floating, a newer release of the feature often pins it already: [`feature:outdated`](/cli/feature/outdated) shows it and [`product:upgrade`](/cli/product/upgrade) takes it. With nothing floating it ends with `Every image is pinned by digest`.
