@@ -98,6 +98,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.69
+
+- **A checkout whose repository the forge deleted is `gone`, not `failed`.** `workspace:sync` and `feature:pull` ask the forge when a fetch fails, name each such folder and say what to do with it, and do not end in error for it. See [A repository the forge no longer has](/cli/workspace/sync#gone).
+- **A host that refuses the SSH key is said once.** The rest of the run clones over HTTPS without asking SSH again, instead of one warning and one SSH attempt per repository. See [How it connects](/cli/feature/clone#how-it-connects).
+
 ### 1.68
 
 - **Releases say which images are not reproducible.** `feature:release` and `product:release` warn, before they change anything, about each image run by a tag or `latest` instead of a digest, and name the feature it comes from. See [An image by a tag](/cli/feature/release#floating-images).
