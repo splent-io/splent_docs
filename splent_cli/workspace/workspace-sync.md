@@ -71,6 +71,27 @@ A checkout is left exactly as it was, and reported, when
 
 Nothing is merged, rebased, reset or stashed. A checkout that cannot fast-forward is yours to sort out, with `git` as usual.
 
+### A repository the forge no longer has
+{: #gone }
+
+When a fetch fails, the command asks the checkout's forge about the repository. If the forge answers that it does not exist, the checkout is shown as `gone` instead of `failed`: the repository was deleted, or the token in the workspace `.env` cannot see it. A renamed repository is not gone, because the forge redirects to the new name and git follows.
+
+```
+  gone     feature   splent_feature_old       the forge has no git.splent.io/acme/splent_feature_old (deleted, or out of your token's reach)
+  ...
+  Summary
+  4 updated, 0 cloned, 5 current, 0 skipped, 1 gone, 0 failed
+
+  1 checkout(s) point at a repository the forge no longer has:
+    splent_feature_old
+  Each folder may be the last copy of its history. To keep it, move it out of the workspace root,
+  which is the only place sync and pull look; otherwise delete it.
+```
+
+Nothing is deleted for you, because that folder may be the only copy of the history left. Move it to a folder of its own outside the root, such as `_archive/`, to keep it out of every later sync, or delete it.
+
+Without a token, the forge gives the same answer for a private repository, so the checkout stays `failed` and the error says to set the host's token to tell the two apart.
+
 `splent_cli` goes last, on its own, so a failure anywhere else never leaves a half-updated CLI behind. The CLI is installed in editable mode from the workspace, so the next `splent` command already runs the new version.
 
 ### When the toolchain changes its dependencies
@@ -103,6 +124,8 @@ The index does not list products, so they are found by reading the organisation:
 
 A private repository needs the token of its host in the workspace `.env`. See [Tokens setup](/cli/tokens-setup).
 
+Each clone tries SSH first and HTTPS after it, as [`feature:clone`](/cli/feature/clone#how-it-connects) does. When a host refuses this machine's SSH key, or cannot be connected to, the command says so once and the rest of the run clones over HTTPS.
+
 ---
 
 ## Doing less
@@ -132,7 +155,7 @@ splent workspace:sync --only product --only spl
 
 ## Exit status
 
-The command exits with 1 when a fetch, a fast-forward or a clone failed, for example because a host was unreachable. A skipped checkout is not a failure: it exits with 0.
+The command exits with 1 when a fetch, a fast-forward or a clone failed, for example because a host was unreachable. A skipped checkout is not a failure, and neither is a [gone](#gone) one: it exits with 0.
 
 ---
 

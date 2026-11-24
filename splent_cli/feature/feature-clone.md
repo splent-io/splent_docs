@@ -52,6 +52,8 @@ It tries SSH first, then HTTPS, for each repository.
 
 `GITHUB_TOKEN` is read when `SPLENT_FORGE_TOKEN` is unset. On a machine with no SSH key, such as a CI runner, set `SPLENT_CLONE_TRANSPORT=https` to skip SSH.
 
+A host that refuses this machine's key (`Permission denied (publickey)`), or that SSH cannot connect to, refuses every repository on it. The command says so once and clones the rest of its repositories over HTTPS without asking SSH again. A key the host accepts but that cannot read one repository is still decided per repository.
+
 {: .note }
 > An attempt gives up when a transfer stays below 1000 bytes/s for 30 seconds, or after 600 seconds, and the next one is tried.
 

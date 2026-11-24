@@ -48,6 +48,8 @@ Nothing is merged, rebased, reset or stashed. A feature is left exactly as it wa
 
 Sort a skipped feature out with [`feature:git`](/cli/feature/git), then pull again.
 
+A feature whose repository the forge no longer has is shown as `gone`, and the command ends with what to do with its folder: move it out of the workspace root to keep its history, or delete it. See [A repository the forge no longer has](/cli/workspace/sync#gone).
+
 ---
 
 ## Reference
@@ -59,7 +61,7 @@ Sort a skipped feature out with [`feature:git`](/cli/feature/git), then pull aga
 | `--jobs N`, `-j N` | Features handled at once, 8 by default |
 | `--verbose`, `-v` | Lists the features that were already up to date too |
 
-It needs no selected product. The command exits with 1 when a fetch or a fast-forward failed. A skipped feature is not a failure.
+It needs no selected product. The command exits with 1 when a fetch or a fast-forward failed. A skipped or gone feature is not a failure.
 
 ---
 
