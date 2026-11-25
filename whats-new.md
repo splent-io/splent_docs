@@ -109,6 +109,7 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ### 1.71
 
+- **1.71.1:** `schedule:list` shows the last run of each job on the same clock as its next run, the product's time zone, instead of the container's.
 - **`schedule:list` says which clock the times are on**, and [`product:validate`](/cli/product/validate#phase-6-parameters) refuses a `SCHEDULE_TIMEZONE` the system does not know. See [On which clock](/framework/schedule#on-which-clock).
 
 ### 1.70

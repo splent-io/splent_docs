@@ -36,6 +36,8 @@ splent schedule:list
   notes.digest   off (the product's [tool.splent.schedule])
 ```
 
+Both the next run and the last one are times on the product's time zone, the one `times on` names (see [On which clock](/framework/schedule#on-which-clock)).
+
 `(declared ...)` appears when the product moved a job: it shows the time the feature declared. `running` means a run of the job is going on now. A job that cannot be used is listed in red, with the reason.
 
 ---
