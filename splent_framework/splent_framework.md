@@ -133,6 +133,7 @@ A feature brings a blueprint and, when it needs them, `inject_config(app)` in it
 | Add an entry to a menu, or a page to a shell | [Menus and shells](/framework/menus-and-shells) |
 | Record who did what, or report a degraded service | [Audit and reports](/framework/audit-and-reports) |
 | Run work outside the request | [Background tasks](/framework/tasks) |
+| Run a command every day, or every few minutes | [Scheduled jobs](/framework/schedule) |
 | Keep files | [Storage](/framework/storage) |
 | Serve an HTTP API | [HTTP APIs](/framework/http-apis) |
 | Limit how often a form is sent | [Rate limits and forms](/framework/rate-limits-and-forms) |
@@ -217,6 +218,11 @@ splent_framework/
 │   ├── runs.py                    TaskRun, its statuses, report_progress, reporting
 │   ├── backends.py                the sync, thread and rq executors
 │   └── worker.py                  python -m splent_framework.tasks.worker
+├── schedule/
+│   ├── cron.py                    the five-field cron expressions
+│   ├── jobs.py                    [tool.splent.schedule]: Job, build_schedule
+│   ├── store.py                   the leader's lock, a job's lock, the last outcomes
+│   └── runner.py                  run_job, Scheduler
 ├── storage/
 │   └── __init__.py                feature_storage, register_storage_move, /files/<feature>/...
 ├── cache/

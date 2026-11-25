@@ -274,7 +274,7 @@ For each feature with `frontend/`, its release, its entries, the sha256 of its b
 ### `splent.contracts.json`
 {: #splentcontractsjson }
 
-Features installed with pip carry no `pyproject.toml`, so their refinement contracts and their [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) come here, with every default but a secret's filled in. The image reads it to load the features and check the parameters.
+Features installed with pip carry no `pyproject.toml`, so their refinement contracts and their [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) come here, with every default but a secret's filled in. So do their [`[tool.splent.schedule]`](/framework/schedule) tables, the jobs the image's scheduler runs. The image reads it to load the features, check the parameters and schedule the jobs.
 
 ### The SPL model in the image
 {: #the-spl-model-in-the-image }

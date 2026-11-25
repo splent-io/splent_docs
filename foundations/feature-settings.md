@@ -131,6 +131,8 @@ NOTES_PAGE_SIZE = 50
 
 Write only what differs. A product that agrees with a default says nothing, so the table reads as a list of your decisions.
 
+The jobs a feature runs on a schedule are decided the same way, in `[tool.splent.schedule]`, by the job's id: another time, another timeout, or `off`. See [Scheduled jobs](/framework/schedule#changing-a-job-in-your-product).
+
 ---
 
 ## Which value wins

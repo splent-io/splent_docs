@@ -20,6 +20,10 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_framework
 
+### 1.36
+
+- **Scheduled jobs.** A feature declares its periodic commands in `[tool.splent.schedule]` and the product's own app runs them: no crontab on the host. The product moves a job, changes its timeout or turns it off under the same table. One server process leads, by a lock in Redis or in a file; a failed or stopped run is reported as degraded. `SPLENT_SCHEDULER` turns it on or off, and it is on in production only. See [Scheduled jobs](/framework/schedule).
+
 ### 1.34
 
 - **Cheap password hashes in tests.** The framework's fixtures make werkzeug hash with `pbkdf2:sha256:1` in the test process. See [Fixtures](/foundations/feature-testing/fixtures#framework-fixtures).
@@ -97,6 +101,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 ---
 
 ## splent_cli
+
+### 1.70
+
+- **`schedule:list` and `schedule:run`** show the product's [scheduled jobs](/framework/schedule) with their next and last runs, and run one now. `schedule:list --check` is for a monitor. See [Scheduled jobs](/cli/schedule).
+- **Jobs carried and checked.** [`product:build`](/cli/product/build) writes each feature's `[tool.splent.schedule]` into `splent.contracts.json`. [`feature:contract`](/cli/feature/contract) and `feature:release` refuse a job that cannot run, and [`product:validate`](/cli/product/validate#phase-6-parameters) checks the jobs and the product's decisions in its parameters phase.
 
 ### 1.69.3
 

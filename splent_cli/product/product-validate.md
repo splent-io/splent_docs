@@ -141,7 +141,7 @@ It exits 0 when the product is valid and 2 when it is not.
 | 3. Dependencies | `deps` | A feature imports another only when the model says it depends on it |
 | 4. Refinement | `refinement` | The refiners agree with each other and with their bases |
 | 5. Menus | `menus` | Every key of `[tool.splent.layout.menu]` has a menu entry |
-| 6. Parameters | `params` | Every value of `[tool.splent.config]` fits its feature's schema |
+| 6. Parameters | `params` | Every value of `[tool.splent.config]` fits its feature's schema, and every scheduled job can run |
 | 7. Frontend | `frontend` | Each feature's bundle finds on the page what it needs, and ships only what it may |
 | 8. Security | `security` | No feature builds SQL or markup from a variable string, or has a template that runs inline code |
 
@@ -428,6 +428,8 @@ The app is built for the current `SPLENT_ENV`, and a build over five minutes is 
 | A key of a feature without a schema | Note |
 | A `uvl = true` parameter, or one of its choices, with no node in the model | Warning |
 | A model node for a key or value no schema declares | Warning |
+| A [scheduled job](/framework/schedule) whose command its feature lacks, or whose cron cannot be read | Error |
+| An entry of the product's `[tool.splent.schedule]` that names no job, or cannot be read | Error |
 
 ### Phase 7. Frontend
 {: #phase-7-frontend }

@@ -356,8 +356,9 @@ app = create_app("testing")
 | 21 | Derived keys | A key per purpose, with `SPLENT_DERIVED_KEYS`. See [Signing with a key per purpose](/framework/configuration#keys-per-purpose) |
 | 22 | Cookie policy | Warns when a `SameSite=None` cookie may go out without `Secure`, and names every view exempt from CSRF. See [Sharing the session](/framework/configuration#samesite) |
 | 23 | Background tasks | Checks `TASKS_MODE`. See [Checking the task mode](#background-tasks) |
-| 24 | CSRF protection | Binds `CSRFProtect` with the features' exemptions. See [Exempting a view](#csrf-protection) |
-| 25 | Health probes | Wraps the whole app in `/healthz`, `/readyz` and `/version`. See [Health probes](#health-probes) |
+| 24 | Scheduled jobs | Checks the jobs the features declare against their commands, and has the serving processes start the scheduler. See [Scheduled jobs](/framework/schedule) |
+| 25 | CSRF protection | Binds `CSRFProtect` with the features' exemptions. See [Exempting a view](#csrf-protection) |
+| 26 | Health probes | Wraps the whole app in `/healthz`, `/readyz` and `/version`. See [Health probes](#health-probes) |
 
 The order is `_PIPELINE` in `app_factory.py`.
 
