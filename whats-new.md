@@ -98,6 +98,10 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.69.3
+
+- **`feature:test --cov` and `product:test --cov`** measure how much of each feature's code the tests run, and print it per feature with the total. The HTML and JSON reports stay in `.splent_cache/coverage/<product>/`. See [Measuring coverage](/cli/feature/test#measuring-coverage).
+
 ### 1.69.2
 
 - **`product:up --dev` merges a stale `docker/.env` again.** When a value of the product's `[tool.splent.config]` changed after the last merge, the stack started with the old one. See [Before you start](/cli/product/up#before-you-start).

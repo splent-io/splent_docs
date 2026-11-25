@@ -115,6 +115,26 @@ splent feature:test -k test_publish -v
 
 ---
 
+## Measuring coverage
+
+```bash
+splent feature:test --cov
+```
+
+`--cov` measures how much of each feature's code the tests run. A feature's tests, its migrations and its `conftest.py` are not counted. After the runs it prints one line per feature, lowest first, and the total:
+
+```
+  Coverage of the features' code (tests left out)
+    auth        81.4%  2210/2715 lines
+    dataset     86.0%  4021/4676 lines
+    total       84.2%  6231/7391 lines
+  report   /workspace/.splent_cache/coverage/my_product/html/index.html, /workspace/.splent_cache/coverage/my_product/coverage.json
+```
+
+The HTML report shows the lines no test reached. The JSON report is the same data, for scripts. Each run replaces the previous report. A feature tested in a neutral app is not measured. It needs `pytest-cov` where the tests run.
+
+---
+
 ## Which copy is tested
 {: #which-copy-is-tested }
 
@@ -267,6 +287,7 @@ In a neutral app the database is `MARIADB_TEST_DATABASE`, which must be set, con
 | `-j, --jobs N` | Runs at a time. Default `SPLENT_TEST_JOBS`, or every CPU but two, up to 12 |
 | `--with FEATURE` | Load `FEATURE` from its working copy too. Repeatable |
 | `--neutral` | Test in a neutral app. Needs `FEATURE_REF` |
+| `--cov` | Measure the coverage of the features' code, and print it per feature. See [Measuring coverage](#measuring-coverage) |
 
 ### Messages
 

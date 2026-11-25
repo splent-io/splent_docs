@@ -147,6 +147,7 @@ A product counts as in production when `SPLENT_ENV=prod` is in its `docker/.env`
 | `-v` | Verbose output |
 | `-j, --jobs N` | Test runs at a time, passed to `feature:test`. See [Running in parallel](/cli/feature/test#running-in-parallel) |
 | `--no-ui-audit` | Leave out `product:ui-audit`, and run every test |
+| `--cov` | Measure the coverage of the features' code. See [`feature:test`](/cli/feature/test#measuring-coverage) |
 
 ### Messages
 
