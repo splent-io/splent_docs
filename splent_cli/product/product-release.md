@@ -205,6 +205,14 @@ splent product:release v1.0.5 --skip-checks
 
 `--skip-checks` skips lint and tests. The guards and the channel gate still run.
 
+When the product declares `[tool.splent.ui_audit]`, its tests end with [`product:ui-audit`](/cli/product/ui-audit) on the running stack. If only the audit holds the release up, leave out that step alone:
+
+```bash
+splent product:release v1.0.5 --skip-ui-audit
+```
+
+Lint and every test still run. A failed run of the product's tests names this option.
+
 ---
 
 ## Finishing a release that stopped
@@ -339,6 +347,7 @@ splent release:resume product:<product>
 | `VERSION` | The version to release, such as `v1.2.1`. Without it the wizard asks |
 | `--product NAME` | Release this product instead of the selected one |
 | `--skip-checks` | Skip lint and tests |
+| `--skip-ui-audit` | Leave out the UI audit of the tests. Lint and every test still run |
 | `--no-pypi` | Publish nothing to PyPI for this version. Asks you to confirm |
 | `--no-forge` | Push nothing to the forge. Asks you to confirm |
 | `--no-docker` | Build and push no image |

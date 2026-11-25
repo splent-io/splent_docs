@@ -98,6 +98,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.69.2
+
+- **`product:up --dev` merges a stale `docker/.env` again.** When a value of the product's `[tool.splent.config]` changed after the last merge, the stack started with the old one. See [Before you start](/cli/product/up#before-you-start).
+- **`product:release --skip-ui-audit`** leaves out the UI audit and nothing else. Before, `--skip-checks` was the only way past a failing audit, and it skipped lint and every test too. See [Releasing in an emergency](/cli/product/release#releasing-in-an-emergency).
+
 ### 1.69.1
 
 - **The image is named after the product's repository on the forge, whatever the clone calls `origin`.** A checkout that kept, as `origin`, the fork it was cloned from, with the forge's repository under another remote, wrote `deploy/` with the image under the fork's owner, which the registry does not have. See [`product:build`](/cli/product/build#what-it-writes).

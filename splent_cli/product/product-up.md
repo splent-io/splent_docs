@@ -112,6 +112,14 @@ The env file must exist, `docker/.env` in dev and `deploy/.env` in prod. When it
   Run: splent product:env --merge --dev
 ```
 
+In dev, `docker/.env` must also say what the product's `[tool.splent.config]` says now. When a value there changed after the last merge, the command merges `docker/.env` again before anything starts, and names the keys:
+
+```
+  env      docker/.env predates [tool.splent.config] (THEME_TOKENS): merging it again
+```
+
+A `docker/.env` that has no `.env.dev.example` or `.env.example` beside it is the product's own file, and is left as it is. A key that the template sets is the template's value, and does not count as changed.
+
 Once every feature is up, the command writes `SPLENT_ENV` into `docker/.env`. A failed run leaves it untouched.
 
 ---
