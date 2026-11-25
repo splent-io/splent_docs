@@ -375,7 +375,7 @@ A node of the model is selected when your product lists it in `features`, or in 
 | A pinned release below a [version floor](#version-floors) | Error |
 | A feature with `env = "dev"` in `features` or `features_prod`, or `env = "prod"` in `features_dev` | Error |
 | A feature's services on `splent_network` instead of `${SPLENT_NETWORK:-splent_network}` | Error |
-| A feature named after a product, such as `auth_uvlhub` | Warning |
+| A feature named after a product, such as `auth_acmehub` | Warning |
 
 #### Version floors
 {: #version-floors }

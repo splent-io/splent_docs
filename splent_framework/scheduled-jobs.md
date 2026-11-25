@@ -64,7 +64,25 @@ The five fields are minute, hour, day of month, month and day of week. A field i
 | `0 8 * * mon-fri` | Weekdays at 08:00 |
 | `50 3 * * 0` | Sundays at 03:50 |
 
-Times are the server's local time. A container runs in UTC unless its environment sets `TZ`.
+Times are on the product's time zone. See [On which clock](#on-which-clock).
+
+### On which clock
+
+The times of the expressions are read on `SCHEDULE_TIMEZONE`, an IANA name such as `Europe/Madrid`, `America/New_York` or `UTC`. Without it they follow the site's [`TIMEZONE`](/framework/configuration#environment-variables). Set it in the product's `[tool.splent.config]`:
+
+```toml
+[tool.splent.config]
+SCHEDULE_TIMEZONE = "America/New_York"
+```
+
+A name the system does not know is an error in [`product:validate`](/cli/product/validate#phase-6-parameters). At start it is logged, and the jobs run on UTC.
+
+Where the clock changes for daylight saving, a job at a fixed time runs once, as in cron:
+
+| The clock | A job at a fixed time, such as `30 2 * * *` | A job with `*` in its minute or hour, such as `30 * * * *` |
+|-----------|---------------------------------------------|------------------------------------------------------------|
+| Jumps forward over 02:30 | Runs at the first minute after the jump | Has no run in the skipped hour |
+| Shows 02:30 twice | Runs the first time only | Runs both times |
 
 ---
 
@@ -137,6 +155,7 @@ The app checks every job once the features' commands are known. A job whose comm
 
 ```
   Scheduler on
+  times on Europe/Madrid
   store redis, leader web-1:41 seen 12 s ago
   notes.purge    0 5 * * 0       next 2026-11-29 05:00  ok 2026-11-22 05:00, 4 s  (declared 30 4 * * *)
                  splent feature:notes purge --older-than 90
@@ -154,11 +173,12 @@ In production, run it in the product's web container. `schedule:list --check` ex
 | `[tool.splent.schedule]` | Feature `pyproject.toml` | The jobs it declares |
 | `[tool.splent.schedule]` | Product `pyproject.toml` | What the product decides about them, by id |
 | `SPLENT_SCHEDULER` | Environment | `on` or `off`. Unset: on in production only |
+| `SCHEDULE_TIMEZONE` | Config | The time zone of the cron expressions. Unset: the site's `TIMEZONE` |
 | `SCHEDULE_REDIS_URL` | Config | The Redis of the locks, before the other Redis settings |
 | `SCHEDULE_DIR` | Config | The folder of the file locks, when there is no Redis |
 | `SPLENT_SCHEDULED_JOB` | Environment of a run | The id of the job the process runs |
 
-The code is `splent_framework.schedule`: `cron.py` (the expressions), `jobs.py` (the declarations and the product's decisions), `store.py` (the locks and the last outcomes) and `runner.py` (a run, and the leader's loop). The factory's schedule step is `managers/schedule_manager.py`.
+The code is `splent_framework.schedule`: `cron.py` (the expressions), `clock.py` (the time zone and daylight saving), `jobs.py` (the declarations and the product's decisions), `store.py` (the locks and the last outcomes) and `runner.py` (a run, and the leader's loop). The factory's schedule step is `managers/schedule_manager.py`.
 
 ---
 

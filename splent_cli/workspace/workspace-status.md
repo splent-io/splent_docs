@@ -30,15 +30,15 @@ splent workspace:status
   workspace:status  /workspace
   ────────────────────────────────────────────────────────────
 
-  Products (2)   selected: uvlhub
+  Products (2)   selected: hub
       Folder          Name           Version  Features         SPL           Git
-    ▶ uvlhub          uvlhub_splent  3.0.11   48 (0 editable)  openhubs_spl  main ✓
-      diversolab_app  =              0.1.1    27 (1 editable)  cms_spl       master modified
+    ▶ hub             hub_app        3.0.11   48 (0 editable)  repo_spl      main ✓
+      lab_app         =              0.1.1    27 (1 editable)  cms_spl       master modified
 
   Features checked out at the root (3)
     Feature  Namespace  Version  Folder  Git     Used by
-    auth     splent_io  1.28.1   =       main ✓  diversolab_app v1.19.4 · uvlhub v1.28.0
-    team     splent_io  0.10.1   =       main ✓  diversolab_app editable · uvlhub v0.10.1
+    auth     splent_io  1.28.1   =       main ✓  lab_app v1.19.4 · hub v1.28.0
+    team     splent_io  0.10.1   =       main ✓  lab_app editable · hub v0.10.1
     ofelia   acme       0.3.0    OFELIA  main ✓  no product
 
   Product lines (2)

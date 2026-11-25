@@ -27,7 +27,7 @@ splent product:upgrade
 ```
 
 ```
-  product:upgrade  uvlhub
+  product:upgrade  hub
 
     Feature   Pinned   Planned
     admin     v1.10.2  v1.10.3  upgrade
@@ -40,7 +40,7 @@ splent product:upgrade
     the whole plan validates
 
   Proving on the running product
-    logs in /workspace/.splent_cache/upgrade/uvlhub/20261116-171502
+    logs in /workspace/.splent_cache/upgrade/hub/20261116-171502
     database copied       ok
     the product as it is
       validate              ok

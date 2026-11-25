@@ -20,6 +20,10 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_framework
 
+### 1.37
+
+- **The scheduled jobs run on the product's time zone.** `SCHEDULE_TIMEZONE` names it, else the site's `TIMEZONE`. Where daylight saving skips or repeats a time, a job at that fixed time runs once. See [On which clock](/framework/schedule#on-which-clock).
+
 ### 1.36
 
 - **1.36.1: the readiness probe starts the scheduler too**, so a site nobody visits still runs its jobs: the container's healthcheck asks every 30 seconds.
@@ -102,6 +106,10 @@ What changed in the framework and the CLI, newest first, with the page that expl
 ---
 
 ## splent_cli
+
+### 1.71
+
+- **`schedule:list` says which clock the times are on**, and [`product:validate`](/cli/product/validate#phase-6-parameters) refuses a `SCHEDULE_TIMEZONE` the system does not know. See [On which clock](/framework/schedule#on-which-clock).
 
 ### 1.70
 

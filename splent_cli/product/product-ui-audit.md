@@ -129,7 +129,7 @@ The discovery measures every page already, in light at the first width, so that 
 
 The first error stops the audit: nothing more is started, every browser at work finishes its page and is closed, and the error is reported. Ctrl-C does the same.
 
-On uvlhub, 190 pages in 7 views each, 1330 measurements, went from about 30 minutes with one browser to about 5 with 7.
+On one product, 190 pages in 7 views each, 1330 measurements, went from about 30 minutes with one browser to about 5 with 7.
 
 ---
 

@@ -41,7 +41,7 @@ A folder's name says nothing. Every command reads what a folder holds.
 | A product line | A `metadata.toml` with an `[spl]` table | Its `[spl].name` |
 | The toolchain | A `pyproject.toml` named `splent_framework` or `splent_cli` | That name |
 
-So a repository called `uvlhub` holds the product `uvlhub_splent`, and one called `OFELIA` may hold the feature `ofelia`. A product refers to a feature by its namespace and package, as in `acme/ofelia@v1.0.0`, whatever folder its checkout is in.
+So a repository called `hub` holds the product `hub_app`, and one called `OFELIA` may hold the feature `ofelia`. A product refers to a feature by its namespace and package, as in `acme/ofelia@v1.0.0`, whatever folder its checkout is in.
 
 A feature's short name drops `splent_feature_` when it has it, so `splent_feature_accounts` is `accounts` and `ofelia` stays `ofelia`. A short name the CLI does not find among the features in reach is read as SPLENT's own, so `accounts` means `splent_feature_accounts`.
 

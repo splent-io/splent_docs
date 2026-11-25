@@ -33,11 +33,11 @@ SPLENT_APP=my_first_app
 SPLENT_APP_DIR=my_first_app
 ```
 
-`SPLENT_APP` is the product's name, the `[project].name` of its `pyproject.toml`, which is also its Python package. `SPLENT_APP_DIR` is the folder of the workspace it is checked out in. They are the same for a product made with `product:create`, and they need not be. A repository called `uvlhub` holds the product `uvlhub_splent`, and you select it by either.
+`SPLENT_APP` is the product's name, the `[project].name` of its `pyproject.toml`, which is also its Python package. `SPLENT_APP_DIR` is the folder of the workspace it is checked out in. They are the same for a product made with `product:create`, and they need not be. A repository called `hub` holds the product `hub_app`, and you select it by either.
 
 ```bash
-splent product:select uvlhub          # the folder
-splent product:select uvlhub_splent   # the name
+splent product:select hub             # the folder
+splent product:select hub_app         # the name
 ```
 
 A folder is a product when its `pyproject.toml` lists `features` or names an `spl` under `[tool.splent]`, whatever it is called. See [What each folder is](/cli/workspace#what-each-folder-is).

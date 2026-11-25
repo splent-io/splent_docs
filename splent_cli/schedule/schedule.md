@@ -4,7 +4,7 @@ title: Scheduled jobs
 parent: SPLENT CLI
 has_children: true
 permalink: /cli/schedule
-nav_order: 22
+nav_order: 26
 ---
 
 # Scheduled jobs
