@@ -55,10 +55,10 @@ from splent_framework.site import local_now, local_today, site_timezone
 local_now()             # now, on the site's clock, with its zone
 local_now(naive=True)   # the same, without the zone, for a column that keeps local time
 local_today()           # the site's calendar day
-site_timezone()         # ZoneInfo("Europe/Madrid")
+site_timezone()         # ZoneInfo("UTC"), unless the product names its zone
 ```
 
-Use these instead of `datetime.now()`, which is the server's clock, or a zone written by hand. The zone is the product's `TIMEZONE`, `Europe/Madrid` unless the product says otherwise. A name the system does not know falls back to that default.
+Use these instead of `datetime.now()`, which is the server's clock, or a zone written by hand. The zone is the product's `TIMEZONE`, `UTC` unless the product says otherwise. A name the system does not know falls back to that default.
 
 The `date`, `datetime` and `time_tag` template filters show times in the same zone, see [Internationalization](/framework/i18n#product-configuration).
 
@@ -189,7 +189,7 @@ def admin_index():
 | Setting | Default | Read from |
 |---------|---------|-----------|
 | `SITE_NAME` | (none) | The app's config |
-| `TIMEZONE` | `Europe/Madrid` | The product's config or the environment |
+| `TIMEZONE` | `UTC` | The product's `[tool.splent.config]` or the environment |
 | `SERVER_NAME` | (none) | The environment only, so it never binds Flask's routing to a host |
 | `PREFERRED_URL_SCHEME` | `https` | The environment |
 | `SPLENT_SITE_SERVER_NAME` | (none) | The app's config, when the environment has no `SERVER_NAME` |

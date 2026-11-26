@@ -36,7 +36,7 @@ splent product:config
   SESSION_TYPE                    'redis'                                     feature (splent_feature_sessions_in_cache)
   SQLALCHEMY_DATABASE_URI         'mysql+pymysql://user:****@db:3306/app_db'  framework default
   SQLALCHEMY_TRACK_MODIFICATIONS  False                                       framework default
-  TIMEZONE                        'Europe/Madrid'                             framework default
+  TIMEZONE                        'UTC'                                       framework default
   UPLOAD_FOLDER                   'uploads'                                   framework default
 
   Secret values are masked, use --show-secrets to reveal them.

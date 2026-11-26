@@ -20,6 +20,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_framework
 
+### 1.38
+
+- **The app reads the product's `[tool.splent.config]` itself when it starts.** A key no variable sets goes into its environment, so a deployment whose `.env` predates a key the product added still runs on the product's value. A variable that is set still wins. See [Setting a value in your product](/framework/configuration#product-configuration).
+- **`TIMEZONE` defaults to `UTC`**, no longer `Europe/Madrid`. A product that relied on that default names its zone in `[tool.splent.config]`, for example `TIMEZONE = "Europe/Madrid"`, and the step above carries it to every deployment. See [Site](/framework/site).
+
 ### 1.37
 
 - **The scheduled jobs run on the product's time zone.** `SCHEDULE_TIMEZONE` names it, else the site's `TIMEZONE`. Where daylight saving skips or repeats a time, a job at that fixed time runs once. See [On which clock](/framework/schedule#on-which-clock).

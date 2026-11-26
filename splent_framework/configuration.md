@@ -127,12 +127,15 @@ page_size = param("notes", "NOTES_PAGE_SIZE")
 ## Setting a value in your product
 {: #product-configuration }
 
-Set your features' keys in the `[tool.splent.config]` table of your product's `pyproject.toml`. Write only what you change.
+Set your features' keys in the `[tool.splent.config]` table of your product's `pyproject.toml`. Write only what you change. The framework's own keys that it reads from the environment, such as `TIMEZONE`, go there too.
 
 ```toml
 [tool.splent.config]
 NOTES_PAGE_SIZE = 50
+TIMEZONE = "America/New_York"
 ```
+
+The app reads this table itself when it starts. Each key that no variable sets goes into its environment before anything reads it, written as `product:env --merge` writes it. So a deployment whose `.env` was written before you added a key still runs on your value, with no change to that `.env`. Three kinds of value stay with the deployment's `.env`: one that names `__PRODUCT__` (its containers' names), a `<SET>` placeholder for a secret, and a table. Tests run on the `.env` the merge wrote, so the testing profile skips this step.
 
 Every other key, such as one of Flask's, goes in `src/<product>/config.py`. The scaffold extends the framework's classes and changes nothing, so add only what differs.
 
@@ -218,7 +221,7 @@ Set a variable named like the key in the deployment's `.env`. For every key the 
 
 ```bash
 MAX_CONTENT_LENGTH=64M
-TIMEZONE=UTC
+TIMEZONE=Europe/Lisbon
 ```
 
 A blank variable counts as unset. When a variable overrules a value your product chose, `product:config` lists the key under `Drift`.
@@ -427,7 +430,7 @@ It returns the first line of `WORKING_DIR/.version`, so a deployment can stamp i
 | `SESSION_COOKIE_SAMESITE`, `REMEMBER_COOKIE_SAMESITE` | `Lax` | Yes |
 | `SESSION_TYPE` | Not set. The feature that keeps the sessions sets it | No |
 | `SPLENT_DERIVED_KEYS` | `False` | Yes |
-| `TIMEZONE` | `Europe/Madrid` | Yes |
+| `TIMEZONE` | `UTC` | Yes |
 | `BABEL_DEFAULT_LOCALE`, `BABEL_SUPPORTED_LOCALES`, `BABEL_NEGOTIATE_FROM_HEADER` | `en`, the default alone, `False`. See [i18n](/framework/i18n#product-configuration) | Yes |
 | `TASKS_MODE` and the other `TASKS_*` | Threads in the web process, `sync` in testing. See [Background tasks](/framework/tasks#settings) | Yes |
 
