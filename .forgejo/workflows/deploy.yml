@@ -3,7 +3,7 @@ name: Deploy docs.splent.io
 # Replaces the GitHub Pages workflow. Pages has no equivalent on Forgejo
 # (actions/configure-pages, upload-pages-artifact and deploy-pages are not
 # mirrored on data.forgejo.org), so the site is built here and pushed to the
-# VPS that already fronts git.splent.io.
+# lab's front proxy (diverso-server), which also serves git.splent.io.
 #
 # The deploy key behind SITE_DEPLOY_KEY is pinned to a forced command on that
 # host: it can publish this site and nothing else, not even a shell.
@@ -64,19 +64,21 @@ jobs:
           JEKYLL_ENV: production
         run: bundle exec jekyll build -d _site
 
-      - name: Publish to the VPS
+      - name: Publish to the front proxy
         env:
           DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s' "$DEPLOY_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
-          ssh-keyscan -H 64.227.119.174 >> ~/.ssh/known_hosts 2>/dev/null
+          # The front's ZeroTier address: the NAS that runs these jobs is on
+          # the same network, and the key only works as splentdeploy there.
+          ssh-keyscan -H 10.242.19.131 >> ~/.ssh/known_hosts 2>/dev/null
           tar -czf /tmp/site.tgz -C _site .
           # A publish should not die on one dropped connection.
           for attempt in 1 2 3; do
             if ssh -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=yes \
-                   root@64.227.119.174 docs.splent.io < /tmp/site.tgz; then
+                   splentdeploy@10.242.19.131 docs.splent.io < /tmp/site.tgz; then
               exit 0
             fi
             echo "attempt $attempt failed, retrying"
