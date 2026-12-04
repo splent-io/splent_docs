@@ -89,7 +89,7 @@ SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 |----------|---------|
 | `SPLENT_FORGE_HOST` | `git.splent.io` |
 | `SPLENT_FORGE_SSH_HOST` | `SPLENT_FORGE_HOST` |
-| `SPLENT_FORGE_SSH_PORT` | `2223` on git.splent.io, else `22` |
+| `SPLENT_FORGE_SSH_PORT` | `443` on git.splent.io, else `22` |
 | `SPLENT_FORGE_API` | `https://<host>/api/v1` |
 | `SPLENT_FORGE_KIND` | `github` for github.com, else `forgejo` |
 | `SPLENT_CLONE_TRANSPORT` | SSH then HTTPS. Set `https` on a machine with no SSH key |

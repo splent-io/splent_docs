@@ -270,7 +270,7 @@ splent product:resolve
 
   Pinned features (7)
 ⬇️ Cloning splent-io/splent_feature_auth@v1.19.4
-✅ Feature 'splent-io/splent_feature_auth@v1.19.4' cloned successfully (ssh://git@git.splent.io:2223/splent-io/splent_feature_auth.git).
+✅ Feature 'splent-io/splent_feature_auth@v1.19.4' cloned successfully (ssh://git@git.splent.io:443/splent-io/splent_feature_auth.git).
 🔒 Cached (read-only) at: /workspace/.splent_cache/features/splent_io/splent_feature_auth@v1.19.4
     ✓  auth           v1.19.4  cloned
 ...

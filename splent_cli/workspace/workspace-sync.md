@@ -42,9 +42,9 @@ splent workspace:sync
   org        splent-io
 
   Cloning 3 repository(ies)
-  cloned   feature   splent_feature_reports    ssh://git@git.splent.io:2223/splent-io/splent_feature_reports.git
-  cloned   spl       splent_spl_cms            ssh://git@git.splent.io:2223/splent-io/splent_spl_cms.git
-  cloned   product   lab_app                   ssh://git@git.splent.io:2223/splent-io/lab_app.git
+  cloned   feature   splent_feature_reports    ssh://git@git.splent.io:443/splent-io/splent_feature_reports.git
+  cloned   spl       splent_spl_cms            ssh://git@git.splent.io:443/splent-io/splent_spl_cms.git
+  cloned   product   lab_app                   ssh://git@git.splent.io:443/splent-io/lab_app.git
 
   Summary
   3 updated, 3 cloned, 5 current, 1 skipped, 0 failed

@@ -92,7 +92,7 @@ Then it goes through the gates of a real release, in the same order.
 ```
   Git
   git      no 'origin' remote
-           The release pushes main and the tag to origin. Add it with: git remote add origin ssh://git@git.splent.io:2223/splent-io/splent_feature_notes.git
+           The release pushes main and the tag to origin. Add it with: git remote add origin ssh://git@git.splent.io:443/splent-io/splent_feature_notes.git
   git      <n> uncommitted change(s), the release commit would include them all
 
   Release gate (channels), read-only
@@ -166,7 +166,7 @@ A real release publishes to PyPI **before** it pushes anything, because a PyPI v
 >    ```bash
 >    cd /workspace/splent_feature_notes
 >    git add . && git commit -m "feat: the notes feature"
->    git remote add origin ssh://git@git.splent.io:2223/<you>/splent_feature_notes.git
+>    git remote add origin ssh://git@git.splent.io:443/<you>/splent_feature_notes.git
 >    git push -u origin main && cd /workspace
 >    ```
 > 4. Rehearse until the dry run ends with `Ready.`, then release without `--dry-run` and answer **Y** to attach v1.0.0 to `my_first_app`.

@@ -7,7 +7,7 @@ nav_order: 20
 # Windows development environment
 {: .no_toc }
 
-Prepare a Windows machine to run {% include splent.html %}. You work inside **WSL**, with **Docker Desktop** integrated into it. SSH access to the forge ([git.splent.io](https://git.splent.io), port 2223) is optional, since every repository is public and the CLI clones over HTTPS without it.
+Prepare a Windows machine to run {% include splent.html %}. You work inside **WSL**, with **Docker Desktop** integrated into it. SSH access to the forge ([git.splent.io](https://git.splent.io), port 443) is optional, since every repository is public and the CLI clones over HTTPS without it.
 {: .fs-4 .fw-300 }
 
 ---

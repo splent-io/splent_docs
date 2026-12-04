@@ -20,7 +20,7 @@ splent feature:clone splent-io/splent_feature_notepad@v1.2.7
 
 ```
 ⬇️ Cloning splent-io/splent_feature_notepad@v1.2.7
-✅ Feature 'splent-io/splent_feature_notepad@v1.2.7' cloned successfully (ssh://git@git.splent.io:2223/splent-io/splent_feature_notepad.git).
+✅ Feature 'splent-io/splent_feature_notepad@v1.2.7' cloned successfully (ssh://git@git.splent.io:443/splent-io/splent_feature_notepad.git).
 🔒 Cached (read-only) at: /workspace/.splent_cache/features/splent_io/splent_feature_notepad@v1.2.7
 ```
 
@@ -46,7 +46,7 @@ It tries SSH first, then HTTPS, for each repository.
 
 | Situation | Transport |
 |-----------|-----------|
-| SSH works | The forge's SSH URL, `ssh://git@git.splent.io:2223/<org>/<repo>.git` on the default forge |
+| SSH works | The forge's SSH URL, `ssh://git@git.splent.io:443/<org>/<repo>.git` on the default forge |
 | SSH fails, `SPLENT_FORGE_TOKEN` set | HTTPS with the token, sent as a header for the forge host, never written to the URL or `.git/config` |
 | SSH fails, no token | Anonymous HTTPS, for public repositories |
 

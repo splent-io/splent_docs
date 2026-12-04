@@ -92,13 +92,13 @@ You need an account only to push your own repositories and publish features. Reg
 
 ### SSH key
 
-`~/.ssh` must exist and hold a key registered on the forge. The forge answers SSH on port **2223**.
+`~/.ssh` must exist and hold a key registered on the forge. The forge answers SSH on port **443** (the same as HTTPS).
 
 ```
 ls -ld ~/.ssh                 # must exist as a directory
 ssh-keygen -t ed25519 -C "your_email@example.com"   # if you have no key
 cat ~/.ssh/id_ed25519.pub     # add it on git.splent.io → Settings → SSH / GPG Keys
-ssh -T -p 2223 git@git.splent.io
+ssh -T -p 443 git@git.splent.io
 ```
 
 > If `~/.ssh` does not exist on the host, Docker mounts an empty directory and the CLI clones over HTTPS.
