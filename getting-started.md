@@ -86,8 +86,8 @@ git clone https://git.splent.io/splent-io/splent_cli.git
 
 > If you have SSH access, clone via SSH instead.
 > ```
-> git clone ssh://git@git.splent.io:2223/splent-io/splent_framework.git
-> git clone ssh://git@git.splent.io:2223/splent-io/splent_cli.git
+> git clone ssh://git@git.splent.io:443/splent-io/splent_framework.git
+> git clone ssh://git@git.splent.io:443/splent-io/splent_cli.git
 > ```
 {: .important}
 
