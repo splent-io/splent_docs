@@ -76,7 +76,26 @@ with open(os.path.join(files.ensure(public=True), "logo.png"), "wb") as out:
 files.url("logo.png")    # "/files/notes/logo.png"
 ```
 
-Pass `public=True` to `path` or `ensure` to work in the public folder. The framework serves it at `/files/<feature>/<path>`, with `X-Content-Type-Options: nosniff` and an hour of caching. Anything outside the public folder answers 404, private files included.
+Pass `public=True` to `path` or `ensure` to work in the public folder. The framework serves it at `/files/<feature>/<path>`, with an hour of caching. Anything outside the public folder answers 404, private files included.
+
+An uploaded file never runs code in your site. What the browser does with it depends on its type.
+
+| File | In the browser |
+|---|---|
+| Images, audio, video, fonts, PDF, plain text | Opens in place |
+| SVG | Opens in place and works in an `<img>`, but none of its scripts run |
+| Anything else, such as HTML, XML or JavaScript | Downloads |
+
+To serve public files from a route of your own, use `send_public_file`. It applies the same rules.
+
+```python
+from splent_framework.services.file_access import send_public_file
+
+
+@notes_bp.route("/covers/<path:filename>")
+def cover(filename):
+    return send_public_file(files.path("covers", public=True), filename)
+```
 
 ---
 
