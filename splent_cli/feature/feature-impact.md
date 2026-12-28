@@ -159,6 +159,6 @@ Both exit 1.
 
 ## See also
 
-- [Testing a whole product line](/foundations/testing-a-line) and [`product:test-matrix`](/cli/product/test-matrix) test the products a line allows, exist or not.
+- [Testing a whole product line](/foundations/testing-a-line) and [`spl:test`](/cli/spl/test) test the products a line allows, exist or not.
 - [`feature:order`](/cli/feature/order) shows the load order the same constraints give.
 - [`feature:remove`](/cli/feature/remove) removes a feature from the product.

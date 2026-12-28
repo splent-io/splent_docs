@@ -1,13 +1,13 @@
 ---
 layout: default
-title: product:test-matrix
-parent: Product Inspection
+title: "spl:test"
+parent: SPL
 grand_parent: SPLENT CLI
-permalink: /cli/product/test-matrix
-nav_order: 17
+permalink: /cli/spl/test
+nav_order: 14
 ---
 
-# product:test-matrix
+# spl:test
 {: .no_toc }
 
 ## Table of contents
@@ -20,10 +20,10 @@ nav_order: 17
 
 ## Introduction
 
-`product:test-matrix` tests a product line, not one product. It derives a small sample of the products the line allows, runs their tests, and tells you which feature a failure depends on.
+`spl:test` tests a product line, not one product. It derives a small sample of the products the line allows, runs their tests, and tells you which feature a failure depends on.
 
 ```bash
-splent product:test-matrix sample_splent_spl
+splent spl:test sample_splent_spl
 ```
 
 If this is new to you, read [Testing a whole product line](/foundations/testing-a-line) first. It explains the idea from scratch, with a real failure found and fixed.
@@ -50,11 +50,11 @@ The features are the newest releases in the marketplace. To test code you have n
 `--list` shows the configurations and tests nothing. It takes a second.
 
 ```bash
-splent product:test-matrix cms_spl --list
+splent spl:test cms_spl --list
 ```
 
 ```
-  product:test-matrix  cms_spl
+  spl:test  cms_spl
   12 configurations of 9,967,104, pairwise
   1,712 of the 1,712 pairs of choices (100%)
   Every configuration has admin, auth, public, settings, theme
@@ -68,7 +68,7 @@ The line has almost ten million products, and twelve of them cover every pair. T
 {: #reading-the-result }
 
 ```
-  product:test-matrix  sample_splent_spl
+  spl:test  sample_splent_spl
   9 configurations of 432, pairwise
   173 of the 173 pairs of choices (100%)
   Every configuration has auth, public, settings, theme
@@ -135,9 +135,9 @@ You have two ways out, and only you know which is right.
 - **The feature should work without it.** Change the code so it does, for instance with [`optional_module`](/framework/site), and leave the model alone.
 - **The feature really needs it.** Add that line under `constraints` in the model, `splent_spl_<name>/<name>.uvl`, and publish it with [`spl:publish`](/cli/spl/publish).
 
-[`spl:add-constraints`](/cli/spl/add-constraints) writes it for you when the feature imports the other one openly in its code. The matrix also finds the needs it cannot read there.
+[`spl:add-constraints`](/cli/spl/add-constraints) writes it for you when the feature imports the other one openly in its code. `spl:test` also finds the needs it cannot read there.
 
-Then run the matrix again. Those configurations no longer exist, so they are not tested.
+Then run `spl:test` again. Those configurations no longer exist, so they are not tested.
 
 ---
 
@@ -147,7 +147,7 @@ Then run the matrix again. Those configurations no longer exist, so they are not
 `--with` tests the working copy of a feature in your workspace instead of its release, and `--feature` keeps only the configurations that have it. Together they answer the question you have before a release: does what I just changed work wherever this feature is used?
 
 ```bash
-splent product:test-matrix my_spl --with notes --feature notes
+splent spl:test my_spl --with notes --feature notes
 ```
 
 ---
@@ -158,11 +158,11 @@ splent product:test-matrix my_spl --with notes --feature notes
 The default sample looks for the choices that break something. It cannot tell you how much of the line is broken, because it picks unusual products on purpose. For that, use `--strategy random`.
 
 ```bash
-splent product:test-matrix cms_spl --strategy random --failing 5
+splent spl:test cms_spl --strategy random --failing 5
 ```
 
 ```
-  product:test-matrix  cms_spl
+  spl:test  cms_spl
   59 configurations of 9,967,104, uniform random
   Finds a failure that affects 5.0% of the products or more, with 95% confidence
 ```
@@ -231,7 +231,7 @@ A configuration of the sample line takes about 20 seconds and a large one severa
 
 It exits 0 when every configuration passes and 1 otherwise, so a CI job can use it.
 
-The full output of each configuration is in `.splent_cache/test_matrix/<line>/<date>/`, one file each, with every command it ran.
+The full output of each configuration is in `.splent_cache/spl_test/<line>/<date>/`, one file each, with every command it ran.
 
 Parameters with a node in the model keep their default value. Their other values are not sampled.
 

@@ -112,14 +112,18 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.75
+
+- **`product:test-matrix` is now [`spl:test`](/cli/spl/test)**, because it tests a line and not a product. The old name is gone. The options and the result are the same. The logs are in `.splent_cache/spl_test/`.
+
 ### 1.74
 
-- **`product:test-matrix --strategy random` is now uniform**, every product as likely as any other, with flamapy's sampling. It says what part of the line fails and with what margin, and `--failing 5` works out how many products to test. With the same `--seed`, the sample is not the one 1.73 gave. See [What part of the line fails](/cli/product/test-matrix#random).
+- **`product:test-matrix --strategy random` is now uniform**, every product as likely as any other, with flamapy's sampling. It says what part of the line fails and with what margin, and `--failing 5` works out how many products to test. With the same `--seed`, the sample is not the one 1.73 gave. See [What part of the line fails](/cli/spl/test#random).
 - **The number of products `product:test-matrix` shows** no longer counts the same product twice when the model has nodes without a package or parameters.
 
 ### 1.73
 
-- **[`product:test-matrix`](/cli/product/test-matrix)** tests a line instead of a product. It picks a few products in which every pair of features appears, runs their tests and says which feature a failure depends on. See [Testing a whole product line](/foundations/testing-a-line), from scratch.
+- **[`product:test-matrix`](/cli/spl/test)** tests a line instead of a product. It picks a few products in which every pair of features appears, runs their tests and says which feature a failure depends on. See [Testing a whole product line](/foundations/testing-a-line), from scratch.
 - **[`feature:impact --products`](/cli/feature/impact#across-products)** says which products a version of a feature would break, before you release it.
 - **The configurator gives you the product**, as a zip that starts with Docker alone, without the CLI or a terminal. See [The product you download](/marketplace/configurator#download).
 

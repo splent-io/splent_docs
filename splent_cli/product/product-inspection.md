@@ -26,7 +26,6 @@ These commands show you the state of your product. They print its configuration,
 | [`product:frontend-audit`](/cli/product/frontend-audit) | Audit the npm packages the features' bundles ship against npm's advisories |
 | [`product:ui-audit`](/cli/product/ui-audit) | Look at every page in a real browser, at every width and in both themes |
 | [`product:test`](/cli/product/test) | Run the features' tests, then the product's own, for one or more products |
-| [`product:test-matrix`](/cli/product/test-matrix) | Test a sample of the products a line allows, and find which feature a failure depends on |
 | [`product:test-profile`](/cli/product/test-profile) | Show where the tests spend their time, and what to change |
 | [`product:drift`](/cli/product/drift) | Show which SPLENT-owned files have drifted from the current templates |
 | [`product:sync-template`](/cli/product/sync-template) | Apply template updates to SPLENT-owned product files |

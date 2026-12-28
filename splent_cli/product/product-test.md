@@ -165,3 +165,4 @@ A product counts as in production when `SPLENT_ENV=prod` is in its `docker/.env`
 
 - [`feature:test`](/cli/feature/test) tests the features of the active product, for day-to-day work.
 - [`product:ui-audit`](/cli/product/ui-audit) looks at every page in a real browser.
+- [`spl:test`](/cli/spl/test) tests a sample of the products of a whole line.

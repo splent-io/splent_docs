@@ -59,17 +59,17 @@ You need Docker running and the [SPLENT CLI](/getting-started). You do not need 
 **Step 1. See which products it would test.** Nothing runs yet.
 
 ```bash
-splent product:test-matrix sample_splent_spl --list
+splent spl:test sample_splent_spl --list
 ```
 
 **Step 2. Test them.** It takes about two minutes, and one more the first time.
 
 ```bash
-splent product:test-matrix sample_splent_spl
+splent spl:test sample_splent_spl
 ```
 
 ```
-  product:test-matrix  sample_splent_spl
+  spl:test  sample_splent_spl
   9 configurations of 432, pairwise
   213 of the 213 pairs of choices (100%)
   Every configuration has auth, public, settings, theme
@@ -100,13 +100,13 @@ Each line is one product, and the last column is what it has besides the feature
 This is what the example of the beginning looks like. In this run somebody made `profile` use `mail` without saying so.
 
 ```bash
-splent product:test-matrix sample_splent_spl --feature profile --with profile
+splent spl:test sample_splent_spl --feature profile --with profile
 ```
 
 `--with profile` tests the copy of `profile` in your workspace, and `--feature profile` leaves out the products without it.
 
 ```
-  product:test-matrix  sample_splent_spl
+  spl:test  sample_splent_spl
   9 configurations of 432, pairwise
   173 of the 173 pairs of choices (100%)
   Every configuration has auth, public, settings, theme
@@ -163,7 +163,7 @@ constraints
     profile => mail
 ```
 
-Publish that version of the line with [`spl:publish`](/cli/spl/publish), and run the matrix again to see it pass.
+Publish that version of the line with [`spl:publish`](/cli/spl/publish), and run `spl:test` again to see it pass.
 
 ---
 
@@ -175,12 +175,12 @@ Pairwise answers "does any pair of features break?". Sometimes the question is a
 A poll asks a few people picked at random and says "between 40% and 46%, with 95% confidence". This does the same with products.
 
 ```bash
-splent product:test-matrix my_spl --strategy random --failing 5
+splent spl:test my_spl --strategy random --failing 5
 ```
 
 It tests about 59 products, in a line of a thousand or of a billion. If none fails, you can say **"at least 95% of my line works, with 95% confidence"**, as far as your tests can see.
 
-It only works because every product has the same probability of being picked. [How to read the answer](/cli/product/test-matrix#random).
+It only works because every product has the same probability of being picked. [How to read the answer](/cli/spl/test#random).
 
 ---
 
@@ -189,11 +189,11 @@ It only works because every product has the same probability of being picked. [H
 
 | Moment | Command |
 |--------|---------|
-| You added a feature to the line | `splent product:test-matrix my_spl --feature notes` |
-| You are about to release a feature you changed | `splent product:test-matrix my_spl --feature notes --with notes` |
+| You added a feature to the line | `splent spl:test my_spl --feature notes` |
+| You are about to release a feature you changed | `splent spl:test my_spl --feature notes --with notes` |
 | You want to know what that release does to the products that exist | `splent feature:impact notes --products` |
-| Before a release of the line | `splent product:test-matrix my_spl` |
-| You want a figure for the whole line, for a report or a paper | `splent product:test-matrix my_spl --strategy random --failing 5` |
+| Before a release of the line | `splent spl:test my_spl` |
+| You want a figure for the whole line, for a report or a paper | `splent spl:test my_spl --strategy random --failing 5` |
 
 ---
 
@@ -207,6 +207,6 @@ It only works because every product has the same probability of being picked. [H
 
 ## See also
 
-- [`product:test-matrix`](/cli/product/test-matrix), every option.
+- [`spl:test`](/cli/spl/test), every option.
 - [`feature:impact`](/cli/feature/impact#across-products), what a release breaks in the products that exist.
 - [Feature testing](/foundations/feature-testing), how to write the tests it runs.
