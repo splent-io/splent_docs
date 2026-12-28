@@ -35,7 +35,7 @@ The landing page is a grid of every indexed feature, with a search box and two f
 | Archetype | `full`, `light`, `service`, `config` | The contract, inferred from the source |
 | Category | Such as `content`, `infrastructure`, `integration` | The `category` the author sets in the contract |
 
-The search matches name, repository, description and tags. When the marketplace runs with a search engine, it switches to full-text search with fuzzy matching, and falls back to memory when the engine is away. That is a [soft dependency](/marketplace/architecture#dependency-kinds). [`feature:search`](/cli/feature/search) does the same offline.
+The search matches name, repository, description and tags. When the marketplace runs with a search engine, it switches to full-text search with fuzzy matching, and falls back to memory when the engine is away. That is a [soft dependency](/marketplace/architecture#dependency-kinds). [`marketplace:search`](/cli/marketplace/search) does the same offline.
 
 ---
 

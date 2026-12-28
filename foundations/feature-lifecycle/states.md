@@ -61,7 +61,7 @@ splent feature:status
   <line x1="380" y1="376" x2="380" y2="402" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="2 4"/>
   <text x="396" y="393" font-size="11" fill="var(--fg-muted)">reserved, nothing sets it</text>
   <path d="M 298 101 C 260 101, 260 37, 294 37" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fst-arrow)"/>
-  <text x="256" y="73" text-anchor="end" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">feature:discard, feature:delete</text>
+  <text x="256" y="73" text-anchor="end" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">feature:discard, cache:clear</text>
   <path d="M 298 165 C 260 165, 260 101, 294 101" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fst-arrow)"/>
   <text x="256" y="137" text-anchor="end" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">feature:remove</text>
   <path d="M 298 293 C 260 293, 260 229, 294 229" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fst-arrow)"/>
@@ -83,7 +83,7 @@ The code is on disk and no product declares it. A working copy lives at the work
 | `splent feature:clone <ns>/<name>@<version>` | A snapshot in the cache |
 | `splent feature:fork <name>` | A fork on the forge, cloned into the cache and made writable |
 
-`feature:discard <name>` deletes the working copy, and `feature:delete <ns>/<name> <version>` one snapshot. Neither touches a product.
+`feature:discard <name>` deletes the working copy, and `cache:clear --feature <name>@<version>` one snapshot. Neither touches a product.
 
 ---
 

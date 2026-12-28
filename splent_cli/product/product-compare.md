@@ -1,21 +1,21 @@
 ---
 layout: default
-title: "spl:compare"
-parent: SPL
+title: "product:compare"
+parent: Product Inspection
 grand_parent: SPLENT CLI
-permalink: /cli/spl/compare
-nav_order: 9
+permalink: /cli/product/compare
+nav_order: 18
 ---
 
-# spl:compare
+# product:compare
 {: .no_toc }
 
 ## Introduction
 
-`spl:compare` puts two products of your workspace side by side, the features they share and the ones only each has. The reuse percentage in the header is a quick health signal for your product line.
+`product:compare` puts two products of your workspace side by side, the features they share and the ones only each has. The reuse percentage in the header is a quick health signal for your product line.
 
 ```bash
-splent spl:compare my_product my_other_product
+splent product:compare my_product my_other_product
 ```
 
 ```

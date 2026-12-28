@@ -106,7 +106,7 @@ ssh -T -p 443 git@git.splent.io
 
 ### API token
 
-Releasing needs a forge token. Create one on git.splent.io under **Settings → Applications → Access Tokens** with the scopes `write:repository` and `write:organization`. Set `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` in the workspace `.env`, which `make setup` creates next to `splent_cli/`. Inside the container, [`splent tokens:setup`](/cli/tokens-setup) walks you through it and `splent check:forge` checks it.
+Releasing needs a forge token. Create one on git.splent.io under **Settings → Applications → Access Tokens** with the scopes `write:repository` and `write:organization`. Set `SPLENT_FORGE_USER` and `SPLENT_FORGE_TOKEN` in the workspace `.env`, which `make setup` creates next to `splent_cli/`. Inside the container, [`splent env:tokens`](/cli/env/tokens) walks you through it and `splent check:forge` checks it.
 
 ---
 

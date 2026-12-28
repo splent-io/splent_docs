@@ -66,7 +66,7 @@ splent_docs/
     ├── clear/                  #   clear:* commands
     ├── manage/                 #   make targets of the workspace
     ├── misc/                   #   command:create
-    └── testing/                #   lint, coverage, locust, selenium
+    └── testing/                #   lint, browser tests
 ```
 
 ## Testing

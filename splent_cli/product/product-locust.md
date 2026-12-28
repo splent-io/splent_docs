@@ -1,14 +1,13 @@
 ---
 layout: default
-title: Load (Locust)
-command: [locust, "locust:stop"]
-parent: Testing
+title: product:locust
+parent: Product Inspection
 grand_parent: SPLENT CLI
-permalink: /cli/testing/locust
-nav_order: 4
+permalink: /cli/product/locust
+nav_order: 20
 ---
 
-# Load tests (Locust)
+# product:locust
 {: .no_toc }
 
 ## Table of contents
@@ -21,16 +20,16 @@ nav_order: 4
 
 ## Introduction
 
-`splent locust` starts a Locust load test inside your product's web container, which already has the framework and every feature installed. `splent locust:stop` stops it. Both need a selected product (`SPLENT_APP`) that is running.
+`product:locust` starts a Locust load test inside your product's web container, which already has the framework and every feature installed. `--stop` stops it. It needs a selected product (`SPLENT_APP`) that is running.
 
 ```bash
-splent locust
+splent product:locust
 ```
 
 ```
 Command: docker exec -d -e WORKING_DIR=/workspace my_first_app_web sh -c ...
 Locust is running at http://localhost:8089
-Stop it with: splent locust:stop
+Stop it with: splent product:locust --stop
 ```
 
 Open the URL and start the swarm. Each product publishes Locust on 8089 plus its port offset, like its web and database ports, so several products can run it at once.
@@ -40,7 +39,7 @@ Open the URL and start the swarm. Each product publishes Locust on 8089 plus its
 ## Load-testing one feature
 
 ```bash
-splent locust notes
+splent product:locust notes
 ```
 
 Without an argument it runs every feature's locustfile. The short name, the package (`splent_feature_notes`) and the pyproject form (`splent-io/splent_feature_notes@v1.2.0`) all work.
@@ -50,7 +49,7 @@ Without an argument it runs every feature's locustfile. The short name, the pack
 ## Stopping it
 
 ```bash
-splent locust:stop
+splent product:locust --stop
 ```
 
 It prints `Locust stopped.`, or `No Locust process was running.` when there was nothing to stop.
@@ -97,9 +96,10 @@ class NotesUser(HttpUser):
 
 ## Reference
 
-| Argument | Description |
+| Argument or option | Description |
 |----------|-------------|
 | `FEATURE` | Load-test only this feature |
+| `--stop` | Stop the Locust that is running |
 
 Before it starts, it runs `locust --list` in the container, which imports every locustfile. Then it starts Locust detached, logging to `/tmp/locust.log`, and checks two seconds later that it is still alive.
 
@@ -110,7 +110,7 @@ Before it starts, it runs `locust --list` in the container, which imports every 
 | `No locustfile found for feature '<feature>'` | Put it where the message says it looked, usually `tests/load/locustfile.py` |
 | `Locust could not load the locustfiles, so it was not started.` | Fix the error in Locust's output below it |
 | `Locust exited right after it started.` | Read the last lines of the log it prints. A busy port is a common cause |
-| `Locust is already running in the product container.` | Stop it first with `splent locust:stop` |
+| `Locust is already running in the product container.` | Stop it first with `splent product:locust --stop` |
 | `... does not publish port 8089.` | Add `"<host port>:8089"` to the web service's ports and recreate the container |
 
 All but the last two exit 1. Locust already running starts nothing, and a missing port only warns.

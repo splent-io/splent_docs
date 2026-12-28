@@ -8,10 +8,10 @@ nav_order: 7
 
 # SPLENT Marketplace
 
-The SPLENT Marketplace is where you find features and product lines. It is a public catalog at [marketplace.splent.io](https://marketplace.splent.io), with a configurator that turns a feature selection into the `splent` commands that build your product. The same index feeds [`feature:search`](/cli/feature/search) and [`feature:info`](/cli/feature/info) in the CLI.
+The SPLENT Marketplace is where you find features and product lines. It is a public catalog at [marketplace.splent.io](https://marketplace.splent.io), with a configurator that turns a feature selection into the `splent` commands that build your product. The same index feeds [`marketplace:search`](/cli/marketplace/search) and [`feature:info`](/cli/feature/info) in the CLI.
 
 ```bash
-splent feature:search --category content
+splent marketplace:search --category content
 ```
 
 <figure class="splent-figure">

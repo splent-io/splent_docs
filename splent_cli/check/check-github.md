@@ -37,7 +37,7 @@ github.com Credentials Check
    Set it to read private repositories on GitHub.
 ```
 
-It checks the default host first, [git.splent.io](https://git.splent.io) or the host in `SPLENT_FORGE_HOST`, then every other host a feature of the selected product comes from, once each. `check:github` is a hidden alias.
+It checks the default host first, [git.splent.io](https://git.splent.io) or the host in `SPLENT_FORGE_HOST`, then every other host a feature of the selected product comes from, once each.
 
 ---
 
@@ -60,12 +60,12 @@ GitHub also reports a plan and a rate limit, shown after the name.
 |------|------------|
 | `SPLENT_FORGE_USER not set in .env` or `SPLENT_FORGE_TOKEN not set in .env` | Set them with [`env:set forge`](/cli/env/set) |
 | `Token invalid or expired (401 Unauthorized)` | Create a new token |
-| `Token lacks required permissions (403 Forbidden)` | Give the token the scope the line names, see [Tokens setup](/cli/tokens-setup) |
+| `Token lacks required permissions (403 Forbidden)` | Give the token the scope the line names, see [Tokens setup](/cli/env/tokens) |
 | `Token belongs to '<login>', but <variable> is '<user>'` | A warning. Fix the user or use your own token |
 | `No usable answer from <api>, network error: <reason>` | The host could not be reached. Check your connection and `SPLENT_FORGE_HOST` |
 | `No usable answer from <api>, ...` with any other reason | `SPLENT_FORGE_HOST`, or `SPLENT_FORGE_API` when set, points at something that is not a forge |
 
-Every failure exits 1. [`splent tokens:setup`](/cli/tokens-setup) explains how to get a token step by step.
+Every failure exits 1. [`splent env:tokens`](/cli/env/tokens) explains how to get a token step by step.
 
 ---
 

@@ -1,12 +1,13 @@
 ---
 layout: default
-title: tokens:setup
-parent: SPLENT CLI
-permalink: /cli/tokens-setup
-nav_order: 24
+title: env:tokens
+parent: Environment
+grand_parent: SPLENT CLI
+permalink: /cli/env/tokens
+nav_order: 4
 ---
 
-# tokens:setup
+# env:tokens
 {: .no_toc }
 
 ## Table of contents
@@ -19,16 +20,16 @@ nav_order: 24
 
 ## Introduction
 
-`tokens:setup` prints how to get the forge and PyPI tokens you need to release and to run the checks. It prints one section for the default host and one for every other host a feature of the selected product comes from, each with its own variables, scopes and token page. It takes no options.
+`env:tokens` prints how to get the forge and PyPI tokens you need to release and to run the checks. It prints one section for the default host and one for every other host a feature of the selected product comes from, each with its own variables, scopes and token page. It takes no options.
 
 ```bash
-splent tokens:setup
+splent env:tokens
 ```
 
 ```
   SPLENT_FORGE_TOKEN
   Used by: feature:release, feature:versions, feature:upgrade,
-           feature:search, check:forge
+           marketplace:search, check:forge
 
   How to get it:
     1. Open https://git.splent.io/user/settings/applications
@@ -129,7 +130,7 @@ With a token the username is always `__token__`. The CLI uses it whatever `TWINE
 
 The CLI reads `.env` on every run, but a variable your shell exports wins. `make cli` exports `.env` when you enter the container, so after you change a value there, by hand or with [`env:set`](/cli/env/set), run `source .env` or open a new `make cli`. On the host, saving the file is enough.
 
-[`env:show`](/cli/env/show) reports a stale export as `loaded but differs`.
+[`env:list`](/cli/env/list) marks a stale export with `≠` and shows the value the shell has.
 
 ---
 

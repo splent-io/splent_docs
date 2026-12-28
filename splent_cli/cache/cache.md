@@ -64,7 +64,7 @@ splent cache:status
     <text x="576" y="94">cache:size</text>
     <text x="576" y="110">cache:versions</text>
     <text x="576" y="170">cache:usage</text>
-    <text x="576" y="186">cache:orphans</text>
+    <text x="576" y="186">cache:prune --dry-run</text>
     <text x="576" y="202">cache:outdated</text>
     <text x="576" y="264">cache:prune</text>
     <text x="576" y="282">cache:clear</text>
@@ -78,7 +78,6 @@ splent cache:status
 | Command | What it does |
 |---------|--------------|
 | [`cache:status`](/cli/cache/status) | Every entry, pinned in the cache or editable at the workspace root |
-| [`cache:orphans`](/cli/cache/orphans) | Entries no product references |
 | [`cache:versions`](/cli/cache/versions) | Every cached version of one feature |
 | [`cache:usage`](/cli/cache/usage) | Which products declare each feature |
 | [`cache:size`](/cli/cache/size) | Disk usage per namespace and entry |

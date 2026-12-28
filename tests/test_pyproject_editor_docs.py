@@ -27,7 +27,7 @@ EDITING_COMMAND_PAGES = [
     "splent_cli/feature/feature-pin.md",
     "splent_cli/feature/feature-unlock.md",
     "splent_cli/feature/feature-rename.md",
-    "splent_cli/product/product-auto-require.md",
+    "splent_cli/product/product-missing.md",
     "splent_cli/product/product-configure.md",
 ]
 

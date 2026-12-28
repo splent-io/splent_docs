@@ -1,13 +1,13 @@
 ---
 layout: default
-title: "export:puml"
-parent: Export
+title: "product:diagram"
+parent: Product Inspection
 grand_parent: SPLENT CLI
-permalink: /cli/export/puml
-nav_order: 1
+permalink: /cli/product/diagram
+nav_order: 19
 ---
 
-# export:puml
+# product:diagram
 {: .no_toc }
 
 ## Table of contents
@@ -20,10 +20,10 @@ nav_order: 1
 
 ## Introduction
 
-`export:puml` draws your product as a PlantUML diagram. By default it draws the feature model, and it can also draw the database models, the feature dependencies or the Docker topology. It needs a selected product (`SPLENT_APP`).
+`product:diagram` draws your product as a PlantUML diagram. By default it draws the feature model, and it can also draw the database models, the feature dependencies or the Docker topology. It needs a selected product (`SPLENT_APP`).
 
 ```bash
-splent export:puml
+splent product:diagram
 ```
 
 ```
@@ -39,7 +39,7 @@ Every feature of the UVL model appears as `<<mandatory>>`, `<<optional>>`, `<<al
 ## Drawing the database models
 
 ```bash
-splent export:puml --classes
+splent product:diagram --classes
 ```
 
 It reads the `models.py` of each feature your product has, one package per feature. Attributes show their type, `<<PK>>`, `<<unique>>` and `?` when nullable. A foreign key is `"1" -- "1"` for a unique column and `"1" -- "*"` otherwise.
@@ -51,7 +51,7 @@ A refiner that extends a model with a mixin has the mixin merged into its target
 ## Drawing the feature dependencies
 
 ```bash
-splent export:puml --deps
+splent product:diagram --deps
 ```
 
 Every feature of the model is a node, dark blue when mandatory, light blue when optional, orange in an alternative group and green in an or group. Each plain `A => B` constraint is a `requires` arrow.
@@ -61,7 +61,7 @@ Every feature of the model is a node, dark blue when mandatory, light blue when 
 ## Drawing the Docker topology
 
 ```bash
-splent export:puml --deployment
+splent product:diagram --deployment
 ```
 
 It reads the dev Compose file of your product and of each feature that ships one, plus the CLI's own. You get every container with its image, ports, `depends_on` links and named volumes.
@@ -71,8 +71,8 @@ It reads the dev Compose file of your product and of each feature that ships one
 ## Rendering an image
 
 ```bash
-splent export:puml --classes --svg
-splent export:puml --deps --png --pdf
+splent product:diagram --classes --svg
+splent product:diagram --deps --png --pdf
 ```
 
 The `.puml` file is always written. `--svg`, `--png` and `--pdf` also render it, and you can combine them. The CLI container has the PlantUML and rsvg-convert they need.
@@ -80,7 +80,7 @@ The `.puml` file is always written. `--svg`, `--png` and `--pdf` also render it,
 To write somewhere else, give `-o` a path without the extension.
 
 ```bash
-splent export:puml --classes -o docs/diagrams/models --pdf
+splent product:diagram --classes -o docs/diagrams/models --pdf
 ```
 
 ---

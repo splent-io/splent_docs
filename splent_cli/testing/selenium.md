@@ -1,7 +1,6 @@
 ---
 layout: default
 title: E2E (Selenium)
-command: selenium
 parent: Testing
 grand_parent: SPLENT CLI
 permalink: /cli/testing/selenium
@@ -82,11 +81,3 @@ Without `SELENIUM_GRID_URL`, the driver starts a browser on the machine that run
 | Situation | What to do |
 |-----------|------------|
 | `ModuleNotFoundError: No module named 'selenium'` | Add `selenium` and `webdriver-manager` to `[project.optional-dependencies].dev` and run `splent product:derive`, or `docker exec <product>_web pip install selenium webdriver-manager` once |
-
-### The selenium command
-
-```bash
-splent selenium notes
-```
-
-`splent selenium [MODULE]` is for a product with a `modules/` folder. It runs each module's `tests/test_selenium.py` with its own `python` process, on the machine itself, and refuses to run in the CLI container or under Vagrant. When one fails it goes on, prints `Selenium tests failed in: <paths>` and exits 1. A product composed from features has no `modules/`, so there it points to `splent feature:test --e2e` and exits 1.

@@ -97,10 +97,10 @@ Then it goes through the gates of a real release, in the same order.
 
   Release gate (channels), read-only
   forge    blocked, SPLENT_FORGE_TOKEN is not set
-           Without it a push, a tag and a release cannot be verified. Run 'splent tokens:setup' for instructions on obtaining tokens.
+           Without it a push, a tag and a release cannot be verified. Run 'splent env:tokens' for instructions on obtaining tokens.
            To publish to PyPI only, re-run with --no-forge (explicit, one channel).
   pypi     blocked, PyPI credentials are not set
-           Missing TWINE_PASSWORD or PYPI_PASSWORD. Run 'splent tokens:setup' for instructions on obtaining tokens.
+           Missing TWINE_PASSWORD or PYPI_PASSWORD. Run 'splent env:tokens' for instructions on obtaining tokens.
            To publish to the forge only, re-run with --no-pypi (explicit, one channel).
            splent-io/splent_feature_notes is not on git.splent.io, or not visible without a token. A real release needs it to exist and your token to push to it.
            splent_feature_notes is free on PyPI. A first upload would create the project, permanently, under the account that uploads it.
@@ -160,7 +160,7 @@ A real release publishes to PyPI **before** it pushes anything, because a PyPI v
 >
 > The next tutorials work on your editable copy, so skip this unless you want to try a real release. **A PyPI release is permanent.**
 >
-> 1. Get an account on [git.splent.io](https://git.splent.io) from the SPLENT maintainers (registration is closed) and create the repository `<you>/splent_feature_notes`. Get a PyPI API token too. `splent tokens:setup` says where each token goes, and `splent check:forge` and `splent check:pypi` check them.
+> 1. Get an account on [git.splent.io](https://git.splent.io) from the SPLENT maintainers (registration is closed) and create the repository `<you>/splent_feature_notes`. Get a PyPI API token too. `splent env:tokens` says where each token goes, and `splent check:forge` and `splent check:pypi` check them.
 > 2. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a PyPI name nobody has, such as `splent-feature-notes-<you>`. The import package and the feature name in the product stay the same.
 > 3. Commit the feature and push it to your repository.
 >    ```bash

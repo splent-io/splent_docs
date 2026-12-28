@@ -12,7 +12,7 @@ nav_order: 19
 
 ## Introduction
 
-Each feature keeps its own tests, and [`feature:test`](/cli/feature/test) runs them in five levels. The commands of this section add coverage, linting, load tests and browser tests on top.
+Each feature keeps its own tests, and [`feature:test`](/cli/feature/test) runs them in five levels. `--cov` measures what they cover.
 
 ```bash
 splent feature:test
@@ -28,7 +28,7 @@ Without flags it runs the unit, integration and functional levels. End-to-end an
 | E2E | `tests/e2e/` | Selenium and a running server | `splent feature:test --e2e` |
 | Load | `tests/load/` | A running server | `splent feature:test --load` |
 
-`--load` runs pytest over `tests/load/`. To start Locust itself, use [`splent locust`](/cli/testing/locust).
+`--load` runs pytest over `tests/load/`. To start Locust itself, use [`product:locust`](/cli/product/locust).
 
 ---
 

@@ -21,7 +21,6 @@ The `check:*` commands tell you what is wrong and never change anything. They re
 | [check:product](/cli/check/product) | Static links, env vars, symlinks, config overwrites |
 | [check:pypi](/cli/check/pypi) | PyPI credentials and token format |
 | [check:pyproject](/cli/check/pyproject) | pyproject.toml, dependencies, duplicates, SPL |
-| [check:deps](/cli/check/deps) | Feature imports against the UVL constraints |
 | [check:contracts](/cli/check/contracts) | Contracts and UVL constraints tell the same story |
 | [check:releases](/cli/check/releases) | Forge and PyPI divergence across the workspace |
 | [check:vendor](/cli/check/vendor) | No Keenthemes (Metronic) code in the product or its features |

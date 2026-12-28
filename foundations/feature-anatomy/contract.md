@@ -150,7 +150,7 @@ The `requires` fields are read from the feature's code, never from its `tests/`.
 | `feature:remove`, `feature:detach` | `requires.features` | Refuses while another feature depends on this one |
 | `product:validate` | Every field | Finds conflicts between features |
 | `product:build` | `extensible` and `[tool.splent.refinement]` | Writes them to `splent.contracts.json` for the production image |
-| `export:puml` | Every field | Draws PlantUML diagrams |
+| `product:diagram` | Every field | Draws PlantUML diagrams |
 
 ---
 

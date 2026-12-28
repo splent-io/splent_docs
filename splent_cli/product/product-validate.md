@@ -393,7 +393,23 @@ A contract may require `notes>=1.20.0` (see [Version floors in a contract](/cli/
 ### Phase 3. Dependencies
 {: #phase-3-dependencies }
 
-A feature that imports another without a UVL dependency on it is an error. An import under a guard, or of a feature its contract lists as optional, is not (see [`check:deps`](/cli/check/deps)).
+A feature that imports another without a UVL dependency on it is an error. An import under a guard, or of a feature its contract lists as optional, is not.
+
+| Where | What counts as a use |
+|-------|-------------|
+| `.py` files | `from splent_io.splent_feature_<x> ...` or `import splent_io.splent_feature_<x>` |
+| `.html` templates | `url_for('<x>.endpoint', ...)`, where `<x>` is another feature's short name |
+
+A feature's `tests/` folders are left out, since a test may use another feature to build its scenario.
+
+| Verdict | Meaning | What to do |
+|---------|---------|------------|
+| `UNDECLARED` | The model has no constraint between the two | Add `A => B` with [`spl:add-constraints`](/cli/spl/add-constraints), or remove the use |
+| `INVERTED` | The model says the opposite, `B => A` | Move the code to the feature that may depend on the other |
+
+An import under a `try` that tolerates `ImportError`, or under an `if` that asks whether the product has the feature, is no dependency. Any other use that only works when the other feature is there goes in the contract's `requires.features_optional`.
+
+Run this phase alone with `splent product:validate --only deps`.
 
 ### Phase 4. Refinement
 {: #phase-4-refinement }

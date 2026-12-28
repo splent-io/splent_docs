@@ -12,7 +12,7 @@ nav_order: 10
 
 ## Introduction
 
-`check:contracts` checks that the feature contracts and the SPL's UVL constraints tell the same dependency story. A dependency lives in two places, the feature's `[tool.splent.contract.requires].features` and the model's `A => B`. `feature:install` and the marketplace read the first, and `product:auto-require` and the configuration checks read the second.
+`check:contracts` checks that the feature contracts and the SPL's UVL constraints tell the same dependency story. A dependency lives in two places, the feature's `[tool.splent.contract.requires].features` and the model's `A => B`. `feature:install` and the marketplace read the first, and `product:missing` and the configuration checks read the second.
 
 ```bash
 splent check:contracts --spl my_spl

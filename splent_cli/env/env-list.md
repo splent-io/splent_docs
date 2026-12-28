@@ -4,7 +4,7 @@ title: env:list
 parent: Environment
 grand_parent: SPLENT CLI
 permalink: /cli/env/list
-nav_order: 3
+nav_order: 2
 ---
 
 # env:list
@@ -12,7 +12,7 @@ nav_order: 3
 
 ## Introduction
 
-`env:list` lists the variables of the workspace `.env`, grouped by category, with sensitive values masked. Use it for a quick overview. To find out why a variable does not behave, use [`env:show`](/cli/env/show).
+`env:list` lists the variables of the workspace `.env`, grouped by category, with sensitive values masked. It also says which ones your shell has with another value, which is why the CLI may read something other than the file.
 
 ```bash
 splent env:list
@@ -26,7 +26,8 @@ splent env:list
 
   SPLENT
     ✔ SPLENT_APP   sample_splent_app
-    ✔ SPLENT_ENV   dev
+    ≠ SPLENT_ENV   dev
+      in the shell, prod
 
   PyPI
     · PYPI_PASSWORD   pypi****AbTA
@@ -83,10 +84,10 @@ It reads `$WORKING_DIR/.env`, which is `/workspace/.env` in the CLI container. T
 | Indicator | Meaning |
 |-----------|---------|
 | `✔` | The shell exported it with the `.env` value |
-| `≠` | The shell exported another value. The CLI keeps reading the shell's until you run `source .env` |
+| `≠` | The shell exported another value, shown below. The CLI keeps reading the shell's until you run `source .env` |
 | `·` | Only in `.env`. The CLI still reads it from the file |
 
-The indicators compare the file with what your shell exported when the command started. Inside the CLI container the shell exports `.env` once, when you enter it, so `≠` usually marks a value edited since then and `·` a variable added since then. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edit).
+The indicators compare the file with what your shell exported when the command started. Inside the CLI container the shell exports `.env` once, when you enter it, so `≠` usually marks a value edited since then and `·` a variable added since then. See [Reloading after an edit](/cli/env/tokens#reloading-after-an-edit).
 
 Names containing `SECRET`, `PASS`, `PWD`, `TOKEN`, `KEY` or `CREDENTIAL` are masked. A value under 12 characters prints as `****`, and a longer one keeps at most its first and last four characters, never more than a quarter of it. The password inside a URI (`scheme://user:password@host`) becomes `****`.
 

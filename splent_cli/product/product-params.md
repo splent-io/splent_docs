@@ -100,7 +100,7 @@ splent product:params --show-secrets
 
 ## Parameters in the model
 
-A parameter declared with `uvl = true` has nodes in the SPL's feature model (see [In the feature model](/foundations/feature-settings#in-the-feature-model)). The value this command shows is the one that selects them in [`product:validate`](/cli/product/validate), [`product:missing`](/cli/product/missing), [`product:auto-require`](/cli/product/auto-require) and [`product:configure`](/cli/product/configure).
+A parameter declared with `uvl = true` has nodes in the SPL's feature model (see [In the feature model](/foundations/feature-settings#in-the-feature-model)). The value this command shows is the one that selects them in [`product:validate`](/cli/product/validate), [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure).
 
 ---
 

@@ -12,7 +12,7 @@ nav_order: 4
 
 ## Introduction
 
-`cache:usage` shows which products declare each feature, the reverse of [`cache:orphans`](/cli/cache/orphans). Run it before you remove an entry, or to see which products a new version of a feature would affect.
+`cache:usage` shows which products declare each feature, the reverse of [`cache:prune --dry-run`](/cli/cache/prune#dry-run). Run it before you remove an entry, or to see which products a new version of a feature would affect.
 
 ```bash
 splent cache:usage

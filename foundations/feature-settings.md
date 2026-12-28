@@ -258,7 +258,7 @@ constraints
 
 Nodes are matched by their `param` and `value` attributes, never by name. A node with `param` and no `value` holds the choices of an `enum` or a `list`. A `bool`'s node stands for `true`, and the node of a `list` without `choices` for a non-empty list. Write an `enum` as an `alternative` with a node per choice, a `list` as an `or` or `optional` group, and a `bool` as an `optional` child.
 
-[`product:validate`](/cli/product/validate#phase-1-configuration), `product:derive` and `product:build` select the nodes your values select before solving. [`product:missing`](/cli/product/missing), [`product:auto-require`](/cli/product/auto-require) and [`product:configure`](/cli/product/configure) tell you which value to set instead of offering such a node as a feature. Keep strings, numbers and sizes out of the model, since the solver drops arithmetic.
+[`product:validate`](/cli/product/validate#phase-1-configuration), `product:derive` and `product:build` select the nodes your values select before solving. [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure) tell you which value to set instead of offering such a node as a feature. Keep strings, numbers and sizes out of the model, since the solver drops arithmetic.
 
 ### Changing a schema
 {: #changing-a-schema }

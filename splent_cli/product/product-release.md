@@ -291,11 +291,11 @@ The image goes to every registry in `registries`, `forge` by default, and to the
 | `forge` | `<registry>/<org>/<product>`, the organization of the product's repository on the default host, lowercased: `origin`, or the one remote on that host when `origin` is elsewhere. The registry is the default host, or `ghcr.io` when that host is github.com | `<version>`, `stable` | The token of the default host, as its user or the token's account |
 | `dockerhub` | `<DOCKERHUB_USERNAME>/<product>` | `<version>`, `stable`, `latest` | `DOCKERHUB_USERNAME` and `DOCKERHUB_PASSWORD` |
 
-A registry is required. The [channel gate](/cli/release#the-channel-gate) blocks the release until it accepts the credentials and does not hold `<version>` yet. The forge token needs the package write scope, `write:package` on Forgejo and `write:packages` on GitHub (see [the forge token](/cli/tokens-setup#the-forge-token)).
+A registry is required. The [channel gate](/cli/release#the-channel-gate) blocks the release until it accepts the credentials and does not hold `<version>` yet. The forge token needs the package write scope, `write:package` on Forgejo and `write:packages` on GitHub (see [the forge token](/cli/env/tokens#the-forge-token)).
 
 ```
   docker   blocked, git.splent.io rejected the credentials (HTTP 401)
-           SPLENT_FORGE_TOKEN is invalid, expired or lacks the package scope. Run 'splent tokens:setup' for instructions on obtaining tokens.
+           SPLENT_FORGE_TOKEN is invalid, expired or lacks the package scope. Run 'splent env:tokens' for instructions on obtaining tokens.
 ```
 
 A mirror is best effort. When its credentials are missing or its login or push fails, it is left out with a warning and the release goes on.

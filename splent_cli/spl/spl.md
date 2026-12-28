@@ -24,7 +24,6 @@ An SPL is your product line, and its UVL model says which features exist and how
 | [spl:deps](/cli/spl/deps) | Show what a feature requires, or what requires it |
 | [spl:configurations](/cli/spl/configurations) | Count and list the valid configurations |
 | [spl:test](/cli/spl/test) | Test a sample of the products a line allows, and find which feature a failure depends on |
-| [spl:compare](/cli/spl/compare) | Compare two products by their features |
 | [spl:fetch](/cli/spl/fetch) | Download a model from UVLHub by DOI |
 | [spl:publish](/cli/spl/publish) | Publish a model through the marketplace |
 | [spl:pin](/cli/spl/pin) | Record the model's DOI in the active product |

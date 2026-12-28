@@ -356,5 +356,5 @@ Every error exits 1. A dry run, a write and an up-to-date contract exit 0.
 - [`feature:release`](/cli/feature/release) writes the contract before every release.
 - [`product:validate`](/cli/product/validate) checks the contracts of a whole product.
 - [`feature:xray`](/cli/feature/xray) shows refinements and hook usage.
-- [`export:puml`](/cli/export/puml) draws diagrams from contracts.
+- [`product:diagram`](/cli/product/diagram) draws diagrams from contracts.
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) describes the format.

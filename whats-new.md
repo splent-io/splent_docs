@@ -112,6 +112,25 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.76
+
+**One name for each command.** Every command went through a review, and the ones that did the same as another, or sat in the wrong group, are gone. The old names do not work any more.
+
+| Before | Now |
+|--------|-----|
+| `spl:compare` | [`product:compare`](/cli/product/compare) |
+| `export:puml` | [`product:diagram`](/cli/product/diagram) |
+| `tokens:setup` | [`env:tokens`](/cli/env/tokens) |
+| `locust`, `locust:stop` | [`product:locust`](/cli/product/locust), `product:locust --stop` |
+| `product:auto-require` | [`product:missing --add`](/cli/product/missing#add) |
+| `cache:orphans` | [`cache:prune --dry-run`](/cli/cache/prune#dry-run) |
+| `feature:delete <name> <version>` | [`cache:clear --feature <name>@<version>`](/cli/cache/clear), which now says who uses it |
+| `env:show` | [`env:list`](/cli/env/list), which now shows both values when they differ |
+| `check:deps` | [`product:validate --only deps`](/cli/product/validate#phase-3-dependencies) |
+| `feature:search` | [`marketplace:search`](/cli/marketplace/search) |
+| `coverage`, `selenium` | [`feature:test --cov`](/cli/feature/test#measuring-coverage) and [`feature:test --e2e`](/cli/testing/selenium) |
+| `check:github`, `feature:frontend:init`, `feature:hook:add`, `feature:hook:remove`, `product:frontend:audit` | `check:forge`, `feature:frontend-init`, `feature:hook-add`, `feature:hook-remove`, `product:frontend-audit` |
+
 ### 1.75
 
 - **`product:test-matrix` is now [`spl:test`](/cli/spl/test)**, because it tests a line and not a product. The old name is gone. The options and the result are the same. The logs are in `.splent_cache/spl_test/`.

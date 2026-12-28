@@ -70,7 +70,7 @@ forge = "github.com"
 features = ["acme/splent_feature_x@v1.0.0"]
 ```
 
-A workspace changes it with `SPLENT_FORGE_HOST` and the other variables in [tokens:setup](/cli/tokens-setup#the-forge-token). The product setting wins, because it travels with the product.
+A workspace changes it with `SPLENT_FORGE_HOST` and the other variables in [env:tokens](/cli/env/tokens#the-forge-token). The product setting wins, because it travels with the product.
 
 ---
 
@@ -116,5 +116,5 @@ Each token goes to its own host and nowhere else. git receives it as a header sc
 ## See also
 
 - [Editable and pinned features](/foundations/editable-and-pinned)
-- [tokens:setup](/cli/tokens-setup)
+- [env:tokens](/cli/env/tokens)
 - [feature:add](/cli/feature/add)

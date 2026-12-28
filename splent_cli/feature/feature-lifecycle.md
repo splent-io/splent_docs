@@ -22,7 +22,6 @@ These commands create a feature, fetch it from the forge, put it into your produ
 | [`feature:attach`](/cli/feature/attach) | Pins a released version in the selected product |
 | [`feature:detach`](/cli/feature/detach) | Removes a pinned feature from the selected product |
 | [`feature:unlock`](/cli/feature/unlock) | Turns a pinned feature into an editable one |
-| [`feature:delete`](/cli/feature/delete) | Deletes a pinned snapshot from the cache |
 | [`feature:discard`](/cli/feature/discard) | Deletes the editable copy, keeping the snapshots |
 | [`feature:clean`](/cli/feature/clean) | Removes the scaffold a feature does not use |
 

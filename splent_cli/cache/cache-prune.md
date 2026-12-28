@@ -28,7 +28,25 @@ Remove all of the above? [y/N]: y
 ✅ No broken symlinks found.
 ```
 
-It finds the orphans exactly as [`cache:orphans`](/cli/cache/orphans) does, so run that first to see the list without deleting anything.
+---
+
+## Seeing the list first
+{: #dry-run }
+
+```bash
+splent cache:prune --dry-run
+```
+
+It lists the orphans and deletes nothing.
+
+---
+
+## What counts as an orphan
+{: #orphans }
+
+An entry no product of the workspace declares. It reads `features`, `features_dev` and `features_prod` from every product's `pyproject.toml`, and the namespace, the name and the version all have to match. A snapshot such as `splent_feature_notes@v1.2.7` matches a pin, and an entry without a version matches an editable declaration.
+
+A declaration without a namespace belongs to `splent_io`, and `splent-io` and `splent_io` are the same namespace.
 
 ---
 
@@ -52,6 +70,7 @@ A deleted entry cannot be recovered locally. [`product:resolve`](/cli/product/re
 
 | Option | Description |
 |--------|-------------|
+| `--dry-run` | List the orphans and delete nothing |
 | `--yes` | Do not ask for confirmation |
 
 | Situation | Result |

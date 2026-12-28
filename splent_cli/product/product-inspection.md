@@ -21,8 +21,10 @@ These commands show you the state of your product. They print its configuration,
 | [`product:params`](/cli/product/params) | Show each parameter of the product's features, its value and the layer it comes from |
 | [`product:routes`](/cli/product/routes) | Show all HTTP routes with feature attribution |
 | [`product:validate`](/cli/product/validate) | Validate product configuration against the SPL |
-| [`product:missing`](/cli/product/missing) | List features required by UVL but not declared |
-| [`product:auto-require`](/cli/product/auto-require) | Add missing required features to pyproject |
+| [`product:missing`](/cli/product/missing) | List the features the model requires and the product lacks, or add them |
+| [`product:compare`](/cli/product/compare) | Compare two products by their features |
+| [`product:diagram`](/cli/product/diagram) | Draw the product as a PlantUML diagram |
+| [`product:locust`](/cli/product/locust) | Start or stop a Locust load test |
 | [`product:frontend-audit`](/cli/product/frontend-audit) | Audit the npm packages the features' bundles ship against npm's advisories |
 | [`product:ui-audit`](/cli/product/ui-audit) | Look at every page in a real browser, at every width and in both themes |
 | [`product:test`](/cli/product/test) | Run the features' tests, then the product's own, for one or more products |

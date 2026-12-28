@@ -30,7 +30,7 @@ The release commands publish a SPLENT package to the git forge and to PyPI. They
 | [`release:framework`](/cli/release/framework) | `splent_framework` |
 | [`release:resume`](/cli/release/resume) | Nothing new. It finishes a release that stopped halfway |
 
-You need a forge token and a PyPI token ([`tokens:setup`](/cli/tokens-setup)), not [`splent login`](/cli/marketplace/login).
+You need a forge token and a PyPI token ([`env:tokens`](/cli/env/tokens)), not [`splent login`](/cli/marketplace/login).
 
 ```bash
 splent release:framework 1.30.1
@@ -232,7 +232,7 @@ If the upload itself is refused, the release waits once and uploads again. A sec
 
 | Variable | Default | Effect |
 |----------|---------|--------|
-| `SPLENT_FORGE_TOKEN`, `TWINE_USERNAME`, `TWINE_PASSWORD` | | Your [tokens](/cli/tokens-setup) |
+| `SPLENT_FORGE_TOKEN`, `TWINE_USERNAME`, `TWINE_PASSWORD` | | Your [tokens](/cli/env/tokens) |
 | `SPLENT_PYPI_CREATE_PER_HOUR` | `20` | PyPI's hourly limit per user |
 | `SPLENT_PYPI_CREATE_PER_DAY_ORG` | `10` | PyPI's daily limit per organization |
 | `SPLENT_PYPI_ORGANIZATION` | unset | The PyPI organization new projects go to |

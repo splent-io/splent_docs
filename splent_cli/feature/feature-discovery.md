@@ -16,7 +16,7 @@ These commands show what your product has and what the forge offers. Use them to
 | [`feature:list`](/cli/feature/list) | Lists the features the selected product declares |
 | [`feature:status`](/cli/feature/status) | Shows where every feature stands in its lifecycle |
 | [`feature:order`](/cli/feature/order) | Shows the order the features load in |
-| [`feature:search`](/cli/feature/search) | Searches the marketplace index, or the forge live |
+| [`marketplace:search`](/cli/marketplace/search) | Searches the marketplace index, or the forge live |
 | [`feature:info`](/cli/feature/info) | Shows a feature's contract without cloning it |
 | [`feature:versions`](/cli/feature/versions) | Lists a feature's versions on the forge and PyPI |
 | [`feature:xray`](/cli/feature/xray) | Shows a feature's structure, refinements and hook use |

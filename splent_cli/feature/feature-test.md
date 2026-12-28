@@ -101,7 +101,7 @@ With no level flag it runs `unit`, `integration` and `functional`. Each flag pic
 | `--e2e` | Whole browser flows | A running server and Selenium |
 | `--load` | The `test_*.py` files under `tests/load` | A running server |
 
-The scaffolded `locustfile.py` is not a pytest file, so run it with `splent locust <feature>`. [`feature:create`](/cli/feature/create) scaffolds one folder per level under `tests/`, and [Test levels](/foundations/feature-testing/levels) explains how to write each one.
+The scaffolded `locustfile.py` is not a pytest file, so run it with `splent product:locust <feature>`. [`feature:create`](/cli/feature/create) scaffolds one folder per level under `tests/`, and [Test levels](/foundations/feature-testing/levels) explains how to write each one.
 
 ---
 

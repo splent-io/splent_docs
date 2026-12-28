@@ -78,4 +78,4 @@ A host that refuses this machine's key (`Permission denied (publickey)`), or tha
 
 - [`feature:attach`](/cli/feature/attach) pins a released version in the product.
 - [`feature:fork`](/cli/feature/fork) forks a feature into your account.
-- [`feature:delete`](/cli/feature/delete) removes a snapshot from the cache.
+- [`cache:clear`](/cli/cache/clear) removes a snapshot from the cache.

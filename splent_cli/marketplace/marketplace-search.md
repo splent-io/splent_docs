@@ -66,7 +66,7 @@ With `--org` or `--all`, it skips the index and lists the repositories on the fo
 ## Advanced
 
 {: .note }
-> `feature:search` is the same command. In a product with a feature called `search`, that name belongs to the feature.
+> `feature:search` is a different thing. It belongs to a feature called `search`, in the products that have it.
 
 {: .note }
 > Live mode calls the forge API. Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the rate limit and see private repositories.

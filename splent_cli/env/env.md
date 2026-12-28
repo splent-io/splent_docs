@@ -14,5 +14,5 @@ Commands for the variables of the workspace `.env`. A product's own environment 
 | Command | What it does |
 |---------|--------------|
 | [`env:set`](/cli/env/set) | Sets the forge or PyPI credentials interactively |
-| [`env:show`](/cli/env/show) | Compares each variable of `.env` with what the shell exported |
-| [`env:list`](/cli/env/list) | Lists the variables, grouped by category |
+| [`env:tokens`](/cli/env/tokens) | Explains how to get each token |
+| [`env:list`](/cli/env/list) | Lists the variables by category, and says which your shell has with another value |

@@ -253,6 +253,6 @@ def test_requires_splent_app(runner, workspace):
 1. Create `tests/unit/commands/<group>/test_<command>.py`, and import the command function directly.
 2. Use `workspace`, `product_workspace` or `tmp_path`, and mock any external tool.
 3. Test flag validation, the happy path and at least one error path.
-4. Write its reference page under `splent_cli/` in the docs repository, titled with the command itself (`title: feature:foo`). It then appears in the [Command index](/cli/commands). A page with a prose title names its commands in the front matter, as in `command: doctor` or `command: [locust, "locust:stop"]`.
+4. Write its reference page under `splent_cli/` in the docs repository, titled with the command itself (`title: feature:foo`). It then appears in the [Command index](/cli/commands). A page with a prose title names its commands in the front matter, as in `command: doctor` or `command: [login, logout]`.
 
 The docs test `tests/test_command_index.py` fails when a command has no page, or a page documents a command the CLI lacks.

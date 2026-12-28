@@ -204,7 +204,7 @@ image = "elasticsearch:8.14.3"
 ## Keeping the workflows in step
 {: #keeping-the-workflows-in-step }
 
-The workflows depend on your features, so every command that changes the selection or the pins rewrites them when it succeeds. These are [`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), [`product:derive`](/cli/product/derive), [`product:auto-require`](/cli/product/auto-require), [`feature:install`](/cli/feature/install), `feature:add`, `feature:remove`, `feature:attach`, `feature:detach`, `feature:upgrade`, `feature:pin`, `feature:unlock` and `feature:rename`.
+The workflows depend on your features, so every command that changes the selection or the pins rewrites them when it succeeds. These are [`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), [`product:derive`](/cli/product/derive), [`product:missing --add`](/cli/product/missing#add), [`feature:install`](/cli/feature/install), `feature:add`, `feature:remove`, `feature:attach`, `feature:detach`, `feature:upgrade`, `feature:pin`, `feature:unlock` and `feature:rename`.
 
 ```
   Updated .forgejo/workflows/splent-validate.yml for the product's features.

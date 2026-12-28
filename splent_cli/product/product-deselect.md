@@ -43,7 +43,7 @@ eval "$(splent product:deselect --shell)"
 |---------|--------------|
 | `product:create` | Creates a product, unless you pass `--no-select` |
 | `spl:create`, `spl:list`, `spl:info`, `spl:fetch` | Create, list, describe and fetch SPLs |
-| `spl:features`, `spl:deps`, `spl:configurations`, `spl:compare`, `spl:outdated` | Query an SPL model |
+| `spl:features`, `spl:deps`, `spl:configurations`, `product:compare`, `spl:outdated` | Query an SPL model |
 | `spl:add-feature`, `spl:remove-feature`, `spl:add-constraints` | Edit an SPL model |
 
 [`spl:pin`](/cli/spl/pin) works on the selected product, and [`spl:publish`](/cli/spl/publish) runs either way. [`product:test --product <name>`](/cli/product/test) also works in both modes.

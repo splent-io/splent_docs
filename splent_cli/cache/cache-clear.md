@@ -19,13 +19,17 @@ splent cache:clear --feature splent_feature_notes@v1.0.0
 ```
 
 ```
+⚠️  In use:
+  - splent_io/splent_feature_notes@v1.0.0 by my_first_app
+   Get them back with: splent product:resolve
+
 ⚠️  This will permanently delete the 1 entry/entries for feature 'splent_feature_notes@v1.0.0'. Continue? [y/N]: y
 🧹 Cleared: 1 entry/entries for feature 'splent_feature_notes@v1.0.0'.
 ✅ No broken symlinks found.
 ```
 
 {: .warning }
-The deletion cannot be undone. Check what goes with [`cache:status`](/cli/cache/status) or [`cache:usage`](/cli/cache/usage) first.
+The deletion cannot be undone. Read what it lists under `In use` before you say yes. Those products stop working until [`product:resolve`](/cli/product/resolve) downloads it again.
 
 ---
 

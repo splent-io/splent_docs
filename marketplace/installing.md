@@ -24,14 +24,14 @@ nav_order: 3
 You use the marketplace from the terminal too. Search the index, read a feature's contract, and install it into the selected product.
 
 ```bash
-splent feature:search --requires notes
+splent marketplace:search --requires notes
 splent feature:info reports
 splent feature:install splent-io/splent_feature_reports
 ```
 
 | Command | What it does |
 |---------|--------------|
-| [`feature:search`](/cli/feature/search) | Searches by text, category, archetype, tag, or what a feature provides or requires |
+| [`marketplace:search`](/cli/marketplace/search) | Searches by text, category, archetype, tag, or what a feature provides or requires |
 | [`feature:info`](/cli/feature/info) | Shows a feature's contract card and the install command, without cloning it |
 | [`feature:install`](/cli/feature/install) | Clones, registers, configures and starts the feature, with its dependencies |
 
@@ -52,7 +52,7 @@ The CLI reads the workspace copy first, `.splent_cache/marketplace/index.json`. 
 SPLENT_INDEX_URL=https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json
 ```
 
-Failing both, it asks the forge live. `feature:info` then reads the feature's `pyproject.toml` at its latest tag, and `feature:search` lists the organisation's repositories without filters.
+Failing both, it asks the forge live. `feature:info` then reads the feature's `pyproject.toml` at its latest tag, and `marketplace:search` lists the organisation's repositories without filters.
 
 Build your own copy whenever you like. `--local` indexes the editable features and models of your workspace, offline.
 
@@ -78,7 +78,7 @@ See [`marketplace:index`](/cli/marketplace/index).
 ## Installing a private feature
 {: #private-features }
 
-Set the token of the host the feature lives on in the workspace `.env`, `SPLENT_FORGE_TOKEN` for SPLENT's own forge and `SPLENT_TOKEN_github_com` or `GITHUB_TOKEN` for GitHub, and `feature:install` and the live search authenticate. See [Tokens setup](/cli/tokens-setup). A private feature is not in the public index, so install it by its reference, or build an index that covers your organisation too.
+Set the token of the host the feature lives on in the workspace `.env`, `SPLENT_FORGE_TOKEN` for SPLENT's own forge and `SPLENT_TOKEN_github_com` or `GITHUB_TOKEN` for GitHub, and `feature:install` and the live search authenticate. See [Tokens setup](/cli/env/tokens). A private feature is not in the public index, so install it by its reference, or build an index that covers your organisation too.
 
 ```bash
 splent marketplace:index --org splent-io --org my-company

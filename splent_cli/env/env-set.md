@@ -12,7 +12,7 @@ nav_order: 1
 
 ## Introduction
 
-`env:set` asks for the credentials of a host your features live on, or for your PyPI token, and writes them into the workspace `.env`, under the names the rest of the CLI reads. [`tokens:setup`](/cli/tokens-setup) explains how to get each token.
+`env:set` asks for the credentials of a host your features live on, or for your PyPI token, and writes them into the workspace `.env`, under the names the rest of the CLI reads. [`env:tokens`](/cli/env/tokens) explains how to get each token.
 
 ```bash
 splent env:set forge
@@ -65,7 +65,7 @@ A menu offers both, until you choose Exit. Without a subcommand or `--wizard`, `
 
 ## Reloading your shell
 
-Inside the CLI container the shell exported `.env` when you entered it, and `.env` never overrides a variable the shell holds. So a changed token stays stale until you run `source .env` or open a new shell. A variable new to `.env` needs no reload. See [Reloading after an edit](/cli/tokens-setup#reloading-after-an-edit).
+Inside the CLI container the shell exported `.env` when you entered it, and `.env` never overrides a variable the shell holds. So a changed token stays stale until you run `source .env` or open a new shell. A variable new to `.env` needs no reload. See [Reloading after an edit](/cli/env/tokens#reloading-after-an-edit).
 
 ---
 

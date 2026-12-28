@@ -122,7 +122,7 @@ The index is read from `SPLENT_INDEX_URL`, or from SPLENT's published index when
 
 The index does not list products, so they are found by reading the organisation: one request per repository that is not a feature, a product line or part of the toolchain. Archived repositories are left out, and so is a feature or a product line that is on the forge but not in the index yet.
 
-A private repository needs the token of its host in the workspace `.env`. See [Tokens setup](/cli/tokens-setup).
+A private repository needs the token of its host in the workspace `.env`. See [Tokens setup](/cli/env/tokens).
 
 Each clone tries SSH first and HTTPS after it, as [`feature:clone`](/cli/feature/clone#how-it-connects) does. When a host refuses this machine's SSH key, or cannot be connected to, the command says so once and the rest of the run clones over HTTPS.
 

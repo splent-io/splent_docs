@@ -58,7 +58,7 @@ Several versions of one feature can sit side by side, so two products can pin di
 | `cache:size` | Disk usage per namespace and entry |
 | `cache:versions` | The cached versions of one feature |
 | `cache:usage` | Which products use each feature |
-| `cache:orphans` | Entries no product uses |
+| `cache:prune --dry-run` | Entries no product uses |
 | `cache:outdated` | Products on an older version than one in the cache |
 | `cache:prune` | Deletes orphaned entries and cleans broken symlinks |
 | `cache:clear` | Wipes the cache, whole or by namespace or feature |

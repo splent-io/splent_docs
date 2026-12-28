@@ -344,7 +344,7 @@ def test_known_nav_order_clashes_still_exist():
 #: whole job is saying it is gone.
 UVLHUB_KEY_EXEMPT = {
     "splent_cli/spl/spl-publish.md",
-    "splent_cli/tokens.md",
+    "splent_cli/env/env-tokens.md",
     "marketplace/publishing.md",
 }
 

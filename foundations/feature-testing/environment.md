@@ -102,7 +102,7 @@ Worker 1 uses `MARIADB_TEST_DATABASE`, worker `k` uses `<that name>_k`. See [Run
 | `SELENIUM_TARGET_URL` | Unset | The base URL. Required with a grid |
 | `SPLENT_LOCUSTFILES` | Unset | Comma-separated globs that replace locustfile discovery |
 
-See [E2E (Selenium)](/cli/testing/selenium) and [Load (Locust)](/cli/testing/locust).
+See [E2E (Selenium)](/cli/testing/selenium) and [`product:locust`](/cli/product/locust).
 
 ---
 

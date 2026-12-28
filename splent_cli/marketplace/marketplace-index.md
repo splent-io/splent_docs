@@ -70,7 +70,7 @@ Features can live on any host. Write the host in front, as in a product's featur
 splent marketplace:index --org github.com/acme --repo gitlab.com/other/splent_feature_billing
 ```
 
-Each entry of the index records its `host` and the `ref` to install it by. The marketplace shows the host on every card and sheet, and its install command uses that `ref`, so `feature:install` fetches the feature from where it lives. The token for each host comes from its own variable, see [Tokens setup](/cli/tokens-setup).
+Each entry of the index records its `host` and the `ref` to install it by. The marketplace shows the host on every card and sheet, and its install command uses that `ref`, so `feature:install` fetches the feature from where it lives. The token for each host comes from its own variable, see [Tokens setup](/cli/env/tokens).
 
 ```bash
 splent marketplace:index --product github.com/acme/campus_site

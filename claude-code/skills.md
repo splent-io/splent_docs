@@ -56,9 +56,9 @@ The request above produces `splent_feature_notes`, a `full` feature with a `Note
 | Symptom | What it runs |
 |---------|--------------|
 | Docker or infrastructure | `check:docker`, `check:infra` |
-| `feature:clone` git failures | The `.gitconfig`-is-a-directory trap first, then `check:forge` and `tokens:setup` |
+| `feature:clone` git failures | The `.gitconfig`-is-a-directory trap first, then `check:forge` and `env:tokens` |
 | SPL model not found | `spl:info`, `spl:fetch --force` or `spl:pin` |
-| Missing features | `product:missing`, then `product:auto-require` |
+| Missing features | `product:missing`, then again with `--add` |
 | UVL unsatisfiable | `product:validate`, `spl:deps`, `spl:configurations`, after `product:deselect` |
 | Migrations | `db:status`, `db:migrate`, `db:rollback`, `db:reset` |
 | Env or config | `env:list`, `product:env --generate --merge` |

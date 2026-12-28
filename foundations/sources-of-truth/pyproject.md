@@ -207,7 +207,7 @@ Your product's overrides join those of its features, and win over them for the s
 ## Commands that edit it
 {: #commands-that-edit-it }
 
-[`feature:add`](/cli/feature/add), [`feature:attach`](/cli/feature/attach), [`feature:detach`](/cli/feature/detach), [`feature:remove`](/cli/feature/remove), [`feature:pin`](/cli/feature/pin), [`feature:unlock`](/cli/feature/unlock), [`feature:rename`](/cli/feature/rename), [`product:configure`](/cli/product/configure) and [`product:auto-require`](/cli/product/auto-require) write your product's `pyproject.toml`. [`feature:upgrade`](/cli/feature/upgrade) writes its pins, and [`product:build`](/cli/product/build) writes `[tool.splent.runtime]`.
+[`feature:add`](/cli/feature/add), [`feature:attach`](/cli/feature/attach), [`feature:detach`](/cli/feature/detach), [`feature:remove`](/cli/feature/remove), [`feature:pin`](/cli/feature/pin), [`feature:unlock`](/cli/feature/unlock), [`feature:rename`](/cli/feature/rename), [`product:configure`](/cli/product/configure) and [`product:missing --add`](/cli/product/missing) write your product's `pyproject.toml`. [`feature:upgrade`](/cli/feature/upgrade) writes its pins, and [`product:build`](/cli/product/build) writes `[tool.splent.runtime]`.
 
 None of them rewrites the file. Each edits only the entries it changes. Comments, blank lines, key order and quote style stay as they were, so the comments that document your settings survive any number of commands.
 
@@ -301,13 +301,13 @@ services = []
 |---------|---------|
 | `[project]` | pip, the framework, the CLI, the release commands |
 | `[tool.splent]` feature lists | The framework at boot, `product:resolve`, `product:up`, `db:upgrade`, `db:migrate`, `db:seed`, `product:build`, the startup scripts |
-| `[tool.splent].spl`, `[tool.splent.spl_model]` | `spl:*`, `product:validate`, `product:missing`, `product:auto-require`, `feature:order`, `doctor`. The running app reads the model from disk only, to order features |
+| `[tool.splent].spl`, `[tool.splent.spl_model]` | `spl:*`, `product:validate`, `product:missing`, `feature:order`, `doctor`. The running app reads the model from disk only, to order features |
 | `[tool.splent.runtime]` | The production Dockerfile, `product:build`, `product:release` |
 | `[tool.splent.distributions]` | `feature:pip-install` |
 | `[tool.splent.config]` | `product:env --merge`, `product:build` |
 | `[tool.splent.test]` | `product:test` |
 | `[tool.uv] override-dependencies` | `product:build`, `feature:pip-install`, the startup scripts |
-| `[tool.splent.contract]` | `feature:install`, `feature:add`, `feature:attach`, `feature:remove`, `feature:detach`, `product:validate`, `product:build`, `export:puml` |
+| `[tool.splent.contract]` | `feature:install`, `feature:add`, `feature:attach`, `feature:remove`, `feature:detach`, `product:validate`, `product:build`, `product:diagram` |
 | `[tool.splent.refinement]` | The framework, `product:validate`, `product:build` |
 
 The CLI and the framework have their own `pyproject.toml` in the workspace. `version` shows the CLI's version from it, and `release:cli` and `release:framework` bump it.

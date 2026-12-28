@@ -231,6 +231,6 @@ Run [`product:validate`](/cli/product/validate) after adding or removing a featu
 ## See also
 
 - [`spl:fetch`](/cli/spl/fetch), [`spl:publish`](/cli/spl/publish), [`spl:pin`](/cli/spl/pin) and [`spl:outdated`](/cli/spl/outdated)
-- [`product:auto-require`](/cli/product/auto-require), add the features the constraints require
+- [`product:missing --add`](/cli/product/missing#add), add the features the constraints require
 - [`feature:order`](/cli/feature/order), the resolved load order
 - [UVLHub](https://www.uvlhub.io/), the public registry of UVL models

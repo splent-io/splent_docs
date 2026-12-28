@@ -164,7 +164,7 @@ The options are at [`marketplace:index`](/cli/marketplace/index).
 
 | Reader | Order |
 |--------|-------|
-| CLI (`feature:search`, `feature:info`) | The workspace cache `.splent_cache/marketplace/index.json`, then `SPLENT_INDEX_URL` when there is no cache or with `--refresh`, then a live query of the forge |
+| CLI (`marketplace:search`, `feature:info`) | The workspace cache `.splent_cache/marketplace/index.json`, then `SPLENT_INDEX_URL` when there is no cache or with `--refresh`, then a live query of the forge |
 | Marketplace web feature | A 60 second memory cache (`SPLENT_INDEX_TTL_SECONDS`), then the newer of the workspace cache and `SPLENT_INDEX_URL` by `generated_at`, then the last stale copy |
 | Configurator feature | The marketplace feature when installed, else the workspace cache, else `SPLENT_INDEX_URL` |
 

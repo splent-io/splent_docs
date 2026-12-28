@@ -57,4 +57,4 @@ It needs a selected product (`SPLENT_APP`). With no editable copy, it says there
 ## See also
 
 - [Editable and pinned features](/foundations/editable-and-pinned) explains where each kind lives.
-- [`feature:delete`](/cli/feature/delete) removes a pinned snapshot from the cache.
+- [`cache:clear`](/cli/cache/clear) removes a pinned snapshot from the cache.

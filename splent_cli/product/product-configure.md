@@ -151,5 +151,5 @@ Only the feature lists change. Comments, blank lines, key order and quote style 
 ## See also
 
 - [`product:validate`](/cli/product/validate) validates an existing configuration.
-- [`product:auto-require`](/cli/product/auto-require) completes a partial one.
+- [`product:missing --add`](/cli/product/missing#add) completes a partial one.
 - [`product:derive`](/cli/product/derive) runs the whole derivation.
