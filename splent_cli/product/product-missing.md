@@ -87,6 +87,5 @@ It then updates the product's forge workflows, as [`product:sync-template --ci`]
 | `--fail` | Exit with 2 when a dependency is missing, for a pipeline. Without it the exit is 0. Not with `--add` |
 | `--add` | Add the missing features to `pyproject.toml`, after asking |
 | `--yes` | With `--add`, do not ask |
-| `--default-org ORG` | With `--add`, accepted and ignored. Entries are always `org/package` |
 
 It needs a selected product (`SPLENT_APP`). A feature in `pyproject.toml` that the model does not have stops it with `pyproject contains features not present in UVL: ...`.

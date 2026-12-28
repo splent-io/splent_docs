@@ -78,7 +78,6 @@ It needs a selected product (`SPLENT_APP`) that declares the feature, and the fe
 |--------------------|-------------|
 | `FEATURE_NAME` | `splent_feature_notes` or `splent-io/splent_feature_notes`. Not with `--all` |
 | `--all` | Every pinned feature of the product |
-| `--force` | Accepted, with no effect |
 
 | Message | Exit | What to do |
 |---------|------|------------|

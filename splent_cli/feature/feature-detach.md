@@ -39,7 +39,7 @@ The snapshot in `.splent_cache` is kept. Comments, blank lines, key order and qu
 | It says | What to do |
 |---------|------------|
 | `Cannot detach 'notes': the following features depend on it` | Detach or remove those features first |
-| `notes has migrations applied (state: migrated).` | Run `splent db:rollback splent_feature_notes --steps 999` first, so no orphaned tables stay |
+| `notes has migrations applied (state: migrated).` | Run `splent db:rollback splent_feature_notes --to-base` first, so no orphaned tables stay |
 
 `--force` skips both checks.
 

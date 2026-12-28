@@ -190,10 +190,12 @@ If a real release fails halfway, [`release:resume`](/cli/release/resume) finishe
 > ```
 >   notes removed from features
 >     uninstalling from web container...
+>   ⚠ Any tables it created stay in the database, with their data.
+>   ...
 >   done.
 > ```
 > {: .e2e-expect}
-> Its source stays in `/workspace/splent_feature_notes`, and [Tutorial 6](/tutorials/refinement) adds it back.
+> Its tables and its source in `/workspace/splent_feature_notes` stay, and [Tutorial 6](/tutorials/refinement) adds it back.
 
 ---
 

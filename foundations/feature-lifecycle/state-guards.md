@@ -21,7 +21,7 @@ nav_order: 2
 The CLI refuses to remove a feature in state `migrated`, since its tables would stay in your database with no feature owning them. Roll its migrations back first, then remove it.
 
 ```bash
-splent db:rollback splent_feature_notes --steps 999
+splent db:rollback splent_feature_notes --to-base
 splent feature:remove splent_feature_notes
 ```
 
@@ -38,7 +38,7 @@ splent feature:remove splent_feature_notes
 Both also refuse while another declared feature requires this one, with the same `--force`.
 
 {: .warning }
-> `active` does not block, since every feature in use is active. Removing an active feature without `db:rollback` leaves its tables behind.
+> `active` does not block, since every feature in use is active. Removing an active feature without `db:rollback` leaves its tables behind, and the command [says how to drop them](/cli/feature/remove#tables).
 
 `feature:unlock` and `feature:rename` run no state check, and neither does [`feature:upgrade`](/cli/feature/upgrade). It goes through only when the new version keeps every migration of the pinned one with the same parents, so `db:upgrade` then applies the new ones.
 

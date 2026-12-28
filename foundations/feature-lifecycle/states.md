@@ -113,7 +113,7 @@ The feature's tables exist. `db:upgrade`, `db:reset` and the `04_handle_migratio
 `db:rollback` takes it back to installed.
 
 {: .warning }
-> To remove a feature with migrations, roll it back first with `splent db:rollback <feature> --steps 999`. `--force` skips the check. See [State guards](/foundations/feature-lifecycle/state-guards).
+> To remove a feature with migrations, roll it back first with `splent db:rollback <feature> --to-base`. `--force` skips the check. See [State guards](/foundations/feature-lifecycle/state-guards).
 
 ---
 

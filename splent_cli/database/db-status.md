@@ -35,7 +35,7 @@ splent db:status
   splent_feature_memos         2dbb28857263    -               ⚠ orphan
 
   1 orphan(s) in DB no longer declared: splent_feature_memos
-  Run 'splent db:rollback <feature>' to clean up, or ignore if tables should be kept.
+  Their tables are still there. To drop them, add the feature back and run 'splent db:rollback <feature> --to-base'. Without adding it back, db:rollback only forgets the entry.
 ```
 
 It lists every feature with a `migrations/` folder and every feature the database still tracks in `splent_migrations`.
@@ -46,7 +46,7 @@ It lists every feature with a `migrations/` folder and every feature the databas
 | pending | Some files are not applied yet | `splent db:upgrade` |
 | not applied | The feature has migration files and none is applied | `splent db:upgrade` |
 | no files | Declared and applied, with no migration files on disk | Bring the scripts back, since `db:upgrade` and `db:rollback` need them |
-| orphan | Applied, but the feature left `pyproject.toml` | [`db:rollback <feature>`](/cli/database/rollback) offers to remove its entry |
+| orphan | Applied, but the feature left `pyproject.toml` | [Drop its tables](/cli/feature/remove#tables), or let [`db:rollback <feature>`](/cli/database/rollback) forget its entry |
 | none | No migrations, applied or on disk | Nothing |
 
 ---

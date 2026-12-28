@@ -86,7 +86,7 @@ splent db:rollback splent_feature_memos
   ✅ Removed 'splent_feature_memos' from splent_migrations.
 ```
 
-Its tables stay. Drop them by hand from [`db:console`](/cli/database/console).
+Its tables stay. To drop them, [add the feature back and roll it back](/cli/feature/remove#tables) instead. Once the entry is forgotten, drop them by hand from [`db:console`](/cli/database/console).
 
 ---
 

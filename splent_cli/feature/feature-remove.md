@@ -36,12 +36,34 @@ A feature still declared in another list stays installed.
 
 ---
 
+## Dropping its tables too
+{: #tables }
+
+Removing a feature in use leaves its tables in the database, with their data. To drop them, roll it back before you remove it.
+
+```bash
+splent db:rollback splent_feature_notes --to-base
+splent feature:remove splent-io/splent_feature_notes
+```
+
+If you removed it first, the command warns you and prints how to do it.
+
+```
+  ⚠ Any tables it created stay in the database, with their data.
+    To drop them, add it back, roll it back and remove it again:
+      splent feature:add splent-io/splent_feature_notes
+      splent db:rollback splent_feature_notes --to-base
+      splent feature:remove splent-io/splent_feature_notes
+```
+
+---
+
 ## When it refuses
 
 | It says | What to do |
 |---------|------------|
 | `Cannot remove 'notes': the following features depend on it` | Remove those features first |
-| `notes has migrations applied (state: migrated).` | Run `splent db:rollback splent_feature_notes --steps 999` first, so no orphaned tables stay |
+| `notes has migrations applied (state: migrated).` | Run `splent db:rollback splent_feature_notes --to-base` first, so no orphaned tables stay |
 | `notes not found in pyproject.toml under 'splent-io'.` | Add the `--namespace` the next line of the message gives you |
 
 `--force` skips the first two checks.
