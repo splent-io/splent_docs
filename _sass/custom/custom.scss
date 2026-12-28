@@ -153,6 +153,12 @@ $topbar-height: 76px;
   --sticky-stack: calc(#{$topbar-height} + 5.75rem);
 }
 
+// The shared bar is as wide as the landing. Here it is as wide as the page
+// under it, from the sidebar to the table of contents.
+.splent-topbar .splent-topbar__inner {
+  max-width: var(--page-max);
+}
+
 // Push everything down to make room for the floating pill
 body {
   padding-top: $topbar-height;
