@@ -167,6 +167,23 @@ Publish that version of the line with [`spl:publish`](/cli/spl/publish), and run
 
 ---
 
+## How much of the line works
+{: #how-much }
+
+Pairwise answers "does any pair of features break?". Sometimes the question is another one, "if somebody builds any product of my line, will it work?". Then you need a poll.
+
+A poll asks a few people picked at random and says "between 40% and 46%, with 95% confidence". This does the same with products.
+
+```bash
+splent product:test-matrix my_spl --strategy random --failing 5
+```
+
+It tests about 59 products, in a line of a thousand or of a billion. If none fails, you can say **"at least 95% of my line works, with 95% confidence"**, as far as your tests can see.
+
+It only works because every product has the same probability of being picked. [How to read the answer](/cli/product/test-matrix#random).
+
+---
+
 ## When to run it
 {: #when }
 
@@ -176,6 +193,7 @@ Publish that version of the line with [`spl:publish`](/cli/spl/publish), and run
 | You are about to release a feature you changed | `splent product:test-matrix my_spl --feature notes --with notes` |
 | You want to know what that release does to the products that exist | `splent feature:impact notes --products` |
 | Before a release of the line | `splent product:test-matrix my_spl` |
+| You want a figure for the whole line, for a report or a paper | `splent product:test-matrix my_spl --strategy random --failing 5` |
 
 ---
 
@@ -183,7 +201,7 @@ Publish that version of the line with [`spl:publish`](/cli/spl/publish), and run
 {: #limits }
 
 - **It is as good as your tests.** A failure no test looks at stays hidden.
-- **A failure that needs three features at once can escape.** With `--strategy all` nothing escapes, in a line small enough to test whole.
+- **A failure that needs three features at once can escape.** `--strategy random` finds it if it affects enough products. With `--strategy all` nothing escapes, in a line small enough to test whole.
 
 ---
 

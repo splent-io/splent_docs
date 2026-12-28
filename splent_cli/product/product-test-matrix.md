@@ -152,6 +152,51 @@ splent product:test-matrix my_spl --with notes --feature notes
 
 ---
 
+## What part of the line fails
+{: #random }
+
+The default sample looks for the choices that break something. It cannot tell you how much of the line is broken, because it picks unusual products on purpose. For that, use `--strategy random`.
+
+```bash
+splent product:test-matrix cms_spl --strategy random --failing 5
+```
+
+```
+  product:test-matrix  cms_spl
+  59 configurations of 9,967,104, uniform random
+  Finds a failure that affects 5.0% of the products or more, with 95% confidence
+```
+
+Every product of the line has the same probability of being picked, so what happens in the sample is an estimate of the whole line. It ends with a sentence like one of these.
+
+| It says | Means |
+|---------|-------|
+| `None failed. At most 5.0% of the products of the line fail, with 95% confidence.` | There may still be a failure, in one product out of twenty at most |
+| `Between 2.8% and 18.7% of the products of the line fail, with 95% confidence.` | Some failed, and the real figure for the line is in between |
+| `Every one of the products of the line was tested, and 25.0% fail.` | The line is small and nothing is estimated |
+
+**How many products to test** depends on how rare the failures you want to find are, and hardly at all on the size of the line. `--failing` works it out.
+
+| You want to find a failure that affects | Use | Products to test |
+|------------------------------------------|-----|------------------|
+| One product in four | `--failing 25` | 11 |
+| One in twenty | `--failing 5` | 59 |
+| One in a hundred | `--failing 1` | 299 |
+
+A line of a few hundred products needs fewer. `--confidence 99` makes the answer surer and the sample larger. If you prefer to set the size, use `--max`, and it tells you what a sample that size can find.
+
+| | `pairwise` | `random` |
+|---|---|---|
+| Answers | Do any two choices break each other? | What part of the line fails? |
+| Finds a failure that needs one rare pair | Yes, always | Only by luck |
+| Lets you talk about the whole line | No | Yes, with a margin |
+
+With `--feature notes`, the estimate is about the products that have `notes`.
+
+The sampling is the one in [flamapy](https://www.flamapy.org), based on [Heradio, Fernandez-Amoros, Galindo, Benavides and Batory, *Uniform and scalable sampling of highly configurable systems*, Empirical Software Engineering 27, 2022](https://doi.org/10.1007/s10664-021-10102-5). A product counts once, however many nodes without a package or parameter values the model has for it.
+
+---
+
 ## Making it shorter
 {: #shorter }
 
@@ -171,8 +216,10 @@ A configuration of the sample line takes about 20 seconds and a large one severa
 | Argument or option | Description |
 |--------------------|-------------|
 | `SPL_NAME` | The line to test. Without it, the line of the selected product |
-| `--strategy` | `pairwise` (default), `all` for every configuration, or `random` |
+| `--strategy` | `pairwise` (default), `all` for every configuration, or `random`, where [every product is as likely as any other](#random) |
 | `--max N` | At most N configurations. Without it, all that `pairwise` needs, 200 for `all` and 10 for `random` |
+| `--failing PERCENT` | With `random`, test the products needed to find a failure that affects this part of the line or more |
+| `--confidence PERCENT` | With `random`, how sure `--failing` and the estimate are. Default, 95 |
 | `--level` | `unit`, `integration` or `functional`. Can be repeated. Default, the three |
 | `--feature NAME` | Only configurations that have this feature |
 | `--with FEATURE` | Test your working copy of the feature. Can be repeated |

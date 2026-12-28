@@ -112,6 +112,11 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.74
+
+- **`product:test-matrix --strategy random` is now uniform**, every product as likely as any other, with flamapy's sampling. It says what part of the line fails and with what margin, and `--failing 5` works out how many products to test. With the same `--seed`, the sample is not the one 1.73 gave. See [What part of the line fails](/cli/product/test-matrix#random).
+- **The number of products `product:test-matrix` shows** no longer counts the same product twice when the model has nodes without a package or parameters.
+
 ### 1.73
 
 - **[`product:test-matrix`](/cli/product/test-matrix)** tests a line instead of a product. It picks a few products in which every pair of features appears, runs their tests and says which feature a failure depends on. See [Testing a whole product line](/foundations/testing-a-line), from scratch.
