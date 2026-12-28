@@ -113,6 +113,7 @@ Under **What fails**, each block is one problem, however many configurations it 
 |---------|-------|------------|
 | `Fails without mail … Confirmed` | The feature needs `mail` and nothing says so. Proven with an extra run | Remove the need, or add the constraint it prints |
 | `What they share: without mail` | The same, but the extra run did not prove it | Treat it as a clue and open the log |
+| `with cloudflare or with recaptcha. Either one is enough` | Two features fail for the same reason, often something both need and the line does not have | Read the error, then add what is missing to the line, or take the two features out |
 | `Fails in every configuration` | The choice of features is not the reason | Fix the test or the feature, as with any other failure |
 | `No one or two features explain it` | It takes three or more features, or the test fails at random | Run it again. If it changes, the test is not reliable |
 
