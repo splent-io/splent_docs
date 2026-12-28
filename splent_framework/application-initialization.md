@@ -226,6 +226,8 @@ def init_feature(app):
 
 `exempt` takes a blueprint or a view, from `init_feature` or as a decorator. `WTF_CSRF_ENABLED = False`, as in `TestingConfig`, turns the check off for the whole app.
 
+A token lasts as long as the session. Set `WTF_CSRF_TIME_LIMIT` to a number of seconds to make it expire sooner.
+
 {: .warning }
 > Never exempt a view the session cookie can reach.
 

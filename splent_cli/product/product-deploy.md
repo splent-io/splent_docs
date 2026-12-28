@@ -262,7 +262,7 @@ volumes:
   - <product>_web_deploy_protected_uploads:${PROTECTED_UPLOADS_DIR:-/workspace/<product>/protected_uploads}
 ```
 
-The deploy warns when `PROTECTED_UPLOADS_DIR` or `ARCHIVE_DIR` is set and no volume mounts it. The CLI makes no backups. Copy the database and every volume to another machine with a feature or from the host.
+The deploy warns when `SPLENT_STORAGE_DIR`, `PROTECTED_UPLOADS_DIR` or `ARCHIVE_DIR` is set and no volume mounts it. The CLI makes no backups. Copy the database and every volume to another machine with a feature or from the host.
 
 ---
 

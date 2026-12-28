@@ -122,6 +122,7 @@ The factory runs the same [steps](/framework/application-initialization#the-star
 | Read the site's name, time zone or address | [The site](/framework/site) |
 | Give items a slug, preview drafts, page lists, fill the sitemap | [Content helpers](/framework/content) |
 | Keep a value that is slow to make | [Cache](/framework/cache) |
+| Keep two requests from taking the same thing | [Locks](/framework/locks) |
 | Fetch an address a user typed | [Fetching URLs](/framework/fetch) |
 | Make your feature's content searchable | [Search](/framework/search) |
 | Test your feature with the framework's fixtures | [Testing the framework](/contributing/testing-the-framework) |

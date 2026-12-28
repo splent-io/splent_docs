@@ -61,6 +61,25 @@ Use these instead of `datetime.now()`, which is the server's clock. The zone is 
 {: .warning }
 > The `date`, `datetime` and `time_tag` template filters read a datetime without a zone as UTC and show it in the site's zone. A column you fill with `local_now(naive=True)` shows shifted through them, so keep UTC in the columns a page shows that way.
 
+### Asking for a moment in a form
+
+A `datetime-local` field sends the time on the wall and no zone. Read it with `from_field`, which returns the UTC datetime your column keeps, and write it back with the `datetime_field` filter.
+
+```python
+from splent_framework.dates import from_field
+
+survey.closes_at = from_field(request.form.get("closes_at"))
+```
+
+{% raw %}
+```html
+<input type="datetime-local" name="closes_at"
+       value="{{ survey.closes_at | datetime_field }}">
+```
+{% endraw %}
+
+An empty field gives `None`. Text that is not a date raises `ValueError`.
+
 ---
 
 ## Building links for mails and documents
@@ -182,6 +201,7 @@ def admin_index():
 | `site_name(app=None)` | The site's name, never empty |
 | `site_timezone(app=None)` | The product's `ZoneInfo` |
 | `local_now(naive=False)`, `local_today()` | Now and today on the site's clock |
+| `from_field(text)`, `to_field(value)` | A `datetime-local` field to a UTC datetime, and back. In `splent_framework.dates` |
 | `site_root()` | The site's address, without a trailing slash |
 | `absolute_url(path)` | `path` on that address |
 | `external_url_for(endpoint, **values)` | `url_for` on that address |
