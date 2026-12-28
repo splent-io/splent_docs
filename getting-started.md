@@ -20,25 +20,62 @@ Install the {% include splent.html %} development environment. You clone the fra
 
 ---
 
-## System requirements
+## Requirements
+{: #system-requirements }
 
-{% include splent.html %} runs on Linux and macOS. On Windows, work inside **WSL** and run every command in its Linux terminal, not in PowerShell.
+You need Git, GNU Make and Docker with Compose v2, on Linux, macOS or Windows with WSL. Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of free disk**. With less, `product:derive` tends to stop halfway.
 
-You need Git, Docker and GNU Make. Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of free disk**. With less, `product:derive` tends to stop halfway.
+You need no account. Every {% include splent.html %} repository is public. To push and release your own features, see [The forge token](/cli/env/tokens#the-forge-token).
 
-| Docker | Where to set the resources |
-|--------|----------------------------|
-| Docker Desktop (macOS, Windows) | Settings, then Resources |
-| colima (macOS) | `colima start --cpu 4 --memory 8`, after `colima stop` if it is running |
-| WSL (Windows) | The `memory` and `processors` keys of `.wslconfig` in your Windows user folder |
-| Docker Engine (Linux) | Nothing to set, it uses the machine's resources |
+### Windows
 
-On Windows, integrate Docker Desktop with WSL. These guides cover each step.
+Install **WSL** from PowerShell, and reboot if Windows asks.
 
-- [Linux development environment]({% link linux-environment.md %})
-- [Windows development environment]({% link windows-environment.md %})
+```
+wsl --install
+```
 
-You need no account. Every {% include splent.html %} repository is public, and an SSH key or a token on [git.splent.io](https://git.splent.io) is only for pushing and releasing your own features.
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and enable your distribution in **Settings → Resources → WSL Integration**. Then open **Ubuntu** from the Start Menu and install the rest.
+
+```
+sudo apt update && sudo apt install -y make git
+```
+
+> From here on, run every command **inside WSL**, not in PowerShell.
+{: .important}
+
+To give Docker more resources, set `memory` and `processors` in the `.wslconfig` file of your Windows user folder.
+
+### Linux
+
+Install Docker Engine and the Compose v2 plugin with the [official guide for your distribution](https://docs.docker.com/engine/install/). Then start it and let your user run it without `sudo`.
+
+```
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+newgrp docker        # or log out and back in
+```
+
+Install Make and Git.
+
+```
+sudo apt update && sudo apt install -y make git    # Debian, Ubuntu
+sudo dnf install -y make git                       # Fedora
+sudo pacman -S --needed make git                   # Arch
+```
+
+### macOS
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and set its memory in **Settings → Resources**, or use colima with `colima start --cpu 4 --memory 8`.
+
+### Check it
+
+```
+docker ps
+docker compose version
+make --version
+git --version
+```
 
 ---
 
@@ -59,7 +96,7 @@ Check that it is a regular file, not a directory.
 ls -l ~/.gitconfig
 ```
 
-> `make preflight` checks `~/.gitconfig` and `~/.ssh` for you, and `make setup` and `make cli` run it first.
+> `make preflight`, in `splent_cli`, checks Docker, Compose, `~/.gitconfig` and `~/.ssh`. `make setup` and `make cli` run it first.
 {: .note}
 
 ---

@@ -1,7 +1,8 @@
 ---
 layout: default
 title: Claude Code
-nav_order: 9
+parent: Plugins
+nav_order: 1
 has_children: true
 permalink: /claude-code
 ---

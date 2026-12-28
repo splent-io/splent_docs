@@ -75,6 +75,19 @@ Put the tokens in the workspace `.env`, then test them with [`check:forge`](/cli
 
 Every release and every clone of a private repository use it. Set `SPLENT_FORGE_USER` too, since `check:forge` compares it with the token's owner. git gets the token as a header, never in a URL, which needs git 2.31 or later.
 
+You need an account on git.splent.io. Registration is closed, so ask the SPLENT maintainers for one.
+
+### An SSH key
+{: #ssh-key }
+
+Optional. With a key registered on the forge, the CLI clones and pushes over SSH. git.splent.io answers SSH on port **443**.
+
+```
+ssh-keygen -t ed25519 -C "your_email@example.com"   # if you have no key
+cat ~/.ssh/id_ed25519.pub     # add it on git.splent.io → Settings → SSH / GPG Keys
+ssh -T -p 443 git@git.splent.io
+```
+
 ### Another Forgejo or Gitea
 
 ```

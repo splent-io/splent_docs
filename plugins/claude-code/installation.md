@@ -2,6 +2,7 @@
 layout: default
 title: Installation
 parent: Claude Code
+grand_parent: Plugins
 nav_order: 1
 permalink: /claude-code/installation
 ---

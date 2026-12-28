@@ -2,6 +2,7 @@
 layout: default
 title: Skills reference
 parent: Claude Code
+grand_parent: Plugins
 nav_order: 2
 permalink: /claude-code/skills
 ---

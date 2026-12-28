@@ -41,14 +41,12 @@ bundle exec jekyll serve --port 4001
 splent_docs/
 ├── index.md                    # Landing page
 ├── getting-started.md          # Quick start guide
-├── linux-environment.md        # Setting up Linux for the workspace
-├── windows-environment.md      # Setting up Windows (WSL) for the workspace
 ├── tutorials/                  # Step-by-step tutorials
 ├── foundations/                # Core concepts (lifecycle, sources of truth)
 ├── splent_framework/           # Framework documentation
 ├── splent_cache/               # The .splent_cache directory
 ├── marketplace/                # The SPLENT marketplace
-├── claude-code/                # The Claude Code plugin
+├── plugins/                    # The plugins, Claude Code for now
 ├── contributing/               # Testing the CLI and the framework
 ├── e2e/                        # Runner that walks Getting Started and the tutorials
 ├── tests/                      # pytest checks of links, navigation and the command index
