@@ -3,8 +3,8 @@
    and splent_docs; splent_feature_skin_store draws the marketplace header with
    the same measures. Change the three together.
 
-   Order: brand, Overview, Docs, Marketplace, Product lines, Configurator,
-   Publish, then the site's own controls, then Source. */
+   Order: brand, Overview, Docs, Marketplace, Product lines, Products,
+   Configurator, Publish, then the site's own controls, then Source. */
 
 .splent-topbar {
   position: fixed;
