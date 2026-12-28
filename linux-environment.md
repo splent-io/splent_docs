@@ -75,7 +75,7 @@ ls -l ~/.gitconfig
 
 > If `ls` shows a directory (the line starts with `d`), remove it and create the file again.
 > ```
-> rm -rf ~/.gitconfig
+> rmdir ~/.gitconfig
 > touch ~/.gitconfig
 > git config --global user.name "Your Name"
 > git config --global user.email "your_email@example.com"

@@ -112,7 +112,7 @@ Features that provide the same route, service or model. Two of them can coexist 
   <rect x="20" y="36" width="180" height="40" rx="20" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
   <text x="110" y="61" text-anchor="middle" font-size="12" fill="var(--fg)">A push to main</text>
   <rect x="20" y="86" width="180" height="40" rx="20" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
-  <text x="110" y="111" text-anchor="middle" font-size="12" fill="var(--fg)">Every 6 hours</text>
+  <text x="110" y="111" text-anchor="middle" font-size="12" fill="var(--fg)">Every hour</text>
   <rect x="20" y="136" width="180" height="40" rx="20" fill="var(--bg-panel)" stroke="var(--fg-muted)" stroke-opacity="0.35"/>
   <text x="110" y="152" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">workflow_dispatch</text>
   <text x="110" y="168" text-anchor="middle" font-size="10.5" fill="var(--fg-muted)">after a release or publish</text>
@@ -149,7 +149,7 @@ The published index lives in [`splent-io/splent_index`](https://git.splent.io/sp
 
 | Step | What happens |
 |------|--------------|
-| When | On a push to `main` (not its own commit), every 6 hours, and on `workflow_dispatch` |
+| When | On a push to `main` (not its own commit), every hour, and on `workflow_dispatch` |
 | After a release | `feature:release`, `release:resume` and `spl:publish` send that `workflow_dispatch` last, so a new version is listed within minutes. It needs `SPLENT_FORGE_TOKEN` with write access to `splent_index`, and is best effort |
 | Build | Installs the framework and the CLI, runs `marketplace:index` and commits the result |
 | Auth | Contracts are read anonymously. The job blanks the tokens Forgejo injects, which would hide every other repository |

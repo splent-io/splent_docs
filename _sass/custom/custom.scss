@@ -1299,3 +1299,38 @@ details > summary.text-delta { padding-block: 6px; }
   color: var(--link);
   .splent-menu-label { font-size: 14px; font-weight: 600; }
 }
+
+// ---------- Rhythm of a page ------------------------------------------------
+// The space above a title says how big the change is, and the title keeps its
+// distance from the text it opens. Rules are quiet lines in both themes.
+.main-content-wrap {
+  padding-top: 2.25rem;
+  padding-bottom: 5rem;
+}
+
+.main-content main {
+  > h1 { margin-bottom: 1.5rem; }
+  > h2 { margin-top: 3.25rem; margin-bottom: 1.1rem; font-size: 1.65rem !important; line-height: 1.3; }
+  > h3 { margin-top: 2.5rem; margin-bottom: 0.8rem; font-size: 1.22rem !important; line-height: 1.4; color: var(--brand); }
+  > h4 { margin-top: 2rem; margin-bottom: 0.6rem; font-size: 1rem !important; text-transform: none; letter-spacing: 0; }
+
+  > h1 + *, > h2 + *, > h3 + *, > h4 + * { margin-top: 0 !important; }
+
+  > p { margin-top: 0; margin-bottom: 1.2rem; }
+  > ul, > ol { margin-top: 0; margin-bottom: 1.5rem; }
+  li + li { margin-top: 0.4rem; }
+
+  > hr {
+    height: 1px;
+    margin: 3.25rem 0;
+    background-color: var(--border);
+  }
+  > hr + h2 { margin-top: 0; padding-top: 0; }
+
+  > .table-wrapper { margin: 1.75rem 0 2.25rem; }
+  th { text-align: left; }
+  th, td { padding: 0.85rem 1.1rem; line-height: 1.6; }
+
+  > div[class*="language-"] { margin: 1.5rem 0 2rem; }
+  > blockquote { margin: 1.75rem 0 2rem; }
+}

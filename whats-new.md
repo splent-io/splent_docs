@@ -112,6 +112,12 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.72
+
+- **[`marketplace:index`](/cli/marketplace/index) lists the products too**, each with its line, its features and the `README.md` of its repository, which is the page the marketplace shows. Those of the organisations are found on their own, and `--product` adds one from elsewhere. See [Trying a product](/marketplace/browsing#products).
+- **A new product's `README.md`** says how to try it on your computer and how to put it in production, step by step.
+- **`make preflight` no longer suggests deleting `~/.gitconfig`**, only removing it when it is an empty directory.
+
 ### 1.71
 
 - **1.71.1:** `schedule:list` shows the last run of each job on the same clock as its next run, the product's time zone, instead of the container's.

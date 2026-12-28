@@ -75,7 +75,7 @@ docker ps
 The CLI container mounts your `~/.gitconfig` from WSL. If the file does not exist, Docker mounts it as a directory and Git fails inside the container. Create the file and set your identity. The first line removes `~/.gitconfig` only when it is a directory.
 
 ```
-[ -d ~/.gitconfig ] && rm -rf ~/.gitconfig
+[ -d ~/.gitconfig ] && rmdir ~/.gitconfig
 touch ~/.gitconfig
 git config --global user.name "Your Name"
 git config --global user.email "your_email@example.com"

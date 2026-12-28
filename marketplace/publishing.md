@@ -73,7 +73,7 @@ splent feature:release splent_feature_billing --bump patch
   listing  github.com/your-org/splent_feature_billing listed in https://marketplace.splent.io
 ```
 
-The release sends the marketplace only where the repository is. The next build of the index reads the contract at your latest tag, so a new version shows up within minutes, and a schedule every 6 hours catches the rest. See [the build pipeline](/marketplace/architecture#the-build-pipeline). The repository can live on any forge.
+The release sends the marketplace only where the repository is. The next build of the index reads the contract at your latest tag, so a new version shows up within minutes, and a schedule every hour catches the rest. See [the build pipeline](/marketplace/architecture#the-build-pipeline). The repository can live on any forge.
 
 | Situation | What happens |
 |-----------|--------------|

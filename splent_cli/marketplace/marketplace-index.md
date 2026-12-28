@@ -20,7 +20,7 @@ nav_order: 1
 
 ## Introduction
 
-`marketplace:index` builds the marketplace index, one `index.json` with the contract of every released feature and every published SPL model. [`marketplace:search`](/cli/marketplace/search), [`feature:info`](/cli/feature/info) and the marketplace web app read it. It is a cache, so when in doubt, rebuild it.
+`marketplace:index` builds the marketplace index, one `index.json` with the contract of every released feature, every published SPL model and every released product. [`marketplace:search`](/cli/marketplace/search), [`feature:info`](/cli/feature/info) and the marketplace web app read it. It is a cache, so when in doubt, rebuild it.
 
 ```bash
 splent marketplace:index
@@ -41,6 +41,8 @@ splent marketplace:index
 ```
 
 It reads each `splent_feature_*` repository's contract at its latest released tag, and each SPL line the marketplace publishes at the DOI it publishes.
+
+A repository of the organisation that declares `[tool.splent].features` and is not a feature is a product. Its version, its features and its line come from its latest released tag, and its description and `README.md` from its default branch, so the marketplace shows the same text as the repository.
 
 ---
 
@@ -70,6 +72,12 @@ splent marketplace:index --org github.com/acme --repo gitlab.com/other/splent_fe
 
 Each entry of the index records its `host` and the `ref` to install it by. The marketplace shows the host on every card and sheet, and its install command uses that `ref`, so `feature:install` fetches the feature from where it lives. The token for each host comes from its own variable, see [Tokens setup](/cli/tokens-setup).
 
+```bash
+splent marketplace:index --product github.com/acme/campus_site
+```
+
+`--product` adds one product outside the organisations. Theirs are found on their own. It is read with `git`, so the API limit of its host never stops the build, and one that does not answer keeps the entry it had.
+
 ---
 
 ## Building the published index
@@ -82,6 +90,7 @@ splent marketplace:index --registry registry.toml --output ./public/index.json
 [registry]
 orgs  = ["splent-io", "github.com/acme"]
 repos = ["gitlab.com/some-org/splent_feature_billing"]
+products = ["github.com/acme/campus_site"]
 ```
 
 The registry file names the sources the index always reads, such as the official organisation.
@@ -108,7 +117,8 @@ Without `--local`, the build also reads the features listed in the marketplace a
 |--------|-------------|
 | `--org ORG` | A forge organisation to index. Repeatable. Defaults to `SPLENT_DEFAULT_ORG`, then `splent-io` |
 | `--repo ORG/REPO` | One more repository to index. Repeatable |
-| `--registry FILE` | A `registry.toml` with the `orgs` and `repos` to index |
+| `--product ORG/REPO` | One more product to index. Repeatable |
+| `--registry FILE` | A `registry.toml` with the `orgs`, `repos` and `products` to index |
 | `--local` | Index the workspace instead of the forge and the marketplace |
 | `--output PATH` | Where to write. Defaults to `.splent_cache/marketplace/index.json` |
 | `--no-pypi` | Skip the PyPI check |
@@ -119,6 +129,7 @@ Without `--local`, the build also reads the features listed in the marketplace a
 |----------|----------|
 | Feature | The contract (provides, requires, extensible, docker), the archetype, description, category, tags, the settings of `[tool.splent.config]`, the latest tag, PyPI presence, `used_by` and the repository |
 | SPL | The DOI and the parsed UVL (mandatory and optional features, alternative groups, constraints) |
+| Product | Its line, its features, the latest tag, the description, the `README.md` and the repository |
 | Index | The collisions, features that provide the same route, service or model |
 
 ### Errors

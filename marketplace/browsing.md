@@ -59,6 +59,15 @@ A sheet's address is the feature's full address, the way pkg.go.dev names a pack
 
 ---
 
+## Trying a product
+{: #products }
+
+The **Products** page lists the applications built from the product lines. The page of a product is the `README.md` of its repository, with how to start it on your computer and how to put it in production, next to its line and its features. To change what it says, change that `README.md`. The marketplace shows it within the hour.
+
+The relation goes both ways. A line shows the products built from it, and a feature the products that use it.
+
+---
+
 ## Exploring product lines
 {: #product-lines }
 

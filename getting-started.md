@@ -47,7 +47,7 @@ Every {% include splent.html %} repository is public, so cloning works over HTTP
 The CLI container mounts your `~/.gitconfig` and `~/.ssh`. If `~/.gitconfig` does not exist, Docker creates it as an empty **directory**, and Git breaks inside the container. Create the file and set your identity before `make setup`. The first line removes `~/.gitconfig` only when it is a directory.
 
 ```
-[ -d ~/.gitconfig ] && rm -rf ~/.gitconfig
+[ -d ~/.gitconfig ] && rmdir ~/.gitconfig
 touch ~/.gitconfig
 git config --global user.name "Your Name"
 git config --global user.email "your_email@example.com"
