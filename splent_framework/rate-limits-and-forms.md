@@ -102,10 +102,13 @@ def redeem():
 
 | Method | Does |
 |--------|------|
+| `take(key)` | Counts one event and returns 0, or returns the seconds to wait and counts nothing |
 | `retry_after(key)` | 0 while the key is under budget, else the seconds to wait |
 | `record(key)` | Counts one event. `record_failure` is the same method |
 | `clear(key)` | Forgets the key's events, after a success for example |
 | `state(key)` | `(events that count, seconds until the oldest leaves)` |
+
+Use `take` when every call counts, such as a link sent by email. Calls that arrive together cannot all use the last free slot, which they can when you call `retry_after` and then `record`.
 
 `too_many_requests(seconds, detail="")` gives you the 429 to raise.
 

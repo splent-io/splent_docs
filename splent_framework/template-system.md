@@ -422,7 +422,7 @@ try {
 }
 ```
 
-`SPLENT.json(url, options)` returns the parsed body. A failed answer throws an `Error` whose message is the body's `detail`, `message`, `error` or `title`, with `status` and `body` attached. `SPLENT.fetch(url, options)` returns the `Response` instead. Both add the page's CSRF token to every call to this site that is not `GET`, `HEAD` or `OPTIONS`, and send a plain object as JSON.
+`SPLENT.json(url, options)` returns the parsed body. A failed answer throws an `Error` whose message is the body's `detail`, `message`, `error` or `title`, with `status` and `body` attached. An answer that is not JSON throws too, such as the login page once the session has ended. `SPLENT.fetch(url, options)` returns the `Response` instead. Both add the page's CSRF token to every call to this site that is not `GET`, `HEAD` or `OPTIONS`, and send a plain object as JSON.
 
 ### Showing a notice
 
