@@ -21,5 +21,5 @@ These commands show what your product has and what the forge offers. Use them to
 | [`feature:versions`](/cli/feature/versions) | Lists a feature's versions on the forge and PyPI |
 | [`feature:xray`](/cli/feature/xray) | Shows a feature's structure, refinements and hook use |
 | [`feature:compat`](/cli/feature/compat) | Compares the contracts of two features |
-| [`feature:impact`](/cli/feature/impact) | Shows what a feature depends on and what depends on it |
+| [`feature:impact`](/cli/feature/impact) | Shows what a feature depends on and what depends on it, and which products a release would break |
 | [`product:validate`](/cli/product/validate) | Checks every contract of the product against the others |

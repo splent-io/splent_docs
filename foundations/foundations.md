@@ -26,6 +26,7 @@ The concepts the CLI and the framework are built on. Read them before you work w
 - [Features from any forge](/foundations/feature-sources), GitHub, GitLab, Gitea and Forgejo features in one product
 - [Build, deploy and release](/foundations/build-deploy-release), the three production commands and how they fit together
 - [Continuous delivery](/foundations/continuous-delivery), checks on every push, upgrade pull requests and automatic deployment
+- [Testing a whole product line](/foundations/testing-a-line), finding what breaks only in some products, explained from scratch
 - [Port offset](/foundations/port-offset), a host port per product, derived from its name
 - [Env placeholders](/foundations/env-placeholders), `__PRODUCT__` and `__FEATURE_HOST_DIR__`, filled in during the merge
 

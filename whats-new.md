@@ -112,6 +112,12 @@ What changed in the framework and the CLI, newest first, with the page that expl
 
 ## splent_cli
 
+### 1.73
+
+- **[`product:test-matrix`](/cli/product/test-matrix)** tests a line instead of a product. It picks a few products in which every pair of features appears, runs their tests and says which feature a failure depends on. See [Testing a whole product line](/foundations/testing-a-line), from scratch.
+- **[`feature:impact --products`](/cli/feature/impact#across-products)** says which products a version of a feature would break, before you release it.
+- **The configurator gives you the product**, as a zip that starts with Docker alone, without the CLI or a terminal. See [The product you download](/marketplace/configurator#download).
+
 ### 1.72
 
 - **A push that only changes a product's `README.md` no longer runs its tests** (1.72.1). `splent product:sync-template --ci` brings the change to a product you already have. See [Continuous delivery](/foundations/continuous-delivery).

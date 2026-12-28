@@ -50,7 +50,6 @@ splent_docs/
 ├── marketplace/                # The SPLENT marketplace
 ├── claude-code/                # The Claude Code plugin
 ├── contributing/               # Testing the CLI and the framework
-├── roadmap/                    # What comes next
 ├── e2e/                        # Runner that walks Getting Started and the tutorials
 ├── tests/                      # pytest checks of links, navigation and the command index
 └── splent_cli/                 # CLI reference, one page per command

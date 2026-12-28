@@ -19,8 +19,7 @@ A line is skipped when it carries a placeholder or shell syntax the parser
 cannot judge (``<name>``, ``[--flag]``, ``a|b``, ``...``, ``$VAR``, a pipe or a
 redirect), or a character outside ASCII, which only diagrams use. Text after
 a ``#`` or after a run of three spaces is a comment or the description
-column of printed help, not an argument. The roadmap describes commands that
-do not exist yet, so it is not read. Feature-contributed groups such as ``feature:mail`` only exist at
+column of printed help, not an argument. Feature-contributed groups such as ``feature:mail`` only exist at
 runtime, so ``feature:<short>`` is accepted when ``splent_feature_<short>``
 exists in the workspace, or when a page names that package. A product's own commands (``product:<name>``) only
 exist at runtime too, so one is accepted on a page whose code declares it
@@ -68,8 +67,6 @@ DOCKER_EXEC_RE = re.compile(r"^docker exec (?:-\w+ )*splent_cli_container (splen
 PROMPT_RE = re.compile(r"^(?:\$|#|>|\(\w+\)\s*\$)\s+")
 #: Anything that makes a line a template or a shell construct, not a command.
 UNPARSABLE_RE = re.compile(r"[<>\[\]{}|$*`]|\.\.\.|[^\x00-\x7f]")
-#: Sections of the site that describe commands still to be written.
-SKIP_PREFIXES = ("roadmap/",)
 FLAG_RE = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
 
 
@@ -155,8 +152,6 @@ def collect_invocations() -> list[tuple[str, int, list[str], bool]]:
     """(page, line, argv, complete) for every checkable invocation."""
     found = []
     for page in PAGES:
-        if page.rel.startswith(SKIP_PREFIXES):
-            continue
         offset = _body_offset(page)
         for number, line in _fenced_lines(page.body):
             for command in _clean(line):
