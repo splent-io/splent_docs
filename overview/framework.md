@@ -17,7 +17,7 @@ nav_order: 4
 
 ---
 
-The framework is the runtime. When a product starts, it calls `create_splent_app`, which builds one Flask application from the product and its features. You do not run it by hand.
+The framework is the runtime. When a product starts, it calls `create_splent_app`, which builds one application from the product and its features. You do not run it by hand.
 
 ## What it does at boot
 
@@ -30,7 +30,7 @@ Each feature migrates its own tables in the shared database, in the same order.
 
 The framework provides the registries that features fill, such as template hooks, the service locator, signals, assets, menus, the admin panel, readiness checks and the audit trail.
 
-In development the app runs under Flask's server and reloads on changes. In production it runs under gunicorn inside the image.
+In development the app runs under a development server and reloads on changes. In production it runs under gunicorn inside the image.
 
 ## See also
 

@@ -122,7 +122,7 @@ You work on all of them from the [workspace and the CLI](/overview/workspace-and
 - The constraints of the line decide which features need which, and the order they load in.
 - Features extend each other only through their contracts, which are checked before anything runs.
 - A product selects features from the line and pins a version of each. The model must allow the selection.
-- At boot, the framework builds one Flask app from that selection.
+- At boot, the framework builds one app from that selection.
 - The app runs in development containers or in a production image.
 - A release publishes a feature or a product, and a server that follows the `stable` channel deploys the product.
 
@@ -145,6 +145,6 @@ Both use the same `pyproject.toml`.
 | | Development | Production |
 |---|---|---|
 | Features | Working copies and snapshots from the cache | Pinned releases, installed from PyPI or their tag |
-| Server | Flask's development server | gunicorn, inside the image |
+| Server | A development server | gunicorn, inside the image |
 | Containers | The dev stack, with each feature's services | The deploy bundle `deploy/` and the image |
 | Delivery | Nothing leaves your machine | A release, and servers that follow `stable` |

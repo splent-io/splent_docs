@@ -23,7 +23,7 @@ The infrastructure layer is the containers the product runs in, a development st
 
 [`product:derive --dev`](/cli/product/derive) builds and starts these containers.
 
-- The web container, with your editable features mounted and Flask's development server.
+- The web container, with your editable features mounted and a development server.
 - The database.
 - A stack for each feature that ships a server.
 

@@ -34,7 +34,7 @@ splent feature:test notes
   <rect x="312" y="20" width="136" height="110" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.45"/>
   <text x="380" y="46" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg-strong)">Functional</text>
   <text x="380" y="68" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">functional/</text>
-  <text x="380" y="92" text-anchor="middle" font-size="11" fill="var(--fg-muted)">the Flask test client</text>
+  <text x="380" y="92" text-anchor="middle" font-size="11" fill="var(--fg-muted)">the test client</text>
   <text x="380" y="108" text-anchor="middle" font-size="11" fill="var(--fg-muted)">HTTP, full stack</text>
 
   <rect x="458" y="20" width="136" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>

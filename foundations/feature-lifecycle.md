@@ -20,7 +20,7 @@ A feature goes through states, from code on disk to a running part of your app. 
 | Configuration | declared | `pyproject.toml` and symlinks | `feature:add`, `feature:attach`, `product:resolve` |
 | Environment | installed | The Python environment, pip | `00_install_features.sh` |
 | Persistence | migrated | The database schema (Alembic) | `db:upgrade`, `db:reset` |
-| Runtime | active, disabled | The Flask app, its blueprints | `FeatureManager.register_features()` |
+| Runtime | active, disabled | The app and its routes | `FeatureManager.register_features()` |
 
 - [States](/foundations/feature-lifecycle/states), what each state means and how to reach it
 - [State guards](/foundations/feature-lifecycle/state-guards), blocked operations and automatic transitions

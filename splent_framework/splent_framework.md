@@ -17,7 +17,7 @@ nav_order: 5
 
 ---
 
-`splent_framework` is the library every SPLENT product runs on. It builds one Flask app out of your product's features, and gives them what every web app needs, such as configuration, a database, templates, menus, storage and background tasks.
+`splent_framework` is the library every SPLENT product runs on. It builds one app out of your product's features, and gives them what every web app needs, such as configuration, a database, templates, menus, storage and background tasks.
 
 Your product starts the app with one call.
 

@@ -20,7 +20,7 @@ From feature model to production.
 
 ## What is SPLENT
 
-**SPLENT** (**S**oftware **P**roduct **L**ine **En**gineering **T**oolkit) builds families of Flask applications in Python. You pick features from a variability model, derive a running product with one command and release it.
+**SPLENT** (**S**oftware **P**roduct **L**ine **En**gineering **T**oolkit) builds families of web applications in Python. You pick features from a variability model, derive a running product with one command and release it.
 
 Each feature is a versioned Python package with its routes, models, migrations, templates and tests. The products of a line share the same released features, so a fix to one reaches every product that uses it.
 
@@ -129,7 +129,7 @@ The [Tutorials](/tutorials) go through these commands. See also [Build, deploy a
 
 | Piece | What it is |
 |-------|------------|
-| [SPLENT Framework](/framework) | The runtime that builds a Flask application from the features |
+| [SPLENT Framework](/framework) | The runtime that builds the application from the features |
 | [SPLENT CLI](/cli) | The commands that create, configure, derive, test, release and deploy |
 | [SPLENT Marketplace](/marketplace) | Where features and product lines are published and found, with a configurator for each line |
 | [Product lines](/foundations/sources-of-truth/uvl) | UVL models published on UVLHub, each version with its DOI |
