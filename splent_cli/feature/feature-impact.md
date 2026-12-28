@@ -113,6 +113,21 @@ splent feature:impact session_filesystem --products --to v1.3.1
 
 A test that fails once and passes when run again is named, but does not count.
 
+### When the version changes the framework
+{: #framework-moved }
+
+If the version needs a newer framework than the product pins, the line below the product says it.
+
+```
+  team_wiki               v1.2.0  pass               pass     pass        FAIL   broken
+    auth test_login_throttle.py::test_the_wait_is_within_the_window and 2 more
+    ⚠ splent_framework moved from 1.18.2 to 1.38.0, splent_feature_session_filesystem 1.3.1 needs >=1.30.0
+```
+
+What fails there may come from the framework and not from the feature. Move the product to that framework first and run the command again.
+
+### Exit code, logs and time
+
 It exits 0 when every product is `safe`, and 1 otherwise. The full output is in `.splent_cache/impact/<feature>/<date>/`.
 
 Each product takes from one to several minutes and about 3 GB of memory. Try one first with `--product`, or one kind of test with `--level`.

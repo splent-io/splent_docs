@@ -54,6 +54,21 @@ splent feature:pip-install
 
 ---
 
+## When a feature changes the framework
+{: #framework-moved }
+
+A feature can need a newer framework than the one your product pins. The newer one is then installed for every feature, and the command says so.
+
+```
+  ⚠ splent_framework moved from 1.35.0 to 1.38.0.
+      splent_feature_mail 1.9.0 needs >=1.36.0
+    Every feature now runs on it, not only the one that asked for it. Test the product with 1.38.0 and pin that in [tool.splent.runtime], or pin releases that work with 1.35.0.
+```
+
+It is a warning, so the install still exits 0. The same goes for `splent_cli`.
+
+---
+
 ## Falling back to the git tag
 
 When PyPI has no such package or version, it installs `git+https://<forge>/<namespace>/<name>.git@<tag>`, with the namespace as written and then with `-` for `_`. This covers private features and those PyPI [does not serve yet](/cli/release#pypi-new-project-limits).
@@ -82,6 +97,7 @@ When the run fails, PyPI cannot be asked or a tag is not found, the features are
 |---------|------|------------|
 | `FAIL <spec>: ...` | 1 | Read pip's last line, printed after it |
 | `... and its git tag <tag> could not be installed either` | 1 | Check the tag exists and your token can read the repository |
+| `splent_framework moved from <a> to <b>` | 0 | [Pin the new framework, or an older release of the feature](#framework-moved) |
 | `Installed without a version, so pip chose what PyPI serves` | 0 | Pin the entries it lists |
 
 - It needs a selected product (`SPLENT_APP`), and features released with [`feature:release`](/cli/feature/release).
