@@ -111,6 +111,7 @@ The factory runs the same [steps](/framework/application-initialization#the-star
 | Style the public site with a theme or a skin | [Theme system](/framework/theme-system) |
 | Translate your feature | [Internationalization (i18n)](/framework/i18n) |
 | Open a screen to some roles only | [Access control](/framework/access-control) |
+| Guard several screens at once, or run code around a screen | [Middleware and groups](/framework/middleware) |
 | Add an entry to a menu, or a page to a shell | [Menus and shells](/framework/menus-and-shells) |
 | Record who did what, or report a degraded service | [Audit and reports](/framework/audit-and-reports) |
 | Run work outside the request | [Background tasks](/framework/tasks) |
@@ -161,7 +162,7 @@ splent_framework/
 │   ├── mapper_guard.py            models of features the app does not load
 │   └── db_manager.py              MigrateManager, an alias of MigrationManager
 ├── blueprints/
-│   └── base_blueprint.py          create_blueprint, BaseBlueprint
+│   └── base_blueprint.py          create_blueprint, BaseBlueprint, its group()
 ├── repositories/
 │   └── BaseRepository.py          BaseRepository[T]
 ├── services/
@@ -266,6 +267,8 @@ splent_framework/
 │   └── __init__.py                empty_state
 ├── icons/
 │   └── __init__.py                icon, register_icon_set
+├── middleware/
+│   └── __init__.py                middleware, the decorator that makes one
 ├── migrations/
 │   └── feature_env.py             run_feature_migrations (called from every feature's env.py)
 ├── utils/

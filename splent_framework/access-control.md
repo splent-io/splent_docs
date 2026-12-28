@@ -33,6 +33,8 @@ def admin_notes():
 
 Put `role_required` under the route. It asks for a login too, so it replaces `login_required`.
 
+For several screens under one path, put it on a [group](/framework/middleware#groups).
+
 <figure class="splent-figure">
 <svg viewBox="0 28 760 264" role="img" aria-labelledby="ac-fig-title">
   <title id="ac-fig-title">How role_required decides whether a request reaches the view</title>

@@ -300,7 +300,7 @@ It needs a selected product (`SPLENT_APP`). A dry run, a write and an up-to-date
 | Field | Source |
 |-------|--------|
 | `archetype` | `full` with models or migrations, `light` with routes, `service` with services, else `config` |
-| `provides.routes` | `@<bp>.route(...)` in `routes.py` |
+| `provides.routes` | `@<bp>.route(...)`, `.get(...)` and `.post(...)` in `routes.py`, with the path of their [group](/framework/middleware#groups) |
 | `provides.blueprints` | `BaseBlueprint(...)`, `Blueprint(...)` or `create_blueprint(...)` assigned in `__init__.py` |
 | `provides.models` | `class <Name>(db.Model)` in `models.py` |
 | `provides.commands` | `@click.command("name")` in `commands.py` |
