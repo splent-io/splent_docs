@@ -182,6 +182,8 @@ def init_feature(app):
 
 The product's start runs [`splent storage:migrate`](/cli/database/storage-migrate) after the database migrations. It moves every entry of the old folder into the feature's private folder, once. Nothing is overwritten. A file that is already in the target stays where it was and is reported.
 
+Files on a volume never move to a storage that is not on one. The start [stops and names the missing volume](/cli/database/storage-migrate).
+
 To see what would move without moving anything, run `splent storage:migrate --dry-run`.
 
 ```python

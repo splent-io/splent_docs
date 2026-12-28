@@ -27,4 +27,20 @@ A feature names the places its files may be with `register_storage_move` in its 
 
 A file that is already in the feature's folder is never overwritten. That feature's line ends with `, N already in its folder`. A second run finds nothing to move and prints only the closing line.
 
+In a container, the storage must be on a volume when the old files are. Otherwise the command stops before moving anything, and so does the product's start.
+
+```
+splent_framework.storage.StorageNotKept: The files in /workspace/my_app/src/my_app/static/uploads are on a volume, and the storage, /workspace/my_app/storage, is not. Moved there, they would be lost with this container. Nothing was moved. Mount a volume at /workspace/my_app/storage and start again.
+```
+
+Add the volume to the `web` service of `docker/docker-compose.prod.yml`, run [`splent product:build`](/cli/product/build) and start again.
+
+```yaml
+    volumes:
+      - my_app_web_deploy_storage:${SPLENT_STORAGE_DIR:-/workspace/my_app/storage}
+
+volumes:
+  my_app_web_deploy_storage:
+```
+
 It needs a selected product (`SPLENT_APP`).
