@@ -10,32 +10,21 @@ nav_order: 0
 # Refine, extend or compose
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
+Your feature can change another feature, the base, in three ways. Pick the first that works, since each one ties your feature closer to the base and leaves less room for others.
 
-Your feature can change another feature in three ways. Compose works through what the other feature already offers, extend adds data or URLs to it, and refine replaces part of it. Pick the first that works, since each step down ties your feature closer to the other and leaves less room for a third.
-
-```python
-# hooks.py of your feature, composing with shop
-from splent_framework.hooks.template_hooks import register_template_hook
-
-register_template_hook("shop.detail.before_meta", collection_badge)
-```
-
-This fills a slot the base opens. It needs no declaration, and any number of features can do the same.
-
----
-
-## Choosing one
-{: #the-rule }
+| Outcome | Declared in | What it may do | Several at once |
+|---------|-------------|----------------|-----------------|
+| **Compose** | Only the UVL dependency (`b => a`) | Fill the base's slots, call its services, listen to its signals, link to its routes | Yes, without limit |
+| **Extend** | `refines` and `extends` | Add columns and methods to a base model, add routes to its blueprint | Yes, if no two add the same name or URL |
+| **Refine** | `refines` and `overrides` | Replace a template, a service or the base's callbacks in a slot | No, one refiner per target |
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 580" role="img" aria-labelledby="rec-fig1-title rec-fig1-desc">
@@ -106,28 +95,30 @@ This fills a slot the base opens. It needs no declaration, and any number of fea
   <text x="210" y="528" text-anchor="middle" font-size="12" fill="var(--fg-muted)">Replaces a template, service or hook of the base.</text>
   <text x="210" y="544" text-anchor="middle" font-size="12" fill="var(--fg-muted)">One refiner per target, so keep it rare.</text>
 </svg>
-<figcaption>Ask the three questions in order and stop at the first yes. A feature may land on more than one box, as <code>collections</code> composes and extends at once.</figcaption>
 </figure>
 
-| Outcome | Declared in | What it may do | Several at once |
-|---------|-------------|----------------|-----------------|
-| **Compose** | Only the UVL dependency (`b => a`) | Fill the base's slots, call its services, listen to its signals, link to its routes | Yes, without limit |
-| **Extend** | `refines` and `extends` | Add columns and methods to a base model, add routes to its blueprint | Yes, if no two add the same name or URL |
-| **Refine** | `refines` and `overrides` | Replace a template, a service or the base's callbacks in a slot | No, one refiner per target |
-
 Extend and refine both make your feature a refiner of the base, declared in `[tool.splent.refinement]`. A refiner loads after its base and is checked against the base's [extension points](/foundations/extensibility/extension-points).
-
----
 
 ## Composing with a feature
 {: #compose }
 
-Composition is the default. Your feature keeps its own models, routes and templates, and reaches the other one only through what it publishes.
+Your feature keeps its own models, routes and templates, and reaches the other one through what it publishes.
 
-- **Hook slots.** Register a callback with `register_template_hook`. Hooks add up. See [Template hooks](/foundations/extensibility/template-hooks).
-- **Services.** `service_proxy("ShopService")` gives you the base's service, refined or not.
-- **Signals.** `connect_signal` reacts to what the base emits, without the base knowing who listens.
-- **Registries.** A base keeps a registry module and your feature fills it from `init_feature`.
+```python
+# hooks.py of your feature, composing with shop
+from splent_framework.hooks.template_hooks import register_template_hook
+
+register_template_hook("shop.detail.before_meta", collection_badge)
+```
+
+| Through | Use |
+|---------|-----|
+| [Hook slots](/foundations/extensibility/template-hooks) | `register_template_hook`. Any number of features can fill a slot |
+| Services | `service_proxy("ShopService")` gives you the base's service, refined or not |
+| [Signals](/foundations/feature-lifecycle/signals) | `connect_signal` reacts to what the base emits |
+| Registries | A base keeps a registry module and your feature fills it from `init_feature` |
+
+Wrap the import in `try` when the other feature is optional.
 
 ```python
 import importlib
@@ -140,7 +131,7 @@ def init_feature(app):
     slots.register_kpi("notes", _l("Notes"), count, home=True)
 ```
 
-Wrap the import in `try` when the other feature is optional. The contract then lists it under `features_optional`, and the model needs no constraint between the two.
+The contract then lists it under `features_optional`, and the model needs no constraint between the two.
 
 ---
 
@@ -168,32 +159,25 @@ Several refiners can extend one base, as long as no two add the same attribute o
 
 Refine only when something the base does has to be replaced, and the base cannot offer a slot or a setting instead.
 
-- `overrides.templates` replaces a template with your copy.
-- `overrides.services` replaces a service with a class merged from yours and the base's.
-- `overrides.hooks` swaps the base's own callbacks in a slot for yours.
+| Declare | To replace |
+|---------|------------|
+| `overrides.templates` | A template, with your copy |
+| `overrides.services` | A service, with a class merged from yours and the base's |
+| `overrides.hooks` | The base's own callbacks in a slot, with yours |
 
-An override is exclusive. Two refiners claiming the same target collide, so keep it in one of them, or declare them incompatible with a UVL constraint such as `!(collections & sales)`.
+Two refiners claiming the same target collide, so keep it in one of them, or declare them incompatible with a UVL constraint such as `!(collections & sales)`. Declare only what you replace.
+
+A refiner refines a base that refines nothing. Chains are refused at boot, by [`product:validate`](/cli/product/validate) and by the [`feature:refine`](/cli/feature/refine) wizard. [Validation](/foundations/extensibility/validation#collisions-between-refiners) lists every rule.
 
 {: .warning }
-> A template override costs upkeep. Your copy must follow every change the base makes, and it hides every slot the base opens there. Ask the base for a slot first. A slot serves every later feature, and an override serves only yours.
-
----
-
-## Keeping refinement shallow
-{: #keep-refinement-shallow }
-
-- **One level.** A refiner refines a base that refines nothing. Chains are refused at boot, by `product:validate` and by the `feature:refine` wizard.
-- **Few targets.** Declare only what you replace. Each override is a claim no other refiner can make.
-- **Additive first.** A column, a route or a filled slot leaves room for the next feature.
-
-The same rules run in [`feature:refine`](/cli/feature/refine), in [`product:validate`](/cli/product/validate) and at boot. [Validation](/foundations/extensibility/validation#collisions-between-refiners) lists them.
+> Your copy of a template must follow every change the base makes, and it hides every slot the base opens there. Ask the base for a slot first.
 
 ---
 
 ## A full example
 {: #worked-example-of-shop-and-collections }
 
-`collections` groups the items of a shop into collections. Asked in order, the three questions sort it out.
+`collections` groups the items of a shop into collections.
 
 1. **Can it work through what `shop` offers?** Its own model, archive and admin screens need nothing from `shop`, so they compose. So does what it shows on the shop pages, through the slots `shop` opens.
 2. **Does it need the data of `shop`?** Yes. An item must know its collection, so `collections` extends `Item` with `collection_id`.
@@ -205,13 +189,3 @@ The same rules run in [`feature:refine`](/cli/feature/refine), in [`product:vali
 | `shop/detail.html` | `shop.detail.before_meta` | The item's collection |
 | `shop/admin/list.html` | `shop.admin.list.actions`, `shop.admin.list.item_meta` | Buttons to its screens, and each item's collection |
 | `shop/admin/form.html` | `shop.admin.form.fields` | The collection selector |
-
-`collections` claims no template of `shop`, so another feature can use the same slots, and a change to the shop templates needs nothing from `collections`.
-
----
-
-## See also
-
-- [Refinement](/foundations/extensibility/refinement), declaring and writing a refiner
-- [Template hooks](/foundations/extensibility/template-hooks), slots and hook replacement
-- [Validation](/foundations/extensibility/validation), the rules and where they run

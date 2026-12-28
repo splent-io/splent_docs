@@ -18,9 +18,7 @@ nav_order: 4
 
 ---
 
-## Introduction
-
-`env:tokens` prints how to get the forge and PyPI tokens you need to release and to run the checks. It prints one section for the default host and one for every other host a feature of the selected product comes from, each with its own variables, scopes and token page. It takes no options.
+`env:tokens` prints how to get the forge and PyPI tokens you need to release and to run the checks. There is one section for the default host and one for every other host a feature of the selected product comes from.
 
 ```bash
 splent env:tokens
@@ -68,14 +66,14 @@ splent env:tokens
     TWINE_PASSWORD=pypi-xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-The GitHub section shows up here because the product takes a feature from github.com. Put the tokens in the workspace `.env`, then run `splent check:forge` and `splent check:pypi`.
+Put the tokens in the workspace `.env`, then test them with [`check:forge`](/cli/check/github) and [`check:pypi`](/cli/check/pypi).
 
 ---
 
 ## The forge token
 {: #the-forge-token }
 
-Every release and every clone of a private repository use it. Set `SPLENT_FORGE_USER` too, since [`check:forge`](/cli/check/github) compares it with the token's owner. git gets the token as a header, never in a URL, which needs git 2.31 or later.
+Every release and every clone of a private repository use it. Set `SPLENT_FORGE_USER` too, since `check:forge` compares it with the token's owner. git gets the token as a header, never in a URL, which needs git 2.31 or later.
 
 ### Another Forgejo or Gitea
 
@@ -103,11 +101,13 @@ GITHUB_USER=your-username
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Create a classic token with the `repo` and `write:packages` scopes. Product images go to ghcr.io. On any forge the CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first, then `GITHUB_TOKEN` and `GITHUB_USER`, unless the product also uses github.com, where those two belong to GitHub.
+Create a classic token with the `repo` and `write:packages` scopes. Product images go to ghcr.io.
+
+On any forge the CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first, then `GITHUB_TOKEN` and `GITHUB_USER`. When the product also uses github.com, those two belong to GitHub only.
 
 ### Features from several forges
 
-A product can take features from more than one host, as [Features from any forge](/foundations/feature-sources) explains. The variables above cover the default forge. Every other host reads its own token, named after it.
+The variables above cover the default forge. Every other host a product takes [features from](/foundations/feature-sources) reads its own token, named after it.
 
 ```
 SPLENT_TOKEN_github_com=ghp_xxxxxxxxxxxxxxxxxxxxxxxx
@@ -121,16 +121,16 @@ SPLENT_TOKEN_gitlab_com=glpat-xxxxxxxxxxxxxxxxxxxx
 
 ## The PyPI token
 
-With a token the username is always `__token__`. The CLI uses it whatever `TWINE_USERNAME` says, so you can leave it out. `PYPI_USERNAME` and `PYPI_PASSWORD` work too. A project-scoped token uploads only that project, so creating a new project needs an account-wide token and counts against PyPI's [new-project limits](/cli/release#pypi-new-project-limits).
+With a token the username is always `__token__`, so you can leave `TWINE_USERNAME` out. `PYPI_USERNAME` and `PYPI_PASSWORD` work too. A project-scoped token uploads only that project. Creating a new project needs an account-wide token and counts against PyPI's [new-project limits](/cli/release#pypi-new-project-limits).
 
 ---
 
 ## Reloading after an edit
 {: #reloading-after-an-edit }
 
-The CLI reads `.env` on every run, but a variable your shell exports wins. `make cli` exports `.env` when you enter the container, so after you change a value there, by hand or with [`env:set`](/cli/env/set), run `source .env` or open a new `make cli`. On the host, saving the file is enough.
+A variable your shell exports wins over `.env`, and `make cli` exports `.env` when you enter the container. After you change a value there, by hand or with [`env:set`](/cli/env/set), run `source .env` or open a new `make cli`. On the host, saving the file is enough.
 
-[`env:list`](/cli/env/list) marks a stale export with `≠` and shows the value the shell has.
+[`env:list`](/cli/env/list) marks a stale export with `≠`.
 
 ---
 
@@ -141,10 +141,3 @@ The CLI reads `.env` on every run, but a variable your shell exports wins. `make
 | The marketplace token | [`splent login`](/cli/marketplace/login), never `.env`. Only [`spl:publish`](/cli/spl/publish) needs it |
 | A UVLHub API key | None. The marketplace holds one for everybody, so you never generate your own |
 | `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | `.env`, when a product lists `dockerhub` among its [registries](/cli/product/release#image-registries) |
-
----
-
-## See also
-
-- [`check:forge`](/cli/check/github) checks the token of every host.
-- [`check:pypi`](/cli/check/pypi) checks the PyPI credentials.

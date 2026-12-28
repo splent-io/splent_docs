@@ -10,9 +10,15 @@ nav_order: 5
 # feature:info
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:info` shows a feature's contract card without cloning it. Use it to see what a feature provides and needs before you install it.
+1. TOC
+{:toc}
+
+---
+
+`feature:info` shows what a feature provides and needs, without cloning it.
 
 ```bash
 splent feature:info notes
@@ -33,6 +39,7 @@ splent feature:info notes
   used by       notes_tags, reports
 
   pypi          published (latest 1.4.0)
+  origin        git.splent.io/splent-io/splent_feature_notes
   repo          https://git.splent.io/splent-io/splent_feature_notes
 
   source: cache
@@ -40,37 +47,14 @@ splent feature:info notes
   install with: splent feature:install splent-io/splent_feature_notes
 ```
 
-It lists what the feature provides, what it requires, with `✔` or `✗ missing` for your selected product, and who uses it. When your product already has the feature, the header says `● installed`.
-
----
-
-## Naming the feature
-
-```bash
-splent feature:info notes
-splent feature:info splent_feature_notes
-splent feature:info splent-io/splent_feature_notes
-```
-
-A short name, the package name or `org/repo` all work, with the organisation spelt `splent-io` or `splent_io`.
+`✔` and `✗ missing` say whether your selected product has each requirement. When it already has the feature, the header says `● installed`.
 
 ---
 
 ## Where the data comes from
 
-The card comes from the marketplace index, `.splent_cache/marketplace/index.json`, or from `SPLENT_INDEX_URL` when there is no local copy. `--refresh` fetches `SPLENT_INDEX_URL` again first.
-
-When the index does not list the feature, it reads the feature's `pyproject.toml` on the forge at its latest tag, under `SPLENT_DEFAULT_ORG` or `splent-io` for a bare name. The card then ends with `source: <forge host> (live)`.
-
----
-
-## Getting the raw entry
-
-```bash
-splent feature:info notes --json
-```
-
-`--json` prints the whole index entry, ready for `jq` or a script.
+1. The marketplace index, `.splent_cache/marketplace/index.json`, or `SPLENT_INDEX_URL` when there is no local copy.
+2. When the index does not list the feature, its `pyproject.toml` on the forge at the latest tag. The card then ends with `source: <forge host> (live)`.
 
 ---
 
@@ -78,15 +62,10 @@ splent feature:info notes --json
 
 | Argument or option | Description |
 |--------------------|-------------|
-| `FEATURE_REF` | A short name, the package name or `org/repo` |
+| `FEATURE_REF` | `notes`, `splent_feature_notes` or `splent-io/splent_feature_notes`. On the forge, a name without organization is looked up under `SPLENT_DEFAULT_ORG`, or `splent-io` |
 | `--refresh` | Fetch the index from `SPLENT_INDEX_URL` again |
-| `--json` | Print the raw entry as JSON |
+| `--json` | Print the whole index entry as JSON |
 
-It exits 1 with `Feature '<name>' not found.` when neither the index nor the forge has it. Check the name and organisation, or build an index with [`marketplace:index`](/cli/marketplace/index).
+It exits 1 with `Feature '<name>' not found.` when neither the index nor the forge has it. Check the name and organization, or build an index with [`marketplace:index`](/cli/marketplace/index).
 
----
-
-## See also
-
-- [`marketplace:search`](/cli/marketplace/search) finds features to look at.
-- [`feature:install`](/cli/feature/install) installs one.
+To find features, use [`marketplace:search`](/cli/marketplace/search).

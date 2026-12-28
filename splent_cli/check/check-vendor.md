@@ -18,9 +18,7 @@ nav_order: 12
 
 ---
 
-## Introduction
-
-`check:vendor` finds Keenthemes code, the Metronic theme and its icons, in your selected product and in the features it declares. Metronic's licence does not allow redistributing it, so no product of the line and no feature may carry it. A feature written against it also breaks once the product that ships Metronic's files drops them.
+`check:vendor` finds Keenthemes code, the Metronic theme and its icons, in your selected product and its features. Metronic's licence does not allow redistributing it, so no product or feature may carry it.
 
 ```bash
 splent check:vendor
@@ -40,63 +38,42 @@ splent check:vendor
     Replace it with Bootstrap, feather icons or code of your own. In a feature, that takes a release the product then pins.
 ```
 
-Each line gives the file, its first match, the patterns found and how many. It exits 1 when anything is found. With nothing found it ends with `✅ No Keenthemes code in <product> or its <n> features`.
-
----
-
-## Reporting without failing
-
-```bash
-splent check:vendor --warn
-```
-
-Use it while a product moves off Keenthemes. It reports the same files, marked `⚠️` instead of `✗`, and exits 0.
-
----
-
-## Listing every file
-
-```bash
-splent check:vendor --all
-```
-
-Without `--all` each place lists ten files and counts the rest, as `… and <n> more files (--all lists them)`.
+Each line gives the file, its first match, the patterns found and how many. It exits 1 when anything is found, else it ends with `✅ No Keenthemes code in <product> or its <n> features`.
 
 ---
 
 ## Running it in CI
 
-The validate job of `splent-validate.yml` runs `splent check:vendor`, without `--warn`, after it resolves the features of both environments (see [Continuous integration](/foundations/continuous-delivery#continuous-integration)).
-
-To add the step to an existing workflow, write it again with [`product:sync-template --ci`](/cli/product/sync-template#continuous-integration) once `splent check:vendor` passes, since the job fails until the last file is gone.
+The validate job of `splent-validate.yml` runs `splent check:vendor` and fails until the last file is gone. Once it passes, add the step to an existing workflow with [`product:sync-template --ci`](/cli/product/sync-template#continuous-integration).
 
 ---
 
 ## Reference
 
+It needs a selected product (`SPLENT_APP`).
+
 | Option | Description |
 |--------|-------------|
-| `--warn` | Report and exit 0 |
-| `--all` | List every file found |
+| `--warn` | Report the same files, marked `⚠️`, and exit 0. For a product that is still moving off Keenthemes |
+| `--all` | List every file found. Without it each place lists ten and counts the rest |
 
 ### What it looks for
 
 | Pattern | What it is |
 |---------|------------|
-| `KTUtil`, `KTComponents`, `KTApp`, `KTMenu`, `KTStepper` | The globals Metronic's JavaScript defines, at the start of a word |
+| `KTUtil`, `KTComponents`, `KTApp`, `KTMenu`, `KTStepper` | The globals of Metronic's JavaScript, at the start of a word |
 | `ki-duotone`, `ki-outline`, `ki-solid` | The classes of Keenicons, its icon font |
 | `data-kt-` | Its data attributes |
 | `keenthemes`, `Metronic` | The names in any case, `Metronic` as a whole word |
-
-Duotune, Keenthemes' SVG icon set, carries no mark of its own, so a file whose path names `duotune`, `keenicons`, `keenthemes` or `metronic` is reported as `duotune in its path`.
+| `duotune`, `keenicons`, `keenthemes` or `metronic` in the file's path | Files with no mark inside, such as the Duotune SVG icons. Reported as `duotune in its path` |
 
 ### Where it looks
 
 | Place | What is searched |
 |-------|------------------|
 | The product | Its whole tree, except `features/`, `instance/` and `uploads/` |
-| Each feature in `features`, `features_dev` and `features_prod` | The `src/` of the copy the product runs, the release it pins or the working copy of an editable one |
+| Each feature in `features`, `features_dev` and `features_prod` | The `src/` of the copy the product runs, pinned or editable |
 
-Everywhere it leaves out `tests/`, `node_modules/`, `__pycache__/`, hidden folders such as `.git`, and binary files. A feature with no local copy is not searched, and the output says so with `ℹ️  Not searched, no local copy: <features>`. Run [`splent product:resolve`](/cli/product/resolve) first so each feature has one.
+It leaves out `tests/`, `node_modules/`, `__pycache__/`, hidden folders and binary files.
 
-It needs a selected product (`SPLENT_APP`).
+A feature with no local copy is not searched, and the output says so with `ℹ️  Not searched, no local copy: <features>`. Run [`splent product:resolve`](/cli/product/resolve) first.

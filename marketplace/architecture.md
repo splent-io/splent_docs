@@ -9,8 +9,6 @@ nav_order: 5
 # Architecture
 {: .no_toc }
 
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -19,15 +17,11 @@ nav_order: 5
 
 ---
 
-## Introduction
-
-The marketplace reads one static document, `index.json`, built from the features' contracts and the product lines' models. This page explains how the index is shaped, built and read, for contributors to the marketplace itself.
+For contributors to the marketplace. It reads one static document, `index.json`, built from the features' contracts and the product lines' models. One command builds it, in CI or on your machine.
 
 ```bash
 splent marketplace:index --registry registry.toml --output index.json
 ```
-
-That one command builds it, in CI or on your machine.
 
 ---
 
@@ -47,11 +41,11 @@ That one command builds it, in CI or on your machine.
 }
 ```
 
-`sources` records what the build read. `workspace` is true for a `--local` build, and `marketplace` is `null` then.
+`sources` records what the build read. In a `--local` build `workspace` is true and `marketplace` is `null`.
 
 ### `features`
 
-One entry per feature, keyed by `id` (`org/repo`). Each is the full contract at the latest released tag, plus what only the indexer can compute.
+One entry per feature, keyed by `id` (`org/repo`), with its contract at the latest released tag and what the indexer computes.
 
 | Group | Fields |
 |-------|--------|
@@ -63,7 +57,7 @@ One entry per feature, keyed by `id` (`org/repo`). Each is the full contract at 
 | Tooling | `cli_version`, `requires_python`, `dependencies` |
 | Computed | `used_by`, `pypi` (`published`, `latest`, `has_current`), `repository` (`url`, `description`, `pushed_at`, `stars`, `private`) |
 
-`ref` leaves the host out only for SPLENT's own forge, the way Terraform writes `hashicorp/aws` for its public registry and the full address for any other. A feature on another host keeps it.
+`ref` leaves the host out only for SPLENT's own forge.
 
 ```json
 {"id": "acme/splent_feature_notes", "host": "github.com",
@@ -82,17 +76,33 @@ Indexes built before `host` existed called `source` `"github"` and the repositor
 ]
 ```
 
-`default` is the value as an env file holds it. `required` is true for a `<SET>` value. `help` is the comment block above the key, or the comment after its value. `requires.env_vars` is something else, the variables the code reads.
+| Field | Holds |
+|-------|-------|
+| `default` | The value as an env file holds it |
+| `required` | True for a `<SET>` value |
+| `help` | The comment block above the key, or the comment after its value |
+
+The variables the code reads are in `requires.env_vars`.
 
 ### `spls`
 
-One entry per product line, with `name`, `description`, the `uvl` pin (`mirror`, `doi`, `concept_doi`, `version`, `file`) and the parsed model, so consumers never need a UVL parser. `model.features` holds each feature's presence, org, package and group, `model.alternative_groups` the groups, and `model.constraints` the implications as `[a, b]` pairs.
+One entry per product line, with the model already parsed, so a consumer needs no UVL parser.
 
-A feature's `presence` is `mandatory` when every product of the line has it, as the solver reads the model, and `optional` otherwise. Each group says whether it is `required`, which is true when its owner is in every product. `model.uvl` carries the UVL text itself, for a configurator that solves the model with its own solver, and `model.parameters` the default of every parameter node. A model the solver cannot read keeps the structural reading and `marketplace:index` warns about it.
+| Field | Holds |
+|-------|-------|
+| `name`, `description` | The line |
+| `uvl` | The pin (`mirror`, `doi`, `concept_doi`, `version`, `file`) |
+| `model.features` | Each feature's `presence`, org, package and group. `presence` is `mandatory` when every product of the line has it, as the solver reads the model, and `optional` otherwise |
+| `model.alternative_groups` | The groups. `required` is true when the group's owner is in every product |
+| `model.constraints` | The implications, as `[a, b]` pairs |
+| `model.parameters` | The default of every parameter node |
+| `model.uvl` | The UVL text, for a configurator with its own solver |
+
+When the solver cannot read a model, the entry keeps the structural reading and `marketplace:index` warns about it.
 
 ### `collisions`
 
-Features that provide the same route, service or model. Two of them can coexist in a line only behind an `alternative` group, and the feature sheet and the configurator say so.
+Features that provide the same route, service or model. Two of them can coexist in a line only behind an `alternative` group.
 
 ---
 
@@ -142,10 +152,9 @@ Features that provide the same route, service or model. Two of them can coexist 
   <text x="370" y="242" text-anchor="middle" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">index.json</text>
   <text x="370" y="262" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">committed back, served raw</text>
 </svg>
-<figcaption>Any of three triggers runs one command. It reads its sources without a token, and committing <code>index.json</code> is its only write.</figcaption>
 </figure>
 
-The published index lives in [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index), with `registry.toml` (the sources), a Forgejo workflow and the `index.json` it commits back. Only the recipe is written by hand.
+[`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index) holds `registry.toml` (the sources), a Forgejo workflow and the `index.json` it commits back.
 
 | Step | What happens |
 |------|--------------|
@@ -168,14 +177,16 @@ The options are at [`marketplace:index`](/cli/marketplace/index).
 | Marketplace web feature | A 60 second memory cache (`SPLENT_INDEX_TTL_SECONDS`), then the newer of the workspace cache and `SPLENT_INDEX_URL` by `generated_at`, then the last stale copy |
 | Configurator feature | The marketplace feature when installed, else the workspace cache, else `SPLENT_INDEX_URL` |
 
-The CLI is local-first, so a fresh `--local` build shows features not published yet. The web catalog serves whichever copy is newer, so a developer sees their own build and a server follows the published one. Production containers have no workspace cache.
+After a `--local` build, both the CLI and a local marketplace show features you have not published yet. Production containers have no workspace cache, so a server follows the published index.
+
+The catalog search uses a search engine when the marketplace runs with one, with full text and fuzzy matching, and memory otherwise.
 
 ---
 
 ## Dependency kinds
 {: #dependency-kinds }
 
-The contract tells three kinds of dependency apart, inferred from how the code is written.
+The contract generator infers the kind of a dependency from the code.
 
 | Kind | Field | Inferred from | Enforced |
 |------|-------|---------------|----------|
@@ -183,7 +194,6 @@ The contract tells three kinds of dependency apart, inferred from how the code i
 | Soft | `requires.features_optional` | A `service_proxy` or `import_module` inside a tolerant `try`, a signal or slot of another feature | No. The marketplace shows "works better with" |
 | Manual | `requires.features_manual` | Written by the author for what analysis cannot see | Yes, like hard |
 
-Call `service_proxy` bare when your feature needs the service, and wrap it in `try` when it only improves with it. The generator turns that choice into the dependency graph.
+Call `service_proxy` bare when your feature needs the service, and wrap it in `try` when it can do without it.
 
-{: .note }
-> [`check:contracts`](/cli/check/contracts) checks that the contracts and the line's UVL constraints agree. Run it in CI next to `product:validate`.
+[`check:contracts`](/cli/check/contracts) checks that the contracts and the line's UVL constraints agree. Run it in CI next to `product:validate`.

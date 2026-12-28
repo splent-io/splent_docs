@@ -18,9 +18,7 @@ nav_order: 12
 
 ---
 
-## Introduction
-
-`feature:security` lists the lines of a feature that build SQL or HTML from a string, and the template code the Content-Security-Policy blocks. The framework escapes what a template prints and binds what the ORM sends, so these are the only ways left to an SQL injection or an XSS, and no running app can catch them. Run it while you work on a feature. [`product:validate`](/cli/product/validate#phase-8-security) runs the same check on every feature of a product, and [`feature:release`](/cli/feature/release#security) refuses a feature that fails it.
+`feature:security` finds the lines of a feature open to an SQL injection or an XSS, and the template code the Content-Security-Policy blocks.
 
 ```bash
 splent feature:security notes
@@ -38,21 +36,31 @@ splent feature:security notes
   ❌ 2 finding(s) in 1 of 1 feature.
 ```
 
-It exits 0 when there is nothing to fix and 1 when there is.
+| You want to scan | Command |
+|------------------|---------|
+| One feature, or several | `splent feature:security notes profile` |
+| Every editable feature at the workspace root | `splent feature:security` |
+| Every feature of a product | [`splent product:validate`](/cli/product/validate#phase-8-security) |
+
+It exits 0 when there is nothing to fix and 1 when there is. [`feature:release`](/cli/feature/release#security) refuses a feature that fails it.
 
 ---
 
-## Scanning every feature
+## Rules
 
-```bash
-splent feature:security
-```
+{% raw %}
+| Rule | Finding |
+|------|---------|
+| `sql-from-string` | The SQL of `text()`, `execute()`, `exec_driver_sql()` or `literal_column()`, or a string given to `filter()`, `where()`, `order_by()` or `having()`, built with an f-string, `%`, `+` or `format()` from a value that is not a literal |
+| `markup-from-string` | `Markup()` of a string built that way from a value not wrapped in `escape()` |
+| `template-from-string` | `render_template_string()` of a template that is not a literal |
+| `autoescape-off` | `{% autoescape false %}` |
+| `inline-handler` | An event handler attribute, such as `onclick=` or `onsubmit=` |
+| `inline-script` | A `<script>` with code and no `src` or `nonce`. A data block, such as `type="application/json"` or `type="application/ld+json"`, is fine |
+| `javascript-url` | An `href`, `src`, `action` or `formaction` that starts with `javascript:` |
+{% endraw %}
 
-Without a name it scans every editable feature at the workspace root. Name several to scan just those.
-
-```bash
-splent feature:security notes profile
-```
+Literals, module-level constants, a pick from a constant mapping and local names only ever bound to one of those are fine. A parameter passed through as it is is not reported.
 
 ---
 
@@ -71,7 +79,7 @@ db.session.execute(
 Note.query.filter(Note.title == title)
 ```
 
-An order the request names goes through a mapping of the columns it may pick. `contains` searches inside a column with the request's `%` and `_` taken as written.
+To sort by what the request asks, give `sort_by` the columns it may pick. To search inside a column, use `contains`, which takes the request's `%` and `_` as plain characters.
 
 ```python
 from splent_framework.security import contains, sort_by
@@ -95,7 +103,7 @@ db.session.execute(text(f"SELECT COUNT(*) FROM {TABLE}"))
 
 ## Fixing HTML built in Python
 
-Build markup with `Markup(...).format()`, which escapes each value, or wrap each value in `escape()`.
+Use `Markup(...).format()`, which escapes each value, or wrap each value in `escape()`.
 
 ```python
 # Refused
@@ -106,7 +114,7 @@ return Markup('<a href="{}">{}</a>').format(url, name)
 return Markup(f'<a href="{escape(url)}">{escape(name)}</a>')
 ```
 
-A template you render from a string goes in the feature's `templates/` and through `render_template()`.
+Move a template you render from a string to `templates/`, and use `render_template()`.
 
 ---
 
@@ -135,13 +143,13 @@ A `<script>` that must stay inline takes the request's nonce, and data for the p
 ```
 {% endraw %}
 
-Never turn escaping off with `autoescape false`. HTML your code builds is `Markup` in Python, and `| safe` cleans any other string as rich text.
+Never turn escaping off with `autoescape false`. Build HTML as `Markup` in Python. `| safe` cleans any other string as rich text.
 
 ---
 
 ## Marking a reviewed exception
 
-When you have reviewed a line and it is safe, such as a table name your code quotes, say so on that line with the rule's name.
+If you reviewed a line and it is safe, say so on that line with the rule's name. Separate several rules with commas.
 
 {% raw %}
 ```python
@@ -153,7 +161,10 @@ conn.execute(text(f"DROP TABLE {quote(name)}"))  # splent: allow sql-from-string
 ```
 {% endraw %}
 
-In Python the comment holds on any line of the statement, so it stays valid wherever `ruff format` moves it. Of an `if`, `with` or `def` only the first line counts. In a template it holds on its own line, or on the line the tag starts. Several rules go comma separated.
+| In | The comment goes on |
+|----|---------------------|
+| Python | Any line of the statement. Of an `if`, `with` or `def`, only the first |
+| A template | The same line, or the line where the tag starts |
 
 ---
 
@@ -163,25 +174,7 @@ In Python the comment holds on any line of the statement, so it stays valid wher
 |----------|-------------|
 | `FEATURE_IDENTIFIERS` | Short names (`notes`) or package names (`splent_feature_notes`), each optionally under a namespace (`splent-io/notes`) or with `@<version>`. None scans every editable feature at the workspace root |
 
-### Rules
-
-{% raw %}
-| Rule | Finding |
-|------|---------|
-| `sql-from-string` | The SQL of `text()`, `execute()`, `exec_driver_sql()` or `literal_column()`, or a string given to `filter()`, `where()`, `order_by()` or `having()`, built with an f-string, `%`, `+` or `format()` from a value that is not a literal |
-| `markup-from-string` | `Markup()` of a string built that way from a value not wrapped in `escape()` |
-| `template-from-string` | `render_template_string()` of a template that is not a literal |
-| `autoescape-off` | `{% autoescape false %}` |
-| `inline-handler` | An event handler attribute, such as `onclick=` or `onsubmit=` |
-| `inline-script` | A `<script>` with code and no `src` or `nonce`. A data block, such as `type="application/json"` or `type="application/ld+json"`, is fine |
-| `javascript-url` | An `href`, `src`, `action` or `formaction` that starts with `javascript:` |
-{% endraw %}
-
-A literal, a module-level constant, a pick from a constant mapping and a local name only ever bound to one of those are not variable. A plain parameter passed through is not reported, only a string built in the feature.
-
-### What it reads
-
-It reads the copy a name resolves to, the working copy at the workspace root first, then a snapshot in `.splent_cache`. Inside the package it reads every `.py` file and the `.html`, `.j2`, `.xml` and `.svg` files under `templates/`. Tests are left out, and a file that does not parse is left to the linter.
+It reads the working copy at the workspace root first, then a snapshot in `.splent_cache`. In the package it reads every `.py` file, and the `.html`, `.j2`, `.xml` and `.svg` files under `templates/`. Tests, and files that do not parse, are left out.
 
 | Message | Meaning |
 |---------|---------|
@@ -191,6 +184,5 @@ It reads the copy a name resolves to, the working copy at the workspace root fir
 
 ## See also
 
-- [`product:validate`](/cli/product/validate#fixing-a-security-finding) runs this check on every feature of a product.
-- [`feature:release`](/cli/feature/release#security) refuses a feature with findings.
+- [`product:validate`](/cli/product/validate#fixing-a-security-finding) explains how to fix a finding in a product.
 - [`feature:test`](/cli/feature/test) runs the feature's tests.

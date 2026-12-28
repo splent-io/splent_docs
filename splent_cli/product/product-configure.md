@@ -18,9 +18,7 @@ nav_order: 3
 
 ---
 
-## Introduction
-
-`product:configure` walks the feature tree of your product's UVL model with you, and writes the features you choose to `pyproject.toml`. It applies the model's constraints as you answer, so you can only reach a valid selection. It is interactive and has no options.
+`product:configure` asks you which features of the product line your product takes, and writes them to `pyproject.toml`. It applies the constraints of the UVL model as you answer. It is interactive and has no options.
 
 ```bash
 splent product:configure
@@ -63,14 +61,12 @@ splent product:configure
      splent product:resolve
 ```
 
-This example uses the `my_spl` of [UVL feature model](/foundations/sources-of-truth/uvl#format). Run [`product:resolve`](/cli/product/resolve) next to link the features.
+This example uses the `my_spl` of [UVL feature model](/foundations/sources-of-truth/uvl#format). Run [`product:resolve`](/cli/product/resolve) next.
 
 ---
 
-## Answering the questions
+## The questions
 {: #groups }
-
-Each group of the model asks in its own way.
 
 | Group | Meaning | Prompt |
 |-------|---------|--------|
@@ -82,12 +78,10 @@ Each group of the model asks in its own way.
 
 A feature cardinality is shown, but clones are not supported.
 
----
-
-## How constraints follow your answers
+### Constraints
 {: #constraint-propagation }
 
-After every answer, the command applies the model's constraints until nothing changes, and shows what they select or block.
+Each answer can select or block other features.
 
 ```
     Include followers?  (requires: + mailer)  [y/N]: y
@@ -104,14 +98,12 @@ After every answer, the command applies the model's constraints until nothing ch
 | A selected and `A excludes B` blocks B | Selecting `sessions_on_disk` blocks `cache` |
 | B blocked and `A => B` blocks A | A blocked `cache` blocks `sessions_in_cache` |
 
-`A <=> B` works too. A feature an earlier answer selected is not asked again, and a blocked one cannot be selected.
+`A <=> B` works too. You are not asked about a feature that is already selected or blocked.
 
----
-
-## Parameters
+### Parameters
 {: #parameters }
 
-A node with a `param` or `value` attribute stands for a parameter of a feature, or one of its values (see [In the feature model](/foundations/feature-settings#in-the-feature-model)). It is never asked about. After the walk, the nodes your product's values select are selected, as [`product:validate`](/cli/product/validate) does, and the summary shows the value that selected each.
+You are never asked about a node that stands for a parameter of a feature or one of its values (see [In the feature model](/foundations/feature-settings#in-the-feature-model)). Your product's values select them after the last question, and the summary shows which value selected each.
 
 ```
     ✓ notes
@@ -125,18 +117,18 @@ The values come from the product's `[tool.splent.config]`, else each feature's d
 
 ## What it writes
 
-When you apply the configuration, the command checks it with Flamapy's SAT solver. An unsatisfiable configuration is reported and nothing is written.
+It writes `features`, `features_dev` and `features_prod` under `[tool.splent]`, by the `env` each feature's contract declares. The old file is saved as `pyproject.toml.bak`. The links in `<product>/features/` are removed, and `product:resolve` creates them again.
 
-Then it picks a version for each feature (see [Versions](#versions)) and writes `features`, `features_dev` and `features_prod` under `[tool.splent]`, by the `env` each feature's contract declares. The old file is saved as `pyproject.toml.bak`, and the old links in `<product>/features/` are removed so `product:resolve` creates them again.
-
-Only the feature lists change. Comments, blank lines, key order and quote style stay as they were. When the edit cannot be made exactly, nothing is written and the command prints `<path> was left as it was, because <reason>`.
+Only the feature lists change. Comments, blank lines, key order and quote style stay as they were. When the edit cannot be made exactly, nothing is written and the command prints `<path> was left as it was, because <reason>`. An unsatisfiable configuration is reported and not written either.
 
 ### Versions
 {: #versions }
 
+Each feature gets the first version found here.
+
 1. The cache. The last `<package>@<version>` directory in `.splent_cache/features/<org>/`, sorted by name, so `v1.9.0` wins over `v1.10.0`.
-2. PyPI, through `pip index versions <package>`, when the cache has none.
-3. None. A warning, and the feature is written without a version, which `product:build` refuses. Cache or publish the feature and run the command again.
+2. PyPI, through `pip index versions <package>`.
+3. None. It warns and writes the feature without a version, which `product:build` refuses. Cache or publish the feature and run the command again.
 
 ---
 
@@ -146,10 +138,4 @@ Only the feature lists change. Comments, blank lines, key order and quote style 
 - The SPL model in a working copy `splent_spl_<name>/`, in the cache, or reachable by the DOI under `[tool.splent.spl_model]`.
 - Flamapy (`pip install flamapy`).
 
----
-
-## See also
-
-- [`product:validate`](/cli/product/validate) validates an existing configuration.
-- [`product:missing --add`](/cli/product/missing#add) completes a partial one.
-- [`product:derive`](/cli/product/derive) runs the whole derivation.
+To complete a selection without the questions, use [`product:missing --add`](/cli/product/missing#add). To check it, use [`product:validate`](/cli/product/validate).

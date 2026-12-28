@@ -9,11 +9,7 @@ nav_order: 10
 
 # Product Inspection
 
-These commands show you the state of your product. They print its configuration, parameters, routes and signals, validate it against its SPL model, run its tests, and compare its scaffold files with the current templates.
-
----
-
-## Command reference
+These commands show, validate and test your product.
 
 | Command | Description |
 |---------|-------------|

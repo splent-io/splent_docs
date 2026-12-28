@@ -9,24 +9,21 @@ nav_order: 9
 # Features that run a server
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Some features need more than Python. Search needs a search node, and a session backend needs Redis. Such a feature ships a `docker/` directory, and every product that installs it gets its own instance of that stack, so two products of a line run side by side on one machine.
+A feature that needs a server, such as a search node or Redis, ships a `docker/` directory. Every product that installs it gets its own instance, so two products of a line run side by side on one machine.
 
 ```bash
 splent feature:create splent-io/splent_feature_indexer --type service --docker
 ```
 
-The scaffold follows the four rules below and marks every value to fill in with `CHANGEME`.
+The scaffold follows the rules below and marks every value to fill in with `CHANGEME`.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 250" role="img" aria-labelledby="fds-fig-title">
@@ -60,7 +57,6 @@ The scaffold follows the four rules below and marks every value to fill in with 
   <text x="406" y="184" font-size="12" fill="var(--fg)">Its own indexer_data volume</text>
   <text x="406" y="208" font-size="12" fill="var(--fg)">Host port <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">9201 + 543 = 9744</tspan></text>
 </svg>
-<figcaption>Both products reach their search node by the same name, <code>splent_feature_indexer</code>, and each name resolves only inside its own product's network.</figcaption>
 </figure>
 
 ---
@@ -86,7 +82,7 @@ The name is the hostname other containers use, as in `ELASTICSEARCH_URL=http://s
 
 ### Leave out `container_name`
 
-Compose prefixes the names it derives with the project name, which is per product. It does not prefix a `container_name` you write, so a second product would collide with the first.
+Compose prefixes the names it derives with the project name, but not a `container_name` you write, so a second product would collide with the first.
 
 ### Publish ports from a `*_HOST_PORT` variable
 
@@ -106,7 +102,7 @@ volumes:
   indexer_data:
 ```
 
-Compose prefixes a named volume with the project name, so each product keeps its own data. A writable host path would be shared. A read-only host path is fine for configuration files.
+Each product gets its own named volume. A writable host path would be shared. A read-only host path is fine for configuration files.
 
 ---
 
@@ -116,20 +112,20 @@ Compose prefixes a named volume with the project name, so each product keeps its
 ### A project per product
 {: #a-project-name-per-product }
 
-`product:up` runs each feature's stack as a Compose project named after the product and the feature, without the version.
+`product:up` runs each feature's stack as a Compose project named after the product and the feature, without the version, so a new release of the feature reuses the volume of the previous one.
 
 ```
 my_shop_splent_io_splent_feature_indexer_dev
 ```
 
-A new release of the feature reuses the volume of the previous one. Every command that touches the stack (`product:down`, `product:restart`, `product:clean`, `product:containers`, `feature:install`) derives the same name.
+`product:down`, `product:restart`, `product:clean`, `product:containers` and `feature:install` use the same name.
 
-In production, `product:build` merges every feature's compose file into `deploy/docker-compose.yml`, the project `<product>_deploy`. Build contexts and bind-mounted files are copied under `deploy/features/<service>/`, so the bundle needs nothing outside `deploy/`.
+In production, `product:build` merges every feature's compose file into `deploy/docker-compose.yml`, the project `<product>_deploy`, and copies build contexts and bind-mounted files under `deploy/features/<service>/`.
 
 ### A network per product
 {: #a-network-per-product }
 
-Compose gives every container a DNS alias equal to its service name. On a shared network, two products running the same feature would both answer to it. So each product gets its own network.
+Two products running the same feature would answer to the same service name on a shared network, so each product gets its own.
 
 ```yaml
 networks:
@@ -142,7 +138,7 @@ networks:
 
 ### The env file it reads
 
-A feature's compose file would read the feature's own `.env`. Every command passes `--env-file` with the merged file instead, `docker/.env` in development and `deploy/.env` in production.
+Every command passes `--env-file` with the merged file, `docker/.env` in development and `deploy/.env` in production, so the feature's own `.env` is not read.
 
 ### Restart and health in production
 {: #restart-and-health-in-production }
@@ -162,6 +158,8 @@ The build adds healthchecks only to the web and database services. Declare your 
 ## Checking a feature
 {: #checking-it }
 
+[`check:infra`](/cli/check/infra) finds these mistakes in the compose files. They break nothing until two products run together.
+
 ```bash
 splent check:infra
 ```
@@ -171,15 +169,10 @@ splent check:infra
   [OK] 1 feature stack(s) isolate per product
 ```
 
-[`check:infra`](/cli/check/infra) reads the compose files as written. None of these mistakes breaks a single product. They show up the first time two products run together, which is why they need a check.
-
 To fix a feature it flags,
 
 1. remove any `container_name`,
 2. replace literal host ports with `${<FEATURE>_HOST_PORT}` and add the default to `docker/.env.example`,
 3. add `name: ${SPLENT_NETWORK:-splent_network}` to the external network,
-4. move writable host paths to named volumes,
+4. move writable host paths to named volumes. A named volume starts empty, so rebuild a cache or an index with the command the feature ships for it,
 5. run `splent check:infra` until Isolation is clean.
-
-{: .note }
-> A named volume starts empty. Rebuild a cache or an index with the command the feature ships for it, rather than copying the old host path.

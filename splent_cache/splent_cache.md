@@ -7,8 +7,17 @@ nav_order: 8
 ---
 
 # SPLENT Cache
+{: .no_toc }
 
-The cache at `.splent_cache/features/` holds pinned features as read-only snapshots, one per version. Editable features live at the workspace root instead. The cache makes a pinned feature the same on every machine, and fast to reuse.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+The cache at `.splent_cache/features/` holds pinned features as read-only snapshots, one per version. Editable features live at the workspace root instead.
 
 ```bash
 splent cache:status
@@ -26,7 +35,7 @@ splent cache:status
     └── splent_feature_cache@v1.2.7/   ← snapshot, read-only
 ```
 
-Each entry is a shallow clone of one git tag, with its write bits removed. Never edit files there. To change a pinned feature, unlock it with `splent feature:unlock <name>`, which copies it to the workspace root. [Editable and pinned features](/foundations/editable-and-pinned) covers every command that moves a feature between the two.
+Each entry is a shallow clone of one git tag. Never edit files there. To change a pinned feature, unlock it with `splent feature:unlock <name>`, which copies it to the workspace root. [Editable and pinned features](/foundations/editable-and-pinned) covers every command that moves a feature between the two.
 
 Namespaces map to organisations on the forge, with `-` and `.` written as `_`.
 
@@ -45,7 +54,7 @@ features/splent_io/splent_feature_notes@v1.2.7 → ../../../.splent_cache/featur
 features/splent_io/splent_feature_notes → ../../../splent_feature_notes
 ```
 
-Several versions of one feature can sit side by side, so two products can pin different ones. A feature can be editable for one product and pinned for another.
+Two products can pin different versions of one feature, and a feature can be editable for one product and pinned for another.
 
 ---
 
@@ -63,8 +72,7 @@ Several versions of one feature can sit side by side, so two products can pin di
 | `cache:prune` | Deletes orphaned entries and cleans broken symlinks |
 | `cache:clear` | Wipes the cache, whole or by namespace or feature |
 
-{: .note }
-> `cache:prune` is the safe option, since it removes only what no product uses. See the [Cache CLI reference](/cli/cache).
+`cache:prune` is the safe option, since it removes only what no product uses. See the [Cache CLI reference](/cli/cache).
 
 ---
 

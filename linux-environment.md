@@ -7,16 +7,16 @@ nav_order: 21
 # Linux development environment
 {: .no_toc }
 
-Prepare a Linux machine to run {% include splent.html %}. You need Docker Engine with Compose v2, GNU Make and Git. A forge account is optional, since every repository is public and the CLI clones over HTTPS without one.
-{: .fs-4 .fw-300 }
-
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
 1. TOC
 {:toc}
+
+---
+
+Prepare a Linux machine to run {% include splent.html %}. You need Docker Engine with Compose v2, GNU Make and Git.
+{: .fs-4 .fw-300 }
 
 ---
 
@@ -86,7 +86,7 @@ ls -l ~/.gitconfig
 
 ## Configure forge access (optional)
 
-Every repository on [git.splent.io](https://git.splent.io) is public. The CLI clones over **SSH** when your key is registered there and over **anonymous HTTPS** otherwise, so the installation and the tutorials need no account.
+You can skip this for the installation and the tutorials. Every repository on [git.splent.io](https://git.splent.io) is public, and the CLI clones over HTTPS when you have no SSH key there.
 
 You need an account only to push your own repositories and publish features. Registration is closed, so ask the SPLENT maintainers for one.
 
@@ -118,6 +118,6 @@ Once `splent_cli` is cloned (see [Getting started]({% link getting-started.md %}
 make preflight
 ```
 
-It checks that Docker is installed and running, that Compose v2 is available, and that `~/.gitconfig` and `~/.ssh` are fit for the container. On a new workspace it also reports that the workspace `.env` does not exist yet, which `make setup` creates.
+It checks that Docker is installed and running, that Compose v2 is available, and that `~/.gitconfig` and `~/.ssh` are ready for the container. On a new workspace it also reports that the workspace `.env` is missing. `make setup` creates it.
 
 When everything passes, continue with [Getting started]({% link getting-started.md %}).

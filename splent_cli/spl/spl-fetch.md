@@ -10,9 +10,15 @@ nav_order: 10
 # spl:fetch
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`spl:fetch` downloads a product line's model from UVLHub by DOI into your cache. Reading needs no account and no key. You rarely need it by hand, since every `spl:*` command that reads a model downloads it when it is missing.
+1. TOC
+{:toc}
+
+---
+
+`spl:fetch` downloads a product line's model from UVLHub by DOI into your cache. It needs no account. You rarely run it by hand, since every `spl:*` command that reads a model downloads it when it is missing.
 
 ```bash
 splent spl:fetch sample_splent_spl
@@ -37,31 +43,16 @@ The first of these that records a DOI wins.
 3. The `metadata.toml` of a previous download in the cache.
 4. The pin the CLI ships for `sample_splent_spl`.
 
-The file goes to `.splent_cache/spls/<name>@<version>/`, or `@<DOI>` when the pin has no version, next to a `metadata.toml` that records the pin. A working copy is never written. When you have one, the command reminds you that it wins when the model is read.
-
----
-
-## Downloading again
-
-```bash
-splent spl:fetch sample_splent_spl --force
-```
-
-`--force` downloads the model even when it is cached.
+The file goes to `.splent_cache/spls/<name>@<version>/`, or `@<DOI>` when the pin has no version, next to a `metadata.toml` that records the pin. A working copy is never written, and it still wins when the model is read. See [Where a model lives](/cli/spl#where-a-model-lives).
 
 ---
 
 ## Reference
 
-### Options
-
-| Option | Description |
-|--------|-------------|
+| Option or variable | Description |
+|--------------------|-------------|
 | `--force` | Download again even if the model is cached |
-
-`UVLHUB_URL` points reads at another UVLHub instance. It defaults to `https://www.uvlhub.io`.
-
-### Errors
+| `UVLHUB_URL` | The UVLHub instance to read from. `https://www.uvlhub.io` by default |
 
 | Message | What to do |
 |---------|------------|
@@ -75,11 +66,3 @@ splent spl:fetch sample_splent_spl --force
 ## Requirements
 
 - Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
-
----
-
-## See also
-
-- [`spl:pin`](/cli/spl/pin) records the DOI in a product.
-- [`spl:info`](/cli/spl/info) shows what is on disk.
-- [Where a model lives](/cli/spl#where-a-model-lives).

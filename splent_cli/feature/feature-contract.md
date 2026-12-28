@@ -18,9 +18,12 @@ nav_order: 1
 
 ---
 
-## Introduction
+`feature:contract` infers a feature's contract from its source code and compares it with the one in its `pyproject.toml`. The contract says what the feature provides, what it requires and what others may extend. Run it after you add a route, a hook slot or a dependency.
 
-`feature:contract` reads your feature's source code and infers its contract, what it provides, what it requires and what other features may extend. It compares that with the `[tool.splent.contract]` in the feature's `pyproject.toml`, and rewrites it when you pass `--write`. Run it after you add a route, a hook slot or a dependency, so other features and [`product:validate`](/cli/product/validate) read an accurate contract.
+| You want | Command |
+|----------|---------|
+| See what would change | `splent feature:contract notes` |
+| Update `pyproject.toml` | `splent feature:contract notes --write` |
 
 ```bash
 splent feature:contract notes
@@ -39,24 +42,15 @@ splent feature:contract notes
   routes     = ["/notes", "/notes/<int:note_id>/delete"]
   blueprints = ["notes_bp"]
   models     = ["Notes"]
-  commands   = []
-  hooks      = ["layout.authenticated_sidebar"]
-  services   = ["NotesService"]
-  signals    = []
-  translations = []
-  docker     = []
+  ...
 
   [tool.splent.contract.requires]
   features   = ["auth"]
-  features_optional = []
-  env_vars   = []
-  signals    = []
+  ...
 
   [tool.splent.contract.extensible]
   services   = ["NotesService"]
-  templates  = ["hooks/notes_sidebar.html", "notes/index.html"]
-  models     = ["Notes"]
-  hooks      = ["layout.authenticated_sidebar"]
+  ...
   routes     = True
 
   Changes detected:
@@ -65,12 +59,6 @@ splent feature:contract notes
 
   Dry-run, run with --write to update pyproject.toml.
 ```
-
-Without `--write` it only reads. It never bumps a version, tags or publishes.
-
----
-
-## How it works
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 300" role="img" aria-labelledby="fcon-fig-title">
@@ -128,10 +116,7 @@ Without `--write` it only reads. It never bumps a version, tags or publishes.
   <text x="546" y="254" font-size="12" fill="var(--fg-muted)">features_optional and</text>
   <text x="546" y="272" font-size="12" fill="var(--fg-muted)">every other section</text>
 </svg>
-<figcaption>The dry run shows exactly what a write would produce. A write replaces only what the scan infers.</figcaption>
 </figure>
-
-The dry run merges what you wrote by hand as a write would, so the changes it lists are the ones a write makes.
 
 ---
 
@@ -141,11 +126,11 @@ The dry run merges what you wrote by hand as a write would, so the changes it li
 splent feature:contract notes --write
 ```
 
-The last line becomes `✅ Contract written to pyproject.toml.` An up-to-date contract is not rewritten, but the check is recorded, so [`feature:xray`](/cli/feature/xray) stops offering to refresh it.
+The last line becomes `✅ Contract written to pyproject.toml.`
 
-A write replaces only what the scan infers. It keeps `description`, `env`, `category`, `tags`, the hand-kept lists below, your comments inside the contract's tables, and every section the contract does not own, such as `[tool.splent.config]`.
+A write replaces only what the scan infers. It keeps `description`, `env`, `category`, `tags`, the lists you keep by hand, your comments, and every section outside the contract, such as `[tool.splent.config]`.
 
-An entry of `requires.features` the code does not use goes on the next write, unless `requires.features_manual` lists it.
+An entry of `requires.features` the code does not use is removed, unless `requires.features_manual` lists it.
 
 ---
 
@@ -159,7 +144,12 @@ features_manual = ["auth"]
 routes_manual = ["/reports/<slug>"]
 ```
 
-`requires.features_manual` holds dependencies no import shows, such as the feature that gives every account the `role` your `role_required` views check. `provides.routes_manual` holds routes built at registration time from configuration. Each joins its inferred list on every write.
+| List | For |
+|------|-----|
+| `requires.features_manual` | Dependencies no import shows, such as the feature that gives every account the `role` your `role_required` views check |
+| `provides.routes_manual` | Routes built from configuration when the feature registers |
+
+Each joins its inferred list on every write.
 
 ---
 
@@ -171,9 +161,9 @@ routes_manual = ["/reports/<slug>"]
 features_optional = ["reviews"]
 ```
 
-A feature that works without another one, and uses it when the product has it, lists it in `requires.features_optional`. `product:validate` needs no UVL constraint for it.
+List here a feature yours uses when the product has it and works without. `product:validate` needs no UVL constraint for it.
 
-The scan adds the ones it finds to what you wrote, in five forms.
+The scan adds the ones it finds, in five forms.
 
 | Form | Example | Resolved to |
 |------|---------|-------------|
@@ -183,7 +173,7 @@ The scan adds the ones it finds to what you wrote, in five forms.
 | A signal of another feature it listens to | `@connect_signal("note-submitting", ...)` | The feature that defines the signal |
 | A slot of another feature it fills | `register_template_hook("shop.admin.form.fields", ...)` | The feature whose templates open the slot |
 
-An entry stays until you delete it, and moves to `requires.features` when the feature comes to require it. To drop one, delete it and run `feature:contract --write`. If the code still uses that feature in a tolerant way, the write adds it back. One hard use anywhere makes a feature required.
+One hard use anywhere makes the feature required, and moves it to `requires.features`. Otherwise an entry stays until you delete it, and the next write adds it back if the code still uses it.
 
 ### Imports under a guard
 {: #imports-under-a-guard }
@@ -193,7 +183,15 @@ if "splent_feature_gallery" in current_app.extensions:
     gallery = importlib.import_module("splent_io.splent_feature_gallery.services")
 ```
 
-An import under an `if` that asks whether the product has the feature, by its package name, is optional. `not in` guards the `else`, `and` guards with both sides and `or` with neither. `importlib.util.find_spec(...)` is no guard, since it only says the package is installed.
+An import is optional under an `if` that asks whether the product has the feature, by its package name.
+
+| Condition | Guards |
+|-----------|--------|
+| `in` | The `if` body |
+| `not in` | The `else` |
+| With `and` | Yes, with either side |
+| With `or` | Nothing |
+| `importlib.util.find_spec(...)` | Nothing. It only says the package is installed |
 
 The module must spell out the feature's own segment, as a literal, a constant or an f-string such as `f"splent_io.splent_feature_gallery.{module}"`. A dependency only known at run time goes in `requires.features_manual`, or in [`[tool.splent.test] features`](/cli/feature/test#the-neutral-app) when only the tests need it.
 
@@ -208,7 +206,7 @@ The module must spell out the feature's own segment, as a literal, a constant or
 ```
 {% endraw %}
 
-A template that links to another feature's page only where the product serves it works without that feature. The guard also holds in an `elif`, in the `else` of {% raw %}`{% if not has_endpoint(...) %}`{% endraw %} and in `url_for(...) if has_endpoint(...) else "#"`. A `has_endpoint` on one page of a blueprint guards every link to that blueprint, and `or` guards nothing.
+The guard also holds in an `elif`, in the `else` of {% raw %}`{% if not has_endpoint(...) %}`{% endraw %} and in `url_for(...) if has_endpoint(...) else "#"`. A `has_endpoint` on one page of a blueprint guards every link to that blueprint. `or` guards nothing.
 
 ### Optional service use
 {: #optional-service-use }
@@ -221,7 +219,7 @@ except KeyError:
     stars = None
 ```
 
-Using a `service_proxy` looks the service up, and an absent service raises `KeyError`. A use is optional inside a `try:` whose handler catches it (bare `except:`, `Exception`, `BaseException`, `LookupError` or `KeyError`) and carries on. A handler that ends with `raise`, with no `return`, `break` or `continue` before it, tolerates nothing. `reviews is None` is not a use, `if reviews:` is.
+Using the proxy of an absent service raises `KeyError`. The use is optional when the handler catches it (bare `except:`, `Exception`, `BaseException`, `LookupError` or `KeyError`) and carries on. A handler that ends with `raise`, with no `return`, `break` or `continue` before it, tolerates nothing. `reviews is None` is not a use, `if reviews:` is.
 
 ---
 
@@ -234,9 +232,9 @@ features = ["notes>=1.20.0", "gallery"]
 features_optional = ["reviews~=1.3"]
 ```
 
-When your feature calls an API another feature added in a given release, write a PEP 440 specifier after its name, in any of the three lists. A write keeps it while the name stays. When two lists disagree, `features_manual` wins over `features`, and `features` over `features_optional`.
+When your feature calls an API another feature added in a given release, write a PEP 440 specifier after its name, in any of the three lists. Writes keep it. When two lists disagree, `features_manual` wins over `features`, and `features` over `features_optional`.
 
-[`product:validate`](/cli/product/validate#version-floors) checks each specifier against the release the product pins. A specifier that is not PEP 440 stops the command with exit code 1.
+[`product:validate`](/cli/product/validate#version-floors) checks each specifier against the release the product pins. A specifier that is not PEP 440 stops the command.
 
 ```
   ❌ These requirements are not valid, so the contract cannot be written:
@@ -249,15 +247,17 @@ When your feature calls an API another feature added in a given release, write a
 ## Keeping `config.py` and the settings in step
 {: #configpy }
 
-```bash
-splent feature:contract notes --write --inject-config
-```
+After a write, when `config.py` is missing or lacks a variable the feature reads, the command offers to run [`feature:inject-config`](/cli/feature/inject-config).
 
-After a write, a missing `config.py`, or one that misses a variable the feature reads, gets an offer to run [`feature:inject-config`](/cli/feature/inject-config). `--inject-config` runs it without asking and `--no-inject-config` never does. Without a terminal and without either flag, the command only says how to run it.
+| Option | Effect |
+|--------|--------|
+| `--inject-config` | Runs it without asking |
+| `--no-inject-config` | Never runs it |
+| Neither, and no terminal | Only says how to run it |
 
-A hand-written `config.py` is never regenerated. Add the variables it names by hand, or run `feature:inject-config <feature> --force`.
+A hand-written `config.py` is never regenerated. Add the variables yourself, or run `feature:inject-config <feature> --force`.
 
-On every run a few lines may follow the contract.
+These lines may follow the contract on any run.
 
 ```
   ⚠  1 setting(s) read but not declared in [tool.splent.config]: NOTES_PAGE_SIZE
@@ -267,18 +267,24 @@ On every run a few lines may follow the contract.
 
 | Line | What to do |
 |------|------------|
-| `read but not declared` | Add each variable to `[tool.splent.config]` with its default, so a product can override it. Credentials and framework variables are never asked for |
+| `read but not declared` | Add each variable to `[tool.splent.config]` with its default, so a product can override it. Credentials and framework variables are never listed |
 | `no feature sets` | A product sets them in its `config.py`. To make a scalar one a parameter, read it with `os.getenv` in the feature's `config.py` |
-| `parameters declared` | Followed by unusable declarations and by changes since the latest release that break a product. [`feature:release`](/cli/feature/release#parameters) then needs a major version (a minor one below 1.0.0) |
+| `parameters declared` | Below it come unusable declarations, and changes since the latest release that break a product. For those, [`feature:release`](/cli/feature/release#parameters) needs a major version (a minor one below 1.0.0) |
 
 ---
 
-## Advanced
+## Reference
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_REF` | The feature, as in the next table |
+| `--write` | Write the inferred contract to `pyproject.toml` |
+| `--inject-config` / `--no-inject-config` | With `--write`, run `feature:inject-config` without asking, or never |
+
+It needs a selected product (`SPLENT_APP`). A dry run, a write and an up-to-date contract exit 0. Every error exits 1.
 
 ### Which copy it reads
 {: #feature-resolution }
-
-`notes`, `splent_feature_notes`, `splent-io/notes` and `splent_io/splent_feature_notes` name the same feature. The namespace defaults to `splent_io`.
 
 | You give | It reads |
 |----------|----------|
@@ -286,22 +292,7 @@ On every run a few lines may follow the contract.
 | `notes`, with no working copy | An unversioned copy in `.splent_cache/features/splent_io/`, then the snapshot the selected product pins, else the highest version |
 | `splent-io/notes@v1.2.7` | That exact snapshot in the cache |
 
-A copy in the cache can be read but not written. To change its contract, run [`feature:unlock`](/cli/feature/unlock) to get a working copy.
-
-{: .note }
-> Every `.py` file under `tests/` is left out of the scan, so a test that imports another feature to build its scenario does not make it a requirement.
-
----
-
-## Reference
-
-### Options
-
-| Option | Description |
-|--------|-------------|
-| `FEATURE_REF` | The feature, as in [Which copy it reads](#feature-resolution) |
-| `--write` | Write the inferred contract to `pyproject.toml` |
-| `--inject-config` / `--no-inject-config` | With `--write`, run `feature:inject-config` without asking, or never |
+`splent_feature_notes` and `splent_io/splent_feature_notes` work too. The namespace defaults to `splent_io`. A cached copy can be read but not written, so run [`feature:unlock`](/cli/feature/unlock) first.
 
 ### What is scanned
 {: #what-is-scanned }
@@ -326,35 +317,24 @@ A copy in the cache can be read but not written. To change its contract, run [`f
 | `requires.signals` | `connect_signal()` in `signals.py` |
 | `extensible.*` | Its services, models and templates, the slots it opens, and `routes = True` when it has a blueprint |
 
-A service, table, signal or slot becomes a dependency only when exactly one feature in reach provides it.
+A service, table, signal or slot becomes a dependency only when exactly one feature in reach provides it. Files under `tests/` are not scanned.
 
-### Errors and what to do
+### Errors
 {: #special-cases }
 
 | Message | What to do |
 |---------|------------|
-| `<dir> is a copy in .splent_cache, which products use as fetched and which is not edited in place.` | `--write` refuses a cached copy. Run `splent feature:unlock <name>` and write the working copy's contract |
+| `<dir> is a copy in .splent_cache, which products use as fetched and which is not edited in place.` | Run `splent feature:unlock <name>` and write the working copy's contract |
 | `Feature not found: <name>` | Run the `splent feature:clone` the message suggests |
 | `Error: pyproject.toml is not valid TOML (<path>)` | Fix the file. Nothing was written |
 | `These requirements are not valid, so the contract cannot be written` | Fix the [specifier](#version-floors) |
-| `These revision ids are longer than the 32 characters alembic_version.version_num holds` | The upgrade would run the migration and fail to record it. Shorten the revision id and every `down_revision` that names it. `feature:release` [refuses it too](/cli/feature/release#migrations) |
+| `These revision ids are longer than the 32 characters alembic_version.version_num holds` | Shorten the revision id and every `down_revision` that names it. Otherwise the upgrade runs the migration and fails to record it. `feature:release` [refuses it too](/cli/feature/release#migrations) |
 | `Could not write <path>: <error>` | Check the file's permissions |
-
-Every error exits 1. A dry run, a write and an up-to-date contract exit 0.
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- The feature at the workspace root or in `.splent_cache/features/`. `--write` needs the working copy.
 
 ---
 
 ## See also
 
-- [`feature:release`](/cli/feature/release) writes the contract before every release.
-- [`product:validate`](/cli/product/validate) checks the contracts of a whole product.
-- [`feature:xray`](/cli/feature/xray) shows refinements and hook usage.
-- [`product:diagram`](/cli/product/diagram) draws diagrams from contracts.
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) describes the format.
+- [`product:validate`](/cli/product/validate) checks the contracts of a whole product.
+- [`feature:xray`](/cli/feature/xray) shows how they fit together, and [`product:diagram`](/cli/product/diagram) draws them.

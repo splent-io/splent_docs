@@ -10,9 +10,15 @@ nav_order: 7
 # cache:prune
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`cache:prune` deletes the cache entries no product references, then the broken feature links in every product. Run it to win back disk space from old versions without touching anything in use.
+1. TOC
+{:toc}
+
+---
+
+`cache:prune` deletes the cache entries no product declares, then the broken feature links of every product.
 
 ```bash
 splent cache:prune
@@ -30,56 +36,33 @@ Remove all of the above? [y/N]: y
 
 ---
 
-## Seeing the list first
+## Options
 {: #dry-run }
-
-```bash
-splent cache:prune --dry-run
-```
-
-It lists the orphans and deletes nothing.
-
----
-
-## What counts as an orphan
-{: #orphans }
-
-An entry no product of the workspace declares. It reads `features`, `features_dev` and `features_prod` from every product's `pyproject.toml`, and the namespace, the name and the version all have to match. A snapshot such as `splent_feature_notes@v1.2.7` matches a pin, and an entry without a version matches an editable declaration.
-
-A declaration without a namespace belongs to `splent_io`, and `splent-io` and `splent_io` are the same namespace.
-
----
-
-## Pruning without the question
-
-```bash
-splent cache:prune --yes
-```
-
-`--yes` skips the confirmation, for scripts and CI.
-
----
-
-## Getting an entry back
-
-A deleted entry cannot be recovered locally. [`product:resolve`](/cli/product/resolve) downloads again everything a product declares, and [`feature:clone`](/cli/feature/clone) one feature.
-
----
-
-## Reference
 
 | Option | Description |
 |--------|-------------|
 | `--dry-run` | List the orphans and delete nothing |
 | `--yes` | Do not ask for confirmation |
 
+A deleted entry has to be downloaded again, with [`product:resolve`](/cli/product/resolve) for everything a product declares or [`feature:clone`](/cli/feature/clone) for one feature.
+
+---
+
+## What counts as an orphan
+{: #orphans }
+
+An entry that no product of the workspace declares in `features`, `features_dev` or `features_prod` of its `pyproject.toml`. The namespace, the name and the version all have to match. An entry without a version matches an editable declaration.
+
+A declaration without a namespace belongs to `splent_io`, and `splent-io` and `splent_io` are the same namespace. A fork such as `alice/splent_feature_notes@v1.2.7` is an orphan when products pin `splent-io/...`.
+
+---
+
+## Errors
+
 | Situation | Result |
 |-----------|--------|
-| A product's `pyproject.toml` cannot be parsed | Nothing is deleted, exit 1. Every entry it pins would look orphaned, so fix it first |
+| A product's `pyproject.toml` cannot be parsed | Nothing is deleted, exit 1. Fix the file and run it again |
 | An entry cannot be deleted, such as a root-owned file a container wrote | `Could not delete <entry>: <error>`, the others go on, exit 1 at the end |
-| A fork under another namespace, such as `alice/splent_feature_notes@v1.2.7`, while products pin `splent-io/...` | Pruned, since it is an orphan |
-
-When a `pyproject.toml` cannot be read it prints one line per directory.
 
 ```
 cache:prune stopped because these pyproject.toml files could not be read.

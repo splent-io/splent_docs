@@ -10,9 +10,15 @@ nav_order: 6
 # spl:add-constraints
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`spl:add-constraints` compares what the features of a model import with the constraints the model declares, and offers to add the ones missing. Run it after changing features' code, to keep the model in step without editing it by hand.
+1. TOC
+{:toc}
+
+---
+
+`spl:add-constraints` compares what the features of a model import with the constraints the model declares, and offers to add the missing ones.
 
 ```bash
 splent spl:add-constraints my_spl
@@ -49,19 +55,19 @@ With nothing missing it prints `All cross-feature imports have matching UVL cons
 | `UNDECLARED` | `a` imports `b` and no constraint relates them | `add` |
 | `INVERTED` | The model says `b => a`, but the code has `a` import `b` | `skip` |
 
-`add` queues the constraint. `skip` leaves it out. `invert` records an inversion, a dependency the code has the wrong way round, and the command lists it at the end as a refactoring to do in `a`.
-
-The queued constraints are written only after you confirm once.
+| Action | Effect |
+|--------|--------|
+| `add` | Queues the constraint. The queue is written after you confirm once |
+| `skip` | Leaves it out |
+| `invert` | Changes nothing in the model. The dependency is listed at the end as a refactoring to do in `a` |
 
 ---
 
-## What it scans
+## What it reads and writes
 
-Only the features the model declares and whose directory is at the workspace root, such as `splent_feature_reports/`. Features of other lines in the same workspace are ignored. In each one it reads the Python imports of other `splent_io.splent_feature_*` packages of the model.
+It scans the features the model declares whose directory is at the workspace root, such as `splent_feature_reports/`, for Python imports of other `splent_io.splent_feature_*` packages of the model.
 
-The new constraints go after the last existing one, in a `constraints` section created if there is none. The file is backed up, written atomically and parsed again. If a constraint did not land or the model does not parse, the original is restored.
-
-The edit goes to the working copy, never to the cache. A model that only exists in the cache is copied to a working copy first, [as `spl:add-feature` does](/cli/spl/add-feature#how-it-works).
+It writes to the working copy, never to the cache. A model that only exists in the cache is copied to a working copy first, [as `spl:add-feature` does](/cli/spl/add-feature#how-it-works). If the new model does not parse, the original is restored.
 
 ---
 
@@ -73,6 +79,5 @@ The edit goes to the working copy, never to the cache. A model that only exists 
 
 ## See also
 
-- [`spl:add-feature`](/cli/spl/add-feature) adds a feature with its constraints in one go.
 - [`spl:deps`](/cli/spl/deps) shows the dependencies the model declares.
-- [`product:validate`](/cli/product/validate) checks a product's imports against the model, in its phase 3.
+- [`product:validate`](/cli/product/validate) checks a product's imports against the model.

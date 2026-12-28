@@ -10,9 +10,15 @@ nav_order: 3
 # product:deselect
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`product:deselect` clears the active product and puts the workspace in **detached mode**. You need it for the commands that only run with no product selected, such as `product:create` and most `spl:*` commands.
+1. TOC
+{:toc}
+
+---
+
+`product:deselect` clears the active product and leaves the workspace in **detached mode**, which some commands need.
 
 ```bash
 splent product:deselect
@@ -20,20 +26,12 @@ splent product:deselect
 
 ```
   Product deselected.
-  Run: unset SPLENT_APP
+  Run: unset SPLENT_APP SPLENT_APP_DIR
 ```
 
-It removes `SPLENT_APP` from the workspace `.env`, and your prompt changes from `(my_first_app) /workspace$` to `(detached) /workspace$`. Run `unset SPLENT_APP` to clear it from the current shell too. Already detached, it prints `Already in detached mode.` and changes nothing.
+It removes `SPLENT_APP` and `SPLENT_APP_DIR` from the workspace `.env`. Run the `unset` it prints to clear them from the current shell too. Your prompt changes from `(my_first_app) /workspace$` to `(detached) /workspace$`.
 
----
-
-## Deselecting from a script
-
-```bash
-eval "$(splent product:deselect --shell)"
-```
-
-`--shell` prints `unset SPLENT_APP` instead of the messages, so a script or a prompt can `eval` it. The workspace `.env` is written either way.
+When nothing is selected, it prints `Already in detached mode.`
 
 ---
 
@@ -42,23 +40,20 @@ eval "$(splent product:deselect --shell)"
 | Command | What it does |
 |---------|--------------|
 | `product:create` | Creates a product, unless you pass `--no-select` |
+| `product:compare` | Compares two products |
 | `spl:create`, `spl:list`, `spl:info`, `spl:fetch` | Create, list, describe and fetch SPLs |
-| `spl:features`, `spl:deps`, `spl:configurations`, `product:compare`, `spl:outdated` | Query an SPL model |
+| `spl:features`, `spl:deps`, `spl:configurations`, `spl:outdated` | Query an SPL model |
 | `spl:add-feature`, `spl:remove-feature`, `spl:add-constraints` | Edit an SPL model |
 
-[`spl:pin`](/cli/spl/pin) works on the selected product, and [`spl:publish`](/cli/spl/publish) runs either way. [`product:test --product <name>`](/cli/product/test) also works in both modes.
+[`spl:publish`](/cli/spl/publish) and [`product:test --product <name>`](/cli/product/test) run in both modes. [`spl:pin`](/cli/spl/pin) needs a selected product.
 
----
-
-## Staying selected
-
-Deselecting changes the product of every command, agent and release gate of the workspace. To run one command detached and keep the selection, give it an empty `SPLENT_APP`.
+Deselecting affects every command, agent and release gate of the workspace. To run one command detached and keep the selection, give it an empty `SPLENT_APP`.
 
 ```bash
 SPLENT_APP= splent spl:list
 ```
 
-To create a product while another one is selected, use [`product:create --no-select`](/cli/product/create). See [Another product for one command](/cli/product/select#another-product-for-one-command).
+See [Another product for one command](/cli/product/select#another-product-for-one-command). To create a product while another one is selected, use [`product:create --no-select`](/cli/product/create).
 
 ---
 
@@ -66,9 +61,10 @@ To create a product while another one is selected, use [`product:create --no-sel
 
 | Option | Description |
 |--------|-------------|
-| `--shell` | Print `unset SPLENT_APP` instead of the messages, for `eval` |
+| `--shell` | Print only `unset SPLENT_APP SPLENT_APP_DIR`, for a script. The `.env` is written too |
 
-## See also
+```bash
+eval "$(splent product:deselect --shell)"
+```
 
-- [`product:select`](/cli/product/select) selects a product.
-- [`product:list`](/cli/product/list) lists the products.
+[`product:select`](/cli/product/select) selects a product again.

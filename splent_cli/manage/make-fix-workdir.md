@@ -10,9 +10,7 @@ nav_order: 7
 # make fix-workdir
 {: .no_toc }
 
-## Introduction
-
-`make fix-workdir` repairs the workspace paths in `.env`. Product containers bind-mount the host folder that `SPLENT_HOST_PROJECT_DIR` names, so after you move, rename or clone the workspace again they mount the wrong directory. Run it when the pre-flight or [`make env-check`](/cli/manage/env-check) warns about it.
+`make fix-workdir` repairs the workspace paths in `.env`. Run it after you move, rename or clone the workspace again. Otherwise product containers mount the wrong host folder, and the pre-flight or [`make env-check`](/cli/manage/env-check) warns about it.
 
 ```
 [⚠] SPLENT_HOST_PROJECT_DIR is stale (breaks product bind-mounts)
@@ -38,10 +36,4 @@ make fix-workdir
 3. Sets `WORKING_DIR=/workspace`.
 4. Collapses either key into one line when it is defined more than once.
 
-When both values are already right, it says so and changes nothing. See [how the repairs write `.env`](/cli/manage#how-the-repairs-write-env).
-
----
-
-## See also
-
-- [`make env-prepare`](/cli/manage/env-prepare) runs this as its first step.
+When both values are already right, it changes nothing. See [how the repairs write `.env`](/cli/manage#how-the-repairs-write-env). [`make env-prepare`](/cli/manage/env-prepare) runs this as its first step.

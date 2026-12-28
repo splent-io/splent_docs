@@ -10,18 +10,15 @@ nav_order: 3.5
 # Service interfaces
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-When your line has several features that do the same job, such as two ways of paying, a parent feature declares the interface they implement and each of them registers as a provider. The parent owns the wiring, the configuration and the choice. A product swaps one provider for another without a refinement.
+When a line has several features that do the same job, such as two ways of paying, their parent declares an interface and each of them registers as a provider. A product swaps one provider for another without a refinement.
 
 ```python
 # splent_feature_pdf_export/__init__.py
@@ -35,22 +32,12 @@ def init_feature(app):
 
 The provider imports its parent, never the other way round.
 
----
-
-## When to use one
-{: #when-to-use-one }
-
-Use an interface when the line's model groups interchangeable features under one parent.
-
 | Group | Parent | Interface | A product installs |
 |-------|--------|-----------|--------------------|
 | `payments` (alternative) | `shop` | `PaymentService` | One provider |
 | `exports` (or) | `reports` | `ExportProvider` | One or more, chosen per report |
 | `report_review` (optional) | `reports` | `ReportReviewer` | None, or one when a setting needs it |
-
-Without an interface, each child wires itself, the copies drift, and changing one behaviour ends in a refinement.
-
----
+{: #when-to-use-one }
 
 ## Declaring the interface in the parent
 {: #the-parent-declares-it }
@@ -81,7 +68,13 @@ def register_export_provider(app, provider):
     register_service(app, provider.__name__, provider)
 ```
 
-Next to it, write the parent's own `accept_provider`. Raise `TypeError` for a class that does not subclass the interface, leaves an abstract method out, or has no valid `name`. Raise `RuntimeError` for a second provider where the group allows one, or a second class under a taken name. Accept the same class twice, since a rebuilt app registers its features again.
+Write the parent's own `accept_provider` next to it.
+
+| It should | When |
+|-----------|------|
+| Raise `TypeError` | The class does not subclass the interface, leaves an abstract method out, or has no valid `name` |
+| Raise `RuntimeError` | It is a second provider where the group allows one, or a second class under a taken name |
+| Accept it | It is the same class again, since a rebuilt app registers its features again |
 
 Registering the provider in the [service locator](/foundations/extensibility/service-locator) too keeps it replaceable with `refine_service`.
 
@@ -100,7 +93,12 @@ The provider's contract requires the parent (`requires.features = ["reports>=0.7
 ## Letting the parent choose
 {: #the-parent-chooses }
 
-For an alternative, the provider is the one registered. For an or-group, the parent keeps a registry by name and picks with a rule your product configures. `reports` takes the provider a report is bound to, else the one the request names, else `REPORTS_EXPORT_PROVIDER`, else the only one installed.
+For an alternative, the provider is the one registered. For an or-group, the parent keeps a registry by name and picks with a rule your product configures. `reports` takes the first of these.
+
+1. The provider the report is bound to.
+2. The one the request names.
+3. `REPORTS_EXPORT_PROVIDER`.
+4. The only one installed.
 
 ---
 
@@ -115,7 +113,7 @@ def init_feature(app):
     register_report_reviewer(app, BoardReviewer)
 ```
 
-When the setting cannot work without its provider, stop the start with a message that says what to install. The parent loads first, so it reads what the product declares (`get_features_from_pyproject`) rather than waiting for the registration. Say the same in the model, so `product:validate` catches it before any start.
+When the setting cannot work without its provider, stop the start with a message that says what to install. The parent loads first, so read what the product declares with `get_features_from_pyproject`. Say the same in the model, so `product:validate` catches it before any start.
 
 ```
 reports_share_policy {param 'REPORTS_SHARE_POLICY'}
@@ -133,7 +131,7 @@ See [Letting a value select features](/foundations/feature-settings#in-the-featu
 ## Testing providers
 {: #testing }
 
-The parent's tests register a fake provider of their own and restore the registry afterwards, so they pass with any provider installed, or none. Pin the settings a product may change underneath them, with a fixture.
+In the parent's tests, register a fake provider and restore the registry afterwards, so they pass with any provider installed, or none. Pin the settings a product may change, with a fixture.
 
 ```python
 def test_a_failure_before_the_deliver_step_discards_the_file(report, provider):
@@ -143,10 +141,3 @@ def test_a_failure_before_the_deliver_step_discards_the_file(report, provider):
 ```
 
 A provider's tests cannot import the parent's, since the `tests` package is left out of a feature's wheel. Bring your own fakes, mock the third party one layer below (such as `requests.request`), and check that each answer becomes the right error of the interface.
-
----
-
-## See also
-
-- [Service locator](/foundations/extensibility/service-locator), where providers are registered
-- [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose), a provider composes with its parent

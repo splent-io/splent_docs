@@ -9,21 +9,22 @@ permalink: /tutorials/feature-with-claude-code
 # Build a feature with Claude Code
 {: .no_toc }
 
-In [Tutorial 3](/tutorials/create-feature) you built a feature by hand. Here you build the same kind of feature, a list of bookmarks owned by the user, by **describing it**. The [Claude Code plugin](/claude-code) scaffolds it, writes the code and tests, wires it into the SPL and the product, migrates and verifies.
-{: .fs-5 .fw-300 }
+## Table of contents
+{: .no_toc .text-delta }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+1. TOC
 {:toc}
-</details>
+
+---
+
+Build a list of bookmarks by **describing it**. The [Claude Code plugin](/claude-code) does the work of [Tutorial 3](/tutorials/create-feature) for you.
+{: .fs-5 .fw-300 }
 
 ## Prerequisites
 
 - The Claude Code plugin installed. See [Installation](/claude-code/installation).
-- `my_first_app` as [Tutorial 3](/tutorials/create-feature) or [Tutorial 7](/tutorials/frontend-refinement) leaves it, with `splent_feature_notes` installed and the CLI container running.
-- A feature name that is still free. The product already has `splent_feature_notes`, so this tutorial builds bookmarks.
+- `my_first_app` as [Tutorial 3](/tutorials/create-feature) or [Tutorial 7](/tutorials/frontend-refinement) leaves it, with `splent_feature_notes` installed.
+- The CLI container running. The plugin runs `splent` in it.
 
 ## Step 1. Describe what you want
 
@@ -34,18 +35,18 @@ cd splent_workspace
 claude
 ```
 
-The plugin runs `splent` through the CLI container on its own, so leave the container running. Then say what the feature is.
+Then say what the feature is.
 
 ```text
 add a bookmarks feature with a title and a URL, owned by the user
 ```
 {: .e2e-claude data-e2e="t8-describe" data-timeout="3600"}
 
-Claude runs the **feature** skill. It infers a name (`splent_feature_bookmarks`), an archetype (`full`, since it has a model), and that "owned by the user" means a foreign key to auth's `user` table, so it depends on `auth`. It states that plan in a couple of lines before it starts.
+Claude runs the **feature** skill and first tells you its plan. The feature is `splent_feature_bookmarks`, of type `full` because it has a model, and it depends on `auth` because each bookmark has an owner.
 
 ## Step 2. What Claude does
 
-The skill drives the CLI from start to end and writes the code at each step.
+Claude runs these commands and writes the code. You do not type them.
 
 ```bash
 # scaffold the package at the workspace root (spl:* below needs the product deselected)
@@ -75,12 +76,11 @@ splent db:migrate splent_feature_bookmarks
 splent db:upgrade
 ```
 
-It is the flow of Tutorial 3, with two things explicit. `--type full` names the archetype Tutorial 3 got by default, and `feature:contract --write` writes the contract before migrating, where Tutorial 3 refreshed it later through the `feature:xray` prompt.
-
-{: .note }
-> The **CLI owns the mechanics**, so Claude never hand-edits the feature lists in `pyproject.toml`, the `.uvl` model or the migration tables. The **logic** (models, services, routes, templates, tests) is the code it writes for you to review.
+Review the code it writes, as you would any change. Claude does not edit the feature lists in `pyproject.toml`, the `.uvl` model or the migration tables by hand. The CLI does.
 
 ## Step 3. Verify
+
+Run this in the CLI container's shell.
 
 ```bash
 splent feature:test splent_feature_bookmarks   # unit, integration, functional
@@ -90,7 +90,7 @@ splent product:routes | grep bookmarks
 ```
 {: .e2e-cli data-e2e="t8-verify"}
 
-Run these in the CLI container's shell. `product:routes` prints one line per route and method. Claude picks the exact paths, so yours may differ a little from this.
+`product:routes` prints one line per route and method. Claude writes the code afresh each time, so your paths may differ a little from these.
 
 ```
   /bookmarks/                                GET     splent_feature_bookmarks   bookmarks.index
@@ -100,9 +100,7 @@ Run these in the CLI container's shell. `product:routes` prints one line per rou
   /bookmarks/create                          POST    splent_feature_bookmarks   bookmarks.create
 ```
 
-The `assets` route comes from the scaffold's `assets/` folder, whose JavaScript and CSS the feature serves under its prefix.
-
-Open [http://localhost:5591/login](http://localhost:5591/login), log in and go to the new page (`/bookmarks/`, or the route Claude reported). The sidebar has a **Bookmarks** link next to **Notes**, and the page lists the user's bookmarks and lets them add and delete their own. Claude writes the code afresh each time, so names and details can differ. The summary it prints at the end says what it built.
+Open [http://localhost:5591/login](http://localhost:5591/login), log in and go to the new page (`/bookmarks/`, or the route Claude reported). The sidebar has a **Bookmarks** link next to **Notes**, and on the page you can add and delete your own bookmarks.
 
 ## When the app won't boot
 
@@ -112,13 +110,8 @@ If `product:derive` or the app fails, paste the error to Claude.
 /splent:doctor product:derive fails with <the error>
 ```
 
-The **doctor** skill reads the product, the SPL and the logs, fixes the cause and derives again.
+The **doctor** skill finds the cause, fixes it and derives again.
 
-## What you end up with
+## Next
 
-A tested feature, `splent_feature_bookmarks`, in the SPL with a `bookmarks => auth` constraint, installed and migrated into your product, serving a login-protected page. The result of [Tutorial 3](/tutorials/create-feature), reached by describing the feature instead of writing every file.
-
-## Tips
-
-- Describe intent, and the right skill (`feature`, `product`, `doctor`) triggers on its own. See the [Skills reference](/claude-code/skills).
-- Review the diff like any change. It is your feature.
+See the [Skills reference](/claude-code/skills) for what else you can ask Claude.

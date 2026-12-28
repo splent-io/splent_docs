@@ -10,9 +10,15 @@ nav_order: 7
 # spl:deps
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`spl:deps` shows what a feature requires according to the constraints of a model. It follows them transitively, so you get every feature a product must also select, not only the direct ones.
+1. TOC
+{:toc}
+
+---
+
+`spl:deps` shows every feature a feature requires according to the constraints of a model, directly or through another one.
 
 ```bash
 splent spl:deps confirmemail sample_splent_spl
@@ -29,11 +35,11 @@ Dependencies of 'confirmemail' (features it requires):
 - mail
 ```
 
-The feature comes first, then the line.
-
 ---
 
 ## Finding what requires a feature
+
+Check it before you remove a feature.
 
 ```bash
 splent spl:deps auth sample_splent_spl --reverse
@@ -47,14 +53,10 @@ Reverse dependencies of 'auth' (features that require it):
 - reset
 ```
 
-Check it before you remove a feature. `- (none)` means the feature requires nothing or, with `--reverse`, that nothing requires it.
-
----
-
-## Advanced
+`- (none)` means there is nothing to list.
 
 {: .note }
-> Only simple constraints of the form `a => b` are followed. A compound one such as `a => b & c` is left out, so check those in the model itself.
+> Only constraints of the form `a => b` are followed. A compound one such as `a => b & c` is left out, so check those in the model itself.
 
 ---
 
@@ -66,18 +68,9 @@ Check it before you remove a feature. `- (none)` means the feature requires noth
 | `<spl_name>` | The product line |
 | `--reverse` | Show the features that require it |
 
-A name the model does not have exits 1 with `'<feature>' is not a feature of <spl>.` and a `Did you mean ...?` line when one is close.
+A name the model does not have exits 1 with `'<feature>' is not a feature of <spl>.` and a `Did you mean ...?` line when one is close. [`spl:features`](/cli/spl/features) lists them.
 
----
-
-## Requirements
+It needs
 
 - Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
-- `flamapy`, to parse the model. The CLI container has it. Elsewhere, `pip install splent_cli[uvl]`.
-
----
-
-## See also
-
-- [`spl:features`](/cli/spl/features) lists the features of the model.
-- [`spl:add-constraints`](/cli/spl/add-constraints) adds the constraints your code needs.
+- `flamapy`. The CLI container has it. Elsewhere, `pip install splent_cli[uvl]`.

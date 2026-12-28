@@ -9,9 +9,15 @@ nav_order: 3
 # Product
 {: .no_toc }
 
-A product is one configuration of a product line. It holds the features it selects, the version of each, and the few things that are its own, such as its name, settings and base templates. It is a thin shell, and almost all of its behaviour comes from its features.
+## Table of contents
+{: .no_toc .text-delta }
 
-## What it holds
+1. TOC
+{:toc}
+
+---
+
+A product is one configuration of a product line. It holds the features it selects, the version of each, and its own name, settings and base templates. Almost all of its behavior comes from its features.
 
 ```
 <product>/
@@ -22,14 +28,14 @@ A product is one configuration of a product line. It holds the features it selec
 └── splent.manifest.json    the state of each feature in this product
 ```
 
-`pyproject.toml` is the heart of it. `features`, `features_dev` and `features_prod` list the features, `[tool.splent.spl_model]` pins the model, `[tool.splent.config]` holds the product's settings and `[tool.splent.runtime]` pins the framework and the CLI its image installs.
+| In `pyproject.toml` | Holds |
+|---|---|
+| `features`, `features_dev`, `features_prod` | The features |
+| `[tool.splent.spl_model]` | The version of the model it derives from |
+| `[tool.splent.config]` | The product's settings |
+| `[tool.splent.runtime]` | The framework and CLI versions its image installs |
 
-## How it relates to the other layers
-
-- **Product line.** The selection must satisfy the model, and is checked before it is applied.
-- **Features.** The product pins a version of each, or uses a checkout while you develop it.
-- **Framework.** The product's only code at startup is a call to `create_splent_app`, and the framework does the rest.
-- **Infrastructure.** Its `docker/` files define the containers, and `product:build` turns them into the deploy bundle.
+The selection must satisfy the model, and is checked before it is applied. The product's only code at startup is a call to `create_splent_app`.
 
 ## Commands
 

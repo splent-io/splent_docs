@@ -9,7 +9,7 @@ nav_order: 4
 
 # Feature testing
 
-Every feature ships its own test suite, in layers. The framework provides the fixtures and helpers, so setting up a test looks the same in every feature.
+Every feature ships its own tests, in levels. The framework provides the [fixtures](/foundations/feature-testing/fixtures) and helpers they use.
 
 ```bash
 splent feature:test notes
@@ -54,7 +54,6 @@ splent feature:test notes
   <path d="M 458 146 v 8 H 740 v -8" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="599" y="178" text-anchor="middle" font-size="13" fill="var(--fg)">only with --e2e or --load</text>
 </svg>
-<figcaption>Every level lives under the feature's <code>tests/</code>, next to a <code>conftest.py</code> that imports the framework's fixtures.</figcaption>
 </figure>
 
 - [Test environment](/foundations/feature-testing/environment), how the test database and the app are set up

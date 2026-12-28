@@ -17,9 +17,7 @@ nav_order: 16
 
 ---
 
-## Introduction
-
-A public form or an API is an easy target for a script. A throttle gives each caller a budget of events per window, such as five messages an hour from one address, and refuses the rest with the seconds to wait. Every worker of the product shares the same count.
+A throttle gives each caller a budget of events per window and refuses the rest. Here, the sixth post from one address within the hour gets a 429 with `Retry-After`.
 
 ```python
 from splent_framework.ratelimit import SharedThrottle, rate_limited
@@ -34,17 +32,11 @@ def send():
     return redirect(url_for("contact.thanks"))
 ```
 
-The sixth post from one address within the hour gets a 429 with `Retry-After`.
-
----
-
 ## Limiting a view
 
-`rate_limited` counts every call that gets through against the throttle, per caller address. A call past the budget is refused before your view runs, and is not counted.
+`rate_limited` counts per caller address. A call past the budget is refused before your view runs, and is not counted.
 
-The namespace, `"contact.send"` above, keeps budgets apart. Two throttles with different namespaces never share a count, even for the same address.
-
-A budget of 0 turns the throttle off.
+The first argument of `SharedThrottle` is its namespace. Throttles with different namespaces never share a count. A budget of 0 turns the throttle off. `throttle.max_attempts = 10` changes the budget while the app runs.
 
 ### Answering a refusal your own way
 
@@ -68,7 +60,7 @@ def send():
 @rate_limited(search_throttle, headers=True)
 ```
 
-Every answer that gets through then says the budget, what is left of it and when the oldest event leaves the window.
+Every answer that gets through then carries the budget, what is left of it and the seconds until the oldest event leaves the window.
 
 ```
 RateLimit-Policy: "search";q=10;w=60
@@ -81,7 +73,7 @@ To add them to an answer yourself, call `ratelimit_headers(throttle, key)`, whic
 
 ## Counting by hand
 
-Sometimes only some events should count, such as wrong codes and not right ones. Use the throttle's methods directly.
+Use the throttle's methods when only some events should count, such as wrong codes.
 
 ```python
 from splent_framework.ratelimit import (
@@ -119,15 +111,15 @@ def redeem():
 
 ### Choosing the key
 
-`client_ip()` is the address the request came from. Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies, or every caller counts as the proxy. The framework never reads `X-Forwarded-For` on its own, since any caller can write it.
+`client_ip()` is the address the request came from. Behind a reverse proxy, set [`SPLENT_TRUSTED_PROXIES`](/framework/configuration#environment-variables) to the number of proxies, or every caller counts as the proxy. The framework never reads `X-Forwarded-For` on its own, since any caller can write it.
 
-`bucket_key(*parts)` turns several parts, such as an address and an email, into one key of fixed length. What a caller sends never decides how much a key weighs.
+`bucket_key(*parts)` turns several parts, such as an address and an email, into one key of fixed length.
 
 ---
 
 ## Sharing the count across workers
 
-Without a table, each process counts on its own. That is enough with one worker. With several, a guesser's attempts would spread over as many budgets, so give the throttles a table in one of your features.
+Without a table, each process counts on its own, which is enough with one worker. With several, give the throttles a table in one of your features.
 
 ```python
 from splent_framework.db import db
@@ -148,15 +140,15 @@ def init_feature(app):
     use_table(app, ThrottleEvent.__table__)
 ```
 
-One table serves every throttle of the product. A row holds an HMAC of the namespace and the key, never what the caller sent. Each write also removes a batch of expired rows, so you need no cron.
+One table serves every throttle of the product. A row holds an HMAC of the namespace and the key, never what the caller sent. Expired rows are removed as new ones are written, so you need no cron.
 
-Until the table exists, or while the database does not answer, each process counts on its own again and the log says so once.
+Until the table exists, or while the database does not answer, each process counts on its own and the log says so once. That count holds at most `max_keys` callers.
 
 ---
 
 ## Guarding a public form
 
-A public form usually needs two checks. May this address post again now, and does a captcha or a spam filter turn the post down. `form_guard` asks both at once.
+`form_guard` checks the caller's budget and asks the features that protect forms, such as a captcha or a spam filter.
 
 ```python
 from splent_framework.guard import NOT_VERIFIED, form_guard
@@ -185,13 +177,11 @@ def send():
 
 `check()` answers `None` when the post may go on. Otherwise it answers a `Refused` whose `reason` is `RATE_LIMITED`, with `retry_after` seconds, or `NOT_VERIFIED`.
 
-`setting` names a config key that holds the budget, so an operator can change it without a release. A budget of 0 turns the limit off.
-
-Every post that reaches the veto counts against the budget, refused or not. Guessing a captcha spends it too.
+`setting` names a config key that holds the budget, so an operator can change it without a release. A budget of 0 turns the limit off. A post that the captcha or filter refuses counts against the budget too.
 
 ### Turning a post down from another feature
 
-The guard defines the signal `<form>-submitting`, here `feedback-submitting`. A feature that protects forms connects to it and answers `False` to refuse a post.
+The guard defines the [signal](/framework/signals#connecting-to-a-signal-consumer) `<form>-submitting`, here `feedback-submitting`. A feature connects to it and answers `False` to refuse a post, or `None` to let it through.
 
 ```python
 from splent_framework.signals.signal_utils import connect_signal
@@ -204,7 +194,7 @@ def check_feedback(sender, form=None, remoteip=None, **kwargs):
     return None
 ```
 
-`None` lets the post through. The form never learns who listens. When the form's own `signals.py` already defines the signal, the guard uses that one and keeps its listeners.
+When the form's own `signals.py` already defines the signal, the guard uses that one and keeps its listeners.
 
 To send the listeners other fields than `request.form`, pass `posted=`. Any other keyword you give `check()` reaches them too, such as `check(post_id=post.id)`.
 
@@ -221,17 +211,3 @@ To send the listeners other fields than `request.form`, pass `posted=`. Any othe
 | `use_table(app, table)` | A table with `id`, `bucket` and `expires_at` |
 | `form_guard(form, provider, per_address=0, window_seconds=3600, setting=None)` | `provider` is the package of the feature that owns the form |
 | `Refused(reason, retry_after=0)` | `reason` is `RATE_LIMITED` or `NOT_VERIFIED` |
-
-## Advanced
-
-{: .note }
-> A throttle's budget can change while the app runs. `throttle.max_attempts = 10` applies at once, to both ways of counting.
-
-{: .note }
-> The count each process keeps on its own holds at most `max_keys` callers, dropping the coldest first, so a flood cannot fill the memory.
-
-## See also
-
-- [Signals](/framework/signals#connecting-to-a-signal-consumer), the `*-submitting` signals.
-- [HTTP APIs](/framework/http-apis), where a 429 is problem+json.
-- [Configuration](/framework/configuration#environment-variables), `SPLENT_TRUSTED_PROXIES`.

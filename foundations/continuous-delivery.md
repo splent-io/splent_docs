@@ -9,20 +9,15 @@ nav_order: 13
 # Continuous delivery
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Your product is a configuration of released features, and SPLENT delivers it as one. Every push is checked against the line, a new feature release arrives as a pull request, and a product release publishes an image to a channel that production can follow.
-
-Everything around the release is automatic. Merging the pull request and running `product:release` stay your decision.
+Every push to your product is checked against its line, a new feature release arrives as a pull request, and a product release publishes an image that production can follow. You decide two things, merging the pull request and running `product:release`.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 270" role="img" aria-labelledby="cd-fig1-title">
@@ -81,10 +76,7 @@ Everything around the release is automatic. Merging the pull request and running
   <path d="M 476 244 v 8 H 740 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
   <text x="608" y="266" text-anchor="middle" font-size="12" fill="var(--fg)">Automatic, safe to fail</text>
 </svg>
-<figcaption>Everything around the release is automatic. The release itself, merging the pull request and running product:release, stays a person's decision.</figcaption>
 </figure>
-
----
 
 ## Continuous integration
 {: #continuous-integration }
@@ -105,30 +97,33 @@ Neither workflow releases or deploys. The runner clones the public features over
 ### What the validate workflow checks
 {: #what-the-validate-workflow-checks }
 
-It runs three jobs, and the `alert` job after them.
-
-- **`validate`** runs `product:resolve --prod --strict`, `product:validate` and `product:build --no-image`, and fails when the build changes anything versioned (`deploy/`, `docker/requirements.lock`, `docker/frontend.lock.json`, `splent.contracts.json`, `docker/spl/`). Then [`product:frontend-audit`](/cli/product/frontend-audit) audits the bundles and keeps their SBOM, [`check:images --strict`](/cli/check/images) marks its step failed, without failing the job, when an image is deployed by a tag instead of a digest, and [`check:vendor`](/cli/check/vendor) fails on Keenthemes code.
-- **`lint`** runs [`splent lint --target app`](/cli/testing/linter) on your product's code.
-- **`test`** runs the features' tests in your configuration, then your product's own. See [below](#the-features-tests).
+| Job | Runs | Fails when |
+|-----|------|------------|
+| `validate` | `product:resolve --prod --strict`, `product:validate`, `product:build --no-image` | One of them fails, or the build changes anything versioned (`deploy/`, `docker/requirements.lock`, `docker/frontend.lock.json`, `splent.contracts.json`, `docker/spl/`) |
+| | [`product:frontend-audit`](/cli/product/frontend-audit) | A bundle has a critical vulnerability. It also keeps their SBOM |
+| | [`check:images --strict`](/cli/check/images) | Never. It marks its step failed when an image is deployed by a tag instead of a digest |
+| | [`check:vendor`](/cli/check/vendor) | It finds Keenthemes code |
+| `lint` | [`splent lint --target app`](/cli/testing/linter) | Your product's code does not pass |
+| `test` | The features' tests in your configuration, then your product's own | A test fails. See [below](#the-features-tests) |
 
 Runs on `main` queue and each runs to the end. A newer push to a pull request cancels that pull request's previous run.
+
+{: .note }
+> The validate job installs no feature packages, so the menus phase of `product:validate` only warns there. Check menus where the product runs, with `splent product:validate --only menus --strict`.
 
 ### When a workflow fails
 {: #when-a-workflow-fails }
 
-Both workflows end with an `alert` job. When a run on `main` fails, it opens an issue on the product's repository named after the workflow, for example "SPLENT validate is failing on main". Later failures comment on that issue, and the first run that passes closes it. Pull requests and cancelled runs change nothing.
+When a run on `main` fails, the `alert` job opens an issue on the product's repository, for example "SPLENT validate is failing on main". Later failures comment on it, and the first run that passes closes it. Pull requests and cancelled runs change nothing.
 
-Watch the repository to get these issues as notifications. They arrive by email when the forge sends mail. The job uses [splent_ci_alert](https://git.splent.io/splent-io/splent_ci_alert) and the workflow's own token, so there is nothing to set up.
-
-{: .note }
-> The validate job installs no feature packages, so the menus phase of `product:validate` only warns there. Check menus where the product runs, with `splent product:validate --only menus --strict`.
+Watch the repository to be notified. The job uses [splent_ci_alert](https://git.splent.io/splent-io/splent_ci_alert) and the workflow's own token, so there is nothing to set up.
 
 ---
 
 ## Testing the features in your product
 {: #the-features-tests }
 
-A feature's tests passed when it was released, in some other product. The `test` job runs them again against the releases you pin, the refiners you select and your configuration, which is where a combination breaks. Then it runs your product's own `tests/`.
+The `test` job runs the features' tests again with the releases you pin, the refiners you select and your configuration. Then it runs your product's own `tests/`.
 
 The job stands in for your web container, with a MariaDB 11.4 service called `db`. It
 
@@ -154,7 +149,7 @@ tests = false
 ## Giving the tests the servers they need
 {: #the-servers-the-features-need }
 
-A feature that brings a server declares it in its compose file and reaches it by service name, as in `REDIS_URL=redis://splent_feature_cache:6379`. When the workflow is written, the CLI reads each feature's development compose file and decides per service.
+When the workflow is written, the CLI reads each feature's development compose file and decides per service.
 
 | The service runs | In the test job |
 |------------------|-----------------|
@@ -172,7 +167,7 @@ A feature that brings a server declares it in its compose file and reaches it by
       REDIS_URL: redis://splent_feature_cache:6379
 ```
 
-When a service is unknown, the job is left out rather than failing for no fault of yours, and the CLI tells you how to bring it back.
+When a service is unknown, the job is left out and the CLI tells you how to bring it back.
 
 ```
   The test job is left out of splent-validate.yml. splent_feature_ldap runs splent_feature_ldap (image osixia/openldap:1.5.0), a service the CI does not know how to run.
@@ -192,7 +187,7 @@ env = { LDAP_ORGANISATION = "Test" }
 options = "--health-cmd \"ldapsearch -x -H ldap://localhost\" --health-retries 30"
 ```
 
-For a server the CLI already runs, declaring only `image` swaps the image and keeps the rest. Its environment, health check and URL variables stay. Any `env` you add goes on top. This is useful when the runner cannot boot the image development uses. A kernel without seccomp, for example, stops Elasticsearch 8.15 and later at startup.
+For a server the CLI already runs, declaring only `image` swaps the image and keeps its environment, health check and URL variables. Any `env` you add goes on top. Use it when the runner cannot boot the image development uses. A kernel without seccomp, for example, stops Elasticsearch 8.15 and later at startup.
 
 ```toml
 [tool.splent.ci.services.splent_feature_fulltext]
@@ -204,13 +199,13 @@ image = "elasticsearch:8.14.3"
 ## Keeping the workflows in step
 {: #keeping-the-workflows-in-step }
 
-The workflows depend on your features, so every command that changes the selection or the pins rewrites them when it succeeds. These are [`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), [`product:derive`](/cli/product/derive), [`product:missing --add`](/cli/product/missing#add), [`feature:install`](/cli/feature/install), `feature:add`, `feature:remove`, `feature:attach`, `feature:detach`, `feature:upgrade`, `feature:pin`, `feature:unlock` and `feature:rename`.
+Every command that changes the selection or the pins rewrites the workflows when it succeeds. These are [`product:configure`](/cli/product/configure), [`product:resolve`](/cli/product/resolve), [`product:derive`](/cli/product/derive), [`product:missing --add`](/cli/product/missing#add), [`feature:install`](/cli/feature/install), `feature:add`, `feature:remove`, `feature:attach`, `feature:detach`, `feature:upgrade`, `feature:pin`, `feature:unlock` and `feature:rename`.
 
 ```
   Updated .forgejo/workflows/splent-validate.yml for the product's features.
 ```
 
-Commit the file with the change that brought it, and look at the diff first. The file is written whole with the templates of the CLI you run, so a different CLI may change more than the services.
+Look at the diff and commit it with the change that brought it. The file is written whole with the templates of the CLI you run, so a different CLI may change more than the services.
 
 Only a file SPLENT wrote and nobody edited is rewritten. Its first line holds the sha256 of the rest.
 
@@ -220,7 +215,7 @@ Only a file SPLENT wrote and nobody edited is rewritten. Its first line holds th
 
 An edited file is left alone, and the command tells you so. [`product:drift`](/cli/product/drift) shows what SPLENT would write, and `product:sync-template --ci` rewrites it.
 
-After you edit `[tool.splent.ci]`, run `splent product:sync-template <product> --ci` yourself, since those settings are not part of the features.
+After you edit `[tool.splent.ci]`, run `splent product:sync-template <product> --ci` yourself.
 
 ### When a feature is not in the workspace yet
 {: #features-not-in-the-workspace }
@@ -253,27 +248,27 @@ SPLENT_IMAGE=git.splent.io/splent-io/my_product:stable
 ## Deploying automatically
 {: #automatic-deployment }
 
-Deploying can be a feature of the line. A feature that follows the channel brings the deploying agent, usually a container in the production stack, and your product gets it by selecting the feature. SPLENT gives such a feature what it needs.
-
-- **A channel only a release moves.** `stable` always points at the last [`product:release`](/cli/product/release#the-stable-tag).
-- **The channel's name.** The feature reads `SPLENT_IMAGE` like the host does.
-- **Migrations apart.** `splent db:upgrade` runs in a one-off container of the new image before it serves.
-- **A readiness probe.** `/readyz` answers 200 once every readiness check the features add passes.
-- **A way back.** MariaDB commits DDL as it goes, so dump the database before migrating and restore it when the new version does not become ready.
-
-The feature's settings reach `deploy/.env.example` like any other. A required one is `"<SET>"`, and `product:deploy` offers a random value when its name ends in `_SECRET` or `_PASSWORD`.
-
-### Turning it on
-{: #turning-it-on }
+A feature of the line can deploy each release. It brings the deploying agent, usually a container in the production stack, and your product gets it by selecting the feature.
 
 1. Add the feature to the line's model as optional and publish it with [`spl:publish`](/cli/spl/publish).
 2. Attach the feature to your product and release it with [`product:release`](/cli/product/release).
 3. On the server, clone (or pull) the product's repository, copy `deploy/.env.example` to `deploy/.env`, fill in the required values, and run `docker compose up -d` in `deploy/`. From a workspace, `product:deploy` does the same.
 
-From then on, releasing is deploying.
+From then on, every release is deployed.
 
 {: .warning }
 > Whoever holds the Docker socket is root on the host. An agent that holds it should run no code it is sent, publish no port, accept nothing without a shared secret, and run only on a host that serves this product.
+
+If you write such a feature, build it on these.
+
+| Use | For |
+|-----|-----|
+| `SPLENT_IMAGE` | The channel to follow. `stable` points at the last [`product:release`](/cli/product/release#the-stable-tag) |
+| `splent db:upgrade`, in a one-off container of the new image | Migrating before the new version serves |
+| `/readyz` | Knowing it is ready. It answers 200 once every readiness check the features add passes |
+| A dump of the database, made before migrating | Going back when it does not become ready. MariaDB commits DDL as it goes |
+
+The feature's settings reach `deploy/.env.example` like any other. A required one is `"<SET>"`, and `product:deploy` offers a random value when its name ends in `_SECRET` or `_PASSWORD`.
 
 ---
 
@@ -287,12 +282,3 @@ From then on, releasing is deploying.
 | Publishing a version | You, with `product:release` |
 | Deploying it | The agent |
 | Undoing a version that does not start | The agent, database included |
-
----
-
-## See also
-
-- [Build, deploy and release](/foundations/build-deploy-release)
-- [`product:release`](/cli/product/release)
-- [`product:deploy`](/cli/product/deploy)
-- [`feature:upgrade`](/cli/feature/upgrade)

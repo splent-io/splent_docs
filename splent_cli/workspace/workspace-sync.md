@@ -18,9 +18,7 @@ nav_order: 2
 
 ---
 
-## Introduction
-
-`workspace:sync` brings the whole workspace up to date in one command. It fast-forwards every checkout at the workspace root, the framework and the CLI included, and clones every feature, product line and product of the marketplace that the workspace does not hold yet.
+`workspace:sync` brings the whole workspace up to date. It fast-forwards every checkout at the workspace root, the framework and the CLI included, and clones every feature, product line and product of the marketplace the workspace lacks.
 
 ```bash
 splent workspace:sync
@@ -50,31 +48,44 @@ splent workspace:sync
   3 updated, 3 cloned, 5 current, 1 skipped, 0 failed
 ```
 
-Run it whenever you come back to a workspace after a while. It is safe to run at any time: what it cannot update without risk, it leaves alone and tells you.
+It is safe to run at any time. What it cannot fast-forward, it leaves alone and reports. Nothing is merged, rebased, reset or stashed.
+
+---
+
+## Options
+{: #options }
+
+| Option | What it does |
+|--------|--------------|
+| `--dry-run` | Fetches and reports what is behind and what is missing. Your files do not change |
+| `--no-clone` | Only updates the checkouts that are here |
+| `--no-pull` | Only clones what is missing. Refused together with `--no-clone` |
+| `--only KIND` | Only `toolchain`, `feature`, `spl` or `product`. Repeatable, as `--only product --only spl` |
+| `--org ORG` | Reads product lines and products from this organisation instead of `SPLENT_DEFAULT_ORG` (`splent-io`). Repeatable. Write `github.com/acme` for one on another host |
+| `--jobs N`, `-j N` | Repositories handled at once, 8 by default and 32 at most |
+| `--verbose`, `-v` | Lists the checkouts that were already up to date too |
+
+It exits 1 when a fetch, a fast-forward or a clone failed. A skipped or [gone](#gone) checkout is not a failure.
 
 ---
 
 ## Updating the checkouts
 {: #updating }
 
-Every git repository at the workspace root is fetched and, when it is behind its upstream, fast-forwarded. That covers the toolchain (`splent_framework`, `splent_cli`, `splent_docs`, `splent_claude`), the editable features, the product line working copies, the products, and any other repository you cloned there.
-
-A checkout is left exactly as it was, and reported, when
+It updates every git repository at the workspace root, those of no SPLENT kind included. `splent_cli` goes last, and the next `splent` command runs the new version.
 
 | Shown as | Because |
 |----------|---------|
 | `skipped`, uncommitted changes | A tracked file has changes. Untracked files do not count |
 | `skipped`, diverged | It has commits of its own and the upstream has others |
-| `skipped`, HEAD is not on a branch | The checkout is on a tag or a commit, not a branch |
+| `skipped`, HEAD is not on a branch | The checkout is on a tag or a commit |
 | `skipped`, tracks no remote branch | The branch has no upstream |
-| `ahead` | It has commits of its own that are not pushed, and nothing to pull |
-
-Nothing is merged, rebased, reset or stashed. A checkout that cannot fast-forward is yours to sort out, with `git` as usual.
+| `ahead` | It has commits that are not pushed, and nothing to pull |
 
 ### A repository the forge no longer has
 {: #gone }
 
-When a fetch fails, the command asks the checkout's forge about the repository. If the forge answers that it does not exist, the checkout is shown as `gone` instead of `failed`: the repository was deleted, or the token in the workspace `.env` cannot see it. A renamed repository is not gone, because the forge redirects to the new name and git follows.
+A checkout is `gone` when its forge answers that the repository does not exist. It was deleted, or the token in the workspace `.env` cannot see it. A renamed repository is not gone, because the forge redirects to the new name.
 
 ```
   gone     feature   splent_feature_old       the forge has no git.splent.io/acme/splent_feature_old (deleted, or out of your token's reach)
@@ -88,29 +99,28 @@ When a fetch fails, the command asks the checkout's forge about the repository. 
   which is the only place sync and pull look; otherwise delete it.
 ```
 
-Nothing is deleted for you, because that folder may be the only copy of the history left. Move it to a folder of its own outside the root, such as `_archive/`, to keep it out of every later sync, or delete it.
+{: .warning }
+> That folder may be the only copy of the history left. To keep it, move it to a folder outside the root, such as `_archive/`. Otherwise delete it.
 
-Without a token, the forge gives the same answer for a private repository, so the checkout stays `failed` and the error says to set the host's token to tell the two apart.
-
-`splent_cli` goes last, on its own, so a failure anywhere else never leaves a half-updated CLI behind. The CLI is installed in editable mode from the workspace, so the next `splent` command already runs the new version.
+Without a token, the forge gives the same answer for a private repository. The checkout then stays `failed`, and the error says to set the host's token.
 
 ### When the toolchain changes its dependencies
 {: #reinstall }
 
-If the fast-forward of `splent_cli` or `splent_framework` changes its `pyproject.toml`, the command says so and prints how to install the new dependencies inside the container.
+If the update changes the `pyproject.toml` of `splent_cli` or `splent_framework`, the command prints how to install the new dependencies inside the container.
 
 ```bash
 cd /workspace/splent_cli && uv pip install --system -e ../splent_framework -e ".[dev,uvl]"
 ```
 
-Rebuilding the container from the host, with [`make setup-rebuild`](/cli/manage/setup-rebuild), does the same from scratch.
+[`make setup-rebuild`](/cli/manage/setup-rebuild), from the host, does the same from scratch.
 
 ---
 
 ## Cloning what is missing
 {: #cloning }
 
-Each repository the workspace lacks is cloned into the workspace root with its whole history, so it is ready to work in.
+Each repository is cloned into the workspace root with its whole history.
 
 | Kind | Where the list comes from |
 |------|---------------------------|
@@ -118,49 +128,14 @@ Each repository the workspace lacks is cloned into the workspace root with its w
 | Product lines | The `splent_spl_<name>` repositories of the organisation whose `<name>`, or `<name>_spl`, is a product line of the index |
 | Products | The repositories of the organisation whose `pyproject.toml` declares `[tool.splent] features` |
 
-The index is read from `SPLENT_INDEX_URL`, or from SPLENT's published index when that is unset, and refreshes the workspace copy, `.splent_cache/marketplace/index.json`. When it cannot be reached, the workspace copy is used. With neither, features and product lines are not looked for and the summary says so.
-
-The index does not list products, so they are found by reading the organisation: one request per repository that is not a feature, a product line or part of the toolchain. Archived repositories are left out, and so is a feature or a product line that is on the forge but not in the index yet.
-
-A private repository needs the token of its host in the workspace `.env`. See [Tokens setup](/cli/env/tokens).
-
-Each clone tries SSH first and HTTPS after it, as [`feature:clone`](/cli/feature/clone#how-it-connects) does. When a host refuses this machine's SSH key, or cannot be connected to, the command says so once and the rest of the run clones over HTTPS.
-
----
-
-## Doing less
-{: #options }
-
-```bash
-splent workspace:sync --dry-run          # fetch and report, change nothing
-splent workspace:sync --no-clone         # only update what is here
-splent workspace:sync --no-pull          # only clone what is missing
-splent workspace:sync --only feature     # features only
-splent workspace:sync --only product --only spl
-```
-
-| Option | What it does |
-|--------|--------------|
-| `--dry-run` | Fetches every checkout and reports what is behind and what is missing, without fast-forwarding or cloning. Fetching updates the remote-tracking branches, never your files |
-| `--no-clone` | Updates the checkouts that are here and clones nothing |
-| `--no-pull` | Clones what is missing and leaves the checkouts as they are |
-| `--only KIND` | Limits both halves to `toolchain`, `feature`, `spl` or `product`. Repeatable. Without it, repositories of no kind are updated too |
-| `--org ORG` | Reads product lines and products from this organisation instead of `SPLENT_DEFAULT_ORG` (`splent-io`). Repeatable. Write `github.com/acme` for one on another host |
-| `--jobs N`, `-j N` | Repositories handled at once, 8 by default |
-| `--verbose`, `-v` | Lists the checkouts that were already up to date too |
-
-`--no-clone` and `--no-pull` together leave nothing to do, so the command refuses them.
-
----
-
-## Exit status
-
-The command exits with 1 when a fetch, a fast-forward or a clone failed, for example because a host was unreachable. A skipped checkout is not a failure, and neither is a [gone](#gone) one: it exits with 0.
+- The index is read from `SPLENT_INDEX_URL`, or from SPLENT's published one, and refreshes the workspace copy, `.splent_cache/marketplace/index.json`. When it cannot be reached, the copy is used. With neither, features and product lines are not looked for and the summary says so.
+- Archived repositories are left out, and so is a feature or a product line that is not in the index yet.
+- A private repository needs the token of its host in the workspace `.env`. See [Tokens setup](/cli/env/tokens).
+- It tries SSH first and HTTPS after it, as [`feature:clone`](/cli/feature/clone#how-it-connects) does.
 
 ---
 
 ## See also
 
-- [`feature:pull`](/cli/feature/pull), the same update for the editable features only.
-- [`feature:clone`](/cli/feature/clone), to put one released version of a feature in the cache.
-- [Installing features](/marketplace/installing), for installing a feature into a product.
+- [`feature:pull`](/cli/feature/pull) updates the editable features only.
+- [Installing features](/marketplace/installing) explains how to install a feature into a product.

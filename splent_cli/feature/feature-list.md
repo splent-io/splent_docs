@@ -10,9 +10,15 @@ nav_order: 1
 # feature:list
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:list` lists the features your selected product declares in its `pyproject.toml`, grouped by the environment that loads them. The output is plain, so it suits scripts too.
+1. TOC
+{:toc}
+
+---
+
+`feature:list` lists the features your selected product declares in its [`pyproject.toml`](/foundations/sources-of-truth/pyproject).
 
 ```bash
 splent feature:list
@@ -56,4 +62,3 @@ It needs a selected product (`SPLENT_APP`) and takes no options.
 
 - [`feature:status`](/cli/feature/status) shows the state of each feature.
 - [`feature:order`](/cli/feature/order) shows the order they load in.
-- [pyproject.toml](/foundations/sources-of-truth/pyproject) describes the feature lists.

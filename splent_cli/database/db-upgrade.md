@@ -18,8 +18,6 @@ nav_order: 2
 
 ---
 
-## Introduction
-
 `db:upgrade` applies the pending migrations of every feature, or of one. It never writes new scripts. Run it after you pull code, or after [`db:migrate`](/cli/database/migrate) wrote new files.
 
 ```bash
@@ -31,17 +29,19 @@ splent db:upgrade
     splent_feature_reports -> 126da35a357f
 ```
 
-Each applied feature prints its new revision, records it in `splent_migrations` and moves to `migrated`. A declared feature that ships no migrations moves to `migrated` too, since it has nothing to apply.
+Each applied feature prints its new revision and moves to `migrated`. A feature that ships no migrations moves to `migrated` too.
 
 ---
 
-## Upgrading one feature
+## Options
 
-```bash
-splent db:upgrade splent_feature_notes
-```
+It needs a selected product (`SPLENT_APP`) and a reachable database.
 
-A feature can be named `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` or `splent-io/splent_feature_notes@v1.2.0`. For a feature that ships no migrations it prints `<feature> has no migrations, nothing to apply.` and exits 0.
+| Option | Description |
+|--------|-------------|
+| `FEATURE` | Only this feature, as `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` or `splent-io/splent_feature_notes@v1.2.0`. With no migrations it prints `<feature> has no migrations, nothing to apply.` and exits 0 |
+| `--fresh-marker PATH` | Create this file when the database was empty before the upgrade, and remove it when it was not |
+| `--lock-timeout SECONDS` | How long to wait for another `db:upgrade` on the same database. `600` by default |
 
 ---
 
@@ -93,34 +93,33 @@ A feature can be named `notes`, `splent_feature_notes`, `splent_feature_notes@v1
   <text x="440" y="174" font-size="12" fill="var(--fg)">A pass that applies nothing</text>
   <text x="440" y="192" font-size="12" fill="var(--fg)">ends the run with exit 1.</text>
 </svg>
-<figcaption>On a fresh database shop can run before gallery, whose table it references. Each new pass retries only what failed, as long as the last one applied something.</figcaption>
 </figure>
 
-Features migrate in the UVL dependency order that [`feature:order`](/cli/feature/order) shows, each after the features it depends on and every refiner after its base. The order in `pyproject.toml` plays no part.
+Features migrate in the order [`feature:order`](/cli/feature/order) shows, each after the features it depends on and every refiner after its base. The order in `pyproject.toml` plays no part.
 
-A migration may still reference the table of a feature it does not depend on, so on a fresh database it can fail first. Then you see `retrying <features> now that the rest has migrated`, and each new pass retries what failed while the last one applied something. What still fails ends the run with `Error: Migration upgrade failed for: <features>`.
+A migration that references the table of a feature it does not depend on can fail first on a fresh database. You see `retrying <features> now that the rest has migrated`, and each pass retries what failed while the last one applied something. What still fails ends the run with `Error: Migration upgrade failed for: <features>` and exit 1.
 
 ---
 
 ## Two replicas at once
 {: #two-replicas-at-once }
 
-The whole upgrade holds a named lock of the database server, `GET_LOCK('splent_migrate:<database>')` on MariaDB. When two replicas start together, the second waits and then finds nothing to apply.
+The upgrade holds a named lock of the database server, `GET_LOCK('splent_migrate:<database>')` on MariaDB. When two replicas start together, the second waits and then finds nothing to apply.
 
 ```
     another db:upgrade is migrating this database, waiting for it (lock splent_migrate:<database>)...
 ```
 
-It waits up to `--lock-timeout` seconds, 600 by default, and then exits 1 having migrated nothing. A database without named locks, such as SQLite, runs without one.
+After `--lock-timeout` seconds it exits 1 having migrated nothing. A database without named locks, such as SQLite, runs without one.
 
-The product's start passes `--fresh-marker /tmp/splent_fresh_db`. The file is created when the database had no table but `splent_migrations`, decided under the lock, so only the replica that migrates an empty database seeds it. See [Migrating when the product starts](/framework/database#startup-script-integration).
+The product's start passes `--fresh-marker /tmp/splent_fresh_db`, so only the replica that migrates an empty database seeds it. A database counts as empty when it has no table but `splent_migrations`. See [Migrating when the product starts](/framework/database#startup-script-integration).
 
 ---
 
 ## A migration that needs a decision
 {: #a-migration-that-needs-a-decision }
 
-Some migrations need a value only you know. Say `notes0002_visibility` adds a `visibility` column, and the notes already there need one. With notes in the table and `NOTES_MIGRATION_LEGACY_VISIBILITY` empty, it stops before it touches the table.
+Some migrations need a value only you know, such as who may read the notes that already exist. They stop before touching the table and name the variable.
 
 ```
 notes0002_visibility found 3 existing notes and NOTES_MIGRATION_LEGACY_VISIBILITY is empty, so it does not know who may read them. Declare NOTES_MIGRATION_LEGACY_VISIBILITY in the product's [tool.splent.config]. Then bring it into the environment this migration reads: in development run splent product:env --merge --dev and then splent db:upgrade again, in production rebuild and deploy, and the container applies the migration when it starts.
@@ -142,17 +141,7 @@ In production, declare it the same way, rebuild with [`product:build`](/cli/prod
 
 ---
 
-## Reference
-
-### Options
-
-| Option | Description |
-|--------|-------------|
-| `FEATURE` | Optional. Only this feature |
-| `--fresh-marker PATH` | Create this file when the database was empty before the upgrade, and remove it when it was not |
-| `--lock-timeout SECONDS` | How long to wait for another `db:upgrade` on the same database. `600` by default |
-
-### Errors
+## Errors
 
 | Message | What to do |
 |---------|------------|
@@ -162,10 +151,3 @@ In production, declare it the same way, rebuild with [`product:build`](/cli/prod
 | `Error: Cannot read the features of <product>/pyproject.toml: <reason>` | Fix the TOML, or the feature list it names |
 
 A feature with `migrations/` and no `models` module is skipped silently.
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`), and a reachable database.
-- Migration scripts in each feature's `migrations/versions/`.

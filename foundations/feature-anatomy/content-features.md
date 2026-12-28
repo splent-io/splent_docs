@@ -10,18 +10,15 @@ nav_order: 5
 # Content features
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-A content feature owns one content type, such as shop items, recipes or polls, with its own model and table. It renders public pages and admin screens for it. It is a `full` [archetype](/foundations/feature-anatomy/archetypes), and this page walks through one, `splent_feature_shop`.
+A content feature owns one content type, such as shop items, recipes or polls, with its own table, public pages and admin screens. It is a `full` [archetype](/foundations/feature-anatomy/archetypes). This page walks through one, `splent_feature_shop`.
 
 ```bash
 splent feature:create splent-io/splent_feature_shop
@@ -83,12 +80,9 @@ splent feature:create splent-io/splent_feature_shop
 
   <text x="20" y="232" font-size="12" fill="var(--fg)"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">init_feature</tspan> adds the admin screens to the sidebar, and <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">seeders.py</tspan> ships demo content.</text>
 </svg>
-<figcaption>Routes talk only to the service, and the templates take their look from the product's theme, so the feature looks native in any product.</figcaption>
 </figure>
 
-Each content type is its own feature, with its own typed table. Shop items, recipes and polls are three features, never one generic table. A product gets a type by installing the feature, and you compose a site by selecting features.
-
----
+Make each content type its own feature, with its own typed table. Shop items, recipes and polls are three features, never one generic table.
 
 ## Writing the model
 {: #the-model }
@@ -155,7 +149,7 @@ class ShopService(BaseService):
         return self.repository.get_by_slug(slug)
 ```
 
-The service is the only layer routes talk to.
+Routes talk only to the service.
 
 ---
 
@@ -206,8 +200,6 @@ def detail(slug):
     return render_template("shop/detail.html", item=item)
 ```
 
-The usual pair is a list and a detail page.
-
 ### Extending the theme
 {: #templates-extend-the-theme }
 
@@ -228,14 +220,14 @@ Templates live under `templates/shop/` and extend `public_base.html`, the public
 ```
 {% endraw %}
 
-The styling comes from the theme, so the same feature looks native in any product. Stored HTML goes through the [`rich_text` filter](/framework/template-system#stored-rich-text), never through `| safe`, which would run any script stored in it.
+Stored HTML goes through the [`rich_text` filter](/framework/template-system#stored-rich-text), never through `| safe`, which would run any script stored in it.
 
 ---
 
 ## Adding admin screens of its own
 {: #admin-screens-of-its-own }
 
-Editors work in the admin panel. A content feature can ship its own screens under `/admin/<type>`, behind `@login_required`, rendering templates that extend `base_template.html`, the product's admin shell.
+Ship them under `/admin/<type>`, behind `@login_required`, with templates that extend `base_template.html`, the product's admin shell.
 
 ```python
 @shop_bp.route("/admin/shop", methods=["GET"])
@@ -277,8 +269,6 @@ class ShopSeeder(BaseSeeder):
         ])
 ```
 
-A freshly derived product then has something to show.
-
 ---
 
 ## Checking the contract
@@ -288,27 +278,4 @@ A freshly derived product then has something to show.
 splent feature:contract splent_feature_shop --write
 ```
 
-Read what it inferred. The generator reads imports and `service_proxy` calls, not template inheritance, so nothing names the theme feature your templates extend. Put a dependency it cannot see in `requires.features_manual`. See [Contract and dependencies](/foundations/feature-anatomy/contract).
-
----
-
-## Checklist
-
-To build a new content feature, `recipes` say, copy the shape of shop.
-
-1. A typed `Recipe` model with its own table, a unique `slug`, `published` and `order`.
-2. A repository on `BaseRepository`, starting with `from __future__ import annotations`.
-3. A service on `BaseService`, registered in `init_feature`.
-4. Public `index` and `detail` routes through `service_proxy`, and admin screens behind `@login_required`.
-5. Public templates extending `public_base.html`, admin ones extending `base_template.html`.
-6. A menu entry for the admin screens.
-7. A seeder with a few real records.
-8. `splent feature:contract --write`, then read what it inferred.
-
----
-
-## See also
-
-- [Archetypes](/foundations/feature-anatomy/archetypes), content features are `full`
-- [Contract and dependencies](/foundations/feature-anatomy/contract), the contract block
-- [Directory structure](/foundations/feature-anatomy/directory-structure), where each file lives
+Read what it inferred. The generator reads imports and `service_proxy` calls, not template inheritance, so it does not name the theme feature your templates extend. Put a dependency it cannot see in `requires.features_manual`. See [Contract and dependencies](/foundations/feature-anatomy/contract).

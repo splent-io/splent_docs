@@ -8,8 +8,17 @@ nav_order: 12
 ---
 
 # Marketplace
+{: .no_toc }
 
-The commands in this section build and search the feature index, and log you in to publish SPL models. The web catalog, the UVL configurator and third-party publishing are in the [Marketplace](/marketplace) section.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+These commands build and search the feature index, and log you in to publish SPL models. The web catalog, the UVL configurator and third-party publishing are in the [Marketplace](/marketplace) section.
 
 | Command | What it does |
 |---------|--------------|
@@ -21,18 +30,18 @@ The commands in this section build and search the feature index, and log you in 
 | [`feature:info`](/cli/feature/info) | Shows a feature's contract without cloning it |
 | [`check:contracts`](/cli/check/contracts) | Checks that contracts and UVL constraints agree on dependencies |
 
-`login`, `whoami` and `logout` carry no namespace, like `docker login`.
-
 ---
 
 ## The model
 {: #the-model }
 
-- **Releasing a feature publishes it.** [`feature:release`](/cli/feature/release) tags the repository, uploads to the forge and PyPI and, when you are signed in, lists the feature in the marketplace.
-- **An SPL model is published through the marketplace.** [`spl:publish`](/cli/spl/publish) sends the `.uvl` to the marketplace, which passes it on to UVLHub with its own key and returns the DOI. You never hold a UVLHub key.
-- **The index is derived.** It comes from each feature's contract at its latest tag and from the SPL lines the marketplace publishes. When it is stale or lost, rebuild it.
-- **Third parties list themselves by releasing.** The marketplace keeps where each listed repository is, and the index reads its contract from there.
-- **The CLI and the web share the index.** `marketplace:search` and `feature:info` read `.splent_cache/marketplace/index.json` when it exists. They fetch `SPLENT_INDEX_URL` only when that copy is missing or with `--refresh`, and keep the download. The published build is at `https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json`.
+| What | How it gets there |
+|------|-------------------|
+| A feature, yours or a third party's | [`feature:release`](/cli/feature/release) tags the repository, uploads to the forge and PyPI and, when you are signed in, lists the feature in the marketplace |
+| An SPL model | [`spl:publish`](/cli/spl/publish) sends the `.uvl` to the marketplace, which publishes it on UVLHub with its own key and returns the DOI |
+| The index | [`marketplace:index`](/cli/marketplace/index) builds it from each feature's contract at its latest tag and from the SPL lines the marketplace publishes |
+
+`marketplace:search` and `feature:info` read `.splent_cache/marketplace/index.json` when it exists. They fetch `SPLENT_INDEX_URL` only when that copy is missing or with `--refresh`, and keep the download. The published build is at `https://git.splent.io/splent-io/splent_index/raw/branch/main/index.json`.
 
 ---
 
@@ -44,7 +53,7 @@ The commands in this section build and search the feature index, and log you in 
 | `SPLENT_MARKETPLACE_TOKEN` | A token that wins over the stored one, handy in CI |
 | `SPLENT_CREDENTIALS` | The path of the credential store, see [where the token is stored](/cli/marketplace/login#where-the-token-is-stored) |
 
-Tokens are kept per marketplace, so a local one and the real one live side by side. A local marketplace answers at `http://splent_marketplace_app_web:5000` from inside `splent_cli_container` and at `http://localhost:5818` from the host.
+Tokens are kept per marketplace. A local one answers at `http://splent_marketplace_app_web:5000` from inside `splent_cli_container` and at `http://localhost:5818` from the host.
 
 {: .note }
 > The `--registry` of `marketplace:index` is something else, the path of a `registry.toml`.

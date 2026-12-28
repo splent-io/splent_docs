@@ -7,16 +7,16 @@ nav_order: 20
 # Windows development environment
 {: .no_toc }
 
-Prepare a Windows machine to run {% include splent.html %}. You work inside **WSL**, with **Docker Desktop** integrated into it. SSH access to the forge ([git.splent.io](https://git.splent.io), port 443) is optional, since every repository is public and the CLI clones over HTTPS without it.
-{: .fs-4 .fw-300 }
-
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
 1. TOC
 {:toc}
+
+---
+
+Prepare a Windows machine to run {% include splent.html %}. You work inside **WSL**, with **Docker Desktop** integrated into it. You need no account or SSH key on the forge ([git.splent.io](https://git.splent.io), port 443), because every repository is public.
+{: .fs-4 .fw-300 }
 
 ---
 
@@ -40,8 +40,6 @@ wsl
 ---
 
 ## Install GNU Make and Git
-
-A fresh WSL distribution does not ship GNU Make, and {% include splent.html %} is driven through `make`.
 
 ```
 sudo apt update

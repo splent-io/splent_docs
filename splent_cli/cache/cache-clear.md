@@ -10,9 +10,15 @@ nav_order: 8
 # cache:clear
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`cache:clear` deletes feature entries from the cache, all of them or those of one namespace or one feature, in use or not. Then it removes the broken feature links in every product. To delete only what no product uses, run [`cache:prune`](/cli/cache/prune) instead.
+1. TOC
+{:toc}
+
+---
+
+`cache:clear` deletes feature entries from the cache, in use or not, and then the broken feature links of every product. To delete only what no product uses, run [`cache:prune`](/cli/cache/prune).
 
 ```bash
 splent cache:clear --feature splent_feature_notes@v1.0.0
@@ -29,57 +35,11 @@ splent cache:clear --feature splent_feature_notes@v1.0.0
 ```
 
 {: .warning }
-The deletion cannot be undone. Read what it lists under `In use` before you say yes. Those products stop working until [`product:resolve`](/cli/product/resolve) downloads it again.
+The deletion cannot be undone. The products listed under `In use` stop working until [`product:resolve`](/cli/product/resolve) downloads the entry again.
 
 ---
 
-## Clearing one feature
-
-```bash
-splent cache:clear --feature splent_feature_notes
-```
-
-A bare name deletes the feature's editable entry and every version, in every namespace. Add `@<version>` to delete one version. Put a namespace in front, as in `splent-io/splent_feature_notes`, to stay inside it.
-
----
-
-## Clearing a namespace
-
-```bash
-splent cache:clear --namespace splent_io
-```
-
-It deletes everything under `splent_io/`. `splent-io` names the same namespace.
-
----
-
-## Clearing the whole cache
-
-```bash
-splent cache:clear --yes
-```
-
-Without a scope it deletes all of `.splent_cache/features/`. `--yes` skips the confirmation.
-
----
-
-## Relinking what you still need
-
-The command removes every broken link in the products' `features/` folders, including links broken for another reason, such as an editable checkout that moved. [`product:resolve`](/cli/product/resolve) or [`product:derive`](/cli/product/derive) downloads and links again what a product declares. [`feature:clone`](/cli/feature/clone) downloads one feature.
-
----
-
-## Reference
-
-### Options
-
-| Option | Description |
-|--------|-------------|
-| `--namespace NAMESPACE` | Only this namespace, such as `splent_io` or `splent-io` |
-| `--feature FEATURE` | Only this feature, as `name`, `name@version` or `namespace/name[@version]` |
-| `--yes` | Do not ask for confirmation |
-
-### What each scope deletes
+## Choosing what to delete
 
 | Options | Deleted |
 |---------|---------|
@@ -90,7 +50,19 @@ The command removes every broken link in the products' `features/` folders, incl
 | `--feature splent-io/splent_feature_notes` | `splent_feature_notes` and every version, under `splent_io/` only |
 | `--namespace splent_io --feature splent_feature_notes` | The same, under `splent_io/` only |
 
-### Errors
+`--yes` skips the confirmation. `splent-io` and `splent_io` name the same namespace.
+
+---
+
+## Getting an entry back
+
+[`product:resolve`](/cli/product/resolve) or [`product:derive`](/cli/product/derive) downloads and links again what a product declares. [`feature:clone`](/cli/feature/clone) downloads one feature.
+
+Links broken for another reason, such as an editable checkout that moved, are removed too. The same commands restore them.
+
+---
+
+## Errors
 
 | Situation | Result |
 |-----------|--------|

@@ -6,29 +6,25 @@ grand_parent: Foundations
 permalink: /foundations/feature-anatomy/contract
 nav_order: 4
 ---
+
 # Contract and dependencies
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Every feature declares in its `pyproject.toml` what it provides, what it requires and what others may override. You never write this by hand. The CLI generates it from your source.
+Every feature declares in its `pyproject.toml` what it provides, what it requires and what others may override. The CLI generates it from your source.
 
 ```bash
 splent feature:contract splent_feature_notes --write
 ```
 
 `feature:release` refreshes it on every release. When `config.py` is missing, `feature:contract --write` offers to run `feature:inject-config`.
-
----
 
 ## What a contract looks like
 {: #feature-contract }
@@ -62,24 +58,27 @@ hooks     = ["notes.create.form_extra", "notes.index.before_list"]
 routes    = true
 ```
 
-`notes` sends no mail. A feature that tells authors about a new note listens to `note-created`, and `notes` never learns it is there. `env_vars` names every variable `config.py` reads, so a product sees what it can set without reading the code. The `extensible` table lists what a refiner may touch. See [Extension points](/foundations/extensibility/extension-points).
+`env_vars` names every variable `config.py` reads, so a product sees what it can set. `extensible` lists what a refiner may touch. See [Extension points](/foundations/extensibility/extension-points).
 
 ---
 
 ## Adding what the source cannot show
 {: #preserved-fields }
 
-Regeneration keeps the fields you write by hand, which are `description`, `category`, `tags`, `env`, `requires.features_manual` and `provides.routes_manual`.
+Regeneration keeps the fields you write by hand.
 
 ```toml
 [tool.splent.contract.requires]
 features_manual = ["media"]
 ```
 
-- `features_manual` declares a real dependency static analysis cannot see. It is merged into `requires.features`, and [`check:contracts`](/cli/check/contracts) says when one is missing.
-- `routes_manual` declares routes built from configuration, which have no literal path to find. They are merged into `provides.routes`.
-- `category` and `tags` describe the feature in the marketplace.
-- `env = "dev"` or `"prod"` places the feature in `features_dev` or `features_prod` when it is installed.
+| Field | Declares |
+|-------|----------|
+| `description` | What the feature is, in a line |
+| `category`, `tags` | How the marketplace describes the feature |
+| `env` | `"dev"` or `"prod"` places the feature in `features_dev` or `features_prod` when it is installed |
+| `requires.features_manual` | A dependency static analysis cannot see. Merged into `requires.features`. [`check:contracts`](/cli/check/contracts) says when one is missing |
+| `provides.routes_manual` | Routes built from configuration, which have no literal path to find. Merged into `provides.routes` |
 
 A `requires.features` entry may carry a version floor written by hand, such as `"notes>=1.20.0"`. A rewrite keeps it, and [`product:validate`](/cli/product/validate#version-floors) checks it.
 
@@ -88,9 +87,7 @@ A `requires.features` entry may carry a version floor written by hand, such as `
 ## Following the dependency rule
 {: #dependency-rules }
 
-Dependencies between features are declared in the UVL model, and one rule follows from them.
-
-> If A depends on B (`A => B`), A may import from B, and B never imports from A.
+Dependencies between features are declared in the UVL model. If A depends on B (`A => B`), A may import from B, and B never imports from A.
 
 | Allowed | Forbidden |
 |---------|-----------|
@@ -152,10 +149,4 @@ The `requires` fields are read from the feature's code, never from its `tests/`.
 | `product:build` | `extensible` and `[tool.splent.refinement]` | Writes them to `splent.contracts.json` for the production image |
 | `product:diagram` | Every field | Draws PlantUML diagrams |
 
----
-
-## See also
-
-- [pyproject.toml](/foundations/sources-of-truth/pyproject#in-a-feature), the rest of a feature's `pyproject.toml`
-- [`feature:contract`](/cli/feature/contract), infer the contract from the source
-- [`feature:create`](/cli/feature/create), scaffold a new feature
+The rest of a feature's `pyproject.toml` is in [pyproject.toml](/foundations/sources-of-truth/pyproject#in-a-feature).

@@ -18,9 +18,7 @@ nav_order: 2
 
 ---
 
-## Introduction
-
-`feature:status` shows where each feature of the selected product is in its lifecycle, from declared to active. It reads `splent.manifest.json`, and it can check that state against what is really on disk and in the container. Run it when a feature does not show up in the app.
+`feature:status` shows how far each feature of the selected product has got, from declared to active. Run it when a feature does not show up in the app.
 
 ```bash
 splent feature:status
@@ -42,7 +40,14 @@ splent feature:status
   Last updated: 2026-10-31T09:50:45+00:00
 ```
 
-**Mode** is `pinned`, a release from the cache, or `editable`, a copy at the workspace root. **Progress** has one dot per state reached, and a feature without migrations leaves the third one empty.
+| Option | What it does |
+|--------|--------------|
+| [`--integrity`](#integrity-check) | Checks the states against what is on disk and in the container |
+| [`--fix`](#auto-fix) | Runs the check and repairs a missing link or package |
+| [`--timeline`](#timeline) | Draws the history of each feature |
+| `--json` | Prints the raw `splent.manifest.json`, described in [Feature state](/foundations/sources-of-truth/feature-state) |
+
+It needs a selected product (`SPLENT_APP`). The pip check and its fix also need the product running.
 
 ---
 
@@ -56,7 +61,7 @@ splent feature:status
 | `active` | Running in the app | |
 | `disabled` | Installed and turned off at runtime | |
 
-A fully rolled back feature goes back to `installed`. Only the features your `pyproject.toml` declares are listed, and [`product:resolve`](/cli/product/resolve) drops the rest from the manifest. The whole state machine is in [Feature lifecycle](/foundations/feature-lifecycle).
+A feature without migrations leaves the third dot empty. One with all its migrations rolled back returns to `installed`. More in [Feature lifecycle](/foundations/feature-lifecycle).
 
 ---
 
@@ -75,9 +80,13 @@ splent feature:status --integrity
   4 passed, 1 failed.
 ```
 
-Each feature gets up to three checks. **Symlink** checks its link under `features/` resolves. **pip** checks the package is installed in the web container, at the pinned version, from `installed` on. **Migrations** checks a `migrated` or `active` feature has migration files, without reading the database.
+| Check | Passes when |
+|-------|-------------|
+| **Symlink** | The link under `features/` resolves |
+| **pip** | The package is installed in the web container, at the pinned version. Checked from `installed` on |
+| **Migrations** | A `migrated` or `active` feature has migration files. The database is not read |
 
-A `declared` feature still at an older version passes, as right after [`feature:upgrade`](/cli/feature/upgrade), with the hint to run `splent product:restart`. With the web container stopped, every pip line reads `not verified`.
+With the web container stopped, every pip line reads `not verified`. Right after [`feature:upgrade`](/cli/feature/upgrade), a `declared` feature still at the older version passes, with the hint to run `splent product:restart`.
 
 ---
 
@@ -93,7 +102,7 @@ splent feature:status --fix
     ✔ pip install fixed (restart the app or let the reloader pick it up).
 ```
 
-`--fix` runs the check, restores a missing symlink with `product:resolve` and installs a missing package with `pip install -e` in the web container. In production nothing is installed, since the image carries its features. Rebuild it with `splent product:derive --prod`.
+`--fix` runs the check, restores a missing symlink with `product:resolve` and installs a missing package in the web container with `pip install -e`. In production it installs nothing. Rebuild the image with `splent product:derive --prod`.
 
 ---
 
@@ -113,33 +122,19 @@ splent feature:status --timeline
   NOW     ──● 2 feature(s) notes, mailer
 ```
 
-Every transition is drawn, oldest first, and transitions in the same second share a timestamp. `--json` prints the raw manifest instead, described in [Feature state](/foundations/sources-of-truth/feature-state).
+The oldest transition comes first. Transitions in the same second share a timestamp.
 
 ---
 
-## Reference
-
-| Option | Description |
-|--------|-------------|
-| `--integrity` | Check the manifest against the links, the packages and the migrations |
-| `--fix` | Repair a missing link or package. Implies `--integrity` |
-| `--timeline` | Draw the lifecycle transitions |
-| `--json` | Print the raw manifest |
+## Messages
 
 | Message | What to do |
 |---------|------------|
 | `splent.manifest.json not found` | Every feature shows as `declared`. Start the product |
-| `<n> stale entries hidden` | Run `splent product:resolve` |
+| `<n> stale entries hidden` | The manifest has features `pyproject.toml` no longer declares. Run `splent product:resolve` |
 | `pip: installed <x>, product pins <y>` | Run `splent product:restart` |
 | `pip: not verified, ... is not running` | Start the product with `splent product:up --dev` |
 | `Pinned snapshot <name>@<version> not found` | Run `splent product:resolve` to fetch it |
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- For the pip check and its fix, the product running.
 
 ---
 

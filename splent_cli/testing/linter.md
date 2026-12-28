@@ -11,25 +11,14 @@ nav_order: 3
 # lint
 {: .no_toc }
 
-## Introduction
+`lint` runs Ruff over the code of your workspace.
 
-`lint` runs Ruff over the code of your workspace. Without options it only reports, and `--fix` fixes and reformats. It exits 2 when a check fails, so it fits a CI pipeline.
+| Command | What it does |
+|---------|--------------|
+| `splent lint` | Reports, with `ruff check` and `ruff format --check`. Changes nothing |
+| `splent lint --fix` | Fixes and reformats, with `ruff check --fix` and `ruff format` |
 
-```bash
-splent lint
-```
-
-It ends with `✔️  All checks passed.` or `✖  Some checks failed.`
-
----
-
-## Fixing what it finds
-
-```bash
-splent lint --fix
-```
-
-It runs `ruff check --fix` and `ruff format`. Without `--fix` it runs `ruff check` and `ruff format --check`, which change nothing.
+It ends with `✔️  All checks passed.` or `✖  Some checks failed.`, and exits 2 when a check fails.
 
 ---
 
@@ -50,12 +39,3 @@ splent lint --fix --target app --target features
 | `features` | Every editable feature at the workspace root (`splent_feature_*/` with a `pyproject.toml`). Pinned features in `.splent_cache` are never linted |
 
 A target whose folder is missing is skipped. When none is left it fails with `No valid target directories found.`
-
----
-
-## Reference
-
-| Option | Description |
-|--------|-------------|
-| `--fix` | Fix lint issues and reformat |
-| `--target` | `cli`, `framework`, `app` or `features`. Repeatable. All by default |

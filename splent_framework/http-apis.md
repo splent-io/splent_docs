@@ -17,9 +17,9 @@ nav_order: 15
 
 ---
 
-## Introduction
+Helpers that give every API of the product the same errors, pages and headers.
 
-A feature that serves an HTTP API answers the way every other API of the product does. Errors are `application/problem+json`, lists are paged by cursor, and caching, long work and deprecation each take one helper. You write the resources and the framework gives them a common shape.
+## Answering errors
 
 ```python
 from flask import jsonify
@@ -35,7 +35,7 @@ def note(note_id):
     return jsonify(id=note.id, title=note.title)
 ```
 
-A client that asks for a note that is not there gets this.
+The client gets `application/problem+json`.
 
 ```json
 {
@@ -48,11 +48,7 @@ A client that asks for a note that is not there gets this.
 }
 ```
 
----
-
-## Answering errors
-
-Every error under an API prefix is problem+json, also the ones you never raise. An address nobody serves is a 404, a method the route does not take is a 405 with `Allow`, and a failure nobody caught is a 500 that never shows the exception's text.
+Under an API prefix, so does every error you never raise. An unknown address is a 404, a wrong method is a 405 with `Allow`, and an uncaught exception is a 500 that never shows its text.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 236" role="img" aria-labelledby="api-fig-title">
@@ -101,14 +97,15 @@ Every error under an API prefix is problem+json, also the ones you never raise. 
   <text x="638" y="180" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">problem</text>
   <text x="638" y="200" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">+json</text>
 </svg>
-<figcaption>A <code>Problem</code> a view raises skips these questions and is always problem+json.</figcaption>
 </figure>
 
-`abort` works too. Words you give it become the `detail`.
+A `Problem` is always problem+json, inside the API prefixes or not. `abort` works too, and your words become the `detail`.
 
 ```python
 abort(409, "The note is published.")
 ```
+
+With `PROPAGATE_EXCEPTIONS` on, or left unset under testing or debug, an uncaught exception is raised again instead of becoming a 500.
 
 ### Naming the fields that are wrong
 
@@ -121,7 +118,7 @@ raise Problem(
 )
 ```
 
-`errors` goes into the answer as it is. `headers` adds headers to it, such as `Retry-After` or `WWW-Authenticate`.
+`errors` goes into the answer as it is. `headers` adds headers, such as `Retry-After` or `WWW-Authenticate`.
 
 ### Choosing the API prefixes
 
@@ -130,7 +127,7 @@ class ProductionConfig(BaseProd):
     SPLENT_API_PREFIXES = ("/api/", "/oai")
 ```
 
-Set `SPLENT_API_PREFIXES` in your product's `config.py` when an API lives outside `/api/`. A comma separated string works too. Every other page keeps the app's HTML error pages.
+Set `SPLENT_API_PREFIXES` in your product's `config.py` when an API lives outside `/api/`, the default. A comma separated string works too. Every other page keeps the app's HTML error pages.
 
 ### Keeping an older API's error format
 
@@ -143,7 +140,7 @@ def not_found(error):
     return jsonify(error="not found"), 404
 ```
 
-An error handler of the request's own blueprint still has the last word. An API that already has clients keeps its format this way.
+An error handler of the request's own blueprint wins over problem+json.
 
 ---
 
@@ -177,13 +174,14 @@ def notes():
 }
 ```
 
-Pages go by cursor, not by number. Rows that come in meanwhile never shift a page, and the thousandth page costs what the first one does.
+Pages go by cursor, so rows that come in meanwhile never shift a page.
 
-The order must end in a unique column, such as the primary key, and none of its columns may be null. Otherwise rows can move between pages.
+- The order must end in a unique column, such as the primary key, and none of its columns may be null. Otherwise rows can move between pages.
+- `read_limit()` reads `limit` from the request, 20 by default and at most 100. Anything else answers 400 with `errors.limit`.
+- `page_answer` puts the same links in the `Link` header, and adds `first` once the client is past the first page.
+- `total=True` in `paginate` adds `page.total`, at the cost of a second query.
 
-`read_limit()` reads `limit` from the request, 20 by default and at most 100. Anything else answers 400 with `errors.limit`. `page_answer` puts the same links in the `Link` header, and adds `first` once the client is past the first page.
-
-Pass `total=True` to `paginate` to add `page.total`. It costs a second query, so ask for it only when you need it.
+---
 
 ## Caching an answer
 
@@ -201,6 +199,8 @@ def note(note_id):
 
 Pass `private=True` for an answer that depends on who asks. It gets `private, no-cache` instead.
 
+---
+
 ## Accepting long work
 
 ```python
@@ -217,7 +217,9 @@ def start_export():
 
 `accepted` answers 202 with `Location` and `Retry-After`, 5 seconds unless you pass `retry_after`.
 
-Point `Location` at a resource whose state says how the work goes, never at a task run. Another worker of the app does not know the runs of this one. The task can [report its progress](/framework/tasks#reporting-progress) for that resource to show.
+Point `Location` at a resource of yours that holds the state of the work. A task run does not serve, because another worker of the app does not know it. The task can [report its progress](/framework/tasks#reporting-progress) for that resource to show.
+
+---
 
 ## Deprecating an API
 
@@ -236,17 +238,29 @@ deprecate(
 
 Every answer of the blueprint now carries `Deprecation`, `Sunset` and `Link: </api/v2/notes>; rel="successor-version"`. A date without a zone is read as UTC.
 
-Pass `prefix="/api/v1/notes"` to mark only the paths under it. You can call it on the app too.
+Pass `prefix="/api/v1/notes"` to mark only the paths under it. You can pass the app instead of a blueprint.
+
+---
 
 ## Limiting calls
 
-`rate_limited` counts the calls of a view per address and answers 429 with `Retry-After`. Under an API prefix that 429 is problem+json too. See [Rate limits and forms](/framework/rate-limits-and-forms#limiting-a-view).
+`rate_limited` counts the calls of a view per address and answers 429 with `Retry-After`, as problem+json under an API prefix. See [Rate limits and forms](/framework/rate-limits-and-forms#limiting-a-view).
 
 ---
 
 ## Reference
 
-`Problem(status, code, detail="", *, title=None, errors=None, headers=None)`
+| Helper | Signature |
+|--------|-----------|
+| `Problem` | `Problem(status, code, detail="", *, title=None, errors=None, headers=None, extra=None)`, where `extra` adds members of your own to the body |
+| `paginate` | `paginate(query, order, limit, cursor=None, *, total=False)`, a `Page` with `items`, `limit`, `next_cursor` and `total` |
+| `read_limit` | `read_limit(args=None, default=20, most=100)` |
+| `page_answer` | `page_answer(data, page, **extra)`, where `extra` goes into the body next to `data` |
+| `conditional` | `conditional(response, private=False)` |
+| `accepted` | `accepted(location, body=None, retry_after=5)` |
+| `deprecate` | `deprecate(blueprint_or_app, *, since, sunset, successor, prefix="")` |
+
+A `Problem` you raise keeps your code. The other errors get these.
 
 | Status | `title` | `code` the framework gives |
 |--------|---------|----------------------------|
@@ -265,34 +279,9 @@ Pass `prefix="/api/v1/notes"` to mark only the paths under it. You can call it o
 | 423 | Locked | `locked` |
 | 428 | Precondition required | `precondition_required` |
 | 429 | Too many requests | `too_many_requests` |
+| 451 | Unavailable for legal reasons | `unavailable_for_legal_reasons` |
 | 500 | Internal error | `internal_error` |
 | 502 | Bad gateway | `bad_gateway` |
 | 503 | Unavailable | `unavailable` |
 
-Any other status gets the title `Error` and the code `http_<status>`. A `Problem` you raise keeps the code you gave it.
-
-| Helper | Signature |
-|--------|-----------|
-| `paginate` | `paginate(query, order, limit, cursor=None, *, total=False)`, a `Page` with `items`, `limit`, `next_cursor` and `total` |
-| `read_limit` | `read_limit(args=None, default=20, most=100)` |
-| `page_answer` | `page_answer(data, page, **extra)`, where `extra` goes into the body next to `data` |
-| `conditional` | `conditional(response, private=False)` |
-| `accepted` | `accepted(location, body=None, retry_after=5)` |
-| `deprecate` | `deprecate(blueprint_or_app, *, since, sunset, successor, prefix="")` |
-
-| Setting | Default |
-|---------|---------|
-| `SPLENT_API_PREFIXES` | `("/api/",)` |
-
-## Advanced
-
-{: .note }
-> A `Problem` raised in any view answers problem+json, inside the API prefixes or not.
-
-{: .note }
-> With `PROPAGATE_EXCEPTIONS` on, or left unset under testing or debug, an uncaught exception is raised again instead of becoming a 500, so your test sees the traceback.
-
-## See also
-
-- [Rate limits and forms](/framework/rate-limits-and-forms)
-- [Background tasks](/framework/tasks), for the work behind a 202.
+Any other status gets the title `Error` and the code `http_<status>`.

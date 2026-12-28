@@ -10,7 +10,13 @@ nav_order: 8
 # feature:pip-install
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
 
 `feature:pip-install` installs the features your product declares from PyPI, or from their git tag when PyPI does not serve them. The production image and CI run it, so you rarely run it by hand.
 
@@ -32,50 +38,37 @@ splent feature:pip-install
   All 2 feature(s) installed from PyPI and git tags.
 ```
 
-Only `[tool.splent].features` is read. Every feature goes in a single run, resolved together. When that run fails, the command installs them again one at a time to tell you which one broke it, carries on past a failure and exits 1 at the end.
+{: .warning }
+> Only `[tool.splent].features` is installed. `product:build` still merges a feature declared only in `features_dev` or `features_prod` into the deploy, so it fails at import time. The command lists each one first. Move it to `features` if the image needs it.
 
 ---
 
-## uv, and pip when there is no uv
-
-The run goes through uv when it is installed, as in the production image. uv resolves the features against what is already installed, applies the product's [`docker/requirements.overrides`](/cli/product/build#dockerrequirementsoverrides) and installs only what is missing. When there is no uv, or uv refuses, pip installs them, without the overrides. `PIP_CONSTRAINT`, `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL` and `PIP_USER` apply to both. An override wins over a constraint file, so a lock written before it, still pinning the old version, does not stop the install.
-
----
-
-## How each entry is installed
+## What each entry installs
+{: #how-each-entry-is-installed }
 
 | Entry in `pyproject.toml` | What is installed |
 |---------------------------|-------------------|
 | `splent-io/splent_feature_notes@v1.3.0` | `splent_feature_notes==1.3.0`, or the git tag `v1.3.0` |
 | `splent-io/splent_feature_notes` | Whatever PyPI serves, never your workspace copy |
-| A name in `[tool.splent.distributions]` | That PyPI name, such as `splent-feature-notes-alice==1.3.0` |
-
-A feature published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) is installed by that name, which [`feature:attach`](/cli/feature/attach) records.
+| A name in `[tool.splent.distributions]` | That [PyPI name](/cli/feature/release#a-pypi-name-of-your-own), such as `splent-feature-notes-alice==1.3.0`. [`feature:attach`](/cli/feature/attach) records it |
 
 ---
 
 ## Falling back to the git tag
 
-The tag and the PyPI package come from the same commit, so both are the same release. When PyPI has no such package or version, the command installs `git+https://<forge>/<namespace>/<name>.git@<tag>`, with the namespace as written and then with `-` for `_`.
+When PyPI has no such package or version, it installs `git+https://<forge>/<namespace>/<name>.git@<tag>`, with the namespace as written and then with `-` for `_`. This covers private features and those PyPI [does not serve yet](/cli/release#pypi-new-project-limits).
 
-Before the run, the command asks PyPI about every pinned feature and looks up the commit of each tag it falls back to. The commit is what gets installed, so the wheel built from it is cached and a later build reuses it. When PyPI cannot be asked, or a tag is not found, the features are installed one at a time instead.
-
-That covers a private feature, and one PyPI does not serve yet (see [PyPI new-project limits](/cli/release#pypi-new-project-limits)). Only a pinned, namespaced entry falls back. Any other failure is reported as it is.
-
-```bash
-splent feature:pip-install --pypi-only
-```
-
-`--pypi-only` fails instead of falling back.
+Only a pinned entry with a namespace falls back. Any other failure is reported as it is.
 
 ---
 
-## Where it runs
+## uv and pip
 
-In development, `scripts/00_install_features.sh` installs the copies under `<product>/features/` as editable installs, through uv with the same overrides. The production image runs `splent feature:pip-install` in the builder stage of `docker/Dockerfile.<product>.prod`, and so does CI. A production build takes nothing from your workspace.
+Every feature goes in one run of uv, which applies the product's [`docker/requirements.overrides`](/cli/product/build#dockerrequirementsoverrides). An override wins over a constraint file. When there is no uv, or uv refuses, pip installs them without the overrides.
 
-{: .warning }
-> A feature declared only in `features_dev` or `features_prod` is not installed, yet `product:build` merges it into the deploy, so it fails at import time. The command lists each one first. Move it to `features` if the image needs it.
+`PIP_CONSTRAINT`, `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL` and `PIP_USER` apply to both.
+
+When the run fails, PyPI cannot be asked or a tag is not found, the features are installed one at a time, to show which one fails. It carries on past a failure and exits 1 at the end.
 
 ---
 
@@ -91,17 +84,6 @@ In development, `scripts/00_install_features.sh` installs the copies under `<pro
 | `... and its git tag <tag> could not be installed either` | 1 | Check the tag exists and your token can read the repository |
 | `Installed without a version, so pip chose what PyPI serves` | 0 | Pin the entries it lists |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- Features released with [`feature:release`](/cli/feature/release).
-- For a private repository, `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`). It reaches git through the environment, and any credential in pip's output is printed as `***`.
-
----
-
-## See also
-
-- [`product:build`](/cli/product/build) builds the production image that runs this command.
-- [`product:resolve`](/cli/product/resolve) fetches pinned features for development.
+- It needs a selected product (`SPLENT_APP`), and features released with [`feature:release`](/cli/feature/release).
+- A private repository needs `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`). It reaches git through the environment, and any credential in pip's output is printed as `***`.
+- The production image runs it in the builder stage of `docker/Dockerfile.<product>.prod` (see [`product:build`](/cli/product/build)). In development, `scripts/00_install_features.sh` installs the copies under `<product>/features/` as editable installs instead.

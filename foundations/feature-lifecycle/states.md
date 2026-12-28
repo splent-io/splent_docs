@@ -6,21 +6,19 @@ grand_parent: Foundations
 permalink: /foundations/feature-lifecycle/states
 nav_order: 1
 ---
+
 # Feature states
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Each state is a checkpoint in a feature's integration with your product, from code on disk to routes the app serves. `feature:status` shows where each feature stands.
+`feature:status` shows the state of each feature of your product.
 
 ```bash
 splent feature:status
@@ -67,10 +65,7 @@ splent feature:status
   <path d="M 298 293 C 260 293, 260 229, 294 229" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fst-arrow)"/>
   <text x="256" y="265" text-anchor="end" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">db:rollback</text>
 </svg>
-<figcaption>Forward moves on the right, the commands that undo them on the left. A feature without a <code>migrations/</code> directory can become active from any earlier state.</figcaption>
 </figure>
-
----
 
 ## cached
 {: #cached }
@@ -106,28 +101,26 @@ The feature is in your `pyproject.toml` with a symlink under `features/`. Nothin
 ## installed
 {: #installed }
 
-The package and its dependencies are installed, so its code imports. The `00_install_features.sh` startup script reaches it with `pip install -e` when the product's container starts. `product:resolve` only links features and records them as declared.
+The package and its dependencies are installed, so its code imports. The `00_install_features.sh` startup script reaches it with `pip install -e` when the product's container starts.
 
 ---
 
 ## migrated
 {: #migrated }
 
-The feature's tables exist. `db:upgrade`, `db:reset` and the `04_handle_migrations.sh` startup script reach it. `db:migrate` does not, since it only writes a revision file.
+The feature's tables exist. `db:upgrade`, `db:reset` and the `04_handle_migrations.sh` startup script reach it. `db:migrate` does not, since it only writes a revision file. A feature can go straight from declared to migrated, and one without a `migrations/` directory is recorded as migrated too.
 
-A feature can go straight from declared to migrated, since a successful `db:upgrade` proves it imports. A feature without a `migrations/` directory is recorded as migrated too. `db:rollback` takes it back to installed.
+`db:rollback` takes it back to installed.
 
 {: .warning }
-> To remove a migrated feature, roll it back first with `splent db:rollback <feature> --steps 999`. `feature:remove` and `feature:detach` refuse until then, unless you pass `--force`. See [State guards](/foundations/feature-lifecycle/state-guards).
+> To remove a feature with migrations, roll it back first with `splent db:rollback <feature> --steps 999`. `--force` skips the check. See [State guards](/foundations/feature-lifecycle/state-guards).
 
 ---
 
 ## active
 {: #active }
 
-The feature runs inside Flask, with its blueprints registered, its routes served and its hooks connected. It is the only state users can see.
-
-The app advances each feature when it starts. A feature with migrations becomes active only once migrated, and one without migrations from any earlier state.
+The feature runs inside Flask, with its blueprints registered, its routes served and its hooks connected. The app sets this state when it starts. A feature with migrations becomes active only once migrated, and one without migrations from any earlier state.
 
 ---
 
@@ -137,9 +130,4 @@ The app advances each feature when it starts. A feature with migrations becomes 
 {: .warning }
 > `disabled` is reserved. The manifest accepts it, but no command sets it, and the app loads every declared feature whatever its recorded state. To keep a feature out of a product, remove it from `pyproject.toml`, or move it to `features_dev` or `features_prod`.
 
----
-
-## See also
-
-- [State guards](/foundations/feature-lifecycle/state-guards), blocked operations and automatic transitions
-- [Feature state](/foundations/sources-of-truth/feature-state), the manifest's format
+[Feature state](/foundations/sources-of-truth/feature-state) describes the manifest's format.

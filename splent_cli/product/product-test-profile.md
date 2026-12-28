@@ -18,9 +18,7 @@ nav_order: 16
 
 ---
 
-## Introduction
-
-`product:test-profile` runs the product's tests and shows where their time goes: per feature, per test and per fixture, and how much of it is spent on things that make tests slow without testing anything. It changes no code; it tells you what to change.
+`product:test-profile` runs the product's tests and shows where their time goes, per feature, per test, per fixture and per cause. It changes no code.
 
 ```bash
 splent product:test-profile
@@ -59,22 +57,6 @@ It profiles the active product, which must be running, as [`product:derive --dev
 
 ---
 
-## What is measured
-{: #measured }
-
-A pytest plugin, `splent_cli.testing.profile_plugin`, goes into every test run through `PYTEST_ADDOPTS`, so no feature has to change. It measures at the lowest level every library goes through, so it counts whatever a feature uses.
-
-| Cause | Measured at |
-|-------|-------------|
-| `password hashing` | `hashlib.scrypt`, `hashlib.pbkdf2_hmac`, `bcrypt` |
-| `sleep` | `time.sleep` |
-| `outbound HTTP` | `http.client`, which `requests` and `urllib` use. Flask's test client does not, so a request to the app is not counted |
-| `database` | Every statement SQLAlchemy sends, with the number of them |
-
-Every test is timed in its setup, call and teardown, and every fixture each time it is set up. A test belongs to the feature whose `src/<namespace>/<package>/tests/` holds it, whatever the folders are called.
-
----
-
 ## What it reports
 {: #report }
 
@@ -85,9 +67,23 @@ Every test is timed in its setup, call and teardown, and every fixture each time
 | The slowest tests | With the cause that took most of each |
 | The fixtures that cost the most | How often each was set up and what it cost. A function-scoped fixture set up for many tests is pointed out |
 | Tests with more than 200 queries | Candidates for fixtures built in bulk, or for one query per row in the code under test |
-| What to do | For each cause that takes 5% of the time or more, how to remove it |
+| What to do | How to remove each cause that takes 5% of the time or more |
 
-The time of every test file is kept in `.splent_cache/test_timings/<product>.json`, merged with earlier runs, for planning the next ones.
+---
+
+## What is measured
+{: #measured }
+
+Setup, call and teardown of every test, every fixture each time it is set up, and these causes.
+
+| Cause | Measured at |
+|-------|-------------|
+| `password hashing` | `hashlib.scrypt`, `hashlib.pbkdf2_hmac`, `bcrypt` |
+| `sleep` | `time.sleep` |
+| `outbound HTTP` | `http.client`, which `requests` and `urllib` use. Requests to the app with Flask's test client are not counted |
+| `database` | Every statement SQLAlchemy sends, with the number of them |
+
+A pytest plugin, `splent_cli.testing.profile_plugin`, measures them through `PYTEST_ADDOPTS`. No feature has to change.
 
 ---
 
@@ -101,11 +97,9 @@ The time of every test file is kept in `.splent_cache/test_timings/<product>.jso
 | `--top N` | How many tests and fixtures each list shows, 15 by default |
 | `--json` | Print the profile as JSON |
 
-The measurements of each run are in `.splent_cache/test_profile/<product>/<time>/`, one file per pytest process. It exits 1 when nothing could be measured, for example because the product's container runs an older `splent_cli` without the plugin. Failed tests are counted like the others, and the report says how many there were.
+| File | Holds |
+|------|-------|
+| `.splent_cache/test_profile/<product>/<time>/` | The measurements of each run, one file per pytest process |
+| `.splent_cache/test_timings/<product>.json` | The time of every test file, merged with earlier runs |
 
----
-
-## See also
-
-- [`product:test`](/cli/product/test) runs the tests.
-- [Test environment](/foundations/feature-testing/environment#environment-variables) for the tests' own database server.
+It exits 1 when nothing could be measured, for example because the product's container runs an older `splent_cli` without the plugin. Failed tests are counted like the others, and the report says how many there were.

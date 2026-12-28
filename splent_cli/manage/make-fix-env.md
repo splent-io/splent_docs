@@ -10,9 +10,7 @@ nav_order: 9
 # make fix-env
 {: .no_toc }
 
-## Introduction
-
-`make fix-env` repairs everything it can in `.env`, then validates it. Run it when you want the `.env` right without choosing which repair to run.
+`make fix-env` repairs everything it can in `.env`, then validates it.
 
 ```bash
 make fix-env
@@ -32,26 +30,8 @@ make fix-env
 ✅ .env looks good.
 ```
 
----
+It runs [`fix-workdir`](/cli/manage/fix-workdir), [`fix-app`](/cli/manage/fix-app) and [`env-check`](/cli/manage/env-check), in that order. See [how the repairs write `.env`](/cli/manage#how-the-repairs-write-env).
 
-## What it runs
+A duplicate or malformed key is not repaired. The final check fails with exit 1 and tells you what to edit by hand. A duplicated `SPLENT_HOST_PROJECT_DIR` or `WORKING_DIR` is the exception, and becomes one line.
 
-1. [`fix-workdir`](/cli/manage/fix-workdir) repairs the host path and `WORKING_DIR`.
-2. [`fix-app`](/cli/manage/fix-app) clears a dangling product.
-3. [`env-check`](/cli/manage/env-check) validates and reports.
-
-See [how the repairs write `.env`](/cli/manage#how-the-repairs-write-env).
-
----
-
-## When it cannot repair a key
-
-A duplicate or malformed key cannot be fixed safely. The final check fails with exit 1 and tells you what to edit by hand.
-
-A duplicated `SPLENT_HOST_PROJECT_DIR` or `WORKING_DIR` is the exception. `fix-workdir` knows the right value and collapses it into one line.
-
----
-
-## See also
-
-- [`make env-prepare`](/cli/manage/env-prepare) repairs without the final check.
+To repair without the final check, use [`make env-prepare`](/cli/manage/env-prepare).

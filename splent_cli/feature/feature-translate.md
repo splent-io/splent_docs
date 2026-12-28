@@ -10,9 +10,15 @@ nav_order: 9
 # feature:translate
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:translate` extracts, creates and compiles a feature's translations with `pybabel`. They live in the feature's own `translations/` folder, so they travel with it to every product. Run it after you wrap new strings in `_()`.
+1. TOC
+{:toc}
+
+---
+
+`feature:translate` extracts, creates and compiles the translations in a feature's `translations/` folder. Run it after you wrap new strings in `_()`.
 
 ```bash
 splent feature:translate notes --extract --init es --compile
@@ -24,44 +30,28 @@ splent feature:translate notes --extract --init es --compile
   splent_feature_notes: compiled
 ```
 
-`--extract` collects the strings of the Python files and templates into `messages.pot`. `--init es` creates `translations/es/LC_MESSAGES/messages.po`, which you translate. `--compile` turns it into the `.mo` Flask-Babel reads. The three always run in that order.
+| Option | What it does |
+|--------|--------------|
+| `--extract` | Collects the strings into `translations/messages.pot` |
+| `--init LOCALE` | Creates `translations/<locale>/LC_MESSAGES/messages.po`, which you translate. When it exists, merges the new strings and keeps your translations |
+| `--compile` | Compiles every `.po` of the feature into the `.mo` Flask-Babel reads |
+
+They always run in that order. Without any of them, the command prints a hint and does nothing.
 
 ---
 
-## Adding new strings to a locale
+## Which features it works on
 
-```bash
-splent feature:translate notes --extract --init es
-```
+| `FEATURE_REF` | It works on |
+|----------|-------------|
+| `notes`, `splent_feature_notes` or `splent-io/splent_feature_notes` | That feature. When the product does not declare it, its working copy at the workspace root, and no product needs to be selected |
+| Nothing | Every feature the selected product (`SPLENT_APP`) declares for the current `SPLENT_ENV`. Pinned ones are read-only and skipped |
 
-When the locale exists, `--init` merges the new strings into its `.po` and keeps your translations.
-
----
-
-## Translating every feature of the product
-
-```bash
-splent feature:translate --compile
-```
-
-Without a feature, it works on every feature the selected product declares for the current `SPLENT_ENV`. Pinned features are read-only, so they are skipped.
-
----
-
-## Translating a feature no product uses yet
-
-`notes`, `splent_feature_notes` and `splent-io/splent_feature_notes` name the same feature, and the match is exact. A feature the product does not declare is taken from its working copy at the workspace root, with no product selected at all.
+An `@<version>` suffix is ignored.
 
 ---
 
 ## Reference
-
-| Argument or option | Description |
-|--------------------|-------------|
-| `FEATURE_REF` | Optional. One feature. An `@<version>` suffix is ignored |
-| `--extract` | Extract the strings into `translations/messages.pot` |
-| `--init LOCALE` | Create the locale's `.po`, or merge new strings into it |
-| `--compile` | Compile every `.po` of the feature into `.mo` |
 
 Strings are extracted from `**.py` and `**/templates/**.html`, wrapped in `_`, `gettext`, `ngettext`, `_l`, `lazy_gettext` or `_n`.
 
@@ -73,15 +63,6 @@ Strings are extracted from `**.py` and `**/templates/**.html`, wrapped in `_`, `
 | `<name>: no .pot file` | Run `--extract` before `--init` |
 | `<N> step(s) failed.` | Read the `pybabel` error above it |
 
-Each of these exits 1. Without any flag, the command prints a hint and does nothing.
+Each of these exits 1. It needs Babel, which the CLI container has.
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`), unless you name a feature.
-- Babel, as installed in the CLI container.
-
-## See also
-
-- [Translations](/foundations/translations) explains how a product picks its languages.
+[Translations](/foundations/translations) explains how a product picks its languages.

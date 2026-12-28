@@ -18,9 +18,7 @@ nav_order: 5
 
 ---
 
-## Introduction
-
-A feature adds its entry to the public main menu from `init_feature(app)`. The menu is built from the features the product installs, so nobody writes it per product. Install a feature and its entry appears, remove it and the entry goes.
+A feature adds its entry to the public main menu from `init_feature(app)`. The entry appears when a product installs the feature and goes when it is removed.
 
 ```python
 from splent_framework.nav.nav_registry import register_nav_item
@@ -73,7 +71,7 @@ def init_feature(app):
   <text x="664" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">Main menu</text>
   <text x="664" y="142" text-anchor="middle" font-size="11" fill="var(--fg-muted)">on every render</text>
 </svg>
-<figcaption>The installed features make the base. The administrator's override reorders, hides, relabels and adds links on top of it, and never goes stale.</figcaption>
+<figcaption>The installed features make the menu. An administrator's override can reorder, hide, relabel and add links.</figcaption>
 </figure>
 
 {: .note }
@@ -96,7 +94,7 @@ register_nav_item(
 )
 ```
 
-Lower `order` comes first, and ties sort by label. The default is `100`. Children open as a dropdown, and the entry stays a link that works without JavaScript. A child with `"current": True` is marked as current.
+Entries with a lower `order` come first, and ties sort by label. Children open as a dropdown, and the entry stays a link that works without JavaScript. A child with `"current": True` is marked as current.
 
 ---
 
@@ -111,17 +109,13 @@ register_nav_item(key="collections", label="Collections", href="/collections",
                   order=12, children=_nav_children)
 ```
 
-A function with no arguments runs on every render, so the dropdown follows what gets published. If it fails, or returns something that is not a list of entries, the entry renders as a plain link.
-
----
-
-## How a theme uses it
-
-The theme reads `get_nav_items()` on every render. A theme with a menu editor layers the administrator's changes on top, and the base always comes from the installed features, so the override never goes stale. For HTML in a layout slot, use a [template hook](/cli/feature/hooks).
+The function takes no arguments and runs on every render. If it fails, or returns something that is not a list of entries, the entry renders as a plain link.
 
 ---
 
 ## Reference
+
+Register from `init_feature`, never from a request handler.
 
 | Parameter | Required | Description |
 |-----------|:--------:|-------------|
@@ -132,17 +126,18 @@ The theme reads `get_nav_items()` on every render. A theme with a menu editor la
 | `icon` | no | Feather icon name, for themes that draw icons |
 | `children` | no | A list of `{"label", "href"}` dicts, or a function that returns one |
 
-| Function in `splent_framework.nav.nav_registry` | Returns |
-|------------------|---------|
+A theme builds the menu with these functions of `splent_framework.nav.nav_registry`.
+
+| Function | Returns |
+|----------|---------|
 | `get_nav_items()` | Every entry, sorted by `(order, label)` |
 | `resolve_children(item)` | The entry's children as `{"label", "href", "current"}`. Never raises |
 | `clear_nav_items()` | Empties the registry, as each app does before it loads its features |
-
-Register from `init_feature`, never from a request handler.
 
 ---
 
 ## See also
 
+- [Template hooks](/cli/feature/hooks) put HTML in a slot of the layout.
 - [Feature settings](/cli/feature/settings) uses the same pattern for admin settings.
 - [Feature loading](/framework/feature-loading) explains when `init_feature` runs.

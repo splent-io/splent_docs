@@ -18,9 +18,7 @@ nav_order: 9
 
 ---
 
-## Introduction
-
-`check:product` checks how the features of your selected product fit together. It looks at the static links of your templates, the environment variables the features need, the feature links, the configuration keys one feature overwrites in another, and the blueprints. It only reads, so it is safe in CI.
+`check:product` checks how the features of your selected product fit together: static links, environment variables, feature links, configuration keys that collide, and blueprints. It only reads, so it is safe in CI.
 
 ```bash
 splent check:product
@@ -65,26 +63,46 @@ splent check:product
   4 passed, 2 warnings
 ```
 
-A failure exits 1. [`splent doctor`](/cli/doctor) runs it in its Product section.
+A failure exits 1. [`splent doctor`](/cli/doctor) runs it too.
+
+---
+
+## Reference
+
+It needs a selected product (`SPLENT_APP`), and checks the features of the current `SPLENT_ENV`, `features_dev` when it is unset.
+
+| Section | What it shows | Counts as |
+|---------|---------------|-----------|
+| Static links | Template links to a file `static/` lacks | Warning each |
+| Env Vars | Each variable the contracts require, and where it is set, `docker/.env` or `inject_config` | Failure each missing one |
+| Config Keys | The `app.config` keys in the contracts' `requires.config_keys`, as `✔ set` or `· the feature's default` | Nothing |
+| Symlinks | Each link in `<product>/features/`, as `✔`, `✖ broken` or `not linked` | Failure each broken one |
+| Config Overwrites | Each key one feature set and another overwrote | Warning each |
+| Blueprints | The blueprints the app registered, and their features | Nothing |
+
+- A feature `pyproject.toml` that cannot be parsed is a failure. The other features are still checked.
+- Without `docker/.env` it warns and does not check the env vars.
+- When the app cannot be built, the last two sections warn `Could not boot app` and are skipped.
+- [`product:resolve`](/cli/product/resolve) links a feature that is `not linked`.
 
 ---
 
 ## Fixing a missing env var
 
-A variable a feature's contract declares in `requires.env_vars` must be set in `docker/.env`, or put in `app.config` by a feature's `inject_config`. Otherwise its row reads `✖ missing`, and the run fails.
+A variable that reads `✖ missing` must be set in `docker/.env`, or put in `app.config` by a feature's `inject_config`. This merges the features' variables into `docker/.env`.
 
 ```bash
 splent product:env --merge --dev
 ```
 
-That merges the features' variables into `docker/.env`. You can instead give the feature a `config.py` with `inject_config(app)`, which [`feature:inject-config`](/cli/feature/inject-config) writes from the `os.getenv()` calls in its source.
+[`feature:inject-config`](/cli/feature/inject-config) writes a `config.py` with `inject_config(app)` from the `os.getenv()` calls in a feature's source.
 
 ---
 
 ## Fixing a broken static link
 {: #static-links }
 
-It searches your product's own templates (`.html`, `.j2`, `.jinja` or `.jinja2` under `src/<product>/templates/`) for `url_for('static', filename='...')` with a literal file name. A file missing from `src/<product>/static/` is a warning, with the fix.
+It searches the templates in `src/<product>/templates/` (`.html`, `.j2`, `.jinja`, `.jinja2`) for `url_for('static', filename='...')` with a file missing from `src/<product>/static/`, and prints the fix.
 
 {% raw %}
 ```
@@ -95,40 +113,19 @@ It searches your product's own templates (`.html`, `.j2`, `.jinja` or `.jinja2` 
 ```
 {% endraw %}
 
-For an icon link the fix points at the first of `favicon.svg`, `favicon.ico`, `favicon-32.png` and `favicon.png` in `static/`. Any other link is told to add the file or point at one that exists.
+For an icon it proposes the first of `favicon.svg`, `favicon.ico`, `favicon-32.png` and `favicon.png` in `static/`. For any other link, add the file or point at one that exists.
 
-A name built while the template renders (`'img/' ~ name`) is not checked, and neither are the features' templates. This check runs first, so a product with no features gets it too.
+A name built while the template renders (`'img/' ~ name`) is not checked, and neither are the features' templates.
 
 ---
 
 ## Refreshing stale contracts
 {: #stale-contracts }
 
-Before it reads the contracts, it lists each editable feature whose `.py` or `.html` files are newer than its `pyproject.toml`.
+It lists each editable feature whose `.py` or `.html` files are newer than its `pyproject.toml`. It never rewrites a contract itself.
 
 ```
   ⚠ 1 feature(s) with potentially stale contracts:
     - splent_feature_notes
     Run: splent feature:contract <feature> --write
 ```
-
-It never rewrites a contract itself. Pinned features are served from their snapshot and are not checked.
-
----
-
-## Reference
-
-| Section | What it shows | Counts as |
-|---------|---------------|-----------|
-| Static links | Template links to a file `static/` lacks | Warning each |
-| Env Vars | Each variable the contracts require, with its source, `docker/.env` or `inject_config`, or a dash when it is set nowhere | Failure each missing one |
-| Config Keys | The `app.config` keys the contracts list in `requires.config_keys`, as `✔ set` or `· the feature's default` | Nothing |
-| Symlinks | Each link in `<product>/features/`, as `✔`, `✖ broken` or `not linked` | Failure each broken one |
-| Config Overwrites | Each key one feature set and another overwrote | Warning each |
-| Blueprints | The blueprints the app registered, and their features | Nothing |
-
-Features that need the same variable share one row. A feature `pyproject.toml` that cannot be parsed is a failure, and the other features are still checked. Without `docker/.env` the env vars are not checked and it warns. When the app cannot be built, the last two sections warn `Could not boot app` and are skipped.
-
-It needs a selected product (`SPLENT_APP`), and checks the features of the current `SPLENT_ENV`, `features_dev` when it is unset. `splent product:resolve` links a feature that is `not linked`.
-
-See [`check:features`](/cli/check/features) for the health of each feature.

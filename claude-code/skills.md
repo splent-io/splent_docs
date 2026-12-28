@@ -9,39 +9,36 @@ permalink: /claude-code/skills
 # Skills reference
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
-## Introduction
+---
 
-Each skill runs when you invoke it with `/splent:<name>`, or when your request matches its purpose, so you can always just describe what you want.
+A skill runs when you type `/splent:<name>` or when your request matches what it does. This request runs the **feature** skill.
 
 ```text
 add a notes feature with title and body owned by the user
 ```
 
-That request runs the **feature** skill.
-
 ## feature
 
-`/splent:feature <description>` turns a plain-language request into a working, tested and wired feature.
+`/splent:feature <description>` turns a request into a working, tested feature of your product.
 
-1. Infers the name, the archetype, the domain model and the target line and product, and asks only what it cannot infer.
-2. Scaffolds with `feature:create` and reads the stubs.
+1. Infers the name, the archetype, the model, the line and the product, and asks only for what it cannot infer.
+2. Scaffolds with `feature:create`.
 3. Writes models, repositories, services, routes, forms, templates, hooks and seeders.
-4. Writes unit, integration and functional tests with the framework's fixtures.
-5. Adds the feature to the line with `spl:add-feature`, after `product:deselect`, with its `=>` constraints.
+4. Writes unit, integration and functional tests.
+5. Adds the feature and its `=>` constraints to the line with `spl:add-feature`, after `product:deselect`.
 6. Installs it with `feature:add`, infers its contract, migrates, and checks with `feature:test`, `feature:xray --validate` and `product:validate`.
 
 The request above produces `splent_feature_notes`, a `full` feature with a `Notes` model owned by a user, a login-protected `/notes` route, a sidebar hook, a seeder and passing tests.
 
 ## product
 
-`/splent:product <what you want>` takes a product from nothing to running, or onboards an existing one. It reads the current state first and picks the path.
+`/splent:product <what you want>` reads the current state of the product and picks the path.
 
 | Situation | Path |
 |-----------|------|
@@ -51,12 +48,12 @@ The request above produces `splent_feature_notes`, a `full` feature with a `Note
 
 ## doctor
 
-`/splent:doctor [symptom]` reproduces the problem, runs the right diagnostic, applies the smallest fix and checks again. It starts with `doctor` and narrows down.
+`/splent:doctor [symptom]` reproduces the problem, applies the smallest fix and checks again. It starts with `splent doctor` and narrows down.
 
 | Symptom | What it runs |
 |---------|--------------|
 | Docker or infrastructure | `check:docker`, `check:infra` |
-| `feature:clone` git failures | The `.gitconfig`-is-a-directory trap first, then `check:forge` and `env:tokens` |
+| `feature:clone` git failures | Checks first whether `.gitconfig` is a directory, then `check:forge` and `env:tokens` |
 | SPL model not found | `spl:info`, `spl:fetch --force` or `spl:pin` |
 | Missing features | `product:missing`, then again with `--add` |
 | UVL unsatisfiable | `product:validate`, `spl:deps`, `spl:configurations`, after `product:deselect` |
@@ -66,10 +63,10 @@ The request above produces `splent_feature_notes`, a `full` feature with a `Note
 
 ## conventions
 
-Automatic, with no slash command. Claude consults it whenever you read, write or review SPLENT code. It carries the workspace model, the feature anatomy, the base classes, the service locator, hooks, tests, the contract and the usual command sequences.
+It has no slash command. Claude consults it when you read, write or review SPLENT code. It covers the workspace, the feature anatomy, the base classes, the service locator, hooks, tests, the contract and the usual command sequences.
 
-## Tips
+## Limits
+{: #tips }
 
-- Describe intent rather than typing commands.
 - The skills never hand-edit the feature lists, the `.uvl` model or the migration tables, and neither should you.
-- Destructive commands (`product:clean`, `db:reset`, `cache:clear`) are always confirmed first.
+- They always ask before a destructive command (`product:clean`, `db:reset`, `cache:clear`).

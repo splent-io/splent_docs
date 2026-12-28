@@ -6,21 +6,19 @@ grand_parent: Foundations
 permalink: /foundations/extensibility/service-locator
 nav_order: 3
 ---
+
 # Service locator
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Features register replaceable service classes, and routes look up the current implementation at request time, after every feature, refiners included, has loaded. That is what lets a refiner swap a service without the base knowing.
+Features register their service classes by name, and routes look up the current one at request time. A refiner can then swap a service without touching the feature that owns it. See [Services](/framework/architecture-layers/services) for the service layer itself.
 
 ```python
 # splent_feature_notes/__init__.py
@@ -48,8 +46,6 @@ def index():
     notes = notes_service.get_by_user(current_user.id)
     ...
 ```
-
-`service_proxy` resolves the registered class at request time, the way Flask resolves `current_app`.
 
 {: .important }
 > Never import the service class in routes (`from .services import NotesService`). The import creates the instance when the module loads, before refiners register their overrides.
@@ -83,10 +79,3 @@ services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 
 {: .warning }
 > A refiner always uses `refine_service`. `register_service` under another feature's name bypasses every check and silently wins.
-
----
-
-## See also
-
-- [Services](/framework/architecture-layers/services), the service layer
-- [Refinement](/foundations/extensibility/refinement), every kind of override

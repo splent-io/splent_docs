@@ -10,9 +10,15 @@ nav_order: 3
 # check:docker
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`check:docker` checks that Docker and Docker Compose are installed and that the daemon answers. Run it first when `product:up` or `product:clean` fails on Docker.
+1. TOC
+{:toc}
+
+---
+
+`check:docker` checks that Docker and Docker Compose are installed and that the daemon answers.
 
 ```bash
 splent check:docker
@@ -29,7 +35,7 @@ splent check:docker
 ✅ Docker environment OK.
 ```
 
-It exits 1 when any check fails. [`splent doctor`](/cli/doctor) runs it in its Environment section.
+It exits 1 when any check fails. [`splent doctor`](/cli/doctor) runs it too.
 
 ---
 

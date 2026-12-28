@@ -10,9 +10,15 @@ nav_order: 7
 # feature:drift
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:drift` shows which scaffold files SPLENT owns in your feature differ from what the current CLI's templates would write. It only reads. Run it after you update the CLI, then apply the changes with [`feature:sync-template`](/cli/feature/sync-template).
+1. TOC
+{:toc}
+
+---
+
+`feature:drift` shows which scaffold files of your feature differ from the templates of your CLI. It changes nothing. Run it after you update the CLI, then apply the changes with [`feature:sync-template`](/cli/feature/sync-template).
 
 ```bash
 splent feature:drift notes
@@ -31,17 +37,7 @@ splent feature:drift notes
   Run 'splent feature:sync-template' to apply changes.
 ```
 
-When nothing differs, the last line is `✅ All SPLENT-owned files are up to date.`
-
----
-
-## Seeing what changed
-
-```bash
-splent feature:drift notes --verbose
-```
-
-`--verbose` (or `-v`) prints the unified diff of every changed file, your copy against the template.
+Add `--verbose` to see the diff of each changed file.
 
 ---
 
@@ -52,7 +48,7 @@ splent feature:drift notes --verbose
 | Without `frontend/` | `.gitignore` and `MANIFEST.in` at the root, and `src/<namespace>/<name>/assets/js/webpack.config.js` |
 | With `frontend/` | `.gitignore` and `MANIFEST.in` at the root, and `frontend/.npmrc` |
 
-Your code, your templates and `pyproject.toml`, which [`feature:contract`](/cli/feature/contract) manages, are never inspected. A file the feature does not have shows as up to date.
+Nothing else is read. A file the feature does not have shows as up to date.
 
 ---
 
@@ -60,10 +56,14 @@ Your code, your templates and `pyproject.toml`, which [`feature:contract`](/cli/
 
 | Argument or option | Description |
 |--------------------|-------------|
-| `FEATURE_IDENTIFIER` | A short name (`notes`) or a package name (`splent_feature_notes`), either one under a namespace (`splent-io/notes`), optionally with `@<version>` |
+| `FEATURE_IDENTIFIER` | `notes` or `splent_feature_notes`, optionally with a namespace (`splent-io/notes`) and `@<version>` |
 | `--verbose`, `-v` | Show the full diff of every changed file |
 
-It reads the working copy at the workspace root first, then an unversioned copy in `.splent_cache`, then a snapshot, the one you name with `@<version>`, else the one the selected product pins, else the highest. The report prints the directory it read under its header.
+It needs a selected product (`SPLENT_APP`). It reads the first copy it finds, in this order, and prints its path.
+
+1. The working copy at the workspace root.
+2. An unversioned copy in `.splent_cache`.
+3. A snapshot, the one you name with `@<version>`, else the one the product pins, else the highest.
 
 | Message | Meaning |
 |---------|---------|
@@ -72,13 +72,7 @@ It reads the working copy at the workspace root first, then an unversioned copy 
 
 ---
 
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-
----
-
 ## See also
 
-- [`feature:sync-template`](/cli/feature/sync-template) applies the changes.
+- [`feature:contract`](/cli/feature/contract) manages the feature's `pyproject.toml`.
 - [`feature:create`](/cli/feature/create) writes these files in a new feature.

@@ -18,9 +18,7 @@ nav_order: 7
 
 ---
 
-## Introduction
-
-`product:derive` takes your product from its configuration to a running app in one command. It checks that the configuration is valid, then resolves, configures, builds and starts it, in development or in production. A product that fails the checks is never derived.
+`product:derive` takes your product from its configuration to a running app. It checks the configuration, then resolves, configures, builds and starts it.
 
 ```bash
 splent product:derive --dev
@@ -51,11 +49,9 @@ splent product:derive --dev
   my_first_app (dev) derived successfully.
 ```
 
-The first run takes several minutes, since it builds the web image, pulls MariaDB, installs every feature and runs the migrations. Later runs reuse Docker's cache.
+The first run takes several minutes. Later ones reuse Docker's cache.
 
----
-
-## How a derivation runs
+## What it runs
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 282" role="img" aria-labelledby="pdv-fig-title">
@@ -119,7 +115,6 @@ The first run takes several minutes, since it builds the web image, pulls MariaD
   <line x1="385" y1="220" x2="393" y2="220" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
   <line x1="567" y1="220" x2="575" y2="220" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pdv-arrow)"/>
 </svg>
-<figcaption>Each box on the right is a product command. A failed check or step stops the derivation.</figcaption>
 </figure>
 
 | Step | `--dev` | `--prod` |
@@ -133,15 +128,7 @@ The first run takes several minutes, since it builds the web image, pulls MariaD
 
 A failed step prints `Derivation stopped: <command> failed.` and exits with that step's code. You can also run each step on its own.
 
----
-
-## Deriving for production
-
-```bash
-splent product:derive --prod
-```
-
-This rehearses a production deployment on your machine. It deploys the image the build just made, even when `deploy/.env` names a published one.
+`--prod` rehearses a production deployment on your machine. It deploys the image it just built, even when `deploy/.env` names a published one.
 
 ---
 
@@ -156,7 +143,7 @@ This rehearses a production deployment on your machine. It deploys the image the
 | Parameters and frontend | The errors of phases 6 and 7 of `product:validate` | Always |
 | Feature readiness | Every prod feature is versioned, and on PyPI or tagged on the forge | `--prod` |
 
-Errors stop the derivation. Warnings do not. Run [`product:validate`](/cli/product/validate) to see the same checks in full without deriving.
+Errors stop the derivation, warnings do not. [`product:validate`](/cli/product/validate) runs the same checks in full without deriving.
 
 ```
   validate UVL configuration is NOT satisfiable
@@ -164,67 +151,6 @@ Errors stop the derivation. Warnings do not. Run [`product:validate`](/cli/produ
 
   Pre-flight checks failed. Fix the issues above before deriving.
 ```
-
----
-
-## Deriving past a failed pre-flight
-{: #deriving-past-a-failed-pre-flight }
-
-```bash
-splent product:derive --dev --skip-validate
-```
-
-Use it to try a selection your line's model does not allow yet, before you publish the new model. The checks still run and print their findings, then a warning says the product is not valid as it stands, and the pipeline goes on.
-
-```
-  WARNING  --skip-validate: the checks above failed and the derivation goes on.
-           my_product is NOT a valid product of its line as it stands. Development only:
-           fix the selection or publish the model before any release, as its CI will refuse it.
-```
-
-The port check still stops it. `--prod --skip-validate` is refused, since a production derivation is always a valid product. Check the new model with [`product:validate --model`](/cli/product/validate#a-candidate-pyproject-or-model) and publish it before any release.
-
----
-
-## Freeing a busy port
-{: #port-check }
-
-When a port is taken by another container, the command lists the containers that block it, tags each as `dev` or `prod`, and offers to stop and remove them. Declining stops the derivation.
-
-```
-  ports    1 conflict(s) found:
-           port  5591 <- my_first_app/my_first_app_web  (blocked by: my_first_app_web_deploy (prod))
-           run 'splent product:down --prod' to stop the production deployment first
-
-  Stop and remove the conflicting containers? [y/N]:
-```
-
-Your product's own containers never count as a conflict, so you can derive again a product that is running or was derived halfway.
-
----
-
-## Reference
-
-### Options
-
-| Option | Description |
-|--------|-------------|
-| `--dev` | Derive for development |
-| `--prod` | Derive for production |
-| `--skip-validate` | With `--dev` only, derive although the pre-flight checks fail |
-
-`--dev` or `--prod` is required.
-
-### Ports checked
-
-| Mode | Ports read from | Not a conflict |
-|------|-----------------|----------------|
-| `--dev` | The compose files of the product and its features, with the product's `.env` | The product's `<product>_dev` project and its feature projects |
-| `--prod` | `deploy/docker-compose.yml` with `deploy/.env`, or `docker/docker-compose.prod.yml` before the bundle exists | The product's `<product>_deploy` project |
-
-With neither compose file, the check prints `ports    no compose file yet, product:build will generate it` and moves on.
-
-### Pre-flight messages
 
 | Message | Meaning |
 |---------|---------|
@@ -239,15 +165,55 @@ With neither compose file, the check prints `ports    no compose file yet, produ
 
 ---
 
-## Requirements
+## Deriving past a failed pre-flight
+{: #deriving-past-a-failed-pre-flight }
 
-- A selected product (`SPLENT_APP`) with `pyproject.toml` and a `docker/` directory.
-- Docker.
-- The product's SPL model, in a working copy, in the cache, or pinned by DOI in `[tool.splent.spl_model]` so the pre-flight can download it.
+```bash
+splent product:derive --dev --skip-validate
+```
+
+Use it to try a selection your line's model does not allow yet. The checks still run and print what they find.
+
+```
+  WARNING  --skip-validate: the checks above failed and the derivation goes on.
+           my_product is NOT a valid product of its line as it stands. Development only:
+           fix the selection or publish the model before any release, as its CI will refuse it.
+```
+
+The port check still stops it, and `--prod --skip-validate` is refused. Check the new model with [`product:validate --model`](/cli/product/validate#a-candidate-pyproject-or-model) and publish it before any release.
 
 ---
 
-## See also
+## Freeing a busy port
+{: #port-check }
 
-- [`product:validate`](/cli/product/validate) runs the checks without deriving.
-- [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy) are the production steps.
+When other containers hold a port, the command lists them and offers to stop and remove them. Declining stops the derivation.
+
+```
+  ports    1 conflict(s) found:
+           port  5591 <- my_first_app/my_first_app_web  (blocked by: my_first_app_web_deploy (prod))
+           run 'splent product:down --prod' to stop the production deployment first
+
+  Stop and remove the conflicting containers? [y/N]:
+```
+
+| Mode | Ports read from | Not a conflict |
+|------|-----------------|----------------|
+| `--dev` | The compose files of the product and its features, with the product's `.env` | The product's `<product>_dev` project and its feature projects |
+| `--prod` | `deploy/docker-compose.yml` with `deploy/.env`, or `docker/docker-compose.prod.yml` before the bundle exists | The product's `<product>_deploy` project |
+
+With neither production file, it prints `ports    no compose file yet, product:build will generate it` and moves on.
+
+---
+
+## Reference
+
+| Option | Description |
+|--------|-------------|
+| `--dev` | Derive for development |
+| `--prod` | Derive for production |
+| `--skip-validate` | With `--dev` only, derive although the pre-flight checks fail |
+
+`--dev` or `--prod` is required.
+
+It needs Docker, a selected product (`SPLENT_APP`) with `pyproject.toml` and a `docker/` directory, and the product's SPL model in a working copy, in the cache, or pinned by DOI in `[tool.splent.spl_model]`.

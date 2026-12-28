@@ -9,18 +9,15 @@ nav_order: 10
 # Markdown and code
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Every feature that stores written material renders it through one function, `render_markdown`. Cutting a stored body down to an allowlist is a security decision, and one copy of it is easier to keep right than several.
+Every feature that stores written material renders it with `render_markdown`, which turns markdown into sanitised HTML.
 
 ```python
 from splent_framework.markdown import render_markdown
@@ -96,16 +93,16 @@ The result is `Markup`, so your template renders it with `{% raw %}{{ body_html 
   <text x="290" y="170" text-anchor="middle" font-size="12" fill="var(--fg)">Highlighting runs before sanitising, so the</text>
   <text x="290" y="188" text-anchor="middle" font-size="12" fill="var(--fg)">highlighter's spans go through the allowlist too.</text>
 </svg>
-<figcaption>Nothing reaches the page without passing the allowlist, the framework's own markup included.</figcaption>
 </figure>
 
-It reads GitHub-flavoured markdown, with tables, strikethrough and bare URLs. Raw HTML is allowed and cleaned afterwards, since imported bodies contain it. Heading anchors, definition lists, footnotes and task lists are on.
+It reads GitHub-flavoured markdown, with tables, strikethrough, bare URLs, heading anchors, definition lists, footnotes and task lists. Raw HTML is allowed and cleaned afterwards.
 
-Then it sanitises everything with nh3, against nh3's own allowlist plus a little more.
+Then it sanitises everything with nh3, against nh3's own allowlist plus
 
-- `id`, `class`, `lang` and `title` on any element, for anchors, highlighting and imported styles. None of them can execute anything.
-- `<input>` only as a disabled checkbox, which is what a task list is.
-- URLs only with `http`, `https` or `mailto`.
+- `id`, `class`, `lang` and `title` on any element,
+- `<input>`, only as a disabled checkbox, for task lists.
+
+URLs may only use `http`, `https` or `mailto`.
 
 ---
 
@@ -116,21 +113,21 @@ Then it sanitises everything with nh3, against nh3's own allowlist plus a little
 render_markdown(page.body_md, external_links_new_tab=True)
 ```
 
-Links with an absolute `http` or `https` address get `target="_blank"`. It is off by default, since the feature that owns the material decides. Every link already carries `rel="noopener noreferrer"`, and an author cannot choose a target, because the allowlist removes any target a body writes.
+Links with an absolute `http` or `https` address get `target="_blank"`. It is off by default. The allowlist removes any target a body writes, and every link carries `rel="noopener noreferrer"`.
 
 ---
 
 ## Highlighting code
 {: #code-highlighting }
 
-Code is coloured on the server, at render time, by Pygments. No JavaScript is loaded, so code is never on screen uncoloured, and a page works printed or with JavaScript off.
+Pygments colours code on the server, at render time, without JavaScript.
 
 ```html
 <pre><code class="language-bash">vagrant init ubuntu/trusty32 <span class="tok-c1">#comentario</span>
 </code></pre>
 ```
 
-A language without a lexer renders plain, and never raises. Blocks tagged `text`, `txt` or `plaintext` are left alone, since colouring pasted output invents structure. Whitespace is never wrapped in markup.
+A language without a lexer renders plain, and never raises. Blocks tagged `text`, `txt` or `plaintext` are left alone.
 
 ### Styling the colours
 {: #styling-it }
@@ -150,4 +147,4 @@ Token classes carry a `tok-` prefix, so they never clash with classes an importe
 }
 ```
 
-Check the contrast against the panel, 4.5:1 at least. Colour only what carries meaning, and let punctuation and plain names inherit the text colour.
+Check the contrast against the panel, 4.5:1 at least.

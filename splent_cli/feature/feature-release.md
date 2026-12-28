@@ -18,9 +18,7 @@ nav_order: 1
 
 ---
 
-## Introduction
-
-`feature:release` publishes a new version of a feature you develop at the workspace root. It checks the feature, bumps the version, uploads it to PyPI, tags and releases it on the forge, and keeps a read-only copy of the tag in the cache. Run it when your changes are ready for products to pin.
+`feature:release` publishes a new version of a feature you develop at the workspace root, on PyPI and on the forge.
 
 ```bash
 splent feature:release splent_feature_notes
@@ -54,11 +52,7 @@ splent feature:release splent_feature_notes
   checks   lint OK
   checks   tests...
   checks   tests OK
-
-  Re-checking the channels, right before publishing
-  forge    ready, splent-io/splent_feature_notes accepts push, tag and release as alice
-  pypi     ready, credentials accepted, splent_feature_notes exists so this is a new version
-
+  ...
   version  1.2.7 written to pyproject.toml
   contract updating from source code...
   contract written to pyproject.toml
@@ -73,19 +67,12 @@ splent feature:release splent_feature_notes
   forge    release created https://git.splent.io/splent-io/splent_feature_notes/releases/tag/v1.2.7
   snapshot cloning splent_feature_notes@v1.2.7...
   snapshot /workspace/.splent_cache/features/splent_io/splent_feature_notes@v1.2.7 (read-only)
-
-  index    marketplace index rebuild requested, so this version appears there within a couple of minutes.
+  ...
   splent_io/splent_feature_notes v1.2.7 released.
 
 
   Attach splent_feature_notes@v1.2.7 to my_first_app? [Y/n]:
 ```
-
-The pipeline and its gates are the same for every SPLENT release. [Release](/cli/release) explains them.
-
----
-
-## How a release runs
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 366" role="img" aria-labelledby="fr-fig-title">
@@ -154,51 +141,46 @@ The pipeline and its gates are the same for every SPLENT release. [Release](/cli
   <text x="36" y="327" font-size="12.5" fill="var(--fg)">A failure after the upload is a divergence. release:resume finishes it with the same version.</text>
   <text x="36" y="346" font-size="12.5" fill="var(--fg)">--dry-run rehearses up to the package build, in a temporary copy, and changes nothing.</text>
 </svg>
-<figcaption>PyPI goes first because a version there can never be replaced, while a tag that was never pushed costs nothing.</figcaption>
 </figure>
 
-Nothing changes until the second gate passes, so a failing check leaves no version bumped. The release also refuses, before it starts, a contract requirement that is not PEP 440, a [migration id too long](#migrations), an [SQL or XSS sink](#security) and a [breaking parameter change](#parameters) the version does not announce.
-It also warns, and goes on, when its compose files run an [image by a tag instead of a digest](#floating-images).
+[Release](/cli/release) explains the pipeline and the gates every SPLENT release shares.
 
 ---
 
-## Choosing the version
+## Options
 
-```bash
-splent feature:release splent_feature_notes v1.2.7
-splent feature:release splent_feature_notes --bump patch
-```
+| Option | What it does |
+|--------|--------------|
+| `VERSION` | The version to release, such as `v1.2.7`, with or without the `v`. Without it, the wizard asks |
+| `--bump [patch\|minor\|major]` | Bump the current version without asking. Not with `VERSION` |
+| [`--dry-run`](#dry-run) | Rehearse the release and change nothing |
+| `--attach` | Pin the new version in the active product without asking |
+| [`--neutral`](#where-the-tests-run) | Gate on the tests in a neutral app |
+| [`--no-pypi`](#one-channel) | Publish to the forge only |
+| [`--no-forge`](#one-channel) | Publish to PyPI only |
+| `--skip-checks` | Skip lint and tests, for emergencies only. The channel gate, the security check and the bundle still run |
+| `--allow-unfinished` | Release although the [previous version never finished](#a-previous-release-that-never-finished) |
+| [`--wait`](#pypi-new-project-limits) | Wait for the PyPI new-project limit however long it takes |
 
-Name the version, or pass `--bump`, to skip the wizard. The version is `MAJOR.MINOR.PATCH`, with or without the `v`.
+The wizard and `--bump` start from the highest version among the forge's tags, the local tags and `[project].version`, or from `v0.0.0`. If the forge cannot list its tags and nothing local has a version, the command stops.
 
-Both the wizard and `--bump` start from the highest version among the forge's tags, the local tags and `[project].version`, or from `v0.0.0`. When the forge cannot list its tags and nothing local knows a version, the command refuses to guess.
+Without a terminal, as in CI, pass the version or `--bump`. In place of the attach question it prints the [`feature:attach`](/cli/feature/attach) command.
+
+It exits 0 when the version is released, 1 when it is refused or fails, and 2 on a usage error, such as `VERSION` together with `--bump`. A dry run exits 0 or 1 as the real release would.
 
 ---
 
-## Pinning the new version in your product
+## Before you start
+{: #requirements }
 
-```bash
-splent feature:release splent_feature_notes --attach
-```
+| You need | Details |
+|----------|---------|
+| The feature at the workspace root | An editable copy with an `origin` remote. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one |
+| A selected product (`SPLENT_APP`), up with `splent product:up --dev` | Its web container runs the tests and the webpack bundles. `--dry-run` works without a product |
+| PyPI credentials | `TWINE_PASSWORD` or `PYPI_PASSWORD`. With an API token (`pypi-...`) the username is `__token__` and need not be set. With a password, set `TWINE_USERNAME` or `PYPI_USERNAME` too |
+| `SPLENT_FORGE_TOKEN` | To push, tag and create the release page. `GITHUB_TOKEN` is read when it is not set |
 
-At the end, the release offers to pin the new version in the active product with [`feature:attach`](/cli/feature/attach). `--attach` pins it without asking. Without a terminal, as in CI, it prints the `feature:attach` command instead.
-
----
-
-## Listing in the marketplace
-{: #listing-in-the-marketplace }
-
-```bash
-splent login
-```
-
-Signed in to the marketplace, every release lists the feature there, so the [index](/cli/marketplace/index) reads it on its next build. There is nothing to submit.
-
-```
-  listing  github.com/acme/splent_feature_notes listed in https://marketplace.splent.io
-```
-
-Not signed in, the release finishes and prints one line on how to list it. A feature in `splent-io` is not listed, since the index reads that organisation in full. A marketplace that cannot list it never fails the release, which is already published by then.
+The copy is recognized by its `[tool.splent.contract]` and its package under `src/`, whatever its folder is called. If you have two copies of the feature, the release uses the one the active product links, and stops when it links neither.
 
 ---
 
@@ -209,8 +191,6 @@ Not signed in, the release finishes and prints one line on how to list it. A fea
 splent feature:release splent_feature_notes --dry-run --bump major
 ```
 
-`--dry-run` runs every check a real release runs, builds the package in a temporary copy, and changes nothing. It needs no credentials. It prints what a real run would do, then the verdict.
-
 ```
   Dry run. Nothing was changed: no file, no commit, no tag, nothing pushed or uploaded.
   A real release would be refused right now:
@@ -218,66 +198,74 @@ splent feature:release splent_feature_notes --dry-run --bump major
     - pypi: PyPI credentials are not set
 ```
 
-It exits 0 when a real release would go through, and 1 otherwise. Without a terminal, pass the version or `--bump`, since the wizard cannot ask.
+It runs every check and builds the package in a temporary copy. It needs no credentials.
 
 ---
 
 ## Where the tests run
 {: #where-the-tests-run }
 
-```bash
-splent feature:release splent_feature_notes --neutral
-```
-
-The gate runs the tests of the working copy you release. In a product that declares the feature, that copy is loaded in place of the version the product pins, as [`feature:test --with`](/cli/feature/test) does. Where they run depends on the active product.
+The working copy you release is tested, even in a product that pins another version. `--neutral` tests it in a [neutral app](/cli/feature/test#the-neutral-app), so no template or setting of your product decides the release.
 
 | The active product | Without `--neutral` | With `--neutral` |
 |--------------------|---------------------|------------------|
-| declares the feature | In the product's app. A failure stops the release | In a neutral app, which gates the release. Then in the product's app, as a check that only warns |
-| does not declare it | In a neutral app, which gates the release | The same |
-
-The [neutral app](/cli/feature/test#the-neutral-app) holds the framework, the feature, the newest releases of what it requires and the default configuration. Nothing of your product reaches it but its test database. Use `--neutral` when a template or setting of your product should not decide the release of a feature other products use.
+| Declares the feature | In the product's app. A failure stops the release | In a neutral app, where a failure stops the release. Then in the product's app, where it only warns |
+| Does not declare it | In a neutral app. A failure stops the release | The same |
 
 ---
 
 ## Publishing to one channel
+{: #one-channel }
+
+| Option | What happens |
+|--------|--------------|
+| `--no-pypi` | Only the forge gets the version. A production image installs it from the tag |
+| `--no-forge` | Only PyPI gets it. The commit and the tag stay on your machine, with no snapshot and no attach. After [`release:resume`](/cli/release/resume) pushes the tag, run the `feature:attach` command the release prints |
+
+Both ask you to confirm. If a feature never publishes to a channel, declare it under [`[tool.splent.release] channels`](/cli/release#declaring-channels) and you are not asked again.
+
+---
+
+## Listing in the marketplace
+{: #listing-in-the-marketplace }
 
 ```bash
-splent feature:release splent_feature_notes --no-pypi
-splent feature:release splent_feature_notes --no-forge
+splent login
 ```
 
-`--no-pypi` publishes to the forge only. A production image then installs the version from the tag on the forge.
+Once you are signed in, every release lists the feature in the marketplace, and it appears there on the next build of the [index](/cli/marketplace/index).
 
-`--no-forge` publishes to PyPI only. The commit and the tag stay on this machine, and there is no snapshot and no attach step. Once [`release:resume`](/cli/release/resume) has pushed the tag, run the `feature:attach` command the release prints.
+```
+  listing  github.com/acme/splent_feature_notes listed in https://marketplace.splent.io
+```
 
-Both ask you to confirm. A feature that never publishes to a channel declares it once, under [`[tool.splent.release] channels`](/cli/release#declaring-channels), and is not asked again.
+Without a session, the release prints how to list it. A problem with the listing never fails the release. Features in `splent-io` appear without it.
 
 ---
 
 ## Releasing under a PyPI name of your own
 {: #a-pypi-name-of-your-own }
 
+If the feature's name is taken on PyPI, give your copy another one.
+
 ```toml
 [project]
 name = "splent-feature-notes-alice"
 ```
 
-The PyPI project is `[project].name`. When a feature's name is taken on PyPI, give your copy another one. The import package and the name products use stay the same.
-
-[`feature:attach`](/cli/feature/attach) records the new name in the product's `[tool.splent.distributions]`, where [`feature:pip-install`](/cli/feature/pip-install) and `product:build` read it. The forge repository is whatever `origin` points at, so it can live under your own account.
+The import package and the name products use stay the same. [`feature:attach`](/cli/feature/attach) records the PyPI name in the product's `[tool.splent.distributions]`, where [`feature:pip-install`](/cli/feature/pip-install) and `product:build` read it. The forge repository is the one `origin` points at, so it can be in your own account.
 
 ---
 
 ## Shipping the frontend bundle
 {: #the-bundle }
 
-Every channel installs what the tag holds, so the tag must carry the bundle. The release builds it before the tests, in production mode, into an emptied `assets/dist`, and commits it with the code.
+The release builds the bundle before the tests, in production mode and into an emptied `assets/dist`, and commits it with the code.
 
 | The feature has | The bundle is built |
 |-----------------|---------------------|
 | `assets/js/webpack.config.js` | With [`feature:compile --release`](/cli/feature/compile), in the active product's web container |
-| `frontend/package.json` | In the SPLENT toolchain image, with its [licences and audit](#licences-and-audit) gated, see [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend) |
+| `frontend/package.json` | In the SPLENT toolchain image, with its [licences and audit](#licences-and-audit) checked, see [A feature with `frontend/`](/cli/feature/compile#a-feature-with-frontend) |
 | Neither | Not at all |
 
 A bundle that fails to build stops the release, with nothing changed.
@@ -286,13 +274,11 @@ A bundle that fails to build stops the release, with nothing changed.
   error: the frontend bundle of splent_io/splent_feature_notes was not built: feature:compile --release failed.
      ERROR in ./scripts.js
      Module not found: Error: Can't resolve 'mustache'
-  The release tags the bundle with the code, so it does not go on without one.
-  webpack runs in the product's web container (splent product:up --dev starts it).
-  Try the build on its own with: splent feature:compile splent_io/splent_feature_notes --release
+  ...
   No version bump, no commit, no tag, no release.
 ```
 
-A feature with `frontend/` also commits `assets/meta`, with the manifest, `third_party.json` and an SBOM. The manifest is checked against the files once more before the commit, as [`feature:compile --verify`](/cli/feature/compile#verify) does.
+A feature with `frontend/` also commits `assets/meta`, with the manifest, `third_party.json` and an SBOM. The files are checked against the manifest before the commit, as [`feature:compile --verify`](/cli/feature/compile#verify) does.
 
 {: .warning }
 > Stop any `feature:compile --watch` of the same copy before you release. If `assets/dist` changes after the build, the release stops with the version bumped but not committed.
@@ -300,7 +286,7 @@ A feature with `frontend/` also commits `assets/meta`, with the manifest, `third
 ### Licences and audit
 {: #licences-and-audit }
 
-What a bundle may ship depends on the feature's `[project].license`. The gate reads the licence of every package the bundle ships, from `assets/meta/third_party.json`, and of every wheel in `splent.vendored`.
+What a bundle may ship depends on the feature's `[project].license`. The licences checked are those of every package in `assets/meta/third_party.json` and every wheel in `splent.vendored`.
 
 | A package under | LGPL feature, or any other licence | GPL feature | AGPL feature |
 |---|---|---|---|
@@ -312,7 +298,7 @@ What a bundle may ship depends on the feature's `[project].license`. The gate re
 | OFL-1.1, CC-BY-4.0, LPPL-1.3c | warns | warns | warns |
 | No licence, `UNLICENSED`, `SEE LICENSE IN …`, an unknown one | **stops** | **stops** | **stops** |
 
-An SPDX `OR` takes the best of its options, and an `AND` the worst. A package published without its licence file takes the text the feature names for it in [`splent.licenseTexts`](/cli/feature/compile#a-feature-with-frontend).
+An SPDX `OR` takes the best of its options, and an `AND` the worst. For a package published without its licence file, name the text in [`splent.licenseTexts`](/cli/feature/compile#a-feature-with-frontend).
 
 To ship a package that would stop the release, add an exception to `frontend/package.json`.
 
@@ -324,11 +310,15 @@ To ship a package that would stop the release, add an exception to `frontend/pac
 }
 ```
 
-The release warns 30 days before the expiry, and after it the exception lets nothing through. `npm audit` stops the release on a critical vulnerability, or when it cannot reach the registry, and warns on a high one.
+The release warns 30 days before the expiry. After it, the exception no longer counts.
+
+`npm audit` stops the release on a critical vulnerability, or when it cannot reach the registry, and warns on a high one.
 
 ---
 
 ## Fixing what stops a release
+
+Except for the last one, these stop the release before anything changes. Fix the problem and run the same command again.
 
 ### A breaking parameter change
 {: #parameters }
@@ -339,7 +329,7 @@ The release warns 30 days before the expiry, and after it the exception lets not
      v1.5.0 keeps the major version of v1.4.0. Release it with --bump major, or keep the old declaration compatible.
 ```
 
-The release compares the feature's [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) with the one at its latest `vX.Y.Z` tag. A change that breaks a product setting a parameter needs a new major version, or a new minor one below 1.0.0.
+The feature's [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) is compared with the one at its latest `vX.Y.Z` tag. A breaking change needs a new major version, or a new minor one below 1.0.0.
 
 | Breaks a product | Does not |
 |------------------|----------|
@@ -356,7 +346,7 @@ The release compares the feature's [`[tool.splent.config_schema]`](/foundations/
     notes0011_entries_handed_over_all.py: 'notes0011_entries_handed_over_all' is 33 characters
 ```
 
-No database could record that migration after running it. Shorten the revision id and every `down_revision` that names it. [`feature:contract`](/cli/feature/contract#special-cases) refuses it too.
+Shorten the revision id and every `down_revision` that names it. [`feature:contract`](/cli/feature/contract#special-cases) refuses it too.
 
 ### An SQL or XSS sink
 {: #security }
@@ -367,7 +357,7 @@ No database could record that migration after running it. Shorten the revision i
       Bind the values, text("... WHERE id = :id").bindparams(id=value), or use the ORM.
 ```
 
-The release reads the feature's code and templates as [`feature:security`](/cli/feature/security) does, and `--skip-checks` does not skip it. Fix each line, or mark a line you have reviewed with `# splent: allow <rule>`.
+Fix each line as [`feature:security`](/cli/feature/security) explains, or mark a line you have reviewed with `# splent: allow <rule>`. `--skip-checks` does not skip this check.
 
 ### An image by a tag
 {: #floating-images }
@@ -379,11 +369,11 @@ The release reads the feature's code and templates as [`feature:security`](/cli/
   service that builds its own image pull_policy: build.
 ```
 
-Every product that pins the release would deploy whatever the name points to on the day. The release goes on, and `--dry-run` lists the same under Images. [`check:images`](/cli/check/images) shows how to pin one.
+This one is a warning and the release goes on. `--dry-run` lists it under Images. [`check:images`](/cli/check/images) shows how to pin an image.
 
 ### A previous release that never finished
 
-The release refuses to start while the previous version is on one channel and missing from the other. Finish it with [`release:resume`](/cli/release/resume). If it will never be finished, name the new version and pass `--allow-unfinished`.
+The previous version is on one channel and missing from the other. Finish it with [`release:resume`](/cli/release/resume). If it will never be finished, name the new version and pass `--allow-unfinished`.
 
 ### The PyPI new-project limit
 {: #pypi-new-project-limits }
@@ -392,9 +382,9 @@ The release refuses to start while the previous version is on one channel and mi
 splent feature:release splent_feature_tags v0.1.0 --wait
 ```
 
-A feature's first release creates its PyPI project, and PyPI limits how many projects you create. SPLENT counts them in `<WORKING_DIR>/.splent/pypi_creations.json` and stops two short of each limit. A wait up to 65 minutes happens with a countdown. A longer one stops the release before anything changes and says when to come back, unless you pass `--wait`.
+PyPI limits how many projects you create, and a feature's first release creates one. New versions of an existing project are not affected.
 
-A new version of an existing project never waits. [PyPI new-project limits](/cli/release#pypi-new-project-limits) has the limits and the variables that tune them.
+SPLENT counts your new projects in `<WORKING_DIR>/.splent/pypi_creations.json` and stops two short of each limit. It waits up to 65 minutes with a countdown. If the wait is longer, the release stops before anything changes and says when to come back, unless you pass `--wait`. [PyPI new-project limits](/cli/release#pypi-new-project-limits) has the limits and the variables that tune them.
 
 ### A failure after the upload
 
@@ -408,91 +398,46 @@ A version on PyPI cannot be taken back. Fix the cause and run the command it pri
 
 ---
 
-## Advanced
+## What the release writes
 
-### Feature reference
-{: #feature-reference }
+| Where | What |
+|-------|------|
+| **Contract** | `[tool.splent.contract]` is rewritten from the source, as [`feature:contract --write`](/cli/feature/contract) does. A feature with `frontend/` also gets `[tool.splent.contract.frontend]`, from the bundle's manifest. Never edit it by hand |
+| **Commit** | Every change of the working tree, except files that were untracked before the release started |
+| **Push** | To the default branch of `origin`. It never asks for a password and gives up after 10 minutes |
+| **Snapshot** | A read-only clone of the tag at `.splent_cache/features/<namespace>/<feature>@<version>/`. An existing clone of that tag is reused |
 
-The feature is `name` or `namespace/name`, and the namespace defaults to `splent_io`. Each part holds letters, digits, `_`, `-` and `.`, so a path such as `../x` is refused, and so is `@version`. [`release:resume`](/cli/release/resume) applies the same rule.
-
-### What the release writes
-
-- **The contract.** `[tool.splent.contract]` is rewritten from the source, as [`feature:contract --write`](/cli/feature/contract) does. A feature with `frontend/` also gets `[tool.splent.contract.frontend]`, a projection of the bundle's manifest. Never edit it by hand.
-- **The commit.** Every change of the working tree, except files that were untracked before the release started.
-- **The push.** To the branch `origin` calls its default. Pushes and fetches never ask for a password and give up after 10 minutes.
-
-### The cache snapshot
-{: #the-cache-snapshot }
-
-The snapshot is a read-only clone of the tag at `.splent_cache/features/<namespace>/<feature>@<version>/`. An existing clone of that tag is reused. Anything else at that path stops the run, so move it aside and run `release:resume`.
-
-{: .warning }
-> `--skip-checks` skips lint and tests, for emergencies only. The channel gate, the security check and the bundle still run.
+If something else is at the snapshot's path, the release stops there. Move it aside and run `release:resume`.
 
 ---
 
 ## Reference
 
-### Arguments and options
+### Naming the feature
+{: #feature-reference }
 
-| Argument / Option | Description |
-|-------------------|-------------|
-| `FEATURE_REF` | `notes`, `splent_feature_notes` or `splent-io/splent_feature_notes` |
-| `VERSION` | The version to release, such as `v1.2.7`. Without it, the wizard asks |
-| `--bump [patch\|minor\|major]` | Bump the current version without asking. Not with `VERSION` |
-| `--dry-run` | [Rehearse](#dry-run) the release and change nothing |
-| `--attach` | Pin the released version in the active product without asking |
-| `--skip-checks` | Skip lint and tests |
-| `--no-pypi` | Publish to the forge only |
-| `--no-forge` | Publish to PyPI only |
-| `--allow-unfinished` | Release although the previous version never finished |
-| `--wait` | Wait for the PyPI new-project limit however long it takes |
-| `--neutral` | Gate on the tests in a [neutral app](#where-the-tests-run) |
+Write `notes`, `splent_feature_notes` or `splent-io/splent_feature_notes`. Without a namespace, it is `splent_io`. Each part holds letters, digits, `_`, `-` and `.`. A path such as `../x` is refused, and so is `@version`. [`release:resume`](/cli/release/resume) applies the same rule.
 
-### Exit codes
-
-| Code | When |
-|------|------|
-| 0 | Released, or a dry run that would go through |
-| 1 | Refused or failed, or a dry run that would be refused |
-| 2 | A usage error, such as `VERSION` together with `--bump` |
-
-### Errors
+### Other errors
 
 | Message | What to do |
 |---------|------------|
 | `No product selected` | Select one with `product:select`, or use `--dry-run` |
 | `editable feature not found at` | Put the feature at the workspace root, or [`feature:unlock`](/cli/feature/unlock) it |
-| `is not a valid feature reference` | See [Feature reference](#feature-reference) |
+| `is not a valid feature reference` | See [Naming the feature](#feature-reference) |
 | `is not a release version` | Use `MAJOR.MINOR.PATCH` |
 | `these requirements of the contract are not valid` | Write a PEP 440 specifier, see [Version floors](/cli/feature/contract#version-floors) |
-| `these revision ids are longer than the 32 characters` | See [A migration revision id too long](#migrations) |
-| `SQL or XSS sink(s) the toolchain refuses` | See [An SQL or XSS sink](#security) |
-| `the parameters of <feature> changed` | See [A breaking parameter change](#parameters) |
 | `That release never finished` | See [A previous release that never finished](#a-previous-release-that-never-finished) |
 | `lint failed` | Run `splent lint --fix` |
 | `tests failed for <feature>` | Fix them, see [Where the tests run](#where-the-tests-run) |
-| `the frontend bundle of <feature> was not built` | See [Shipping the frontend bundle](#the-bundle) |
 | `no version under [project]` | Add `version = "0.1.0"` under `[project]` |
 | `<tag> already exists and points at another commit` | Release a new version |
 | `already exists and is not a clone of <tag>` | Move the path aside, then `release:resume` |
-| `The channels have DIVERGED` | Run the `release:resume` command it prints |
-
----
-
-## Requirements
-
-- The feature at the workspace root, an editable copy with an `origin` remote. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one first. The copy is found by what it holds, a `[tool.splent.contract]` and the feature's package under `src/`, whatever its folder is called. With two copies of the same feature, the release uses the one the active product links, and refuses when it links neither.
-- A selected product (`SPLENT_APP`), except for `--dry-run`. Its web container runs the tests and a webpack bundle, so start it with `splent product:up --dev`.
-- PyPI credentials, `TWINE_PASSWORD` or `PYPI_PASSWORD`. With an API token (`pypi-...`) the username is `__token__` and need not be set. With a password, set `TWINE_USERNAME` or `PYPI_USERNAME` too.
-- `SPLENT_FORGE_TOKEN`, to push, tag and create the release page. `GITHUB_TOKEN` is read when it is not set.
 
 ---
 
 ## See also
 
 - [`feature:contract`](/cli/feature/contract) infers or updates the contract on its own.
-- [`feature:attach`](/cli/feature/attach) pins a released version in a product.
 - [`release:resume`](/cli/release/resume) finishes a release that stopped halfway.
-- [Release](/cli/release) explains the pipeline and the gates every release shares.
 - [Feature contract](/foundations/sources-of-truth/pyproject#in-a-feature) describes the contract format.

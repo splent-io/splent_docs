@@ -17,9 +17,8 @@ nav_order: 10
 
 ---
 
-## Introduction
-
-A feature keeps its screens for the right people with `role_required`, and hides the links to them with `has_role`. When another feature brings finer rules for those screens, it registers an access policy, and the gate and the links both follow it.
+## Gating a screen
+{: #gate-a-screen }
 
 ```python
 from splent_framework.decorators.decorators import role_required
@@ -32,9 +31,7 @@ def admin_notes():
     ...
 ```
 
----
-
-## How a request is checked
+Put `role_required` under the route. It asks for a login too, so it replaces `login_required`.
 
 <figure class="splent-figure">
 <svg viewBox="0 28 760 264" role="img" aria-labelledby="ac-fig-title">
@@ -79,29 +76,17 @@ def admin_notes():
   <text x="36" y="252" font-size="12" fill="var(--fg)">has_role asks the same questions without answering the request, so a link is drawn only</text>
   <text x="36" y="270" font-size="12" fill="var(--fg)">for an account the screen would let in.</text>
 </svg>
-<figcaption>A policy is asked only about a signed-in, active account, and only for the endpoints under its prefix.</figcaption>
 </figure>
 
----
-
-## Choosing the roles
+### Choosing the roles
 {: #roles }
-
-The framework reads the `role` attribute of the signed-in account, a column the feature that owns the accounts gives its user model. An account without one gets past no gate.
 
 | Constant | Roles | Use it for |
 |----------|-------|------------|
 | `PANEL_ROLES` | `("admin", "staff")` | The site's content, such as posts, events or the inbox of a form |
 | `ADMIN_ROLES` | `("admin",)` | The site itself, such as its accounts, its keys and its settings |
 
-Import them from `splent_framework.roles`, so every gate and every link reads the same tuple. To add a role, use the new name in your gates and your seeders.
-
----
-
-## Gating a screen
-{: #gate-a-screen }
-
-Put `role_required` under the route, as in the introduction. It asks for a login too, so it replaces `login_required`. An anonymous visitor goes to the login page, and an account outside the roles gets 403.
+The role is the `role` attribute of the signed-in account, a column of the user model. An account without one gets past no gate. To add a role, use the new name in your gates and your seeders.
 
 ---
 
@@ -121,7 +106,7 @@ def notes_sidebar_link():
     return render_template("hooks/sidebar_notes.html")
 ```
 
-Pass the `endpoint` the link opens, so the link follows the screen's policies too. Templates have `has_role` as well.
+Pass the `endpoint` the link opens, so the screen's access policies count too. Templates have `has_role` as well.
 
 {% raw %}
 ```html
@@ -131,14 +116,14 @@ Pass the `endpoint` the link opens, so the link follows the screen's policies to
 ```
 {% endraw %}
 
-A [menu entry](/framework/menus-and-shells#who-sees-an-entry) needs none of this. The menu reads the roles `role_required` left on the view, through `required_roles(view)`, and asks for you.
+A [menu entry](/framework/menus-and-shells#who-sees-an-entry) hides itself. The menu reads the screen's roles through `required_roles(view)`.
 
 ---
 
 ## Writing an access policy
 {: #access-policies }
 
-A policy lets your feature decide who opens another feature's screens. Say your feature names the staff of each collection, whose accounts have the plain `user` role, and lets them into the shop's admin.
+A policy lets your feature decide who opens another feature's screens. This one lets the staff of a collection, whose accounts have the plain `user` role, into the shop's admin.
 
 ```python
 from splent_framework.decorators.decorators import register_access_policy
@@ -158,26 +143,27 @@ def init_feature(app):
     register_access_policy("shop.admin", staff_of_some_collection)
 ```
 
-The policy answers for every endpoint that starts with the prefix. The prefix is the blueprint's name, a dot and anything after, such as `shop.admin`, or `shop.` for the whole blueprint.
+The policy covers every endpoint that starts with the prefix. The prefix is the blueprint's name, a dot and anything after, such as `shop.admin`, or `shop.` for the whole blueprint.
 
 | The policy returns | The account |
 |--------------------|-------------|
 | `True` | Gets in, whatever the screen's roles |
-| `False` | Gets 403, whatever its role |
+| `False` | Gets 403 and does not see the link, whatever its role |
 | `None` | Is decided by the next shorter prefix, or by the screen's roles when none is left |
 
 Register policies from `init_feature`, never while serving.
 
-- **Pass the accounts the roles already handle, before any query.** A policy that raises refuses, so a failing query would lock the admin out.
-- **Answer only for the screens you have decided.** A screen added later keeps its roles.
-- **Return `False` for an account you must keep out.** Its link then disappears too.
+{: .warning }
+> A policy that raises refuses the account. Return `None` for the accounts the roles already handle before any query, or a failing query locks the admin out.
+
+Return `None` for the endpoints you do not know, so a screen added later keeps its roles.
 
 ---
 
 ## Deciding who reads a private file
 {: #protected-files }
 
-A file served behind a check lives in a feature's [private storage](/framework/storage). The feature that stores it records on each item its `access`, and for a restricted one the `owner_feature` that decides. That owner registers a resolver from `init_feature`.
+The feature that keeps a file in [private storage](/framework/storage) records on each item its `access` and, for a restricted one, the `owner_feature` that decides. The owner registers a resolver.
 
 ```python
 from splent_framework.services.file_access import register_file_access_resolver
@@ -187,7 +173,7 @@ def init_feature(app):
     register_file_access_resolver("splent_feature_reports", ReportAccessPolicy().resolve)
 ```
 
-`resolver(item, user)` answers whether the user, anonymous included, may read the item. The route asks `resolve_file_access(item, user)`, then sends the file with [`send_protected_file`](/framework/storage#sending-a-private-file-after-a-check).
+`resolver(item, user)` returns whether the user, who may be anonymous, can read the item. The route calls `resolve_file_access(item, user)` and then sends the file with [`send_protected_file`](/framework/storage#sending-a-private-file-after-a-check).
 
 | The item | `resolve_file_access` |
 |----------|-----------------------|
@@ -198,14 +184,7 @@ def init_feature(app):
 
 A later resolver for the same owner replaces the earlier one.
 
-`send_protected_file` shows PDFs and PNG, JPEG, GIF and WebP images inline. Anything else goes out as an `application/octet-stream` attachment, because an uploaded HTML or SVG file would run in your site. With `PROTECTED_FILES_ACCEL_PREFIX` set, such as `/_protected`, nginx sends the bytes through `X-Accel-Redirect`.
-
----
-
-## Advanced
-
-{: .note }
-> To test your feature's own gate without the policies other features registered, take the `no_access_policies` fixture, or use `with isolated_access_policies()`. Both put the policies back when the test ends.
+`send_protected_file` shows PDFs and PNG, JPEG, GIF and WebP images inline. Anything else is sent as an `application/octet-stream` attachment, because an uploaded HTML or SVG file would run in your site. With `PROTECTED_FILES_ACCEL_PREFIX` set, such as `/_protected`, nginx sends the bytes through `X-Accel-Redirect`.
 
 ---
 
@@ -213,18 +192,16 @@ A later resolver for the same owner replaces the earlier one.
 
 | Case | What happens |
 |------|--------------|
+| Anonymous visitor | Goes to the login page |
 | Inactive account | 403, even when a policy would answer `True` |
 | Several prefixes match | Asked from the longest to the shortest. The first answer that is not `None` decides |
 | The same prefix registered twice | The later policy wins, with a warning in the log |
 | A prefix without the blueprint and a dot | `register_access_policy` raises `ValueError` |
 | A policy raises | 403, and the error is logged |
 | A view with only `login_required` | No policy is asked. Gate it with `role_required` |
-| Two `role_required` on one view | Both are asked, so only the roles they share get in. `required_roles(view)` returns those |
+| Two `role_required` on one view | Only the roles they share get in. `required_roles(view)` returns those |
 | `role_required()` with no roles | Only an account a policy lets in gets through |
 
----
+To test your feature's gate without the policies of other features, use the `no_access_policies` fixture or `with isolated_access_policies()`. Both put the policies back at the end.
 
-## See also
-
-- [Extension points](/foundations/extensibility/extension-points)
-- [Signals](/framework/signals), to veto an action rather than a screen.
+To veto an action instead of a screen, use a [signal](/framework/signals#letting-a-listener-veto).

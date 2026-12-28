@@ -9,11 +9,7 @@ nav_order: 6
 
 # Feature Release
 
-These commands publish a feature and move products to its new versions. A release bumps the version, tags it and publishes it to the forge and PyPI. An upgrade moves a product's pins to the newest versions that install together.
-
----
-
-## Commands
+The commands that publish a feature and move products to its new versions.
 
 | Command | Description |
 |---------|-------------|
@@ -30,8 +26,8 @@ When a new feature replaces an old one, or two merge into one, retire the old fe
 
 Say `memos` and `jottings` merge into `notes`.
 
-1. Their READMEs say they are retired and that `notes` replaces them.
-2. The SPL's model drops their nodes in the version that adds `notes`, so no product can select both.
-3. `notes` takes over their routes, their services under the same names, and their tables. [Database](/framework/database#taking-over-another-features-tables) shows how it keeps the tables without migrating again.
-4. The features that named `memos` or `jottings` move to `notes` in releases of their own. Those that reach it through the service locator, not an import, can release before any product switches.
-5. Each product switches in one change. The old features go, `notes` and those releases are pinned, and the product moves to the model that has the new node.
+1. Say in their READMEs that they are retired and that `notes` replaces them.
+2. Drop their nodes from the SPL's model in the version that adds `notes`, so no product can select both.
+3. Give `notes` their routes, their services under the same names, and their tables. [Database](/framework/database#taking-over-another-features-tables) shows how to keep the tables without migrating again.
+4. Move the features that named `memos` or `jottings` to `notes`, in releases of their own. Those that reach it through the service locator, not an import, can release before any product switches.
+5. Switch each product in one change. Remove the old features, pin `notes` and those releases, and move the product to the model that has the new node.

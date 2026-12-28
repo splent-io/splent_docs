@@ -10,15 +10,21 @@ nav_order: 22
 # doctor
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`doctor` runs every diagnostic check of the workspace in one go and sums them up. Run it when something is broken and you do not know where to start. A failed check does not stop the others.
+1. TOC
+{:toc}
+
+---
+
+`doctor` runs every diagnostic check of the workspace and sums them up. Run it when something is broken and you do not know where to start. To check that a product is valid before you deploy it, use [`product:validate`](/cli/product/validate).
 
 ```bash
 splent doctor
 ```
 
-Shortened, each check prints its full output where the `…` are.
+Each check prints its full output where the `…` are.
 
 ```
   SPLENT Doctor
@@ -51,17 +57,7 @@ Shortened, each check prints its full output where the `…` are.
   All checks passed.
 ```
 
-It exits 0 when every check passes and 1 when any fails, with `Some checks failed. Review the output above.`
-
----
-
-## Running only the quick checks
-
-```bash
-splent doctor --fast
-```
-
-`--fast` skips the checks that need the network or the database, `db:status`, `check:forge` and `check:pypi`. They show `(skipped)`, and the summary adds `Skipped: 3`.
+A failed check does not stop the others. It exits 0 when every check passes and 1 when any fails.
 
 ---
 
@@ -81,23 +77,10 @@ splent doctor --fast
 | Credentials | [`check:forge`](/cli/check/github) | Credentials and API access on every host |
 | Credentials | [`check:pypi`](/cli/check/pypi) | PyPI credentials and token format |
 
-Each check prints its own output under its name. One that exits with an error, or waits for input nobody gives, counts as failed and shows `aborted (no input)` in the second case.
-
-The credential checks start with the first one, so their wait on the network overlaps the rest, and their output still appears in its place.
+A check that waits for input nobody gives counts as failed and shows `aborted (no input)`.
 
 {: .note }
-> When `WORKING_DIR` or `SPLENT_APP` is unset, or names a folder that does not exist, `doctor` warns once at the top. Nearly every check reads its paths from them, so fix those first.
-
----
-
-## doctor or product:validate
-
-| Command | Answers |
-|---------|---------|
-| `splent doctor` | Is my environment healthy? Python, Docker, credentials, links |
-| [`splent product:validate`](/cli/product/validate) | Is my product valid? The UVL selection, contracts, imports and refiners |
-
-Run `doctor` when something is broken, and `product:validate` before you deploy.
+> When `WORKING_DIR` or `SPLENT_APP` is unset, or names a folder that does not exist, `doctor` warns at the top. Fix that first, because most checks depend on them.
 
 ---
 
@@ -105,4 +88,4 @@ Run `doctor` when something is broken, and `product:validate` before you deploy.
 
 | Option | Description |
 |--------|-------------|
-| `--fast` | Skip `db:status`, `check:forge` and `check:pypi` |
+| `--fast` | Skip the checks that need the network or the database, `db:status`, `check:forge` and `check:pypi`. They show `(skipped)` |

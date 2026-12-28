@@ -18,9 +18,7 @@ nav_order: 9
 
 ---
 
-## Introduction
-
-`product:containers` shows the containers of your product **and of all its features**, with their state and ports. It also gives you the URLs to open, the endpoints to connect to, and how the [port offset](/foundations/port-offset) shifted each port. It needs a selected product (`SPLENT_APP`).
+`product:containers` lists the containers of your product and its features, with their state, their ports and the URLs to open.
 
 ```bash
 splent product:containers
@@ -55,25 +53,16 @@ my_first_app  [dev]
     SERVICE                    BASE  OFFSET    HOST  CONTAINER
     ─────────────────────────────────────────────────────────────
     splent_feature_cache       6380    +591    6971  → 6379
-    splent_feature_proxy         80    +591     671  → 80
-    splent_feature_mailcatcher 1025    +591    1616  → 1025
-    splent_feature_mailcatcher 8025    +591    8616  → 8025
-    my_first_app_db           33060    +591   33651  → 3306
+    ...
     my_first_app_web           5000    +591    5591  → 5000
 ```
 
----
-
-## Reading the output
-
 | Section | Shows |
 |---------|-------|
-| Table | Where each container comes from (the feature or the product), its service, its state and its ports. Green is running or healthy, yellow starting or restarting, red exited or unhealthy |
-| Accessible services | What you can open in a browser. Flask on 5000 is `App`, a Mailhog UI on 8025 is `Mailhog`, and nginx or phpMyAdmin on 80 go by their name. Any other service on 80, 443, 8080, 3000 or 4000 shows under its source |
-| Connection endpoints | Redis, MariaDB, PostgreSQL, MongoDB and SMTP as `localhost:PORT`, for a database client and the like |
-| Port offset | `crc32(<product>) % 1000`, and for each port its base, the offset, the host port and the container port |
-
-A host port no larger than the offset cannot have been shifted, so its offset shows as a dash.
+| Table | Each container, and the feature or product it comes from. Green is running or healthy, yellow starting or restarting, red exited or unhealthy |
+| Accessible services | What you can open in a browser. `App` is Flask on 5000. Other services on 80, 443, 8080, 3000 or 4000 show under their own name or their source |
+| Connection endpoints | Redis, MariaDB, PostgreSQL, MongoDB and SMTP, for a client on your machine |
+| Port offset | How the product's [port offset](/foundations/port-offset) shifted each port. A dash marks a port that was not shifted |
 
 ---
 
@@ -83,9 +72,7 @@ A host port no larger than the offset cannot have been shifted, so its offset sh
 splent product:containers --prod
 ```
 
-With `--prod` it reads the deploy bundle's `deploy/docker-compose.yml`, project `<product>_deploy`, with `deploy/.env`. A product without one is listed per stack, as in dev, from the `prod` compose files.
-
-Without `--dev` or `--prod` it asks the running `<product>_web` container for its `SPLENT_ENV`, and takes `dev` when that container is not running, does not answer within 3 seconds, or says neither `dev` nor `prod`. That probe never looks at `<product>_web_deploy`, so pass `--prod` to list a deployment.
+This lists `<product>_deploy`, from `deploy/docker-compose.yml` and `deploy/.env`. A product without that file is listed per stack, from the `prod` compose files.
 
 ---
 
@@ -96,14 +83,10 @@ Without `--dev` or `--prod` it asks the running `<product>_web` container for it
 | `--dev` | List the development stacks |
 | `--prod` | List the deployment |
 
+Without either, it reads `SPLENT_ENV` in the running `<product>_web` container, and takes `dev` when it gets no answer. It never detects a deployment by itself, so pass `--prod`. It needs a selected product (`SPLENT_APP`).
+
 | Message | Meaning |
 |---------|---------|
-| `No containers found for <product> (<env>). Is it up?` | Nothing is running. Start it with `splent product:up` |
-| `docker did not answer within 30s (...)` | The Docker daemon is stuck. The command exits 1 |
-| `docker not found. Install Docker and make sure it is on your PATH.` | No Docker here. The command exits 1 |
-
-## See also
-
-- [`product:up`](/cli/product/up) and [`product:down`](/cli/product/down) start and stop the containers.
-- [`product:logs`](/cli/product/logs) follows their logs.
-- [`product:port`](/cli/product/port) shows the product's URL.
+| `No containers found for <product> (<env>). Is it up?` | Nothing is running. Start it with [`product:up`](/cli/product/up) |
+| `docker did not answer within 30s (...)` | The Docker daemon is stuck. Exits 1 |
+| `docker not found. Install Docker and make sure it is on your PATH.` | No Docker here. Exits 1 |

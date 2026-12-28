@@ -17,26 +17,27 @@ nav_order: 18
 
 ---
 
-## Introduction
+Helpers for features that publish things, such as posts, events or pages.
 
-A feature that publishes things, such as posts, events or pages, needs the same small pieces as every other one. A slug for each item, a preview of drafts, a paged list, a place in the sitemap and a short summary. Each helper here gives you one of them in a line or two.
-
-```python
-from splent_framework.content import unique_slug
-
-post.slug = unique_slug(Post, form.title.data, exclude_id=post.id)
-```
+| You want | Use |
+|----------|-----|
+| A unique slug for an item | [`unique_slug`](#giving-an-item-a-slug) |
+| Drafts only the panel's people can see | [`public_or_preview`](#previewing-a-draft) |
+| A list in numbered pages | [`page_of` and `pager`](#paging-a-list) |
+| Your pages in `/sitemap.xml` | [`register_sitemap`](#adding-pages-to-the-sitemap) |
+| A short plain-text summary | [`summary`](#writing-a-summary) |
+| A safe number from a form | [`form_int`](#reading-a-number-from-a-form) |
 
 ---
 
 ## Giving an item a slug
 
 ```python
+from splent_framework.content import unique_slug
+
 unique_slug(Post, "Jesús Moreno León")    # "jesus-moreno-leon"
 unique_slug(Post, "Welcome")              # "welcome-2" while another post is "welcome"
 ```
-
-`unique_slug` makes a slug of the title, accents folded, and adds `-2`, `-3` and so on while another row has it.
 
 Pass `exclude_id` when you rename an item, so it may keep its own slug. Any other keyword narrows where the slug must be unique.
 
@@ -44,7 +45,7 @@ Pass `exclude_id` when you rename an item, so it may keep its own slug. Any othe
 page.slug = unique_slug(Page, title, exclude_id=page.id, course_id=course.id)
 ```
 
-If you look items up through a repository instead of a model, pass `taken`, a function that says whether a slug is in use.
+If you look items up through a repository, pass `taken`, a function that says whether a slug is in use.
 
 ```python
 slug = unique_slug(value=title, taken=posts_repository.slug_exists)
@@ -54,6 +55,8 @@ slug = unique_slug(value=title, taken=posts_repository.slug_exists)
 |--------|---------|-------|
 | `field` | `"slug"` | The column that holds the slug |
 | `fallback` | `"item"` | The slug of a title with nothing to keep, such as `"¡¿?!"` |
+
+---
 
 ## Previewing a draft
 
@@ -73,9 +76,12 @@ def show(slug):
     return render_template("events/show.html", event=event)
 ```
 
-A visitor gets a 404 for a draft. An account that may open the panel screen `endpoint` sees the page, with the notice flashed as a warning. An [access policy](/framework/access-control#access-policies) on that screen counts too.
+| Who opens a draft | Gets |
+|-------------------|------|
+| A visitor | 404 |
+| An account that may open the panel screen `endpoint`, its [access policies](/framework/access-control#access-policies) included | The page, with the notice flashed as a warning |
 
-A missing item, `None`, is a 404 for everyone. Pass `view_args` when the panel screen takes arguments, and `roles` to ask other roles than `PANEL_ROLES`.
+A missing item, `None`, is a 404 for everyone. Pass `view_args` when the panel screen takes arguments, and `roles` for other roles than `PANEL_ROLES`.
 
 ---
 
@@ -100,11 +106,11 @@ def admin_index():
 ```
 {% endraw %}
 
-`page_of` reads `page` and `per_page` from the request, leniently. A page that is not a number is the first, one past the end is the last, and `per_page` is 25 unless the request asks for another size from 1 to 100.
+Order by columns that end in a unique one, as above, or rows can move between pages.
 
-`pager` draws Bootstrap's pagination under the list, in the page's language, and keeps the request's other arguments such as a search. A list of one page draws nothing.
+`page_of` reads `page` and `per_page` from the request. A page that is not a number is the first, and one past the end is the last. `per_page` is 25 by default and goes from 1 to 100.
 
-Order by columns that end in a unique one, as above, or rows can move between pages. For an API, page by cursor with [`paginate`](/framework/http-apis#paging-a-list) instead.
+`pager` draws Bootstrap's pagination in the page's language and keeps the request's other arguments, such as a search. A list of one page draws nothing.
 
 | `page` attribute | Holds |
 |------------------|-------|
@@ -114,6 +120,10 @@ Order by columns that end in a unique one, as above, or rows can move between pa
 | `first`, `last` | The positions of the first and last row shown, from 1 |
 | `has_prev`, `has_next` | Whether there is a page before or after |
 | `url(number)` | This address on another page |
+
+For an API, [page by cursor](/framework/http-apis#paging-a-list).
+
+---
 
 ## Adding pages to the sitemap
 
@@ -132,11 +142,15 @@ def public_entries():
         yield external_url_for("notes.show", slug=note.slug), note.updated_at
 ```
 
-The framework answers `/sitemap.xml` with the entries of every feature, and `/sitemap/notes.xml` with yours alone. Each entry is an absolute address and when it last changed, a date, a datetime or `None`.
+`/sitemap.xml` has the entries of every feature, and `/sitemap/notes.xml` only yours. Each entry is an absolute address and when it last changed, a date, a datetime or `None`.
 
-List only what an anonymous visitor can open. Crawlers keep a sitemap for days, so an address that answers 404 must never be in it.
+- List only what an anonymous visitor can open. Crawlers keep a sitemap for days.
+- A provider that fails is logged and left out.
+- A sitemap holds at most 50,000 addresses. The rest are left out with a warning.
+- A route of your own at `/sitemap.xml` wins over the framework's.
+- `has_sitemap()` tells a `robots.txt` whether there is a sitemap to point at.
 
-A provider that fails is left out and logged, and the rest of the sitemap still answers. `has_sitemap()` tells a `robots.txt` whether there is a sitemap to point at.
+---
 
 ## Writing a summary
 
@@ -147,7 +161,9 @@ A provider that fails is left out and logged, and the rest of the sitemap still 
 ```
 {% endraw %}
 
-`summary` turns HTML or Markdown into plain text and cuts it at a word within 160 characters, with an ellipsis. Pass a length for a shorter one. In Python it is `summary` from `splent_framework.utils.text`.
+`summary` turns HTML or Markdown into plain text and cuts it at a word within 160 characters, or the length you pass, with an ellipsis. In Python, import it from `splent_framework.utils.text`.
+
+---
 
 ## Reading a number from a form
 
@@ -157,7 +173,7 @@ from splent_framework.utils.form_helpers import form_int
 position = form_int(request.form, "position", default=0, low=0, high=100)
 ```
 
-A missing value, or one that is not a whole number, gives the default. The result always stays between `low` and `high`, so a typo never answers a 500.
+A missing value, or one that is not a whole number, gives the default. The result always stays between `low` and `high`.
 
 ---
 
@@ -173,13 +189,3 @@ A missing value, or one that is not a whole number, gives the default. The resul
 | `has_sitemap` | `has_sitemap(app=None)` |
 | `summary` | `summary(value, length=160)`, a template filter |
 | `form_int` | `form_int(form, key, default=0, low=None, high=None)` |
-
-## Advanced
-
-{: .note }
-> A route of your own at `/sitemap.xml` keeps answering it, since the features register their routes before the framework adds its own. A sitemap holds at most 50,000 addresses and the rest are left out with a warning.
-
-## See also
-
-- [The site](/framework/site), names, clocks and absolute links.
-- [HTTP APIs](/framework/http-apis#paging-a-list), paging by cursor.

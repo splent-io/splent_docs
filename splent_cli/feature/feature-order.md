@@ -10,9 +10,15 @@ nav_order: 3
 # feature:order
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:order` shows the order in which your product loads its features. A feature always comes after the features it requires in the UVL model, and a refiner after the feature it refines. Run it to understand why one feature loads before another, or what breaks if you remove one.
+1. TOC
+{:toc}
+
+---
+
+`feature:order` shows the order in which your product loads its features. A feature comes after the ones it requires in the UVL model, and a refiner after the feature it refines.
 
 ```bash
 splent feature:order
@@ -31,7 +37,10 @@ splent feature:order
   UVL: my_spl.uvl
 ```
 
-The app registers the features in this order, and the migrations, the seeders and the feature stacks of `product:up` follow it too. The list is `features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV`. Unrelated features keep their `pyproject.toml` order.
+- The migrations, the seeders and the feature stacks of `product:up` follow this order too.
+- The list is `features` plus `features_dev` or `features_prod` for the current `SPLENT_ENV`.
+- Unrelated features keep their `pyproject.toml` order. Without a UVL model all of them do, except that each refiner comes after its base.
+- **Requires** shows the direct dependencies. It does not show the base of a refiner, [`feature:xray`](/cli/feature/xray) does.
 
 ---
 
@@ -51,17 +60,7 @@ splent feature:order --reverse notes
     • splent_feature_reports  (direct)
 ```
 
-It takes the short name or the full one. The search is transitive, so a feature that needs one that needs `notes` is listed too, marked `(transitive)`. When nothing depends on it, you read `It can be safely removed.`
-
----
-
-## Advanced
-
-{: .note }
-> **Requires** lists the direct dependencies from the UVL constraints. A refiner is placed after its base without showing it there. [`feature:xray`](/cli/feature/xray) shows who refines whom.
-
-{: .note }
-> Without a UVL model the order is the `pyproject.toml` order, with each refiner moved after its base, and `--reverse` stops with an error.
+A feature that depends on `notes` through another one is marked `(transitive)`. When nothing depends on it, you read `It can be safely removed.`
 
 ---
 
@@ -72,21 +71,18 @@ It takes the short name or the full one. The search is transitive, so a feature 
 | `--short` | Bare names. Same as `--no-namespace --no-version` |
 | `--no-namespace` | Hide the namespace prefix |
 | `--no-version` | Hide the version suffix |
-| `--reverse TEXT` | List the features that would break if this one were removed |
+| `--reverse TEXT` | List the features that would break without this one. Takes the short name or the full one |
 | `--json` | Print each row as an object with `position`, `feature`, `namespace`, `name`, `version` and `requires` |
 
-| Message | Exit | What to do |
-|---------|------|------------|
-| `Circular dependency detected among features: [...]` | 1 | Review the `constraints` of your `.uvl` file |
-| `No UVL file found, cannot compute reverse dependencies.` | 1 | Fetch the model with `spl:fetch` |
-| `'<feature>' is not declared in this product.` | 1 | Pass a feature the product declares |
+It needs a selected product (`SPLENT_APP`) and its SPL model, as the working copy `splent_spl_<name>/` or in `.splent_cache/spls/`.
 
----
+These messages exit 1.
 
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- The product's SPL model, as the working copy `splent_spl_<name>/` or in `.splent_cache/spls/`. Run [`spl:fetch`](/cli/spl/fetch) when it is missing.
+| Message | What to do |
+|---------|------------|
+| `Circular dependency detected among features: [...]` | Review the `constraints` of your `.uvl` file |
+| `No UVL file found, cannot compute reverse dependencies.` | Fetch the model with [`spl:fetch`](/cli/spl/fetch) |
+| `'<feature>' is not declared in this product.` | Pass a feature the product declares |
 
 ---
 

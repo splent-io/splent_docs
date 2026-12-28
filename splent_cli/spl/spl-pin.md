@@ -18,9 +18,7 @@ nav_order: 12
 
 ---
 
-## Introduction
-
-`spl:pin` records, by DOI, which model of its product line the active product derives from. Deriving the product then needs only its repository and UVLHub.
+`spl:pin` records, by DOI, which model of its product line the active product derives from.
 
 ```bash
 splent spl:pin sample_splent_spl
@@ -48,15 +46,20 @@ version = "v4"
 file = "sample_splent_spl.uvl"
 ```
 
-`doi` pins the exact model, as `org/repo@version` pins a feature. `concept_doi` names the line across versions, which [`spl:outdated`](/cli/spl/outdated) needs to ask UVLHub for a newer one.
+`doi` pins the exact model. `concept_doi` names the line across versions, and [`spl:outdated`](/cli/spl/outdated) uses it to find a newer one. `file` is the model's name on UVLHub, not always `<name>.uvl`.
 
 ---
 
-## Moving to the version you just published
+## Variants
 
-```bash
-splent spl:pin my_spl
-```
+| You want | Run |
+|----------|-----|
+| The version you just published with [`spl:publish`](/cli/spl/publish) | `splent spl:pin my_spl` |
+| An exact version, older ones included | `splent spl:pin my_spl --doi 10.5281/zenodo.10000002` |
+| Another product, without selecting it | `SPLENT_APP=my_other_product splent spl:pin my_spl` ([one command](/cli/product/select#another-product-for-one-command)) |
+| To move the product to another line | `splent spl:pin web_spl --switch --doi 10.5281/zenodo.10000009` |
+
+Without `--doi`, it takes the model this workspace holds, the working copy or else the newest cache entry, and shows what the product pinned before. A product that pins nothing yet may also take the pin the CLI ships for `sample_splent_spl`. Another product's pin is never used.
 
 ```
   my_product now pins my_spl
@@ -65,58 +68,23 @@ splent spl:pin my_spl
     version      3
 ```
 
-Without `--doi`, it adopts the model this workspace holds, the working copy or else the newest cache entry. After [`spl:publish`](/cli/spl/publish), that is the DOI just minted. A product that pins nothing yet may also take the pin the CLI ships for `sample_splent_spl`. Another product's pin is never adopted.
+Without `--doi` it only moves a product forward. A product pinning a newer model keeps it (`Keeping it.`). When the version labels do not show which is newer, it writes nothing and prints the `--doi` to pass.
 
-It only moves a product forward. A product pinning a newer model keeps it (`Keeping it.`). When the version labels do not show which is newer, it writes nothing and prints the `--doi` to pass.
-
----
-
-## Pinning an exact version
-
-```bash
-splent spl:pin my_spl --doi 10.5281/zenodo.10000002
-```
-
-`--doi` pins exactly that DOI, older ones included, to reproduce an older build. The version and file come only from a source that records the same DOI. Set the rest with `--concept-doi`, `--version` and `--mirror`.
-
----
-
-## Pinning another product without selecting it
-
-```bash
-SPLENT_APP=my_other_product splent spl:pin my_spl
-```
-
-`SPLENT_APP=<product>` names it for [one command](/cli/product/select#another-product-for-one-command) and keeps your selection.
-
----
-
-## Moving a product to another line
-
-```bash
-splent spl:pin web_spl --switch --doi 10.5281/zenodo.10000009
-```
-
-A pin of another line is refused unless you pass `--switch`, which also moves `[tool.splent].spl`.
-
----
-
-## Advanced
-
-{: .note }
-> The `[tool.splent.spl_model]` block is replaced, comments above it included, or appended at the end of the file. A product that names no line gets `spl = "<name>"` too. The text is checked before an atomic write, so a failure changes nothing. `file` is the model's name on UVLHub, not always `<name>.uvl`.
+With `--doi`, the version and file come only from a source that records the same DOI. Set the rest with `--concept-doi`, `--version` and `--mirror`.
 
 ---
 
 ## Reference
 
+It needs an active product (`SPLENT_APP`), and writes into its `pyproject.toml`. The `[tool.splent.spl_model]` block is replaced, comments above it included. A failure changes nothing.
+
 ### Arguments and options
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `<spl_name>` | The line. Optional when the product names one under `[tool.splent].spl` |
+| `<spl_name>` | The line. Optional when the product names one under `[tool.splent].spl`, which is written when it names none |
 | `--doi` | The version DOI to pin, the one that gets downloaded |
-| `--concept-doi` | The line's DOI, stable across versions. Used to report drift |
+| `--concept-doi` | The line's DOI, stable across versions |
 | `--version` | A version label, for people reading the file |
 | `--mirror` | The mirror. Defaults to `uvlhub.io` |
 | `--switch` | Move the product to another line, updating `[tool.splent].spl` |
@@ -130,16 +98,4 @@ A pin of another line is refused unless you pass `--switch`, which also moves `[
 | `Nothing shows the workspace model is newer` | Name the DOI with `--doi` |
 | `Nothing records a DOI for '<name>'.` | A warning. The pin is written, but a clone of the product cannot download the model until you publish it |
 
----
-
-## Requirements
-
-- An active product (`SPLENT_APP`). The command writes into its `pyproject.toml`.
-
----
-
-## See also
-
-- [`spl:publish`](/cli/spl/publish) mints the DOI.
-- [`spl:outdated`](/cli/spl/outdated) shows which products fell behind.
-- [Where a model lives](/cli/spl#where-a-model-lives).
+See also [Where a model lives](/cli/spl#where-a-model-lives).

@@ -18,9 +18,7 @@ nav_order: 6
 
 ---
 
-## Introduction
-
-`feature:xray` shows how the features of your product fit together, read from their contracts. You see which layout slots each feature fills, what each one exposes, and what refiners override or extend. Run it when you add a refiner or a hook, or to find out who changes what in a product you did not write.
+`feature:xray` shows how the features of your product fit together. You see who fills each layout slot, and what each refiner overrides or extends.
 
 ```bash
 splent feature:xray
@@ -48,36 +46,12 @@ splent feature:xray
   2 refinement(s) across 1 feature(s).
 ```
 
----
-
-## Reading the map
-
-The **product layout** comes first. Its slots come from `[tool.splent.layout]` in your product's `pyproject.toml` (`base_template` and `hooks`). Each filled slot lists the features that fill it, in load order, and the empty ones are counted as unused.
-
-Then comes one section per feature.
-
-| Feature | Its section lists |
-|---------|-------------------|
-| Declares `[tool.splent.contract.extensible]` | The points in use, overridden or extended by a refiner, or hooks another feature fills |
-| Declares no extension points | What its contract provides |
+| Section | Shows |
+|---------|-------|
+| Product layout | The slots of `[tool.splent.layout]` in the product's `pyproject.toml` (`base_template` and `hooks`), each with the features that fill it, in load order |
+| A feature with `[tool.splent.contract.extensible]` | The points a refiner overrides or extends, and the hooks another feature fills |
+| A feature without extension points | What its contract provides |
 | A refiner | What it overrides (`→`) or extends (`+`) |
-| Nothing to show | Collected on one line at the end |
-
-This is the static view of what the `RefinementRegistry` applies when the app starts.
-
----
-
-## Looking at one feature or one kind of thing
-
-```bash
-splent feature:xray splent_feature_notes
-splent feature:xray --hooks
-splent feature:xray splent_feature_notes --services
-```
-
-Name a feature to see only its section. A filter shows one category, `--services`, `--templates`, `--models`, `--routes`, `--hooks`, `--commands` or `--signals`. The filters share one setting, so only the last one you give applies.
-
-To see every extension point and every unused layout slot, not only the active ones, add `--full`. Idle points are marked `(extensible)`.
 
 ---
 
@@ -93,7 +67,7 @@ splent feature:xray --validate
   ✅ All 10 checks passed.  (1 shared hook(s), 3 unused layout hook(s))
 ```
 
-`--validate` runs the checks below over every feature of the product. Each failure is one line, followed by `<n> issue(s) found, <m> passed.`, and the command exits 1.
+Each failure is one line, followed by `<n> issue(s) found, <m> passed.`, and the command exits 1.
 
 ```
   ❌ Model 'Notes', collision: splent_feature_notes, splent_feature_dashboard
@@ -105,9 +79,9 @@ splent feature:xray --validate
 | Models | The same model class is in two features |
 | Routes | The same route is in two features |
 | Blueprints | The same blueprint name is in two features |
-| Commands | A command is listed twice within one feature. Feature commands are namespaced, so two features never collide |
+| Commands | A command is listed twice within one feature. Two features never collide, since their commands are namespaced |
 | Signals | Two features provide the same signal |
-| Hooks | Never. Shared slots are counted, since hooks add up |
+| Hooks | Never. Shared slots are counted |
 | Layout hooks | Never. Unused slots are counted |
 | Refinement targets | A refiner overrides or extends a point its base does not declare extensible, or adds routes when the base lacks `routes = true`. One check per refinement entry |
 
@@ -115,9 +89,9 @@ splent feature:xray --validate
 
 ## Stale contracts
 
-xray trusts the contracts, so it checks the editable ones first. When a feature's source is newer than its `pyproject.toml`, it lists it and asks `Update stale contracts now?`. Yes refreshes them as `feature:contract --write` does.
+When the source of an editable feature is newer than its `pyproject.toml`, xray asks `Update stale contracts now?`. Yes refreshes the contract as [`feature:contract --write`](/cli/feature/contract) does.
 
-With no answer to read, as in CI, it prints `Run: splent feature:contract <feature> --write` and goes on with the contracts as they are. Pinned features are never checked.
+With no terminal, as in CI, it prints `Run: splent feature:contract <feature> --write` and uses the contracts as they are. Pinned features are never checked.
 
 ---
 
@@ -134,27 +108,15 @@ With no answer to read, as in CI, it prints `Run: splent feature:contract <featu
 | `--commands` | The commands the feature contributes |
 | `--signals` | The signals the feature provides |
 | `--validate` | Run the [collision checks](#checking-for-collisions) |
-| `--full` | Every extension point and every unused layout slot |
+| `--full` | Every extension point, idle ones marked `(extensible)`, and every unused layout slot |
 
-xray reads `[tool.splent].features` plus the list for `SPLENT_ENV` (`dev` when unset). A pinned entry is read from its `features/<namespace>/<name>@<version>` link or that exact snapshot, an unversioned one from the workspace root.
+Of the filters from `--services` to `--signals`, only the last one you give applies.
+
+It needs a selected product (`SPLENT_APP`) and reads `[tool.splent].features` plus the list for `SPLENT_ENV` (`dev` when unset). A pinned entry is read from its `features/<namespace>/<name>@<version>` link or that exact snapshot, an unversioned one from the workspace root.
 
 | Message | What to do |
 |---------|------------|
 | `Feature '<name>' not found in product.` | Use a name the product declares. Exits 1 |
 | `pyproject.toml not found.` | Select a product that exists. Exits 1 |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-
----
-
-## See also
-
-- [`feature:hooks`](/cli/feature/hooks) lists the hook registrations of one feature.
-- [`feature:contract`](/cli/feature/contract) infers and updates a contract.
-- [`feature:compat`](/cli/feature/compat) compares two features.
-- [Template system](/framework/template-system) explains how hooks work at runtime.
-- [Extensibility](/foundations/extensibility) covers extension points and refinements.
+[Extensibility](/foundations/extensibility) covers extension points and refinements.

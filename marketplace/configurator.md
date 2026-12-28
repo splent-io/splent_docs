@@ -9,8 +9,6 @@ nav_order: 2
 # The configurator
 {: .no_toc }
 
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -19,39 +17,34 @@ nav_order: 2
 
 ---
 
-## Introduction
-
-The configurator lets you pick a product line, select features with live validation against its model, and take the product away, as a zip that starts with Docker alone or as the `splent` commands that build it. Nothing runs on our servers and no account is involved.
-
-1. Choose a product line. A line whose model is not in the index shows **Model not published** instead of a Configure button.
-2. Select features from the mandatory, optional and alternative groups.
-3. Read the verdict, which updates on every change.
-4. Press **Download product**, or copy the commands.
+Pick a product line, select features, and take the product away. Nothing runs on our servers and you need no account.
 
 | You are | Take |
 |---------|------|
-| Somebody who wants to use the product | [The download](#download). You do not need SPLENT or a terminal |
-| A developer who will work on it | [The commands](#the-command-block), in your SPLENT workspace |
+| Somebody who wants to use the product | [The download](#download), a zip. You do not need SPLENT |
+| A developer who will work on it | [The commands](#the-command-block), for your SPLENT workspace |
 
 ---
 
-## What the page enforces
+## Selecting features
 {: #what-the-page-enforces }
 
-| Rule | Behaviour |
-|------|-----------|
-| Mandatory features | Selected and locked |
-| Requires constraints (`a => b`) | Applied transitively. What the model adds carries an amber badge, so you see why |
-| Alternative groups | At most one member. A group of mandatory members needs exactly one |
+1. Choose a product line. A line whose model is not in the index shows **Model not published** instead of a Configure button.
+2. Select features. The page checks the selection on every change and explains what is wrong next to it.
+3. Press **Download product**, or copy the commands.
 
-Violations are explained in plain language next to the selection, so you never read UVL to fix one. Validation changes nothing on the server.
+| Rule | Behavior |
+|------|----------|
+| Mandatory features | Selected and locked |
+| Requires constraints (`a => b`) | Applied transitively. What the model adds carries an amber badge |
+| Alternative groups | At most one member. A group of mandatory members needs exactly one |
 
 ---
 
 ## The product you download
 {: #download }
 
-The button appears when your selection is a complete product. It gives you a zip with everything to start it on your own computer.
+The button appears when your selection is a complete product.
 
 **Step 1. Install Docker Desktop**, from [docs.docker.com/get-docker](https://docs.docker.com/get-docker/), if you do not have it. Open it and wait until it says it is running.
 
@@ -67,7 +60,7 @@ The button appears when your selection is a complete product. It gives you a zip
 
 The first time it builds the product, which takes several minutes and needs internet. Then your browser opens it. After that it starts in seconds.
 
-**Step 4. Create your account.** A new product has none. Open `create-account` the same way. It asks for your email and for a password, twice, and nothing shows while you type the password.
+**Step 4. Create your account.** A new product has none. Open `create-account` the same way. It asks for your email and for a password, twice. Nothing shows while you type the password.
 
 **Step 5. Stop it** with `stop`. Your data is kept for the next time.
 
@@ -92,7 +85,7 @@ The first time it builds the product, which takes several minutes and needs inte
 | `port is already allocated` or `address already in use` | Another program uses that port. Open `product/deploy/.env` with a text editor, add the line `SPLENT_WEB_PORT=8080` at the end and start again |
 | `needs something only you can give it` | A feature uses a service of another company and needs its key. Write it in `product/deploy/.env`, where the message says, and start again |
 
-It is made to use the product on your own computer. To put it on the internet, see [Build, deploy and release](/foundations/build-deploy-release).
+The download is for your own computer. To put the product on the internet, see [Build, deploy and release](/foundations/build-deploy-release).
 
 ---
 
@@ -116,14 +109,22 @@ The block runs whole from an empty workspace, with no prompts.
 |------|-----|
 | `product:deselect` | [`product:create`](/cli/product/create) refuses while a product is selected. If you exported `SPLENT_APP`, run `unset SPLENT_APP` too |
 | `--spl-doi` | Lets an empty workspace find the model |
-| The install order | Each feature comes after the ones it requires, so [`feature:install`](/cli/feature/install) never stops for a dependency |
+| The install order | [`feature:install`](/cli/feature/install) needs the features a feature requires to be there first |
 | `--pinned --version` | The latest release. A feature with no known version, as in a `--local` index, gets `--editable` |
 
-The product name is the one you type, turned into the nearest name `product:create` accepts. Letters go lowercase and anything else becomes `_`, a leading digit gets an `app_` prefix, a Python keyword an `_app` suffix, and a SPLENT repository name a `my_` prefix. A notice says when the name changed.
+The page turns the name you type into one `product:create` accepts, and says when it changed.
+
+| In the name | Becomes |
+|-------------|---------|
+| Uppercase letters | Lowercase |
+| Any other character | `_` |
+| A leading digit | Gets an `app_` prefix |
+| A Python keyword | Gets an `_app` suffix |
+| A SPLENT repository name | Gets a `my_` prefix |
 
 ---
 
 ## What the validation covers
 {: #scope-of-the-validation }
 
-The page reads the line's own model and checks your selection with a SAT solver, as the CLI does. The block ends in `product:resolve` and `product:derive`, which check it again on your computer, so the CLI has the final word. [`product:validate`](/cli/product/validate) runs the full analysis.
+The page checks your selection against the line's model with a SAT solver, as the CLI does. `product:resolve` and `product:derive` check it again on your computer, and theirs is the result that counts. [`product:validate`](/cli/product/validate) runs the full analysis.

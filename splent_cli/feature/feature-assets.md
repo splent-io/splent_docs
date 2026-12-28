@@ -18,9 +18,12 @@ nav_order: 6
 
 ---
 
-## Introduction
+A feature declares its stylesheets and scripts in `init_feature`, and the shell draws the tags. You write no `<link>` or `<script>` by hand.
 
-A feature declares the stylesheets and scripts every page needs, and the shell draws them, deduplicated and in a fixed order. You write no `<link>` or `<script>` tag by hand. A bundle only some pages need is drawn by the template, with `feature_script`.
+| The asset is for | Use |
+|------------------|-----|
+| Every page | [`register_asset`](#register_asset) in `init_feature(app)` |
+| Some pages | [`feature_script` and `feature_style`](#a-features-bundle) in the template |
 
 ```python
 def init_feature(app):
@@ -91,9 +94,7 @@ def init_feature(app):
 <script src="/notes/dist/notes.bundle.js?v=9a07…" defer integrity="sha384-…" nonce="…" data-splent-feature="notes"></script>
 ```
 
-Both read the manifest [`feature:compile`](/cli/feature/compile) wrote. The URL carries `?v=` the file's content hash, so browsers cache it for a year. A production build adds `integrity`, every tag gets the request's `nonce`, and a module gets `type="module"` instead of `defer`.
-
-A feature the product does not have draws nothing, so a template can name an optional one. An entry drawn twice in one response is drawn once.
+Both read the manifest [`feature:compile`](/cli/feature/compile) wrote. Every tag gets the request's `nonce`, a production build adds `integrity`, and a module gets `type="module"` instead of `defer`. `?v=` is the file's content hash, so browsers cache it for a year.
 
 ```html
 {% raw %}{{ feature_script('notes', 'editor') }}
@@ -102,31 +103,40 @@ A feature the product does not have draws nothing, so a template can name an opt
 
 The second argument picks the entry. Without it, you get the one named after the feature, or the only one. `defer=False` keeps a blocking script, for inline code that calls the bundle while the page parses.
 
-When the bundle consumes another feature's API (`splent.consumes`), the provider's bundle is drawn first. Code that cannot wait in document order uses `SPLENT.ready("uploads").then(...)`, which settles once that feature's bundles have run.
+- A feature the product does not have draws nothing, so a template can name an optional one.
+- An entry drawn twice in one response appears once.
+- When the bundle consumes another feature's API (`splent.consumes`), the provider's bundle is drawn first. Code that cannot wait in document order uses `SPLENT.ready("uploads").then(...)`, which settles once that feature's bundles have run.
 
 ---
 
 ## Registering an asset for every page
 {: #register_asset }
 
-```python
-register_asset("css", "gallery.assets", order=100, subfolder="css", filename="gallery.css")
-register_asset("js", "gallery.assets", order=100, subfolder="js", filename="gallery.js")
-```
-
 Ship the file under the feature's `assets/` folder and register it from `init_feature(app)`. Registering the same asset twice draws one tag.
 
 ```python
+register_asset("js", "gallery.assets", subfolder="js", filename="gallery.js")
 register_asset("css", "gallery.assets", shell="app", subfolder="css", filename="gallery-admin.css")
 register_asset("css", "gallery.assets", scope="blueprint", subfolder="css", filename="lightbox.css")
 ```
 
-`shell` picks the public site (`"public"`, the default), the signed-in application (`"app"`) or `"both"`, see [Assets per shell](/framework/menus-and-shells#assets-per-shell). `scope="blueprint"` loads the asset only on the feature's own pages, for a library whose CSS styles global class names.
+| Parameter | Required | Description |
+|-----------|:--------:|-------------|
+| `kind` | yes | `"css"` or `"js"` |
+| `endpoint` | yes | The blueprint's asset route, such as `"gallery.assets"` |
+| `order` | no | Load order, lower first. `100` by default |
+| `shell` | no | Keyword only. `"public"` (the public site, default), `"app"` (the signed-in application) or `"both"`. See [Assets per shell](/framework/menus-and-shells#assets-per-shell) |
+| `scope` | no | Keyword only. `"global"` (default), or `"blueprint"` to load it only on the feature's own pages, for a library whose CSS styles global class names |
+| `type` | no | Keyword only. `"classic"` or `"module"`. A bundle takes it from its manifest |
+| `integrity` | no | Keyword only. The `sha384-…` to check. A production bundle takes it from its manifest |
+| `**params` | no | `url_for` parameters, such as `subfolder` and `filename` |
 
----
+A wrong `shell`, `scope` or `type` raises `ValueError` when the app starts.
 
-## Ordering the cascade
+### Order
 {: #order }
+
+Tags are sorted by `(order, endpoint)`.
 
 | Layer | `order` |
 |-------|:-------:|
@@ -134,28 +144,11 @@ register_asset("css", "gallery.assets", scope="blueprint", subfolder="css", file
 | Features | 100, the default |
 | Skins | about 200, loads last and wins |
 
-A shell draws the registered tags with `{% raw %}{{ render_assets('css') }}{% endraw %}`, sorted by `(order, endpoint)`.
-
 ---
 
-## Reference
+## Functions
 
-### `register_asset`
-
-| Parameter | Required | Description |
-|-----------|:--------:|-------------|
-| `kind` | yes | `"css"` or `"js"` |
-| `endpoint` | yes | The blueprint's asset route, such as `"gallery.assets"` |
-| `order` | no | Load order, lower first. `100` by default |
-| `shell` | no | Keyword only. `"public"` (default), `"app"` or `"both"` |
-| `scope` | no | Keyword only. `"global"` (default) or `"blueprint"` |
-| `type` | no | Keyword only. `"classic"` or `"module"`. A bundle takes it from its manifest |
-| `integrity` | no | Keyword only. The `sha384-…` to check. A production bundle takes it from its manifest |
-| `**params` | no | `url_for` parameters, such as `subfolder` and `filename` |
-
-A wrong `shell`, `scope` or `type` raises `ValueError` when the app starts.
-
-### Functions
+The first four are template globals. A shell draws the registered tags with `{% raw %}{{ render_assets('css') }}{% endraw %}`.
 
 | Function | Returns |
 |----------|---------|
@@ -165,18 +158,7 @@ A wrong `shell`, `scope` or `type` raises `ValueError` when the app starts.
 | `render_assets(kind, *, shell="public")` | The tags of `get_assets` |
 | `clear_assets()` | Empties the registry, as each app does before it loads its features |
 
-The first four are template globals. Every URL carries `?v=`, the content hash of a bundle or the file's modification time. A route that cannot be resolved is skipped.
-
-{: .note }
-> The asset route serves only `js/`, `css/`, `dist/` and `vendor/`. `assets/meta`, source maps and `package.json` never are. `assets/vendor` is for files that are no npm package.
-
-{: .note }
-> A legacy feature without a manifest gets `<feature>/dist/<entry>.bundle.js` from `feature_script`, without integrity. `feature_style` draws nothing for it, its CSS lives in `assets/css`.
-
----
-
-## See also
-
-- [Navigation registry](/cli/feature/nav) uses the same pattern for the main menu.
-- [Feature settings](/cli/feature/settings) declares settings an administrator can change.
-- [Template hooks](/cli/feature/hooks) inject HTML into layout slots.
+- The asset route serves only `js/`, `css/`, `dist/` and `vendor/`. `assets/meta`, source maps and `package.json` are never served. `assets/vendor` is for files that are no npm package.
+- Every URL carries `?v=`, the content hash of a bundle or the modification time of any other file.
+- A route that cannot be resolved is skipped.
+- For a legacy feature without a manifest, `feature_script` draws `<feature>/dist/<entry>.bundle.js` without integrity, and `feature_style` draws nothing. Its CSS lives in `assets/css`.

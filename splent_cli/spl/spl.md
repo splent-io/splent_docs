@@ -10,7 +10,15 @@ nav_order: 13
 # SPL commands
 {: .no_toc }
 
-An SPL is your product line, and its UVL model says which features exist and how they combine. These commands create a model, grow it, query it, and publish it so your products can pin it by DOI.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+An SPL is your product line. Its UVL model says which features exist and how they combine. These commands create, edit, query, test and publish it.
 
 | Command | Description |
 |---------|-------------|
@@ -65,7 +73,6 @@ An SPL is your product line, and its UVL model says which features exist and how
   <text x="505" y="158" text-anchor="middle" font-size="12" fill="var(--fg)">every download is cached</text>
   <text x="380" y="186" text-anchor="middle" font-size="12" fill="var(--fg-muted)">The product's pin gives the DOI, so a name alone can be downloaded.</text>
 </svg>
-<figcaption>The working copy always wins. The cache and UVLHub serve the published versions products pin.</figcaption>
 </figure>
 
 Every `spl:*` command, and every product derivation, looks for a model in this order.
@@ -78,9 +85,9 @@ Every `spl:*` command, and every product derivation, looks for a model in this o
 
 A trailing `_spl` is dropped from the working copy's directory, so `my_spl` lives in `splent_spl_my/`. A clone named `splent_spl_my_spl/` is found too, and so is a folder of any other name whose `metadata.toml` says `name = "my_spl"` under `[spl]`.
 
-A cache entry is keyed on the version the pin records, else on the DOI (`my_spl@10.5281_zenodo.10000003/`), else on the bare name. Two products pinning two versions never share a directory.
+A cache entry is keyed on the version the pin records, else on the DOI (`my_spl@10.5281_zenodo.10000003/`), else on the bare name.
 
-A name alone cannot be downloaded, so each product records the DOI in its `pyproject.toml` with [`spl:pin`](/cli/spl/pin). Deriving a product then needs only its repository and UVLHub.
+Downloading needs the DOI, which each product records in its `pyproject.toml` with [`spl:pin`](/cli/spl/pin).
 
 {: .note }
 > The CLI ships a pin for `sample_splent_spl`, the line the tutorials use, so `splent spl:fetch sample_splent_spl` works in a fresh workspace. Any product, working copy or cache entry that records something else for that name wins over it.

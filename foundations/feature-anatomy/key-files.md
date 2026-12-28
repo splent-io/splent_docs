@@ -10,24 +10,19 @@ nav_order: 3
 # Key files
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Every feature follows the same layout, so once you know what each file does you can find your way around any feature. This page walks through the files of `notes`, a typical full feature.
-
----
+What each file of a feature does, with `notes`, a typical full feature, as the example. [Directory structure](/foundations/feature-anatomy/directory-structure) shows the whole tree.
 
 ## `__init__.py`
 
-The entry point. It defines the blueprint and registers services. The framework calls `init_feature` when the feature loads.
+Defines the blueprint and registers services. The framework calls `init_feature` when the feature loads.
 
 ```python
 # splent_feature_notes/__init__.py
@@ -48,7 +43,7 @@ def inject_context_vars(app):
 
 ## `config.py`
 
-Puts environment variables into `app.config`, so a product changes what the feature reads by setting a variable.
+Puts environment variables into `app.config`. `setdefault` keeps whatever your product already set.
 
 ```python
 import os
@@ -63,7 +58,7 @@ def inject_config(app):
     )
 ```
 
-`setdefault` keeps whatever your product already set. Declare the same keys and defaults in the feature's `pyproject.toml`, as [Feature settings](/foundations/feature-settings) shows.
+Declare the same keys and defaults in the feature's `pyproject.toml`, as [Feature settings](/foundations/feature-settings) shows.
 
 {: .important }
 > Without `config.py`, variables read with `os.getenv()` are invisible to the framework. [`feature:inject-config`](/cli/feature/inject-config) generates it.
@@ -72,7 +67,7 @@ def inject_config(app):
 
 ## `models.py`
 
-SQLAlchemy models. A model imports models only from features this one depends on.
+SQLAlchemy models. A model imports models only from features [this one depends on](/foundations/feature-anatomy/contract#dependency-rules).
 
 ```python
 from splent_framework.db import db
@@ -84,14 +79,11 @@ class Notes(db.Model):
     published = db.Column(db.Boolean, default=False)
 ```
 
-{: .warning }
-> With `reports => notes` in the UVL, reports may import from notes, and notes never imports from reports. See [Dependency rules](/foundations/feature-anatomy/contract#dependency-rules).
-
 ---
 
 ## `services.py`
 
-Business logic, on `BaseService`. It may emit signals for other features.
+Business logic, on [`BaseService`](/framework/architecture-layers/services). It may emit signals for other features.
 
 ```python
 from splent_framework.services.BaseService import BaseService
@@ -107,13 +99,11 @@ class NotesService(BaseService):
         return self.update(note_id, published=True)
 ```
 
-See [Services](/framework/architecture-layers/services) for the full pattern.
-
 ---
 
 ## `repositories.py`
 
-Data access, one repository per model.
+Data access, one [repository](/framework/architecture-layers/repositories) per model.
 
 ```python
 from splent_framework.repositories.BaseRepository import BaseRepository
@@ -126,8 +116,6 @@ class NotesRepository(BaseRepository):
     def get_published(self):
         return self.model.query.filter_by(published=True).all()
 ```
-
-See [Repositories](/framework/architecture-layers/repositories) for the full pattern.
 
 ---
 
@@ -150,7 +138,7 @@ def index():
 
 ## `hooks.py`
 
-Registers template hook callbacks, the HTML this feature puts into named slots.
+Registers the HTML this feature puts into named slots. A callback under a name no template renders shows nowhere. See [Template hooks](/foundations/extensibility/template-hooks).
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -164,13 +152,11 @@ def notes_sidebar_item():
 register_template_hook("layout.sidebar.authenticated.items", notes_sidebar_item)
 ```
 
-A callback under a name no template renders shows nowhere. See [Template hooks](/foundations/extensibility/template-hooks).
-
 ---
 
 ## `commands.py`
 
-Commands run as `splent feature:<name> <command>`, here `splent feature:notes export-notes`.
+Commands run as `splent feature:<name> <command>`, here `splent feature:notes export-notes`. They run inside the selected product's app, so they reach its database directly.
 
 ```python
 import click
@@ -188,13 +174,11 @@ def export_notes():
 cli_commands = [export_notes, purge_drafts]
 ```
 
-They run inside the selected product's app, so they reach its database directly.
-
 ---
 
 ## `signals.py`
 
-Listens to signals from features this one depends on. A listener connects by the signal's name and never imports the producer.
+Listens to signals from features this one depends on, by name, without importing the producer. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
 
 ```python
 # splent_feature_reports/signals.py
@@ -206,13 +190,11 @@ def on_note_created(sender, note, **kwargs):
     ...  # count the note in today's report
 ```
 
-The framework imports `signals.py` when it loads the feature. If the producer is not installed, the handler never fires. See [Signals](/foundations/feature-lifecycle/signals).
-
 ---
 
 ## `decorators.py`
 
-Decorators that other features import.
+Decorators that other features import. The import makes the dependency visible to `product:validate`.
 
 ```python
 from functools import wraps
@@ -233,13 +215,11 @@ def public_index_only(view):
 # Other features: from splent_io.splent_feature_notes.decorators import public_index_only
 ```
 
-The import makes the dependency visible to `product:validate`.
-
 ---
 
 ## `seeders.py`
 
-Seeds development and test data.
+Seeds development and test data. See [Seeders](/framework/architecture-layers/seeders).
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
@@ -250,18 +230,8 @@ class NotesSeeder(BaseSeeder):
         self.seed([Notes(title="Welcome", content="Your first note.", published=True)])
 ```
 
-See [Seeders](/framework/architecture-layers/seeders).
-
 ---
 
 ## `migrations/`
 
 Alembic migrations of this feature only, tracked in its own `alembic_<feature>` version table. `splent db:migrate` generates them and `splent db:upgrade` applies them.
-
----
-
-## See also
-
-- [Directory structure](/foundations/feature-anatomy/directory-structure), the full file tree
-- [Architecture layers](/framework/architecture-layers), services, repositories and seeders
-- [Extensibility](/foundations/extensibility), hooks, refinement and the service locator

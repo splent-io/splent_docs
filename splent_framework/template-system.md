@@ -17,9 +17,7 @@ nav_order: 7
 
 ---
 
-## Introduction
-
-SPLENT templates are Flask's Jinja templates with two additions. A feature can put variables in every template, and a feature can add HTML to a named slot of a layout without editing the layout. That is how features you add or remove change the shared pages with no template edit.
+SPLENT templates are Flask's Jinja templates with two additions. A feature can put variables in every template, and it can add HTML to a named slot of a layout without editing the layout.
 
 ```python
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -85,19 +83,16 @@ Every page of the product now shows the link in its footer. Remove the feature a
   <text x="546" y="248" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">render_template_hooks</text>
   <text x="546" y="264" font-size="11" fill="var(--fg-muted)">their joined output</text>
 </svg>
-<figcaption>Features return context variables and register hook callbacks while they load. Every render merges the variables, and a layout calls the callbacks of each slot it names.</figcaption>
 </figure>
 
----
-
 ## Passing variables to every template
+
+Define `inject_context_vars(app)` in your feature's `__init__.py`. The dict reaches every template of the product.
 
 ```python
 def inject_context_vars(app):
     return {"notes_enabled": True, "notes_page_size": 20}
 ```
-
-Define `inject_context_vars(app)` in your feature's `__init__.py` and the dict reaches every template of the product, not only your feature's. No `render_template` call has to pass it.
 
 {% raw %}
 ```jinja
@@ -107,7 +102,7 @@ Define `inject_context_vars(app)` in your feature's `__init__.py` and the dict r
 ```
 {% endraw %}
 
-When two features return the same key, the one that loads later wins, so prefix your keys with the feature's name. A function that raises, or returns something that is not a dict, is logged and skipped, and the page still renders.
+When two features return the same key, the one that loads later wins, so prefix your keys with the feature's name. A function that raises, or returns something that is not a dict, is logged and skipped.
 
 ---
 
@@ -142,7 +137,7 @@ A hook is a function with no arguments that returns HTML. Register it from `init
 ```
 {% endraw %}
 
-`get_template_hooks(name)` gives you the slot's functions in order. To keep markup of your own for an empty slot, use `render_template_hooks(name)`, which returns their joined output, empty when no hook drew anything.
+`get_template_hooks(name)` gives you the slot's functions in order. To show markup of your own in an empty slot, use `render_template_hooks(name)`, which returns their joined output.
 
 {% raw %}
 ```jinja
@@ -155,7 +150,7 @@ A hook is a function with no arguments that returns HTML. Register it from `init
 
 ## Opening a slot for other features
 
-Any feature can open slots in its own templates, so optional features extend it without either one knowing the other. Name a slot `<feature>.<template>.<slot>`, apart from the product's `layout.*` slots.
+Any feature can open slots in its own templates. Name a slot `<feature>.<template>.<slot>`, apart from the product's `layout.*` slots.
 
 {% raw %}
 ```jinja
@@ -180,11 +175,13 @@ def gift_card_link():
 register_template_hook("shop.checkout.form_footer", gift_card_link)
 ```
 
-The shop never imports the gift cards feature, which requires the shop in the UVL. Without gift cards, the slot draws nothing.
+The gift cards feature requires the shop in the UVL, and the shop never imports it. Without gift cards, the slot draws nothing.
 
 ---
 
 ## Replacing a base feature's hook
+
+A refiner declares the slot in its `pyproject.toml`, then calls `replace_template_hook`.
 
 ```toml
 [tool.splent.refinement.overrides]
@@ -199,19 +196,15 @@ def init_feature(app):
     replace_template_hook("layout.footer", custom_terms_link)
 ```
 
-A refiner declares the slot in its `pyproject.toml`, then calls `replace_template_hook`. The callbacks its base put in that slot go, every other feature's stay, and the new one takes their place once every feature has loaded.
+The callbacks its base put in that slot go, and every other feature's stay. A hook belongs to the feature whose code registers it. Called from outside any feature, as in a test, it replaces every callback of the slot.
 
-- A hook belongs to the feature whose code registers it, which is how only the base's go.
-- Without the declaration the app stops at start with `FeatureError`. Only one refiner of a base may replace a given slot.
-- Called from outside any feature, as in a test, it replaces every callback of the slot.
-
-See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
+Without the declaration the app stops at start with `FeatureError`. Only one refiner of a base may replace a given slot. See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
 
 ---
 
 ## Product layout hooks
 
-The `base_template.html` that `product:create` scaffolds defines 12 standard hook slots. Fill them from any feature to add to the application shell.
+The `base_template.html` that `product:create` scaffolds defines 12 standard hook slots.
 
 | Hook name | Purpose |
 |-----------|---------|
@@ -230,13 +223,15 @@ The `base_template.html` that `product:create` scaffolds defines 12 standard hoo
 
 The first six are the widget slots every application shell provides, listed with its blocks in [What the application shell provides](/framework/menus-and-shells#what-the-application-shell-provides).
 
-Where the [menu registry](/framework/menus-and-shells#menu-entries) has nothing for the account, the menu slots are the whole menu. Next to it, the sidebar draws `layout.anonymous_sidebar`, `layout.authenticated_sidebar` and `layout.sidebar.authenticated.items` for the features that register no entry, so no entry shows twice. Declare menu entries in the registry (see [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry)).
+Declare menu entries in the [menu registry](/framework/menus-and-shells#menu-entries). The menu slots are for features that register no entry, and they are the whole menu when the registry has nothing for the account. See [From menu slots to the registry](/framework/menus-and-shells#from-menu-slots-to-the-registry).
 
 The public website has a shell and slots of its own, see [Theme system](/framework/theme-system#filling-the-public-shells-slots).
 
 ---
 
 ## Loading a feature's scripts
+
+Each feature adds its own bundle through the `layout.scripts` slot.
 
 ```python
 # splent_feature_notes/hooks.py
@@ -251,8 +246,6 @@ def notes_scripts():
 register_template_hook("layout.scripts", notes_scripts)
 ```
 
-Each feature adds its own bundle through the `layout.scripts` slot and never points at another feature's files. Adding or removing a feature then adds or removes its scripts, and no template breaks.
-
 `feature_script("notes")` draws the bundle from the [asset route](/framework/architecture-layers/blueprints#asset-routes) with its version, integrity and nonce (see [A feature's bundle](/cli/feature/assets#a-features-bundle)). A hook that draws something counts its feature as drawn on the page, for the page's [Content-Security-Policy](/framework/configuration#content-security-policy-per-page).
 
 ---
@@ -260,13 +253,18 @@ Each feature adds its own bundle through the `layout.scripts` slot and never poi
 ## Showing stored HTML
 {: #stored-rich-text }
 
+HTML your feature stores and shows again goes through the `rich_text` filter.
+
 {% raw %}
 ```jinja
 <div class="prose">{{ note.content | rich_text }}</div>
 ```
 {% endraw %}
 
-HTML your feature stores and shows again goes through the `rich_text` filter. Never use `| safe` on a stored value, which runs whatever it holds, a script included. The filter returns `Markup`, shows `None` as nothing and cleans a value that is already `Markup` too. In Python, call the function behind it.
+{: .warning }
+> Never use `| safe` on a stored value. It runs whatever the value holds, a script included. Keep `| safe` for markup your code built itself, such as a hook's output.
+
+The filter returns `Markup`, shows `None` as nothing, and can run twice on the same value. In Python, call the function behind it.
 
 ```python
 from splent_framework.rich_text import sanitize_html
@@ -274,7 +272,7 @@ from splent_framework.rich_text import sanitize_html
 excerpt = sanitize_html(post.excerpt)
 ```
 
-Cleaning twice changes nothing, so a body cleaned when it is saved and again when it is shown loses nothing more.
+A body stored as markdown goes through [`render_markdown`](/foundations/markdown).
 
 ### Where the filter goes
 
@@ -307,24 +305,27 @@ Every link gets `rel="noopener noreferrer"`. Everything else goes.
 ### Embedding players
 {: #embedded-players }
 
+A stored body keeps an `iframe` only when its `src` is an `https` address on a host your product lists. The list is empty by default.
+
 ```toml
 [tool.splent.config]
 RICH_TEXT_EMBED_HOSTS = ["www.youtube.com", "player.vimeo.com"]
 ```
 
-A stored body keeps an `iframe` only when its `src` is an `https` address on a host your product lists, and none by default. In a `.env` the list is comma separated, and `sanitize_html(value, embed_hosts=[...])` replaces it for one call.
+In a `.env` the list is comma separated, and `sanitize_html(value, embed_hosts=[...])` replaces it for one call.
+
+- List each host exactly as addresses write it. `www.youtube.com` and `youtube.com` are two entries, and no subdomain is included.
+- Never list your product's own host. A frame of the page's own origin can lift its own sandbox.
+- Add the hosts to your `frame-src` too when you send a policy in `SPLENT_CONTENT_SECURITY_POLICY`, or the browser blocks the frame.
 
 A kept iframe keeps `src`, `width`, `height`, `title`, `allow` (only `fullscreen`, `picture-in-picture` and `encrypted-media`) and `allowfullscreen`, and nothing inside it. It always gets `sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"`, `loading="lazy"` and `referrerpolicy="strict-origin-when-cross-origin"`.
 
-- **List each host exactly as addresses write it.** `www.youtube.com` and `youtube.com` are two entries, and no subdomain is included.
-- **Never list your product's own host.** A frame of the page's own origin can lift its own sandbox.
-- **Add the hosts to your `frame-src` too** when you send a policy in `SPLENT_CONTENT_SECURITY_POLICY`, or the browser blocks the frame.
-
-{: .note }
-> An address with a port, a trailing dot, userinfo (`user@`), no scheme or `http` is refused, and so is a host with a space, a backslash, a percent escape or a letter outside ASCII. The host is compared in any case.
+An address with a port, a trailing dot, userinfo (`user@`), no scheme or `http` is refused, and so is a host with a space, a backslash, a percent escape or a letter outside ASCII. The host is compared in any case.
 
 ### Showing a stored address
 {: #stored-addresses }
+
+An address your feature stores goes into `href` or `src` through `safe_url`.
 
 {% raw %}
 ```jinja
@@ -332,18 +333,32 @@ A kept iframe keeps `src`, `width`, `height`, `title`, `allow` (only `fullscreen
 ```
 {% endraw %}
 
-An address your feature stores goes into `href` or `src` through `safe_url`. It keeps `https:`, `http:`, `mailto:` and addresses with no scheme, such as a path on the site, and turns anything else, `javascript:` and `data:` included, into an empty string. It reads the scheme the way a browser does, so spaces, tabs and case do not sneak one past.
+It keeps `https:`, `http:`, `mailto:` and addresses with no scheme, such as a path on the site, and turns anything else, `javascript:` and `data:` included, into an empty string.
 
 A form that stores an address refuses a bad one with `is_safe_url(value)` from `splent_framework.rich_text`.
-
-{: .note }
-> A body stored as markdown goes through [`render_markdown`](/foundations/markdown) instead. Keep `| safe` for markup your code built itself, such as a hook's output, never for a value read from the database.
 
 ---
 
 ## Using the page script
 
-Every page of every shell loads `splent-ui.js`, a small script the framework serves in the `layout.scripts` slot. It gives your templates a few behaviours through `data-` attributes and your scripts a `SPLENT` object. You add nothing to use it.
+Every page of every shell loads `splent-ui.js`, which the framework serves in the `layout.scripts` slot. It gives your templates these `data-` attributes and your scripts a `SPLENT` object.
+
+| Attribute | What it does |
+|-----------|--------------|
+| `data-confirm` | Asks before the form is sent. Works on a form, a link, a button outside a form, or one submit button only |
+| `data-confirm-title`, `data-confirm-button` | The question's title and its button's words |
+| `data-confirm-tone="danger"` | Paints the button red |
+| `data-copy` | Copies its own value |
+| `data-copy-target` | Copies the value or text of the element with that id |
+| `data-copied-label` | The words shown for two seconds after copying, "Copied" by default |
+| `data-copy-label` | On an element inside the button, marks the part that changes, so an icon stays |
+| `data-submit-on-change` | Sends the field's form when the field changes |
+| `data-submit-on-blur` | Sends the form when you leave the field or press Enter, if the text changed and is not empty |
+| `data-reveal` | Adds a button that shows and hides a password, to the fields on the page when it loads |
+| `data-busy` | The words a submit button shows, with a spinner, while its form is sent |
+
+{: .note }
+> Use them instead of `onsubmit="return confirm(...)"`, `onchange=` or `onblur=`. A Content-Security-Policy without `'unsafe-inline'` does not run inline handlers, so a form would be sent unasked.
 
 ### Asking before a form is sent
 
@@ -359,10 +374,7 @@ Every page of every shell loads `splent-ui.js`, a small script the framework ser
 ```
 {% endraw %}
 
-`data-confirm` asks before the form is sent. It also works on a link, on a button outside a form, or on one submit button only. `data-confirm-title` and `data-confirm-button` change the title and the button's words, and `data-confirm-tone="danger"` paints the button red. The question opens in Bootstrap's modal, or in a `<dialog>` on a page without Bootstrap.
-
-{: .note }
-> Use it instead of `onsubmit="return confirm(...)"`. A Content-Security-Policy without `'unsafe-inline'` does not run inline handlers, so the action would go ahead unasked.
+The question opens in Bootstrap's modal, or in a `<dialog>` on a page without Bootstrap.
 
 ### Copying to the clipboard
 
@@ -374,8 +386,6 @@ Every page of every shell loads `splent-ui.js`, a small script the framework ser
 ```
 {% endraw %}
 
-`data-copy` copies its own value, and `data-copy-target` the value or text of the element with that id. The button says "Copied" for two seconds, or the words of `data-copied-label`. With an icon, only its `[data-copy-label]` part changes.
-
 ### Sending a form from a field
 
 ```html
@@ -383,7 +393,7 @@ Every page of every shell loads `splent-ui.js`, a small script the framework ser
 <input type="text" name="name" value="{{ section.name }}" data-submit-on-blur>
 ```
 
-`data-submit-on-change` sends the field's form when the field changes, as a filter or a colour does. `data-submit-on-blur` edits a name in place. Enter leaves the field, and leaving it sends the form when the text changed and is not empty. Both send the form as its submit button would, so `data-confirm` and `data-busy` still apply. Use them instead of `onchange=` or `onblur=`, which the Content-Security-Policy blocks.
+Both send the form as its submit button would, so `data-confirm` and `data-busy` still apply.
 
 ### Showing a password
 
@@ -391,7 +401,15 @@ Every page of every shell loads `splent-ui.js`, a small script the framework ser
 <input type="password" name="password" class="form-control" data-reveal>
 ```
 
-`data-reveal` adds a button that shows and hides what was typed, to the fields on the page when it loads.
+### Marking a button at work
+
+{% raw %}
+```html
+<button type="submit" class="btn btn-primary" data-busy="{{ _('Saving...') }}">{{ _('Save') }}</button>
+```
+{% endraw %}
+
+The button is disabled and shows a spinner while its form is sent. An empty `data-busy` keeps its words. From a script, call `SPLENT.busy(button, true)` and `SPLENT.busy(button, false)`.
 
 ### Calling the site from a script
 
@@ -409,16 +427,6 @@ try {
 ### Showing a notice
 
 `SPLENT.notify(text, tone)` shows a notice in a corner of the page for five seconds, ten for `danger`. The tone is `success` (the default), `danger`, `warning` or `info`.
-
-### Marking a button at work
-
-{% raw %}
-```html
-<button type="submit" class="btn btn-primary" data-busy="{{ _('Saving...') }}">{{ _('Save') }}</button>
-```
-{% endraw %}
-
-While its form is sent, the button is disabled and shows a spinner, with the words of `data-busy` if it has some. From a script, call `SPLENT.busy(button, true)` and `SPLENT.busy(button, false)`.
 
 ---
 
@@ -459,7 +467,7 @@ While its form is sent, the button is disabled and shows a spinner, with the wor
 
 ### Template hook functions
 
-All in `splent_framework.hooks.template_hooks`.
+All in `splent_framework.hooks.template_hooks`. To list, add and remove a feature's hooks, use [`feature:hooks`](/cli/feature/hooks), [`feature:hook-add`](/cli/feature/hook-add) and [`feature:hook-remove`](/cli/feature/hook-remove).
 
 | Function | What it does |
 |----------|--------------|
@@ -471,13 +479,3 @@ All in `splent_framework.hooks.template_hooks`.
 | `resolve_pending_replacements()` | Applies the replacements asked for while features loaded. The feature loader calls it |
 | `unreplaced_hook_overrides(registry)` | Declared hook overrides whose refiner never called `replace_template_hook` |
 | `clear_hooks()` | Empties the registry, for tests |
-
----
-
-## See also
-
-- [Feature loading](/framework/feature-loading), for when `inject_context_vars` is collected.
-- [Application initialization](/framework/application-initialization), for when the template globals are set up.
-- [Theme system](/framework/theme-system), for the public shell and its slots.
-- [Extensibility](/foundations/extensibility), for how refiners extend and override base features.
-- [`feature:hooks`](/cli/feature/hooks), [`feature:hook-add`](/cli/feature/hook-add) and [`feature:hook-remove`](/cli/feature/hook-remove), to list, add and remove a feature's hooks.

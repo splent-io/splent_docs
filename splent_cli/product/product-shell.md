@@ -10,53 +10,18 @@ nav_order: 5
 # product:shell
 {: .no_toc }
 
-## Introduction
+`product:shell` opens a shell in your product's web container, or runs one command there.
 
-`product:shell` opens a shell in your product's main container, or runs one command there. It needs a selected product (`SPLENT_APP`) and Docker running.
+| You want | Run |
+|----------|-----|
+| A shell, `bash` or else `sh` | `splent product:shell` |
+| One command | `splent product:shell --cmd "splent db:status"` |
+| Another container of the product | `splent product:shell --service my_first_app_db` |
+| The web container in production | `splent product:shell --prod` |
 
-```bash
-splent product:shell
-```
+`--cmd` exits with the command's exit code and works without a terminal, as in a pipe or CI.
 
-It opens `bash`, and `sh` when the container has no `bash`.
-
----
-
-## Running one command
-
-```bash
-splent product:shell --cmd "splent db:status"
-```
-
-`--cmd` runs the command with `sh -c` and exits with its exit code, so a script or a CI job sees a failure. Without a terminal, as in a pipe or CI, it runs without `-t`.
-
----
-
-## Opening another container
-
-```bash
-splent product:shell --service my_first_app_db
-```
-
-`--service` takes a Compose service of the product instead of the main container.
-
----
-
-## Opening a deployment
-
-```bash
-splent product:shell --prod
-```
-
-[`product:deploy`](/cli/product/deploy) runs its own project, `<product>_deploy`. With `--prod`, when `<product>_prod` has no web container running, the command opens the running `<product>_web_deploy` container.
-
-`--service` has no such fallback. For another container of the deployment, run `docker exec -it <container> bash`.
-
----
-
-## How it finds the main container
-
-It looks in the Compose project `<product>_<env>` for the service `<product>_web` (dev) or `<product>_web_deploy` (prod). In dev, a product whose web service has another name is found by the container that mounts `/workspace`.
+`--prod` opens the web container of `<product>_prod`, or the one [`product:deploy`](/cli/product/deploy) started when that is the one running. `--service` does not reach a deployment. For its other containers, run `docker exec -it <container> bash`.
 
 ---
 
@@ -67,9 +32,11 @@ It looks in the Compose project `<product>_<env>` for the service `<product>_web
 | `--dev` | Use the development Compose file |
 | `--prod` | Use the production Compose file |
 | `--service NAME` | Open the shell in this Compose service |
-| `--cmd CMD` | Run `CMD` with `sh -c` and exit with its code. Never retried with another shell |
+| `--cmd CMD` | Run `CMD` with `sh -c` and exit with its code |
 
-Without `--dev` or `--prod` it uses `SPLENT_ENV`, and `dev` when that is unset.
+Without `--dev` or `--prod` it uses `SPLENT_ENV`, and `dev` when that is unset. It needs a selected product (`SPLENT_APP`) and Docker running.
+
+The web container is the service `<product>_web` (dev) or `<product>_web_deploy` (prod). In dev, when no service has that name, it is the container that mounts `/workspace`.
 
 | Error | What to do |
 |-------|------------|

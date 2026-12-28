@@ -10,9 +10,15 @@ nav_order: 8
 # feature:unlock
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:unlock` turns a pinned feature into an editable one, a git working copy on `main` at the workspace root. The running product uses it at once. Run it when you need to change a feature your product pins.
+1. TOC
+{:toc}
+
+---
+
+`feature:unlock` turns a pinned feature into an editable one, a git working copy on `main` at the workspace root. The running product uses it at once.
 
 ```bash
 splent feature:unlock splent_feature_notes
@@ -25,17 +31,11 @@ splent feature:unlock splent_feature_notes
     ready.
 ```
 
-The product's link moves from the read-only snapshot in `.splent_cache` to `<workspace>/splent_feature_notes/`, and the entry loses its `@version`. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
-
----
-
-## Unlocking every pinned feature
+To unlock every pinned feature, pass `--all`. [`product:resolve`](/cli/product/resolve) and [`product:restart`](/cli/product/restart) run at the end.
 
 ```bash
 splent feature:unlock --all
 ```
-
-Every pinned feature is converted in turn. When at least one converts, [`product:resolve`](/cli/product/resolve) and [`product:restart`](/cli/product/restart) run after.
 
 ```
   Converting 3 feature(s) to editable:
@@ -45,13 +45,17 @@ Every pinned feature is converted in turn. When at least one converts, [`product
 
 ---
 
-## What your working copy gets
+## What changes
 
-The snapshot is copied to the workspace root and made writable. A copy already there is kept.
+| Where | Change |
+|-------|--------|
+| `<workspace>/<feature>/` | A writable copy of the snapshot. A copy already there is kept |
+| Its git repository | `origin` points at the configured forge, the full history is fetched, and `main` is checked out and pulled. If `origin` pointed at another namespace, the old URL is printed |
+| The product's `features/` | The link moves from the cache to the copy |
+| `pyproject.toml` | The entry loses its `@version`. Comments, blank lines, key order and quote style stay as they were |
+| Its frontend | Compiled, if it has webpack assets or a `frontend/` folder |
 
-`origin` points at the configured forge, over SSH when a key reaches it and HTTPS otherwise. The full history is fetched, and `main` is checked out and pulled. When `origin` pointed at another namespace, you are told the old URL.
-
-A feature with webpack assets or a `frontend/` folder is compiled too.
+If a conversion fails it is undone, and the copy this run made is removed.
 
 ---
 
@@ -62,36 +66,27 @@ A feature with webpack assets or a `frontend/` folder is compiled too.
     use 'splent feature:fork' to work on your own copy
 ```
 
-With a forge token set, the forge is asked whether you can push. When you cannot, work on your own copy with [`feature:fork`](/cli/feature/fork).
-
-{: .note }
-> A conversion that fails is undone, and the copy this run made is removed. A working copy that is not a git repository of its own is refused.
+You see this only with a forge token set. Work on your own copy with [`feature:fork`](/cli/feature/fork).
 
 ---
 
 ## Reference
 
+It needs a selected product (`SPLENT_APP`) that declares the feature, and the feature's snapshot in `.splent_cache`.
+
 | Argument or option | Description |
 |--------------------|-------------|
-| `FEATURE_NAME` | `splent_feature_notes` or `splent-io/splent_feature_notes` |
+| `FEATURE_NAME` | `splent_feature_notes` or `splent-io/splent_feature_notes`. Not with `--all` |
 | `--all` | Every pinned feature of the product |
 | `--force` | Accepted, with no effect |
 
-Pass a feature name or `--all`, not both.
-
 | Message | Exit | What to do |
 |---------|------|------------|
-| `already editable` | 0 | Nothing to do |
+| `already editable` | 0 | Nothing |
 | `<feature> not found in pyproject.` | 1 | Check the name the product declares |
 | `cached version not found: <path>` | 1 | Fetch it with `feature:clone` |
-| `git setup failed: ...` | 1 | Read git's error. The copy was removed |
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`) that declares the feature.
-- The feature's snapshot in `.splent_cache`.
+| `git setup failed: ...` | 1 | Read git's error. The copy this run made was removed |
+| `<path> is not a git repository of its own` | 1 | Move the folder aside and run the command again |
 
 ---
 

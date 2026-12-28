@@ -9,26 +9,20 @@ permalink: /claude-code/installation
 # Installation
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
-## Introduction
+---
 
-Install the `splent` plugin into Claude Code once, and it works in any SPLENT workspace. From inside Claude Code, add the marketplace and install the plugin.
+Install the `splent` plugin once and it works in any SPLENT workspace. Type this inside Claude Code, then restart it or start a new session.
 
 ```text
 /plugin marketplace add https://git.splent.io/splent-io/splent_claude.git
 /plugin install splent@diverso-lab
 ```
-
-The plugin lives on SPLENT's forge, so you add the marketplace by its full git URL.
-
-{: .note }
-> A plugin activates in the next Claude Code session. Restart Claude Code, or start a new session.
 
 ## Requirements
 
@@ -45,6 +39,8 @@ claude plugin details splent
 
 You should see four skills, `feature`, `product`, `doctor` and `conventions`, under `splent@diverso-lab`. In Claude Code, `/plugin` opens the plugin manager.
 
+The skill descriptions are always loaded. The full instructions of a skill load when it runs.
+
 ## Updating and uninstalling
 {: #update }
 
@@ -56,7 +52,3 @@ You should see four skills, `feature`, `product`, `doctor` and `conventions`, un
 ```text
 /plugin uninstall splent@diverso-lab
 ```
-
-## Under the hood
-
-The plugin ships skills (`skills/<name>/SKILL.md`), not binaries. The framework conventions ship as the **conventions** skill, which Claude consults on its own. Only the skill descriptions are always loaded, about 900 tokens, and a skill's full instructions load when it fires.

@@ -9,7 +9,15 @@ nav_order: 1
 # Working with features
 {: .no_toc }
 
-A feature is a Python package with its own version that adds one piece of functionality to a product. It owns its routes, models, migrations, templates, assets, seeders and tests, and a product is a set of features.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+A feature is a Python package with its own version that adds one piece of functionality to a product. It holds its routes, models, migrations, templates, assets, seeders and tests.
 {: .fs-4 .fw-300 }
 
 <figure class="splent-figure">
@@ -64,14 +72,33 @@ A feature is a Python package with its own version that adds one piece of functi
 <figcaption>Below each state, what moves a feature into it. <code>feature:status</code> shows where every feature of the product is.</figcaption>
 </figure>
 
+| Section | Commands to |
+|---------|-------------|
+| [Feature Discovery](/cli/feature/discovery) | Find, list and inspect features |
+| [Feature Lifecycle](/cli/feature/lifecycle) | Create, fetch, add and remove features |
+| [Feature Development](/cli/feature/development) | Work on a feature day to day |
+| [Feature Contracts & Hooks](/cli/feature/contracts) | Contracts, extension points and template hooks |
+| [Feature Release](/cli/feature/releasing) | Release and upgrade features |
+
+[Feature lifecycle](/foundations/feature-lifecycle) explains each state.
+
 ---
 
 ## Editable and pinned
 
 | Kind | Where it lives | Use it for |
 |------|----------------|------------|
-| Editable | A git working copy at the workspace root, `<workspace>/<feature>/`. Your edits take effect at once | Development |
+| Editable | A git working copy, `<workspace>/<feature>/`. Your edits take effect at once | Development |
 | Pinned | A read-only clone of a tag, `.splent_cache/features/<namespace>/<feature>@<version>/` | Stable and production products |
+
+A product reaches each feature through a relative link in its `features/` folder.
+
+```
+my_first_app/features/splent_io/splent_feature_notes@v1.2.7
+  → ../../../.splent_cache/features/splent_io/splent_feature_notes@v1.2.7
+my_first_app/features/splent_io/splent_feature_notes
+  → ../../../splent_feature_notes
+```
 
 [Editable and pinned features](/foundations/editable-and-pinned) explains how to declare each and how to move a feature from one to the other.
 
@@ -86,41 +113,6 @@ Most commands take a feature as `[namespace/]feature[@version]`.
 | `splent_feature_notes` | Editable, in the default namespace (`splent_io`) |
 | `splent-io/splent_feature_notes` | Editable, in an explicit namespace |
 | `splent_feature_notes@v1.2.7` | Pinned, in the default namespace |
-| `splent-io/splent_feature_notes v1.2.7` | Pinned, as two arguments, the way `feature:attach` takes it |
+| `splent-io/splent_feature_notes v1.2.7` | Pinned, as two arguments, for `feature:attach` |
 
-The namespace is `splent_io` on disk and `splent-io` on the forge, and the CLI accepts both. A bare name works for commands that act on a feature you already have, such as `feature:test`. `feature:create`, `feature:add` and `feature:clone` need the namespace, and stop with `Invalid format` without it.
-
----
-
-## Where features live
-
-```
-<workspace>/
-├── splent_feature_notes/                  ← editable copy
-└── .splent_cache/features/splent_io/
-    ├── splent_feature_notes@v1.2.7/       ← pinned snapshot
-    └── splent_feature_accounts@v1.5.8/    ← pinned snapshot
-```
-
-A product reaches each feature through a relative link in its `features/` folder.
-
-```
-my_first_app/features/splent_io/splent_feature_notes@v1.2.7
-  → ../../../.splent_cache/features/splent_io/splent_feature_notes@v1.2.7
-my_first_app/features/splent_io/splent_feature_notes
-  → ../../../splent_feature_notes
-```
-
----
-
-## Command sections
-
-| Section | Commands to |
-|---------|-------------|
-| [Feature Discovery](/cli/feature/discovery) | Find, list and inspect features |
-| [Feature Lifecycle](/cli/feature/lifecycle) | Create, fetch, add and remove features |
-| [Feature Development](/cli/feature/development) | Work on a feature day to day |
-| [Feature Contracts & Hooks](/cli/feature/contracts) | Contracts, extension points and template hooks |
-| [Feature Release](/cli/feature/releasing) | Release and upgrade features |
-
-The full state machine is in [Feature lifecycle](/foundations/feature-lifecycle).
+The namespace is `splent_io` on disk and `splent-io` on the forge, and you can write either. `feature:create`, `feature:add` and `feature:clone` need it, and stop with `Invalid format` without it.

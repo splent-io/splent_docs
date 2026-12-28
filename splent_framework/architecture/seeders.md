@@ -18,9 +18,7 @@ nav_order: 4
 
 ---
 
-## Introduction
-
-A seeder fills the database with sample or starting data, such as a few users or some notes to look at. Each feature keeps its own in `seeders.py`, and `db:seed` runs them all.
+A seeder fills the database with sample or starting data. Each feature keeps its own in `seeders.py`, and [`db:seed`](/cli/database/seed) runs them all.
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
@@ -36,8 +34,12 @@ class NotesSeeder(BaseSeeder):
 ```
 
 ```bash
-splent db:seed
+splent db:seed                  # every seeder, in load order
+splent db:seed notes            # one feature, or the product's name
+splent db:seed --reset -y       # delete the data first, keep the tables
 ```
+
+`db:seed` refuses to run in production.
 
 ---
 
@@ -67,7 +69,7 @@ class ReportsSeeder(BaseSeeder):
         self.seed([ReportEntry(note_id=note.id) for note in notes])
 ```
 
-Seeders run in the order the features load, the UVL order with each refiner after its base. When reports requires notes in the model, the notes exist by the time this runs. There is no priority to set.
+Seeders run in the order the features load, the UVL order with each refiner after its base. When reports requires notes in the model, the notes exist by the time this runs.
 
 ---
 
@@ -83,23 +85,4 @@ class AboutSeeder(BaseSeeder):
         ...
 ```
 
-`replaces` skips the seeders of those features, so your product takes over their content without forking them.
-
----
-
-## Running seeders
-
-```bash
-splent db:seed                  # every seeder, in load order
-splent db:seed notes            # one feature, or the product's name
-splent db:seed --reset -y       # delete the data first, keep the tables
-```
-
-`db:seed` refuses to run in production. See [`db:seed`](/cli/database/seed).
-
----
-
-## See also
-
-- [`db:seed`](/cli/database/seed), the command that runs seeders.
-- [Repositories](/framework/architecture-layers/repositories), the other way to write data.
+`replaces` skips the seeders of those features, so your product supplies their content.

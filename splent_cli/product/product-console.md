@@ -10,9 +10,7 @@ nav_order: 6
 # product:console
 {: .no_toc }
 
-## Introduction
-
-`product:console` opens a Python shell inside your product's application context, with the database and every model already imported. Use it to look at your data without writing a single import. It needs a selected product (`SPLENT_APP`) and a reachable database.
+`product:console` opens a Python shell inside your product's application context, with the database and every model imported. It needs a selected product (`SPLENT_APP`) and a reachable database.
 
 ```
 $ splent product:console
@@ -32,12 +30,6 @@ $ splent product:console
 42
 ```
 
-It uses IPython when it is installed, and the plain Python shell otherwise.
-
----
-
-## What is loaded
-
 | Name | What it is |
 |------|------------|
 | `app` | The Flask application, with its context pushed |
@@ -45,13 +37,9 @@ It uses IPython when it is installed, and the plain Python shell otherwise.
 | Model classes | Every `db.Model` subclass, such as `User` or `Note` |
 | Services | Every service in `app.extensions['splent_services']`, by class name |
 
----
+It uses IPython when it is installed.
 
-## Where it runs
-
-The console builds your product's app, in development unless `SPLENT_ENV` says otherwise.
-
-It runs in the product's web container, `<product>_web`, when that container is up and either you work on another product than the selected one (`SPLENT_APP=<name> splent product:console`) or the features need a package the CLI's image lacks. Otherwise it runs in the CLI's container.
+It builds your product's app, in development unless `SPLENT_ENV` says otherwise. It runs in the CLI's container, or in the running `<product>_web` when you name another product with `SPLENT_APP=<name> splent product:console` or a feature needs a package the CLI's image lacks.
 
 ---
 
@@ -59,4 +47,3 @@ It runs in the product's web container, `<product>_web`, when that container is 
 
 - [`db:console`](/cli/database/console) opens a MariaDB shell for raw SQL.
 - [`product:shell`](/cli/product/shell) opens a shell in the container.
-- [`product:config`](/cli/product/config) shows the resolved configuration.

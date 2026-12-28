@@ -18,9 +18,7 @@ nav_order: 4
 
 ---
 
-## Introduction
-
-`product:restart` restarts your product's app without recreating its containers, and waits until it answers. Run it when the hot reload missed a change, or after you change `.env`.
+`product:restart` restarts your product's app without recreating its containers, and waits until it answers. Run it when the hot reload missed a change, or after you change `docker/.env`.
 
 ```bash
 splent product:restart
@@ -34,54 +32,43 @@ splent product:restart
   done.
 ```
 
-`feature:add`, `feature:attach`, `feature:unlock`, `feature:remove` and `feature:detach` reload the app themselves, so you rarely need it after them.
+| Command | Restarts | Waits up to |
+|---------|----------|-------------|
+| `splent product:restart` | The feature containers and Flask, with the current `docker/.env` | 120 seconds |
+| `splent product:restart --full` | The same, running the whole entrypoint, which reinstalls dependencies, applies migrations and compiles the assets | 10 minutes |
+| `splent product:restart --prod` | The feature containers and the production web container | 180 seconds |
 
----
-
-## Restarting in development
-
-In development the command does this, in order.
-
-1. Links the features again and installs, with `pip install -e`, each one the container does not have yet. When the product or its features declare [dependency overrides](/cli/product/build#dockerrequirementsoverrides), uv installs it with them instead, if the image has uv.
-2. Checks that bash can read `docker/.env`. If it cannot, nothing is restarted and the running app keeps running.
-3. Restarts the feature containers (a proxy, a cache). A feature waits for the ones it depends on, and unrelated ones restart together.
-4. Stops Flask and starts it again with the current `docker/.env`.
-5. Waits up to 120 seconds for the app to answer on port 5000 in the container. Any HTTP status counts, a 500 included.
-
-Nothing is uninstalled. A feature that switched between editable and pinned is not reinstalled, so use `--full` for that.
-
----
-
-## Running the whole entrypoint again
-
-```bash
-splent product:restart --full
-```
-
-This runs `entrypoint.dev.sh` again, which reinstalls dependencies, applies migrations and compiles the assets. The wait is up to 10 minutes, and a step that prints `FAIL [<step>]` ends it at once.
+`feature:add`, `feature:attach`, `feature:unlock`, `feature:remove` and `feature:detach` already reload the app.
 
 {: .warning }
 > Do not use `--full` after `db:rollback`. The entrypoint runs `db:upgrade`, which applies the migrations you just rolled back.
 
 ---
 
-## Restarting production
+## In development
 
-```bash
-splent product:restart --prod
-```
+Without `--full`, it first links the features again and installs the ones that changed in `pyproject.toml`. Those are new features, pinned ones at another version, and ones that switched between editable and pinned. Nothing is uninstalled. When there are [dependency overrides](/cli/product/build#dockerrequirementsoverrides) and the image has uv, uv installs them.
 
-This restarts the feature stacks, then the web container with `docker restart`, so the whole production entrypoint runs again, migrations included. When `<product>_prod` has no web container, it restarts the deployment's `<product>_web_deploy`.
+Any HTTP status on port 5000 counts as an answer, a 500 included.
 
-The command waits up to 180 seconds until the app answers below 500, the bar a feature that [deploys the product](/foundations/continuous-delivery#automatic-deployment) can roll back on.
+---
 
-Nothing is installed, because the image carries its features. A feature change needs `product:build` and a deploy. Values in `deploy/.env` are read when a container is created, not when it restarts. `--full` changes nothing in production.
+## In production
+
+`--prod` restarts the web container of `<product>_prod`, or `<product>_web_deploy` when only the deployment runs. The whole production entrypoint runs again, migrations included. The app must answer below 500.
+
+| You changed | Do |
+|-------------|----|
+| The features | `product:build` and a deploy. A restart installs nothing |
+| A value in `deploy/.env` | [`product:deploy`](/cli/product/deploy). A restart does not read it |
+
+`--full` changes nothing in production.
 
 ---
 
 ## When the app does not come up
 
-The command says why, shows the end of what the start wrote after the restart, and exits 1. In development it stops waiting at the first traceback.
+The command says why, shows the end of the log and exits 1. In development it stops waiting at the first traceback, or at a step that prints `FAIL [<step>]`.
 
 ```
   restarting my_first_app (dev)
@@ -96,7 +83,7 @@ The command says why, shows the end of what the start wrote after the restart, a
   See the whole log with  docker exec 1a2b3c4d5e6f tail -n 100 /var/log/entrypoint.log
 ```
 
-When bash cannot read `docker/.env`, write it again.
+When bash cannot read `docker/.env`, nothing is restarted and the running app keeps running.
 
 ```
   my_first_app/docker/.env cannot be read by bash, so the app would not start. Nothing was restarted.
@@ -104,13 +91,11 @@ When bash cannot read `docker/.env`, write it again.
   Write it again with  splent product:env --merge --dev
 ```
 
-Files the CLI writes quote every value bash would misread (see [product:env](/cli/product/env#values-the-shell-would-misread-are-quoted)).
+The file `product:env` writes [quotes the values bash would misread](/cli/product/env#values-the-shell-would-misread-are-quoted).
 
 ---
 
 ## Reference
-
-### Options
 
 | Option | Description |
 |--------|-------------|
@@ -118,9 +103,7 @@ Files the CLI writes quote every value bash would misread (see [product:env](/cl
 | `--prod` | Restart the production web container |
 | `--full` | Run the whole entrypoint again, in development |
 
-Without `--dev` or `--prod`, it uses `SPLENT_ENV`, and `dev` when that is unset.
-
-### Errors
+Without `--dev` or `--prod`, it uses `SPLENT_ENV`, and `dev` when that is unset. It needs a selected product (`SPLENT_APP`) and Docker running.
 
 | Message | What to do |
 |---------|------------|
@@ -130,17 +113,4 @@ Without `--dev` or `--prod`, it uses `SPLENT_ENV`, and `dev` when that is unset.
 | `the container keeps restarting` | The production entrypoint fails. Look at `docker logs` |
 | `Failed to start <product> (<env>).` | The start could not be launched in the container |
 | `No docker-compose file found for <product> (<env>)` | The product has no compose file for that environment |
-| `No running container found for <product> (<env>)` | Start it with `splent product:up` |
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`) and Docker running.
-
----
-
-## See also
-
-- [`product:run`](/cli/product/run) runs the entrypoint the first time.
-- [`product:up`](/cli/product/up) and [`product:down`](/cli/product/down) start and stop the containers.
+| `No running container found for <product> (<env>)` | Start it with [`product:up`](/cli/product/up) |

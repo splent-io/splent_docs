@@ -9,28 +9,18 @@ nav_order: 3
 
 # Extensibility
 
-Features are self-contained, yet your product still needs to change them. These mechanisms let one feature add to or replace the services, templates, models, hooks and routes of another without forking it. Start with [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose), which tells you which one to reach for first.
+A feature can add to or replace the services, templates, models, hooks and routes of another without forking it. Start with [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose), which tells you which way to use.
 
-| Page | What it covers |
-|------|----------------|
-| [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose) | The decision rule. Compose first, extend when you need the base's data, refine last |
-| [Template hooks](/foundations/extensibility/template-hooks) | Named slots in templates that features fill with HTML callbacks |
-| [Refinement](/foundations/extensibility/refinement) | A feature that overrides services, templates or hooks of another, extends its models or adds routes |
-| [Admin resources](/foundations/extensibility/admin-resources) | A registry where a feature describes how its model appears in the admin panel |
-| [Service locator](/foundations/extensibility/service-locator) | Replaceable service classes, resolved at request time |
-| [Service interfaces](/foundations/extensibility/service-interfaces) | An interface a concrete parent declares and its providers implement, one of an alternative group or several of an or-group |
-| [Extension points](/foundations/extensibility/extension-points) | What a feature declares safe to override |
-| [Validation](/foundations/extensibility/validation) | The checks that stop invalid or colliding refinements, at startup and before it |
+| You want to | Use | Example |
+|-------------|-----|---------|
+| Add UI to a page of another feature, or to the layout | [Template hook](/foundations/extensibility/template-hooks), with `register_template_hook` | shop fills `home.section` on the homepage of a `home` feature |
+| Replace what a base puts in a slot | [Template hook](/foundations/extensibility/template-hooks#hook-replacement), with `replace_template_hook` | `shop_coupons` replaces `layout.navbar.authenticated` |
+| Swap business logic | [Service locator](/foundations/extensibility/service-locator) | `notes_tags` overrides `NotesService` |
+| Replace a page template | [Refinement](/foundations/extensibility/refinement) | `shop_coupons` overrides `shop/checkout_form.html` |
+| Add columns or methods to a model | [Refinement](/foundations/extensibility/refinement#extend-model) | collections adds `collection_id` to `Item` |
+| Add endpoints to a base's blueprint | [Refinement](/foundations/extensibility/refinement) | `shop_coupons` adds `/checkout/coupon` |
+| React to what another feature does | [Signal](/foundations/feature-lifecycle/signals), with `connect_signal` | reports listens to `note-created` |
+| Offer several features that do the same job | [Service interface](/foundations/extensibility/service-interfaces) | `pdf_export` is an `ExportProvider` of `reports` |
+| Describe a model to the admin panel | [Admin resource](/foundations/extensibility/admin-resources) | shop registers `Item` |
 
-## Quick reference
-
-| Mechanism | When to use | Example |
-|-----------|-------------|---------|
-| **Template hook** (`register`) | A feature adds UI to a slot | notes registers `layout.sidebar.authenticated.items` |
-| **Template hook** (`replace`) | A refiner replaces what its base puts in a slot. Other features' callbacks stay | `shop_coupons` replacing `layout.navbar.authenticated` in [Refinement](/foundations/extensibility/refinement) |
-| **Inter-feature hook** | A feature adds UI to another feature's template | shop fills `home.section` on the homepage of a `home` feature |
-| **Service locator** | A refiner swaps business logic | `notes_tags` overriding `NotesService` in [Refinement](/foundations/extensibility/refinement) |
-| **Template override** | A refiner replaces a page template | `shop_coupons` overriding `shop/checkout_form.html` in [Refinement](/foundations/extensibility/refinement) |
-| **Model extension** | A refiner adds columns or methods to a model | collections adds `collection_id` to `Item` |
-| **Route addition** | A refiner adds endpoints to a base blueprint | `shop_coupons` adding `/checkout/coupon` in [Refinement](/foundations/extensibility/refinement) |
-| **Signal** | React to domain events across features, with no override | notes emits `note-created`, and a listener uses `connect_signal` |
+[Extension points](/foundations/extensibility/extension-points) are what a feature declares safe to override. [Validation](/foundations/extensibility/validation) stops invalid or colliding refinements, at startup and before it.

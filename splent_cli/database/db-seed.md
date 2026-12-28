@@ -18,9 +18,7 @@ nav_order: 8
 
 ---
 
-## Introduction
-
-`db:seed` fills the database from the seeders of the features and of the product. Each feature seeds after the features it depends on, and the product's seeders run last. Run it after migrating, or with `--reset` to start over on the same schema.
+`db:seed` fills the database from the seeders of the features and of the product. Each feature seeds after the features it depends on, and the product's seeders run last.
 
 ```bash
 splent db:seed
@@ -37,25 +35,18 @@ It stops at the first seeder that fails and exits 1.
 
 ---
 
-## Seeding one feature
+## Variants
 
-```bash
-splent db:seed notes
-```
+| You want | Run |
+|----------|-----|
+| Only one feature | `splent db:seed notes` |
+| Only the product's own seeders | `splent db:seed <product>` |
+| Delete every row and seed again | `splent db:seed --reset` |
+| No confirmation | Add `-y` or `--yes` |
 
-`notes`, `splent_feature_notes` and `splent-io/splent_feature_notes@v1.2.0` all work. The match is exact, so `notes` never also seeds `splent_feature_notes_tags`. The product's name seeds only the product's own seeders.
+A feature can be named `notes`, `splent_feature_notes` or `splent-io/splent_feature_notes@v1.2.0`. The match is exact, so `notes` never seeds `splent_feature_notes_tags`.
 
----
-
-## Starting over with fresh data
-
-```bash
-splent db:seed --reset -y
-```
-
-`--reset` deletes every row and then seeds. Tables, migrations and schema stay, unlike [`db:reset`](/cli/database/reset), which drops the tables. `-y` skips the confirmation.
-
-Without `--reset`, a seeder that inserts a row that is already there stops the run with `duplicate data detected`.
+`--reset` keeps the tables, the migrations and the schema. [`db:reset`](/cli/database/reset) drops the tables.
 
 ---
 
@@ -77,7 +68,7 @@ class NotesSeeder(BaseSeeder):
 
 `self.seed(data)` inserts a list of instances of one model and returns them with their ids. It raises `SeederError` on an integrity violation.
 
-There is no priority to set. The order comes from [`feature:order`](/cli/feature/order), the UVL constraints with every refiner after its base, or the `pyproject.toml` order when there is no model. A feature without `seeders.py` is skipped.
+The order comes from [`feature:order`](/cli/feature/order), or from `pyproject.toml` when there is no model. A feature without `seeders.py` is skipped.
 
 ---
 
@@ -120,10 +111,9 @@ There is no priority to set. The order comes from [`feature:order`](/cli/feature
   <path d="M 630 102 V 136 H 410 V 104" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ds-arrow)"/>
   <text x="520" y="156" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">replaces = ("splent_io.splent_feature_landing",)</text>
 </svg>
-<figcaption>A feature seeds after the features it depends on. A product seeder that replaces a feature's seeder runs in its place, after every feature.</figcaption>
 </figure>
 
-Features seed the content every product of the line shares. What one product decides for itself, such as the copy of its landing page, goes in `src/<product>/seeders.py`.
+What one product decides for itself, such as the copy of its landing page, goes in `src/<product>/seeders.py`.
 
 ```python
 from splent_framework.seeders.BaseSeeder import BaseSeeder
@@ -138,7 +128,7 @@ class LandingSeeder(BaseSeeder):
         ])
 ```
 
-`replaces` names the feature seeder modules the product takes over, and those are skipped. Seeding the replaced feature alone runs the product's seeder in its place.
+`replaces` names the feature seeder modules the product takes over. Those are skipped. `splent db:seed landing` then runs the product's seeder in its place.
 
 ```
   ↷ splent_feature_landing: seeder replaced by the product
@@ -149,34 +139,28 @@ class LandingSeeder(BaseSeeder):
 
 ## Seeding on the first start
 
-The product's container seeds a fresh database by itself when `RUN_DB_SEED=true`, as the development `.env` sets. The start migrates with [`db:upgrade --fresh-marker`](/cli/database/upgrade#two-replicas-at-once), and when the database was empty it runs `splent db:seed -y`.
+With `RUN_DB_SEED=true`, as the development `.env` sets, the product's container seeds a fresh database when it starts.
 
 ```
     applying pending migrations...
     fresh database, seeding...
 ```
 
-A database that had tables is never seeded, so a restart does not duplicate data. Production is never seeded, whatever `RUN_DB_SEED` says. A failed seed stops the start, and the next start does not retry it, so fix the error and run `splent db:seed` by hand. See [Migrating when the product starts](/framework/database#startup-script-integration).
+- A database that had tables is never seeded.
+- Production is never seeded, whatever `RUN_DB_SEED` says.
+- A failed seed stops the start, and the next start does not retry it. Fix the error and run `splent db:seed` by hand.
+
+See [Migrating when the product starts](/framework/database#startup-script-integration) and [`--fresh-marker`](/cli/database/upgrade#two-replicas-at-once).
 
 ---
 
-## Reference
-
-### Options
-
-| Option | Description |
-|--------|-------------|
-| `MODULE` | Optional. Seed only this feature, or only the product's seeders when it is the product's name |
-| `--reset` | Delete every row first. The schema stays |
-| `-y`, `--yes` | Do not ask for confirmation |
-
-### Errors
+## Errors
 
 | Message | What to do |
 |---------|------------|
-| `❌ No seeders found for '<module>'. Nothing was cleared or seeded.` | Name a declared feature with a `seeders.py`, or the product. Even with `--reset`, nothing was deleted |
+| `❌ No seeders found for '<module>'. Nothing was cleared or seeded.` | Name a declared feature with a `seeders.py`, or the product |
 | `❌ N seeders module(s) could not be loaded. Nothing was cleared or seeded.` | A `seeders.py` failed to import. The line above names the module it needs |
-| `❌ <Seeder>: duplicate data detected.` | Run `splent db:seed --reset` |
+| `❌ <Seeder>: duplicate data detected.` | The rows are already there. Run `splent db:seed --reset` |
 | `❌ Error in <Seeder>: <error>` | Fix the seeder and run it again |
 
 ---
@@ -185,4 +169,4 @@ A database that had tables is never seeded, so a restart does not duplicate data
 
 - A selected product (`SPLENT_APP`), and a reachable database.
 - The features installed ([`product:resolve`](/cli/product/resolve)).
-- The product is not deployed to production (`SPLENT_ENV=prod`), since the CLI would then reach the production database. Go back with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).
+- The product is not deployed to production (`SPLENT_ENV=prod`), because the CLI would reach the production database. Go back with `splent product:down --prod` and `splent product:up --dev`. See [the CLI while production is deployed](/cli/product/deploy#the-cli-while-production-is-deployed).

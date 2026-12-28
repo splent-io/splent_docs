@@ -9,11 +9,25 @@ nav_order: 5
 # Infrastructure
 {: .no_toc }
 
-The infrastructure layer is the containers the product runs in. The same product runs as a development stack on your machine and as a production stack from its deploy bundle.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+The infrastructure layer is the containers the product runs in, a development stack on your machine or a production stack from its deploy bundle. The product's `docker/` files define them, and a feature with a server of its own, such as Redis, brings its Compose file.
 
 ## Development
 
-[`product:derive --dev`](/cli/product/derive) builds and starts the product's development containers. You get the web container with your editable features mounted and Flask's development server, the database, and a stack of their own for each feature that ships a server, such as Redis. Each product gets its own host ports, so two products run side by side.
+[`product:derive --dev`](/cli/product/derive) builds and starts these containers.
+
+- The web container, with your editable features mounted and Flask's development server.
+- The database.
+- A stack for each feature that ships a server.
+
+Each product gets its own host ports, so two products run side by side.
 
 ## Production
 
@@ -24,13 +38,6 @@ git clone <the product's repository> && cd <product>/deploy
 cp .env.example .env      # then fill in the required values
 docker compose up -d
 ```
-
-## How it relates to the other layers
-
-- **Product.** Its `docker/` files and `pyproject.toml` decide the containers and what the image installs.
-- **Features.** A feature with a server brings its own Compose file, merged into the product's stack.
-- **Framework.** It is what runs inside the web container.
-- **Delivery.** A release publishes the image the bundle runs.
 
 ## See also
 

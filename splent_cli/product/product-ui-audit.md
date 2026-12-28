@@ -18,9 +18,7 @@ nav_order: 12
 
 ---
 
-## Introduction
-
-`product:ui-audit` opens every page of your product in a real browser and looks for what tests cannot see, such as a table too wide for a phone or grey text on a dark card.
+`product:ui-audit` opens every page of your product in a real browser and looks for visual problems, such as a table too wide for a phone or grey text on a dark card. It exits 1 when it finds any.
 
 ```bash
 splent product:ui-audit
@@ -42,7 +40,16 @@ splent product:ui-audit
   The audit found problems.
 ```
 
-It fails when it finds anything. It audits the active product, which has to be running, with `splent product:up` and `splent product:run --dev`. The browser is the Selenium grid of the product's development stack.
+It audits the active product, which has to be running, with `splent product:up` and `splent product:run --dev`. The browser is the Selenium grid of the development stack.
+
+## Variants
+
+| You want | Use |
+|----------|-----|
+| One width and one theme | `splent product:ui-audit --width 390 --theme dark` |
+| A quick look, without logins | `splent product:ui-audit --public-only --max-pages 10` |
+| One page | `splent product:ui-audit --start /about --max-pages 1` |
+| Your production site, as an anonymous visitor | `splent product:ui-audit --url https://www.example.org` |
 
 ---
 
@@ -63,13 +70,13 @@ It walks the links from the first page and opens one page per route, at 1440, 10
 | A light box on a dark page | A large light background the dark theme did not reach |
 | Pictures that fail or fade away | An image that did not load, or a logo that disappears into its background |
 
-Disabled controls and text marked `aria-hidden` may be faint, and text over a picture or a gradient is not judged, because no single colour can be named behind it. What is hidden from the eye for screen readers is not measured at all.
+It does not judge the contrast of disabled controls, text marked `aria-hidden`, or text over a picture or a gradient. Text hidden for screen readers is not measured at all.
 
 ---
 
 ## Configuring it
 
-Add a table to the product's `pyproject.toml`. Everything in it is optional.
+Add a table to the product's `pyproject.toml`. Every key is optional. With the table, [`product:test`](/cli/product/test) runs the audit too.
 
 ```toml
 [tool.splent.ui_audit]
@@ -82,62 +89,36 @@ ignore = [".code-editor"]
 
 | Key | What it does |
 |-----|--------------|
-| `start` | Where to begin walking. Name the pages no link leads to. |
-| `logins` | Accounts your seeders create, as `email:password`, to see the pages behind a login. |
-| `theme_key` | The `localStorage` key your product keeps its theme under, so the page draws itself dark. Without it the audit sets `data-bs-theme` on the page already drawn. |
-| `skip` | Regular expressions of addresses not to open. Logout, downloads and anything named delete are never opened. |
-| `ignore` | CSS selectors nobody needs to measure. |
-| `min_contrast` | The ratio text must reach, 4.5 unless you say otherwise. |
+| `start` | Where to begin walking. Name the pages no link leads to |
+| `logins` | Accounts your seeders create, as `email:password`, to see the pages behind a login. Only used on the development app |
+| `theme_key` | The `localStorage` key your product keeps its theme under. Without it the audit sets `data-bs-theme` on the page already drawn |
+| `skip` | Regular expressions of addresses not to open. Logout, downloads and anything named delete are never opened |
+| `ignore` | CSS selectors not to measure |
+| `min_contrast` | The ratio text must reach. Default 4.5 |
 
-The table is also what makes [`product:test`](/cli/product/test) run the audit.
-
-Logins are test accounts, so they are only ever used on the development app. Never write the password of a real account here.
-
----
-
-## Looking at one thing
-
-```bash
-splent product:ui-audit --width 390 --theme dark
-splent product:ui-audit --public-only --max-pages 10
-splent product:ui-audit --start /about --max-pages 1
-```
+{: .warning }
+> Never write the password of a real account here.
 
 ---
 
-## Auditing your production site
+## Reading the report
 
-```bash
-splent product:ui-audit --url https://www.example.org
-```
+The report and a screenshot of every page with a problem are in `.splent_cache/ui_audit/<product>/`. Screenshot names say who, which theme and which width, such as `public_dark_390_about.png`. `--screenshots` keeps one of every page.
 
-It walks the site as an anonymous visitor and never logs in. The browser has to reach that address from your machine.
+A page the browser fails to load is visited once more. One that fails both times is listed as `could not measure <address>`.
 
 ---
 
 ## Several browsers at once
 {: #sessions }
 
-The audit uses every Chrome session the product's Selenium grid offers. Each visitor discovers its pages at the same time as the others, and as soon as one has, its views, a width and a theme each, go to whichever browser is free. The report comes out in the same order as if one browser had done everything.
+The audit uses every Chrome session the product's Selenium grid offers, or fewer with `--sessions`.
 
-| How many | Where it comes from |
-|----------|---------------------|
-| Sessions the Chrome node offers | `SE_NODE_MAX_SESSIONS` in the product's development compose, from `SPLENT_BROWSER_SESSIONS`. [`product:env`](/cli/product/env) writes it for this machine: one per two CPUs, as many as the available memory holds at 512 MB each, at most 8. Set it in the product's `.env.dev.example` to choose another |
-| Sessions the audit uses | All of them, or fewer with `--sessions` |
+The grid offers `SE_NODE_MAX_SESSIONS`, which the development compose takes from `SPLENT_BROWSER_SESSIONS`. [`product:env`](/cli/product/env) sets it to one per two CPUs, as many as the available memory holds at 512 MB each, at most 8. Set it in the product's `.env.dev.example` to choose another.
 
-The discovery measures every page already, in light at the first width, so that view is kept and not measured again.
+On one product, 1330 measurements went from about 30 minutes with one browser to about 5 with 7.
 
-The first error stops the audit: nothing more is started, every browser at work finishes its page and is closed, and the error is reported. Ctrl-C does the same.
-
-On one product, 190 pages in 7 views each, 1330 measurements, went from about 30 minutes with one browser to about 5 with 7.
-
----
-
-## Reading the report
-
-The report and a screenshot of every page with a problem are in `.splent_cache/ui_audit/<product>/`. `--screenshots` keeps one of every page, which is the quickest way to look over a theme by eye. Screenshot names say who, which theme and which width, such as `public_dark_390_about.png`.
-
-A page the browser fails to load, a request that timed out, is visited once more before it is reported. One that fails both times is listed as `could not measure <address>`, apart from the problems: it says nothing about the page.
+The first error, or Ctrl-C, stops the audit. Every browser at work finishes its page and is closed.
 
 ---
 
@@ -145,7 +126,7 @@ A page the browser fails to load, a request that timed out, is visited once more
 
 | Option | Description |
 |--------|-------------|
-| `--url <address>` | Audit this address as an anonymous visitor |
+| `--url <address>` | Audit this address as an anonymous visitor. The browser has to reach it from your machine |
 | `--start <path>` | Start from this path instead of the configured ones. Can be repeated |
 | `--width <pixels>` | Only this width, in both themes. Can be repeated |
 | `--theme light\|dark\|both` | Which theme to look at. Both by default |
@@ -153,10 +134,3 @@ A page the browser fails to load, a request that timed out, is visited once more
 | `--screenshots` | Keep a screenshot of every page |
 | `--max-pages <n>` | Stop discovering pages after this many, per visitor. 70 by default |
 | `--sessions <n>` | Browsers used at once. All the Chrome sessions of the grid by default, and never more |
-
----
-
-## See also
-
-- [`product:test`](/cli/product/test), which runs it when the product has the table
-- [`product:frontend-audit`](/cli/product/frontend-audit), for what the bundles ship

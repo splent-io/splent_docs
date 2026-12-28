@@ -10,9 +10,7 @@ nav_order: 5
 # cache:size
 {: .no_toc }
 
-## Introduction
-
-`cache:size` shows how much disk `.splent_cache/features/` takes, per namespace and per entry. Run it to find the snapshots worth removing with [`cache:prune`](/cli/cache/prune) or [`cache:clear`](/cli/cache/clear).
+`cache:size` shows how much disk `.splent_cache/features/` takes, per namespace and per entry. To free space, use [`cache:prune`](/cli/cache/prune) or [`cache:clear`](/cli/cache/clear).
 
 ```bash
 splent cache:size
@@ -28,4 +26,4 @@ splent cache:size
   Total: 29.0 MB
 ```
 
-A snapshot shows its version as `@<version>`. An entry without a version suffix shows as `editable`.
+An entry without a version shows as `editable`.

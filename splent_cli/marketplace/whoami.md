@@ -11,9 +11,15 @@ nav_order: 3
 # whoami
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`whoami` shows who you are on the SPLENT marketplace and which token the CLI is using. Run it when a publish is refused, or when CI and your laptop disagree.
+1. TOC
+{:toc}
+
+---
+
+`whoami` shows who you are on the SPLENT marketplace and which token the CLI is using. Run it when a publish is refused, or when CI and your machine disagree.
 
 ```bash
 splent whoami
@@ -28,7 +34,12 @@ splent whoami
   Source     file /workspace/.splent/credentials.json
 ```
 
-The registry line says who chose the marketplace, `--registry`, `SPLENT_MARKETPLACE_URL` or `default`. The source line says where the token came from, the credential file or `SPLENT_MARKETPLACE_TOKEN`, which always wins. Each registry has its own token, so ask the one you are about to publish to.
+| Line | Shows |
+|------|-------|
+| Registry | The marketplace and who chose it, `--registry`, `SPLENT_MARKETPLACE_URL` or `default`. Each registry has its own token |
+| Source | Where the token came from, the credential file or `SPLENT_MARKETPLACE_TOKEN`, which always wins |
+
+It exits 0 only when the marketplace confirms who you are.
 
 ---
 
@@ -44,33 +55,18 @@ The registry line says who chose the marketplace, `--registry`, `SPLENT_MARKETPL
   ...
 ```
 
-Your token is kept. `whoami` shows the identity it saved last time, marked as cached, and exits 1. A rate limit is reported the same way, with how long to wait.
+Your token is kept. It shows the identity it saved last time and exits 1. A rate limit is reported the same way, with how long to wait. A token from `SPLENT_MARKETPLACE_TOKEN` has no cached identity.
 
 ---
 
 ## Reference
 
-### Options
-
 | Option | Description |
 |--------|-------------|
 | `--registry URL` | The marketplace to ask. Defaults to `SPLENT_MARKETPLACE_URL`, then `https://marketplace.splent.io` |
 
-### Results
-
-It exits 0 only when the marketplace confirms who you are.
-
 | What you see | What it means |
 |--------------|---------------|
 | `Not logged in to <url>` | No token for this registry. Run [`login`](/cli/marketplace/login) |
-| `Your marketplace token has expired.` or `... was revoked on the server.` | The stored token is removed, so the next run says not logged in. Log in again |
+| `Your marketplace token has expired.` or `... was revoked on the server.` | The stored token is removed. Log in again |
 | `The token comes from SPLENT_MARKETPLACE_TOKEN, so unset or replace it there.` | The marketplace refused the token in the environment. The CLI never removes that one |
-
-A token from `SPLENT_MARKETPLACE_TOKEN` has no cached identity, since the file describes another token.
-
----
-
-## See also
-
-- [`login`](/cli/marketplace/login) logs in and stores the token.
-- [`logout`](/cli/marketplace/logout) revokes it and removes it.

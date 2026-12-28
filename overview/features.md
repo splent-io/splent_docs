@@ -9,9 +9,15 @@ nav_order: 2
 # Features
 {: .no_toc }
 
-A feature is a versioned Python package that adds one capability to your product. It brings its routes, models, migrations, templates, assets, tests and, when it needs one, its own service such as Redis or Nginx. Products of a line share the same released features.
+## Table of contents
+{: .no_toc .text-delta }
 
-## What it holds
+1. TOC
+{:toc}
+
+---
+
+A feature is a versioned Python package that adds one capability to your product. The products of a line share the same released features.
 
 | Part | Files |
 |---|---|
@@ -19,16 +25,16 @@ A feature is a versioned Python package that adds one capability to your product
 | Code | `models.py`, `services.py`, `routes.py`, `hooks.py` and the rest |
 | Interface | `templates/`, `assets/`, `translations/` |
 | Data | `migrations/`, `seeders.py` |
-| Server | `docker/`, optional, the feature's own containers |
+| Server | `docker/`, optional, the feature's own containers, such as Redis or Nginx |
 
-A feature is **editable** while you work on it (a checkout at the workspace root) and **pinned** in a product that uses a release (a read-only snapshot in the cache). Production only takes pinned features.
+A product lists the feature in its `pyproject.toml` in one of two ways.
 
-## How it relates to the other layers
+| | What it is |
+|---|---|
+| **Editable** | A checkout at the workspace root, while you work on it |
+| **Pinned** | A read-only snapshot of a release, in the cache. Production only takes pinned features |
 
-- **Product line.** The model names the feature and decides what it needs.
-- **Other features.** A feature extends another only through what that one declares, with template hooks, services, signals or a refiner. The contracts say what is allowed, and they are checked before the app starts.
-- **Product.** A product declares the feature in its `pyproject.toml`, editable or at a version.
-- **Framework.** At boot it imports the feature and registers everything it brings.
+A feature extends another only through what that one declares, with template hooks, services, signals or a refiner. The contracts are checked before the app starts.
 
 ## Commands
 

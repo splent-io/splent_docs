@@ -18,9 +18,7 @@ nav_order: 3
 
 ---
 
-## Introduction
-
-A repository holds every database query for one model. Your services call it instead of `db.session`, so each model's queries live in one place, easy to find and to test.
+A repository holds every database query for one model. Your [services](/framework/architecture-layers/services) call it instead of `db.session`.
 
 ```python
 from splent_framework.repositories.BaseRepository import BaseRepository
@@ -38,6 +36,8 @@ That gives you the methods in the [reference](#reference). The `[Note]` tells yo
 
 ## Adding a query
 
+Write each query as a method. `self.model` is the model and `self.session` the shared [`db.session`](/framework/database).
+
 ```python
 from sqlalchemy import select
 
@@ -50,11 +50,11 @@ class NotesRepository(BaseRepository[Note]):
         return self.session.scalars(select(Note).where(Note.slug == slug)).first()
 ```
 
-Write each query as a method. `self.model` is the model and `self.session` the shared `db.session`.
-
 ---
 
 ## Saving several records in one transaction
+
+`create` commits by default. With `commit=False` it only flushes, so `note.id` is ready and nothing is saved until you commit.
 
 ```python
 from splent_framework.db import db
@@ -64,11 +64,11 @@ tags_repository.create(commit=False, note_id=note.id, name="draft")
 db.session.commit()
 ```
 
-`create` commits by default. With `commit=False` it only flushes, so `note.id` is ready and nothing is saved until you commit.
-
 ---
 
 ## Changing how a record is stored
+
+Override a method when the change is about how the model is stored. A business rule belongs in the service.
 
 ```python
 class NotesRepository(BaseRepository[Note]):
@@ -83,8 +83,6 @@ class NotesRepository(BaseRepository[Note]):
             self.session.flush()
         return note
 ```
-
-Override a method when the change is about how the model is stored. A business rule belongs in the [service](/framework/architecture-layers/services).
 
 ---
 
@@ -102,10 +100,3 @@ Override a method when the change is about how the model is stored. A business r
 | `count()` | `int` | How many rows there are |
 
 `get_by_column` and `delete_by_column` take a mapped column, a relationship or a hybrid property. Any other name, such as a method or a typo, raises `ValueError` and touches no row.
-
----
-
-## See also
-
-- [Services](/framework/architecture-layers/services), the layer that calls your repository.
-- [Database](/framework/database), the shared `db` instance.

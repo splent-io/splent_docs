@@ -18,9 +18,7 @@ nav_order: 16
 
 ---
 
-## Introduction
-
-The release commands publish a SPLENT package to the git forge and to PyPI. They share one pipeline, which checks every channel before it changes anything and uploads to PyPI first, since PyPI never takes a version back.
+The release commands publish a SPLENT package to the git forge and to PyPI.
 
 | Command | Releases |
 |---------|----------|
@@ -113,23 +111,25 @@ splent release:framework 1.30.1
   <text x="602" y="283" text-anchor="middle" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">release:resume</text>
   <text x="602" y="301" text-anchor="middle" font-size="12" fill="var(--fg-muted)">when a step here fails</text>
 </svg>
-<figcaption>A refusal before the first change leaves nothing behind. A failure after the upload is finished with release:resume, at the same version.</figcaption>
 </figure>
 
 1. Credentials for every enabled channel.
 2. The [channel gate](#the-channel-gate), a quick first pass.
 3. The build hook, such as a feature's frontend bundle.
 4. [Lint and tests](#pre-release-gate-lint--tests).
-5. The channel gate again, the verdict acted on.
+5. The channel gate again. This verdict decides.
 6. The [version bump](#the-version-bump).
 7. The pre-commit hook, such as a feature's contract.
 8. A local commit. Files untracked before the release stay out.
-9. The upload to PyPI.
+9. The upload to PyPI, which never takes a version back.
 10. The push of the branch and the tag, and the forge release.
 11. The post hook, such as a feature's snapshot or a product's image.
 12. A request to rebuild the marketplace index, which never fails the release.
 
 A refusal before step 6 changes nothing.
+
+The release pushes the branch origin calls its default, usually `main`. Pushes and fetches never prompt and give up after 10 minutes.
+{: #pushes-and-fetches }
 
 ---
 
@@ -145,7 +145,7 @@ The release writes `[project].version` only, never the SPL pin of `[tool.splent.
 ## Checking the channels first
 {: #the-channel-gate }
 
-Before the first change, the gate asks each channel whether it takes this version. Each line says `ready`, `blocked` with the cause, or `SKIPPED`. Doubt counts as blocked, and a refusal changes nothing.
+Before the first change, the gate asks each channel whether it takes this version. Each line says `ready`, `blocked` with the cause, or `SKIPPED`. When it cannot tell, it blocks.
 
 | The gate refuses when | What to do |
 |-----------------------|------------|
@@ -180,12 +180,14 @@ A failure stops the release with nothing changed. `splent lint --fix` fixes the 
 ## Publishing to one channel only
 {: #declaring-channels }
 
+Without this table, a package goes to the forge and PyPI.
+
 ```toml
 [tool.splent.release]
 channels = ["forge"]
 ```
 
-A package that never goes to PyPI declares it once. Without the table it goes to the forge and PyPI. `"github"` is read as `"forge"`, and an unknown key or channel is an error. A product adds `registries` and `mirrors` for its [image](/cli/product/release#image-registries).
+`"github"` is read as `"forge"`, and an unknown key or channel is an error. A product adds `registries` and `mirrors` for its [image](/cli/product/release#image-registries).
 
 For one release only, pass `--no-forge` or `--no-pypi` and confirm. With `--no-forge` the commit and the tag stay local.
 
@@ -199,14 +201,22 @@ For one release only, pass `--no-forge` or `--no-pypi` and confirm. With `--no-f
     splent release:resume splent_feature_notes
 ```
 
-A step that fails after the upload leaves the channels out of step. Run the command it prints, never a new release, which would burn a version number. With `--no-pypi` a failed push publishes nothing.
+A step that fails after the upload to PyPI leaves the channels out of step. Run the command it prints. A new release would burn a version number. With `--no-pypi`, a failed push publishes nothing.
 
 ---
 
 ## Creating new PyPI projects
 {: #pypi-new-project-limits }
 
-New versions are never limited, new projects are. PyPI allows 20 an hour per user, 40 per IP and 10 a day per organization, in a moving window that ignores refused attempts. SPLENT stays 2 below, at 18 an hour, and at 8 a day when `SPLENT_PYPI_ORGANIZATION` is set, counting this machine's creations in `<WORKING_DIR>/.splent/pypi_creations.json` (`~/.splent/` outside a workspace).
+PyPI limits new projects, never new versions. SPLENT stays 2 below its limits, counted in a moving window.
+
+| PyPI allows | SPLENT creates |
+|-------------|----------------|
+| 20 an hour per user | 18 |
+| 10 a day per organization | 8, when `SPLENT_PYPI_ORGANIZATION` is set |
+| 40 an hour per IP | Not counted |
+
+It counts this machine's creations in `<WORKING_DIR>/.splent/pypi_creations.json` (`~/.splent/` outside a workspace).
 
 A wait of up to 65 minutes happens on its own, with a countdown. A longer one stops with nothing changed and says when to come back, unless you pass `--wait`.
 
@@ -215,20 +225,11 @@ A wait of up to 65 minutes happens on its own, with a countdown. A longer one st
   New projects are allowed again at 2026-10-31 18:05:12 UTC, in 2 h 10 min.
 ```
 
-If the upload itself is refused, the release waits once and uploads again. A second refusal stops it with the `release:resume` command, and nothing diverged.
+If PyPI refuses the upload itself, the release waits once and uploads again. A second refusal stops it with the `release:resume` command to run later.
 
 ---
 
-## Advanced
-
-{: .note #pushes-and-fetches }
-> The release pushes the branch origin calls its default, usually `main`. Pushes and fetches never prompt and give up after 10 minutes. After the upload, that is a divergence.
-
----
-
-## Reference
-
-### Environment variables
+## Environment variables
 
 | Variable | Default | Effect |
 |----------|---------|--------|
@@ -236,9 +237,11 @@ If the upload itself is refused, the release waits once and uploads again. A sec
 | `SPLENT_PYPI_CREATE_PER_HOUR` | `20` | PyPI's hourly limit per user |
 | `SPLENT_PYPI_CREATE_PER_DAY_ORG` | `10` | PyPI's daily limit per organization |
 | `SPLENT_PYPI_ORGANIZATION` | unset | The PyPI organization new projects go to |
-| `SPLENT_PYPI_LEDGER` | see above | The ledger's path |
+| `SPLENT_PYPI_LEDGER` | see above | The path of the file with the creations |
 
-### Errors
+---
+
+## Errors
 
 | Message | What to do |
 |---------|------------|

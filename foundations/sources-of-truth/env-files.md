@@ -10,8 +10,6 @@ nav_order: 4
 # Environment files
 {: .no_toc }
 
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -20,20 +18,16 @@ nav_order: 4
 
 ---
 
-## Introduction
-
-Environment files say how your product runs. They carry database hostnames, ports, credentials, the URLs of feature services and runtime flags. The CLI merges them from your product and its features, one file for development and one for each deployment.
+Environment files hold what changes between machines, such as hostnames, ports, credentials and runtime flags. The CLI merges them from templates of your product and its features. You edit the templates, never the generated file.
 
 ```bash
 splent product:env --merge --dev
 ```
 
-This writes `docker/.env`, the file your development containers read. You edit the templates, never the generated file.
+This writes `docker/.env`, the file your development containers read.
 
 {: .warning }
 > Never commit `docker/.env` or `deploy/.env`. Only the `.example` templates go into git.
-
----
 
 ## Which files exist
 {: #file-hierarchy }
@@ -59,7 +53,7 @@ In a feature,
 
 Plain settings and their defaults belong in the feature's `pyproject.toml`. See [Feature settings](/foundations/feature-settings).
 
-Development reads `docker/.env`. Production reads `deploy/.env`, which Compose hands to every container when it starts, so a change takes effect when the container is created again. The production image carries no env file.
+Compose hands `deploy/.env` to every container when it starts, so a change takes effect when the container is created again. The production image carries no env file.
 
 ---
 
@@ -123,7 +117,6 @@ Development reads `docker/.env`. Production reads `deploy/.env`, which Compose h
   <text x="566" y="292" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">deploy/.env</text>
   <text x="566" y="310" font-size="11" fill="var(--fg-muted)">on the host, not in git</text>
 </svg>
-<figcaption>Both commands collect the feature layers with the same function, so the deploy template agrees with development.</figcaption>
 </figure>
 
 Weakest first, four layers take part.
@@ -133,7 +126,7 @@ Weakest first, four layers take part.
 3. Your product's `[tool.splent.config]`.
 4. Your product's own `.env.<env>.example`, which always wins.
 
-Between features, the later one wins within each layer. `product:env --merge --dev` writes `docker/.env`, and `product:build` writes `deploy/.env.example` from each feature's `.env.prod.example` (or `.env.example`). That is how a feature brings `REDIS_URL` or `MAIL_HOST` without your product listing them. The [port offset](/foundations/port-offset) and the [placeholders](/foundations/env-placeholders) are applied on the way.
+Between features, the later one wins within each layer. `product:env --merge --dev` writes `docker/.env`, and `product:build` writes `deploy/.env.example` from each feature's `.env.prod.example` (or `.env.example`). The [port offset](/foundations/port-offset) and the [placeholders](/foundations/env-placeholders) are applied on the way.
 
 ---
 
@@ -152,9 +145,17 @@ SPLENT_TRUSTED_PROXIES=1
 # MAX_CONTENT_LENGTH=64M
 ```
 
-The web port is bound to `127.0.0.1`, so only a proxy on the same host reaches the app, and `SPLENT_TRUSTED_PROXIES=1` trusts that one proxy. Keep `1` with the nginx feature too, since nginx is the only hop the app talks to. Set `0` when nothing is in front. Never set more than the real number of proxies, or a caller can choose the client address the app sees. See [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning).
+The web port is bound to `127.0.0.1`, so only a proxy on the same host reaches the app. `SPLENT_TRUSTED_PROXIES` says how many proxies to trust.
 
-The commented lines are optional. Signing in works over HTTPS and plain HTTP without them, because the cookies follow the request. [`product:sync-template --docker`](/cli/product/sync-template) brings these lines into a product that lacks them.
+| In front of the app | Value |
+|---------------------|-------|
+| One proxy, or the nginx feature | `1` |
+| Nothing | `0` |
+
+{: .warning }
+> Never set more than the real number of proxies, or a caller can choose the client address the app sees. See [Behind a proxy](/cli/product/deploy#the-trusted-proxies-warning).
+
+The commented lines are optional. [`product:sync-template --docker`](/cli/product/sync-template) brings these lines into a product that lacks them.
 
 ---
 
@@ -177,7 +178,7 @@ MARIADB_PASSWORD=
 ## Optional settings in `deploy/.env`
 {: #optional-settings-in-deployenv }
 
-These work fine unset. `product:build`, `product:deploy` and `product:env --merge --prod` append each one the file does not set, commented out with its explanation, so whoever edits `deploy/.env` on the server sees what exists.
+`product:build`, `product:deploy` and `product:env --merge --prod` append each one the file does not set, commented out with its explanation.
 
 ```
 # Optional settings. Uncomment a line to use it.
@@ -198,7 +199,7 @@ These work fine unset. `product:build`, `product:deploy` and `product:env --merg
 
 When your releases publish an image, `product:build` writes `SPLENT_IMAGE` as a live `# user-tunable` line set to the `stable` image.
 
-An optional line you uncomment is yours, and so is any value you change. `product:deploy` records the template it merged in `deploy/.env.base` and merges three ways next time, so your values stay. A `# user-tunable` key you delete is not added back. See [Environment sync strategy](/cli/product/deploy#environment-sync-strategy).
+An optional line you uncomment is yours, and so is any value you change. The next `product:deploy` keeps them. A `# user-tunable` key you delete is not added back. See [Environment sync strategy](/cli/product/deploy#environment-sync-strategy).
 
 ---
 
@@ -209,7 +210,7 @@ An optional line you uncomment is yours, and so is any value you change. `produc
 shell environment  >  <product>/deploy/.env (production only)  >  <product>/docker/.env  >  workspace .env
 ```
 
-An exported variable always wins. While production is deployed (`SPLENT_ENV=prod`, which `product:deploy` writes into `docker/.env`), the CLI loads `deploy/.env` over `docker/.env`, so commands such as `db:seed` use the production values. Edit `deploy/.env` to change what they see.
+While production is deployed (`SPLENT_ENV=prod`, which `product:deploy` writes into `docker/.env`), commands such as `db:seed` use the values of `deploy/.env`. Edit that file to change what they see.
 
 `WORKING_DIR`, `SPLENT_APP` and `SPLENT_HOST_PROJECT_DIR` keep the value they had before the product's files are read.
 
@@ -251,10 +252,3 @@ An exported variable always wins. While production is deployed (`SPLENT_ENV=prod
 | `product:deploy` | `deploy/.env.example`, to write or merge `deploy/.env` |
 | Docker Compose | The env file it is given, `deploy/.env` for the bundle |
 | Startup scripts and health checks | `$MARIADB_*`, `$RUN_DB_SEED` |
-
----
-
-## See also
-
-- [Feature settings](/foundations/feature-settings), where a feature declares its defaults
-- [`product:env`](/cli/product/env), [`product:build`](/cli/product/build) and [`product:deploy`](/cli/product/deploy)

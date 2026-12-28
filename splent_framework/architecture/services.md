@@ -18,9 +18,7 @@ nav_order: 2
 
 ---
 
-## Introduction
-
-A service holds your feature's business rules. It takes data, applies the rules through a repository and returns results, never an HTTP response. Routes, commands, signal handlers and tests all call the same service, so the rules live in one place.
+A service holds your feature's business rules. It takes data, applies the rules through a [repository](/framework/architecture-layers/repositories) and returns results, never an HTTP response. Routes, commands, signal handlers and tests all call the same service.
 
 ```python
 from splent_framework.services.BaseService import BaseService
@@ -35,11 +33,7 @@ class NotesService(BaseService):
         return self.repository.get_by_column("user_id", user_id)
 ```
 
----
-
 ## Using the methods you get
-
-`BaseService` hands these to its repository.
 
 | Method | What it does |
 |--------|--------------|
@@ -50,7 +44,7 @@ class NotesService(BaseService):
 | `delete(id)` | Deletes and commits. `False` when the id does not exist |
 | `count()` | How many records there are |
 
-Anything else your service needs goes through `self.repository`, which also gives you `get_by_column` and `delete_by_column`. See [Repositories](/framework/architecture-layers/repositories).
+Anything else goes through `self.repository`, which also gives you `get_by_column` and `delete_by_column`.
 
 ---
 
@@ -74,13 +68,13 @@ class NotesService(BaseService):
         return note
 ```
 
-The rule holds whoever calls it. On a broken rule the service raises `ValueError` with a message, and the route decides whether to flash it, return JSON or log it.
-
-A service never returns `redirect(...)` or a template. A signal handler or a command has no request to answer, so data is the only answer every caller can use.
+On a broken rule the service raises `ValueError` with a message, and the route decides whether to flash it, return JSON or log it. A service never returns `redirect(...)` or a template, since a command or a signal handler has no request to answer.
 
 ---
 
 ## Answering a form from a route
+
+These helpers are HTTP, so use them in the [route](/framework/architecture-layers/blueprints), never in the service.
 
 ```python
 from splent_framework.utils.form_helpers import form_error, form_success
@@ -99,8 +93,6 @@ def edit(note_id):
     return render_template("notes/edit.html", form=form, note=note)
 ```
 
-These helpers are HTTP, so they live in the route, never in the service.
-
 | Helper | What it does |
 |--------|--------------|
 | `form_success(endpoint, message, category="success", **url_kwargs)` | Flashes `message` and redirects to `url_for(endpoint, **url_kwargs)` |
@@ -112,7 +104,7 @@ These helpers are HTTP, so they live in the route, never in the service.
 ## Registering a service
 {: #service-locator }
 
-Register your services in `init_feature`, so other features find them, and refine them, by name.
+Register your services in `init_feature`, so other features find them by name.
 
 ```python
 from splent_framework.services.service_locator import register_service
@@ -130,7 +122,9 @@ from splent_framework.services.service_locator import service_proxy
 notes_service = service_proxy("NotesService")
 ```
 
-### Replacing another feature's service
+---
+
+## Replacing another feature's service
 
 ```python
 from splent_framework.refinement import refine_service
@@ -144,11 +138,3 @@ A refinement feature declares the service in `[tool.splent.refinement.overrides]
 
 {: .warning }
 > `register_service` under another feature's name replaces its service with no check. Use `refine_service`.
-
----
-
-## See also
-
-- [Repositories](/framework/architecture-layers/repositories), the layer your service calls.
-- [Blueprints](/framework/architecture-layers/blueprints), the layer that calls your service.
-- [Extensibility](/foundations/extensibility), for refining another feature's service.

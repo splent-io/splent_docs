@@ -10,9 +10,7 @@ nav_order: 13
 # spl:outdated
 {: .no_toc }
 
-## Introduction
-
-`spl:outdated` tells you which products derive from an older model than one that exists. A pin by DOI keeps a build reproducible, so a product stays on its version until you move it. This command says when it has fallen behind.
+`spl:outdated` lists the products pinned to an older model than one that exists. Move a product forward with [`spl:pin`](/cli/spl/pin).
 
 ```bash
 splent spl:outdated
@@ -29,29 +27,18 @@ splent spl:outdated
   Only this workspace was consulted. Add --remote to ask UVLHub.
 ```
 
-Move a product forward with [`spl:pin`](/cli/spl/pin).
+| Command | Compares each pin with |
+|---------|------------------------|
+| `splent spl:outdated` | The model this workspace holds, the working copy or else the newest cache entry. No network |
+| `splent spl:outdated --remote` | Also the newest version on UVLHub, found through the concept DOI of the product's pin, or else of the workspace model |
 
----
-
-## Comparing with what your workspace holds
-
-Without options it needs no network. It compares each product's pin with the model this workspace holds, the working copy or else the newest cache entry. That is what changes after you publish from here.
-
-Another product's pin is never the reference, and neither is the pin the CLI ships.
-
----
-
-## Asking UVLHub whether the line moved on
-
-```bash
-splent spl:outdated --remote
-```
+With `--remote`, a product that fell behind reads like this.
 
 ```
   my_product               pins 3, the line is on 5
 ```
 
-`--remote` asks UVLHub for the newest version of each line, through the concept DOI the product's pin records. Without one, the workspace model's concept DOI is used.
+It runs in detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
 
 ---
 
@@ -67,25 +54,4 @@ A product is behind only when the version labels prove it (`2` < `3` < `10`, or 
 | `pins <v>, UVLHub did not say what the newest version is` | `--remote`, and UVLHub's answer did not name the newest version |
 | `no DOI recorded, run splent spl:pin` | The product names the line but pins no DOI |
 
-An unreachable UVLHub, or an answer other than 200, fails the command rather than reading as nothing changed.
-
----
-
-## Reference
-
-| Option | Description |
-|--------|-------------|
-| `--remote` | Also ask UVLHub whether the line has moved on |
-
----
-
-## Requirements
-
-- Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
-
----
-
-## See also
-
-- [`spl:pin`](/cli/spl/pin) moves a product onto a newer model.
-- [`spl:publish`](/cli/spl/publish) creates the newer version.
+An unreachable UVLHub, or an answer other than 200, fails the command.

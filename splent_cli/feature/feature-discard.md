@@ -10,9 +10,18 @@ nav_order: 10
 # feature:discard
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:discard` deletes the editable copy of a feature, the working copy at `<workspace>/<feature>/`. The pinned snapshots in `.splent_cache` stay. Use it when you are done developing a feature locally.
+1. TOC
+{:toc}
+
+---
+
+`feature:discard` deletes the editable copy of a feature, `<workspace>/<feature>/`. The pinned snapshots in `.splent_cache` stay.
+
+{: .warning }
+> Commits you have not pushed are lost with the copy. Check with `splent feature:git notes status` first.
 
 ```bash
 splent feature:discard notes
@@ -26,9 +35,6 @@ splent feature:discard notes
 🎯 All versioned snapshots preserved.
 ```
 
-{: .warning }
-> Commits you have not pushed are lost with the copy. Check with `splent feature:git notes status` first.
-
 ---
 
 ## When a product still uses it
@@ -39,7 +45,7 @@ splent feature:discard notes
 Do you want to continue and break these products? [y/N]:
 ```
 
-A product that declares the feature without a version runs this copy. You are asked before it goes, and the default answer keeps it. Pin a release in that product first with [`feature:attach`](/cli/feature/attach), or remove the feature with [`feature:remove`](/cli/feature/remove).
+Those products run this copy. Answer no, then pin a release in them with [`feature:attach`](/cli/feature/attach) or take the feature out with [`feature:remove`](/cli/feature/remove).
 
 ---
 
@@ -50,7 +56,7 @@ A product that declares the feature without a version runs this copy. You are as
 | `FEATURE_NAME` | The feature, with or without the `splent_feature_` prefix |
 | `--namespace` | Its namespace. Defaults to `SPLENT_DEFAULT_NAMESPACE`, then `splent_io` |
 
-It needs a selected product (`SPLENT_APP`). With no editable copy, it says there is nothing to discard. Answering no exits 1 and removes nothing.
+It needs a selected product (`SPLENT_APP`). Answering no exits 1 and removes nothing.
 
 ---
 

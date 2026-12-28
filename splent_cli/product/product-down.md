@@ -10,9 +10,15 @@ nav_order: 2
 # product:down
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`product:down` stops your product and the stacks of its features. Without a flag it stops production when production is running, and development otherwise.
+1. TOC
+{:toc}
+
+---
+
+`product:down` stops your product and the stacks of its features. Other products' containers are never touched.
 
 ```bash
 splent product:down
@@ -24,20 +30,11 @@ splent product:down
 🛑 Development environment stopped.
 ```
 
-Only this product's stacks are stopped, so another product's containers are never touched.
-
----
-
-## Stopping one environment
-
-```bash
-splent product:down --dev
-splent product:down --prod
-```
-
-`--dev` stops the project `<product>_dev` and every feature stack of `features` plus `features_dev`.
-
-`--prod` stops the deployment [`product:deploy`](/cli/product/deploy) started from `deploy/` (project `<product>_deploy`), and the stacks `product:up --prod` started (`<product>_prod` and its feature stacks).
+| Command | Stops |
+|---------|-------|
+| `splent product:down` | Production when it is running, development otherwise |
+| `splent product:down --dev` | `<product>_dev` and the stacks of `features` and `features_dev` |
+| `splent product:down --prod` | The deployment of [`product:deploy`](/cli/product/deploy) (`<product>_deploy`), and what `product:up --prod` started (`<product>_prod` and its feature stacks) |
 
 ---
 
@@ -47,28 +44,24 @@ splent product:down --prod
 splent product:down --prod --v
 ```
 
-`--v` also removes the volumes of the product and its features, after one question that names the projects. It is spelled with two dashes.
-
 ```
 Remove the volumes of the PRODUCTION deployment my_first_app_deploy and my_first_app_prod (database, uploads)?
 ```
 
+`--v`, with two dashes, also removes the volumes of the product and its features, after that question.
+
 {: .warning }
-> This deletes the database and the uploads. Without a flag, `--v` applies to production when production is running, and the command says so first.
+> This deletes the database and the uploads. Without `--dev` or `--prod`, `--v` applies to production when production is running, and the command says so first.
 
 ---
 
 ## Reference
 
-### Options
-
 | Option | Description |
 |--------|-------------|
 | `--dev` | Stop development |
-| `--prod` | Stop production, the deployment and the stacks `product:up --prod` started |
+| `--prod` | Stop production |
 | `--v` | Also remove the volumes, after a confirmation |
-
-### Errors
 
 | Message | Meaning |
 |---------|---------|
@@ -76,9 +69,4 @@ Remove the volumes of the PRODUCTION deployment my_first_app_deploy and my_first
 | `No production stack found for <product>: ...` | Neither `deploy/docker-compose.yml` nor `docker/docker-compose.prod.yml` exists. Nothing is stopped |
 | `⚠️ pyproject.toml not found.` | Only the product's own stack is stopped |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- Docker running, checked before anything stops.
+It needs a selected product (`SPLENT_APP`) and Docker running.

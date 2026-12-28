@@ -10,9 +10,15 @@ nav_order: 2
 # check:pypi
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`check:pypi` checks the PyPI credentials in your workspace `.env`. It sends the same probe the [release gate](/cli/release#the-channel-gate) sends, so the two never disagree, and it publishes nothing. Run it before a release.
+1. TOC
+{:toc}
+
+---
+
+`check:pypi` checks the PyPI credentials in your workspace `.env`, with the same probe as the [release gate](/cli/release#the-channel-gate). It publishes nothing.
 
 ```bash
 splent check:pypi
@@ -31,17 +37,7 @@ Contacting PyPI API...
 PyPI credentials OK (PyPI).
 ```
 
-A `400` is the expected refusal of an upload with no file, so it means the credentials work. [`splent doctor`](/cli/doctor) runs it in its Credentials section.
-
----
-
-## Checking TestPyPI
-
-```bash
-splent check:pypi --test
-```
-
-The same probe goes to TestPyPI instead of PyPI.
+`splent check:pypi --test` checks against TestPyPI. [`splent doctor`](/cli/doctor) runs the check in its Credentials section.
 
 ---
 
@@ -49,14 +45,14 @@ The same probe goes to TestPyPI instead of PyPI.
 
 | Answer | Meaning |
 |--------|---------|
-| `200` or `400` | The credentials are valid |
+| `200` or `400` | The credentials are valid. `400` is the expected refusal of an empty upload |
 | `401` or `403` | The credentials are invalid or expired. Create a new token |
-| `429` | PyPI is rate limiting the account. The credentials are not the problem, and uploads fail until the limit clears |
+| `429` | PyPI is rate limiting the account. Uploads fail until the limit clears |
 | Anything else, another `2xx` included | No verdict. The command fails, as a release would |
 
 Every failure exits 1. A username of `__token__` with a password that does not start with `pypi-` is a warning.
 
-It names no project, so it cannot see the [limit on creating new projects](/cli/release#pypi-new-project-limits).
+It cannot see the [limit on creating new projects](/cli/release#pypi-new-project-limits).
 
 ---
 

@@ -10,9 +10,7 @@ nav_order: 4
 # make cli
 {: .no_toc }
 
-## Introduction
-
-`make cli` enters the running CLI container. It is your day-to-day shortcut once the container is built.
+`make cli` enters the CLI container.
 
 ```bash
 make cli
@@ -30,29 +28,18 @@ make cli
 (detached) /workspace$
 ```
 
-You land at the `(detached)` or `(product)` prompt, ready to run `splent` commands.
+Before entering it runs the host [pre-flight](/cli/manage/preflight) and checks the container.
 
----
+| Container | Result |
+|-----------|--------|
+| Stopped | It is started |
+| Missing | Fails with `Build and start it with: make setup` |
+| Bound to another workspace | Warns and names [`make docker-up`](/cli/manage/docker-up) |
 
-## What it runs
-
-1. The full host pre-flight, plus the container. A stopped container is started. A missing one fails with `Build and start it with: make setup`. A container bound to another workspace warns and names `make docker-up`.
-2. A shell in the container as the `splent` user, with its `.bashrc`, your UID and GID and the Docker socket's group.
+The shell runs as the `splent` user, with your UID and GID and the Docker socket's group.
 
 ---
 
 ## `make cli` vs `make cli-enter`
 
-Both enter the container the same way. They differ only in how much the pre-flight prints.
-
-| Target | Pre-flight | Used by |
-|--------|-----------|---------|
-| `make cli` | Full output | You, day to day |
-| `make cli-enter` | Quiet, only problems | The end of `make setup` and `make setup-rebuild`, right after a full pre-flight |
-
----
-
-## See also
-
-- [`make setup`](/cli/manage/setup) builds the container, then enters it.
-- [`make docker-up`](/cli/manage/docker-up) starts it without entering.
+`make cli-enter` does the same with a quiet pre-flight that prints only problems. [`make setup`](/cli/manage/setup) and `make setup-rebuild` end with it.

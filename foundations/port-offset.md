@@ -9,24 +9,21 @@ nav_order: 7
 # Port offset
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Every product shifts the host ports of its features by an amount derived from its name, so several products run on one machine without collisions. The shift is the same on every run, so your ports never move.
+Every product shifts the host ports of its features by an amount derived from its name, so several products run on one machine without collisions. The shift is the same on every run.
 
 ```
   ports    adjusted 4 feature port(s) (+591)
 ```
 
-That is `product:env --merge` in `my_first_app`, whose offset is 591.
+That is [`product:env --merge`](/cli/product/env) in `my_first_app`, whose offset is 591.
 
 ---
 
@@ -59,14 +56,13 @@ That is `product:env --merge` in `my_first_app`, whose offset is 591.
   <text x="496" y="138" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">my_shop</text>
   <text x="496" y="172" font-size="14" fill="var(--fg)">6380 + 702 = <tspan font-weight="700" fill="var(--fg-strong)">7082</tspan></text>
 </svg>
-<figcaption>Both products run Redis at once, each on its own host port. A port the product sets itself is used as written.</figcaption>
 </figure>
 
 ```python
 offset = crc32(product_name.encode("utf-8")) % 1000
 ```
 
-`product:env --merge` and `product:build` add the offset to every feature port, a numeric variable whose name ends in `_HOST_PORT` or contains `_PORT_ONE` or `_PORT_TWO`. A port your product sets itself, in its env file or its `[tool.splent.config]`, is used as written. The features' own files and your product's ports, such as the web server's, are never touched.
+`product:env --merge` and [`product:build`](/cli/product/build) add the offset to every feature port, a numeric variable whose name ends in `_HOST_PORT` or contains `_PORT_ONE` or `_PORT_TWO`.
 
 | Server | Variable | Base port | In `my_first_app` |
 |--------|----------|-----------|-------------------|
@@ -74,6 +70,8 @@ offset = crc32(product_name.encode("utf-8")) % 1000
 | A database UI | `DBUI_HOST_PORT` | 8081 | 8672 |
 | A mail catcher, SMTP | `MAILCATCHER_SMTP_HOST_PORT` | 1025 | 1616 |
 | A mail catcher, web UI | `MAILCATCHER_UI_HOST_PORT` | 8025 | 8616 |
+
+A port your product sets itself, in its env file or its `[tool.splent.config]`, is used as written. The features' own files and your product's ports, such as the web server's, are never touched.
 
 ---
 
@@ -92,9 +90,3 @@ ports:
 ```
 
 [Features that run a server](/foundations/feature-docker-services) has the rest of the rules.
-
----
-
-## See also
-
-- [`product:env --merge`](/cli/product/env) and [`product:build`](/cli/product/build), which apply the offset

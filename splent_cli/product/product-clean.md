@@ -10,9 +10,18 @@ nav_order: 10
 # product:clean
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`product:clean` resets your product completely. It stops its containers, deletes their volumes, the database included, and empties the protected uploads and the log. Use it when the environment has drifted, or when a change needs a fresh database.
+1. TOC
+{:toc}
+
+---
+
+`product:clean` stops your product's containers and deletes their volumes, the database included. It also empties the protected uploads and the application log.
+
+{: .warning }
+> This is irreversible. Every Docker volume of the product and its features is deleted.
 
 ```bash
 splent product:clean
@@ -38,28 +47,19 @@ Continue? [y/N]: y
 ✅ sample_splent_app (dev) fully cleaned. Run 'splent product:derive --dev' to start fresh.
 ```
 
-{: .warning }
-> This is irreversible. Every Docker volume of the product and its features is deleted.
+The next start creates the database again and applies the migrations.
 
 ---
 
 ## What it cleans
 
-1. It runs `docker compose down -v` for the product and every feature of the environment that has a compose file. A sibling product running the same feature keeps its volumes.
-2. It runs [`clear:uploads --yes`](/cli/clear/uploads), which empties `PROTECTED_UPLOADS_DIR`.
-3. It runs [`clear:log`](/cli/clear/log), which truncates the application log.
+| Step | Command |
+|------|---------|
+| Containers and volumes of the product and its features | `docker compose down -v` |
+| The uploads in `PROTECTED_UPLOADS_DIR` | [`clear:uploads --yes`](/cli/clear/uploads) |
+| The application log | [`clear:log`](/cli/clear/log) |
 
-The next start creates the database again and applies the migrations. When a step fails, the command warns, runs the next one, and ends with `<product> (<env>) was not fully cleaned; see the warnings above.` and exit 1.
-
----
-
-## Cleaning without a prompt
-
-```bash
-splent product:clean --yes
-```
-
-Use `--yes` only in a pipeline where wiping the data is the intent.
+A sibling product running the same feature keeps its volumes. When a step fails, the command goes on with the next one, ends with `<product> (<env>) was not fully cleaned; see the warnings above.` and exits 1.
 
 ---
 
@@ -69,15 +69,13 @@ Use `--yes` only in a pipeline where wiping the data is the intent.
 splent product:clean --prod
 ```
 
-This cleans the stack `product:up --prod` started, `<product>_prod`. The production web container is down by the time uploads are cleared, so nothing is deleted from the CLI container (see [Where it runs](/cli/clear/uploads#where-it-runs)).
+This cleans `<product>_prod`, the stack `product:up --prod` started. The uploads step deletes nothing here, because the web container is already down (see [Where it runs](/cli/clear/uploads#where-it-runs)).
 
-A deployment started with [`product:deploy`](/cli/product/deploy) runs as `<product>_deploy` and is not touched. Stop it, volumes included, with `splent product:down --prod --v`.
+A deployment started with [`product:deploy`](/cli/product/deploy) is not touched. Remove it and its volumes with `splent product:down --prod --v`.
 
 ---
 
 ## Reference
-
-### Options
 
 | Option | Description |
 |--------|-------------|
@@ -85,19 +83,6 @@ A deployment started with [`product:deploy`](/cli/product/deploy) runs as `<prod
 | `--prod` | Use the production compose files |
 | `--yes` | Do not ask for confirmation |
 
-Without `--dev` or `--prod`, it uses `SPLENT_ENV`, and `dev` when that is unset.
+Without `--dev` or `--prod`, it uses `SPLENT_ENV`, and `dev` when that is unset. It needs a selected product (`SPLENT_APP`) and Docker running.
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- Docker running.
-
----
-
-## See also
-
-- [`product:derive --dev`](/cli/product/derive) brings the product back.
-- [`db:reset`](/cli/database/reset) resets only the database.
-- [`product:down`](/cli/product/down) stops the containers and keeps the volumes.
+To reset only the database, use [`db:reset`](/cli/database/reset). To stop the containers and keep the volumes, use [`product:down`](/cli/product/down).

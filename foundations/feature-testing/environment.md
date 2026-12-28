@@ -6,35 +6,33 @@ grand_parent: Foundations
 permalink: /foundations/feature-testing/environment
 nav_order: 1
 ---
+
 # Test environment
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Tests run inside your product's web container, against a database of their own, and never against production. `feature:test` takes care of all of it.
+Tests run inside your product's web container, against a database of their own, and never against production.
 
 ```bash
 splent product:up --dev
 splent feature:test
 ```
 
-Run from the CLI container, `feature:test` re-runs itself in `<product>_web`, where the features and pytest are installed, and stops if that container is not running.
+Run from the CLI container, `feature:test` re-runs itself in `<product>_web`, and stops if that container is not running.
 
 ---
 
 ## How the test app is built
 {: #how-it-works }
 
-The fixtures call `create_app("testing")`, which loads `TestingConfig`.
+The [fixtures](/foundations/feature-testing/fixtures) call `create_app("testing")`, which loads `TestingConfig`.
 
 ```python
 class TestingConfig(Config):
@@ -80,7 +78,7 @@ Tests refuse to run when `SPLENT_ENV=prod` is set in the tests' environment, in 
 | `MARIADB_TEST_HOSTNAME` | `MARIADB_HOSTNAME` | The tests' own server, when the product has one |
 | `MARIADB_TEST_DATABASE` | `default_test_db` | The test database |
 
-A product made with `product:create` has a database server for its tests alone, `<product>_db_test` in its development compose. It keeps its data in memory and does not wait for the disk on every commit, which development's server must: the test workers reset tables between tests all the time, and on a shared server with durable commits a suite spent most of its time waiting for the disk. A product made before it has the server once its `docker/docker-compose.dev.yml` declares it and its `.env` names it in `MARIADB_TEST_HOSTNAME`; without that, the tests use development's server as before.
+A product made with `product:create` has a database server for its tests alone, `<product>_db_test` in its development compose. It keeps its data in memory, so tests run much faster. An older product gets it once its `docker/docker-compose.dev.yml` declares it and its `.env` names it in `MARIADB_TEST_HOSTNAME`. Without that, the tests use development's server.
 
 ### Parallel runs
 {: #parallel-runs }
@@ -103,9 +101,3 @@ Worker 1 uses `MARIADB_TEST_DATABASE`, worker `k` uses `<that name>_k`. See [Run
 | `SPLENT_LOCUSTFILES` | Unset | Comma-separated globs that replace locustfile discovery |
 
 See [E2E (Selenium)](/cli/testing/selenium) and [`product:locust`](/cli/product/locust).
-
----
-
-## See also
-
-- [Fixtures](/foundations/feature-testing/fixtures), the fixtures that build the app and reset the database

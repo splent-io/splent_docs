@@ -10,8 +10,6 @@ nav_order: 3
 # Feature state (splent.manifest.json)
 {: .no_toc }
 
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -20,15 +18,14 @@ nav_order: 3
 
 ---
 
-## Introduction
-
-`<product>/splent.manifest.json` records where each feature of your product stands. `pyproject.toml` says which features you have, the UVL says the combination is valid, and the manifest says whether each one is installed, migrated and active.
+`<product>/splent.manifest.json` records whether each feature of your product is installed, migrated and active. The CLI and the app keep it for you, so never edit it. Read it with [`feature:status`](/cli/feature/status), whose output is in [Manifest](/foundations/feature-lifecycle/manifest).
 
 ```bash
 splent feature:status
 ```
 
-The CLI and the app keep the file for you. You read it, you never edit it.
+{: .note }
+> The manifest never decides what loads. Every feature declared in `pyproject.toml` loads, whatever its recorded state.
 
 ---
 
@@ -72,22 +69,4 @@ The CLI and the app keep the file for you. You read it, you never edit it.
 | `db:upgrade`, `db:reset` | Advance to `migrated` |
 | The app's start | Advances to `active` each feature at `migrated` or later, and each feature without migrations, once all have loaded. A failed start writes nothing |
 
-The app updates the manifest only when the CLI is installed next to it.
-
----
-
-## Who reads it
-
-[`feature:status`](/cli/feature/status) shows each feature's progress, and `--json` prints the raw manifest. `doctor` cross-checks it against `pyproject.toml`. The framework reads each state only to advance it.
-
-{: .note }
-> The manifest never decides what loads. Every feature declared in `pyproject.toml` loads, whatever its recorded state.
-
-[Manifest](/foundations/feature-lifecycle/manifest) shows the output of `feature:status` and how `product:resolve` cleans stale entries.
-
----
-
-## See also
-
-- [Feature lifecycle](/foundations/feature-lifecycle), the states and what moves a feature between them
-- [pyproject.toml](/foundations/sources-of-truth/pyproject), which features are included
+The app updates the manifest only when the CLI is installed next to it. `doctor` cross-checks it against `pyproject.toml`.

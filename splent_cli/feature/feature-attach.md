@@ -10,9 +10,15 @@ nav_order: 6
 # feature:attach
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:attach` pins a released version of a feature in the selected product and installs it in the running app. Use it to adopt a release, or to move a pin to a newer one.
+1. TOC
+{:toc}
+
+---
+
+`feature:attach` pins a released version of a feature in the selected product and installs it in the running app. If the release is not in the cache, it is cloned first.
 
 ```bash
 splent feature:attach splent-io/splent_feature_notes v1.2.0
@@ -69,10 +75,10 @@ splent feature:attach splent-io/splent_feature_notes v1.2.0
   <text x="665" y="180" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">pip install -e</text>
   <text x="665" y="202" text-anchor="middle" font-size="12" fill="var(--fg-muted)">then Flask reloads</text>
 </svg>
-<figcaption>The product links to a read-only snapshot of the release in the cache, fetched from the forge the first time.</figcaption>
+<figcaption>The product links to a read-only copy of the release in the cache.</figcaption>
 </figure>
 
-A release missing from the cache is cloned from its tag first. The app reloads with no `product:derive`. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
+Flask reloads by itself, with no `product:derive`. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
 
 ---
 
@@ -82,66 +88,59 @@ A release missing from the cache is cloned from its tag first. The app reloads w
 splent feature:attach splent-io/splent_feature_notes v1.3.0
 ```
 
-The new version takes the old one's place in the same list, next to the same comment. The old symlink and manifest entry go.
-
 ```
   replacing splent-io/splent_feature_notes@v1.2.0 in features
   notes@v1.3.0 attached
 ```
 
----
+The new version takes the old one's place in the list. The old symlink and manifest entry are removed.
 
-## Attaching for one environment
-
-```bash
-splent feature:attach splent-io/splent_feature_notes v1.2.0 --dev
-```
-
-`--dev` declares it in `features_dev` and `--prod` in `features_prod`. Without either, the `env` of the release's contract decides, and a feature already declared keeps its lists.
+{: .note }
+> If the product has a deploy bundle, it is written again for the new pin. See [After a pin changes](/cli/product/build#after-a-pin-changes).
 
 ---
 
-## Attaching a release with a PyPI name of its own
+## Which list it goes to
 
-A release published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own) keeps its import name in the pin. Its PyPI name goes to `[tool.splent.distributions]`, so the production image knows what to install. [`feature:detach`](/cli/feature/detach) drops it again.
+| You pass | It is declared in |
+|----------|-------------------|
+| `--dev` | `features_dev` |
+| `--prod` | `features_prod` |
+| Neither | The list of the `env` in the release's contract. With no `env`, the lists it is already in, or `features` if it is new |
+
+---
+
+## A release with a PyPI name of its own
+
+If the release was published under a [PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own), the pin keeps the import name and the PyPI name is recorded for the production image. [`feature:detach`](/cli/feature/detach) removes it.
 
 ```toml
 [tool.splent.distributions]
 splent_feature_notes = "splent-feature-notes-alice"
 ```
 
-{: .note }
-> A product with a deploy bundle gets it written again for the new pin. See [After a pin changes](/cli/product/build#after-a-pin-changes).
-
 ---
 
 ## Reference
+
+It needs a selected product (`SPLENT_APP`), and the version in `.splent_cache` or tagged on the forge.
 
 | Argument or option | Description |
 |--------------------|-------------|
 | `FEATURE_IDENTIFIER` | `<namespace>/<feature>`, or `<feature>` for `splent-io` |
 | `VERSION` | The release tag, such as `v1.2.0` |
-| `--dev` | Declare it in `features_dev` |
-| `--prod` | Declare it in `features_prod` |
+| `--dev`, `--prod` | See [Which list it goes to](#which-list-it-goes-to) |
 
 | Message | Exit | What to do |
 |---------|------|------------|
 | `<feature> has no version <version> on the forge` | 1 | Run `splent feature:versions <feature>` |
-| `<short>@<version> already in <list>.` | 0 | Nothing to do |
 | `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
 | `web container ... is not running; skipping hot reinstall.` | 0 | Start the product with `product:up` |
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- The version in `.splent_cache`, or tagged on the forge.
 
 ---
 
 ## See also
 
 - [`feature:add`](/cli/feature/add) adds the editable copy instead.
-- [`feature:detach`](/cli/feature/detach) undoes this command.
+- [`feature:detach`](/cli/feature/detach) unpins the version.
 - [`feature:versions`](/cli/feature/versions) lists the releases you can attach.

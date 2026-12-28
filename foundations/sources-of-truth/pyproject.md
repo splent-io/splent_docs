@@ -10,8 +10,6 @@ nav_order: 1
 # pyproject.toml
 {: .no_toc }
 
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -20,9 +18,7 @@ nav_order: 1
 
 ---
 
-## Introduction
-
-Your product's `pyproject.toml` says which features it runs, at which versions, which SPL model it follows and what its production image installs. A feature's `pyproject.toml` carries its contract, what it provides and requires. There is no other file for any of this.
+Your product's `pyproject.toml` says which features it runs, at which versions, which SPL model it follows and what its production image installs. A feature's `pyproject.toml` carries its contract, what it provides and requires.
 
 ```toml
 [tool.splent]
@@ -34,8 +30,6 @@ features = [
 ```
 
 This product follows the line `my_spl` and runs two features, one pinned and one editable.
-
----
 
 ## What a product's file holds
 {: #in-a-product }
@@ -95,7 +89,6 @@ This product follows the line `my_spl` and runs two features, one pinned and one
   <rect x="420" y="318" width="320" height="46" rx="8" fill="var(--brand-soft)" stroke="var(--brand)" stroke-opacity="0.4"/>
   <text x="436" y="346" font-size="12" fill="var(--fg)">product:env --merge, product:build</text>
 </svg>
-<figcaption>Each table has its readers. The feature lists are the ones almost every command reads.</figcaption>
 </figure>
 
 ```toml
@@ -144,14 +137,14 @@ Every feature you list must belong to the SPL that `spl` names. [`product:valida
 | `features_dev` | With `SPLENT_ENV=dev` | Debug panels, fake data, mail catchers |
 | `features_prod` | With `SPLENT_ENV=prod` | Monitoring, caching, analytics |
 
-Development runs `features + features_dev`, and production runs `features + features_prod`. An entry with `@<tag>` is pinned and one without is editable. See [Editable and pinned features](/foundations/editable-and-pinned).
+An entry with `@<tag>` is pinned and one without is editable. See [Editable and pinned features](/foundations/editable-and-pinned).
 
-A feature is the same whatever the spelling of its org (`splent-io`, `splent_io` and `splent.io` are one org), and an entry without an org is `splent-io`. Declaring the same feature twice with different versions, or once pinned and once editable, is an error.
+`splent-io`, `splent_io` and `splent.io` are one org, and an entry without an org is `splent-io`. Declaring the same feature twice with different versions, or once pinned and once editable, is an error.
 
 ### Pinning the SPL model
 {: #the-spl-model-pin }
 
-`[tool.splent.spl_model]` turns the name in `spl` into a download, so any clone fetches the model from UVLHub with nothing else. Write it with [`spl:pin`](/cli/spl/pin), not by hand.
+`[tool.splent.spl_model]` says where to download the model that `spl` names. Write it with [`spl:pin`](/cli/spl/pin), not by hand.
 
 | Key | Meaning |
 |-----|---------|
@@ -200,7 +193,7 @@ env = ["MIGRATION_V2_TEST_*"]
 override-dependencies = ["python-sat==1.9.dev21"]
 ```
 
-Your product's overrides join those of its features, and win over them for the same package. When two features override one package differently, [`product:build`](/cli/product/build#dockerrequirementsoverrides) stops and names both, and an entry here settles it. See [Overriding a dependency's pin](#feature-overrides).
+Your product's overrides join those of its [features](#feature-overrides), and win over them for the same package. When two features override one package differently, [`product:build`](/cli/product/build#dockerrequirementsoverrides) stops and names both, and an entry here settles it.
 
 ---
 
@@ -209,12 +202,11 @@ Your product's overrides join those of its features, and win over them for the s
 
 [`feature:add`](/cli/feature/add), [`feature:attach`](/cli/feature/attach), [`feature:detach`](/cli/feature/detach), [`feature:remove`](/cli/feature/remove), [`feature:pin`](/cli/feature/pin), [`feature:unlock`](/cli/feature/unlock), [`feature:rename`](/cli/feature/rename), [`product:configure`](/cli/product/configure) and [`product:missing --add`](/cli/product/missing) write your product's `pyproject.toml`. [`feature:upgrade`](/cli/feature/upgrade) writes its pins, and [`product:build`](/cli/product/build) writes `[tool.splent.runtime]`.
 
-None of them rewrites the file. Each edits only the entries it changes. Comments, blank lines, key order and quote style stay as they were, so the comments that document your settings survive any number of commands.
+Each edits only the entries it changes. Comments, blank lines, key order and quote style stay as they were, and so do Windows line endings.
 
-- A changed entry is rewritten between its quotes, so a comment after it stays.
+- A changed entry keeps the comment after it.
 - A new entry goes on its own line after the one before it, with the same indentation.
 - A removed entry takes its line with it, comment included.
-- Windows line endings stay.
 
 When an edit cannot be made exactly, for instance with dotted keys (`splent.features = [...]` under `[tool]`), the command writes nothing, prints `<path> was left as it was, because <reason>` and exits 1. `feature:rename` is the exception. It warns, renames the feature anyway and leaves the entry for you.
 
@@ -223,7 +215,7 @@ When an edit cannot be made exactly, for instance with dotted keys (`splent.feat
 ## What a feature's file holds
 {: #in-a-feature }
 
-A feature is a Python package with its own `pyproject.toml`. Besides the package metadata, it holds the feature contract.
+The package metadata and the feature contract.
 
 ```toml
 [project]
@@ -252,7 +244,7 @@ templates = ["notes/index.html"]
 ### The feature contract
 {: #the-feature-contract }
 
-[`feature:contract --write`](/cli/feature/contract) generates the contract from the source, and [`feature:release`](/cli/feature/release) refreshes it, so you never maintain it by hand. [Feature contract](/foundations/feature-anatomy/contract) explains each field and what it is inferred from.
+[`feature:contract --write`](/cli/feature/contract) generates the contract from the source, and [`feature:release`](/cli/feature/release) refreshes it. [Feature contract](/foundations/feature-anatomy/contract) explains each field.
 
 A feature that belongs in one environment says so with `env = "dev"` or `env = "prod"` in `[tool.splent.contract]`. `feature:install`, `feature:add`, `feature:attach` and `product:configure` then place it in the right list.
 
@@ -264,14 +256,14 @@ A refiner declares what it refines in `[tool.splent.refinement]`. See [Refinemen
 ### Overriding a dependency's pin
 {: #feature-overrides }
 
-Some packages pin a dependency tighter than they need. `flamapy-sat` asks for `python-sat~=0.1.7`, a release with no wheel for current Pythons, so every install compiled it for two minutes. Override it in the feature.
+Some packages pin a dependency tighter than they need. `flamapy-sat` asks for `python-sat~=0.1.7`, a release with no wheel for current Pythons, so every install compiles it. Override it in the feature.
 
 ```toml
 [tool.uv]
 override-dependencies = ["python-sat>=1.8.dev19"]
 ```
 
-The override replaces whatever any requirement asks of that package, so only declare one you have tested. It is uv's own setting, so `uv pip install` in the feature's checkout already applies it. Every product that declares the feature applies it too, in development and in its image, through [`docker/requirements.overrides`](/cli/product/build#dockerrequirementsoverrides). pip has no overrides, so these installs go through uv.
+The override replaces whatever any requirement asks of that package, so only declare one you have tested. Every product that declares the feature applies it too, in development and in its image, through [`docker/requirements.overrides`](/cli/product/build#dockerrequirementsoverrides). It is uv's own setting. pip has no overrides, so these installs go through uv.
 
 ### The Docker contract
 {: #docker-contract }

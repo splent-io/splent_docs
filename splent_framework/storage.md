@@ -17,9 +17,7 @@ nav_order: 14
 
 ---
 
-## Introduction
-
-Every feature gets a folder of its own for the files it keeps, such as uploads, generated images or exports. You ask for it with `feature_storage(__name__)` and never build a path by hand. In production the whole storage is one volume, so your files survive a redeploy.
+Every feature gets a folder of its own for the files it keeps, such as uploads, generated images or exports. Ask for it with `feature_storage(__name__)`. In production the whole storage is one volume, so the files survive a redeploy.
 
 ```python
 import os
@@ -37,9 +35,7 @@ def save_attachment(upload):
     return name
 ```
 
-The file lands in `storage/notes/private/attachments/`, a folder only your feature writes to.
-
----
+The file lands in `storage/notes/private/attachments/`.
 
 ## How the storage is laid out
 
@@ -56,7 +52,7 @@ storage/                  SPLENT_STORAGE_DIR, else the instance folder's storage
 
 `feature_storage(__name__)` reads the feature's name from the module, so `splent_io.splent_feature_reports.services` gets `reports`. You can pass the short name too, `feature_storage("reports")`.
 
-Nothing is created until you write. A volume that is not mounted then never passes for an empty folder.
+No folder is created until you write.
 
 ---
 
@@ -67,7 +63,9 @@ path = files.path("attachments", name)     # storage/notes/private/attachments/<
 folder = files.ensure("attachments")       # the same folder, created if missing
 ```
 
-`path` gives a path in the private folder, and `ensure` creates the folder first. Both raise `ValueError` for a path that leaves the feature's folder, such as `../../secret`, so a name taken from a request cannot escape.
+Both raise `ValueError` for a path that leaves the feature's folder, such as `../../secret`.
+
+---
 
 ## Serving a public file
 
@@ -78,11 +76,13 @@ with open(os.path.join(files.ensure(public=True), "logo.png"), "wb") as out:
 files.url("logo.png")    # "/files/notes/logo.png"
 ```
 
-Pass `public=True` to `path` or `ensure` to work in the public folder. `url` gives the address the framework serves the file at, `/files/<feature>/<path>`. In a command or a task, with no request around, it gives that same path from the site's root.
+Pass `public=True` to `path` or `ensure` to work in the public folder. The framework serves it at `/files/<feature>/<path>`, with `X-Content-Type-Options: nosniff` and an hour of caching. Anything outside the public folder answers 404, private files included.
 
-The framework answers `/files/...` with the file, `X-Content-Type-Options: nosniff` and an hour of caching. Anything outside the public folder answers 404, private files included.
+---
 
 ## Sending a private file after a check
+
+Decide who may read the file, then send it with `send_protected_file`.
 
 ```python
 from flask import abort
@@ -105,7 +105,11 @@ def attachment(note_id):
     )
 ```
 
-You decide who may read the file, then `send_protected_file` sends it. It answers 404 for a path outside the folder you give it, marks the answer `private, no-store`, and shows only PDFs and images inline. [Protected files](/framework/access-control#protected-files) has the details.
+It answers 404 for a path outside the folder you give it, marks the answer `private, no-store`, and shows only PDFs and images inline. See [Protected files](/framework/access-control#protected-files).
+
+With `PROTECTED_FILES_ACCEL_PREFIX` set, it hands the file to nginx as `<prefix>/<feature>/private/...`. Point that internal location at the storage's root.
+
+---
 
 ## Working in a scratch folder
 
@@ -116,13 +120,15 @@ with files.temp("import-") as folder:
 # the folder is gone here, whatever happened inside
 ```
 
-`temp` makes a folder under `tmp/` and removes it when the block ends, even after an error. It sits on the same volume as your files, so moving a finished file from it into `private` is a rename.
+`temp` makes a folder under `tmp/` and removes it when the block ends, even after an error. It sits on the same volume as your files, so moving a finished file into `private` is a rename.
 
 A process that dies inside the block leaves its folder behind. Sweep those now and then, from a [task](/framework/tasks) for example.
 
 ```python
 removed = files.sweep_temporaries(older_than=24 * 3600)
 ```
+
+---
 
 ## Running one process at a time
 
@@ -131,9 +137,9 @@ with files.lock("reindex"):
     rebuild_index()
 ```
 
-`lock` holds a file lock in `state/` while the block runs. Every worker and container that mounts the same storage waits for it.
+`lock` holds a file lock in `state/` while the block runs. Every worker and container that mounts the same storage waits for it. A lock name is lowercase letters, digits and underscores.
 
-To give up at once instead of waiting, pass `blocking=False`. You get a `BlockingIOError` when someone else holds the lock.
+With `blocking=False`, you get a `BlockingIOError` at once when someone else holds the lock.
 
 ```python
 try:
@@ -143,25 +149,25 @@ except BlockingIOError:
     flash(_("The index is already being rebuilt."), "info")
 ```
 
-A lock name is lowercase letters, digits and underscores.
-
 ---
 
 ## Choosing where the storage lives
 
-The storage is `SPLENT_STORAGE_DIR`, read from the app's config or from the environment. Without it, it is the `storage` folder inside the app's instance folder.
+Set `SPLENT_STORAGE_DIR` in the app's config or the environment. Without it, the storage is the `storage` folder inside the app's instance folder, and `storage_root()` raises `RuntimeError` outside any app.
 
 The production files that [`product:create`](/cli/product/create) writes set `SPLENT_STORAGE_DIR=/workspace/<product>/storage` and mount one named volume there.
 
-The app's own Flask command line can tell you where it is and which features have a folder.
+This tells you where it is and which features have a folder.
 
 ```bash
 flask storage where
 ```
 
+---
+
 ## Moving files from an older layout
 
-A feature that kept its files somewhere else, such as a folder several features shared, says where they were from `init_feature`.
+A feature that kept its files somewhere else says where in `init_feature`.
 
 ```python
 import os
@@ -174,11 +180,9 @@ def init_feature(app):
     register_storage_move("notes", old)
 ```
 
-The product's start runs [`splent storage:migrate`](/cli/database/storage-migrate) after the database migrations. It moves every entry of the old folder into the feature's private folder, once. What moved is gone from the old folder, so the next start finds nothing to do.
+The product's start runs [`splent storage:migrate`](/cli/database/storage-migrate) after the database migrations. It moves every entry of the old folder into the feature's private folder, once. Nothing is overwritten. A file that is already in the target stays where it was and is reported.
 
-A file that is already in the target stays where it was and is reported. Nothing is ever overwritten.
-
-You can shape the move with a few options.
+To see what would move without moving anything, run `splent storage:migrate --dry-run`.
 
 ```python
 register_storage_move(
@@ -197,8 +201,6 @@ register_storage_move(
 | `into` | A subfolder of that folder |
 | `only` | `(name) -> bool`, the entries that are yours when several features shared the source |
 
-To see what would move without moving anything, run `splent storage:migrate --dry-run`.
-
 ---
 
 ## Reference
@@ -216,21 +218,3 @@ To see what would move without moving anything, run `splent storage:migrate --dr
 | `storage_root(app=None)` | The storage itself |
 | `register_storage_move(feature, source, *, public=False, into="", only=None)` | Where a feature's files were |
 | `migrate_storage(app, dry_run=False)` | Moves them, and answers one report per move |
-
-| Setting | Default |
-|---------|---------|
-| `SPLENT_STORAGE_DIR` | The `storage` folder of the app's instance folder |
-
-## Advanced
-
-{: .note }
-> With `PROTECTED_FILES_ACCEL_PREFIX` set, `send_protected_file` hands a file of the storage to nginx as `<prefix>/<feature>/private/...`. Point that internal location at the storage's root.
-
-{: .warning }
-> `storage_root()` raises `RuntimeError` outside any app when `SPLENT_STORAGE_DIR` is not set, since there is no instance folder to fall back to.
-
-## See also
-
-- [Access control](/framework/access-control#protected-files), deciding who reads a private file.
-- [Cache](/framework/cache), for what you can make again instead of storing.
-- [`storage:migrate`](/cli/database/storage-migrate)

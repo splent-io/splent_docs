@@ -18,9 +18,9 @@ nav_order: 4
 
 ---
 
-## Introduction
+`feature:refine` turns a feature into a refiner of another one. A wizard asks for the base and its extension points, declares the refinement, scaffolds the code and adds the refiner to your product.
 
-`feature:refine` turns a feature into a refiner of another one, through an interactive wizard. You pick the base and its extension points, and the wizard declares the refinement, scaffolds the code and adds the refiner to your product. Check first whether filling the base's hook slots is enough (see [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose)).
+Filling the base's hook slots may be enough. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose). For a full example, follow [Tutorial 6, Extend with refinement](/tutorials/refinement).
 
 ```bash
 splent feature:refine splent_feature_notes_tags
@@ -111,7 +111,6 @@ splent feature:refine splent_feature_notes_tags
   <text x="546" y="290" font-size="13" font-weight="600" fill="var(--fg-strong)">The active product</text>
   <text x="546" y="310" font-size="12" fill="var(--fg-muted)">declares the refiner</text>
 </svg>
-<figcaption>It refreshes the contracts of the editable features first, then writes into the refiner and declares it in the product.</figcaption>
 </figure>
 
 ---
@@ -119,7 +118,7 @@ splent feature:refine splent_feature_notes_tags
 ## Choosing the base and its points
 {: #choosing-the-base }
 
-Answer `Select` with a number or a name (`notes` or `splent_feature_notes`). Then answer each kind of point with numbers separated by spaces, or `0` for none. The contracts of your editable features are refreshed first.
+Choose the base by number or name (`notes` or `splent_feature_notes`). Then answer each kind of point with numbers separated by spaces, or `0` for none. The contracts of your editable features are refreshed first.
 
 | Point | What the refiner does |
 |-------|-----------------------|
@@ -130,14 +129,14 @@ Answer `Select` with a number or a name (`notes` or `splent_feature_notes`). The
 | Hooks the base registers | Overrides them with `replace_template_hook` |
 | Routes | Adds them to the base's blueprint (yes or no) |
 
-A refiner is never offered as a base, since chains of refiners are not supported.
+A refiner cannot be a base.
 
 ---
 
 ## Sharing a base with other refiners
 {: #other-refiners-of-the-base }
 
-When other refiners of the base are in your product, the wizard lists what each one claims.
+The wizard lists what the other refiners of the base claim in your product.
 
 ```
   Refining: shop
@@ -149,7 +148,7 @@ When other refiners of the base are in your product, the wizard lists what each 
       extends model Item, adding created_by
 ```
 
-A taken target is marked `(taken by <refiner>)` and cannot be chosen.
+A target marked `(taken by <refiner>)` cannot be chosen.
 
 | Target | Taken when |
 |--------|------------|
@@ -157,7 +156,7 @@ A taken target is marked `(taken by <refiner>)` and cannot be chosen.
 | A hook | Another refiner of the same base overrides it |
 | A model | Never. It shows who else extends it |
 
-Two refiners of one model must add attributes with different names, which [`product:validate`](/cli/product/validate#phase-4-refinement) checks.
+Two refiners of one model must add attributes with different names. [`product:validate`](/cli/product/validate#phase-4-refinement) checks it.
 
 ---
 
@@ -177,8 +176,6 @@ models = [{ target = "Notes", mixin = "NotesTagsMixin" }]
 services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 ```
 
-Then it scaffolds the code.
-
 | File | What you get |
 |------|--------------|
 | `models.py` | The mixin classes, instead of the scaffold's `db.Model` |
@@ -190,13 +187,12 @@ Then it scaffolds the code.
 | `config.py`, `signals.py` | A one-line comment, unless they hold your code |
 | `migrations/env.py` | Untouched. The framework migrates the injected columns |
 
-Class names join the target with the refiner's name minus the base's, so `notes_tags` gets `NotesTagsMixin` and `NotesServiceWithTags`. Last, the wizard updates the refiner's contract and runs [`feature:add`](/cli/feature/add).
+Class names join the target with the refiner's name minus the base's, so `notes_tags` gets `NotesTagsMixin` and `NotesServiceWithTags`. Last, it updates the refiner's contract and runs [`feature:add`](/cli/feature/add).
 
----
+### Files that already have code
+{: #running-it-on-code-you-already-wrote }
 
-## Running it on code you already wrote
-
-The wizard overwrites a code file without asking only when it is absent, holds only comments, `pass` or a docstring, or is still what `feature:create` wrote. Anything else gets `Overwrite it?`, which defaults to No.
+A file with your code gets `Overwrite it?`, which defaults to No. It overwrites without asking only a file that is absent, holds nothing but comments, `pass` or a docstring, or is still what `feature:create` wrote.
 
 {: .warning }
 > A `hooks.py` that already registers hooks is kept. Add the `replace_template_hook("<slot>", ...)` call of a new override yourself, or startup warns that it is never applied.
@@ -205,13 +201,15 @@ The wizard overwrites a code file without asking only when it is absent, holds o
 
 ## Reference
 
-### Arguments
-
 | Argument | Description |
 |----------|-------------|
 | `REFINER_NAME` | The feature that becomes the refiner, such as `splent_feature_notes_tags` |
 
-### Errors
+It needs all of these.
+
+- A selected product (`SPLENT_APP`).
+- An editable refiner, at the workspace root or behind the product's `features/` link. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one first.
+- A base with at least one extension point in `[tool.splent.contract.extensible]`.
 
 | Message | What to do |
 |---------|------------|
@@ -225,18 +223,4 @@ The wizard overwrites a code file without asking only when it is absent, holds o
 
 All but `Refinement already configured` and `Nothing selected` exit 1.
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- An editable refiner, at the workspace root or behind the product's `features/` link. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one first.
-- A base with at least one extension point in `[tool.splent.contract.extensible]`.
-
----
-
-## See also
-
-- [`feature:xray`](/cli/feature/xray) maps composition and refinement.
-- [`product:validate`](/cli/product/validate#phase-4-refinement) checks that refiners do not collide.
-- [Tutorial 6, Extend with refinement](/tutorials/refinement) walks through it step by step.
+To see the refinements of a product, use [`feature:xray`](/cli/feature/xray).

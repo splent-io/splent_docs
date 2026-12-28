@@ -7,11 +7,6 @@ nav_order: 2
 # Getting started
 {: .no_toc }
 
-Install the {% include splent.html %} development environment. In a few steps you clone the framework and the CLI, start the CLI's container, and check that everything answers.
-{: .fs-4 .fw-300 }
-
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -20,11 +15,16 @@ Install the {% include splent.html %} development environment. In a few steps yo
 
 ---
 
+Install the {% include splent.html %} development environment. You clone the framework and the CLI, start the CLI's container and check that it answers.
+{: .fs-4 .fw-300 }
+
+---
+
 ## System requirements
 
 {% include splent.html %} runs on Linux and macOS. On Windows, work inside **WSL** and run every command in its Linux terminal, not in PowerShell.
 
-You need Git, Docker and GNU Make. Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of free disk**. A running product is several containers at once, and a smaller Docker VM tends to make `product:derive` stop halfway.
+You need Git, Docker and GNU Make. Give Docker at least **4 CPUs and 8 GB of memory**, and keep about **20 GB of free disk**. With less, `product:derive` tends to stop halfway.
 
 | Docker | Where to set the resources |
 |--------|----------------------------|
@@ -33,12 +33,12 @@ You need Git, Docker and GNU Make. Give Docker at least **4 CPUs and 8 GB of mem
 | WSL (Windows) | The `memory` and `processors` keys of `.wslconfig` in your Windows user folder |
 | Docker Engine (Linux) | Nothing to set, it uses the machine's resources |
 
-On Windows, integrate Docker Desktop with WSL. The per-platform guides cover each step.
+On Windows, integrate Docker Desktop with WSL. These guides cover each step.
 
 - [Linux development environment]({% link linux-environment.md %})
 - [Windows development environment]({% link windows-environment.md %})
 
-Every {% include splent.html %} repository is public, so cloning works over HTTPS without an account. You need an SSH key on [git.splent.io](https://git.splent.io), or a token, only to push and release your own features.
+You need no account. Every {% include splent.html %} repository is public, and an SSH key or a token on [git.splent.io](https://git.splent.io) is only for pushing and releasing your own features.
 
 ---
 
@@ -66,7 +66,7 @@ ls -l ~/.gitconfig
 
 ## Create the workspace
 
-The **workspace** is the directory where the framework, the CLI and your products live side by side. A server that only runs a finished product needs none of it, just Docker and a clone of the product (see [Deploying from a clone](/foundations/build-deploy-release#deploying-from-a-clone)).
+The **workspace** is the directory that holds the framework, the CLI and your products. A server that only runs a product does not need it (see [Deploying from a clone](/foundations/build-deploy-release#deploying-from-a-clone)).
 
 ```
 mkdir splent_workspace
@@ -99,7 +99,7 @@ splent_workspace/
   splent_cli/             # Command-line interface
 ```
 
-Your products will sit next to them. Each one pins the DOI of the [variability model](/foundations/sources-of-truth/uvl) it derives from, and the CLI downloads that model once from UVLHub. The CLI already knows `sample_splent_spl`, the product line the tutorials use. Features are cloned from [git.splent.io](https://git.splent.io), over SSH when your key is registered there and over HTTPS otherwise.
+Your products will sit next to them.
 
 ---
 
@@ -118,13 +118,13 @@ This builds the CLI container and drops you into its shell.
 ```
 
 {: .note }
-> **The first run takes several minutes**, since it builds the CLI image from scratch. Later runs are cached and start almost at once. If the terminal looks idle, the build is still working.
+> **The first run takes several minutes**, because it builds the CLI image. If the terminal looks idle, the build is still working.
 
-Every command from here on runs inside this container.
+Run every command from here on inside this container.
 
-`/workspace` is your `splent_workspace` folder, mounted from your machine. Whatever the CLI writes there shows up on your disk at once, and the other way round, so you edit code with the editor you already use on your machine and run `splent` in the container.
+`/workspace` is your `splent_workspace` folder. Edit the code with the editor on your machine and run `splent` in the container. Changes on either side show up on the other at once.
 
-`(detached)` in the prompt means no product is selected yet. Once you select one, its name takes that place, and most commands act on it without you naming it.
+`(detached)` means no product is selected. When you select one, its name appears there and most commands act on it.
 
 ---
 
@@ -160,7 +160,7 @@ splent spl:list
 ```
 {: .e2e-expect}
 
-`not fetched` is expected. The model is downloaded from UVLHub the first time a product uses it, in Tutorial 1.
+`not fetched` is expected. The model is downloaded in Tutorial 1.
 
 Type `exit` to leave the container, and run `make cli` from `splent_cli` to come back.
 

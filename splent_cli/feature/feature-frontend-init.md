@@ -10,9 +10,15 @@ nav_order: 11
 # feature:frontend-init
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:frontend-init` gives a legacy feature a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own. From then on the SPLENT toolchain builds its bundle, against the feature's own dependencies instead of the product's. You run it once per feature.
+1. TOC
+{:toc}
+
+---
+
+`feature:frontend-init` moves a legacy feature to a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) of its own, so its bundle is built against its own dependencies instead of the product's. Run it once per feature.
 
 ```bash
 splent feature:frontend-init charts
@@ -26,7 +32,7 @@ splent feature:frontend-init charts
   Build it with: splent feature:compile charts
 ```
 
-Build it, check the pages that load the bundle, and commit `frontend/` (without `node_modules`) with the rest of the changes.
+Build it, check the pages that load the bundle, and commit `frontend/` without `node_modules`.
 
 ---
 
@@ -34,7 +40,7 @@ Build it, check the pages that load the bundle, and commit `frontend/` (without 
 
 | File | Content |
 |------|---------|
-| `frontend/package.json` | The entries of the old config, the feature's licence and the toolchain's `engines` |
+| `frontend/package.json` | The entries of the old config, the feature's license and the toolchain's `engines` |
 | `frontend/.npmrc` | `save-exact`, `ignore-scripts` and `engine-strict` |
 | `frontend/webpack.extra.js` | Only when the old config set a `resolve.fallback` |
 | `frontend/package-lock.json` | Only when there are dependencies |
@@ -55,7 +61,12 @@ splent feature:frontend-init charts --adopt-vendor
      removed       src/splent_io/splent_feature_charts/assets/vendor/chart.js-4.5.1.umd.min.js
 ```
 
-`--adopt-vendor` turns the npm packages copied into `assets/vendor` into exact dependencies, installs them, and removes the copies. A folder of `assets/vendor/npm` is a package at the version of its `package.json`. A file an alias points at is the package the alias names, at the version in the file name.
+`--adopt-vendor` turns the npm packages copied into `assets/vendor` into exact dependencies, installs them, and removes the copies.
+
+| In `assets/vendor` | Package | Version |
+|--------------------|---------|---------|
+| A folder of `assets/vendor/npm` | Its own | From its `package.json` |
+| A file an alias points at | The one the alias names | From the file name |
 
 ---
 
@@ -66,7 +77,9 @@ splent feature:frontend-init charts --adopt-vendor
                    resolve.alias ui-lib
 ```
 
-When the old config sets more, it stays and the command lists what is left. Move each item to `frontend/webpack.extra.js`, then delete the config. A prebuilt file you serve as it is can be copied from npm into `assets/dist`.
+When the old config sets more, it stays and the command lists what is left. Move each item to `frontend/webpack.extra.js`, then delete the config.
+
+To serve a prebuilt file from npm as it is, copy it into `assets/dist`.
 
 ```js
 // frontend/webpack.extra.js
@@ -89,7 +102,7 @@ module.exports = {
 
 | Argument or option | Description |
 |--------------------|-------------|
-| `FEATURE_REF` | `charts`, `splent_feature_charts` or `splent-io/splent_feature_charts`, its working copy |
+| `FEATURE_REF` | `charts`, `splent_feature_charts` or `splent-io/splent_feature_charts`, its working copy at the workspace root |
 | `--adopt-vendor` | Make the npm packages in `assets/vendor` exact dependencies, remove the copies, and drop the aliases and `resolve.modules` that pointed at them |
 
 | Message | What to do |
@@ -97,16 +110,6 @@ module.exports = {
 | `<name> already has frontend/package.json.` | Nothing to do |
 | `<ref> names a pinned version, which never changes.` | Name the feature without `@<version>` |
 | `The legacy entry <key> is not one file` | Write `splent.entries` by hand |
-| `npm install failed, and frontend/package.json is written` | Fix what npm reports, then run `splent feature:npm <name> install` |
+| `npm install failed, and frontend/package.json is written` | Fix what npm reports, then run [`splent feature:npm <name> install`](/cli/feature/npm) |
 
----
-
-## Requirements
-
-- A working copy at the workspace root without `frontend/package.json`.
-- Docker, and the network for npm.
-
-## See also
-
-- [`feature:compile`](/cli/feature/compile) builds the bundle.
-- [`feature:npm`](/cli/feature/npm) adds the dependencies it did not find vendored.
+It needs Docker, and the network for npm.

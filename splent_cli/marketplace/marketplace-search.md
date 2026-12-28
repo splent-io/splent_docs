@@ -10,9 +10,15 @@ nav_order: 1.5
 # marketplace:search
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`marketplace:search` finds features in the marketplace index. The index knows every feature's contract, so you can ask which features provide a service or need another feature.
+1. TOC
+{:toc}
+
+---
+
+`marketplace:search` finds features in the marketplace index by text or by what their contract provides and requires.
 
 ```bash
 splent marketplace:search notes
@@ -27,69 +33,32 @@ splent marketplace:search notes
   2 feature(s) · index from cache · details: splent feature:info <name>
 ```
 
-The query matches the name, description, tags and provided services and models. `●` marks the features your selected product already has.
+The query matches the name, description, tags and provided services and models. `●` marks the features your selected product already has. [`feature:info`](/cli/feature/info) shows one feature's contract.
 
 ---
 
-## Filtering by contract
+## Options
 
-```bash
-splent marketplace:search --provides GalleryService
-splent marketplace:search --requires notes
-splent marketplace:search --archetype service
-```
-
-`--provides` takes the exact name of a route, service, model, hook or signal, and `--requires` a feature's short name. Filters combine with AND.
-
----
-
-## Getting a fresh index
-
-```bash
-splent marketplace:search --refresh
-```
-
-The local copy, `.splent_cache/marketplace/index.json`, is used whenever it exists. `SPLENT_INDEX_URL` is fetched only when there is no copy, or with `--refresh`. To build an index yourself, run [`marketplace:index`](/cli/marketplace/index).
-
----
-
-## Listing a forge organisation live
-
-```bash
-splent marketplace:search --org my-org
-```
-
-With `--org` or `--all`, it skips the index and lists the repositories on the forge with their latest release. The query then matches the repository name, and the other filters do not apply. With no index at all, it lists `splent-io` this way.
-
----
-
-## Advanced
-
-{: .note }
-> `feature:search` is a different thing. It belongs to a feature called `search`, in the products that have it.
-
-{: .note }
-> Live mode calls the forge API. Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the rate limit and see private repositories.
-
----
-
-## Reference
+Filters combine with AND.
 
 | Argument or option | Description |
 |--------------------|-------------|
 | `QUERY` | Text to look for. Optional |
+| `--provides NAME` | Provides this route, service, model, hook or signal. The exact name, as `--provides GalleryService` |
+| `--requires SHORT` | Requires this feature, by its short name, as `--requires notes` |
+| `--archetype` | `full`, `light`, `service` or `config` |
 | `--category TEXT` | Filter by contract `category` |
-| `--archetype` | Filter by archetype, `full`, `light`, `service` or `config` |
 | `--tag TEXT` | Filter by contract tag |
-| `--provides NAME` | Filter by a provided route, service, model, hook or signal |
-| `--requires SHORT` | Filter by a required feature's short name |
 | `--refresh` | Fetch the index again from `SPLENT_INDEX_URL` |
 | `--org ORG` | List this forge organisation live instead of searching the index |
 | `--all` | Live mode. Show every repository of the organisation, `splent-io` without `--org` |
 
 ---
 
-## See also
+## Where the results come from
 
-- [`feature:info`](/cli/feature/info) shows one feature's contract.
-- [`marketplace:index`](/cli/marketplace/index) builds the index.
+The local index, `.splent_cache/marketplace/index.json`, is used whenever it exists. `SPLENT_INDEX_URL` is fetched only when there is no copy, or with `--refresh`. [`marketplace:index`](/cli/marketplace/index) builds an index yourself.
+
+With `--org` or `--all`, it lists the repositories on the forge with their latest release. The query then matches the repository name, and the other filters do not apply. With no index at all, it lists `splent-io` this way. Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the forge's rate limit and see private repositories.
+
+`feature:search` is another command. It belongs to a feature called `search`, in the products that have it.

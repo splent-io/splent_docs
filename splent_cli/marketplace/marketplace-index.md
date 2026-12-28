@@ -18,9 +18,7 @@ nav_order: 1
 
 ---
 
-## Introduction
-
-`marketplace:index` builds the marketplace index, one `index.json` with the contract of every released feature, every published SPL model and every released product. [`marketplace:search`](/cli/marketplace/search), [`feature:info`](/cli/feature/info) and the marketplace web app read it. It is a cache, so when in doubt, rebuild it.
+`marketplace:index` builds the marketplace index, one `index.json` with the contract of every released feature, every published SPL model and every released product. [`marketplace:search`](/cli/marketplace/search), [`feature:info`](/cli/feature/info) and the marketplace web app read it. It is a cache you can rebuild at any time.
 
 ```bash
 splent marketplace:index
@@ -40,9 +38,26 @@ splent marketplace:index
   ✅ Index written to /workspace/.splent_cache/marketplace/index.json
 ```
 
-It reads each `splent_feature_*` repository's contract at its latest released tag, and each SPL line the marketplace publishes at the DOI it publishes.
+| Source | Command |
+|--------|---------|
+| The `splent-io` organisation and the marketplace | `splent marketplace:index` |
+| Your workspace, offline | `splent marketplace:index --local` |
+| Another organisation, on any host | `splent marketplace:index --org github.com/acme` |
+| One more feature | `splent marketplace:index --repo gitlab.com/other/splent_feature_billing` |
+| One more product | `splent marketplace:index --product github.com/acme/campus_site` |
+| A list of sources in a file | `splent marketplace:index --registry registry.toml` |
 
-A repository of the organisation that declares `[tool.splent].features` and is not a feature is a product. Its version, its features and its line come from its latest released tag, and its description and `README.md` from its default branch, so the marketplace shows the same text as the repository.
+---
+
+## What it reads
+
+| Entry | Read from |
+|-------|-----------|
+| Feature | Each `splent_feature_*` repository, at its latest released tag |
+| SPL | Each line the marketplace publishes, at the DOI it publishes |
+| Product | Each repository that declares `[tool.splent].features` and is not a feature. Version, features and line from its latest released tag, description and `README.md` from its default branch |
+
+Without `--local`, it also reads the features listed in the marketplace at `SPLENT_MARKETPLACE_URL`, from its public `/api/v1/features`. [`feature:release`](/cli/feature/release#listing-in-the-marketplace) adds them, and `sources.listed` in the index names them. One that cannot be indexed never stops the build.
 
 ---
 
@@ -62,21 +77,11 @@ splent marketplace:index --local
 splent marketplace:index --org my-org --repo other-org/splent_feature_billing
 ```
 
-Both can be repeated. `--repo` adds one repository outside the organisations, such as a third-party feature.
+Without a host in front, the name belongs to the default forge. The token for each host comes from its own variable, see [Tokens setup](/cli/env/tokens).
 
-Features can live on any host. Write the host in front, as in a product's feature list.
+Each entry of the index records its `host` and the `ref` to install it by, so `feature:install` fetches the feature from where it lives.
 
-```bash
-splent marketplace:index --org github.com/acme --repo gitlab.com/other/splent_feature_billing
-```
-
-Each entry of the index records its `host` and the `ref` to install it by. The marketplace shows the host on every card and sheet, and its install command uses that `ref`, so `feature:install` fetches the feature from where it lives. The token for each host comes from its own variable, see [Tokens setup](/cli/env/tokens).
-
-```bash
-splent marketplace:index --product github.com/acme/campus_site
-```
-
-`--product` adds one product outside the organisations. Theirs are found on their own. It is read with `git`, so the API limit of its host never stops the build, and one that does not answer keeps the entry it had.
+The products of an organisation are found on their own. One added with `--product` is read with `git`, so the API limit of its host never stops the build, and one that does not answer keeps the entry it had.
 
 ---
 
@@ -93,19 +98,7 @@ repos = ["gitlab.com/some-org/splent_feature_billing"]
 products = ["github.com/acme/campus_site"]
 ```
 
-The registry file names the sources the index always reads, such as the official organisation.
-
-Without `--local`, the build also reads the features listed in the marketplace at `SPLENT_MARKETPLACE_URL`, from its public `/api/v1/features`. [`feature:release`](/cli/feature/release#listing-in-the-marketplace) adds them. `sources.listed` in the index names them. A listed repository that cannot be read, has no released tag or has a broken contract is reported under `source(s) could not be indexed` and never stops the build, since anyone can list one.
-
----
-
-## Advanced
-
-{: .note }
-> Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the forge's API rate limit and to reach private repositories. `--no-pypi` skips the check of each feature on PyPI, which saves many network calls.
-
-{: .note }
-> A build that hits a rate limit, a missing organisation or an unreadable marketplace stops before writing, so a good index is never replaced by a partial one. The file is written atomically for the same reason.
+The registry file names the sources the index always reads.
 
 ---
 
@@ -123,6 +116,8 @@ Without `--local`, the build also reads the features listed in the marketplace a
 | `--output PATH` | Where to write. Defaults to `.splent_cache/marketplace/index.json` |
 | `--no-pypi` | Skip the PyPI check |
 
+`SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, raises the forge's API rate limit and reaches private repositories. `--no-pypi` saves many network calls.
+
 ### What the index holds
 
 | For each | It holds |
@@ -134,7 +129,7 @@ Without `--local`, the build also reads the features listed in the marketplace a
 
 ### Errors
 
-It exits 1, and writes nothing, on these.
+It exits 1 on these, and leaves the previous index as it was.
 
 | Message | What to do |
 |---------|------------|
@@ -143,11 +138,6 @@ It exits 1, and writes nothing, on these.
 | `Could not read the SPL lines. ...` | Check that the marketplace at `SPLENT_MARKETPLACE_URL` answers |
 | `Could not read the listed features. ...` | The same |
 
-A repository with no released tag is listed under `source(s) could not be indexed` and skipped. An SPL line whose name is not lowercase letters, digits and underscores is skipped with a warning.
+A repository that cannot be read, has no released tag or has a broken contract is listed under `source(s) could not be indexed` and skipped. An SPL line whose name is not lowercase letters, digits and underscores is skipped with a warning.
 
----
-
-## See also
-
-- [Marketplace](/cli/marketplace#the-model) explains how the CLI picks the local copy or `SPLENT_INDEX_URL`.
-- [`marketplace:search`](/cli/marketplace/search) searches the index.
+[Marketplace](/cli/marketplace#the-model) explains when the CLI reads the local copy and when `SPLENT_INDEX_URL`.

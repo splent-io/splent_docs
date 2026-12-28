@@ -9,27 +9,20 @@ nav_order: 1
 # Testing the CLI
 {: .no_toc }
 
----
+## Table of contents
+{: .no_toc .text-delta }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
 1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-CLI commands read environment variables, touch the filesystem and call `docker` and `git`. You test them with Click's `CliRunner`, pytest's `tmp_path` and `unittest.mock.patch`. Every command reads its context through the service layer, so pointing `WORKING_DIR` at a temporary folder redirects a whole command there, with no Docker.
+CLI commands are tested with pytest and Click's `CliRunner`. Point `WORKING_DIR` at a temporary folder and the whole command works there, without Docker.
 
 ```bash
 cd /workspace/splent_cli
 pytest tests/ -v
 ```
-
----
 
 ## Running the tests
 
@@ -43,7 +36,10 @@ Tests live under `tests/unit/` (`services/`, `utils/`, `commands/<group>/`), `te
 
 ---
 
-## Testing pure logic
+## Writing a test
+{: #writing-a-test }
+
+### Pure logic
 {: #pattern-1-pure-logic-no-mocking }
 
 ```python
@@ -53,9 +49,7 @@ def test_project_name_replaces_special_chars():
     assert project_name("splent_io/notes@v1.0", "prod") == "splent_io_notes_v1_0_prod"
 ```
 
----
-
-## Testing a command that writes files
+### A command that writes files
 {: #pattern-2-filesystem-commands }
 
 ```python
@@ -73,9 +67,7 @@ def test_cache_shows_versioned_feature(tmp_path, monkeypatch):
     assert "v1.0.0" in result.output
 ```
 
----
-
-## Testing a command that runs processes
+### A command that runs processes
 {: #pattern-3-subprocess-commands }
 
 Mock `subprocess.run` with a `MagicMock` of the right shape.
@@ -95,12 +87,32 @@ def test_shows_running_containers(product_workspace):
     assert "running" in result.output
 ```
 
+### What to assert
+{: #what-to-assert }
+
+```python
+result = runner.invoke(my_command, ["--flag"])
+assert result.exit_code == 0, result.output
+```
+
+Assert `exit_code` first. `result.output` holds stdout, and `result.exception` the exception when a command crashed. Test the error paths too.
+
+```python
+def test_requires_splent_app(runner, workspace):
+    result = runner.invoke(product_up, ["--dev"])
+    assert result.exit_code == 1
+    assert "SPLENT_APP" in result.output
+```
+
+{: .warning }
+> When you assert that a name does not appear, pick names that are not substrings of each other. `"SET_VAR"` is inside `"UNSET_VAR"`.
+
 ---
 
 ## Testing a whole flow
 {: #scenarios }
 
-A unit test calls one command, so it misses what breaks between two of them, such as a file one writes and the next misreads, or a prompt nobody answers. `tests/scenarios/` runs the commands a developer runs, each in its own `splent` process, in a temporary workspace.
+`tests/scenarios/` runs several commands in sequence, each in its own `splent` process, in a temporary workspace. It catches what breaks between two commands.
 
 ```python
 def test_feature_pull_fast_forwards_a_clean_copy(sandbox, published, other):
@@ -117,7 +129,7 @@ def test_feature_pull_fast_forwards_a_clean_copy(sandbox, published, other):
 | `sandbox` | A home, a git identity and a forge of its own. `sandbox.workspace(name)` makes a workspace, `sandbox.splent(ws, *args, input=...)` runs a command in it and fails the test unless it exits 0 (`ok=False` returns the result instead), `sandbox.publish(repo, namespace, tag=...)` pushes a repository to the forge |
 | `shop` | A workspace with the line `shop_line`, the feature `splent_feature_notes` in it and the product `shop` using it, selected |
 
-Nothing reaches the network. The forge is a folder of bare repositories that git reaches under the real `https://git.splent.io/` and `ssh://` URLs, and every HTTP request goes to a proxy that refuses it. A command that would download something fails in the scenario, so a flow that passes here passes offline.
+Nothing reaches the network. The forge is a folder of bare repositories that git reaches under the real `https://git.splent.io/` and `ssh://` URLs, and a proxy refuses every HTTP request.
 
 ---
 
@@ -139,18 +151,18 @@ make_cache_entry(workspace, "splent_io", "splent_feature_notes", "v1.0.0")
 ### What every test gets
 {: #automatic-isolation }
 
-Autouse fixtures keep the developer's machine out of every test.
+These autouse fixtures keep your machine out of every test.
 
 | Fixture | Does |
 |---------|------|
-| `no_real_workspace` | Points `WORKING_DIR` at an empty folder, so a test that builds no workspace never reads yours |
-| `cli_forgets_what_it_found` | Clears the commands and help the shared `cli` object found, as a fresh process would |
+| `no_real_workspace` | Points `WORKING_DIR` at an empty folder |
+| `cli_forgets_what_it_found` | Clears the commands and help the shared `cli` object found |
 | `forge_env_is_clean` | Removes every `SPLENT_FORGE_*` variable, then sets `SPLENT_FORGE_HOST=github.com`, whose URL shapes the suite asserts |
 | `splent_env_is_not_inherited` | Removes `SPLENT_ENV` |
 | `pypi_is_not_asked` | Answers "could not ask" for every PyPI check |
 | `no_builtin_spl_pins` | Empties the CLI's built-in SPL pins |
 | `contract_maps_are_not_shared` | Clears the memoised contract maps |
-| `host_tools_are_stubbed` | Puts stubs of `docker`, `mysqldump` and `mysql` first on `PATH`, so a command's check for them passes on any machine and a test that forgets to mock `subprocess.run` fails instead of reaching your Docker |
+| `host_tools_are_stubbed` | Puts stubs of `docker`, `mysqldump` and `mysql` first on `PATH`. A test that forgets to mock `subprocess.run` fails instead of reaching your Docker |
 
 {: .note }
 > `GITHUB_TOKEN` and `GITHUB_USER` are not removed. Unset them in your shell before you run the suite.
@@ -160,11 +172,9 @@ Autouse fixtures keep the developer's machine out of every test.
 ## In CI
 {: #ci }
 
-Every push to `main` runs `.forgejo/workflows/ci.yml` on the forge. It runs `ruff check` and `ruff format --check` with ruff 0.11.8, then the whole suite twice, as root like the CLI's container and as a plain user like a developer's host. Bugs about owners and permissions show in only one of them.
+Every push to `main` runs `.forgejo/workflows/ci.yml` on the forge. It runs `ruff check` and `ruff format --check` with ruff 0.11.8, then the whole suite twice, as root and as a plain user. Each test has five minutes (`--timeout 300`, from pytest-timeout) and each job twenty.
 
-Each test has five minutes (`--timeout 300`, from pytest-timeout) and each job twenty. A test that hangs fails with its name and a stack instead of holding the runner.
-
-Root ignores file modes, so a test that makes a folder read-only to see a removal refused passes as a user and fails as root. Make the call refuse instead, with `monkeypatch.setattr(os, "unlink", refuse)`.
+Root ignores file modes, so a test that makes a folder read-only to see a removal refused fails as root. Make the call refuse instead, with `monkeypatch.setattr(os, "unlink", refuse)`.
 
 The runner is Linux without Docker. A test that passes on your Mac and fails there usually depends on a tool your machine has or on BSD behaviour, such as `sed -i`. Reproduce it in a container.
 
@@ -175,16 +185,14 @@ docker run --rm -v "$PWD:/src/splent_cli" -v "$PWD/../splent_framework:/src/sple
   python -m pytest tests -q -n auto --timeout 300'
 ```
 
-To run it as a plain user, as the second job does, add `useradd -m splent && chown -R splent: /w` and run pytest through `su splent -c`.
+To run it as a plain user, add `useradd -m splent && chown -R splent: /w` and run pytest through `su splent -c`.
 
 ---
 
 ## Finding what the tests do not check
 {: #mutation-testing }
 
-Coverage says a line ran, not that a test would notice it going wrong. [mutmut](https://mutmut.readthedocs.io) changes the code one small edit at a time, such as `<` for `<=` or a string for another, and runs the tests that reach it. A change no test notices is a survivor, and it points at a test to write.
-
-The modules it changes are listed under `[tool.mutmut]` in `pyproject.toml`. Pick code where a silent bug costs most, such as the TOML editor or the upgrade planner, and add a module there when it earns it.
+[mutmut](https://mutmut.readthedocs.io) changes the code one small edit at a time, such as `<` for `<=`, and runs the tests that reach it. A change no test notices is a survivor, and it points at a test to write. The modules it changes are listed under `[tool.mutmut]` in `pyproject.toml`.
 
 ```bash
 docker run --rm -v "$PWD:/src/splent_cli" -v "$PWD/../splent_framework:/src/splent_framework" python:3.13 bash -c '
@@ -193,25 +201,21 @@ docker run --rm -v "$PWD:/src/splent_cli" -v "$PWD/../splent_framework:/src/sple
   mutmut run --max-children 4; mutmut results'
 ```
 
-The CLI must not be installed editable, because mutmut runs the tests on a mutated copy that an editable install would hide. That is why the command uses a container, or use a virtualenv of its own.
-
-`mutmut results` lists the survivors, and `mutmut show <name>` prints the change one of them made.
+Do not install the CLI editable, because that hides the mutated copy from the tests. Run it in Linux, since on a Mac the disk ignores case and some mutants survive for no reason.
 
 ```bash
 mutmut results | awk -F'__mutmut_' '{print $1}' | sort | uniq -c | sort -rn   # survivors per function
 mutmut show splent_cli.utils.toml_edit.x__key__mutmut_2
 ```
 
-Run it in Linux. On a Mac the disk ignores case, so a mutant that spells a path in capitals still finds the file and survives for no reason.
-
-Read each survivor before writing a test for it. Some change nothing a caller can see, such as a bound on an empty range, and those stay. `.forgejo/workflows/mutation.yml` runs it every Sunday and prints the survivors per function, without failing.
+`mutmut results` lists the survivors and `mutmut show <name>` prints the change. Some change nothing a caller can see, such as a bound on an empty range, and those stay. `.forgejo/workflows/mutation.yml` runs it every Sunday and prints the survivors per function, without failing.
 
 ---
 
 ## Checking contract inference on the published features
 {: #ecosystem }
 
-Contract inference is checked against every feature of the marketplace index as well as by unit tests. `tests/ecosystem/run.py` clones each one at a fixed tag and compares what `feature:contract --write` gives it with `tests/ecosystem/contracts.json`.
+`tests/ecosystem/run.py` clones every feature of the marketplace index at a fixed tag and compares what `feature:contract --write` gives it with `tests/ecosystem/contracts.json`.
 
 ```bash
 python tests/ecosystem/run.py                    # compare
@@ -219,31 +223,7 @@ python tests/ecosystem/run.py --corpus ~/eco      # keep the clones between runs
 python tests/ecosystem/run.py --update           # latest tags, rewrite contracts.json
 ```
 
-A difference prints the features it changes, field by field, and exits 1. If you meant it, run `--update` and commit `contracts.json` in the same commit, where the review reads it. `.forgejo/workflows/ecosystem.yml` runs the check when the inference changes and every night.
-
----
-
-## Asserting on a result
-{: #what-to-assert }
-
-```python
-result = runner.invoke(my_command, ["--flag"])
-assert result.exit_code == 0, result.output
-```
-
-Assert `exit_code` first. `result.output` holds stdout, and `result.exception` the exception when a command crashed.
-
-Test the error paths too, such as a missing `SPLENT_APP`, flags that exclude each other, or a missing file.
-
-```python
-def test_requires_splent_app(runner, workspace):
-    result = runner.invoke(product_up, ["--dev"])
-    assert result.exit_code == 1
-    assert "SPLENT_APP" in result.output
-```
-
-{: .warning }
-> When you assert that a name does not appear, pick names that are not substrings of each other. `"SET_VAR"` is inside `"UNSET_VAR"`.
+A difference prints the features it changes, field by field, and exits 1. If you meant it, run `--update` and commit `contracts.json` in the same commit. `.forgejo/workflows/ecosystem.yml` runs the check when the inference changes and every night.
 
 ---
 

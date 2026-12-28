@@ -10,15 +10,19 @@ nav_order: 2
 # spl:list
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`spl:list` shows every product line your workspace can name, where each would be read from right now and the version it is pinned to. Run it to see what you can derive from or fetch.
+1. TOC
+{:toc}
+
+---
+
+`spl:list` shows every product line your workspace can name, where each would be read from and the version it is pinned to.
 
 ```bash
 splent spl:list
 ```
-
-In a fresh workspace it shows the line the tutorials use.
 
 ```
   SPL models (1)
@@ -27,20 +31,14 @@ In a fresh workspace it shows the line the tutorials use.
                      Sample SPLENT app, the product line the tutorials use
 ```
 
-Nothing is on disk yet, but the CLI ships the line's DOI, so [`spl:fetch`](/cli/spl/fetch) can download it.
-
----
-
-## Reading the list
-
 | State | Meaning |
 |-------|---------|
 | `editing` | A working copy holds the model, and it wins over everything else |
 | `cached` | The model is in `.splent_cache/spls/`, so it reads offline |
-| `not fetched` | A DOI is recorded, so `spl:fetch` will download it |
+| `not fetched` | A DOI is recorded, so [`spl:fetch`](/cli/spl/fetch) can download it |
 | `no model` | Nothing on disk and no DOI, so nothing can read it |
 
-A line is listed when it has a working copy (`splent_spl_*/`), a cache entry, a product that pins it, or a pin shipped with the CLI.
+A line is listed when it has a working copy (`splent_spl_*/`), a cache entry, a product that pins it, or a pin shipped with the CLI, as `sample_splent_spl` has.
 
 ---
 

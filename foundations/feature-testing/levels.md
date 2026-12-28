@@ -6,21 +6,19 @@ grand_parent: Foundations
 permalink: /foundations/feature-testing/levels
 nav_order: 3
 ---
+
 # Test levels
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-A feature's tests live in levels, from fast tests with everything mocked to a real browser against a running server. Write most of yours at the lower levels, and a few at the top.
+A feature's tests live in levels, one folder each. Write most of yours at the lower levels, and a few at the top.
 
 ```
 tests/
@@ -31,7 +29,7 @@ tests/
 └── load/
 ```
 
----
+[Running tests](/foundations/feature-testing/running) has the flag for each level.
 
 ## Writing a unit test
 {: #unit-tests }
@@ -57,7 +55,7 @@ def test_published_asks_the_repository():
 ## Writing an integration test
 {: #integration-tests }
 
-Use the real test database to check repositories and queries. `test_client` gives a clean database per test, and you work inside the app context.
+Use the real test database to check repositories and queries. [`test_client`](/foundations/feature-testing/fixtures) gives a clean database per test, and you work inside the app context.
 
 ```python
 # splent_feature_notes/tests/integration/test_repositories.py
@@ -77,7 +75,7 @@ def test_only_published_notes_are_listed(test_client):
 ## Writing a functional test
 {: #functional-tests }
 
-Send HTTP requests through Flask's test client, with the whole stack active, and assert on status codes, content and redirects.
+Send HTTP requests through Flask's test client, and assert on status codes, content and redirects.
 
 ```python
 # splent_feature_notes/tests/functional/test_notes_pages.py
@@ -133,7 +131,7 @@ Run it with `splent feature:test --e2e`. `initialize_driver()` launches a local 
 ## Seeding data for one file
 {: #extending-test_client-per-file }
 
-Override `test_client` in a file to seed data for that file only.
+Override `test_client` in that file.
 
 ```python
 @pytest.fixture(scope="function")
@@ -143,10 +141,3 @@ def test_client(test_client):
         db.session.commit()
     yield test_client
 ```
-
----
-
-## See also
-
-- [Fixtures](/foundations/feature-testing/fixtures), fixture patterns and scope rules
-- [Running tests](/foundations/feature-testing/running), the commands

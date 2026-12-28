@@ -10,9 +10,15 @@ nav_order: 4
 # db:status
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`db:status` shows, for each feature, the revision applied in the database next to the latest revision of its migration files. Run it to see what [`db:upgrade`](/cli/database/upgrade) would apply.
+1. TOC
+{:toc}
+
+---
+
+`db:status` shows, for each feature, the revision applied in the database and the latest one in its migration files.
 
 ```bash
 splent db:status
@@ -34,10 +40,6 @@ splent db:status
 
 It lists every feature with a `migrations/` folder and every feature the database still tracks in `splent_migrations`.
 
----
-
-## Reading the status
-
 | Status | Meaning | What to do |
 |--------|---------|------------|
 | synced | The applied revision is the latest file's | Nothing |
@@ -47,8 +49,6 @@ It lists every feature with a `migrations/` folder and every feature the databas
 | orphan | Applied, but the feature left `pyproject.toml` | [`db:rollback <feature>`](/cli/database/rollback) offers to remove its entry |
 | none | No migrations, applied or on disk | Nothing |
 
-Pending, not applied and no files are counted in the closing `N feature(s) out of sync` line. Orphans are not, since `db:upgrade` cannot fix them.
-
 ---
 
 ## Failing when the schema is behind
@@ -57,30 +57,19 @@ Pending, not applied and no files are counted in the closing `N feature(s) out o
 splent db:status --check
 ```
 
-With `--check` it exits 1 when a feature is out of sync. The product's start runs it when `SPLENT_MIGRATE_ON_START=check`, so a web container never serves on a schema older than its code. See [Migrating when the product starts](/framework/database#startup-script-integration).
+With `--check` it exits 1 when a feature is pending, not applied or with no files. These are the features counted in the closing `N feature(s) out of sync` line. Orphans are not counted.
+
+The product's start runs it when `SPLENT_MIGRATE_ON_START=check`. See [Migrating when the product starts](/framework/database#startup-script-integration).
+
+A feature with two heads is synced when the database is at either of them.
 
 ---
 
-## Advanced
-
-{: .note }
-> The latest revision comes from the `revision` and `down_revision` lines of each script, typed (`revision: str = ...`) and merge (`down_revision = ('a', 'b')`) forms included. A feature with two heads is synced when the database is at either of them.
-
----
-
-## Reference
-
-| Option | Description |
-|--------|-------------|
-| `--check` | Exit 1 when a feature is pending, not applied or with no files |
+## Errors
 
 | Message | What to do |
 |---------|------------|
 | `❌ Could not read splent_migrations: ...` | The database did not answer. Check it is reachable and run it again |
 | `Error: Cannot read the features of <product>/pyproject.toml: <reason>` | Fix the TOML, or the feature list it names |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`), and a reachable database.
+It needs a selected product (`SPLENT_APP`) and a reachable database.

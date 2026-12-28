@@ -10,9 +10,15 @@ nav_order: 4
 # product:missing
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`product:missing` lists the features your SPL's UVL model requires, through its `=>` constraints, that your product does not declare. Run it when [`product:validate`](/cli/product/validate) says the selection is not satisfiable, then add them with `--add`. It needs a selected product (`SPLENT_APP`).
+1. TOC
+{:toc}
+
+---
+
+`product:missing` lists the features your product lacks according to the `=>` constraints of its SPL's UVL model, and adds them with `--add`. Run it when [`product:validate`](/cli/product/validate) says the selection is not satisfiable.
 
 ```bash
 splent product:missing
@@ -33,15 +39,11 @@ Missing dependencies detected:
 Values to set in [tool.splent.config]: SHOP_SELLS includes subscriptions
 ```
 
+A constraint can also ask for a parameter value, as here. Set it in `[tool.splent.config]`, since there is no feature to add (see [In the feature model](/foundations/feature-settings#in-the-feature-model)).
+
 With nothing missing it prints `OK: no missing dependencies (implication constraints satisfied).`
 
----
-
-## What it checks
-
-The selection is the one `product:validate` checks. That is `[tool.splent].features`, plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset), plus the nodes your parameter values select ([In the feature model](/foundations/feature-settings#in-the-feature-model)).
-
-A parameter node a constraint asks for has no package, so it is never a feature to add. The command names the value to set in `[tool.splent.config]` instead.
+It checks `[tool.splent].features`, plus `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset).
 
 ---
 
@@ -62,28 +64,18 @@ Will add to pyproject [tool.splent].features
 Add these entries to pyproject.toml? [y/N]:
 ```
 
-It follows the `A => B` constraints all the way down, so it also adds what the new features need. `--yes` skips the question.
+It also adds what the new features need. Each entry is `org/package` with no version, so pin it later with [`feature:attach`](/cli/feature/attach).
 
-It backs up `pyproject.toml.bak` and appends each entry to `[tool.splent].features` as `org/package`, with no version. Pin it later with [`feature:attach`](/cli/feature/attach). Only those entries change. Comments, blank lines, key order and quote style stay as they were. When the edit cannot be made exactly, it writes nothing, prints `<path> was left as it was, because <reason>` and exits 1.
+The old file is saved as `pyproject.toml.bak`. Comments, blank lines, key order and quote style stay as they were. When the edit cannot be made exactly, it writes nothing, prints `<path> was left as it was, because <reason>` and exits 1.
 
-A feature already declared in `features`, `features_dev` or `features_prod` is never added again.
+A feature declared in another of the three lists is not added again.
 
 ```
 Not added: <name> is already declared in <list>.
 No changes needed (entries already present).
 ```
 
-Once it has added features, it brings the product's forge workflows in step, as [`product:sync-template --ci`](/cli/product/sync-template) would.
-
----
-
-## Failing a pipeline
-
-```bash
-splent product:missing --fail
-```
-
-`--fail` exits with 2 when a dependency is missing. Without it the command always exits 0.
+It then updates the product's forge workflows, as [`product:sync-template --ci`](/cli/product/sync-template) would.
 
 ---
 
@@ -92,9 +84,9 @@ splent product:missing --fail
 | Option | Description |
 |--------|-------------|
 | `--pyproject PATH` | Read this `pyproject.toml` instead of the product's |
-| `--fail` | Exit with 2 when a dependency is missing. Not with `--add` |
+| `--fail` | Exit with 2 when a dependency is missing, for a pipeline. Without it the exit is 0. Not with `--add` |
 | `--add` | Add the missing features to `pyproject.toml`, after asking |
 | `--yes` | With `--add`, do not ask |
 | `--default-org ORG` | With `--add`, accepted and ignored. Entries are always `org/package` |
 
-A feature in `pyproject.toml` that the model does not have stops the command with `pyproject contains features not present in UVL: ...`.
+It needs a selected product (`SPLENT_APP`). A feature in `pyproject.toml` that the model does not have stops it with `pyproject contains features not present in UVL: ...`.

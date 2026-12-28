@@ -10,36 +10,27 @@ nav_order: 2
 # Admin resources
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-The admin resource registry is where a content feature describes how its model appears in an admin panel, with a label, an icon, a menu group, list columns and field widgets. The data stays in the feature's own typed table. The registry holds only the description.
-
-```python
-from splent_framework.admin import register_admin_resource
-
-register_admin_resource(Item, label="Item", icon="shopping-bag", group="Catalogue")
-```
+A content feature describes in the admin resource registry how its model appears in an admin panel, with a label, an icon, a menu group, list columns and field widgets. The data stays in the feature's own table.
 
 {: .warning }
 > The framework draws no screen from the registry. Its labels, groups, icons, columns and widgets show only in a panel that reads it. A panel that serves generic CRUD screens for every `db.Model` ignores them.
 
-A content feature can also ship admin screens of its own. See [Content features](/foundations/feature-anatomy/content-features#admin-screens-of-its-own).
+A content feature can also ship [admin screens of its own](/foundations/feature-anatomy/content-features#admin-screens-of-its-own).
 
 ---
 
 ## Registering a resource
 {: #registering-a-resource }
 
-Call `register_admin_resource` from your feature's `init_feature(app)`, next to its service registration.
+Call `register_admin_resource` from your feature's `init_feature(app)`. Only the model is required.
 
 ```python
 # splent_feature_shop/__init__.py
@@ -63,13 +54,9 @@ def init_feature(app):
     )
 ```
 
-The registry is keyed by `name`. Registering the same `name` again replaces the entry, so a refiner can curate another feature's resource.
+Registering the same `name` again replaces the entry, so a refiner can change another feature's resource. Never call `register_admin_resource()` from a request handler, since the registry is read-only while requests are served.
 
-The registry fills while features load and is read-only while requests are served. Never call `register_admin_resource()` from a request handler.
-
----
-
-## Backing several entries with one table
+### Backing several entries with one table
 {: #scope-and-create_defaults }
 
 `scope` filters the list, and `create_defaults` forces values on create, so a record made through an entry lands inside its scope.
@@ -83,7 +70,7 @@ register_admin_resource(Page, name="info_page", label="Info page",
                         create_defaults={"collection": "info"})
 ```
 
-Look such a model up by resource name with `get_admin_resource(name)`, since a lookup by model cannot tell the entries apart.
+Look such a model up with `get_admin_resource(name)`, since a lookup by model cannot tell the entries apart.
 
 ---
 
@@ -133,10 +120,3 @@ for group, resources in get_admin_groups().items():
 {: #widgets }
 
 `text`, `textarea`, `richtext`, `number`, `bool`, `date`, `datetime`, `select`, `fk` (a picker for the related record), `image`, `url`, `slug` and `color`. A column without a hint is meant to get a default from its type.
-
----
-
-## See also
-
-- [Content features](/foundations/feature-anatomy/content-features), how a content feature builds its own admin screens
-- [Service locator](/foundations/extensibility/service-locator), the other thing features register from `init_feature`

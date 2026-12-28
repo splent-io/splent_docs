@@ -10,9 +10,7 @@ nav_order: 10
 # make preflight
 {: .no_toc }
 
-## Introduction
-
-`make preflight` runs the host checks of `scripts/preflight_cli.sh` and nothing else. It starts no container and changes nothing. Run it before [`make setup`](/cli/manage/setup) to confirm Docker is up and the `.env` is healthy.
+`make preflight` checks that your machine is ready for the CLI container. It starts no container and changes nothing.
 
 ```bash
 make preflight
@@ -36,7 +34,7 @@ make preflight
 ✅ Pre-flight passed.
 ```
 
-It exits 1 on a hard problem and 0 otherwise. [`make setup`](/cli/manage/setup), [`make docker-up`](/cli/manage/docker-up) and [`make cli`](/cli/manage/cli) run the same checks themselves.
+It exits 1 on a hard problem and 0 otherwise. [`make setup`](/cli/manage/setup), [`make docker-up`](/cli/manage/docker-up) and [`make cli`](/cli/manage/cli) run the same checks (`scripts/preflight_cli.sh`). From inside the container, use [`splent doctor`](/cli/doctor).
 
 ---
 
@@ -51,20 +49,8 @@ It exits 1 on a hard problem and 0 otherwise. [`make setup`](/cli/manage/setup),
 | `~/.ssh` exists | Warns. Without it the CLI clones over HTTPS with your forge token |
 | The workspace `.env` | As [`make env-check`](/cli/manage/env-check). A duplicate or malformed key, or an unreadable file, fails. The rest warns |
 
-`make cli` also checks the container. See [`make cli`](/cli/manage/cli).
-
----
-
-## Before the first `make setup`
-
-A missing `.env` is not a failure here. The pre-flight prints an info line and passes. Only `make env-check` fails on it.
+A missing `.env` passes here with an info line. Only `make env-check` fails on it.
 
 ```
   • .env not created yet (make setup creates it from .env.example)
 ```
-
----
-
-## See also
-
-- [`splent doctor`](/cli/doctor) diagnoses from inside the container.

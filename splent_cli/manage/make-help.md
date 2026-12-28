@@ -10,9 +10,7 @@ nav_order: 11
 # make help
 {: .no_toc }
 
-## Introduction
-
-`make help` lists every Make target with a one-line description. It is the default goal, so a bare `make` prints the same list.
+`make help` lists every Make target with a one-line description. A bare `make` prints the same list.
 
 ```bash
 make help
@@ -35,4 +33,4 @@ SPLENT CLI host-side Make targets
   setup          Full setup: ensure+validate .env, start Docker, enter CLI
 ```
 
-The list comes from the `## ` comment next to each target in the Makefiles, so a target with one shows up by itself. The order follows your system's `sort`.
+The list comes from the `## ` comment next to each target in the Makefiles.

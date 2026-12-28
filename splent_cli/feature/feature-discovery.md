@@ -9,7 +9,7 @@ nav_order: 2
 
 # Feature Discovery
 
-These commands show what your product has and what the forge offers. Use them to see what is declared, where each feature stands, the load order and how two contracts compare.
+The commands that show what your product has and what the forge offers.
 
 | Command | What it does |
 |---------|--------------|

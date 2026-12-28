@@ -10,9 +10,7 @@ nav_order: 8
 # product:port
 {: .no_toc }
 
-## Introduction
-
-`product:port` prints the URL where your product is running. It reads the port Docker actually published, so it is always the one to open.
+`product:port` prints the URL where your product is running, with the port Docker published.
 
 ```bash
 splent product:port
@@ -26,26 +24,6 @@ splent product:port
   URL: http://localhost:5591
 ```
 
-It needs a selected product (`SPLENT_APP`) with `docker/.env`, running with published ports.
-
----
-
-## Asking for another environment
-
-```bash
-splent product:port --env prod
-```
-
-Without `--env` it reads `SPLENT_ENV` from `<product>/docker/.env`, and takes `dev` when it is unset. Both are normalised, so `production` is `prod`.
-
----
-
-## How it finds the port
-
-It reads `docker-compose.<env>.yml`, or `docker-compose.yml` when there is none, and takes the web service, `<product>_web` or `<product>_web_deploy`. A product whose web service has another name falls back to the first service whose name contains the product name.
-
-Then it reads `docker ps` for the container with exactly that name, so a deployment running next to the dev stack never answers for it. When the container publishes several ports, it takes the one mapped to `5000`, the app port.
-
 The host is `10.10.10.10` when the workspace has a `.vagrant` folder, and `localhost` otherwise.
 
 ---
@@ -54,7 +32,9 @@ The host is `10.10.10.10` when the workspace has a `.vagrant` folder, and `local
 
 | Option | Description |
 |--------|-------------|
-| `--env dev\|prod` | The environment to inspect |
+| `--env dev\|prod` | The environment to inspect. Default, `SPLENT_ENV` in `<product>/docker/.env`, or `dev` |
+
+It needs a selected product (`SPLENT_APP`). It looks for the web service, `<product>_web` or `<product>_web_deploy`, in `docker-compose.<env>.yml` or `docker-compose.yml`. When there is none, it takes the first service whose name contains the product name.
 
 | Error | What to do |
 |-------|------------|

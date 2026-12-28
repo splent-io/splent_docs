@@ -17,11 +17,7 @@ nav_order: 2
 
 ---
 
-## Introduction
-
-Your product reads its settings from `app.config`, like any Flask app. SPLENT fills it from four layers, and the stronger layer always wins.
-
-Most products change a handful of keys and keep the rest. To see what yours runs with, and where each value came from, run `product:config`.
+Your product reads its settings from `app.config`, like any Flask app. SPLENT fills it from four layers, and the stronger layer always wins. `product:config` shows each value and where it came from.
 
 ```bash
 splent product:config
@@ -35,8 +31,6 @@ splent product:config
   SQLALCHEMY_DATABASE_URI  'mysql+pymysql://…'   framework default
   TIMEZONE                 'UTC'                 product (my_first_app)
 ```
-
----
 
 ## How the layers stack
 {: #configuration-hierarchy }
@@ -99,10 +93,16 @@ splent product:config
   <text x="300" y="217" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">splent product:config</text>
   <text x="300" y="236" font-size="11" fill="var(--fg-muted)">shows every value and the layer that set it</text>
 </svg>
-<figcaption>A stronger layer wins, whatever order the code runs in.</figcaption>
 </figure>
 
-Features load after your product's `config.py`, yet a feature's default never replaces a value your product chose. Within one layer the last writer wins, and a feature always loads after the features it requires.
+A feature's default never replaces a value your product chose, although features load later. Within one layer the last writer wins, and a feature always loads after the features it requires.
+
+A key a feature declares in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) is resolved right after its `inject_config`, whatever that wrote. From weakest to strongest, it takes these.
+
+1. The schema's default.
+2. A value an earlier feature set in its `inject_config` or `init_feature`, such as a skin's `THEME_TOKENS`.
+3. Your `[tool.splent.config]` or `config.py`.
+4. The environment. A value that only repeats what `product:env --merge` copied does not count.
 
 ---
 
@@ -127,7 +127,12 @@ page_size = param("notes", "NOTES_PAGE_SIZE")
 ## Setting a value in your product
 {: #product-configuration }
 
-Set your features' keys in the `[tool.splent.config]` table of your product's `pyproject.toml`. Write only what you change. The framework's own keys that it reads from the environment, such as `TIMEZONE`, go there too.
+| Key | Goes in |
+|-----|---------|
+| Your features' keys, and the framework's keys that a variable can set, such as `TIMEZONE` | `[tool.splent.config]` in your product's `pyproject.toml` |
+| Every other key, such as one of Flask's | `src/<product>/config.py` |
+
+Write only what you change.
 
 ```toml
 [tool.splent.config]
@@ -135,9 +140,9 @@ NOTES_PAGE_SIZE = 50
 TIMEZONE = "America/New_York"
 ```
 
-The app reads this table itself when it starts. Each key that no variable sets goes into its environment before anything reads it, written as `product:env --merge` writes it. So a deployment whose `.env` was written before you added a key still runs on your value, with no change to that `.env`. Three kinds of value stay with the deployment's `.env`: one that names `__PRODUCT__` (its containers' names), a `<SET>` placeholder for a secret, and a table. Tests run on the `.env` the merge wrote, so the testing profile skips this step.
+The app reads this table when it starts, so a deployment whose `.env` was written before you added a key still gets your value. Three kinds of value must be in the deployment's `.env`, which are one that names `__PRODUCT__` (its containers' names), a `<SET>` placeholder for a secret, and a table. The testing profile skips this step and runs on the `.env` the merge wrote.
 
-Every other key, such as one of Flask's, goes in `src/<product>/config.py`. The scaffold extends the framework's classes and changes nothing, so add only what differs.
+In `config.py`, extend the framework's classes.
 
 ```python
 from splent_framework.configuration.default_config import (
@@ -163,7 +168,7 @@ class ProductionConfig(BaseProd):
 
 ### Pointing at another database
 
-The classes build `SQLALCHEMY_DATABASE_URI` from the `MARIADB_*` variables. To use another database, set it after `super().__init__()` and quote the credentials.
+The classes build `SQLALCHEMY_DATABASE_URI` from the `MARIADB_*` variables. To use another database, set it after `super().__init__()`.
 
 ```python
 import os
@@ -183,7 +188,7 @@ class TestingConfig(BaseTest):
         )
 ```
 
-Unquoted, a password with `@`, `/`, `#`, `:` or `?` breaks the URI. Use `quote`, not `quote_plus`, whose `+` SQLAlchemy reads back as a plus sign.
+Quote the credentials, or a password with `@`, `/`, `#`, `:` or `?` breaks the URI. Use `quote`, not `quote_plus`, whose `+` SQLAlchemy reads back as a plus sign.
 
 ---
 
@@ -200,12 +205,12 @@ def inject_config(app):
     app.config.setdefault("NOTES_PAGE_SIZE", int(os.getenv("NOTES_PAGE_SIZE", "20")))
 ```
 
-- **Never hardcode a secret or a host.** Read it with `os.getenv()`.
-- **Read another feature's value with `app.config.get()`.** The features you require have loaded already.
-- **`update()` replaces, `setdefault()` fills gaps.** Either way, your product's choice stays.
-- **Leave `SESSION_TYPE` to the feature that keeps the sessions.** Without one, the app stops at start and says so.
+- Never hardcode a secret or a host. Read it with `os.getenv()`.
+- Read another feature's value with `app.config.get()`. The features you require have loaded already.
+- `update()` replaces and `setdefault()` fills gaps. Your product's choice stays either way.
+- Leave `SESSION_TYPE` to the feature that keeps the sessions. Without one, the app stops at start.
 
-Declare the key in the feature's [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) and the framework checks its type at start.
+Declare the key in the feature's `[tool.splent.config_schema]` and the framework checks its type at start.
 
 `feature:inject-config` writes a feature's `config.py` from the `os.getenv()` calls in its code.
 
@@ -217,7 +222,7 @@ splent feature:inject-config splent_feature_notes
 
 ## Overriding a value per deployment
 
-Set a variable named like the key in the deployment's `.env`. For every key the framework or a feature reads from the environment, the variable wins over your product's choice, with no new release.
+Set a variable named like the key in the deployment's `.env`. It wins over your product's choice for every key the framework or a feature reads from the environment.
 
 ```bash
 MAX_CONTENT_LENGTH=64M
@@ -227,7 +232,7 @@ TIMEZONE=Europe/Lisbon
 A blank variable counts as unset. When a variable overrules a value your product chose, `product:config` lists the key under `Drift`.
 
 {: .note }
-> In development, `product:env --merge` copies every feature's default into the product's `.env`. That is why a feature's key belongs in `[tool.splent.config]`, which the merge puts above the default, and not in `config.py`.
+> In development, `product:env --merge` copies every feature's default into the product's `.env`. Set a feature's key in `[tool.splent.config]`, which the merge puts above the default, and not in `config.py`.
 
 ---
 
@@ -240,7 +245,7 @@ splent product:config --feature cache   # keys a cache feature set
 splent product:config --all             # Flask's own keys too
 ```
 
-Each key shows the layer that set it, and secrets stay masked unless you pass `--show-secrets`. See [`product:config`](/cli/product/config).
+Secrets stay masked unless you pass `--show-secrets`. See [`product:config`](/cli/product/config).
 
 ---
 
@@ -260,14 +265,14 @@ The app refuses to start in production when the key is unset, blank, the `<SET>`
 ## Signing with a key per purpose
 {: #keys-per-purpose }
 
-By default `SECRET_KEY` signs everything, so a key that leaks through one use forges the others. Turn on `SPLENT_DERIVED_KEYS` and each purpose signs with its own key, derived from `SECRET_KEY`.
+By default `SECRET_KEY` signs everything, so a key that leaks through one use forges the others. With `SPLENT_DERIVED_KEYS`, each purpose signs with its own key, derived from `SECRET_KEY`.
 
 ```toml
 [tool.splent.config]
 SPLENT_DERIVED_KEYS = true
 ```
 
-The purposes are `sessions`, `csrf`, `tokens` and `signed_urls`, and a feature may add its own, such as `notes.share`. A feature signs with `serializer()`, which falls back to `SECRET_KEY` while the switch is off.
+The purposes are `sessions`, `csrf`, `tokens` and `signed_urls`, and a feature may add its own, such as `notes.share`. A feature signs with `serializer()`, which uses `SECRET_KEY` while the switch is off.
 
 ```python
 from splent_framework.keys import TOKENS, serializer
@@ -294,7 +299,7 @@ class ProductionConfig(BaseProd):
     SQLALCHEMY_ENGINE_OPTIONS = {**BaseProd.SQLALCHEMY_ENGINE_OPTIONS, "pool_size": 20}
 ```
 
-The default is `{"pool_pre_ping": True, "pool_recycle": 3600}`. It replaces connections the database closed, so the first request after a restart or a quiet night does not fail. Spread it, as above, to change one option and keep the others.
+The default is `{"pool_pre_ping": True, "pool_recycle": 3600}`, which replaces connections the database closed. Spread it, as above, to change one option and keep the others.
 
 ### Allowing larger uploads
 {: #request-size }
@@ -312,7 +317,7 @@ MAX_CONTENT_LENGTH=64M
 SPLENT_TRUSTED_PROXIES=1
 ```
 
-Cookies are `Secure` when the request arrived over HTTPS, so one image works on `localhost` and behind TLS. Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES`, or the app distrusts the proxy's `https`. Cookies then lose `Secure`, links start with `http://` and HSTS is never sent.
+Cookies are `Secure` when the request arrived over HTTPS. Behind a reverse proxy, set `SPLENT_TRUSTED_PROXIES` to the number of proxies, or the app distrusts the proxy's `https`. Cookies then lose `Secure`, links start with `http://` and HSTS is never sent.
 
 In production, `SPLENT_COOKIE_SECURE=true` makes every cookie `Secure` and the links built outside a request `https`. `false` does the opposite.
 
@@ -323,7 +328,13 @@ In production, `SPLENT_COOKIE_SECURE=true` makes every cookie `Secure` and the l
 SESSION_COOKIE_SAMESITE=None
 ```
 
-The session and remember-me cookies are `SameSite=Lax`. A client on another site that signs in with the cookie, such as an IDE plugin, needs `None`. `SESSION_COOKIE_SAMESITE` takes `Lax`, `Strict` or `None`, and anything else stops the app at start. `SESSION_COOKIE_SECURE=true` makes the session cookie always `Secure`, unless `SPLENT_COOKIE_SECURE=false`. The remember-me cookie follows unless you set its own `REMEMBER_COOKIE_*` variables.
+The session and remember-me cookies are `SameSite=Lax`. A client on another site that signs in with the cookie, such as an IDE plugin, needs `None`.
+
+| Variable | Takes |
+|----------|-------|
+| `SESSION_COOKIE_SAMESITE` | `Lax`, `Strict` or `None`. Anything else stops the app at start |
+| `SESSION_COOKIE_SECURE` | `true` makes the session cookie always `Secure`, unless `SPLENT_COOKIE_SECURE=false` |
+| `REMEMBER_COOKIE_SAMESITE`, `REMEMBER_COOKIE_SECURE` | The remember-me cookie. Unset, it follows the session's values. `REMEMBER_COOKIE_SECURE=true` wins even over `SPLENT_COOKIE_SECURE=false` |
 
 {: .warning }
 > Browsers refuse `SameSite=None` without `Secure`, and the app warns at start when that can happen. `None` also lets any site post with the user's session, so every view exempt from CSRF that accepts the session needs its own defence, such as an `Origin` check. The log names those views.
@@ -349,9 +360,19 @@ Every response carries these headers unless a view or feature set one. Each sett
 ### Letting a feature extend the Content-Security-Policy
 {: #content-security-policy-per-page }
 
-Each HTML page gets a policy built from a base plus what the features drawn on it ask for, and only what your product approved. A script the page did not draw with its nonce does not run, so markup that slipped into a page cannot run code.
+Each HTML page gets a base policy plus the sources that the features drawn on it ask for and your product approved. A script without the page's [nonce](/framework/menus-and-shells#the-csp-nonce) does not run. This is the base, where `<n>` is the nonce.
 
-A product with a `[tool.splent.csp]` table, an empty one included, enforces it as `Content-Security-Policy`. `product:create` writes the table. A product without it gets `Content-Security-Policy-Report-Only`, which lists in the browser console what would be blocked without blocking it. Add the table once that list is empty.
+```
+default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'nonce-<n>';
+style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self';
+connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self';
+form-action 'self'; frame-ancestors 'self'
+```
+
+| Your product's `pyproject.toml` | The page sends |
+|---------------------------------|----------------|
+| Has a `[tool.splent.csp]` table, even an empty one. `product:create` writes it | `Content-Security-Policy`, enforced |
+| Has no such table | `Content-Security-Policy-Report-Only`. The browser console lists what would be blocked. Add the table once that list is empty |
 
 A feature asks in `splent.csp` of its `frontend/package.json` (see [`feature:compile`](/cli/feature/compile#a-feature-with-frontend)).
 
@@ -359,7 +380,7 @@ A feature asks in `splent.csp` of its `frontend/package.json` (see [`feature:com
 "csp": { "script-src": ["'wasm-unsafe-eval'"], "connect-src": ["https://models.example.org"] }
 ```
 
-A feature with no frontend build, or one whose host the deployment chooses, asks from its code in `init_feature`. Pass a table, or a function of the app that returns one. Where its markup goes into another feature's page, it calls `mark_painted("turnstile")` so that page gets its sources.
+A feature with no frontend build, or one whose host the deployment chooses, asks in `init_feature`. Pass a table, or a function of the app that returns one.
 
 ```python
 from splent_framework.managers import csp
@@ -369,6 +390,8 @@ csp.ask("turnstile", {"script-src": ["https://challenges.example.com"],
 csp.ask("stats", lambda app: {"connect-src": [app.config["STATS_ORIGIN"]]})
 ```
 
+Where its markup goes into another feature's page, it calls `mark_painted("turnstile")` so that page gets its sources.
+
 Your product approves in its `pyproject.toml`, one line per directive.
 
 ```toml
@@ -376,16 +399,9 @@ Your product approves in its `pyproject.toml`, one line per directive.
 sandbox = ["script-src 'wasm-unsafe-eval'", "connect-src https://models.example.org"]
 ```
 
-A source is added only when both sides say so. [`product:validate`](/cli/product/validate#phase-7-frontend) lists the requests of `splent.csp` it does not approve, and the log names, once, a request from code it does not approve, with the line to add. `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, `*`, `http:`, and `data:` or `blob:` in `script-src`, are never added. A view's own policy, or one in `SPLENT_CONTENT_SECURITY_POLICY`, wins.
-
-The base, where `<n>` is the request's [nonce](/framework/menus-and-shells#the-csp-nonce), is this.
-
-```
-default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'nonce-<n>';
-style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self';
-connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self';
-form-action 'self'; frame-ancestors 'self'
-```
+- A source is added only when both sides say so. [`product:validate`](/cli/product/validate#phase-7-frontend) lists the requests of `splent.csp` it does not approve. The log names, once, a request from code it does not approve, with the line to add.
+- `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, `*`, `http:`, and `data:` or `blob:` in `script-src`, are never added.
+- A view's own policy, or one in `SPLENT_CONTENT_SECURITY_POLICY`, wins.
 
 ### Caching assets
 {: #versioned-assets }
@@ -404,13 +420,6 @@ version = get_app_version()
 ```
 
 It returns the first line of `WORKING_DIR/.version`, so a deployment can stamp its tag. Otherwise it is the product package's version, which in development is the `[project].version` of its `pyproject.toml`, or `unknown`.
-
----
-
-## Advanced
-
-{: .note }
-> A key a feature declares in `[tool.splent.config_schema]` is resolved right after its `inject_config`, whatever that wrote. Weakest first, the schema's default, a value an earlier feature set in its `inject_config` or `init_feature` (a skin's `THEME_TOKENS`), your `[tool.splent.config]` or `config.py`, then the environment. An environment value that only repeats what `product:env --merge` copied does not count as the deployment's.
 
 ---
 
@@ -455,11 +464,3 @@ The other variables the framework reads. The `.env` is generated and git-ignored
 | `SPLENT_STORAGE_DIR` | The instance's `storage` | See [Storage](/framework/storage) |
 | `RICH_TEXT_EMBED_HOSTS` | None | See [Embedded players](/framework/template-system#embedded-players) |
 | `SPLENT_FEATURE_SOURCES` | None | Set by `feature:test`, never by hand |
-
----
-
-## See also
-
-- [Feature settings](/foundations/feature-settings), how features declare keys and products decide them.
-- [`product:config`](/cli/product/config), every value and where it came from.
-- [Application initialization](/framework/application-initialization), the full startup sequence.

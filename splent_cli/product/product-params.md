@@ -18,9 +18,7 @@ nav_order: 6
 
 ---
 
-## Introduction
-
-`product:params` shows every parameter your product's features declare in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters), the value it resolves to and the layer that decides it. It reads the files and builds no app, so it is fast and works with the product stopped. It needs a selected product (`SPLENT_APP`).
+`product:params` shows every parameter your product's features declare in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters), the value it resolves to and the layer that decides it. It works with the product stopped. It needs a selected product (`SPLENT_APP`).
 
 ```bash
 splent product:params
@@ -45,37 +43,27 @@ splent product:params
   Secret values are masked, use --show-secrets to reveal them.
 ```
 
-The command exits 0 whatever it finds. [`product:validate`](/cli/product/validate) is the check that fails.
-
----
-
-## Showing one feature
-
-```bash
-splent product:params --feature notes
-```
-
-`--feature` takes the short name (`notes`) or the full one (`splent_feature_notes`). A feature the product does not have in that environment stops the command with `notes is not a feature of my_product in dev.`
+It exits 0 whatever it finds. Use [`product:validate`](/cli/product/validate) for a check that fails.
 
 ---
 
 ## The layers
 
-The value is resolved as the framework resolves it at boot ([Configuration](/framework/configuration)), weakest first.
+Weakest first, as the framework resolves them at boot ([Configuration](/framework/configuration)).
 
 | Layer | Where |
 |-------|-------|
 | `default` | The feature's `[tool.splent.config]`, or the `default` of its schema |
 | `product` | Your product's `[tool.splent.config]` |
-| `environment` | The environment the product's container gets, `docker/.env` in development and `deploy/.env` in production |
+| `environment` | `docker/.env` in development, `deploy/.env` in production |
 
-[`product:env --merge`](/cli/product/env) copies every default and every product value into `docker/.env`. A value there equal to the product's, or to the default when the product sets nothing, still counts as theirs. Any other value is the deployment's decision and wins.
+[`product:env --merge`](/cli/product/env) copies the defaults and the product's values into `docker/.env`. A value there counts as `environment` only when it differs from them.
 
-Two layers are not read. Your product's `config.py` only runs in the app, and [`product:config`](/cli/product/config) shows it. A `runtime` parameter may also be changed in the settings panel, whose values live in the database.
+Two sources are not read: your product's `config.py`, which [`product:config`](/cli/product/config) shows, and the settings panel, which can change a `runtime` parameter in the database.
 
 ---
 
-## Reading what it says under the table
+## Lines under the table
 
 | Line | Meaning |
 |------|---------|
@@ -88,26 +76,14 @@ Two layers are not read. Your product's `config.py` only runs in the app, and [`
 
 ---
 
-## Secrets
-
-A parameter of type `secret` is masked. So is a string whose name says it is one, such as `..._TOKEN` or `..._PASSWORD`, in case its schema does not mark it. A number, a bool or a list never is.
-
-```bash
-splent product:params --show-secrets
-```
-
----
-
-## Parameters in the model
-
-A parameter declared with `uvl = true` has nodes in the SPL's feature model (see [In the feature model](/foundations/feature-settings#in-the-feature-model)). The value this command shows is the one that selects them in [`product:validate`](/cli/product/validate), [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure).
-
----
-
 ## Reference
 
 | Option | Description |
 |--------|-------------|
 | `--dev`, `--prod` | The environment, which chooses the features (the base list and `features_<env>`) and the environment file. Without either, `SPLENT_ENV`, and `dev` when that is unset |
-| `--feature NAME` | Only the parameters of this feature |
+| `--feature NAME` | Only the parameters of this feature, as `notes` or `splent_feature_notes` |
 | `--show-secrets` | Print secret values in plain text |
+
+Parameters of type `secret` are masked, and so are strings with a name such as `..._TOKEN` or `..._PASSWORD`.
+
+A parameter declared with `uvl = true` also selects nodes of the SPL's feature model, with the value shown here (see [In the feature model](/foundations/feature-settings#in-the-feature-model)). [`product:validate`](/cli/product/validate), [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure) use it.

@@ -10,7 +10,13 @@ nav_order: 4
 # feature:add
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
 
 `feature:add` puts a feature you are developing into the selected product, linked to its editable copy at the workspace root. Use it right after [`feature:create`](/cli/feature/create).
 
@@ -62,30 +68,26 @@ splent feature:add splent-io/splent_feature_notes
   <text x="665" y="180" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">pip install -e</text>
   <text x="665" y="202" text-anchor="middle" font-size="12" fill="var(--fg-muted)">then Flask reloads</text>
 </svg>
-<figcaption>The product links to the copy at the workspace root, so every edit you make there is what the app runs.</figcaption>
+<figcaption>The app runs the copy you edit.</figcaption>
 </figure>
 
-The feature is declared in `pyproject.toml`, linked under `features/` and reinstalled in the web container, so Flask reloads with no `product:derive`. Comments, blank lines, key order and quote style stay as they were in the file.
+Flask reloads by itself, with no `product:derive`. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
 
 ---
 
-## Adding a feature for one environment
+## Which list it goes to
 
-```bash
-splent feature:add splent-io/splent_feature_notes --dev
-```
-
-`--dev` declares it in `features_dev` and `--prod` in `features_prod`. Without either, the `env` of the feature's contract decides. A feature with no `env` keeps the lists it is in, and a new one goes to `features`.
+| You pass | It is declared in |
+|----------|-------------------|
+| `--dev` | `features_dev` |
+| `--prod` | `features_prod` |
+| Neither | The list of the `env` in the feature's contract. With no `env`, the lists it is already in, or `features` if it is new |
 
 ---
 
-## Turning a pinned feature into an editable one
+## If the feature was pinned
 
-```bash
-splent feature:add splent-io/splent_feature_notes
-```
-
-A pin such as `splent_feature_notes@v1.2.0` is replaced by the editable entry, with its symlink and manifest entry.
+The editable entry replaces the pin, with its symlink and manifest entry.
 
 ```
   replacing splent-io/splent_feature_notes@v1.2.0 in features
@@ -98,24 +100,18 @@ A pin such as `splent_feature_notes@v1.2.0` is replaced by the editable entry, w
 
 ## Reference
 
-| Option | Description |
-|--------|-------------|
-| `--dev` | Declare it in `features_dev` |
-| `--prod` | Declare it in `features_prod` |
+It needs a selected product (`SPLENT_APP`) and the feature at `<workspace>/<feature>/`.
+
+| Argument or option | Description |
+|--------------------|-------------|
+| `FULL_NAME` | `<namespace>/<feature>`, or `<host>/<namespace>/<feature>` for a feature of another forge |
+| `--dev`, `--prod` | See [Which list it goes to](#which-list-it-goes-to) |
 
 | Message | Exit | What to do |
 |---------|------|------------|
 | `<feature> not found at workspace root.` | 1 | Create it with `feature:create`, or clone it |
-| `<short> already in <list>.` | 0 | Nothing to do |
 | `<path> was left as it was, because <reason>` | 1 | Make the edit by hand. Nothing was written |
 | `web container ... is not running; skipping hot reinstall.` | 0 | Start the product with `product:up` |
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- The feature at the workspace root, `<workspace>/<feature>/`.
 
 ---
 

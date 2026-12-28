@@ -10,9 +10,7 @@ nav_order: 14
 # Cache
 {: .no_toc }
 
-## Introduction
-
-Every feature version a product pins lives in `.splent_cache/features/` as a read-only snapshot. The cache commands show what is there, which products use it, and delete what you no longer need. [SPLENT Cache](/cache) explains how products link to it.
+Every feature version a product pins lives in `.splent_cache/features/` as a read-only snapshot. These commands show what is there, which products use it, and delete what you no longer need. [SPLENT Cache](/cache) explains how products link to it.
 
 ```bash
 splent cache:status
@@ -72,7 +70,6 @@ splent cache:status
   <text x="728" y="264" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">orphans</text>
   <text x="728" y="282" text-anchor="end" font-size="11.5" fill="var(--fg-muted)">any scope</text>
 </svg>
-<figcaption>A product pins a version and links to its snapshot. An entry no product pins is an orphan, the only kind cache:prune deletes.</figcaption>
 </figure>
 
 | Command | What it does |
@@ -85,10 +82,4 @@ splent cache:status
 | [`cache:prune`](/cli/cache/prune) | Deletes the orphans and the broken links |
 | [`cache:clear`](/cli/cache/clear) | Deletes the whole cache, one namespace or one feature |
 
----
-
-## Pruning or clearing
-
-`cache:prune` deletes only what no product pins. `cache:clear` deletes whatever you name, in use or not.
-
-Both work on `features/` only. They never touch `.splent_cache/spls/` or `.splent_cache/marketplace/`.
+`cache:prune` deletes only what no product pins. `cache:clear` deletes whatever you name, in use or not. Both work on `features/` only and never touch `.splent_cache/spls/` or `.splent_cache/marketplace/`.

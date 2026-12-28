@@ -18,9 +18,7 @@ nav_order: 1
 
 ---
 
-## Introduction
-
-`workspace:status` shows what the workspace holds: its products, its features, its product lines and the toolchain, and which products use each feature, editable or pinned.
+`workspace:status` shows the products, features, product lines and toolchain of the workspace, and which products use each feature.
 
 ```bash
 splent workspace:status
@@ -54,7 +52,16 @@ splent workspace:status
   2 products · 3 features checked out · 0 pinned only · 1 editable declarations
 ```
 
-Every folder is what its content says it is, never what its name suggests. See [What each folder is](/cli/workspace#what-each-folder-is). `=` in a Name or Folder column means it is the same as the other.
+`=` in a Name or Folder column means it is the same as the other. A folder is classified by its content, see [What each folder is](/cli/workspace#what-each-folder-is).
+
+| Option | What it does |
+|--------|--------------|
+| `--only SECTION` | Shows only `products`, `features`, `spls`, `toolchain` or `other`. Repeatable |
+| `--no-git` | Leaves out the branch and the changes of each checkout, which reads every repository |
+| `--json` | Prints the whole status as JSON |
+| `--verbose`, `-v` | Names the list of each declaration that is not in `features`, such as `features_dev` or `features_prod` |
+
+The Git column shows the branch and whether tracked files changed. It fetches nothing. To update the checkouts, run [`workspace:sync`](/cli/workspace/sync).
 
 ---
 
@@ -68,20 +75,7 @@ The Used by column lists each product that declares the feature and how.
 | `editable` | The feature without a version | The checkout at the workspace root |
 | A version, such as `v1.28.0` | The feature at that release | The snapshot in `.splent_cache` |
 
-A feature a product pins and the workspace does not hold at its root is listed under *Features the products pin, not checked out*. With `-v`, a declaration in `features_dev` or `features_prod` names its list.
-
----
-
-## Reference
-
-| Option | What it does |
-|--------|--------------|
-| `--only SECTION` | Shows only `products`, `features`, `spls`, `toolchain` or `other`. Repeatable |
-| `--no-git` | Leaves out the branch and the changes of each checkout, which reads every repository |
-| `--json` | Prints the whole status as JSON, for a script |
-| `--verbose`, `-v` | Names the list of each declaration that is not `features` |
-
-The Git column shows the branch and whether tracked files changed, from what the checkout already knows. It fetches nothing. To update the checkouts, run [`workspace:sync`](/cli/workspace/sync).
+A feature a product pins and the workspace does not hold at its root is listed under *Features the products pin, not checked out*.
 
 ---
 

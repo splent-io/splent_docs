@@ -18,18 +18,13 @@ nav_order: 15
 
 ---
 
-## Introduction
-
-`feature:clean` removes the scaffold your feature does not use. It reads your code to find the feature's real [archetype](/foundations/feature-anatomy/archetypes), then lists what [`feature:create`](/cli/feature/create) wrote and you never filled in. Run it after you scaffold, or before a release.
+`feature:clean` removes the scaffold files [`feature:create`](/cli/feature/create) wrote and your feature does not use.
 
 ```bash
 splent feature:clean splent_feature_cache
 ```
 
 ```
-  feature:clean · splent_feature_cache
-  ────────────────────────────────────────────────────────
-
   Detected archetype: config
   Infrastructure feature (config.py only)
 
@@ -37,27 +32,17 @@ splent feature:clean splent_feature_cache
 
     📁 assets  (not needed)
        commands.py  (not needed)
-       forms.py  (not needed)
-       hooks.py  (not needed)
-    📁 migrations  (no migrations)
-    📁 templates  (not needed)
-    📁 tests/functional  (not needed)
+    ...
     📁 tests/integration  (not needed)
 
   Dry-run, run with --apply to remove these files.
 ```
 
-Nothing is deleted until you pass `--apply`.
-
----
-
-## Removing the files
+Nothing is deleted until you pass `--apply`, which asks first and then updates the [contract](/cli/feature/contract).
 
 ```bash
 splent feature:clean splent_feature_cache --apply
 ```
-
-It lists the same files and asks first, defaulting to No.
 
 ```
   Proceed? [y/N]: y
@@ -66,33 +51,34 @@ It lists the same files and asks first, defaulting to No.
   ✅ Contract updated.
 ```
 
-The contract is written again after, as `feature:contract --write` does.
-
 ---
 
 ## How the archetype is detected
 {: #how-archetype-detection-works }
 
-| Your code has | Archetype |
-|---------------|-----------|
-| A `db.Column` in `models.py`, or a migration in `migrations/versions/` | `full` |
-| A `@<bp>.route(...)` or `add_url_rule(...)` in `routes.py` | `light` |
-| A method in `services.py` that does something | `service` |
-| None of these | `config` |
+The first row that matches decides the [archetype](/foundations/feature-anatomy/archetypes).
 
-The first row that matches decides.
+| Your code has | Archetype | Test folders it keeps |
+|---------------|-----------|-----------------------|
+| A `db.Column` in `models.py`, or a migration in `migrations/versions/` | `full` | All |
+| A `@<bp>.route(...)` or `add_url_rule(...)` in `routes.py` | `light` | `unit`, `functional` |
+| A method in `services.py` that does something | `service` | `unit` |
+| None of these | `config` | `unit` |
 
 ---
 
 ## What it removes and what it keeps
 {: #what-gets-removed }
 
-Only what `feature:create` writes is a candidate. A file goes when it is an empty stub, or when the archetype does not need it and it is still as the scaffold wrote it. A file with your code stays, and so does a module another module imports.
+| File | Result |
+|------|--------|
+| An empty stub | Removed |
+| As the scaffold wrote it, and the archetype does not need it | Removed |
+| With your code, or imported by another module | Kept |
+| `__init__.py`, `tests/conftest.py`, `tests/unit/`, and the `migrations/` of a `full` feature | Kept |
+| Not written by `feature:create`, or outside the package | Never touched |
 
-`__init__.py`, `tests/conftest.py` and `tests/unit/` always stay, and so does the `migrations/` of a `full` feature. Anything outside the package is never read. Test folders follow the archetype, so `full` keeps them all, `light` keeps `unit` and `functional`, and the others keep `unit`.
-
-{: .note }
-> A stub holds nothing but docstrings, imports, `pass`, empty values such as `cli_commands = []` and undecorated functions that do nothing. Any call, class or decorated function is code.
+A stub holds only docstrings, imports, `pass`, empty values such as `cli_commands = []` and undecorated functions that do nothing. Any call, class or decorated function counts as code.
 
 ---
 
@@ -100,7 +86,7 @@ Only what `feature:create` writes is a candidate. A file goes when it is an empt
 
 | Argument or option | Description |
 |--------------------|-------------|
-| `FEATURE_REF` | `splent_feature_cache` or `splent-io/splent_feature_cache`, at the workspace root |
+| `FEATURE_REF` | `splent_feature_cache` or `splent-io/splent_feature_cache`. An editable copy at the workspace root |
 | `--apply` | Delete the listed files, after a confirmation |
 
 | Message | Exit | What to do |
@@ -110,16 +96,4 @@ Only what `feature:create` writes is a candidate. A file goes when it is an empt
 | `Refusing to remove a path outside the feature package` | 1 | Nothing was removed. Check the symlinks in the package |
 | `Could not update contract` | 0 | Run `splent feature:contract --write` |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- The feature as an editable copy at the workspace root.
-
----
-
-## See also
-
-- [`feature:create`](/cli/feature/create) scaffolds the right type from the start.
-- [Feature archetypes](/foundations/feature-anatomy/archetypes) explains when to use each type.
+It needs a selected product (`SPLENT_APP`).

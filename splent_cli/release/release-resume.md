@@ -18,9 +18,7 @@ nav_order: 3
 
 ---
 
-## Introduction
-
-`release:resume` finishes a release that reached some channels and not others, without bumping the version. It reads the version in `pyproject.toml`, asks each channel what it lacks, and publishes only that. Run it when a release prints `The channels have DIVERGED`.
+`release:resume` finishes a release that reached some channels and not others, without bumping the version. Run it when a release prints `The channels have DIVERGED`. [`check:releases`](/cli/check/releases) finds every package that needs it.
 
 ```bash
 splent release:resume splent_feature_notes
@@ -40,6 +38,8 @@ splent release:resume splent_feature_notes
 
   Publish what is missing? [Y/n]
 ```
+
+It exits 0 when every channel has the version.
 
 ---
 
@@ -97,10 +97,18 @@ splent release:resume splent_feature_notes
 
   <text x="380" y="238" text-anchor="middle" font-size="12.5" fill="var(--fg)">A blocked channel skips its own steps. The other channels still finish.</text>
 </svg>
-<figcaption>Each step runs only when its channel lacks it, and your checkout is never moved.</figcaption>
 </figure>
 
-A blocked channel never stops another, so a rejected forge token does not stop the PyPI upload. Your checkout never moves either. When `HEAD` is not at the tag, the package is built from a temporary worktree of the tag.
+Your checkout never moves. When `HEAD` is not at the tag, the package is built from a temporary worktree of the tag.
+
+| Step | Runs when |
+|------|-----------|
+| Push the release commit | The tag is not on the forge and the branch lacks its commit. Only a fast-forward |
+| Upload to PyPI | The version is not on PyPI |
+| Push the tag | The tag is not on the forge |
+| Create the forge release | The tag has no release |
+| Build and push the image | A registry lacks `<image>:<version>` |
+| Create the local snapshot | A feature's `.splent_cache` snapshot is missing and the tag is on the forge |
 
 ---
 
@@ -120,29 +128,17 @@ splent release:resume product:my_first_app
 
 ---
 
-## Leaving a channel alone
+## Options
 
-```bash
-splent release:resume splent_feature_notes --no-pypi
-```
+| Option | Description |
+|--------|-------------|
+| `--yes` | Publish what is missing without asking |
+| `--no-pypi` | Leave PyPI alone. The version stays unfinished until you upload it |
+| `--no-forge` | Leave the forge alone |
+| `--no-docker` | Products only. Do not build or push the image |
+| `--wait` | Wait for PyPI's [new-project limit](/cli/release#pypi-new-project-limits) however long it takes |
 
-`--no-pypi`, `--no-forge` and `--no-docker` leave that channel untouched. The command a release prints already carries its flags. With `--no-pypi` the version stays unfinished until you upload it.
-
----
-
-## Resuming from a checkout in development
-
-When only your checkout has editable features, the command works from what `HEAD` holds, as [`product:release`](/cli/product/release#development-checkout) does.
-
----
-
-## Resuming in CI
-
-```bash
-splent release:resume splent_feature_notes --yes --wait
-```
-
-`--yes` skips the question. `--wait` waits however long PyPI's [new-project limit](/cli/release#pypi-new-project-limits) asks, which is checked before anything is built or pushed.
+The command a release prints already carries its flags. In CI, use `--yes --wait`.
 
 ---
 
@@ -154,24 +150,13 @@ splent release:resume splent_feature_notes --yes --wait
 
 The image is built from your checkout, as [`product:build`](/cli/product/build#docker-image) does, and goes to the [registries](/cli/product/release#image-registries) `product:release` uses. Check out the tag with a clean tree, run the command again, then switch back.
 
+When only your checkout has editable features, the command works from what `HEAD` holds, as [`product:release`](/cli/product/release#development-checkout) does.
+
 ---
 
-## Advanced
+## When it cannot finish
 
-### What each step needs
-
-| Step | Runs when |
-|------|-----------|
-| Push the release commit | The tag is not on the forge and the branch lacks its commit. Only a fast-forward |
-| Upload to PyPI | The version is not on PyPI |
-| Push the tag | The tag is not on the forge |
-| Create the forge release | The tag has no release |
-| Build and push the image | A registry lacks `<image>:<version>` |
-| Create the local snapshot | A feature's `.splent_cache` snapshot is missing and the tag is on the forge |
-
-### When it cannot finish
-
-What is stuck is listed under `Cannot be finished in this run`. The rest is published and the command exits 1.
+What is stuck is listed under `Cannot be finished in this run`. The rest is published and the command exits 1. Fix it and run the command again.
 
 | Message | What to do |
 |---------|------------|
@@ -181,32 +166,9 @@ What is stuck is listed under `Cannot be finished in this run`. The rest is publ
 | `no channel can be reached` | Fix the credentials the gate names |
 | `... did not answer within 10 minutes` | Check the network |
 
-Then run the command again.
-
----
-
-## Reference
-
-| Option | Description |
-|--------|-------------|
-| `--yes` | Publish what is missing without asking |
-| `--no-pypi` | Leave PyPI alone |
-| `--no-forge` | Leave the forge alone |
-| `--no-docker` | Products only. Do not build or push the image |
-| `--wait` | Wait for PyPI's new-project limit however long it takes |
-
-It exits 0 when every channel has the version.
-
 ---
 
 ## Requirements
 
 - The version in `[project].version`, and an `origin` remote.
 - For the `product` target, a selected product (`SPLENT_APP`).
-
----
-
-## See also
-
-- [`check:releases`](/cli/check/releases) finds every package that needs this.
-- [Release](/cli/release) explains the pipeline and the [channel gate](/cli/release#the-channel-gate).

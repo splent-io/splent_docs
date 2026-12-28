@@ -9,12 +9,18 @@ nav_order: -1
 # Command index
 {: .no_toc }
 
-Every `splent` command in alphabetical order, {{ site.data.command_index.count }} in all. Each name links to its reference page.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+Every `splent` command in alphabetical order, {{ site.data.command_index.count }} in all. To find the commands for one task, browse the sections in the sidebar.
 {: .fs-4 .fw-300 }
 
 {% for group in site.data.command_index.commands %}[{{ group.letter }}](#{{ group.letter | downcase }}){% unless forloop.last %} · {% endunless %}{% endfor %} · [Make targets](#make-targets)
-
-This list is built from the reference pages, so it always matches them. To find the commands for one task, such as setting up a product or releasing a feature, browse the sections in the sidebar instead.
 
 ---
 {% for group in site.data.command_index.commands %}
@@ -30,7 +36,7 @@ This list is built from the reference pages, so it always matches them. To find 
 
 ## Make targets
 
-These are plain `make` targets. They run on the host, before you are inside the CLI container. See [Manage](/cli/manage) for when to use each one.
+These run on the host, outside the CLI container. See [Manage](/cli/manage).
 
 | Target | What it does |
 |--------|--------------|

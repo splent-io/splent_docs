@@ -10,9 +10,15 @@ nav_order: 3
 # feature:inject-config
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:inject-config` writes your feature's `config.py` from the environment variables its code reads. The framework calls its `inject_config(app)` when it loads the feature, so every variable lands in `app.config` with its default. Run it after you add an `os.getenv`.
+1. TOC
+{:toc}
+
+---
+
+`feature:inject-config` writes your feature's `config.py` from the environment variables its code reads. Every variable ends up in `app.config` with its default. Run it after you add an `os.getenv`.
 
 ```bash
 splent feature:inject-config splent_feature_followers
@@ -46,31 +52,19 @@ def inject_config(app):
     })
 ```
 
----
-
-## Previewing and updating
-
-```bash
-splent feature:inject-config splent_feature_followers --dry-run
-```
-
-`--dry-run` prints the file and writes nothing. Run without it after you read a new variable, and the whole file is generated again (`config.py updated (1 new var(s)).`). When nothing is missing, it prints `config.py is already up to date.`
+The framework calls `inject_config(app)` when it loads the feature. Run the command again when your code reads a new variable, and the whole file is generated again. When nothing is missing, it prints `config.py is already up to date.`
 
 ---
 
-## Replacing a config.py you wrote by hand
+## If you wrote config.py by hand
 
-```bash
-splent feature:inject-config splent_feature_followers --force
-```
-
-A `config.py` without the `Auto-generated` line, and that is not the empty scaffold of `feature:create`, was written by hand. The command refuses to regenerate it and exits 1, so add the variables yourself or pass `--force`.
+A `config.py` without the `Auto-generated` line is not replaced, and the command exits 1. Add the variables yourself, or pass `--force` to overwrite it. The empty scaffold of `feature:create` is replaced without asking.
 
 ---
 
 ## What it detects
 
-It reads every `.py` file of the package except `config.py` and `migrations/`. It finds `os.getenv`, `os.environ.get` and `os.environ[...]` with an uppercase name. Without a default, the default is `""`.
+It reads every `.py` file of the package except `config.py` and `migrations/`, and finds `os.getenv`, `os.environ.get` and `os.environ[...]` with an uppercase name. Without a default, the default is `""`.
 
 | Default in the code | In `config.py` |
 |---------------------|----------------|
@@ -83,6 +77,8 @@ It reads every `.py` file of the package except `config.py` and `migrations/`. I
 
 ## Reference
 
+It needs a selected product (`SPLENT_APP`).
+
 | Argument or option | Description |
 |--------------------|-------------|
 | `FEATURE_REF` | `splent_feature_followers` or `<namespace>/splent_feature_followers`. The editable copy at the workspace root |
@@ -92,10 +88,6 @@ It reads every `.py` file of the package except `config.py` and `migrations/`. I
 It exits 1 when the feature is not at the workspace root, when `config.py` was written by hand and `--force` is missing, or when the generated file is not valid Python.
 
 ---
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
 
 ## See also
 

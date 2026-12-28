@@ -10,9 +10,15 @@ nav_order: 8
 # product:drift
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`product:drift` shows which files SPLENT owns in a product differ from the current templates. It changes nothing. [`product:sync-template`](/cli/product/sync-template) applies the changes.
+1. TOC
+{:toc}
+
+---
+
+`product:drift` shows which files SPLENT owns in a product differ from the current templates. It changes nothing. [`product:sync-template`](/cli/product/sync-template) applies the changes and creates the files that show as `missing`.
 
 ```bash
 splent product:drift myapp
@@ -26,35 +32,21 @@ splent product:drift myapp
     00_core_requirements_dev.sh                        ✔  up to date
     00_install_features.sh                             ⚠  4 line(s) changed
     ...
-    04_handle_migrations.sh                            ⚠  1 line(s) changed
-
-  entrypoints/  [SPLENT-owned, safe to update]
-    entrypoint.dev.sh                                  ✔  up to date
-    entrypoint.prod.sh                                 ✔  up to date
 
   docker/  [SPLENT-owned, safe to update]
     Dockerfile.myapp.dev                               ⚠  2 line(s) changed
     Dockerfile.myapp.dev.dockerignore                  ⚠  missing
     ...
 
-  .forgejo/workflows/  [SPLENT-owned, safe to update]
-    splent-validate.yml                                ✔  up to date
-    splent-upgrade.yml                                 ✔  up to date
-
   Run 'splent product:sync-template' to apply changes.
 ```
 
-Without a name, it inspects the active product (`SPLENT_APP`). A file the product lacks shows as `missing`, and `product:sync-template` creates it. The command exits 0 unless you pass `--check`.
+| You want | Add |
+|----------|-----|
+| See the full diff of every changed file | `--verbose` or `-v` |
+| Exit 1 when a file drifted, is missing or could not be compared | `--check` |
 
----
-
-## Seeing the diff
-
-```bash
-splent product:drift myapp --verbose
-```
-
-`--verbose` prints the full unified diff of every changed file.
+Without a name, it inspects the active product (`SPLENT_APP`). Without `--check` it exits 0.
 
 ---
 
@@ -63,8 +55,6 @@ splent product:drift myapp --verbose
 ```bash
 splent product:drift myapp --check
 ```
-
-`--check` exits 1 when a file drifted, is missing or could not be compared, so a pipeline stops until someone runs `product:sync-template`.
 
 ---
 
@@ -77,15 +67,11 @@ splent product:drift myapp --check
 | `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.prod`, their `.dockerignore` files, `.env.dev.example`, `.env.prod.example` |
 | `.forgejo/workflows/` | `splent-validate.yml`, `splent-upgrade.yml`, the [CI workflows](/cli/product/create#continuous-integration) |
 
-The templates are rendered with the product's own values, its ports from `CRC32(product_name) % 1000`, its `[tool.splent.ci]`, the servers its features run and the forge host. A change to any of them shows as changed lines.
+Never inspected, because they are yours: `src/{name}/`, `pyproject.toml` and `docker-compose.*.yml`.
 
-Files you own are never inspected. Those are `src/{name}/` (`config.py`, `errors.py`, `logging.py`, templates and static files), `pyproject.toml` and `docker-compose.*.yml`.
+The templates are rendered with the product's ports, its `[tool.splent.ci]`, the servers its features run and the forge host. A change to any of them shows as changed lines.
 
----
-
-## A feature that is not in the workspace
-
-`splent-validate.yml` needs every feature's compose files, so while a feature is missing it is not compared. Its row says what brings the feature in.
+`splent-validate.yml` needs every feature's compose files. While a feature is missing it is not compared, and its row says what brings the feature in, `splent product:resolve` or, for an editable one, `splent feature:install <namespace>/<feature> --editable`.
 
 ```
     splent-validate.yml                                ⚠  run splent product:resolve to compare
@@ -94,23 +80,9 @@ Files you own are never inspected. Those are `src/{name}/` (`config.py`, `errors
   splent-validate.yml was not compared, because splent_feature_cache is not in the workspace. Run splent product:resolve, then splent product:drift myapp again.
 ```
 
-For an editable feature the row names `splent feature:install <namespace>/<feature> --editable` instead.
-
 ---
 
-## Reference
-
-### Options
-
-| Option | Description |
-|--------|-------------|
-| `<product_name>` | The product to inspect. Default, the active product |
-| `--verbose`, `-v` | Show the full unified diff of every changed file |
-| `--check` | Exit 1 when a file drifted or could not be compared |
-
-When the product does not record the CLI that created it, the header says `generated with unknown CLI version`.
-
-### Errors
+## Errors
 
 `<product_name>` must name a product directly under the workspace.
 

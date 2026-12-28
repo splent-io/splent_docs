@@ -9,8 +9,6 @@ nav_order: 2
 # Testing the Framework
 {: .no_toc }
 
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -19,9 +17,7 @@ nav_order: 2
 
 ---
 
-## Introduction
-
-`splent_framework` has its own unit suite under `tests/`, independent of any product. It also ships the pytest fixtures and helpers every feature's tests use. This page covers both, for contributors to the framework.
+`splent_framework` has its own unit suite under `tests/`, independent of any product. It also ships the pytest fixtures every feature's tests use.
 
 ```bash
 cd /workspace/splent_framework
@@ -34,13 +30,13 @@ pytest
 ## Running the framework's own tests
 {: #running-the-frameworks-own-tests }
 
-The `dev` extra brings `pytest` and `pytest-cov`, and `pyproject.toml` sets `testpaths = ["tests"]` and `pythonpath = ["src"]`.
+The `dev` extra brings `pytest` and `pytest-cov`. `pyproject.toml` sets `testpaths = ["tests"]` and `pythonpath = ["src"]`.
 
 ```bash
 pytest --cov=splent_framework --cov-report=term-missing
 ```
 
-The tests of the testing helpers stub `locust`, `selenium`, `webdriver_manager` and `faker` through `sys.modules`, so the suite runs without those packages. The product's development image installs the framework the same way, `pip install -e "./splent_framework[dev]"`, which is where `feature:test` gets `pytest`.
+The suite stubs `locust`, `selenium`, `webdriver_manager` and `faker`, so you do not need them. The product's development image installs the framework with `pip install -e "./splent_framework[dev]"`, which is where `feature:test` gets `pytest`.
 
 ---
 
@@ -60,7 +56,7 @@ from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
 | `clean_database` | Function | A reset inside a test, without a client |
 | `no_access_policies` | Function | A test with no access policies registered |
 
-The first reset in each process turns foreign key checks off, drops every table of the test database (not only the app's, since other apps share it) except `splent_migrations`, and creates the app's tables again. It then records a digest of the schema from `information_schema`. Later resets compare the schema with that digest and, if it matches, only delete the rows of the app's tables and restart the id counters that moved. A different schema gets the full reset. Databases other than MariaDB and MySQL always get the full reset. [Fixtures](/foundations/feature-testing/fixtures) shows how a feature uses them.
+[Fixtures](/foundations/feature-testing/fixtures) shows how a feature uses them, and how they reset the database. The first reset in each process also records a digest of the schema from `information_schema`. Later resets do the full reset again only when the schema no longer matches it.
 
 The auth helpers sign a test client in and out.
 
@@ -78,9 +74,9 @@ def test_protected_route(test_client):
 ## How the fixtures find the product
 {: #app_loader }
 
-`get_create_app_in_testing_mode()`, in `splent_framework.utils.app_loader`, imports the module `SPLENT_APP` names and calls its `create_app("testing")`. It loads the product's `.env` first and puts its `src/` on `sys.path`.
+`get_create_app_in_testing_mode()`, in `splent_framework.utils.app_loader`, loads the product's `.env`, puts its `src/` on `sys.path`, imports the module `SPLENT_APP` names and calls its `create_app("testing")`. A missing module, or one without `create_app()`, raises a `RuntimeError` that names it.
 
-Precedence is shell environment, then the product's `.env`, then the workspace `.env`, as in the CLI. A variable you export, such as `MARIADB_TEST_DATABASE` in CI, is kept. A missing module, or one without `create_app()`, raises a `RuntimeError` that names it. The loader never imports the CLI, so the fixtures work in any environment with the product, its features and a test database.
+The shell environment wins over the product's `.env`, and that over the workspace `.env`. A variable you export, such as `MARIADB_TEST_DATABASE` in CI, is kept. The loader does not need the CLI.
 
 ---
 
@@ -92,11 +88,6 @@ splent feature:test notes                    # one feature, default levels
 splent feature:test notes --integration -v   # one level, verbose
 ```
 
-`feature:test` runs the suite inside the selected product's web container, so start it first with `splent product:up --dev`. A `full` feature's scaffold has every test level. A `light` one has `unit/` and `functional/`, and `config` and `service` features have `unit/`. Add the other folders when you need them. See [Feature testing](/foundations/feature-testing).
+`feature:test` runs inside the selected product's web container, so start it first with `splent product:up --dev`. A `full` feature's scaffold has every test level, a `light` one `unit/` and `functional/`, and `config` and `service` ones `unit/`. Add the other folders when you need them.
 
----
-
-## See also
-
-- [`feature:test`](/cli/feature/test), the command reference
-- [Application initialization](/framework/application-initialization), `TestingConfig`
+See [Feature testing](/foundations/feature-testing), [`feature:test`](/cli/feature/test) and [Application initialization](/framework/application-initialization) for `TestingConfig`.

@@ -9,16 +9,16 @@ permalink: /tutorials/frontend-refinement
 # Frontend refinement
 {: .no_toc }
 
-Add a tag UI to the notes feature with template hooks between features. The base feature only gains generic extension points, and everything about tags lives in the refinement.
-{: .fs-5 .fw-300 }
-
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
 1. TOC
 {:toc}
+
+---
+
+Add tags to the notes pages from `splent_feature_notes_tags`. The notes feature only declares empty slots, and the refiner fills them.
+{: .fs-5 .fw-300 }
 
 ---
 
@@ -30,10 +30,8 @@ You have completed [Tutorial 6, Extend with refinement](/tutorials/refinement). 
 (my_first_app) /workspace$
 ```
 
-Steps 1 and 2 edit `splent_feature_notes` itself, so the product must use the editable copy at `/workspace/splent_feature_notes`.
-
 {: .important }
-> If you published `splent_feature_notes` in Tutorial 5 and still have `v1.0.0` attached, the product uses a read-only snapshot in `.splent_cache/`. Switch back to your editable copy first.
+> If you published `splent_feature_notes` in Tutorial 5 and still have `v1.0.0` attached, switch back to your editable copy first. Steps 1 and 2 change its files.
 > ```bash
 > splent feature:detach splent-io/splent_feature_notes v1.0.0
 > splent feature:add splent-io/splent_feature_notes
@@ -43,11 +41,11 @@ Steps 1 and 2 edit `splent_feature_notes` itself, so the product must use the ed
 
 ## How inter-feature hooks work
 
-In Tutorial 3 you filled a slot of the product layout (`layout.sidebar.authenticated.items`). **Any feature can also declare slots in its own templates**, and any other feature can fill them.
+In Tutorial 3 you filled a slot of the product layout. **Any feature can also declare slots in its own templates**, and other features can fill them.
 
-1. The **base feature** loops over `get_template_hooks("notes.create.form_extra")` in its template, an empty slot by default.
+1. The **base feature** loops over `get_template_hooks("notes.create.form_extra")` in its template.
 2. The **refinement feature** calls `register_template_hook("notes.create.form_extra", my_func)` in its `hooks.py`.
-3. At render time, the registered function's HTML goes into the slot.
+3. When the page renders, the HTML that function returns goes into the slot. With no function, the slot renders nothing.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 252" role="img" aria-labelledby="t7-fig-title">
@@ -87,18 +85,13 @@ In Tutorial 3 you filled a slot of the product layout (`layout.sidebar.authentic
   <line x1="484" y1="208" x2="276" y2="208" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#t7-arrow)"/>
   <text x="380" y="164" text-anchor="middle" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">register_template_hook</text>
 </svg>
-<figcaption>The base templates declare empty slots. The refiner's <code>hooks.py</code> fills them, and without the refiner they render nothing.</figcaption>
 </figure>
-
-The base feature knows nothing about tags, badges or filters. It only offers the slots.
 
 ---
 
 ## Step 1. Make notes routes refinement-aware
 
-First switch the notes routes to the service locator, so they use the refined `NotesService` when `notes_tags` overrides it.
-
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/routes.py`.
+The notes routes must use the refined `NotesService` when `notes_tags` overrides it. Replace all of `splent_feature_notes/src/splent_io/splent_feature_notes/routes.py` with this.
 
 ```python
 from flask import render_template, request, redirect, url_for, flash
@@ -162,14 +155,14 @@ def delete(note_id):
 
 Two things changed.
 
-1. **Service proxy**. `service_proxy("NotesService")` replaces `NotesService()`. It is used the same way (`notes_service.get_by_user(...)`) but resolves the service at request time, so the routes get `NotesServiceWithTags` once `notes_tags` overrides it. An instance created at module load would come before the override is registered. Flask's `current_app` works the same way.
-2. **Extra form fields**. The `create` route passes every form field not in `FORM_BASE_FIELDS` to the service as `**extra`. When a hook adds a `tags` input to the form, its value reaches `NotesServiceWithTags.create()`, which normalizes it, without the base route knowing about tags. `csrf_token` is in that set because every form carries it, and passed to the model it would fail with `TypeError: 'csrf_token' is an invalid keyword argument for Notes`.
+1. `service_proxy("NotesService")` replaces `NotesService()`. It finds the service on each request, so the routes get `NotesServiceWithTags` once `notes_tags` overrides it.
+2. `create` passes every form field not in `FORM_BASE_FIELDS` to the service, as `**extra`. A `tags` input added by another feature reaches the service that way. `csrf_token` is in the set because the model has no such field and would fail with a `TypeError`.
 
 ---
 
 ## Step 2. Add hook slots to notes templates
 
-The base feature declares where other features can add content. Edit `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/index.html` and add two slots, **`notes.index.before_list`** above the list (for a filter bar or a search) and **`notes.index.note_extra`** inside each note card (for badges or metadata).
+Open `splent_feature_notes/src/splent_io/splent_feature_notes/templates/notes/index.html` and add two slots. The first one, **`notes.index.before_list`**, goes above the list.
 
 ```html
 {% raw %}{% for hook in get_template_hooks("notes.index.before_list") %}
@@ -178,7 +171,7 @@ The base feature declares where other features can add content. Edit `splent_fea
 ```
 {: .e2e-snippet data-e2e="t7-slot-before-list"}
 
-Put it right above `{% raw %}{% if notes %}{% endraw %}`. Then add this inside the note loop, right after the `<p>` that shows `note.content`.
+Put it right above `{% raw %}{% if notes %}{% endraw %}`. The second one, **`notes.index.note_extra`**, goes inside the note loop, right after the `<p>` that shows `note.content`. It passes `note` to the function, so a refiner can show something about that note.
 
 ```html
 {% raw %}{% for hook in get_template_hooks("notes.index.note_extra") %}
@@ -187,10 +180,7 @@ Put it right above `{% raw %}{% if notes %}{% endraw %}`. Then add this inside t
 ```
 {: .e2e-snippet data-e2e="t7-slot-note-extra"}
 
-{: .note }
-> The `note_extra` slot passes `note` to the function, so a refiner can render content for that note, such as its tag badges.
-
-In `notes/create.html`, add **`notes.create.form_extra`** for extra inputs.
+Then open `notes/create.html`, in the same folder, and add **`notes.create.form_extra`**.
 
 ```html
 {% raw %}{% for hook in get_template_hooks("notes.create.form_extra") %}
@@ -200,8 +190,6 @@ In `notes/create.html`, add **`notes.create.form_extra`** for extra inputs.
 {: .e2e-snippet data-e2e="t7-slot-form-extra"}
 
 Put it inside the `<form>`, right above the **Cancel** link.
-
-If no feature fills a slot, it renders nothing.
 
 ---
 
@@ -226,14 +214,14 @@ splent feature:contract splent_feature_notes --write
 
 ### Scaffold hooks.py with the wizard
 
-The wizard writes `hooks.py` with an empty function for each slot, which you fill in the next section. If you would rather write the file by hand, skip to [Fill hooks.py](#fill-hookspy).
+The wizard writes `hooks.py` with an empty function for each slot. To write the file by hand, skip to [Fill hooks.py](#fill-hookspy).
 
 ```bash
 splent feature:refine splent_feature_notes_tags
 ```
 {: .e2e-cli data-e2e="t7-refine"}
 
-It first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**. It rewrites `[tool.splent.refinement]` and keeps your code. Give the same answers as in Tutorial 6 (`8` for notes, `1` for the `Notes` model, `1` for `NotesService`, **Enter** for templates) until the new question about hook slots.
+It first asks `Refinement already configured (refines: splent_feature_notes)  Overwrite? [y/N]`. Answer **y**. It keeps your code. Then answer as in Tutorial 6, `8` for notes, `1` for the `Notes` model, `1` for `NotesService` and **Enter** for templates. At the new question about hook slots, type `1 2 3`.
 
 ```
   Hook slots (fill with register_template_hook)
@@ -251,7 +239,7 @@ It first asks `Refinement already configured (refines: splent_feature_notes)  Ov
 ```
 {: .e2e-expect}
 
-The next question is about hooks to override, which replaces a function another feature already put in a slot. Notes puts none, so press **Enter**. Press **Enter** again for routes, and **Y** to write.
+Press **Enter** for the hooks to override, **Enter** again for routes, and **Y** to write.
 
 ```
   kept:       models.py (NotesTagsMixin already there)
@@ -371,15 +359,13 @@ splent product:restart
 ```
 {: .e2e-expect}
 
-The running app has never imported `hooks.py`, so it needs a restart to register the new hooks. `product:restart` restarts the app in its web container, and first reinstalls any feature you added to or removed from the product. That is why Step 7 runs it after `feature:remove` and `feature:add`. Changes to templates, CSS or code the app already loaded show on a reload of the page.
+The app needs a restart to register new hooks, and after you add or remove a feature. For changes to templates, CSS or code the app already loaded, reload the page.
 
 Open [http://localhost:5591/login](http://localhost:5591/login) and log in with `user1@example.com` / `1234`.
 
-- `/notes/create` has a **Tags** field
-- Create a note with tags `work, important`
-- The list shows tag **badges** on the note, and a **filter bar** above it
-
-All of it comes from `notes_tags`. The base feature only gained `service_proxy` in its routes and three slots in its templates.
+1. Go to [/notes/create](http://localhost:5591/notes/create). The form has a **Tags** field.
+2. Create a note with tags `work, important`.
+3. The list shows the tags as **badges** on the note, and a **filter bar** above the list.
 
 ---
 
@@ -390,7 +376,7 @@ splent feature:xray --validate
 ```
 {: .e2e-cli data-e2e="t7-xray"}
 
-You replaced `hooks.py` after the wizard wrote the contract of `notes_tags`, so it first offers to refresh it. Press **Y**. The x-ray shows the service override and the model extension, and under `splent_feature_notes` the three slots, each filled by `notes_tags`.
+It first offers to refresh the contract of `notes_tags`. Press **Y**. Under `splent_feature_notes` you see the three slots, each filled by `notes_tags`.
 
 ```
   splent_feature_notes (refined by splent_feature_notes_tags)
@@ -415,7 +401,7 @@ You replaced `hooks.py` after the wizard wrote the contract of `notes_tags`, so 
 ```
 {: .e2e-expect}
 
-`--full` shows every extensible point, including those nothing fills.
+`--full` also shows the extensible points nothing fills.
 
 ---
 
@@ -430,7 +416,7 @@ splent product:restart
 ```
 {: .e2e-cli data-e2e="t7-remove"}
 
-In the browser, notes works as before, with no tags field, badges or filter bar. The slots render nothing and `**extra` passes nothing. Add it back.
+In the browser, notes works as before, with no tags field, badges or filter bar. Add it back.
 
 ```bash
 splent feature:add splent-io/splent_feature_notes_tags
@@ -439,7 +425,7 @@ splent product:restart
 ```
 {: .e2e-cli data-e2e="t7-readd"}
 
-The tags UI is back. The code is reversible but the data is not, since the rollback dropped the `tags` column with the tags you typed. Create a note with tags again to see them.
+The tags field is back. The tags you typed are not, because the rollback dropped the `tags` column. Create a note with tags again to see them.
 
 ---
 
@@ -459,32 +445,6 @@ Slots of the product layout start with `layout.`, and a feature's slots start wi
 
 ---
 
-## What you learned
+## Next
 
-| Concept | What it means |
-|---------|---------------|
-| **Service locator in routes** | Routes use `service_proxy()`, resolved per request, so refiners can override behaviour without touching the base routes |
-| **Extra form fields** | Base routes pass `**extra` form data to the service, so inputs added by hooks reach it |
-| **Hooks between features** | Features declare slots in their templates, and other features fill them with `register_template_hook()` |
-| **Hook arguments** | Hooks can receive arguments (like `note`) for context-specific rendering |
-| **Additive hooks** | `register_template_hook()` adds alongside existing content |
-| **Generic templates** | Base features know nothing of what fills their slots |
-| **Full reversibility** | Remove the refiner and the base feature works unchanged |
-
----
-
-## Wrapping up
-
-From an empty workspace you have
-
-1. **created a product** from an SPL, choosing its features interactively,
-2. **explored its composition** with xray, doctor and UVL queries,
-3. **built a feature** with a model, a service, routes, hooks and UVL integration,
-4. **tested it** at the unit, integration and functional levels,
-5. **rehearsed a release and deployed**, building a production image and creating its first user,
-6. **extended it with refinement**, adding tags through a model mixin and a service override,
-7. **refined the frontend**, filling slots the base feature's templates declare.
-
-[Tutorial 8](/tutorials/feature-with-claude-code) shows the same kind of feature built by describing it to Claude Code.
-
-Every change was modular, reversible and validated against the model.
+Continue with Tutorial 8, [Build a feature with Claude Code](/tutorials/feature-with-claude-code), to build a feature by describing it.

@@ -9,8 +9,6 @@ nav_order: 5
 
 # Architecture layers
 
-## Introduction
-
 Every feature is built in layers, and each layer talks only to the one below it. Routes never query the database, services never answer HTTP, and repositories hold no business rules.
 
 ```

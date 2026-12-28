@@ -18,9 +18,7 @@ nav_order: 3
 
 ---
 
-## Introduction
-
-`product:validate` checks that your product is a valid configuration of its SPL. It runs eight phases, from the UVL selection to the SQL and XSS sinks in your features' code, and gives one verdict. Run it before you derive, build or release, and in CI.
+`product:validate` checks that your product is a valid configuration of its SPL. Run it before you derive, build or release, and in CI.
 
 ```bash
 splent product:validate
@@ -58,8 +56,6 @@ splent product:validate
 ```
 
 It exits 0 when the product is valid and 2 when it is not.
-
----
 
 ## The eight phases
 
@@ -131,45 +127,34 @@ It exits 0 when the product is valid and 2 when it is not.
   </g>
   <line x1="734" y1="80" x2="745" y2="80" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
 </svg>
-<figcaption>Every phase must pass. Menus only warns, unless you pass --strict.</figcaption>
 </figure>
 
 | Phase | `--only` | Checks that |
 |-------|----------|-------------|
-| 1. Configuration | `config` | The feature selection satisfies the UVL model |
-| 2. Compatibility | `compat` | The features' contracts do not collide, and every version floor holds |
-| 3. Dependencies | `deps` | A feature imports another only when the model says it depends on it |
-| 4. Refinement | `refinement` | The refiners agree with each other and with their bases |
-| 5. Menus | `menus` | Every key of `[tool.splent.layout.menu]` has a menu entry |
-| 6. Parameters | `params` | Every value of `[tool.splent.config]` fits its feature's schema, and every scheduled job can run |
-| 7. Frontend | `frontend` | Each feature's bundle finds on the page what it needs, and ships only what it may |
-| 8. Security | `security` | No feature builds SQL or markup from a variable string, or has a template that runs inline code |
+| [1. Configuration](#phase-1-configuration) | `config` | The feature selection satisfies the UVL model |
+| [2. Compatibility](#phase-2-compatibility) | `compat` | The features' contracts do not collide, and every version floor holds |
+| [3. Dependencies](#phase-3-dependencies) | `deps` | A feature imports another only when the model says it depends on it |
+| [4. Refinement](#phase-4-refinement) | `refinement` | The refiners agree with each other and with their bases |
+| [5. Menus](#phase-5-menus) | `menus` | Every key of `[tool.splent.layout.menu]` has a menu entry |
+| [6. Parameters](#phase-6-parameters) | `params` | Every value of `[tool.splent.config]` fits its feature's schema, and every scheduled job can run |
+| [7. Frontend](#phase-7-frontend) | `frontend` | Each feature's bundle finds on the page what it needs, and ships only what it may |
+| [8. Security](#phase-8-security) | `security` | No feature builds SQL or markup from a variable string, or has a template that runs inline code |
 
-A menu table the app would refuse fails phase 5 even without `--strict`.
-
----
-
-## Running one phase
-
-```bash
-splent product:validate --only params
-```
-
-Use it while you fix one kind of problem. Any phase name from the table above works.
+Phase 5 only warns, unless you pass `--strict` or the app would refuse the menu table.
 
 ---
 
-## Failing on menu warnings
+## Variants
 
-```bash
-splent product:validate --strict
-```
+| You want | Run |
+|----------|-----|
+| One phase, while you fix it | `splent product:validate --only params` |
+| To fail on menu warnings, as in CI | `splent product:validate --strict` |
+| To try another selection | `splent product:validate --only config --features auth,profile,notes --print-config` |
 
-Phase 5 warns about a menu key no entry has, and about keys it could not check. With `--strict` those fail the product.
+`product:derive`, `product:build` and `product:release` already run phases 1 and 2, the product part of phase 4 and the errors of phases 6 and 7. They stop on an error.
 
----
-
-## Checking a candidate before you publish it
+### A candidate pyproject or model
 {: #a-candidate-pyproject-or-model }
 
 ```bash
@@ -183,29 +168,6 @@ splent product:validate --model <candidate.uvl>
 
 ---
 
-## Trying another selection
-
-```bash
-splent product:validate --only config --features auth,profile,notes --print-config
-```
-
-`--features` checks this list in phase 1, instead of your `pyproject.toml`. `--print-config` prints the 0/1 assignment the solver received, parameter nodes included.
-
----
-
-## Gating a pipeline
-
-```yaml
-- name: Validate the product
-  run: splent product:validate --strict
-```
-
-An invalid product exits with 2, so the job stops.
-
-`product:derive`, `product:build` and `product:release` already run phases 1 and 2, the product part of phase 4 and the errors of phases 6 and 7 as their pre-flight. They stop on an error.
-
----
-
 ## Fixing what it reports
 
 ### Fixing an unsatisfiable selection
@@ -215,7 +177,7 @@ An invalid product exits with 2, so the job stops.
         the constraint notes_most_tagged => notes_tags does not hold: notes_most_tagged is selected, notes_tags is not
 ```
 
-Phase 1 names every rule your selection breaks. Add the feature the rule asks for, or remove the one that needs it. [`product:missing`](/cli/product/missing) lists what the model requires and your product lacks.
+Add the feature the rule asks for, or remove the one that needs it. [`product:missing`](/cli/product/missing) lists what the model requires and your product lacks.
 
 ### Fixing a version floor
 
@@ -223,7 +185,7 @@ Phase 1 names every rule your selection breaks. Add the feature the rule asks fo
      ❌ [requires] reports requires notes>=1.20.0, but the product pins notes at v1.19.0. Pin a release of notes that satisfies it.
 ```
 
-A feature's contract can require a minimum release of another. Pin a newer release of the required feature.
+Pin a newer release of the required feature.
 
 ### Fixing colliding refiners
 
@@ -231,7 +193,7 @@ A feature's contract can require a minimum release of another. Pin a newer relea
      ❌ [duplicate-override] splent_feature_bundles and splent_feature_sales both override the template shop/list.html of splent_feature_shop. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(bundles & sales).
 ```
 
-Do what the message says. Keep the override in one refiner, or declare the two incompatible in the model.
+Do one of the two things the message says.
 
 ### Fixing a menu key with no entry
 
@@ -239,9 +201,9 @@ Do what the message says. Keep the override in one refiner, or declare the two i
      ⚠️  noets (hide) has no entry: no feature of the product registers it
 ```
 
-A misspelt key in `[tool.splent.layout.menu]`, or one of a feature that left the product, [hides nothing](/framework/menus-and-shells#the-products-hide-and-order). Fix the key or remove it.
+The key in `[tool.splent.layout.menu]` is misspelt or belongs to a feature that left the product, and [hides nothing](/framework/menus-and-shells#the-products-hide-and-order). Fix it or remove it.
 
-To find the entries, phase 5 builds your app. When the CLI container lacks a package your features need, it uses the product's web container, so start it with `splent product:up --dev`.
+Phase 5 builds your app to find the entries. When the CLI container lacks a package your features need, it uses the product's web container, so start it with `splent product:up --dev`.
 
 ### Fixing a parameter value
 
@@ -249,7 +211,7 @@ To find the entries, phase 5 builds your app. When the CLI container lacks a pac
      ❌ NOTES_MAX_ATTACHMENT_SIZE (notes): expected a size (100M, 1G or a number of bytes), got '20 megas'
 ```
 
-Fix the value so it fits the feature's [schema](/foundations/feature-settings#typed-parameters). A secret never belongs in `pyproject.toml`, so set it in the deployment's `.env`.
+Make the value fit the feature's [schema](/foundations/feature-settings#typed-parameters). Never put a secret in `pyproject.toml`. Set it in the deployment's `.env`.
 
 ### Fixing a frontend finding
 
@@ -257,7 +219,7 @@ Fix the value so it fits the feature's [schema](/foundations/feature-settings#ty
      ❌ [F-PEER-RANGE] wizard needs bootstrap ^5.3.0 (peerDependency); my_first_app provides 5.2.0.
 ```
 
-Phase 7 compares what each feature with [`frontend/`](/cli/feature/compile#a-feature-with-frontend) takes from the page with what your shell provides. Declare the shell in your product's `package.json`.
+A feature with [`frontend/`](/cli/feature/compile#a-feature-with-frontend) needs something your page does not provide. Declare what your shell provides in your product's `package.json`. Without it, the shell is read from `src/<product>/static/js/app.js`.
 
 ```json
 {
@@ -273,7 +235,7 @@ Phase 7 compares what each feature with [`frontend/`](/cli/feature/compile#a-fea
 }
 ```
 
-Without it, the shell is read from `src/<product>/static/js/app.js`. The [codes](#phase-7-frontend) are listed below.
+The other codes are in [Phase 7](#phase-7-frontend).
 
 ### Fixing a security finding
 
@@ -282,7 +244,7 @@ Without it, the shell is read from `src/<product>/static/js/app.js`. The [codes]
         Bind the values, text("... WHERE id = :id").bindparams(id=value), or use the ORM.
 ```
 
-The framework escapes what a template prints and binds what the ORM sends. Phase 8 finds the code that gets around both, SQL or HTML built from a string, and the template code the Content-Security-Policy blocks. The fix is printed under each finding.
+The fix is printed under each finding.
 
 ```python
 # Refused
@@ -296,7 +258,7 @@ db.session.execute(
 return Markup('<a href="{}">{}</a>').format(url, name)
 ```
 
-An order the request names goes through a mapping of the columns it may pick.
+To sort by a column the request names, map the names it may use to columns.
 
 ```python
 from splent_framework.security import sort_by
@@ -316,7 +278,7 @@ In a template, bind events and run code from the feature's JavaScript. A `<scrip
 ```
 {% endraw %}
 
-A line you have reviewed and know is safe, such as a table name your code quotes, says so with the rule's name. [`feature:security`](/cli/feature/security) lists the findings of one feature, and [`feature:release`](/cli/feature/release#security) refuses a feature that has any.
+When you have reviewed a line and know it is safe, allow the rule on it.
 
 {% raw %}
 ```python
@@ -328,21 +290,11 @@ conn.execute(text(f"DROP TABLE {quote(name)}"))  # splent: allow sql-from-string
 ```
 {% endraw %}
 
----
-
-## Advanced
-
-{: .note }
-> Each feature is read from the copy the app would load, the editable checkout or the snapshot of the pinned release. A feature with no local copy is reported as not checked. Phase 7 needs no Node or network, so a CI job that ran `product:resolve` has all it needs.
-
-{: .note }
-> Phase 4 reads the source without running it. An attribute a mixin adds only under a runtime condition can show as a collision the app would not raise.
+[`feature:security`](/cli/feature/security) lists the findings of one feature.
 
 ---
 
 ## Reference
-
-### Options
 
 | Option | Description |
 |--------|-------------|
@@ -350,13 +302,17 @@ conn.execute(text(f"DROP TABLE {quote(name)}"))  # splent: allow sql-from-string
 | `--strict` | Fail on what phase 5 warns about |
 | `--pyproject PATH` | Validate this `pyproject.toml`, in every phase |
 | `--model FILE` | Validate against this UVL model, in phases 1, 3, 4 and 6 |
-| `--features "a,b"` | Check this list in phase 1 |
-| `--print-config` | Print the 0/1 assignment of phase 1 |
+| `--features "a,b"` | Check this list in phase 1, instead of your `pyproject.toml` |
+| `--print-config` | Print the 0/1 assignment the solver received in phase 1, parameter nodes included |
+
+It needs a selected product (`SPLENT_APP`). Phase 5 needs an app that builds here or in the product's web container, when the menu table names keys. Phase 7 needs no Node or network.
+
+Each feature is read from the copy the app would load, the editable checkout or the snapshot of the pinned release. A feature with no local copy is reported as not checked, so a CI job runs `product:resolve` first.
 
 ### Phase 1. Configuration
 {: #phase-1-configuration }
 
-A node of the model is selected when your product lists it in `features`, or in `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset). A node without a package is also selected when a [parameter](/foundations/feature-settings#in-the-feature-model) selects it from your value, or when it is the ancestor of a selected one.
+A feature is selected when your product lists it in `features`, or in `features_dev` or `features_prod` for the current `SPLENT_ENV` (`dev` when unset). A node without a package is also selected when a [parameter](/foundations/feature-settings#in-the-feature-model) selects it from your value, or when it is the ancestor of a selected one.
 
 | Line under the verdict | When |
 |------------------------|------|
@@ -393,28 +349,36 @@ A contract may require `notes>=1.20.0` (see [Version floors in a contract](/cli/
 ### Phase 3. Dependencies
 {: #phase-3-dependencies }
 
-A feature that imports another without a UVL dependency on it is an error. An import under a guard, or of a feature its contract lists as optional, is not.
+A feature that uses another without a UVL dependency on it is an error.
 
 | Where | What counts as a use |
 |-------|-------------|
 | `.py` files | `from splent_io.splent_feature_<x> ...` or `import splent_io.splent_feature_<x>` |
 | `.html` templates | `url_for('<x>.endpoint', ...)`, where `<x>` is another feature's short name |
 
-A feature's `tests/` folders are left out, since a test may use another feature to build its scenario.
+These are allowed without a dependency.
+
+- An import under a `try` that tolerates `ImportError`, or under an `if` that asks whether the product has the feature.
+- Any use of a feature listed in the contract's `requires.features_optional`.
+- Anything in a feature's `tests/` folders.
 
 | Verdict | Meaning | What to do |
 |---------|---------|------------|
 | `UNDECLARED` | The model has no constraint between the two | Add `A => B` with [`spl:add-constraints`](/cli/spl/add-constraints), or remove the use |
 | `INVERTED` | The model says the opposite, `B => A` | Move the code to the feature that may depend on the other |
 
-An import under a `try` that tolerates `ImportError`, or under an `if` that asks whether the product has the feature, is no dependency. Any other use that only works when the other feature is there goes in the contract's `requires.features_optional`.
-
-Run this phase alone with `splent product:validate --only deps`.
-
 ### Phase 4. Refinement
 {: #phase-4-refinement }
 
-The phase applies the [rules the app applies at start](/foundations/extensibility/validation#collisions-between-refiners) without importing any feature. A collision between your product's refiners, or a declaration the app would refuse, is an error. Across the SPL, two refiners that collide and that the model allows together are a warning with the constraint to add.
+This phase applies the [rules the app applies at start](/foundations/extensibility/validation#collisions-between-refiners) without running any feature.
+
+| Finding | Result |
+|---------|--------|
+| A collision between your product's refiners | Error |
+| A declaration the app would refuse | Error |
+| Two refiners of the SPL that collide and that the model allows together | Warning, with the constraint to add |
+
+An attribute a mixin adds only under a runtime condition can show as a collision the app would not raise.
 
 ### Phase 5. Menus
 {: #phase-5-menus }
@@ -471,7 +435,12 @@ The app is built for the current `SPLENT_ENV`, and a build over five minutes is 
 ### Phase 8. Security
 {: #phase-8-security }
 
-A finding in a feature you edit is an error. One in a feature pinned to a release is a warning, because only a later release of the feature fixes it, and [`feature:release`](/cli/feature/release#security) refuses that release while the finding is there. The phase reads each feature's Python and its `.html`, `.j2`, `.xml` and `.svg` files under `templates/`, and leaves its tests out.
+| The feature is | A finding is |
+|----------------|--------------|
+| Editable | An error |
+| Pinned to a release | A warning, because only a later release fixes it |
+
+[`feature:release`](/cli/feature/release#security) refuses a feature with any finding. The phase reads each feature's Python and its `.html`, `.j2`, `.xml` and `.svg` files under `templates/`, and leaves its tests out.
 
 {% raw %}
 | Rule | Finding |
@@ -485,7 +454,7 @@ A finding in a feature you edit is an error. One in a feature pinned to a releas
 | `javascript-url` | An `href`, `src`, `action` or `formaction` that starts with `javascript:` |
 {% endraw %}
 
-A literal, a module-level constant, a pick from a constant mapping and a local name only ever bound to one of those are not variable.
+A module-level constant, a pick from a constant mapping and a local name only ever bound to a literal or one of those count as literals.
 
 {% raw %}
 | Exception | Holds on |
@@ -493,19 +462,3 @@ A literal, a module-level constant, a pick from a constant mapping and a local n
 | `# splent: allow <rule>` | Any line of the Python statement |
 | `{# splent: allow <rule> #}` | The template line, or the line its tag starts on |
 {% endraw %}
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- For phase 5, when the menu table names keys, an app that builds here or in the product's web container.
-
----
-
-## See also
-
-- [`feature:compat`](/cli/feature/compat) compares two features.
-- [`feature:xray`](/cli/feature/xray) shows refinements and hook usage.
-- [`product:missing`](/cli/product/missing) lists the features the model requires and the product does not declare.
-- [`feature:security`](/cli/feature/security) lists the SQL and XSS sinks of one feature.

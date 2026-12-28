@@ -17,9 +17,7 @@ nav_order: 6
 
 ---
 
-## Introduction
-
-Every feature defines its models on `db`, the one Flask-SQLAlchemy instance the whole app shares. Each feature also ships its own Alembic migrations, so it creates and changes only its own tables, at its own pace.
+Every feature defines its models on `db`, the one Flask-SQLAlchemy instance the whole app shares. Each feature ships its own Alembic migrations for its own tables.
 
 ```python
 from splent_framework.db import db
@@ -37,8 +35,6 @@ splent db:upgrade
 
 `db:migrate` writes the migration script into the feature, and `db:upgrade` applies it.
 
----
-
 ## Defining a model
 
 ```python
@@ -52,6 +48,8 @@ class OrderLine(db.Model):
 ```
 
 Without a `__tablename__`, the table takes the class name in snake case. `OrderLine` lives in `order_line`, and a foreign key to it is `"order_line.id"`.
+
+---
 
 ## Relating models across features
 
@@ -68,7 +66,9 @@ class ReportEntry(db.Model):
     note = db.relationship(Notes, backref="report_entries")
 ```
 
-All features share one `db`, so a relationship to another feature's model works as usual. The features load in the order the UVL model gives, so the feature you depend on has its models ready first.
+The feature you depend on loads first, so its models are ready.
+
+---
 
 ## Saving your changes
 
@@ -77,9 +77,13 @@ db.session.add(note)
 db.session.commit()
 ```
 
-Nothing commits for you. When the request ends, whatever you did not commit is thrown away. Call `commit()` and `rollback()` yourself, in a service or a repository. `BaseRepository` already commits in `create`, `update` and `delete`.
+Nothing commits for you, and whatever you did not commit is thrown away when the request ends. Call `commit()` and `rollback()` in a service or a repository. `BaseRepository` already commits in `create`, `update` and `delete`.
+
+---
 
 ## Creating a row together with another
+
+When one row always comes with another, build both in the `init` event.
 
 ```python
 from sqlalchemy import event
@@ -91,9 +95,9 @@ def _totals_of_new_order(target, args, kwargs):
         kwargs["totals"] = OrderTotals(items=0, amount=0)
 ```
 
-When one row always comes with another, build both when the object is built. The `init` event runs before any flush, so the relationship saves both in the same flush. Adding objects from an `after_insert` listener runs inside the flush, and SQLAlchemy does not promise to save them.
+Do not add objects from an `after_insert` listener. It runs inside the flush, and SQLAlchemy does not promise to save them.
 
-`init` fires only for objects built in Python. Rows loaded from the database, or inserted by a migration, never get the default.
+`init` fires only for objects built in Python. Rows inserted by a migration never get the default.
 
 ---
 
@@ -141,7 +145,6 @@ When one row always comes with another, build both when the object is built. The
   <text x="602" y="160" font-size="11" fill="var(--fg-muted)">kept in step by</text>
   <text x="602" y="178" font-size="11" fill="var(--fg-muted)">upgrade and rollback</text>
 </svg>
-<figcaption>A feature's migrations only touch its own version table, so features migrate independently. The central table backs the <code>db:*</code> commands, and the manifest holds the lifecycle state.</figcaption>
 </figure>
 
 A feature keeps its migrations in its own `migrations/` folder, committed to its repository.
@@ -154,9 +157,13 @@ src/<org>/<feature_name>/migrations/
 └── versions/
 ```
 
-Each feature records its revision in its own version table, `alembic_<feature_name>`, so two features never get in each other's way. The `splent_migrations` table keeps one row per feature with its last revision, and the `db:*` commands read it. A feature without `migrations/` never appears there.
+| Where | What it holds |
+|-------|---------------|
+| `alembic_<feature_name>` table | The feature's current revision |
+| `splent_migrations` table | One row per feature with its last revision, read by the `db:*` commands. A feature without `migrations/` never appears |
+| `splent.manifest.json` | The lifecycle state, which `db:upgrade` and `db:rollback` update and `feature:status`, `feature:remove` and `feature:detach` read |
 
-The lifecycle state lives in `splent.manifest.json`, and `db:upgrade` and `db:rollback` keep it in step. `feature:status`, `feature:remove` and `feature:detach` read it from there.
+---
 
 ## Running migrations
 
@@ -167,10 +174,12 @@ The lifecycle state lives in `splent.manifest.json`, and `db:upgrade` and `db:ro
 | [`splent db:rollback <feature>`](/cli/database/rollback) | Rolls back the last migrations of a feature, one by default | `migrated` to `installed` at base. A partial rollback stays `migrated` |
 | [`splent db:status`](/cli/database/status) | Shows each feature's revision against its latest script | Unchanged |
 
+---
+
 ## Migrating when the product starts
 {: #startup-script-integration }
 
-The product's container migrates on its own when it starts. Three scripts do it, in order.
+The product's container migrates when it starts. Three scripts do it, in order.
 
 | Script | What it does |
 |--------|--------------|
@@ -182,23 +191,25 @@ A database that had tables is never seeded again. `RUN_DB_SEED` is `true` in the
 
 ### Migrating in a separate step
 
+When a deploy agent migrates before it starts the app, set this in the container's environment.
+
 ```bash
 SPLENT_MIGRATE_ON_START=check
 ```
 
-Set it in the container's environment when a deploy agent migrates on its own before it starts the app. The container then migrates nothing and refuses to start unless every feature's schema is at head ([`db:status --check`](/cli/database/status)), so it never serves on a schema older than its code. See [automatic deployment](/foundations/continuous-delivery#automatic-deployment).
-
 | Value | The start |
 |-------|-----------|
 | `upgrade` (default, also when unset) | Applies what is pending |
-| `check` | Applies nothing and stops unless the schema is at head |
+| `check` | Applies nothing and stops unless every feature's schema is at head ([`db:status --check`](/cli/database/status)) |
 | `off` | Applies nothing and checks nothing |
 
-Neither `check` nor `off` seeds. Any other value stops the start.
+Neither `check` nor `off` seeds. Any other value stops the start. See [automatic deployment](/foundations/continuous-delivery#automatic-deployment).
+
+---
 
 ## Pointing at the database
 
-The framework builds `SQLALCHEMY_DATABASE_URI` from the `MARIADB_*` variables, so your product inherits it.
+The framework builds `SQLALCHEMY_DATABASE_URI` from these variables.
 
 | Variable | Description |
 |----------|-------------|
@@ -216,6 +227,8 @@ To use another URI, set it in your product's `config.py`, as [Configuration](/fr
 
 ### Changing a constraint the database named
 
+A first revision often lets MariaDB name a foreign key, such as `invoice_line_ibfk_1`. To change that key, read its name from the database, drop it, and create the new one with a name that the model declares too.
+
 ```python
 def _foreign_key(table, column):
     for key in sa.inspect(op.get_bind()).get_foreign_keys(table):
@@ -232,20 +245,18 @@ def upgrade():
     )
 ```
 
-A first revision often lets MariaDB name a foreign key, such as `invoice_line_ibfk_1`. To change that key, read its name from the database, drop it, and create the new one with a name of your own that the model declares too.
-
 {: .note }
 > MariaDB refuses to drop an index a foreign key stands on. In the downgrade, drop the key before the index and create the old key last. Test both directions on the tables the earlier revisions left.
 
 ### Taking over another feature's tables
 {: #taking-over-another-features-tables }
 
-When a new feature replaces an old one, it can keep the old tables and their rows as they are. Its version table starts empty, so its first revision must not create the tables again.
+A new feature that replaces an old one can keep the old tables and their rows. Its version table starts empty, so its first revision must not create the tables again.
 
-- **Keep the revision id** of the old revision that created the tables, and its `down_revision`.
-- **Create only what is missing.** Check with `sa.inspect(bind)` before each table, column, index or constraint. An old database then passes with no DDL, and a new one gets the schema.
-- **Drop only empty tables in the downgrade.** It cannot tell its own tables from the old feature's, so it keeps a table with rows and warns.
-- **Declare the columns it adds to a third feature's table** under `[tool.splent.refinement.extends]`, so only its migrations touch them.
+1. Keep the revision id of the old revision that created the tables, and its `down_revision`.
+2. Create only what is missing. Check with `sa.inspect(bind)` before each table, column, index or constraint.
+3. Drop only empty tables in the downgrade. Keep a table with rows and warn, since it may be the old feature's.
+4. Declare the columns it adds to a third feature's table under `[tool.splent.refinement.extends]`, so only its migrations touch them.
 
 Your product moves in one change. Remove the old feature (`feature:remove` asks for `--force`, since its migrations are applied), declare the new one and run `db:upgrade`.
 
@@ -257,13 +268,13 @@ The old row in `splent_migrations` stays as an orphan. `db:status` shows it and 
 ### A model of a feature the app does not load
 {: #a-model-of-a-feature-the-app-does-not-load }
 
-A model is mapped as soon as its module is imported, even when the app does not load its feature. A test can do that by accident. If such a model cannot be configured, for example because a relationship needs a column that another unloaded feature adds, the framework takes it out of the mappers and warns.
+Importing a model's module maps it, even when the app does not load its feature. A test can do that by accident. If such a model cannot be configured, for example because a relationship needs a column that another unloaded feature adds, the framework takes it out of the mappers and warns.
 
 ```
 WARNING  Collection of splent_io.splent_feature_collections cannot be mapped in this app, which does not load collections (...), so it is left out of the mappers: querying it fails, every other model keeps working. Load collections in the app (feature:test --with collections, or [tool.splent.test] features in the feature's pyproject.toml), or do not import its models.
 ```
 
-The query that met the failure still raises, and querying that class keeps failing. Every other model works. A model of an unloaded feature that configures fine stays mapped.
+The query that met the failure still raises, and querying that class keeps failing. Every other model works.
 
 ---
 
@@ -271,7 +282,7 @@ The query that met the failure still raises, and querying that class keeps faili
 
 ### `MigrationManager`
 
-`MigrationManager(app)` binds `db` to the app and wires Flask-Migrate. It runs during [startup](/framework/application-initialization#the-startup-steps) and does not connect to the database, so the app builds while the database is down. The CLI uses its static methods.
+`MigrationManager(app)` binds `db` to the app and wires Flask-Migrate during [startup](/framework/application-initialization#the-startup-steps). It does not connect to the database, so the app builds while the database is down.
 
 | Method | Returns or does |
 |--------|-----------------|
@@ -293,11 +304,3 @@ CREATE TABLE splent_migrations (
     PRIMARY KEY (feature)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
-
----
-
-## See also
-
-- [`db:migrate`](/cli/database/migrate), [`db:upgrade`](/cli/database/upgrade) and [`db:rollback`](/cli/database/rollback)
-- [Architecture layers](/framework/architecture-layers), where `BaseRepository` uses `db.session`
-- [Feature lifecycle](/foundations/feature-lifecycle), how the `migrated` state is tracked

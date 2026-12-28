@@ -9,18 +9,15 @@ nav_order: 5
 # Editable and pinned features
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Every feature your product declares is either editable or pinned. An editable feature is a working copy you change. A pinned feature is a read-only snapshot of a release, the same on every machine. You develop with editable features and ship pinned ones, and the CLI moves a feature between the two.
+An editable feature is a working copy you change. A pinned feature is a read-only snapshot of a release. You develop with editable features and ship pinned ones. An entry with `@<tag>` is pinned, and one without is editable.
 
 ```toml
 [tool.splent]
@@ -29,10 +26,6 @@ features = [
     "splent_io/splent_feature_reports",         # editable
 ]
 ```
-
-An entry with `@<tag>` is pinned, and one without is editable. Nothing else decides the mode.
-
----
 
 ## How the two differ
 {: #side-by-side }
@@ -43,9 +36,12 @@ An entry with `@<tag>` is pinned, and one without is editable. Nothing else deci
 | Code lives in | A working copy at the workspace root | A snapshot under `.splent_cache/features/` |
 | Files | Read-write, one copy shared by every product | Read-only, one copy per version |
 | Your edits | Reach the development app without reinstalling | Not allowed. Unlock the feature first |
-| `db:migrate` | Generates migrations | Skips the feature |
+| [`db:migrate`](/cli/database/migrate) | Generates migrations | Skips the feature |
+| [`lint`](/cli/testing/linter) | Checks it | Skips it |
 | Production | Refused | Required |
 | Brought in with | [`feature:add`](/cli/feature/add) | [`feature:attach`](/cli/feature/attach) |
+| Use it when | You work on the feature itself | You only use the feature, and always for production |
+{: #which-one-should-i-use }
 
 The production image asks PyPI for the tag without its `v`, so `@v1.17.0` installs `splent_feature_shop==1.17.0`, or the git tag when PyPI does not serve it.
 
@@ -54,7 +50,7 @@ The production image asks PyPI for the tag without its `v`, so `@v1.17.0` instal
 ## Where each lives on disk
 {: #where-each-lives-on-disk }
 
-Your product holds no feature code. `features/<namespace>/` holds one relative symlink per entry, named like the entry.
+`features/<namespace>/` in your product holds one relative symlink per entry, named like the entry.
 
 ```
 splent_workspace/
@@ -67,17 +63,9 @@ splent_workspace/
     └── splent_feature_reports        → the working copy
 ```
 
-Two products that declare `splent_io/splent_feature_reports` without a version share the working copy, so a change for one reaches the other. Pin the feature in a product that must stay on a known release. [SPLENT Cache](/cache) covers the snapshots.
+Two products that declare `splent_io/splent_feature_reports` without a version share the working copy, so a change for one reaches the other. Pin the feature in a product that must stay on a known release.
 
-If you edit the feature lists by hand, run [`product:resolve`](/cli/product/resolve) so the symlinks follow.
-
----
-
-## What happens to your edits
-
-An editable feature is installed with `pip install -e` through its symlink, so a change to its code or templates reaches the development server at once. Commit and push from the working copy like any repository.
-
-A snapshot is read-only, and commands that change code skip it. [`db:migrate`](/cli/database/migrate) tells you to run `feature:unlock`, and [`lint`](/cli/testing/linter) checks only the features at the workspace root. A change forced into a snapshot would not travel anyway, since the production image never reads the cache.
+If you edit the feature lists by hand, run [`product:resolve`](/cli/product/resolve) so the symlinks follow. [SPLENT Cache](/cache) covers the snapshots.
 
 ---
 
@@ -116,7 +104,6 @@ A snapshot is read-only, and commands that change code skip it. [`db:migrate`](/
   <text x="380" y="170" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">feature:attach &lt;version&gt;</text>
   <text x="380" y="188" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">feature:pin, feature:upgrade</text>
 </svg>
-<figcaption>Unlocking turns a snapshot into a working copy. Releasing, attaching, pinning or upgrading points the product at a snapshot again.</figcaption>
 </figure>
 
 The usual round trip is to unlock, fix, and release.
@@ -145,27 +132,16 @@ Your product now declares `@v1.17.1`. The working copy stays, so the next `featu
 | [`feature:detach`](/cli/feature/detach) | Pinned | Editable entry, no symlink | Removes the symlink and drops `@version` |
 | [`feature:remove`](/cli/feature/remove) | Either | Not declared | Removes the entry and its symlink. The working copy and the cache stay |
 
-Each command edits only the entries it changes, as [Commands that edit it](/foundations/sources-of-truth/pyproject#commands-that-edit-it) explains. To take a pinned feature out of a product, use `feature:remove`, since `feature:detach` leaves an editable entry behind.
+Each command [edits only the entries it changes](/foundations/sources-of-truth/pyproject#commands-that-edit-it). To take a pinned feature out of a product, use `feature:remove`, since `feature:detach` leaves an editable entry behind.
 
-[`feature:install`](/cli/feature/install) does the first steps in one. With `--editable` it clones the working copy and runs `feature:add`. With `--pinned` it fetches the release and runs `feature:attach`.
-
----
-
-## Which one to use
-{: #which-one-should-i-use }
-
-Use **editable** while you work on the feature itself, such as writing a new one with [`feature:create`](/cli/feature/create), fixing it, or generating a migration.
-
-Use **pinned** whenever you only use the feature, and always for production. It keeps every machine on the same code and keeps your product away from someone else's work in progress.
-
-A product in daily development is often mixed. Before production, release each editable feature you changed and attach the new version, or run [`feature:pin`](/cli/feature/pin). The `product:build` pre-flight names any feature still without a version.
+[`feature:install`](/cli/feature/install) does the first steps in one. With `--editable` it clones the working copy and runs `feature:add`. With `--pinned` it fetches the release and runs `feature:attach`. [`feature:pull`](/cli/feature/pull) pulls every working copy, and [`feature:discard`](/cli/feature/discard) deletes one.
 
 ---
 
 ## Environment rules
 {: #environment-rules }
 
-Development takes both kinds. Production takes only pinned features, because the image installs from PyPI or a git tag and cannot reach a working copy.
+Development takes both kinds. Production takes only pinned features. Before it, release each editable feature you changed and attach the new version, or run [`feature:pin`](/cli/feature/pin).
 
 | Command | Editable entries | Pinned entries |
 |---------|------------------|----------------|
@@ -174,22 +150,15 @@ Development takes both kinds. Production takes only pinned features, because the
 | [`product:derive --prod`](/cli/product/derive) | `product:build` warns and asks, defaulting to no | Accepted |
 | [`product:release`](/cli/product/release) | Refused in any of the three lists | Required |
 
-`product:build` never reads `features_dev`, so an editable development-only feature does not block a build. `product:release` reads all three lists, because a release must be reproducible.
+`product:build` never reads `features_dev`, so an editable development-only feature does not block a build. `product:release` reads all three lists.
 
 ---
 
 ## Advanced
 
 {: .note }
-> pip's `-e` and SPLENT's editable are different ideas. In development both kinds are installed with `pip install -e`, and only the directory behind the symlink differs. Production installs nothing from the workspace, so an editable entry would get whatever PyPI has under the name.
+> pip's `-e` and SPLENT's editable are different things. In development both kinds are installed with `pip install -e`, and only the directory behind the symlink differs. Production installs nothing from the workspace, so an editable entry would get whatever PyPI has under the name.
 
-The namespace can be written `splent_io` or `splent-io`, and commands keep the spelling your product uses. A feature is declared once, and `feature:add` and `feature:attach` replace any earlier declaration of it. [`feature:pull`](/cli/feature/pull) pulls every working copy, and [`feature:discard`](/cli/feature/discard) deletes one.
+The namespace can be written `splent_io` or `splent-io`, and commands keep the spelling your product uses. A feature is declared once, and `feature:add` and `feature:attach` replace any earlier declaration of it.
 
----
-
-## See also
-
-- [SPLENT Cache](/cache), how snapshots are stored and pruned
-- [pyproject.toml](/foundations/sources-of-truth/pyproject), the three feature lists
-- [Feature state](/foundations/sources-of-truth/feature-state), where the manifest records each feature's mode
-- [`feature:pip-install`](/cli/feature/pip-install), how the production image installs features
+See also [pyproject.toml](/foundations/sources-of-truth/pyproject) for the three feature lists, [Feature state](/foundations/sources-of-truth/feature-state) for where each feature's mode is recorded, and [`feature:pip-install`](/cli/feature/pip-install) for how the production image installs features.

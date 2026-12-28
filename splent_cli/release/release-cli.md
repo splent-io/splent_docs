@@ -10,7 +10,13 @@ nav_order: 1
 # release:cli
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
 
 `release:cli` publishes a new version of `splent_cli` to the git forge and PyPI, through the [release pipeline](/cli/release#the-pipeline). Without a version it asks which bump you want.
 
@@ -36,11 +42,7 @@ splent release:cli
   Releasing splent_cli v1.49.1
 ```
 
-From there the run is the one shown on [Release](/cli/release). It ends with one more line.
-
-```
-  refresh  splent_cli 1.49.1 recorded in the CLI's container
-```
+From there the run is the one shown on [Release](/cli/release). [`release:framework`](/cli/release/framework) releases `splent_framework` the same way.
 
 ---
 
@@ -58,7 +60,13 @@ The wizard starts from the highest of the forge's newest tag, your local tags an
 
 ## Keeping the containers in step
 
-After the release, every running container that installs `splent_cli` editable from `/workspace/splent_cli` installs it again, so pip records the new version. That covers the CLI's container and each product's `<product>_web`. A container that cannot be refreshed is named with the command to run by hand, and the release is done anyway.
+After the release, every running container that installs `splent_cli` editable from `/workspace/splent_cli` installs it again, so pip records the new version. That covers the CLI's container and each product's `<product>_web`.
+
+```
+  refresh  splent_cli 1.49.1 recorded in the CLI's container
+```
+
+A container that cannot be refreshed is named with the command to run by hand. The release is done anyway.
 
 ---
 
@@ -73,21 +81,9 @@ After the release, every running container that installs `splent_cli` editable f
 | `--allow-unfinished` | Release even though the previous version never finished publishing |
 | `--wait` | Wait for PyPI's [new-project limit](/cli/release#pypi-new-project-limits) however long it takes |
 
-The tests are `ruff` and `pytest tests` in `splent_cli/`. `--no-forge` and `--no-pypi` ask you to confirm (see [Declaring channels](/cli/release#declaring-channels)). A step that fails after the upload is a [divergence](/cli/release#divergence).
+The checks are `ruff` and `pytest tests` in `splent_cli/`. `--no-forge` and `--no-pypi` ask you to confirm (see [Declaring channels](/cli/release#declaring-channels)). A step that fails after the upload is a [divergence](/cli/release#divergence).
 
----
-
-## Requirements
+It needs a `splent_cli/` checkout with an `origin` remote and these variables. Check them with `splent check:forge` and `splent check:pypi`.
 
 - `SPLENT_FORGE_TOKEN`, unless `--no-forge`.
 - `TWINE_USERNAME` and `TWINE_PASSWORD`, unless `--no-pypi`.
-- A `splent_cli/` checkout with an `origin` remote.
-
-Check the tokens with `splent check:forge` and `splent check:pypi`.
-
----
-
-## See also
-
-- [`release:framework`](/cli/release/framework) releases `splent_framework` the same way.
-- [`feature:release`](/cli/feature/release) and [`product:release`](/cli/product/release) add the contract, the snapshot and the image.

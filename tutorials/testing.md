@@ -9,11 +9,6 @@ permalink: /tutorials/testing
 # Testing
 {: .no_toc }
 
-Write unit, integration and functional tests for `splent_feature_notes`.
-{: .fs-5 .fw-300 }
-
----
-
 ## Table of contents
 {: .no_toc .text-delta }
 
@@ -22,15 +17,20 @@ Write unit, integration and functional tests for `splent_feature_notes`.
 
 ---
 
-## Prerequisites
-
-You completed [Tutorial 3](/tutorials/create-feature) and have `splent_feature_notes` working in `my_first_app`.
+Write unit, integration and functional tests for `splent_feature_notes`.
+{: .fs-5 .fw-300 }
 
 ---
 
-## Test structure recap
+## Prerequisites
 
-Every feature has one test directory per level. See [Feature testing](/foundations/feature-testing) for the whole model.
+You completed [Tutorial 3](/tutorials/create-feature) and have `splent_feature_notes` working in `my_first_app`, which is selected.
+
+---
+
+## Where the tests go
+
+Every feature has one test directory per level. See [Feature testing](/foundations/feature-testing).
 
 ```
 tests/
@@ -51,7 +51,7 @@ tests/
 
 ## Step 1. Set up fixtures
 
-Edit `splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py`.
+Replace all of `splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py` with this. In the next steps, replace the whole file too.
 
 ```python
 from splent_framework.fixtures.fixtures import *  # noqa: F401,F403
@@ -97,9 +97,9 @@ def sample_note(test_client, test_app, auth_test_user):
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/conftest.py"}
 
-The first line imports the framework's shared fixtures, `test_app` (a Flask app with a test database) and `test_client` (a Flask test client). Every test of the feature gets them through `conftest.py`.
+The first line imports the framework's fixtures, `test_app` (a Flask app with a test database) and `test_client` (a Flask test client).
 
-`logged_in_client` logs in by posting the form without a CSRF token. That works because the test configuration turns CSRF protection off. The development and production apps keep it on.
+`logged_in_client` posts the login form without a CSRF token. That works because the test configuration turns CSRF protection off. The development and production apps keep it on.
 
 ---
 
@@ -155,7 +155,7 @@ def test_delete_note():
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/unit/test_services.py"}
 
-Unit tests mock the repository, so they need no database, no app and no HTTP, and run in milliseconds.
+Unit tests mock the repository, so they need no database and run in milliseconds.
 
 ---
 
@@ -210,7 +210,7 @@ def test_delete_note(test_app, auth_test_user):
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/integration/test_repositories.py"}
 
-Integration tests use the real test database. `test_app` builds the app once per session, and `test_client`, which `auth_test_user` depends on, leaves every table empty before each test. There is no transaction rollback, so what a test writes stays until the next test resets the tables.
+Integration tests use the real test database. Every table is emptied before each test that uses `test_client`, as `auth_test_user` does.
 
 ---
 
@@ -262,7 +262,7 @@ def test_delete_note(logged_in_client, sample_note):
 ```
 {: .e2e-file data-path="splent_feature_notes/src/splent_io/splent_feature_notes/tests/functional/test_routes.py"}
 
-Functional tests send real HTTP requests through Flask's test client, exercising routes, templates, services and the database together.
+Functional tests send requests through Flask's test client, so they cover routes, templates, services and the database together.
 
 ---
 
@@ -292,7 +292,7 @@ splent feature:test notes
 ```
 {: .e2e-cli data-e2e="t4-all"}
 
-With one feature and several workers, each level gets a pytest run of its own and they go at once, each on its own test database. Their output comes back in level order, and a summary closes the run.
+The three levels run at the same time, each on its own test database.
 
 ```
 🧪 Running tests for notes [unit, integration, functional]...
@@ -360,20 +360,20 @@ splent product:validate
 ```
 {: .e2e-expect}
 
-The third check compares the imports of `splent_feature_notes` with the UVL constraints. Notes imports `User` from auth and the UVL declares `notes => auth`, so it passes. An import from a feature the UVL does not declare as a dependency would be flagged.
+The third check compares the imports of each feature with the UVL constraints. Notes imports `User` from auth and the UVL declares `notes => auth`, so it passes.
 
 ---
 
 ## Step 7. Batch test the product
 
-With the product selected, test every feature at once.
+Test every feature of the product at once.
 
 ```bash
 splent product:test --unit
 ```
 {: .e2e-cli data-e2e="t4-product-test"}
 
-It runs the unit tests of every feature that has some (auth, profile, public, redis, session_redis, settings, theme and notes) in one pass.
+The eight test runs are the unit tests of auth, profile, public, redis, session_redis, settings, theme and notes.
 
 ```
 ...
@@ -389,20 +389,6 @@ splent_io/splent_feature_notes/tests/unit/test_services.py ...           [100%]
 ✅ All 1 product(s) passed.
 ```
 {: .e2e-expect}
-
----
-
-## What you learned
-
-| Concept | Summary |
-|---------|---------|
-| **Unit tests** | Mock the repository and test service logic alone, without a database |
-| **Integration tests** | Use the real test database to check repository queries |
-| **Functional tests** | Use Flask's test client to check the routes' responses |
-| **Fixtures** | `test_app` and `test_client` from the framework, custom fixtures in `conftest.py` |
-| **feature:test** | Run tests by feature and level (`--unit`, `--integration`, `--functional`) |
-| **product:validate** | Checks that Python imports match the UVL dependencies |
-| **product:test** | Runs the tests of every feature in a product, then the product's own under `tests/` |
 
 ---
 

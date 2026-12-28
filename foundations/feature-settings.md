@@ -9,18 +9,15 @@ nav_order: 12
 # Feature settings
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-A feature declares the settings it reads, with their defaults, in its own `pyproject.toml`. Your product writes only the ones it decides differently. Neither goes in a `.env`, so your env file stays about infrastructure.
+A feature declares the settings it reads, with their defaults, in its own `pyproject.toml`. Your product writes only the ones it decides differently.
 
 ```toml
 # splent_feature_notes/pyproject.toml
@@ -38,8 +35,6 @@ NOTES_PAGE_SIZE = 50
 ```
 
 Your product now lists fifty notes a page. Every other product of the line keeps twenty.
-
----
 
 ## How a value reaches your app
 {: #from-declaration-to-value }
@@ -92,10 +87,37 @@ Your product now lists fifty notes a page. Every other product of the line keeps
   <text x="560" y="164" font-size="13" font-weight="600" fill="var(--fg-strong)">Schema default</text>
   <text x="560" y="180" font-size="11" fill="var(--fg-muted)">nobody decided</text>
 </svg>
-<figcaption>The merge turns declarations into the environment. A setting the admin panel can edit is then read in the order on the right.</figcaption>
 </figure>
 
-`product:env --merge` turns the declarations into your `docker/.env`, and `product:build` writes the same values into `deploy/.env.example`. Both follow the same rules, so a deployment never disagrees with development.
+`product:env --merge` writes the declared values into your `docker/.env`, and `product:build` writes the same ones into `deploy/.env.example`.
+
+### Which value wins
+{: #precedence }
+
+Weakest first.
+
+| Source | Owned by |
+|--------|----------|
+| Feature `docker/.env.example` | The feature, for settings next to its compose file |
+| Feature `[tool.splent.config]` | The feature |
+| Product `[tool.splent.config]` | The product |
+| Product `.env.<env>.example` | The deployment |
+
+When two features declare the same key, the later one wins within each layer. Your product's env template has the last word. See [Merge flow](/foundations/sources-of-truth/env-files#merge-flow).
+
+### How values look in the environment
+{: #types }
+
+An env file has no types, so every value becomes a string.
+
+| TOML | In the environment |
+|------|--------------------|
+| `20`, `true` | `20`, `true` |
+| `["Draft", "Review"]` | `Draft,Review` |
+
+A table, or a list item with a comma, stops the merge. A `list` or `map` the feature types in its [schema](#typed-parameters) travels as JSON instead.
+
+A key ending in `_HOST_PORT` gets your product's [port offset](/foundations/port-offset).
 
 ---
 
@@ -112,9 +134,9 @@ NOTES_PATH = "notes"
 NOTES_PLACEHOLDER = ""
 ```
 
-The value is the default, so the block also lists what the feature reads. Declare a key even when its default is empty, and keep the block in step with the feature's `config.py`.
+The value is the default. Declare a key even when its default is empty, and keep the block in step with the feature's `config.py`. A value of `"<SET>"` means only the deployment can supply it.
 
-The comment right above a key is its help. [`marketplace:index`](/cli/marketplace/index) copies it to the marketplace, so keep it touching the key. A value of `"<SET>"` means only the deployment can supply it.
+The comment right above a key is its help. [`marketplace:index`](/cli/marketplace/index) copies it to the marketplace, so keep it touching the key.
 
 ---
 
@@ -129,45 +151,11 @@ NOTES_PLACEHOLDER = "es:Escribe una nota|en:Write a note"
 NOTES_PAGE_SIZE = 50
 ```
 
-Write only what differs. A product that agrees with a default says nothing, so the table reads as a list of your decisions.
+Write only what differs from the defaults.
 
-The jobs a feature runs on a schedule are decided the same way, in `[tool.splent.schedule]`, by the job's id: another time, another timeout, or `off`. See [Scheduled jobs](/framework/schedule#changing-a-job-in-your-product).
+The jobs a feature runs on a schedule are decided the same way, in `[tool.splent.schedule]`, by the job's id. You can give another time, another timeout, or `off`. See [Scheduled jobs](/framework/schedule#changing-a-job-in-your-product).
 
----
-
-## Which value wins
-{: #precedence }
-
-Weakest first.
-
-| Source | Owned by |
-|--------|----------|
-| Feature `docker/.env.example` | The feature, for settings next to its compose file |
-| Feature `[tool.splent.config]` | The feature |
-| Product `[tool.splent.config]` | The product |
-| Product `.env.<env>.example` | The deployment |
-
-When two features declare the same key, the later one wins within each layer. Your product's env template has the last word, since `product:env --merge` rebuilds `.env` from it on every run. See [Merge flow](/foundations/sources-of-truth/env-files#merge-flow).
-
----
-
-## How values look in the environment
-{: #types }
-
-An env file has no types, so every value becomes a string.
-
-| TOML | In the environment |
-|------|--------------------|
-| `20`, `true` | `20`, `true` |
-| `["Draft", "Review"]` | `Draft,Review` |
-
-A table, or a list item with a comma, stops the merge, since no variable can carry it. A `list` or `map` the feature types in its [schema](#typed-parameters) travels as JSON instead.
-
-A key ending in `_HOST_PORT` gets your product's [port offset](/foundations/port-offset).
-
----
-
-## Checking what your product decided
+### Checking what your product decided
 {: #checking-what-a-product-decided }
 
 ```bash
@@ -183,12 +171,18 @@ splent product:env --merge --dev
 
 For the keys a feature types in its schema, [`product:params`](/cli/product/params) shows each value and the layer that decided it, without building the app.
 
+### What stays in the env file
+
+Secrets, hostnames, ports, paths tied to a volume, and anything that differs between machines. `pyproject.toml` is committed, and `docker/.env` is not.
+
+A path that is also the mount target of a production volume stays in `.env.prod.example`, next to the volume it must match.
+
 ---
 
 ## Typing a setting
 {: #typed-parameters }
 
-`[tool.splent.config]` says what a feature reads, not what a value may be. Add a sibling table, `[tool.splent.config_schema]`, and a wrong value stops the app with a clear message instead of being ignored.
+Add a sibling table, `[tool.splent.config_schema]`, to say what a value may be. A wrong value then stops the app with a clear message.
 
 ```toml
 # splent_feature_notes/pyproject.toml
@@ -202,19 +196,26 @@ NOTES_PUBLIC_INDEX = { type = "bool", bind = "runtime", label = "Public index" }
 NOTES_MAX_ATTACHMENT_SIZE = { type = "size", bind = "deploy" }
 ```
 
-The values stay where they were. The framework checks them at boot, and [`product:validate`](/cli/product/validate#phase-6-parameters), [`product:env`](/cli/product/env), [`product:build`](/cli/product/build) and [`feature:release`](/cli/feature/release#parameters) check them too. The [reference](#schema-reference) lists every field and type.
+The framework checks the values at boot, and [`product:validate`](/cli/product/validate#phase-6-parameters), [`product:env`](/cli/product/env), [`product:build`](/cli/product/build) and [`feature:release`](/cli/feature/release#parameters) check them too. The [reference](#schema-reference) lists every field and type.
 
 ### What the app does at boot
 {: #at-boot }
 
-Right after a feature's `inject_config`, the framework writes each typed key to `app.config`. Weakest first, it takes the default, a value a feature that loaded earlier set in its `inject_config` or `init_feature`, your product's `[tool.splent.config]` (else its `config.py`), and the environment, unless that only repeats what `product:env --merge` copied. A value the type refuses stops the start.
+Right after a feature's `inject_config`, the framework writes each typed key to `app.config`. Weakest first, it takes
+
+1. the default,
+2. a value a feature that loaded earlier set in its `inject_config` or `init_feature`,
+3. your product's `[tool.splent.config]`, else its `config.py`,
+4. the environment, unless that only repeats what `product:env --merge` copied.
+
+A value the type refuses stops the start, and so does a `required` key nobody sets.
 
 ```
 splent_feature_notes cannot start with these values:
   - NOTES_MAX_ATTACHMENT_SIZE: the environment: expected a size (100M, 1G or a number of bytes), got '20Q'
 ```
 
-A `required` key nobody sets stops it too. A `runtime` key only logs, since an administrator can still fix it in the panel. `product:config` marks `drift` when the environment changed a `derivation` key.
+A `runtime` key only logs, since an administrator can still fix it in the panel. `product:config` marks `drift` when the environment changed a `derivation` key.
 
 ### Reading a parameter
 {: #reading-a-parameter }
@@ -230,19 +231,17 @@ if param("notes", "NOTES_PUBLIC_INDEX"):
 {% raw %}{% if param('notes', 'NOTES_PUBLIC_INDEX') %}…{% endif %}{% endraw %}
 ```
 
-The first argument is the feature's short name or its package name. You get the typed value, and for a `runtime` key whatever valid value an administrator stored. A key the feature does not declare raises `LookupError`, so a typo fails where you read it. `app.config` holds the same value, without the panel.
+The first argument is the feature's short name or its package name. You get the typed value, and for a `runtime` key whatever valid value an administrator stored. A key the feature does not declare raises `LookupError`. `app.config` holds the same value, without the panel.
 
 ### Keeping a secret
 {: #secrets }
 
-A key with `type = "secret"` is a credential, whatever its name.
-
-Its default is empty, and it cannot be bound at `runtime`. A product that writes one in `[tool.splent.config]` fails `product:validate` and does not start, so set it in the deployment's `.env`. [`product:config`](/cli/product/config#secrets) masks it.
+A key with `type = "secret"` is a credential, whatever its name. Its default is empty, and it cannot be bound at `runtime`. A product that writes one in `[tool.splent.config]` fails `product:validate` and does not start, so set it in the deployment's `.env`. [`product:config`](/cli/product/config#secrets) masks it.
 
 ### Letting a value select features
 {: #in-the-feature-model }
 
-A few values constrain the rest of the line. A shop that sells subscriptions needs billing, for example. Mark such a `bool`, `enum` or `list` with `uvl = true`, and give the SPL's model nodes without a package that stand for its values.
+A value can require other features. A shop that sells subscriptions needs billing, for example. Mark such a `bool`, `enum` or `list` with `uvl = true`, and give the SPL's model nodes without a package that stand for its values.
 
 ```uvl
 shop {org 'splent-io', package 'splent_feature_shop'}
@@ -256,21 +255,34 @@ constraints
     sells_subscriptions => billing
 ```
 
-Nodes are matched by their `param` and `value` attributes, never by name. A node with `param` and no `value` holds the choices of an `enum` or a `list`. A `bool`'s node stands for `true`, and the node of a `list` without `choices` for a non-empty list. Write an `enum` as an `alternative` with a node per choice, a `list` as an `or` or `optional` group, and a `bool` as an `optional` child.
+Nodes are matched by their `param` and `value` attributes, never by name. A node with `param` and no `value` holds the choices of an `enum` or a `list`.
+
+| Type | Write it as | Its node stands for |
+|------|-------------|---------------------|
+| `enum` | An `alternative` with a node per choice | One choice |
+| `list` | An `or` or `optional` group | One item, or a non-empty list when it has no `choices` |
+| `bool` | An `optional` child | `true` |
 
 [`product:validate`](/cli/product/validate#phase-1-configuration), `product:derive` and `product:build` select the nodes your values select before solving. [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure) tell you which value to set instead of offering such a node as a feature. Keep strings, numbers and sizes out of the model, since the solver drops arithmetic.
 
 ### Changing a schema
 {: #changing-a-schema }
 
-A product that sets a parameter breaks when a release removes the key, changes its type or items, narrows its choices or range, adds or changes a pattern, or makes it required. [`feature:release`](/cli/feature/release#parameters) refuses such a release unless it bumps the major version, or the minor below 1.0.0. Adding a key, widening a range and adding choices are safe.
+These changes can break a product that sets the parameter.
+
+- Removing the key, or making it required.
+- Changing its type or items.
+- Narrowing its choices or range.
+- Adding or changing a pattern.
+
+[`feature:release`](/cli/feature/release#parameters) refuses such a release unless it bumps the major version, or the minor below 1.0.0. Adding a key, widening a range and adding choices are safe.
 
 ---
 
 ## Making a setting editable in the admin
 {: #editable-from-the-admin }
 
-Some settings are editorial, such as what the empty editor says. Whoever runs the site should change them without a developer. Register a schema in `init_feature`, and the feature that provides the settings panel renders a form for it.
+Register a schema in `init_feature`, and the feature that provides the settings panel renders a form for it.
 
 ```python
 from splent_framework.settings.settings_schema import register_settings
@@ -281,10 +293,15 @@ register_settings("notes", "Notes", [
 ], icon="folder")
 ```
 
-`env` names the variable the field shadows. Left out, it is `<FEATURE>_<KEY>` in capitals, so state it whenever the variable is named otherwise. If the feature already types its settings, leave the fields out. `register_settings("notes", "Notes", icon="folder")` builds one field per `bind = "runtime"` parameter.
+`env` names the variable the field shadows. Left out, it is `<FEATURE>_<KEY>` in capitals. If the feature already types its settings, leave the fields out. `register_settings("notes", "Notes", icon="folder")` builds one field per `bind = "runtime"` parameter.
+
+{: .warning }
+> Never put a credential in a form. Leave out too a URL segment, a path, a port, or anything read while the app starts, since a new value would change nothing until a restart.
 
 ### Which value the panel shows
 {: #which-value-wins }
+
+Strongest first.
 
 | Source | When it was decided |
 |--------|---------------------|
@@ -292,7 +309,7 @@ register_settings("notes", "Notes", [
 | `app.config` | The product set it before the app started |
 | The schema default | Nobody decided |
 
-A field saved unchanged is stored empty, meaning "follow the environment", so pressing Save never freezes today's values.
+A field saved unchanged is stored empty, meaning "follow the environment".
 
 ### Reading it back
 {: #reading-it-back }
@@ -310,19 +327,6 @@ get_config("notes")                     # the whole schema, typed
 
 {: .warning }
 > `config.NOTES_PLACEHOLDER` in a template reads the environment alone, so it misses what an administrator typed.
-
-### What not to make editable
-{: #what-not-to-make-editable }
-
-A URL segment, a path, a port, or anything read while the app starts. Routes are built from `NOTES_PATH` when they register, so a new value would change nothing until a restart. Never put a credential in a form either.
-
----
-
-## What stays in the env file
-
-Secrets, hostnames, ports, paths tied to a volume, and anything that differs between machines. `pyproject.toml` is committed, and `docker/.env` is not.
-
-A path that is also the mount target of a production volume stays in `.env.prod.example`, next to the volume it must match.
 
 ---
 

@@ -6,28 +6,24 @@ grand_parent: Foundations
 permalink: /foundations/feature-lifecycle/state-guards
 nav_order: 2
 ---
+
 # State guards
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-The CLI refuses to remove a feature whose migrations are applied, and it moves features forward on its own when the work behind a state is done. That keeps your database from holding tables no feature owns.
+The CLI refuses to remove a feature in state `migrated`, since its tables would stay in your database with no feature owning them. Roll its migrations back first, then remove it.
 
 ```bash
 splent db:rollback splent_feature_notes --steps 999
 splent feature:remove splent_feature_notes
 ```
-
-Roll the feature's migrations back first, then remove it.
 
 ---
 
@@ -39,9 +35,12 @@ Roll the feature's migrations back first, then remove it.
 | `feature:remove` | migrated | `--force` |
 | `feature:detach` | migrated | `--force` |
 
-Both also refuse while another declared feature requires this one, with the same `--force`. Active is never a blocker, since every feature in use is active.
+Both also refuse while another declared feature requires this one, with the same `--force`.
 
-`feature:upgrade` has no state guard. It goes through only when the new version keeps every migration of the pinned one with the same parents, so `db:upgrade` then applies the new ones. See [`feature:upgrade`](/cli/feature/upgrade). `feature:unlock` and `feature:rename` run no state check.
+{: .warning }
+> `active` does not block, since every feature in use is active. Removing an active feature without `db:rollback` leaves its tables behind.
+
+`feature:unlock` and `feature:rename` run no state check, and neither does [`feature:upgrade`](/cli/feature/upgrade). It goes through only when the new version keeps every migration of the pinned one with the same parents, so `db:upgrade` then applies the new ones.
 
 ---
 
@@ -56,11 +55,4 @@ Both also refuse while another declared feature requires this one, with the same
 | A full `db:rollback` | migrated to installed |
 | `product:resolve` | new entries to declared |
 
-A feature never becomes active before it is migrated, unless it has no `migrations/` directory.
-
----
-
-## See also
-
-- [States](/foundations/feature-lifecycle/states), what each state means
-- [Manifest](/foundations/feature-lifecycle/manifest), where the state is kept
+A feature never becomes active before it is migrated, unless it has no `migrations/` directory. [States](/foundations/feature-lifecycle/states) explains each state.

@@ -10,9 +10,15 @@ nav_order: 8
 # spl:configurations
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`spl:configurations` counts the valid products of a line and shows which features are core, optional or dead. A dead feature, one no product can select, usually points at a contradictory constraint.
+1. TOC
+{:toc}
+
+---
+
+`spl:configurations` counts the valid products of a line, lists them, and shows which features are core, optional or dead. No product can select a dead feature, which usually means a contradictory constraint.
 
 ```bash
 splent spl:configurations sample_splent_spl --count
@@ -56,7 +62,7 @@ splent spl:configurations my_spl
   core  optional  dead
 ```
 
-Without `--count` it lists them, smallest first. `base` is the core alone and `+N` counts the optional features added. Core features show in green, optional in yellow, dead in red.
+`base` is the core alone and `+N` counts the optional features added. Core features show in green, optional in yellow, dead in red.
 
 Over 50 configurations it asks before listing. Over 200 it never lists them, so use `--count` or add constraints.
 
@@ -69,16 +75,9 @@ Over 50 configurations it asks before listing. Over 200 it never lists them, so 
 | `--count` | Show the total and the core, dead and optional features, without the list |
 | `--with-sat` | Count with the PySAT backend, which helps in some environments |
 
----
-
-## Requirements
+It needs
 
 - Detached mode, with no product selected. A leading `SPLENT_APP=` runs [one command detached](/cli/product/select#another-product-for-one-command) and keeps your selection.
-- `flamapy`, to analyse the model. The CLI container has it. Elsewhere, `pip install splent_cli[uvl]`.
+- `flamapy`. The CLI container has it. Elsewhere, `pip install splent_cli[uvl]`.
 
----
-
-## See also
-
-- [`spl:features`](/cli/spl/features) lists the features of the model.
-- [`product:validate`](/cli/product/validate) checks that one product is a valid configuration.
+To check that one product is a valid configuration, use [`product:validate`](/cli/product/validate).

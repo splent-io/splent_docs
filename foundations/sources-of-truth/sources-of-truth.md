@@ -9,7 +9,7 @@ nav_order: 2
 
 # Sources of truth
 
-Four files define your product. Three say what it is, and the env files say how it runs. Every command of the CLI and every part of the framework reads one or more of them, so when something looks wrong, these are the files to check.
+Four files define your product. When something looks wrong, check these.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 236" role="img" aria-labelledby="sot-fig-title">
@@ -48,7 +48,6 @@ Four files define your product. Three say what it is, and the env files say how 
   <path d="M 573 188 v 8 H 740 v -8" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="656" y="220" text-anchor="middle" font-size="13" fill="var(--fg)">How it runs</text>
 </svg>
-<figcaption>The UVL model is shared by every product of the line. The other three belong to one product.</figcaption>
 </figure>
 
 | Source | File | What it governs |
@@ -57,3 +56,5 @@ Four files define your product. Three say what it is, and the env files say how 
 | [UVL feature model](/foundations/sources-of-truth/uvl) | `splent_spl_<core>/<spl>.uvl`, or `.splent_cache/spls/` when you only consume it | The features of the line and the constraints between them |
 | [Feature state](/foundations/sources-of-truth/feature-state) | `<product>/splent.manifest.json` | Where each feature stands (declared, installed, migrated, active) |
 | [Environment files](/foundations/sources-of-truth/env-files) | `docker/.env*`, `deploy/.env*` | Hostnames, ports, credentials and service URLs |
+
+The UVL model is shared by every product of the line. The other three belong to one product.

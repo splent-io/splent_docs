@@ -9,7 +9,15 @@ permalink: /overview
 # SPLENT overview
 {: .no_toc }
 
-SPLENT is built in layers. A product line describes what can be combined, features are the pieces, a product is one combination, the framework assembles it, containers run it and releases ship it. Every file and every command belongs to one layer, so knowing the layers tells you where a change goes.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+SPLENT has six layers. Every file and every command belongs to one of them.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 500" role="img" aria-labelledby="ov-fig-title">
@@ -91,7 +99,6 @@ SPLENT is built in layers. A product line describes what can be combined, featur
   <text x="636" y="448" text-anchor="end" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">feature:release</text>
   <text x="636" y="467" text-anchor="end" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">product:release</text>
 </svg>
-<figcaption>You decide the top three layers, the next two run what you decided, and the last one ships it. The CLI works on all six, and the ecosystem is where they are published.</figcaption>
 </figure>
 
 ---
@@ -107,17 +114,17 @@ SPLENT is built in layers. A product line describes what can be combined, featur
 | [Infrastructure](/overview/infrastructure) | The containers the product runs in | `<product>/docker/`, `<product>/deploy/` |
 | [Delivery](/overview/delivery) | Releases, the `stable` channel and the servers that follow it | The forge, PyPI, image registries |
 
-The [workspace and the CLI](/overview/workspace-and-cli) are where you work on every layer, and [the ecosystem](/overview/ecosystem) is where the layers are published and found.
+You work on all of them from the [workspace and the CLI](/overview/workspace-and-cli), and publish them in [the ecosystem](/overview/ecosystem).
 
 ## How they connect
 {: #how-they-relate }
 
-- The line names the features, and its constraints decide which need which, and so the order they load in.
-- Features extend each other only through their contracts, checked before anything runs.
-- A product selects features from the line and pins a version of each, checked against the model.
-- The framework reads that selection at boot and wires every feature into one Flask app.
-- The same app runs in development containers and in a production image.
-- A release ships a layer, and a server that follows the `stable` channel deploys it.
+- The constraints of the line decide which features need which, and the order they load in.
+- Features extend each other only through their contracts, which are checked before anything runs.
+- A product selects features from the line and pins a version of each. The model must allow the selection.
+- At boot, the framework builds one Flask app from that selection.
+- The app runs in development containers or in a production image.
+- A release publishes a feature or a product, and a server that follows the `stable` channel deploys the product.
 
 ## Where a change goes
 
@@ -133,12 +140,11 @@ The [workspace and the CLI](/overview/workspace-and-cli) are where you work on e
 
 ## Development and production
 
-The layers are the same in both. What changes is where the features come from and how the product runs.
+Both use the same `pyproject.toml`.
 
 | | Development | Production |
 |---|---|---|
 | Features | Working copies and snapshots from the cache | Pinned releases, installed from PyPI or their tag |
-| Product | The same `pyproject.toml` | The same `pyproject.toml` |
 | Server | Flask's development server | gunicorn, inside the image |
 | Containers | The dev stack, with each feature's services | The deploy bundle `deploy/` and the image |
 | Delivery | Nothing leaves your machine | A release, and servers that follow `stable` |

@@ -10,6 +10,14 @@ nav_order: 14
 # spl:test
 {: .no_toc }
 
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
 `spl:test` builds a sample of the products of a line and runs their tests. There are two ways to choose the sample, and each one answers a different question.
 
 | | Pairwise | Uniform random |

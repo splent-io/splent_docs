@@ -10,16 +10,22 @@ nav_order: 3
 # feature:fork
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:fork` forks a feature from the official organisation on the forge into your account, and clones the fork into `.splent_cache` ready to edit. From there you can change it and release your own version.
+1. TOC
+{:toc}
+
+---
+
+`feature:fork` forks a feature into your account on the forge, and clones the fork into `.splent_cache/features/<your_namespace>/<feature>@<version>/`, ready to edit.
 
 ```bash
 splent feature:fork splent_feature_notes
 ```
 
 ```
-🔁 Forking splent-io/splent_feature_notes into alice...
+🔁 Forking splent-io/splent_feature_notes into alice on git.splent.io...
 🌐 Fork created: https://git.splent.io/alice/splent_feature_notes
 ✅ Fork is ready.
 
@@ -30,46 +36,37 @@ splent feature:fork splent_feature_notes
 🔓 Fork unlocked for editing.
 ```
 
-The fork lands in `.splent_cache/features/<your_namespace>/<feature>@<version>/`, writable.
-
----
-
-## Forking a given version
+It clones `v1.0.0` unless you name another version. If the fork has no such tag, it clones the default branch.
 
 ```bash
 splent feature:fork splent_feature_notes --version v1.2.7
 ```
 
-Without `--version`, it clones `v1.0.0`. When the fork has no such tag, the default branch is cloned.
-
 ---
 
-## How it works
+## Requirements
 
-1. It forks `splent-io/<feature>` into the `SPLENT_FORGE_USER` account through the forge API. `SPLENT_DEFAULT_ORG` changes the upstream organisation.
-2. It waits for the fork, up to five checks three seconds apart. When it is still not ready, it warns `Fork may still be processing.` and clones anyway.
-3. It clones the fork with [`feature:clone`](/cli/feature/clone) and makes the copy writable.
+| Variable | What it holds | If unset |
+|----------|---------------|----------|
+| `SPLENT_FORGE_TOKEN` | A token that can create repositories in your account | `GITHUB_TOKEN` |
+| `SPLENT_FORGE_USER` | The account that receives the fork | `GITHUB_USER` |
+| `SPLENT_DEFAULT_ORG` | The organisation it forks from | `splent-io` |
 
 ---
 
 ## Reference
 
-| Argument / Option | Description |
-|-------------------|-------------|
-| `FEATURE_NAME` | The repository to fork, such as `splent_feature_notes` |
+| Argument or option | Description |
+|--------------------|-------------|
+| `FEATURE_NAME` | The repository to fork, such as `splent_feature_notes`. Put a namespace in front to fork from another account |
 | `-v`, `--version` | The version to clone. Defaults to `v1.0.0` |
+
+If the fork takes more than 15 seconds, you read `Fork may still be processing.` and the clone is tried anyway.
 
 | Exit code | When |
 |-----------|------|
 | 1 | `SPLENT_FORGE_TOKEN` or `SPLENT_FORGE_USER` is not set, or the clone fails |
 | 2 | The forge cannot be reached, refuses the fork (rate limit, access denied or another HTTP error), or answers without the fork's URL |
-
----
-
-## Requirements
-
-- `SPLENT_FORGE_TOKEN`, with permission to create repositories in that account. `GITHUB_TOKEN` is read when it is unset.
-- `SPLENT_FORGE_USER`, the account that receives the fork. `GITHUB_USER` is read when it is unset.
 
 ---
 

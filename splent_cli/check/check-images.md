@@ -18,9 +18,7 @@ nav_order: 13
 
 ---
 
-## Introduction
-
-`check:images` lists the images your selected product would deploy by a tag or `latest` instead of a digest. A tag is a name its publisher can move, so `redis:7.4` or `nginx:latest` can be other bytes next month, from the same commit. Only a digest (`@sha256:...`) names fixed bytes.
+`check:images` lists the images your selected product would deploy by a tag or `latest` instead of a digest. A tag can be moved by its publisher, so the same commit may deploy a different image next month. A digest (`@sha256:...`) always names the same one.
 
 ```bash
 splent check:images
@@ -41,15 +39,13 @@ splent check:images
     release may pin it already.
 ```
 
-Each image is listed under the product or the feature it comes from. When a feature's is the one floating, a newer release of the feature often pins it already: [`feature:outdated`](/cli/feature/outdated) shows it and [`product:upgrade`](/cli/product/upgrade) takes it. With nothing floating it ends with `Every image is pinned by digest`.
-
-It exits 0. With `--strict` it exits 1 when any image floats.
+With nothing floating it ends with `Every image is pinned by digest`. It exits 0, or 1 with `--strict` when any image floats.
 
 ---
 
 ## Pinning an image
 
-Write the version and its digest, both:
+Write the version and its digest.
 
 ```yaml
 services:
@@ -57,17 +53,21 @@ services:
     image: redis:7.4.12@sha256:<digest>
 ```
 
-The tag stays for whoever reads the file, the digest is what Docker pulls. A service that builds its own image and also names it needs `pull_policy: build`, so Compose builds it instead of pulling that name from a registry. The `FROM` lines of its Dockerfile are pinned the same way.
+- Pin the `FROM` lines of a Dockerfile the same way.
+- A service that builds its own image and also names it needs `pull_policy: build`, or Compose may pull that name from a registry.
+- For an image of a feature, a newer release often pins it already. [`feature:outdated`](/cli/feature/outdated) shows it and [`product:upgrade`](/cli/product/upgrade) takes it.
 
 ---
 
 ## In releases and CI
 
-[`feature:release`](/cli/feature/release) and [`product:release`](/cli/product/release) say the same before they change anything, and go on. The validate job of `splent-validate.yml` runs `splent check:images --strict` with `continue-on-error`, so the step is marked failed and the job goes on (see [Continuous integration](/foundations/continuous-delivery#continuous-integration)). An existing workflow gets the step with [`product:sync-template --ci`](/cli/product/sync-template#continuous-integration).
+[`feature:release`](/cli/feature/release) and [`product:release`](/cli/product/release) print the same warning and go on. The validate job of `splent-validate.yml` runs `splent check:images --strict` with `continue-on-error`, so the step is marked failed and the job goes on. Add the step to an existing workflow with [`product:sync-template --ci`](/cli/product/sync-template#continuous-integration).
 
 ---
 
 ## Reference
+
+It needs a selected product (`SPLENT_APP`).
 
 | Option | Description |
 |--------|-------------|
@@ -78,9 +78,9 @@ The tag stays for whoever reads the file, the digest is what Docker pulls. A ser
 
 | Place | What is read |
 |-------|--------------|
-| The product | `docker/docker-compose.<env>.yml`, else `docker/docker-compose.yml`. Its own web image is left out, the deploy bundle runs `${SPLENT_IMAGE:-...}` in its place |
-| Each feature the product declares for that environment | The same file in the `docker/` of the copy the product runs, the release it pins or the working copy of an editable one |
+| The product | `docker/docker-compose.<env>.yml`, else `docker/docker-compose.yml`. Its own web image is left out |
+| Each feature declared for that environment | The same file in the `docker/` of the copy the product runs, pinned or editable |
 
-Files are read as written, before Compose substitutes variables, and a reference that still has one (`${...}`) is not judged. A service that builds its image is judged by the `FROM` and `COPY --from` images of its Dockerfile. A feature with no local copy is not read and the output says so. Run [`splent product:resolve`](/cli/product/resolve) first.
-
-It needs a selected product (`SPLENT_APP`).
+- A service that builds its image is judged by the `FROM` and `COPY --from` images of its Dockerfile.
+- A reference with a variable (`${...}`) is not judged.
+- A feature with no local copy is not read, and the output says so. Run [`splent product:resolve`](/cli/product/resolve) first.

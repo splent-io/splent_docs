@@ -9,18 +9,15 @@ nav_order: 14
 # Features from any forge
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-A product can mix features from GitHub, GitLab, Gitea, Forgejo or any other git host. Each reference names the host it comes from, the way a Go module path or a Terraform module address does.
+A product can mix features from GitHub, GitLab, Gitea, Forgejo or any other git host. Each reference names the host it comes from, and the CLI clones, upgrades and releases each feature there.
 
 ```toml
 [tool.splent]
@@ -31,8 +28,6 @@ features = [
     "git.lab.example/lab/splent_feature_wiki",
 ]
 ```
-
-The CLI clones, upgrades and releases each feature on its own host. Inside the product nothing changes. The cache, the symlinks, the Python package and the application know a feature by `namespace/repository`, wherever it comes from.
 
 ---
 
@@ -45,24 +40,20 @@ The CLI clones, upgrades and releases each feature on its own host. Inside the p
 | `acme/splent_feature_x@v1.0.0` | The product's default forge |
 | `splent_feature_x@v1.0.0` | The default forge, namespace `splent-io` |
 
-Three parts mean the first one is the host. A host has a dot or a port, or is `localhost`, the same rule Docker applies to image names. The `@version` part works as always, and a reference without it is [editable](/foundations/editable-and-pinned).
+With three parts, the first one is the host. A host has a dot or a port, or is `localhost`. A reference without `@version` is [editable](/foundations/editable-and-pinned).
 
-Every command that takes a feature takes the long form too, and writes it to `pyproject.toml` as you typed it.
+Every command that takes a feature takes the long form too, and writes it to `pyproject.toml` as you typed it. Upgrading or pinning a feature keeps its host.
 
 ```bash
 splent feature:add github.com/drorganvidez/splent_feature_notes@v0.2.0
 ```
 
-Upgrading or pinning a feature keeps its host.
-
 {: .note }
 GitLab subgroups (`gitlab.com/group/subgroup/repo`) are not supported. A namespace is one level, as on GitHub and Gitea.
 
----
+### The default forge
 
-## The default forge
-
-A reference without a host comes from `git.splent.io`, unless you say otherwise. A product changes it for all its short references.
+A reference without a host comes from `git.splent.io`. A product changes it for all its short references.
 
 ```toml
 [tool.splent]
@@ -70,13 +61,13 @@ forge = "github.com"
 features = ["acme/splent_feature_x@v1.0.0"]
 ```
 
-A workspace changes it with `SPLENT_FORGE_HOST` and the other variables in [env:tokens](/cli/env/tokens#the-forge-token). The product setting wins, because it travels with the product.
+A workspace changes it with `SPLENT_FORGE_HOST` and the other variables in [env:tokens](/cli/env/tokens#the-forge-token). The product setting wins.
 
 ---
 
 ## Hosts that need more detail
 
-The host name is enough for github.com, gitlab.com, and for a Gitea or Forgejo server with SSH on port 22. When a server needs more, describe it under `[tool.splent.forges]`, keyed by host. This holds connection details only, never which feature comes from where.
+The host name is enough for github.com, gitlab.com, and for a Gitea or Forgejo server with SSH on port 22. When a server needs more, describe its connection under `[tool.splent.forges]`, keyed by host.
 
 ```toml
 [tool.splent.forges."git.lab.example"]
@@ -99,7 +90,7 @@ ssh_port = 2222
 
 ## Tokens for each host
 
-Public repositories need no token. For private ones, and to release, give each host its own token in the workspace `.env`. The variable carries the host, as Terraform's `TF_TOKEN_<host>` does. Dots and colons become `_` and dashes become `__`, so `git.lab-x.org` reads `SPLENT_TOKEN_git_lab__x_org`.
+Public repositories need no token. For private ones, and to release, give each host its own token in the workspace `.env`. In the variable's name, dots and colons become `_` and dashes become `__`, so `git.lab-x.org` reads `SPLENT_TOKEN_git_lab__x_org`.
 
 ```
 SPLENT_TOKEN_github_com=ghp_xxxxxxxxxxxxxxxxxxxxxxxx
@@ -107,14 +98,6 @@ SPLENT_TOKEN_gitlab_com=glpat-xxxxxxxxxxxxxxxxxxxx
 SPLENT_TOKEN_git_lab_example=xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-The usual vendor variables work too. They are `GITHUB_TOKEN` or `GH_TOKEN` for github.com and `GITLAB_TOKEN` for gitlab.com. The default forge keeps reading `SPLENT_FORGE_TOKEN`.
+`GITHUB_TOKEN` or `GH_TOKEN` work for github.com and `GITLAB_TOKEN` for gitlab.com. The default forge keeps reading `SPLENT_FORGE_TOKEN`.
 
-Each token goes to its own host and nowhere else. git receives it as a header scoped to that host, and API calls for a feature on GitHub never carry the token of another forge. A host without a token falls back to your SSH key or to git's own credential helper.
-
----
-
-## See also
-
-- [Editable and pinned features](/foundations/editable-and-pinned)
-- [env:tokens](/cli/env/tokens)
-- [feature:add](/cli/feature/add)
+Each token goes to its own host and nowhere else. A host without a token falls back to your SSH key or to git's own credential helper.

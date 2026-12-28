@@ -10,9 +10,7 @@ nav_order: 6
 # make env-check
 {: .no_toc }
 
-## Introduction
-
-`make env-check` validates the workspace `.env` and changes nothing. Run it when something about the environment feels off and you want the full report without starting a container.
+`make env-check` validates the workspace `.env`. It changes nothing and needs no container.
 
 ```bash
 make env-check
@@ -35,7 +33,7 @@ make env-check
 ❌ .env has problems, resolve the items above.
 ```
 
-It exits 1 when a check fails, and 0 otherwise, warnings included.
+It exits 1 when a check fails, and 0 otherwise, warnings included. [`make fix-env`](/cli/manage/fix-env) repairs the file and then runs this check.
 
 ---
 
@@ -47,19 +45,11 @@ It exits 1 when a check fails, and 0 otherwise, warnings included.
 | Malformed lines | Fail | A line that is not blank, a `#comment` or `KEY=value`. Leading spaces and an `export ` prefix are fine. A key takes letters, digits and underscores only, so `DB HOST=db` and `KEY = value` are malformed |
 | Missing `.env` | Fail | The workspace `.env` does not exist. The [pre-flight](/cli/manage/preflight) only prints an info line for it |
 | Unreadable `.env` | Fail | The file exists but cannot be read (`Cannot read <path>.`) |
-| Stale `SPLENT_HOST_PROJECT_DIR` | Warning | The host path is unset or does not match the real workspace folder |
-| Missing or wrong `WORKING_DIR` | Warning | It must be `/workspace` |
-| Dangling `SPLENT_APP` | Warning | It names a product folder that does not exist |
+| Stale `SPLENT_HOST_PROJECT_DIR` | Warning | Unset, or not the real workspace folder. Run [`make fix-workdir`](/cli/manage/fix-workdir) |
+| Missing or wrong `WORKING_DIR` | Warning | It must be `/workspace`. Run `make fix-workdir` |
+| Dangling `SPLENT_APP` | Warning | It names a product folder that does not exist. Run [`make fix-app`](/cli/manage/fix-app) |
 | Drift from `.env.example` | Warning | Keys the template has and `.env` lacks, or keys the template does not know |
 
-A few keys pass even though the template leaves them out. They are `SPLENT_HOST_PROJECT_DIR`, `SPLENT_APP`, `SPLENT_ENV`, `GITHUB_USER`, `GITHUB_TOKEN`, `SPLENT_FORGE_KIND`, `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD`, `PYPI_USERNAME` and `PYPI_PASSWORD`. `SPLENT_MARKETPLACE_TOKEN` is reported, since it never belongs in `.env`.
+These keys pass even though the template leaves them out: `SPLENT_HOST_PROJECT_DIR`, `SPLENT_APP`, `SPLENT_ENV`, `GITHUB_USER`, `GITHUB_TOKEN`, `SPLENT_FORGE_KIND`, `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD`, `PYPI_USERNAME` and `PYPI_PASSWORD`. `SPLENT_MARKETPLACE_TOKEN` is reported, since it never belongs in `.env`.
 
-{: .note }
-> The pre-flight of [`make setup`](/cli/manage/setup) and [`make docker-up`](/cli/manage/docker-up) runs the same checks. Inside the container, [`splent check:env`](/cli/check/env) checks tool versions and credentials too, but it cannot see the host path.
-
----
-
-## See also
-
-- [`make fix-workdir`](/cli/manage/fix-workdir) and [`make fix-app`](/cli/manage/fix-app) fix what it flags.
-- [`make fix-env`](/cli/manage/fix-env) repairs and then runs this check.
+[`make setup`](/cli/manage/setup) and [`make docker-up`](/cli/manage/docker-up) run the same checks. Inside the container, [`splent check:env`](/cli/check/env) checks tool versions and credentials too, but it cannot see the host path.

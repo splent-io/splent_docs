@@ -10,9 +10,15 @@ nav_order: 3
 # feature:pin
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:pin` pins every editable feature of the selected product to its newest release in `.splent_cache`. Run it after [`feature:release`](/cli/feature/release).
+1. TOC
+{:toc}
+
+---
+
+`feature:pin` pins every editable feature of the selected product to its newest release in `.splent_cache`. Run it after [`feature:release`](/cli/feature/release), then run [`product:resolve`](/cli/product/resolve) to move the links.
 
 ```bash
 splent feature:pin
@@ -28,23 +34,11 @@ splent feature:pin
   Run 'splent product:resolve' to update symlinks.
 ```
 
-Each editable entry becomes `<namespace>/<feature>@<version>`. Then run [`product:resolve`](/cli/product/resolve) to move the links. Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
-
-`--dry-run` prints the same lines and writes nothing.
-
----
-
-## Which version it picks
-
-The newest in `.splent_cache/features/<namespace>/`, ordered as versions, so `v1.10.0` beats `v1.9.0` and `v1.2.3` beats `v1.2.3-rc1`. The forge is never asked.
-
-A feature with no release in the cache is skipped. Release it, or fetch one with `feature:clone`.
-
-```
-  ⚠  notes                no cached version found, skipping
-```
-
-A release published under a PyPI name of its own also gets its `[tool.splent.distributions]` entry, as [`feature:attach`](/cli/feature/attach) writes it.
+- It looks only in `.splent_cache/features/<namespace>/`, never on the forge.
+- Versions are compared as versions, so `v1.10.0` beats `v1.9.0` and `v1.2.3` beats `v1.2.3-rc1`.
+- A feature with no release in the cache is skipped with `no cached version found, skipping`. Release it, or fetch one with `feature:clone`.
+- A release with a PyPI name of its own also gets its `[tool.splent.distributions]` entry, as in [`feature:attach`](/cli/feature/attach).
+- Comments, blank lines, key order and quote style stay as they were in `pyproject.toml`.
 
 ---
 
@@ -54,11 +48,7 @@ A release published under a PyPI name of its own also gets its `[tool.splent.dis
 |--------|-------------|
 | `--dry-run` | Show what would change and write nothing |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
+It needs a selected product (`SPLENT_APP`).
 
 ---
 

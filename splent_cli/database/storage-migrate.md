@@ -10,9 +10,7 @@ nav_order: 10
 # storage:migrate
 {: .no_toc }
 
-## Introduction
-
-`storage:migrate` moves each feature's files into the feature's own folder of the product's [storage](/framework/storage). A feature names the places its files may be with `register_storage_move` in its `init_feature`, and this command empties them. The product's start runs it after the database migrations, so you rarely type it yourself.
+`storage:migrate` moves each feature's files into the feature's own folder of the product's [storage](/framework/storage). The product's start runs it after the database migrations, so you rarely type it yourself.
 
 ```bash
 splent storage:migrate
@@ -23,39 +21,10 @@ splent storage:migrate
   storage /workspace/my_app/storage: 12 moved.
 ```
 
----
+`--dry-run` prints the same lines, ending in `would move`, and moves nothing.
 
-## Seeing what would move
+A feature names the places its files may be with `register_storage_move` in its `init_feature`. See [Moving files from an older layout](/framework/storage#moving-files-from-an-older-layout).
 
-```bash
-splent storage:migrate --dry-run
-```
+A file that is already in the feature's folder is never overwritten. That feature's line ends with `, N already in its folder`. A second run finds nothing to move and prints only the closing line.
 
-It prints the same lines, ending in `would move`, and moves nothing.
-
----
-
-## Running it twice
-
-What moved is gone from the old place, so a second run finds nothing and prints only the closing line.
-
-A file that is already in the feature's folder stays where it is and is never overwritten. That feature's line ends with `, N already in its folder`.
-
----
-
-## Reference
-
-| Option | Description |
-|--------|-------------|
-| `--dry-run` | Say what would move, and move nothing |
-
-### Requirements
-
-- A selected product (`SPLENT_APP`). The command builds the product's app to learn where each feature's files are.
-
----
-
-## See also
-
-- [Storage](/framework/storage#moving-files-from-an-older-layout), declaring where a feature's files were.
-- [`db:upgrade`](/cli/database/upgrade), which the product's start runs just before.
+It needs a selected product (`SPLENT_APP`).

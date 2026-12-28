@@ -17,29 +17,7 @@ nav_order: 8
 
 ---
 
-## Introduction
-
-A signal lets one feature say that something happened, and lets other features react, without either importing the other. Use one when a change in your feature should trigger work that belongs to someone else, such as counting a new note in a report.
-
-```python
-# notes/signals.py
-from splent_framework.signals.signal_utils import define_signal
-
-note_created = define_signal("note-created", "splent_feature_notes")
-```
-
-```python
-# reports/signals.py
-from splent_framework.signals.signal_utils import connect_signal
-
-
-@connect_signal("note-created", "splent_feature_reports")
-def on_note_created(sender, note, **kwargs):
-    db.session.add(ReportEntry(note_id=note.id))
-    db.session.commit()
-```
-
-Without reports in the product, the signal fires and nobody listens. Notes never breaks.
+A signal lets one feature say that something happened and other features react, without either importing the other. To add HTML to another feature's page, use a [template hook](/framework/template-system).
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 290" role="img" aria-labelledby="sg-fig-title">
@@ -86,12 +64,20 @@ Without reports in the product, the signal fires and nobody listens. Notes never
   <text x="36" y="232" font-size="12" fill="var(--fg)">A listener that loads before its producer waits in a pending list, and define_signal attaches it.</text>
   <text x="36" y="254" font-size="12" fill="var(--fg)">Without the producer installed, the listener never fires and nothing fails.</text>
 </svg>
-<figcaption>Neither side imports the other. The registry knows the provider and the listeners of each signal, which is what <code>product:signals</code> prints.</figcaption>
 </figure>
 
----
-
 ## Defining and sending a signal
+
+```python
+# notes/signals.py
+from splent_framework.signals.signal_utils import define_signal
+
+note_created = define_signal("note-created", "splent_feature_notes")
+```
+
+`define_signal(name, provider)` creates a [blinker](https://blinker.readthedocs.io/) signal and records your feature as its provider. Put it in the feature's `signals.py`, which the framework imports while it loads the feature. `feature:create` scaffolds one.
+
+Then send it with a sender and any keyword arguments your listeners need.
 
 ```python
 from flask import current_app
@@ -102,25 +88,27 @@ note = self.create(title=title, content=content)
 note_created.send(current_app._get_current_object(), note=note)
 ```
 
-`define_signal(name, provider)` creates a [blinker](https://blinker.readthedocs.io/) signal and records your feature as its provider. Send it with `.send()`, a sender and any keyword arguments your listeners need.
-
-Put your definitions in the feature's `signals.py`. The framework imports it while it loads the feature, so everything is wired at start. `feature:create` scaffolds one with commented examples.
+---
 
 ## Connecting to a signal
 {: #connecting-to-a-signal-consumer }
 
 ```python
+# reports/signals.py
 from splent_framework.signals.signal_utils import connect_signal
 
 
 @connect_signal("note-created", "splent_feature_reports")
 def on_note_created(sender, note, **kwargs):
-    ...
+    db.session.add(ReportEntry(note_id=note.id))
+    db.session.commit()
 ```
 
 `connect_signal(signal_name, listener_feature)` takes the signal name and your feature's package name. Accept `**kwargs`, so a producer can add arguments without breaking you.
 
-Load order does not matter. A listener that loads before its producer waits, and `define_signal` attaches it later. If the producer is not in the product, the listener never fires and nothing fails.
+The load order of the features does not matter. If the producer is not in the product, the listener never fires and nothing fails.
+
+---
 
 ## Letting a listener veto
 
@@ -131,7 +119,7 @@ if any(value is False for _, value in results):
     return redirect(request.referrer)
 ```
 
-`.send()` returns a list of `(receiver, return_value)` pairs, so listeners can answer. Send a signal before you store something, and refuse when any listener returns `False`.
+`.send()` returns a list of `(receiver, return_value)` pairs. Send the signal before you store something, and refuse when any listener returns `False`.
 
 ```python
 @connect_signal("note-submitting", "splent_feature_spam_filter")
@@ -139,7 +127,9 @@ def check_note(sender, form=None, remoteip=None, **kwargs):
     return check("note", form, remoteip)
 ```
 
-A spam filter answers `False` for spam and `None` to let it through. The form never knows the filter is there.
+This filter answers `False` for spam and `None` to let it through.
+
+---
 
 ## Reacting inside the same transaction
 {: #signals-sent-inside-a-transaction }
@@ -151,14 +141,22 @@ def delete_entries_of_deleted_note(sender, note, session, **kwargs):
         session.delete(entry)
 ```
 
-A producer may send a signal from a SQLAlchemy `before_flush` listener, with the row and the `session`. The signal then covers every way the row changes, from the feature's own pages, the admin panel or the terminal.
+A producer may send a signal from a SQLAlchemy `before_flush` listener, with the row and the `session`. It then fires however the row changes, from the feature's pages, the admin panel or the terminal.
 
-Write through that `session` and never commit. Your rows go in the same transaction, and a rollback undoes both. For work outside the database, such as a mail, [enqueue a task](/framework/tasks), which waits for the commit and is dropped on a rollback.
+Write through that `session` and never commit. A rollback then undoes your rows too. For work outside the database, such as a mail, [enqueue a task](/framework/tasks), which waits for the commit and is dropped on a rollback.
 
 {: .note }
 > A bulk `query.delete()` or `query.update()` skips the session, so it sends no such signal.
 
+---
+
 ## Declaring signals in the contract
+
+```bash
+splent feature:contract splent_feature_notes --write
+```
+
+It reads the `define_signal` and `connect_signal` calls in your `signals.py` and updates the contract in the feature's `pyproject.toml`. Without `--write` it only shows what differs.
 
 ```toml
 [tool.splent.contract.provides]
@@ -170,16 +168,9 @@ signals = ["note-created", "note-deleting", "note-submitting"]
 signals = ["note-submitting", "order-submitting"]
 ```
 
-The contract in your feature's `pyproject.toml` lists the signals it sends and the ones it listens to. You rarely write it by hand.
+`feature:xray --validate` reports two features that provide the same signal. Nothing checks that a product provides every signal its features require.
 
-```bash
-splent feature:contract splent_feature_notes --write
-```
-
-`feature:contract` reads the `define_signal` and `connect_signal` calls in your `signals.py`, shows what differs from the declaration, and `--write` updates it. `feature:xray --validate` reports two features that provide the same signal.
-
-{: .note }
-> Nothing checks that a product provides every signal its features require. A listener whose signal nobody defines is harmless, it never fires.
+---
 
 ## Seeing who sends and who listens
 
@@ -195,23 +186,11 @@ splent product:signals
   note-submitting    splent_feature_notes  splent_feature_spam_filter
 ```
 
-## Signals or template hooks
-
-Use a signal to trigger work in another feature, and a [template hook](/framework/template-system) to add HTML to a shared page.
-
-| | Signals | Template hooks |
-|---|---------|----------------|
-| For | Business events | UI extension points |
-| Runs during | Request handling and service calls | Template rendering |
-| API | `define_signal`, `connect_signal` | `register_template_hook`, `get_template_hooks` |
-
 ---
 
 ## Reference
 
-### The registry
-
-`splent_framework.signals.registry` keeps every signal with its provider and listeners. `product:signals` reads it.
+The functions of `splent_framework.signals.registry`, which [`product:signals`](/cli/product/signals) reads.
 
 | Function | Description |
 |----------|-------------|
@@ -220,11 +199,3 @@ Use a signal to trigger work in another feature, and a [template hook](/framewor
 | `get_signal(name)` | A registered signal by name, or `None` |
 | `get_registry()` | The whole registry |
 | `clear_registry()` | Empties it, for test teardown |
-
----
-
-## See also
-
-- [Template system](/framework/template-system), template hooks for the UI
-- [Feature loading](/framework/feature-loading), how `signals.py` is imported
-- [`product:signals`](/cli/product/signals) and [`feature:contract`](/cli/feature/contract)

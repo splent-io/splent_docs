@@ -18,9 +18,7 @@ nav_order: 19
 
 ---
 
-## Introduction
-
-`product:diagram` draws your product as a PlantUML diagram. By default it draws the feature model, and it can also draw the database models, the feature dependencies or the Docker topology. It needs a selected product (`SPLENT_APP`).
+`product:diagram` draws your product as a PlantUML diagram. It needs a selected product (`SPLENT_APP`).
 
 ```bash
 splent product:diagram
@@ -32,39 +30,14 @@ splent product:diagram
 ✅ PlantUML source written: /workspace/my_first_app/exports/puml/my_first_app.puml
 ```
 
-Every feature of the UVL model appears as `<<mandatory>>`, `<<optional>>`, `<<alternative>>` or `<<or>>`. Each feature your product has also shows its contract, from models and routes to env vars and required features. A plain `A => B` constraint becomes a `requires` arrow.
+| Diagram | Command | File in `<product>/exports/puml/` |
+|---------|---------|------|
+| Feature model | `splent product:diagram` | `<product>.puml` |
+| Database models | `splent product:diagram --classes` | `<product>_classes.puml` |
+| Feature dependencies | `splent product:diagram --deps` | `<product>_deps.puml` |
+| Docker topology | `splent product:diagram --deployment` | `<product>_deployment.puml` |
 
----
-
-## Drawing the database models
-
-```bash
-splent product:diagram --classes
-```
-
-It reads the `models.py` of each feature your product has, one package per feature. Attributes show their type, `<<PK>>`, `<<unique>>` and `?` when nullable. A foreign key is `"1" -- "1"` for a unique column and `"1" -- "*"` otherwise.
-
-A refiner that extends a model with a mixin has the mixin merged into its target, so you see the composed model.
-
----
-
-## Drawing the feature dependencies
-
-```bash
-splent product:diagram --deps
-```
-
-Every feature of the model is a node, dark blue when mandatory, light blue when optional, orange in an alternative group and green in an or group. Each plain `A => B` constraint is a `requires` arrow.
-
----
-
-## Drawing the Docker topology
-
-```bash
-splent product:diagram --deployment
-```
-
-It reads the dev Compose file of your product and of each feature that ships one, plus the CLI's own. You get every container with its image, ports, `depends_on` links and named volumes.
+Two modes at once is a usage error (exit 2).
 
 ---
 
@@ -75,7 +48,7 @@ splent product:diagram --classes --svg
 splent product:diagram --deps --png --pdf
 ```
 
-The `.puml` file is always written. `--svg`, `--png` and `--pdf` also render it, and you can combine them. The CLI container has the PlantUML and rsvg-convert they need.
+The `.puml` file is always written. `--svg`, `--png` and `--pdf` also render it.
 
 To write somewhere else, give `-o` a path without the extension.
 
@@ -85,17 +58,18 @@ splent product:diagram --classes -o docs/diagrams/models --pdf
 
 ---
 
-## Refreshing stale contracts
+## What each diagram shows
 
-A contract is stale when a `.py` or `.html` file in an editable feature's `src/`, outside `tests/` and `migrations/`, is newer than its `pyproject.toml`. The command lists those features and asks `Update stale contracts now?`.
-
-Yes rewrites them as [`feature:contract --write`](/cli/feature/contract) does. No draws from them as they are. With no input to read, as in CI, it prints `Run: splent feature:contract <feature> --write` and goes on.
+| Diagram | Shows |
+|---------|-------|
+| Feature model | Every feature of the UVL model, as `<<mandatory>>`, `<<optional>>`, `<<alternative>>` or `<<or>>`. The features your product has also show their contract. A plain `A => B` constraint is a `requires` arrow |
+| `--classes` | The `models.py` of each feature your product has. Attributes show their type, `<<PK>>`, `<<unique>>` and `?` when nullable. A foreign key is `"1" -- "1"` for a unique column and `"1" -- "*"` otherwise. A refiner's mixin is merged into the model it extends |
+| `--deps` | Every feature of the model, dark blue when mandatory, light blue when optional, orange in an alternative group and green in an or group. Each plain `A => B` constraint is a `requires` arrow |
+| `--deployment` | Every container of the dev Compose files of your product, its features and the CLI, with its image, ports, `depends_on` links and named volumes |
 
 ---
 
 ## Reference
-
-### Options
 
 | Option | Description |
 |--------|-------------|
@@ -103,24 +77,13 @@ Yes rewrites them as [`feature:contract --write`](/cli/feature/contract) does. N
 | `--deps` | Dependency graph of the features |
 | `--deployment` | Docker deployment diagram |
 | `--svg`, `--png`, `--pdf` | Also render the diagram in this format |
-| `-o`, `--output PATH` | Output path, without extension. Default `<product>/exports/puml/<file>` |
+| `-o`, `--output PATH` | Output path, without extension |
 
-The three modes exclude each other. Two at once is a usage error (exit 2).
+The model is the one `[tool.splent].spl` names, from the working copy `splent_spl_<name>/`, then `.splent_cache/spls/`, then UVLHub with the DOI under `[tool.splent.spl_model]`. A product that names no SPL can point at a file in `<product>/uvl/` with `[tool.splent.uvl].file`.
 
-| Mode | File |
-|------|------|
-| Feature model | `<product>.puml` |
-| `--classes` | `<product>_classes.puml` |
-| `--deps` | `<product>_deps.puml` |
-| `--deployment` | `<product>_deployment.puml` |
+When an editable feature's code is newer than its contract, the command asks `Update stale contracts now?`. Yes rewrites the contract as [`feature:contract --write`](/cli/feature/contract) does, no draws from it as it is. In CI it prints `Run: splent feature:contract <feature> --write` and goes on.
 
-### Where the model comes from
-
-It resolves `[tool.splent].spl` as every command does, from the working copy `splent_spl_<name>/`, then `.splent_cache/spls/`, then UVLHub with the DOI under `[tool.splent.spl_model]`. A product that names no SPL can point at a file in `<product>/uvl/` with `[tool.splent.uvl].file`.
-
-### Errors
-
-All of these exit 1.
+All these errors exit 1.
 
 | Message | What to do |
 |---------|------------|
@@ -131,10 +94,3 @@ All of these exit 1.
 | `❌ Could not export PDF.` or `PNG.` | Read rsvg-convert's output below it. The other format still renders |
 
 A render over 10 minutes is stopped.
-
----
-
-## See also
-
-- [`product:validate`](/cli/product/validate) checks the UVL model and the conflicts between features.
-- [`feature:contract`](/cli/feature/contract) infers and writes a feature's contract.

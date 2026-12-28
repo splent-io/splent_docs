@@ -10,18 +10,15 @@ nav_order: 2
 # Directory structure
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-`feature:create` scaffolds the whole tree of a feature. This page shows what a full feature holds, what a feature with a server adds, and where features live on disk.
+[`feature:create`](/cli/feature/create) scaffolds the whole tree of a feature.
 
 ```bash
 splent feature:create splent-io/splent_feature_notes
@@ -74,14 +71,12 @@ splent_feature_notes/
     └── .env.example            # Defaults, one per variable
 ```
 
-At start, only the features your product declares go on `sys.path`, through its `features/<org>/` links. A feature you do not declare cannot be imported, in development or in production.
+[Key files](/foundations/feature-anatomy/key-files) says what each file does, and [Archetypes](/foundations/feature-anatomy/archetypes) which ones each type needs.
 
 ---
 
 ## What a feature with a server adds
 {: #docker-infrastructure }
-
-A feature that needs an external service ships its own Docker files.
 
 ```
 splent_feature_proxy/
@@ -96,7 +91,7 @@ splent_feature_proxy/
             └── default.prod.conf.template
 ```
 
-`feature:create --docker` generates the two compose files and `.env.example`. The compose files are alternatives, one per environment, and `product:up` falls back to a plain `docker-compose.yml` when there is none for the environment. `product:build` copies Dockerfiles and supporting files into `deploy/features/<service>/`. [Features that run a server](/foundations/feature-docker-services) has the full rules.
+`feature:create --docker` generates the two compose files and `.env.example`. `product:up` falls back to a plain `docker-compose.yml` when there is none for the environment. `product:build` copies Dockerfiles and supporting files into `deploy/features/<service>/`. [Features that run a server](/foundations/feature-docker-services) has the full rules.
 
 ---
 
@@ -108,11 +103,4 @@ splent_feature_proxy/
 | **Editable** | The workspace root (`/workspace/splent_feature_notes/`) | Read-write |
 | **Pinned** | The cache (`.splent_cache/features/splent_io/splent_feature_notes@v1.5.8/`) | Read-only |
 
-Your product reaches them through relative symlinks in `<product>/features/<org>/`. See [Editable and pinned features](/foundations/editable-and-pinned).
-
----
-
-## See also
-
-- [Key files](/foundations/feature-anatomy/key-files), what each file does
-- [Archetypes](/foundations/feature-anatomy/archetypes), which files each type needs
+Your product reaches them through relative symlinks in `<product>/features/<org>/`. Only the features it declares go on `sys.path`, so one you do not declare cannot be imported. See [Editable and pinned features](/foundations/editable-and-pinned).

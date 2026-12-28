@@ -18,11 +18,9 @@ nav_order: 0
 
 ---
 
-## Introduction
+The `make` targets of the CLI repository run on your host. They create and repair the workspace `.env`, start the CLI container and open its shell. Inside the container you use `splent` commands.
 
-The `make` targets of the CLI repository run on your host, before you are inside the container. They create and repair the workspace `.env`, start the CLI container and open its shell. Once inside, you use `splent` commands instead.
-
-The first time, run this from `splent_cli/`.
+The first time, run this from `splent_cli/`. It is safe to run again.
 
 ```bash
 make setup
@@ -47,11 +45,27 @@ make setup
 (detached) /workspace$
 ```
 
-Every step is safe to run again. From then on, `make cli` is all you need.
+From then on, use `make cli`.
 
 ---
 
-## What `make setup` does
+## The targets
+
+| Target | What it does |
+|--------|--------------|
+| [`make setup`](/cli/manage/setup) | Prepares `.env`, starts Docker and enters the CLI |
+| [`make setup-rebuild`](/cli/manage/setup-rebuild) | Tears down, rebuilds the images from scratch and enters. **Destructive, asks first** |
+| [`make docker-up`](/cli/manage/docker-up) | Prepares `.env`, then starts the container |
+| [`make cli`](/cli/manage/cli) | Enters the running container |
+| [`make help`](/cli/manage/help) | Lists every target |
+| [`make env-prepare`](/cli/manage/env-prepare) | Creates `.env` from the template and repairs it |
+| [`make env-check`](/cli/manage/env-check) | Validates `.env` |
+| [`make fix-workdir`](/cli/manage/fix-workdir) | Repairs `SPLENT_HOST_PROJECT_DIR` and `WORKING_DIR` |
+| [`make fix-app`](/cli/manage/fix-app) | Clears a dangling `SPLENT_APP` |
+| [`make fix-env`](/cli/manage/fix-env) | Repairs, then validates |
+| [`make preflight`](/cli/manage/preflight) | Runs the host checks only |
+
+Only `make setup-rebuild` removes data. `make setup` runs these steps.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 200" role="img" aria-labelledby="mg-fig-title">
@@ -87,32 +101,15 @@ Every step is safe to run again. From then on, `make cli` is all you need.
   <path d="M 20 160 v 8 H 748 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
   <text x="384" y="188" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">make setup</text>
 </svg>
-<figcaption>make setup is make docker-up followed by cli-enter, so the shell opens on a correct .env and a checked container.</figcaption>
 </figure>
 
-Each step is a target you can also run alone.
-
-| Target | What it does |
-|--------|--------------|
-| [`make setup`](/cli/manage/setup) | Prepares `.env`, starts Docker and enters the CLI |
-| [`make setup-rebuild`](/cli/manage/setup-rebuild) | Tears down, rebuilds the images from scratch and enters. **Destructive, asks first** |
-| [`make docker-up`](/cli/manage/docker-up) | Prepares `.env`, then starts the container |
-| [`make cli`](/cli/manage/cli) | Enters the running container |
-| [`make help`](/cli/manage/help) | Lists every target |
-| [`make env-prepare`](/cli/manage/env-prepare) | Creates `.env` from the template and repairs it |
-| [`make env-check`](/cli/manage/env-check) | Validates `.env` |
-| [`make fix-workdir`](/cli/manage/fix-workdir) | Repairs `SPLENT_HOST_PROJECT_DIR` and `WORKING_DIR` |
-| [`make fix-app`](/cli/manage/fix-app) | Clears a dangling `SPLENT_APP` |
-| [`make fix-env`](/cli/manage/fix-env) | Repairs, then validates |
-| [`make preflight`](/cli/manage/preflight) | Runs the host checks only |
-
-Only `make setup-rebuild` removes data.
+Every target that starts or enters the container first runs the [pre-flight](/cli/manage/preflight). A duplicate or malformed key in `.env` stops it. A stale host path or a dangling product only warns and names the repair.
 
 ---
 
 ## Knowing which product is selected
 
-Inside the container, the prompt tells you.
+The prompt inside the container tells you.
 
 | Prompt | Meaning |
 |--------|---------|
@@ -135,15 +132,15 @@ splent_workspace/
 └── <your products>/
 ```
 
-It sits at the workspace root, one level above `splent_cli/`, and starts as a copy of the committed template.
+It starts as a copy of the template.
 
 | Variable | Set by | Purpose |
 |----------|--------|---------|
 | `WORKING_DIR` | template | The workspace inside the container, always `/workspace` |
-| `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | The same folder on the host. Product containers bind-mount it through the Docker socket |
+| `SPLENT_HOST_PROJECT_DIR` | `fix-workdir` | The same folder on the host, which product containers bind-mount |
 | `SPLENT_APP` | `splent product:select` | The selected product's name. Unset means detached mode. See [Another product for one command](/cli/product/select#another-product-for-one-command) |
-| `SPLENT_APP_DIR` | `splent product:select` | The folder the selected product is checked out in, which need not be its name |
-| `SPLENT_ENV` | `splent product:up`, `splent product:deploy` | `dev` or `prod`, written into the product's `docker/.env`, which the CLI loads while the product is selected. `dev` when unset |
+| `SPLENT_APP_DIR` | `splent product:select` | The folder of the selected product, when it is not its name |
+| `SPLENT_ENV` | `splent product:up`, `splent product:deploy` | `dev` or `prod`, `dev` when unset. Written into the product's `docker/.env`, which the CLI loads while the product is selected |
 | `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN` | you, or `splent env:set forge` | Your forge account, to clone and release over HTTPS. `GITHUB_USER` and `GITHUB_TOKEN` are read when they are unset |
 | `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API` | you, optional | The forge that hosts the features. Empty means `git.splent.io`, SSH on port 443 |
 | `TWINE_USERNAME`, `TWINE_PASSWORD` | you, or `splent env:set pypi` | PyPI credentials for publishing |
@@ -151,22 +148,15 @@ It sits at the workspace root, one level above `splent_cli/`, and starts as a co
 ### How the repairs write `.env`
 {: #how-the-repairs-write-env }
 
-`env-prepare`, `fix-workdir`, `fix-app` and `fix-env` change only the keys they repair, indented and `export`-prefixed ones included, and keep every other line.
+`env-prepare`, `fix-workdir`, `fix-app` and `fix-env` change only the keys they repair and keep every other line and the file's mode.
 
-- They write through a temporary file next to `.env` and keep its mode, or its target's when `.env` is a symlink.
-- A value with spaces or shell-special characters, such as a workspace under `my projects`, is written single-quoted. Docker Compose, python-dotenv and bash all read it literally.
+- A value with spaces or shell-special characters is written single-quoted.
 - When you cannot read and write `.env`, they change nothing and exit 1.
 
 ```
 Cannot read and write <path>, so it was left untouched.
 Make it a regular file you own (for example: chmod 600 <path>), then re-run.
 ```
-
----
-
-## The pre-flight
-
-Every target that starts or enters the container first runs the host [pre-flight](/cli/manage/preflight). It checks Docker, Compose, your git and SSH setup and the `.env`. A duplicate or malformed key stops it. A stale host path or a dangling product only warns and names the repair.
 
 ---
 

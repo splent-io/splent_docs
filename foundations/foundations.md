@@ -8,13 +8,13 @@ nav_order: 3
 
 # Foundations
 
-The concepts the CLI and the framework are built on. Read them before you work with either, and come back when something surprises you.
+The concepts the CLI and the framework are built on.
 
 **Features**
 
 - [Feature anatomy](/foundations/feature-anatomy), what a feature is, its archetypes, files and contract
 - [Feature lifecycle](/foundations/feature-lifecycle), states, transitions, guards, signals and the manifest
-- [Extensibility](/foundations/extensibility), compose, extend or refine, template hooks, the service locator and validation
+- [Extensibility](/foundations/extensibility), changing a feature from another one, without forking it
 - [Feature testing](/foundations/feature-testing), test environment, fixtures, test levels and running tests
 - [Feature settings](/foundations/feature-settings), where a feature declares what it reads, and how a product overrides it
 - [Features that run a server](/foundations/feature-docker-services), one instance of a feature's containers per product
@@ -26,7 +26,7 @@ The concepts the CLI and the framework are built on. Read them before you work w
 - [Features from any forge](/foundations/feature-sources), GitHub, GitLab, Gitea and Forgejo features in one product
 - [Build, deploy and release](/foundations/build-deploy-release), the three production commands and how they fit together
 - [Continuous delivery](/foundations/continuous-delivery), checks on every push, upgrade pull requests and automatic deployment
-- [Testing a whole product line](/foundations/testing-a-line), finding what breaks only in some products, explained from scratch
+- [Testing a whole product line](/foundations/testing-a-line), finding what breaks only in some products
 - [Port offset](/foundations/port-offset), a host port per product, derived from its name
 - [Env placeholders](/foundations/env-placeholders), `__PRODUCT__` and `__FEATURE_HOST_DIR__`, filled in during the merge
 

@@ -10,17 +10,7 @@ nav_order: 1
 # schedule:list
 {: .no_toc }
 
-## Table of contents
-{: .no_toc .text-delta }
-
-1. TOC
-{:toc}
-
----
-
-## Introduction
-
-`schedule:list` shows every [scheduled job](/framework/schedule) of the selected product. For each job it prints when the job runs, when it runs next, how its last run ended, and the command it runs. It also shows whether the scheduler is on and which process leads.
+`schedule:list` shows the [scheduled jobs](/framework/schedule) of the selected product. For each one it prints when it runs, when it runs next, how its last run ended and its command.
 
 ```bash
 splent schedule:list
@@ -36,11 +26,16 @@ splent schedule:list
   notes.digest   off (the product's [tool.splent.schedule])
 ```
 
-In this product, `notes.purge` and `notes.digest` come from `splent_feature_notes`, and `mail.retry` from `splent_feature_mail`, which sends again the mails that lost their retries.
+| It says | Means |
+|---------|-------|
+| `(declared ...)` | The product moved the job. This is the time the feature declared |
+| `running` | A run of the job is going on now |
+| `off` | The product turned the job off |
+| A line in red | The job cannot be used, with the reason |
 
-Both the next run and the last one are times on the product's time zone, the one `times on` names (see [On which clock](/framework/schedule#on-which-clock)).
+The next and the last run are times on the product's time zone (see [On which clock](/framework/schedule#on-which-clock)).
 
-`(declared ...)` appears when the product moved a job: it shows the time the feature declared. `running` means a run of the job is going on now. A job that cannot be used is listed in red, with the reason.
+It needs a selected product (`SPLENT_APP`). To run a job now, use [`schedule:run`](/cli/schedule/run).
 
 ---
 
@@ -50,30 +45,10 @@ Both the next run and the last one are times on the product's time zone, the one
 splent schedule:list --check
 ```
 
-The command exits with 1 and names the problem when any of these is true:
+It exits with 1 and names the problem when any of these is true:
 
 - a job cannot be used;
 - the last run of a job did not end well;
-- the scheduler is on, but no process has led for three times the lock's ttl (270 seconds), so no server process has started it or none can reach its store.
+- the scheduler is on, but no process has led for three times the lock's ttl (270 seconds).
 
-`--json` prints the same as JSON, with a `problems` list.
-
----
-
-## Reference
-
-| Option | Description |
-|--------|-------------|
-| `--json` | Print it as JSON |
-| `--check` | Exit with 1 when something needs attention (see above) |
-
-### Requirements
-
-- A selected product (`SPLENT_APP`). The command builds the product's app.
-
----
-
-## See also
-
-- [Scheduled jobs](/framework/schedule), declaring and changing them.
-- [`schedule:run`](/cli/schedule/run), running one now.
+`--json` prints the same as JSON, with a `problems` list. The list is filled in with `--check`.

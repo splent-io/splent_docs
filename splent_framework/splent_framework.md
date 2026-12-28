@@ -17,11 +17,9 @@ nav_order: 5
 
 ---
 
-## Introduction
+`splent_framework` is the library every SPLENT product runs on. It builds one Flask app out of your product's features, and gives them what every web app needs, such as configuration, a database, templates, menus, storage and background tasks.
 
-`splent_framework` is the library every SPLENT product runs on. It builds one Flask app out of your product's features, and gives those features what every web app needs, such as configuration, a database, templates, menus, storage and background tasks. Read this section when you write a feature, or when you want to know what your app does as it starts.
-
-Your product's code to start the app is one call.
+Your product starts the app with one call.
 
 ```python
 from splent_framework.app_factory import create_splent_app
@@ -64,7 +62,7 @@ def create_app(config_name=None):
   <text x="350" y="182" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ffffff">FeatureManager</text>
   <rect x="246" y="200" width="208" height="30" rx="15" fill="var(--bg-panel)"/>
   <text x="350" y="220" text-anchor="middle" font-size="12" fill="var(--fg)">storage, sessions, probes</text>
-  <text x="350" y="256" text-anchor="middle" font-size="11" fill="var(--fg-muted)">25 steps, fixed order</text>
+  <text x="350" y="256" text-anchor="middle" font-size="11" fill="var(--fg-muted)">27 steps, fixed order</text>
 
   <path d="M 456 177 H 478 V 80 H 496" fill="none" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#fw-arrow)"/>
 
@@ -93,26 +91,9 @@ def create_app(config_name=None):
     <text x="636" y="262">menus</text>
   </g>
 </svg>
-<figcaption>The product hands its app to the framework's pipeline. One step loads the features, which register what they offer in the framework's registries.</figcaption>
 </figure>
 
-The factory runs the same [25 steps](/framework/application-initialization#the-startup-steps) in every product. One of them loads your features in the order of the UVL model. Each feature registers what it offers, such as services, hooks, menu entries and assets, and the rest of the app reads it from there.
-
----
-
-## What a feature gives the framework
-
-```python
-from splent_framework.blueprints.base_blueprint import create_blueprint
-
-notes_bp = create_blueprint(__name__)
-
-
-def init_feature(app):
-    ...
-```
-
-A feature brings a blueprint and, when it needs them, `inject_config(app)` in its `config.py`, `init_feature(app)` and `inject_context_vars(app)`. The framework calls each at the right moment. [What a feature gives the framework](/framework/feature-loading#feature-hooks) has the full list.
+The factory runs the same [steps](/framework/application-initialization#the-startup-steps) in every product. One of them loads your features, and each feature registers what it offers. See [what a feature gives the framework](/framework/feature-loading#feature-hooks).
 
 ---
 
@@ -146,12 +127,10 @@ A feature brings a blueprint and, when it needs them, `inject_config(app)` in it
 
 ---
 
-## Reference
-
-### Package layout
+## Package layout
 {: #package-layout }
 
-Each startup step belongs to one manager in `managers/`, which runs once, at start. The other packages are what features call while they run.
+The managers in `managers/` run once, at start. Features call the other packages.
 
 ```
 splent_framework/
@@ -176,6 +155,7 @@ splent_framework/
 │   ├── csp.py                     the Content-Security-Policy of each page
 │   ├── static_cache_manager.py    StaticCacheManager
 │   ├── task_manager.py            TaskManager (checks TASKS_MODE at start)
+│   ├── schedule_manager.py        ScheduleManager, the features' scheduled jobs
 │   ├── health_manager.py          HealthManager, the /healthz and /readyz probes and /version
 │   ├── csrf_manager.py            CSRFManager
 │   ├── mapper_guard.py            models of features the app does not load
@@ -220,6 +200,7 @@ splent_framework/
 │   └── worker.py                  python -m splent_framework.tasks.worker
 ├── schedule/
 │   ├── cron.py                    the five-field cron expressions
+│   ├── clock.py                   the time zone and daylight saving
 │   ├── jobs.py                    [tool.splent.schedule]: Job, build_schedule
 │   ├── store.py                   the leader's lock, a job's lock, the last outcomes
 │   └── runner.py                  run_job, Scheduler

@@ -10,9 +10,18 @@ nav_order: 2
 # make setup-rebuild
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
 
 `make setup-rebuild` tears down the CLI environment and rebuilds it from scratch. Run it when the image is stale, after big dependency or `Dockerfile` changes, or when [`make setup`](/cli/manage/setup) starts from a broken image.
+
+{: .warning }
+> It deletes this stack's volumes and every unused Docker image on the machine, not only SPLENT's. Data that lives only in a container volume is lost.
 
 ```bash
 make setup-rebuild
@@ -26,22 +35,18 @@ make setup-rebuild
    Continue? [y/N]
 ```
 
-Anything but `y` or `yes` stops it before any other step, with nothing changed.
-
-{: .warning }
-> It deletes this stack's volumes and every unused Docker image on the machine, not only SPLENT's. Data that lives only in a container volume is lost.
+Anything but `y` or `yes` stops it with nothing changed.
 
 ---
 
 ## What it runs
 
-1. Asks for confirmation.
-2. Runs [`env-prepare`](/cli/manage/env-prepare) and the host pre-flight.
-3. `docker compose down -v --remove-orphans` stops the containers and drops the volumes.
-4. `docker image prune -a -f` removes unused images.
-5. `docker compose build --no-cache` rebuilds the images.
-6. `docker compose up -d --build` starts fresh containers.
-7. Enters the CLI shell, as [`make cli-enter`](/cli/manage/cli) does.
+1. [`env-prepare`](/cli/manage/env-prepare) and the host pre-flight.
+2. `docker compose down -v --remove-orphans`
+3. `docker image prune -a -f`
+4. `docker compose build --no-cache`
+5. `docker compose up -d --build`
+6. The CLI shell, as [`make cli-enter`](/cli/manage/cli) opens it.
 
 ---
 
@@ -51,9 +56,7 @@ Anything but `y` or `yes` stops it before any other step, with nothing changed.
 make setup-rebuild FORCE=1
 ```
 
-`FORCE=1` skips the confirmation, for automation. `CI=1` does the same.
-
-Without a terminal to ask in, and without either variable, it refuses to run.
+`CI=1` does the same. Without a terminal to ask in, and without either variable, it refuses to run.
 
 ```
 ❌ setup-rebuild is destructive and there is no TTY to confirm.

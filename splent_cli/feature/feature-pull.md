@@ -10,9 +10,15 @@ nav_order: 1
 # feature:pull
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:pull` fetches your editable features, the working copies at the workspace root, and fast-forwards each one that is behind its upstream. Use it to bring every feature you develop up to date in one go. Pinned snapshots in `.splent_cache` are never touched.
+1. TOC
+{:toc}
+
+---
+
+`feature:pull` updates your editable features, the working copies at the workspace root. It fetches each one and fast-forwards those that are behind their upstream.
 
 ```bash
 splent feature:pull
@@ -27,28 +33,26 @@ Pulling 3 editable feature(s):
 1 updated, 1 current, 1 skipped, 0 failed.
 ```
 
-It is the features-only part of [`workspace:sync`](/cli/workspace/sync), and both decide in the same way what is safe to update. To update the framework, the CLI, products and product lines too, or to clone the features the workspace lacks, use `workspace:sync`.
-
----
-
-## Pulling one feature
+To pull only one, name it.
 
 ```bash
 splent feature:pull splent_io/splent_feature_notes
 ```
 
-The namespace and the `splent_feature_` prefix are optional, so `notes` works too. Without a namespace, every editable copy with that name is pulled.
+To update the framework, the CLI, products and product lines too, or to clone the features you lack, use [`workspace:sync`](/cli/workspace/sync).
 
 ---
 
 ## What is left alone
 {: #skipped }
 
-Nothing is merged, rebased, reset or stashed. A feature is left exactly as it was, and reported as `skipped`, when it has uncommitted changes to tracked files, when it has commits of its own and the upstream has others, when it is not on a branch, or when its branch has no upstream. One with unpushed commits and nothing to pull is shown as `ahead`.
+Nothing is merged, rebased, reset or stashed.
 
-Sort a skipped feature out with [`feature:git`](/cli/feature/git), then pull again.
-
-A feature whose repository the forge no longer has is shown as `gone`, and the command ends with what to do with its folder: move it out of the workspace root to keep its history, or delete it. See [A repository the forge no longer has](/cli/workspace/sync#gone).
+| It says | Why | What to do |
+|---------|-----|------------|
+| `skipped` | Uncommitted changes to tracked files, commits on both sides, no branch checked out, or a branch with no upstream | Sort it out with [`feature:git`](/cli/feature/git), then pull again |
+| `ahead` | It has unpushed commits and nothing to pull | Push when you want |
+| `gone` | The forge no longer has the repository | Move the folder out of the workspace root to keep its history, or delete it. See [A repository the forge no longer has](/cli/workspace/sync#gone) |
 
 ---
 
@@ -56,17 +60,15 @@ A feature whose repository the forge no longer has is shown as `gone`, and the c
 
 | Argument or option | Description |
 |--------------------|-------------|
-| `FEATURE_REF` | Optional. Pull only this feature. Without it, every editable feature at the workspace root is pulled |
-| `--dry-run` | Fetches and reports what is behind, without fast-forwarding |
+| `FEATURE_REF` | Optional. Pull only this feature. The namespace and the `splent_feature_` prefix are optional. Without a namespace, every editable copy with that name is pulled |
+| `--dry-run` | Fetch and report what is behind, without fast-forwarding |
 | `--jobs N`, `-j N` | Features handled at once, 8 by default |
-| `--verbose`, `-v` | Lists the features that were already up to date too |
+| `--verbose`, `-v` | List the features that were already up to date too |
 
-It needs no selected product. The command exits with 1 when a fetch or a fast-forward failed. A skipped or gone feature is not a failure.
+It needs no selected product. It exits 1 when a fetch or a fast-forward failed. Skipped and gone features do not count as failures.
 
 ---
 
 ## See also
 
-- [`workspace:sync`](/cli/workspace/sync) updates the whole workspace and clones what the marketplace offers.
-- [`feature:git`](/cli/feature/git) runs any other git command in a feature.
 - [`feature:status`](/cli/feature/status) shows which features are editable.

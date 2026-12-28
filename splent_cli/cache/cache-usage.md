@@ -10,9 +10,7 @@ nav_order: 4
 # cache:usage
 {: .no_toc }
 
-## Introduction
-
-`cache:usage` shows which products declare each feature, the reverse of [`cache:prune --dry-run`](/cli/cache/prune#dry-run). Run it before you remove an entry, or to see which products a new version of a feature would affect.
+`cache:usage` shows which products declare each feature. Run it before you remove a cache entry, or to see which products a new version would affect.
 
 ```bash
 splent cache:usage
@@ -32,17 +30,7 @@ Feature usage across 3 feature(s):
     └── my_first_app
 ```
 
-It reads `features`, `features_dev` and `features_prod` of every product. An editable declaration shows without a version.
-
----
-
-## Looking at one feature
-
-```bash
-splent cache:usage --feature notes
-```
-
-`--feature` keeps the features whose name contains the text, ignoring case.
+It reads `features`, `features_dev` and `features_prod` of every product. An editable feature shows without a version. For the entries no product uses, see [`cache:prune --dry-run`](/cli/cache/prune#dry-run).
 
 ---
 
@@ -50,4 +38,4 @@ splent cache:usage --feature notes
 
 | Option | Description |
 |--------|-------------|
-| `--feature TEXT` | Only the features whose name contains this text, ignoring case |
+| `--feature TEXT` | Only the features whose name contains this text, ignoring case, as in `splent cache:usage --feature notes` |

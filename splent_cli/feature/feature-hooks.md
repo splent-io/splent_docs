@@ -10,9 +10,15 @@ nav_order: 2
 # feature:hooks
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:hooks` lists the template hooks a feature registers. It reads the `register_template_hook(slot, func)` calls in the feature's `hooks.py`.
+1. TOC
+{:toc}
+
+---
+
+`feature:hooks` lists the template hooks a feature registers in its `hooks.py`.
 
 ```bash
 splent feature:hooks splent_feature_notes
@@ -30,31 +36,13 @@ splent feature:hooks splent_feature_notes
 
 ---
 
-## Reading a released version
-
-```bash
-splent feature:hooks splent_feature_notes@v1.2.7
-```
-
-With a version, it reads that snapshot in `.splent_cache/features/<namespace>/`. Without one, it reads the editable copy at the workspace root, then an unversioned copy in the cache. The feature can also be `splent-io/splent_feature_notes`.
-
----
-
-## Getting JSON
-
-```bash
-splent feature:hooks splent_feature_notes --json
-```
-
-It prints an array of `{"slot": ..., "function": ...}` objects, for scripts.
-
----
-
 ## Reference
 
-| Option | Description |
-|--------|-------------|
-| `--json` | Print the hooks as a JSON array |
+| Argument or option | Description |
+|--------------------|-------------|
+| `splent_feature_notes` | The editable copy at the workspace root, then an unversioned copy in the cache. Also `splent-io/splent_feature_notes` |
+| `splent_feature_notes@v1.2.7` | That release, in `.splent_cache/features/<namespace>/` |
+| `--json` | Print an array of `{"slot": ..., "function": ...}` objects |
 
 | Message | When |
 |---------|------|
@@ -62,16 +50,11 @@ It prints an array of `{"slot": ..., "function": ...}` objects, for scripts.
 | `No hooks registered.` | `hooks.py` registers nothing |
 | `Feature not found at workspace root or cache: <name>` | No copy of the feature was found |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
+It needs a selected product (`SPLENT_APP`).
 
 ---
 
 ## See also
 
-- [`feature:hook-add`](/cli/feature/hook-add) adds a hook registration.
-- [`feature:hook-remove`](/cli/feature/hook-remove) removes one.
+- [`feature:hook-add`](/cli/feature/hook-add) and [`feature:hook-remove`](/cli/feature/hook-remove) add and remove a hook.
 - [Template system](/framework/template-system) explains how hooks work at runtime.

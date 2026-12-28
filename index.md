@@ -20,11 +20,11 @@ From feature model to production.
 
 ## What is SPLENT
 
-**SPLENT** (**S**oftware **P**roduct **L**ine **En**gineering **T**oolkit) is a Software Product Line toolkit for Python. You pick features from a validated variability model, derive a running product with one command, and release it to a server that deploys itself.
+**SPLENT** (**S**oftware **P**roduct **L**ine **En**gineering **T**oolkit) builds families of Flask applications in Python. You pick features from a variability model, derive a running product with one command and release it.
 
-Your product is a thin Flask shell that declares its features. Each feature is a versioned Python package with its routes, models, migrations, templates and tests. The products of a line share the same released features, so a fix to one feature reaches every product that uses it.
+Each feature is a versioned Python package with its routes, models, migrations, templates and tests. The products of a line share the same released features, so a fix to one reaches every product that uses it.
 
-New to SPLENT? The [SPLENT overview](/overview) shows the big picture.
+New to SPLENT? Read the [SPLENT overview](/overview).
 
 ---
 
@@ -84,10 +84,7 @@ New to SPLENT? The [SPLENT overview](/overview) shows the big picture.
   <path d="M 575 186 v 8 H 740 v -8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
   <text x="657.5" y="218" text-anchor="middle" font-size="12" fill="var(--fg)">A server follows stable</text>
 </svg>
-<figcaption>A product line is a UVL model. A product is one configuration of it, derived on your machine and released to a server.</figcaption>
 </figure>
-
-These are the commands of the tutorials.
 
 ```
 # 1. Choose a product line
@@ -105,11 +102,19 @@ splent product:derive --dev
 splent product:release 1.0.0
 ```
 
-`product:configure` checks your selection against the model before it writes anything. `product:derive` checks it again with the feature contracts, then resolves the features, applies migrations in the model's order and starts the product. `product:release` publishes the tag, the package and the image, and a server that [deploys the product](/foundations/continuous-delivery#automatic-deployment) picks it up. See [Build, deploy and release](/foundations/build-deploy-release).
+| Command | What it does |
+|---------|--------------|
+| `product:configure` | Checks your selection against the model before it writes anything |
+| `product:derive` | Checks it again with the feature contracts, resolves the features, applies migrations in the model's order and starts the product |
+| `product:release` | Publishes the tag, the package and the image. A server that [deploys the product](/foundations/continuous-delivery#automatic-deployment) picks it up |
+
+The [Tutorials](/tutorials) go through these commands. See also [Build, deploy and release](/foundations/build-deploy-release).
 
 ---
 
 ## What is checked before anything runs
+
+`product:derive` and `product:build` run these checks before Docker starts.
 
 | Check | What it catches |
 |-------|-----------------|
@@ -118,20 +123,18 @@ splent product:release 1.0.0
 | Contract compatibility | Route collisions, blueprint name conflicts, missing dependencies |
 | Feature availability (build only) | Unpinned features, versions neither on PyPI nor tagged on the forge |
 
-`product:derive` and `product:build` run these checks before Docker starts.
-
 ---
 
 ## The pieces
 
 | Piece | What it is |
 |-------|------------|
-| [SPLENT Framework](/framework) | The runtime. Discovers and composes features inside a Flask application, with configuration layering, template hooks, per-feature migrations and refinement between features |
-| [SPLENT CLI](/cli) | The command line you and your CI drive the line from. Creates, configures, derives, tests, releases and deploys |
-| [SPLENT Marketplace](/marketplace) | Where features and product lines are published and found, with a configurator for every line |
-| [Product lines](/foundations/sources-of-truth/uvl) | UVL models published on UVLHub, each version with its DOI, so a clone of any product resolves the line it derives from |
+| [SPLENT Framework](/framework) | The runtime that builds a Flask application from the features |
+| [SPLENT CLI](/cli) | The commands that create, configure, derive, test, release and deploy |
+| [SPLENT Marketplace](/marketplace) | Where features and product lines are published and found, with a configurator for each line |
+| [Product lines](/foundations/sources-of-truth/uvl) | UVL models published on UVLHub, each version with its DOI |
 
-A product's state lives in four places, `pyproject.toml`, the UVL model, `splent.manifest.json` and the env files. See [Sources of truth](/foundations/sources-of-truth).
+A product's state lives in `pyproject.toml`, the UVL model, `splent.manifest.json` and the env files. See [Sources of truth](/foundations/sources-of-truth).
 
 ---
 
@@ -150,7 +153,7 @@ A product's state lives in four places, `pyproject.toml`, the UVL model, `splent
 
 ## License
 
-The framework, the CLI and the features of the catalog are free software under the GNU Lesser General Public License, version 3 or later (LGPL-3.0-or-later). A product built with them can carry any license, a closed one included, and what the CLI generates for it belongs to the product. Changes to SPLENT itself stay under the LGPL.
+The framework, the CLI and the features of the catalog are free software under the GNU Lesser General Public License, version 3 or later (LGPL-3.0-or-later). A product built with them can carry any license, including a closed one, and what the CLI generates for it belongs to the product. Changes to SPLENT itself stay under the LGPL.
 
 ---
 

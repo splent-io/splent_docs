@@ -18,9 +18,7 @@ nav_order: 1
 
 ---
 
-## Introduction
-
-`feature:create` scaffolds a new feature at the workspace root, with only the files its type needs, as a git repository whose first commit is the scaffold. It joins no product until you run [`feature:add`](/cli/feature/add).
+`feature:create` scaffolds a new feature at the workspace root, as a git repository. To put it in a product, run [`feature:add`](/cli/feature/add).
 
 ```bash
 splent feature:create splent-io/splent_feature_billing
@@ -48,7 +46,7 @@ splent feature:create splent-io/splent_feature_sidebar --type light
 | `config` | Infrastructure, such as Redis | `config.py` with `inject_config()` |
 | `service` | Backend services without UI | Services, config, signals, commands |
 
-Every type also gets `pyproject.toml`, `README.md`, `MANIFEST.in`, `.gitignore`, the licence and unit tests. See [Feature archetypes](/foundations/feature-anatomy/archetypes) and [Feature anatomy](/foundations/feature-anatomy).
+Every type also gets `pyproject.toml`, `README.md`, `MANIFEST.in`, `.gitignore`, the license files and unit tests. See [Feature archetypes](/foundations/feature-anatomy/archetypes) and [Feature anatomy](/foundations/feature-anatomy). [`feature:clean`](/cli/feature/clean) removes what you did not use.
 
 ---
 
@@ -58,7 +56,7 @@ Every type also gets `pyproject.toml`, `README.md`, `MANIFEST.in`, `.gitignore`,
 splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 ```
 
-`--docker` adds `docker/` with `docker-compose.dev.yml`, `docker-compose.prod.yml` and `.env.example`. Every product that installs the feature gets its own instance of that stack. Replace every `CHANGEME`, then run [`check:infra`](/cli/check/infra) (see [Feature Docker services](/foundations/feature-docker-services)).
+`--docker` adds `docker/` with `docker-compose.dev.yml`, `docker-compose.prod.yml` and `.env.example`. Every product that installs the feature gets its own instance. Replace every `CHANGEME`, then run [`check:infra`](/cli/check/infra). See [Feature Docker services](/foundations/feature-docker-services).
 
 ---
 
@@ -67,62 +65,46 @@ splent feature:create splent-io/splent_feature_rabbitmq --type service --docker
 
 ```bash
 splent feature:create splent-io/splent_feature_charts --frontend
-```
-
-`--frontend` writes `frontend/package.json`, `frontend/.npmrc` and `assets/js/scripts.js`, a [`frontend/`](/cli/feature/compile#a-feature-with-frontend) the SPLENT toolchain builds, with no `webpack.config.js`. Add packages with [`feature:npm`](/cli/feature/npm) and build with [`feature:compile`](/cli/feature/compile).
-
-```bash
 splent feature:npm charts install chart.js@4.5.1
 splent feature:compile charts
 ```
 
+`--frontend` writes `frontend/package.json`, `frontend/.npmrc` and `assets/js/scripts.js`. You add packages with [`feature:npm`](/cli/feature/npm) and build with [`feature:compile`](/cli/feature/compile#a-feature-with-frontend).
+
+A plain stylesheet or a vendored library needs no bundle. Register it with [`register_asset`](/cli/feature/assets#register_asset).
+
 ### The legacy webpack mode
 {: #with---js }
 
-```bash
-splent feature:create splent-io/splent_feature_charts --js
-```
-
-`--js` writes `assets/js/scripts.js` and a `webpack.config.js` of its own, built against the product's `node_modules`. Prefer `--frontend`, and never pass both.
-
-{: .note }
-> Without either flag there is no bundle, so no watcher and no build step. A plain stylesheet or a vendored library needs none, only `register_asset` (see [Assets per shell](/framework/menus-and-shells#assets-per-shell)).
+`--js` writes `assets/js/scripts.js` and a `webpack.config.js`, built against the product's `node_modules`. Prefer `--frontend`. The two cannot go together.
 
 ---
 
 ## The git repository
 
-A release commits, tags and pushes, so the feature needs a repository. The commit uses your configured identity (`user.name` and `user.email`, or `GIT_AUTHOR_*` and `GIT_COMMITTER_*`), never a guessed one. Add the forge repository as `origin` before your first release.
+[`feature:release`](/cli/feature/release) commits, tags and pushes, so the feature needs a repository. Add the forge repository as `origin` before your first release.
 
 | Situation | Result |
 |-----------|--------|
-| Git has an identity | The scaffold committed on `main` |
+| Git has an identity (`user.name` and `user.email`, or `GIT_AUTHOR_*` and `GIT_COMMITTER_*`) | The scaffold committed on `main` |
 | No identity, or the commit fails | The scaffold staged. The output shows the commit to run |
 | The workspace is inside a git repository | No repository of its own |
 | No git, or `--no-git` | No repository |
 
-The feature, its `.git` included, belongs to the owner of the workspace folder, also when the CLI runs as root in its container. You can edit it from the host and git trusts the repository.
+The files belong to the owner of the workspace folder, also when the CLI runs as root in its container, so you can edit them from the host.
 
 ---
 
 ## Naming
 {: #naming }
 
-Name a feature for what it does, never for a product. A name that ends in a product's brand is refused. The brand is a workspace product's name without `app`, `splent`, `product`, `site` or `web`, so `acme` for `acme_app`.
+Name a feature for what it does. A name that ends in a product's brand is refused. The brand is the name of a workspace product without `app`, `splent`, `product`, `site` or `web`, so `acme` for `acme_app`.
 
-`splent_feature_notes_acme` is refused, `splent_feature_acme` is not. What one product wants goes in the product, and what several want goes in the base feature as a slot or a setting.
-
----
-
-## The licence
-
-A new feature starts under LGPL-3.0-or-later, in `COPYING.LESSER` and `COPYING`. A product that uses it can carry any licence. For another licence, replace both files and the `license` and `license-files` keys before the first release.
+`splent_feature_notes_acme` is refused, `splent_feature_acme` is not. What one product wants goes in the product. What several want goes in the base feature, as a slot or a setting.
 
 ---
 
 ## Reference
-
-### Options
 
 | Option | Description |
 |--------|-------------|
@@ -132,8 +114,6 @@ A new feature starts under LGPL-3.0-or-later, in `COPYING.LESSER` and `COPYING`.
 | `--js` | Also scaffold `assets/js/` with a `webpack.config.js`, the legacy mode |
 | `--no-git` | Leave the feature without a git repository |
 
-### Errors
-
 | Message | What to do |
 |---------|------------|
 | `Invalid format. Use: <namespace>/<feature_name>` | Add the namespace |
@@ -142,18 +122,6 @@ A new feature starts under LGPL-3.0-or-later, in `COPYING.LESSER` and `COPYING`.
 | `... is named after the product ...` | See [Naming](#naming) |
 | `The feature '...' already exists at ...` | Pick another name, or remove the directory |
 
-Each exits 1 before any file is written. `--js` with `--frontend` is a usage error.
+Each exits 1 before any file is written. No product needs to be selected.
 
----
-
-## Requirements
-
-- No directory of that name at the workspace root. No product needs to be selected.
-
----
-
-## See also
-
-- [`feature:add`](/cli/feature/add) links the new feature to the selected product.
-- [`feature:clean`](/cli/feature/clean) removes the scaffold you did not use.
-- [`feature:release`](/cli/feature/release) publishes the feature.
+**License.** A new feature starts under LGPL-3.0-or-later, in `COPYING.LESSER` and `COPYING`, and a product that uses it can carry any license. To change it, replace both files and the `license` and `license-files` keys before the first release.

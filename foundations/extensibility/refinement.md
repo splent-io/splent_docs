@@ -10,20 +10,15 @@ nav_order: 2
 # Refinement
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-A refinement feature changes another feature without forking it. It can extend models, override services, templates and hooks, and add routes. It declares all of it in `[tool.splent.refinement]`, and the framework checks the declarations before anything loads.
-
-Here `notes_tags` adds a `tags` column to the `Notes` model of `notes` and overrides its service.
+A refinement feature changes another feature, its base, without forking it. It declares every change in `[tool.splent.refinement]`. Here `notes_tags` adds a `tags` column to the `Notes` model of `notes` and overrides its service.
 
 ```toml
 # splent_feature_notes_tags/pyproject.toml
@@ -48,10 +43,146 @@ def init_feature(app):
     refine_service(app, "NotesService", NotesServiceWithTags)
 ```
 
-`splent_feature_notes` does not change. The [refinement tutorial](/tutorials/refinement) builds this refiner step by step.
+| To | Declare | Call |
+|----|---------|------|
+| [Extend a model](#extend-model) | `extends.models` | `refine_model` |
+| [Add routes](#adding-routes) | `extends.routes` | None |
+| [Override a service](#override-service) | `overrides.services` | `refine_service` |
+| [Override a template](#override-template) | `overrides.templates` | None |
+| [Replace a hook](#override-hook) | `overrides.hooks` | `replace_template_hook` |
+
+The [refinement tutorial](/tutorials/refinement) builds this refiner step by step.
 
 {: .note }
-> Refinement is the last of three ways to change a feature. Most changes are better made by composing, through the base's slots and services. Read [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose) first.
+> Most changes are better made by composing, through the base's slots and services. Read [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose) first.
+
+## Extending a model
+{: #extend-model }
+
+```python
+# splent_feature_notes_tags/models.py
+from splent_framework.db import db
+
+class NotesTagsMixin:
+    tags = db.Column(db.String(500), nullable=True, default="")
+
+    def get_tags_list(self):
+        if not self.tags:
+            return []
+        return [t.strip() for t in self.tags.split(",") if t.strip()]
+```
+
+The framework applies every mixin declared under `extends.models` when the refiner loads, before its `init_feature`. It injects columns (`db.Column`, or `mapped_column` with an explicit type), relationships, `@declared_attr`, methods, properties, classmethods and staticmethods. Anything else is skipped with a warning in the log.
+
+Startup stops with `FeatureError` when
+
+- another refiner already added the attribute (`attribute-twice`). Rename it in one mixin, or declare the two features incompatible in the UVL with `!(a & b)`,
+- the base model defines it (`shadows-base`). A method or property may replace the base's only when marked with `@typing.override`. A column or relationship never can.
+
+```python
+from typing import override
+
+class NotesTagsMixin:
+    @override
+    def summary(self):            # replaces the base's summary on purpose
+        return f"{self.title} [{self.tags}]"
+
+    @property
+    @override                     # below @property, so the mark survives
+    def badge(self):
+        return "Tagged" if self.tags else ""
+```
+
+### Migrating the columns you add
+{: #migrations-for-extended-models }
+
+The refiner owns the migrations of the columns, indexes and foreign keys it injects. Migrate the base first, then generate the refiner's migration and review it.
+
+```bash
+splent db:upgrade splent_feature_shop
+splent db:migrate splent_feature_shop_coupons
+```
+
+{: .note }
+> When you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration, and take the matching drop out of the base feature's next migration.
+
+---
+
+## Adding routes
+{: #adding-routes }
+
+```toml
+[tool.splent.refinement.extends]
+routes = [{ blueprint = "shop", module = "routes_coupons" }]
+```
+
+```python
+# splent_feature_shop_coupons/routes_coupons.py
+from splent_io.splent_feature_shop import shop_bp
+
+@shop_bp.route("/checkout/coupon", methods=["POST"])
+def apply_coupon():
+    ...
+```
+
+The module is imported right before the base registers its blueprint. A rule that repeats a URL of the base, or of another refiner, for the same method stops startup (`duplicate-route`).
+
+---
+
+## Overriding a service
+{: #override-service }
+
+```python
+refine_service(app, "NotesService", NotesServiceWithTags)
+```
+
+`refine_service` builds a class that inherits from both, so `super()` works. Routes that call `service_proxy("NotesService")` get the merged class. Declare the service in `overrides.services`, or startup stops. Two refiners of one service are an error. See [Service locator](/foundations/extensibility/service-locator#refiner-overrides).
+
+---
+
+## Overriding a template
+{: #override-template }
+
+Put the replacement at the same path and declare it.
+
+```toml
+[tool.splent.refinement.overrides]
+templates = [{ target = "shop/checkout_form.html" }]
+```
+
+```
+splent_feature_shop_coupons/templates/shop/checkout_form.html
+```
+
+The declared path is served from the refiner, ahead of the base. Your product's own templates still come first. A file at a base's path that you do not declare stops startup (`undeclared-template`), and so does a declared override you do not ship (`missing-template`).
+
+{: .warning }
+> Your copy must follow every change the base makes, and it hides every slot the base opens there. [Prefer a slot](/foundations/extensibility/refine-extend-or-compose#refine) when you can.
+
+---
+
+## Replacing a hook
+{: #override-hook }
+
+```python
+# splent_feature_shop_coupons/hooks.py
+from splent_framework.hooks.template_hooks import replace_template_hook
+
+replace_template_hook("layout.navbar.authenticated", navbar_with_coupon_badge)
+```
+
+`replace_template_hook` takes the base's own callbacks out of the slot and adds yours. Other features' callbacks stay. Declare the slot in `overrides.hooks`, or startup stops. See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
+
+---
+
+## Requiring the base in the UVL
+{: #uvl-constraint }
+
+```
+shop_coupons => shop
+```
+
+With this constraint no product selects a refiner without its base. The load order does not depend on it. A refiner always loads, migrates and seeds after its base, which [`feature:order`](/cli/feature/order) shows.
 
 ---
 
@@ -105,158 +236,21 @@ def init_feature(app):
   <line x1="508" y1="176" x2="576" y2="176" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ref-arrow)"/>
   <line x1="508" y1="216" x2="576" y2="216" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ref-arrow)"/>
 </svg>
-<figcaption>Steps 2 to 4 stop the start on any problem, in strict and non-strict mode alike. <code>product:validate</code> runs the checks of steps 2 and 3 before boot.</figcaption>
 </figure>
 
-Each refiner loads after the feature it refines, even when it is listed first. A refiner refines a base that refines nothing, so chains are not supported.
+A refiner refines a base that refines nothing, so chains are not supported. [`product:validate`](/cli/product/validate) runs the checks of steps 2 and 3 before boot.
 
----
-
-## Extending a model
-{: #extend-model }
-
-```python
-# splent_feature_notes_tags/models.py
-from splent_framework.db import db
-
-class NotesTagsMixin:
-    tags = db.Column(db.String(500), nullable=True, default="")
-
-    def get_tags_list(self):
-        if not self.tags:
-            return []
-        return [t.strip() for t in self.tags.split(",") if t.strip()]
-```
-
-The framework applies every mixin declared under `extends.models` when the refiner loads, before its `init_feature`. It injects columns (`db.Column`, or `mapped_column` with an explicit type), relationships, `@declared_attr`, methods, properties, classmethods and staticmethods. Anything else is skipped with a warning in the log.
-
-A mixin cannot overwrite what is already there. Startup stops with `FeatureError` when
-
-- **another refiner already added the attribute** (`attribute-twice`). Rename it in one mixin, or declare the two features incompatible in the UVL with `!(a & b)`,
-- **the base model defines it** (`shadows-base`). A method or property may replace the base's only when marked with `@typing.override`. A column or relationship never can.
-
-```python
-from typing import override
-
-class NotesTagsMixin:
-    @override
-    def summary(self):            # replaces the base's summary on purpose
-        return f"{self.title} [{self.tags}]"
-
-    @property
-    @override                     # below @property, so the mark survives
-    def badge(self):
-        return "Tagged" if self.tags else ""
-```
-
----
-
-## Overriding a service
-{: #override-service }
-
-```python
-refine_service(app, "NotesService", NotesServiceWithTags)
-```
-
-`refine_service` builds a class that inherits from both, so `super()` works. Routes that call `service_proxy("NotesService")` get the merged class. Declare the service in `overrides.services`, or startup stops. Two refiners of one service are an error. See [Service locator](/foundations/extensibility/service-locator#refiner-overrides).
-
----
-
-## Overriding a template
-{: #override-template }
-
-Put the replacement at the same path and declare it.
-
-```toml
-[tool.splent.refinement.overrides]
-templates = [{ target = "shop/checkout_form.html" }]
-```
-
-```
-splent_feature_shop_coupons/templates/shop/checkout_form.html
-```
-
-The framework serves only the declared paths from the refiner, ahead of the base. Your product's own templates still come first. A file at a base's path that you do not declare stops startup (`undeclared-template`), and so does a declared override you do not ship (`missing-template`).
-
-{: .warning }
-> Prefer a slot when you can. Your copy must follow every change the base makes, and it hides every slot the base opens there. See [Refine, extend or compose](/foundations/extensibility/refine-extend-or-compose#refine).
-
----
-
-## Replacing a hook
-{: #override-hook }
-
-```python
-# splent_feature_shop_coupons/hooks.py
-from splent_framework.hooks.template_hooks import replace_template_hook
-
-replace_template_hook("layout.navbar.authenticated", navbar_with_coupon_badge)
-```
-
-`replace_template_hook` takes the base's own callbacks out of the slot and adds yours. Other features' callbacks stay. Declare the slot in `overrides.hooks`, or startup stops. See [Template hooks](/foundations/extensibility/template-hooks#hook-replacement).
-
----
-
-## Adding routes
-{: #adding-routes }
-
-```toml
-[tool.splent.refinement.extends]
-routes = [{ blueprint = "shop", module = "routes_coupons" }]
-```
-
-```python
-# splent_feature_shop_coupons/routes_coupons.py
-from splent_io.splent_feature_shop import shop_bp
-
-@shop_bp.route("/checkout/coupon", methods=["POST"])
-def apply_coupon():
-    ...
-```
-
-The module is imported right before the base registers its blueprint, since Flask takes no new routes after that. A rule that repeats a URL of the base, or of another refiner, for the same method stops startup (`duplicate-route`).
-
----
-
-## Migrating the columns you add
-{: #migrations-for-extended-models }
-
-The refiner owns the migrations of the columns it injects. Migrate the base first, then generate the refiner's migration and review it.
-
-```bash
-splent db:upgrade splent_feature_shop
-splent db:migrate splent_feature_shop_coupons
-```
-
-The refiner's migration adds the columns, indexes and foreign keys its mixins inject. It never creates or drops the base table, and the base's autogenerate never includes the refiner's columns.
-
-{: .note }
-> When you remove a column from a mixin, write its `drop_column` by hand in the refiner's migration, and take the matching drop out of the base feature's next migration.
-
----
-
-## Requiring the base in the UVL
-{: #uvl-constraint }
-
-```
-shop_coupons => shop
-```
-
-The constraint keeps the line honest, so no product selects a refiner without its base. The load order does not depend on it. The framework always loads, migrates and seeds a refiner after its base, which [`feature:order`](/cli/feature/order) shows.
-
----
-
-## When two refiners collide
+### When two refiners collide
 {: #collisions-between-refiners }
 
-Several refiners of one base are fine as long as they do not claim the same thing. Before any feature loads, the framework checks them all and stops with one `FeatureError` listing every collision.
+Several refiners of one base are fine as long as they do not claim the same thing. If they do, one `FeatureError` lists every collision.
 
 ```
 The refiners of this product collide, so it cannot start.
   - splent_feature_bundles and splent_feature_sales both override the template shop/list.html of splent_feature_shop. Only one refiner may override it. Keep the override in one of them, or declare them incompatible in the UVL with !(bundles & sales).
 ```
 
-[`product:validate`](/cli/product/validate) runs the same rules before boot. [Validation](/foundations/extensibility/validation#collisions-between-refiners) lists them.
+[Validation](/foundations/extensibility/validation#collisions-between-refiners) lists the rules.
 
 ---
 
@@ -273,7 +267,7 @@ refines = "splent_feature_shop"
 models = [{ target = "Item", mixin = "ItemCollectionMixin" }]
 ```
 
-Everything it shows on the shop pages goes through the slots `shop` opens, filled from its `hooks.py`. Three details are worth copying.
+Everything it shows on the shop pages goes through the slots `shop` opens, filled from its `hooks.py`.
 
 - The mixin adds a nullable foreign key with `ON DELETE SET NULL`, so removing a collection keeps its items.
 - The base admin form saves every column of `Item`, so the selector the refiner puts in the form slot needs no route of its own.
@@ -285,14 +279,6 @@ Everything it shows on the shop pages goes through the slots `shop` opens, fille
 
 ## Advanced
 
-- **Early imports.** To check collisions, the framework imports each refiner's and base's `models` module before features load. Keep a refiner's package `__init__` free of work that needs the base, and do it in `init_feature`.
-- **Injected columns are tagged.** Each carries `info["splent_refiner"]`. Pass `refiner=` to `apply_model_mixin` to set it yourself.
-- **Undeclared calls.** A `refine_model` call no refinement declares looks the model up by class name across the product and logs a warning asking you to declare it.
-
----
-
-## See also
-
-- [Validation](/foundations/extensibility/validation), the declaration rules and collisions
-- [Extension points](/foundations/extensibility/extension-points), what a base lets others override
-- [Template hooks](/foundations/extensibility/template-hooks), the hook system
+- To check collisions, the framework imports each refiner's and base's `models` module before features load. Keep a refiner's package `__init__` free of work that needs the base, and do it in `init_feature`.
+- Each injected column carries `info["splent_refiner"]`. Pass `refiner=` to `apply_model_mixin` to set it yourself.
+- A `refine_model` call no refinement declares looks the model up by class name across the product and logs a warning asking you to declare it.

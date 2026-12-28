@@ -18,9 +18,7 @@ nav_order: 3
 
 ---
 
-## Introduction
-
-`db:rollback` undoes a feature's migrations, the last one by default. The features that depend on it roll back first, so no foreign key is left pointing at a dropped table.
+`db:rollback` undoes a feature's migrations, the last one by default. The features that depend on it roll back first.
 
 ```bash
 splent db:rollback splent_feature_notes
@@ -36,32 +34,31 @@ splent db:rollback splent_feature_notes
 
 A feature can be named `notes`, `splent_feature_notes`, `splent_feature_notes@v1.2.0` or `splent-io/splent_feature_notes@v1.2.0`.
 
----
-
-## Rolling back more than one step
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--steps N` | `1` | How many migrations to roll back, in the feature and in each dependent |
+| `--to-base` | off | Roll back every migration, in the feature and in each dependent. Not with `--steps` |
+| `--cascade` | off | Roll back the dependents without asking |
 
 ```bash
 splent db:rollback splent_feature_notes --steps 3
 splent db:rollback splent_feature_notes --to-base
 ```
 
-`--steps` and `--to-base` apply to the feature and to each dependent rolled back with it. `--to-base` undoes every migration. Giving both is an error.
-
 ---
 
-## Rolling back the dependents without asking
-
-```bash
-splent db:rollback splent_feature_notes --cascade
-```
+## Which features are dependents
 
 A dependent is a feature whose UVL constraint names the target (`reports => notes`), or a refiner of the target. A dependent of a dependent does not count. Only those with applied migrations are rolled back, the refiners first, then the UVL dependents in reverse constraint order, then the target.
+
+{: .warning }
+> There is no transaction across features. If a dependent fails, the target is left alone and the output lists the dependents already rolled back, with the `splent db:upgrade` lines that restore them. If the target fails after its dependents, the product is in a mixed state. Fix the error and run `db:rollback` again, or restore the dependents.
 
 ---
 
 ## Starting a feature's migrations over
 
-When a feature reaches base it moves back to `installed`, and the command offers to delete its migration files. Then [`db:migrate`](/cli/database/migrate) can write them again from scratch.
+When a feature reaches base it moves back to `installed`, and the command offers to delete its migration files, so that [`db:migrate`](/cli/database/migrate) can write them again.
 
 ```
   ⬇️  Rolling back splent_feature_notes_tags to base...
@@ -71,11 +68,13 @@ When a feature reaches base it moves back to `installed`, and the command offers
   deleted: 1 file(s)
 ```
 
-Say no and the files stay, so `db:upgrade` applies them again. A pinned feature's files belong to the shared cache, so they are never offered. Run [`feature:unlock`](/cli/feature/unlock) to edit them.
+Say no and the files stay, so `db:upgrade` applies them again. The files of a pinned feature are never offered. Run [`feature:unlock`](/cli/feature/unlock) to edit them.
 
 ---
 
 ## Cleaning up an orphan
+
+An orphan is a feature that left `pyproject.toml` and still has a `splent_migrations` row, shown as `orphan` in [`db:status`](/cli/database/status).
 
 ```bash
 splent db:rollback splent_feature_memos
@@ -87,29 +86,11 @@ splent db:rollback splent_feature_memos
   ✅ Removed 'splent_feature_memos' from splent_migrations.
 ```
 
-An orphan is a feature that left `pyproject.toml` and still has a `splent_migrations` row, shown as `orphan` in [`db:status`](/cli/database/status). Its tables stay, so drop them by hand from [`db:console`](/cli/database/console).
+Its tables stay. Drop them by hand from [`db:console`](/cli/database/console).
 
 ---
 
-## Advanced
-
-{: .warning }
-> There is no transaction across features. If a dependent fails, the target is left alone and the output lists the dependents already rolled back, with the `splent db:upgrade` lines that restore them. If the target fails after its dependents, the product is in a mixed state. Fix the error and run `db:rollback` again, or restore the dependents.
-
----
-
-## Reference
-
-### Options
-
-| Option | Default | Description |
-|--------|---------|-------------|
-| `FEATURE` | | The feature to roll back |
-| `--steps N` | `1` | How many migrations to roll back |
-| `--to-base` | off | Roll back every migration. Use instead of `--steps` |
-| `--cascade` | off | Roll back the dependents without asking |
-
-### Errors
+## Errors
 
 | Message | What to do |
 |---------|------------|

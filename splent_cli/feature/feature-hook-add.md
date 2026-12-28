@@ -10,9 +10,7 @@ nav_order: 3
 # feature:hook-add
 {: .no_toc }
 
-## Introduction
-
-`feature:hook-add` adds a template hook to an editable feature. It appends a callback stub and its `register_template_hook` call to `hooks.py`, and lists the slot in the feature's contract.
+`feature:hook-add` adds a template hook to an editable feature. It writes a callback stub in `hooks.py` and lists the slot in the feature's contract.
 
 ```bash
 splent feature:hook-add splent_feature_notes layout.sidebar render_notes_sidebar
@@ -26,11 +24,7 @@ splent feature:hook-add splent_feature_notes layout.sidebar render_notes_sidebar
   /workspace/splent_feature_notes/src/splent_io/splent_feature_notes/hooks.py
 ```
 
----
-
-## Writing the callback
-
-The command appends this stub. A new `hooks.py` gets the framework imports first.
+This is the stub.
 
 ```python
 def render_notes_sidebar():
@@ -40,27 +34,19 @@ def render_notes_sidebar():
 register_template_hook("layout.sidebar", render_notes_sidebar)
 ```
 
-Replace the body with a `render_template(...)` call or an HTML string. When the slot passes context, such as the item of a per-item slot, change the signature to `def render_notes_sidebar(*args, **kwargs):`.
+Return a `render_template(...)` call or an HTML string. When the slot passes context, such as the item of a per-item slot, change the signature to `def render_notes_sidebar(*args, **kwargs):`.
 
----
-
-## What changes in the contract
-
-The slot is added to `[tool.splent.contract.provides].hooks`. Only that key changes, and comments and layout stay. If `pyproject.toml` cannot be edited safely, `hooks.py` is left untouched too.
+In `pyproject.toml`, only `[tool.splent.contract.provides].hooks` changes. If that file cannot be edited safely, `hooks.py` is left untouched too.
 
 ---
 
 ## Reference
 
-### Arguments
-
 | Argument | Description |
 |----------|-------------|
 | `FEATURE_REF` | An editable feature, `splent_feature_notes` or `splent-io/splent_feature_notes` |
-| `SLOT` | The hook slot, such as `layout.sidebar` |
+| `SLOT` | The hook slot, such as `layout.sidebar`. See [slot naming](/framework/template-system) |
 | `FUNCTION_NAME` | The callback's Python name, such as `render_notes_sidebar` |
-
-### Errors
 
 | Message | What to do |
 |---------|------------|
@@ -72,17 +58,4 @@ The slot is added to `[tool.splent.contract.provides].hooks`. Only that key chan
 | `'<slot>' cannot be a slot name ...` | Drop quotes, backslashes and spaces |
 | `Could not update [tool.splent.contract.provides].hooks ...` | Edit that key by hand |
 
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- An editable feature. A versioned snapshot cannot be edited.
-
----
-
-## See also
-
-- [`feature:hooks`](/cli/feature/hooks) lists the current hooks.
-- [`feature:hook-remove`](/cli/feature/hook-remove) removes a hook.
-- [Template system](/framework/template-system) covers slot naming.
+It needs a selected product (`SPLENT_APP`). To list or remove hooks, use [`feature:hooks`](/cli/feature/hooks) and [`feature:hook-remove`](/cli/feature/hook-remove).

@@ -6,32 +6,19 @@ grand_parent: Foundations
 permalink: /foundations/feature-lifecycle/signals
 nav_order: 3
 ---
+
 # Signal-based decoupling
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Features announce business events through [blinker](https://pypi.org/project/blinker/) signals. The feature that sends one does not know who listens, so you add or remove a listener without touching it.
-
-```python
-# splent_feature_reports/signals.py
-from splent_framework.signals.signal_utils import connect_signal
-
-@connect_signal("note-created", "splent_feature_reports")
-def on_note_created(sender, note, **kwargs):
-    ...  # count the note in today's report
-```
-
-When somebody writes a note, `reports` counts it, and `notes` never imports `reports`.
+A feature announces business events through [blinker](https://pypi.org/project/blinker/) signals, and others react without the sender knowing. You add or remove a listener without touching the sender. The API is in [Signals](/framework/signals).
 
 ---
 
@@ -57,7 +44,18 @@ Signal names use hyphens, and `feature:contract` lists them under `provides.sign
 ## Listening to a signal
 {: #listening }
 
-Connect in your feature's own `signals.py`, by name, as the introduction shows. A handler whose sender has not loaded yet is connected when its `define_signal` runs, so load order does not matter. If the sender is not installed, the handler never fires.
+Connect in your feature's own `signals.py`, by name.
+
+```python
+# splent_feature_reports/signals.py
+from splent_framework.signals.signal_utils import connect_signal
+
+@connect_signal("note-created", "splent_feature_reports")
+def on_note_created(sender, note, **kwargs):
+    ...  # count the note in today's report
+```
+
+Load order does not matter. If the sender is not installed, the handler never fires.
 
 ---
 
@@ -68,9 +66,3 @@ Connect in your feature's own `signals.py`, by name, as the introduction shows. 
 |-----------|-------|-----------|
 | Signals | Business logic | React to domain events, such as an order placed |
 | [Template hooks](/foundations/extensibility/template-hooks) | Presentation | Put HTML into another feature's templates |
-
----
-
-## See also
-
-- [Signals](/framework/signals), the API reference

@@ -9,7 +9,7 @@ nav_order: 2
 
 # Feature anatomy
 
-A feature is an independent Python package that adds one capability to your product. It ships its own models, routes, templates, migrations, assets, tests and configuration. It is also a unit of variability in the SPL, with declared dependencies, a versioned contract and a [lifecycle](/foundations/feature-lifecycle) you can observe.
+A feature is an independent Python package that adds one capability to your product. It ships its own models, routes, templates, migrations, assets, tests and configuration, with a contract that declares what it provides and requires.
 
 <figure class="splent-figure">
 <svg viewBox="0 0 760 232" role="img" aria-labelledby="fa-fig-title">
@@ -53,7 +53,6 @@ A feature is an independent Python package that adds one capability to your prod
   <text x="50" y="193" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg)">tests/</text>
   <text x="104" y="193" font-size="11" fill="var(--fg-muted)">unit, integration, functional, e2e and load, run by feature:test</text>
 </svg>
-<figcaption>Everything a capability needs travels in one package. Which parts a feature has depends on its archetype.</figcaption>
 </figure>
 
 - [Archetypes](/foundations/feature-anatomy/archetypes), the four types, full, light, config and service

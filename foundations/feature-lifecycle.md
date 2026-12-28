@@ -9,7 +9,7 @@ nav_order: 1
 
 # Feature lifecycle
 
-A feature goes through explicit states, from code on disk to a running part of your app. CLI commands, the container's startup scripts and the app itself move it forward, and `splent.manifest.json` records where it stands.
+A feature goes through states, from code on disk to a running part of your app. `splent.manifest.json` records where it stands, and [`feature:status`](/cli/feature/status) shows it.
 
 ```
 (absent) → [cached] → [declared] → [installed] → [migrated] → [active]

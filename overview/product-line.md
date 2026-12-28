@@ -9,9 +9,15 @@ nav_order: 1
 # Product line
 {: .no_toc }
 
-The product line is a UVL model. It names every feature a product of the line may have and the rules that combine them, and it is the top layer, so everything below follows from it.
+## Table of contents
+{: .no_toc .text-delta }
 
-## What it holds
+1. TOC
+{:toc}
+
+---
+
+The product line is a UVL model. It names every feature a product of the line may have and the rules that combine them.
 
 ```
 features
@@ -30,18 +36,15 @@ constraints
     followers => mailer
 ```
 
-- **Features**, each pointing at the package that implements it (`org` and `package`).
-- **Groups**: mandatory, optional, alternative (exactly one) and or (at least one).
-- **Constraints** such as `followers => mailer`.
+| Part | What it says |
+|---|---|
+| Feature | The package that implements it (`org` and `package`) |
+| Group | Mandatory, optional, alternative (exactly one) or or (at least one) |
+| Constraint | `A => B` means A needs B, so B loads and migrates first |
 
-It lives in `splent_spl_<name>/`, as `<name>.uvl` with a `metadata.toml`, and every published version has a DOI on UVLHub.
+The model lives in `splent_spl_<name>/`, as `<name>.uvl` with a `metadata.toml`. Every published version has a DOI on UVLHub.
 
-## How it relates to the other layers
-
-- **Features.** Each node is a feature package. A constraint `A => B` means A needs B, so B loads and migrates first.
-- **Product.** A product is one configuration of the model and pins the model's version by DOI. Every configuration is checked for satisfiability before it is applied.
-- **Framework.** At boot it orders the product's features by the model.
-- **Image.** The production image carries the pinned model, so the order holds in production too.
+A product is one configuration of the model. It pins the model's version by DOI and is checked for satisfiability before a configuration is applied. The framework loads the features in the order of the model, in production too, because the image carries the pinned model.
 
 ## Commands
 

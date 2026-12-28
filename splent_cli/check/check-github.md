@@ -10,9 +10,15 @@ nav_order: 1
 # check:forge
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`check:forge` checks that the user and token of every host your features live on work against that host's API. Run it before a release, or when a command that talks to a host answers 401 or 403.
+1. TOC
+{:toc}
+
+---
+
+`check:forge` tests your user and token against the API of every host your features live on. Run it before a release, or when a command answers 401 or 403.
 
 ```bash
 splent check:forge
@@ -37,15 +43,12 @@ github.com Credentials Check
    Set it to read private repositories on GitHub.
 ```
 
-It checks the default host first, [git.splent.io](https://git.splent.io) or the host in `SPLENT_FORGE_HOST`, then every other host a feature of the selected product comes from, once each.
+| Host | Missing token |
+|------|---------------|
+| The default one, [git.splent.io](https://git.splent.io) or `SPLENT_FORGE_HOST`, where you publish | Failure |
+| Any other host a feature of the selected product comes from, which is only read | Warning. Public repositories need no token |
 
----
-
-## The default host and the others
-
-The default host is where you publish, so it needs a user and a token. Any other host is only read, and a public repository reads without a token, so a missing token there is a warning, not a failure. With a token it is checked like the default one.
-
-GitHub also reports a plan and a rate limit, shown after the name.
+Every failure exits 1. GitHub also reports a plan and a rate limit.
 
 ```
 [✔] Plan: free
@@ -65,7 +68,7 @@ GitHub also reports a plan and a rate limit, shown after the name.
 | `No usable answer from <api>, network error: <reason>` | The host could not be reached. Check your connection and `SPLENT_FORGE_HOST` |
 | `No usable answer from <api>, ...` with any other reason | `SPLENT_FORGE_HOST`, or `SPLENT_FORGE_API` when set, points at something that is not a forge |
 
-Every failure exits 1. [`splent env:tokens`](/cli/env/tokens) explains how to get a token step by step.
+[`splent env:tokens`](/cli/env/tokens) explains how to get a token.
 
 ---
 
@@ -86,6 +89,6 @@ Each host reads its own variables. `SPLENT_TOKEN_<host>` and `SPLENT_USER_<host>
 | GitHub | `repo` |
 | GitLab | `api` |
 
-It calls the user endpoint of each host's API. A token goes only to its own host and never follows a redirect to another one. It prints masked, as `****` under 12 characters and otherwise with at most its first and last four characters, never more than a quarter of it.
+A token goes only to its own host and never follows a redirect to another one. It prints masked, as `****` under 12 characters and otherwise with at most its first and last four characters, never more than a quarter of it.
 
-[`splent doctor`](/cli/doctor) runs it in its Credentials section.
+[`splent doctor`](/cli/doctor) runs this check in its Credentials section.

@@ -9,36 +9,34 @@ nav_order: 11
 # Translations
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
-
-Your product speaks the language its `.env` names, and every feature ships the catalogue of its own strings. A translation that goes wrong raises no error. The page renders and the label reads in English, so this page shows where that happens.
+Your product speaks the language its `.env` names, and every feature ships the catalogue of its own strings.
 
 ```bash
 BABEL_DEFAULT_LOCALE=es
 BABEL_SUPPORTED_LOCALES=es,en
 ```
 
----
+{: .warning }
+> A missing translation raises no error. The page shows in the wrong language, the tests pass and the logs are clean, so look at your pages in each language.
 
 ## Choosing which language a product speaks
 {: #which-language-a-product-speaks }
 
-The framework reads both variables, and the order of `BABEL_SUPPORTED_LOCALES` is the order a language switcher shows. Each request gets
+A language switcher shows the languages in the order of `BABEL_SUPPORTED_LOCALES`. Each request gets
 
 1. the reader's choice from the switcher, when it is supported,
 2. else your `BABEL_DEFAULT_LOCALE`,
 3. else the browser's `Accept-Language`, only with `BABEL_NEGOTIATE_FROM_HEADER=true`.
 
-The product's language comes before the browser's, since a site built for an institution speaks its language. Outside a request, in a mail or a command, the answer is the default.
+Outside a request, in a mail or a command, the answer is the default.
 
 ---
 
@@ -53,7 +51,7 @@ from flask_babel import gettext as _
 flash(_("Saved %(name)s.", name=page.name), "success")
 ```
 
-In a form class, use `_l()` and nothing else.
+In a form class, use `_l()` and nothing else. The class is built once, at import, and `gettext` there would freeze the startup language into every label.
 
 ```python
 from flask_babel import lazy_gettext as _l
@@ -61,8 +59,6 @@ from flask_babel import lazy_gettext as _l
 class PageForm(FlaskForm):
     name = StringField(_l("Title"), validators=[DataRequired()])
 ```
-
-A form class is built once, when it is imported, before any request asks for a language. `gettext` there would freeze the startup language into every label. `lazy_gettext` resolves when the label renders.
 
 {: .note }
 > `feature:translate --extract` knows `_`, `gettext`, `ngettext`, `_l`, `lazy_gettext` and `_n`. Strings behind any other alias never reach a catalogue.
@@ -114,7 +110,6 @@ A form class is built once, when it is imported, before any request asks for a l
   <text x="680" y="146" text-anchor="middle" font-size="12" fill="var(--fg)">Committed and</text>
   <text x="680" y="164" text-anchor="middle" font-size="12" fill="var(--fg)">in MANIFEST.in</text>
 </svg>
-<figcaption>Each step is a <code>splent feature:translate</code> option. The two notes below the catalogue are where a translation silently goes missing.</figcaption>
 </figure>
 
 ```bash
@@ -164,6 +159,3 @@ gettext reads the compiled `.mo`, so commit it and package it. Without it, every
 ```
 recursive-include src/<org>/<feature>/translations *.mo *.po *.pot
 ```
-
-{: .warning }
-> Every failure on this page renders a good page in the wrong language. The tests pass and the logs are clean, so look at your pages in each language.

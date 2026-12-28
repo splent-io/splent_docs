@@ -9,7 +9,7 @@ nav_order: 4
 
 # Feature Development
 
-These are the commands you use every day while you work on a feature, for git, tests, frontend assets, translations and the scaffold files.
+The commands you use while you work on a feature.
 
 | Command | What it does |
 |---------|--------------|
@@ -27,5 +27,4 @@ These are the commands you use every day while you work on a feature, for git, t
 | [`feature:sync-template`](/cli/feature/sync-template) | Brings those scaffold files up to date |
 | [`feature:security`](/cli/feature/security) | Lists the SQL and XSS sinks the toolchain refuses |
 
-{: .note }
-> `feature:status --integrity` checks that links, installed packages and migrations match the manifest. Add `--fix` to correct what it finds.
+`feature:status --integrity` checks that links, installed packages and migrations match the manifest. Add `--fix` to correct what it finds.

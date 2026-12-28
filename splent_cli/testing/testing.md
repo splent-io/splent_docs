@@ -10,15 +10,13 @@ nav_order: 19
 # Testing
 {: .no_toc }
 
-## Introduction
-
-Each feature keeps its own tests, and [`feature:test`](/cli/feature/test) runs them in five levels. `--cov` measures what they cover.
+Each feature keeps its own tests, and [`feature:test`](/cli/feature/test) runs them.
 
 ```bash
 splent feature:test
 ```
 
-Without flags it runs the unit, integration and functional levels. End-to-end and load tests need a running server, so they run only when you ask.
+Without flags it runs the unit, integration and functional levels. End-to-end and load tests need a running server, so they run only when you ask. `--cov` measures coverage.
 
 | Level | Directory | Needs | Run with |
 |-------|-----------|-------|----------|
@@ -28,7 +26,7 @@ Without flags it runs the unit, integration and functional levels. End-to-end an
 | E2E | `tests/e2e/` | Selenium and a running server | `splent feature:test --e2e` |
 | Load | `tests/load/` | A running server | `splent feature:test --load` |
 
-`--load` runs pytest over `tests/load/`. To start Locust itself, use [`product:locust`](/cli/product/locust).
+`--load` runs pytest over `tests/load/`. To start Locust itself, use [`product:locust`](/cli/product/locust). To test the products of a whole line, use [`spl:test`](/cli/spl/test).
 
 ---
 

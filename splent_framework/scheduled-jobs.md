@@ -17,17 +17,11 @@ nav_order: 22
 
 ---
 
-## Introduction
-
-Some feature commands have to run on their own, every few minutes or once a day: a purge, a retry sweep, a nightly backup. A feature declares them as **scheduled jobs**, and the product's own app runs them. You set up nothing on the host, and nothing has to be added to a crontab when a feature joins a product.
-
-A job is one of the feature's [commands](/foundations/feature-anatomy/key-files#commandspy) and a cron expression. The product can move a job, give it another timeout or turn it off. Every process of the web server can run the scheduler, and a lock makes exactly one of them run the jobs.
-
----
+A scheduled job is one of a feature's [commands](/foundations/feature-anatomy/key-files#commandspy) and a cron expression. The product's own app runs it, so you set up nothing on the host.
 
 ## Declaring a job
 
-A feature lists its jobs in its `pyproject.toml`, one entry per job:
+In the feature's `pyproject.toml`:
 
 ```toml
 [tool.splent.schedule]
@@ -42,20 +36,18 @@ digest = { command = "digest", cron = "0 8 * * mon" }
 | `timeout` | No | Seconds a run may take before it is stopped. Default 3600 |
 | `help` | No | One sentence saying what the job does |
 
-The job's id is `<feature>.<job>`, here `notes.purge` and `notes.digest`. A job's name uses lowercase letters, digits and dashes.
+A job's name uses lowercase letters, digits and dashes. Its id is `<feature>.<job>`, here `notes.purge` and `notes.digest`.
 
-The table sits outside `[tool.splent.contract]`, so [`feature:contract`](/cli/feature/contract) and [`feature:release`](/cli/feature/release) keep it as you wrote it. Both refuse a job whose command the feature does not have, or whose cron cannot be read:
+[`feature:contract`](/cli/feature/contract) and [`feature:release`](/cli/feature/release) refuse a job whose command the feature does not have, or whose cron cannot be read.
 
 ```
 Error: [tool.splent.schedule] declares jobs that cannot run:
   splent_feature_notes: job 'purge' runs 'vacuum', which is not one of the feature's commands (digest, purge).
 ```
 
-[`product:build`](/cli/product/build) copies each feature's table into `splent.contracts.json`, where the scheduler of a built image reads it.
-
 ### Cron expressions
 
-The five fields are minute, hour, day of month, month and day of week. A field is `*`, a number, a range `a-b`, a step `*/n` or `a-b/n`, or a list of those separated by commas. Months and days of the week also take their English three-letter names, and day of week `0` and `7` are both Sunday. When both day fields are restricted, a day that matches either runs, as in cron. `@hourly`, `@daily`, `@weekly`, `@monthly` and `@yearly` are accepted too.
+The fields are minute, hour, day of month, month and day of week.
 
 | Expression | Runs |
 |------------|------|
@@ -64,11 +56,14 @@ The five fields are minute, hour, day of month, month and day of week. A field i
 | `0 8 * * mon-fri` | Weekdays at 08:00 |
 | `50 3 * * 0` | Sundays at 03:50 |
 
-Times are on the product's time zone. See [On which clock](#on-which-clock).
+- A field is `*`, a number, a range `a-b`, a step `*/n` or `a-b/n`, or a list of those separated by commas.
+- Months and days of the week also take their English three-letter names. Day of week `0` and `7` are both Sunday.
+- When both day fields are restricted, a day that matches either runs, as in cron.
+- `@hourly`, `@daily`, `@weekly`, `@monthly` and `@yearly` are accepted too.
 
 ### On which clock
 
-The times of the expressions are read on `SCHEDULE_TIMEZONE`, an IANA name such as `Europe/Madrid`, `America/New_York` or `UTC`. Without it they follow the site's [`TIMEZONE`](/framework/configuration#environment-variables). Set it in the product's `[tool.splent.config]`:
+Jobs follow the site's [`TIMEZONE`](/framework/configuration#environment-variables). To use another clock, set `SCHEDULE_TIMEZONE`, an IANA name such as `Europe/Madrid` or `UTC`, in the product.
 
 ```toml
 [tool.splent.config]
@@ -77,7 +72,7 @@ SCHEDULE_TIMEZONE = "America/New_York"
 
 A name the system does not know is an error in [`product:validate`](/cli/product/validate#phase-6-parameters). At start it is logged, and the jobs run on UTC.
 
-Where the clock changes for daylight saving, a job at a fixed time runs once, as in cron:
+When daylight saving changes the clock:
 
 | The clock | A job at a fixed time, such as `30 2 * * *` | A job with `*` in its minute or hour, such as `30 * * * *` |
 |-----------|---------------------------------------------|------------------------------------------------------------|
@@ -88,7 +83,7 @@ Where the clock changes for daylight saving, a job at a fixed time runs once, as
 
 ## Changing a job in your product
 
-Your product decides in its own `pyproject.toml`, under the same table, by the job's id:
+In the product's `pyproject.toml`, by the job's id:
 
 ```toml
 [tool.splent.schedule]
@@ -97,13 +92,15 @@ Your product decides in its own `pyproject.toml`, under the same table, by the j
 "backup.daily" = { cron = "0 2 * * *", timeout = 7200 }
 ```
 
-A string is either `off` or a new cron expression. A table may set `cron`, `timeout` or both. [`product:validate`](/cli/product/validate) checks these entries in its parameters phase. It reports an id that no feature declares, a cron expression that cannot be read, and every job of the product's features that cannot run.
+A string is `off` or a new cron expression. A table may set `cron`, `timeout` or both.
+
+Run [`product:validate`](/cli/product/validate) before you release. It reports an id no feature declares, a cron that cannot be read, and every job that cannot run. The app starts anyway, logs the error and leaves that job out.
 
 ---
 
 ## When the scheduler runs
 
-`SPLENT_SCHEDULER` in the environment decides:
+`SPLENT_SCHEDULER` in the environment decides.
 
 | Value | Effect |
 |-------|--------|
@@ -111,13 +108,13 @@ A string is either `off` or a new cron expression. A table may set `cron`, `time
 | `on` | On, in any profile |
 | `off` | Off, in any profile |
 
-So a development stack and the test suite run nothing on their own. To try the scheduler in development, set `SPLENT_SCHEDULER=on` in the product's `docker/.env`. To run one job now, use [`schedule:run`](/cli/schedule/run) instead.
+To try it in development, set `SPLENT_SCHEDULER=on` in the product's `docker/.env`. To run one job now, use [`schedule:run`](/cli/schedule/run).
 
 ---
 
 ## How it runs
 
-The scheduler lives in the processes that serve requests. Each process starts it when it answers its first request, and the container's healthcheck sends one. A command such as `splent feature:notes purge`, a test client and a job's own process never start it.
+The scheduler lives in the web server's processes and starts with the first request, the container's healthcheck included. One process leads and starts the jobs that are due.
 
 ```
   web container
@@ -126,32 +123,32 @@ The scheduler lives in the processes that serve requests. Each process starts it
   └── server process 3   waits
 ```
 
-One process leads at a time. Every 30 seconds it starts each job whose minute has come since it last looked. The lock it holds expires after 90 seconds unless it is renewed. When the leading process goes away, because a worker restarted or the container was replaced, another one takes over within that time.
+If the leader goes away, another process takes over within 90 seconds.
 
-The lock lives in the product's Redis when it has one. The scheduler uses `SCHEDULE_REDIS_URL`, then the tasks' Redis (`TASKS_REDIS_URL`, `REDIS_TASKS_URL`), then `REDIS_URL`, then the cache's (`REDIS_CACHE_URL`). With Redis, several containers of one product still have only one leader. Without Redis, the locks are files in the container's temporary directory (`SCHEDULE_DIR` to choose another folder), which gives one leader per container.
+| The product | Leaders |
+|-------------|---------|
+| Has a Redis | One for all its containers |
+| Has none, or it does not answer | One per container, with locks in files |
 
-A deploy replaces the web container, and the scheduler goes with it, on the new image. An autodeploy agent that replaces the web container needs nothing more.
+The Redis is the first one set of `SCHEDULE_REDIS_URL`, `TASKS_REDIS_URL`, `REDIS_TASKS_URL`, `REDIS_URL` and `REDIS_CACHE_URL`. The files go in the container's temporary directory, or in `SCHEDULE_DIR`.
 
 ### One run of a job
 
 A run is `splent feature:<name> <command>`, in a process of its own, as the user and with the environment of the app.
 
-- **No overlap.** A job never runs while its previous run is still going on. That run's process holds the job's lock, so the lock lasts even if the leader that started it went away. A job also never runs twice for the same minute.
-- **Timeout.** A run that outlives its `timeout` is stopped with its whole process group: first `SIGTERM`, then `SIGKILL` after 10 seconds.
-- **Log.** Each line of its output goes to the app's log, prefixed with `[schedule]` and the job's id, as do its start and its end with the exit code and how long it took.
-- **Alert.** A run that exits with something other than 0, or is stopped, is reported with [`report_degraded`](/framework/audit-and-reports#reporting-a-degraded-service). When the product has an observability feature that alerts on `degraded`, that report becomes an alert.
+- **No overlap.** A job never starts while its previous run is still going on, nor twice for the same minute.
+- **Timeout.** A run that outlives its `timeout` is stopped with its whole process group, first with `SIGTERM` and 10 seconds later with `SIGKILL`.
+- **Log.** Its output, its start and its end go to the app's log, prefixed with `[schedule]` and the job's id.
+- **Alert.** A run that is stopped, or exits with something other than 0, is reported with [`report_degraded`](/framework/audit-and-reports#reporting-a-degraded-service).
 
-A missed minute is not made up later. If the app was down at 04:30, the 04:30 run does not happen. After a pause of up to ten minutes, the leader starts what came due in the meantime, each job once.
-
-### A job that cannot be used
-
-The app checks every job once the features' commands are known. A job whose command the feature does not contribute, or a product entry it cannot read, is logged as an error and left out. The app still starts. Run `product:validate` before you release to catch these.
+{: .warning }
+> A missed run is not made up later. If the app was down at 04:30, the 04:30 run does not happen. Only after a pause of up to ten minutes does the leader start what came due meanwhile, each job once.
 
 ---
 
 ## Seeing the jobs
 
-[`schedule:list`](/cli/schedule/list) shows every job with its next run and its last outcome, and which process leads:
+[`schedule:list`](/cli/schedule/list) shows every job with its next run and its last outcome, and which process leads. In production, run it in the web container.
 
 ```
   Scheduler on
@@ -162,7 +159,7 @@ The app checks every job once the features' commands are known. A job whose comm
   notes.digest   off (the product's [tool.splent.schedule])
 ```
 
-In production, run it in the product's web container. `schedule:list --check` exits with 1 when something needs attention, so a monitor can call it.
+`schedule:list --check` exits with 1 when something needs attention, so a monitor can call it.
 
 ---
 
@@ -178,12 +175,6 @@ In production, run it in the product's web container. `schedule:list --check` ex
 | `SCHEDULE_DIR` | Config | The folder of the file locks, when there is no Redis |
 | `SPLENT_SCHEDULED_JOB` | Environment of a run | The id of the job the process runs |
 
-The code is `splent_framework.schedule`: `cron.py` (the expressions), `clock.py` (the time zone and daylight saving), `jobs.py` (the declarations and the product's decisions), `store.py` (the locks and the last outcomes) and `runner.py` (a run, and the leader's loop). The factory's schedule step is `managers/schedule_manager.py`.
+[`product:build`](/cli/product/build) copies the jobs into `splent.contracts.json`, where a built image reads them.
 
----
-
-## See also
-
-- [Background tasks](/framework/tasks), for work a request starts and does not wait for.
-- [`schedule:list`](/cli/schedule/list) and [`schedule:run`](/cli/schedule/run).
-- [Application initialization](/framework/application-initialization#the-startup-steps), where the schedule step sits.
+For work a request starts and does not wait for, use [background tasks](/framework/tasks).

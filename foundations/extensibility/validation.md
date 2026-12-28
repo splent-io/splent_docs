@@ -10,31 +10,21 @@ nav_order: 5
 # Validation guardrails
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Table of contents</summary>
-  {: .text-delta }
-- TOC
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
 {:toc}
-</details>
 
 ---
 
-## Introduction
+SPLENT checks what each refiner declares, and whether two refiners collide. The same rules run in three places.
 
-The framework checks refinement declarations, and the collisions between refiners, every time your app starts. The CLI runs the same rules earlier, so an invalid or colliding refinement never reaches a running product.
-
-```bash
-splent product:validate --only refinement
-```
-
-```
-  4. Refinement  (refiners, splent product:validate --only refinement)
-     ✅ No collisions between the refiners of this product (1 refiner)
-```
-
----
-
-## Where the rules run
+| Where | When | On a collision |
+|-------|------|----------------|
+| [`feature:refine`](/cli/feature/refine) | While you configure a refiner | A taken target is shown as taken, and a refiner is not offered as a base |
+| [`product:validate`](/cli/product/validate) | Before boot, and before `product:derive` and `product:build` | Phase 4 fails the product |
+| The boot | When the product starts | One `FeatureError` lists every collision, and the app does not start |
 {: #one-set-of-rules-three-places }
 
 <figure class="splent-figure">
@@ -69,21 +59,39 @@ splent product:validate --only refinement
   <text x="627" y="166" text-anchor="middle" font-size="11" fill="var(--fg-muted)">FeatureError before any</text>
   <text x="627" y="181" text-anchor="middle" font-size="11" fill="var(--fg-muted)">mixin is applied</text>
 </svg>
-<figcaption>The boot reads the live classes, <code>product:validate</code> the same facts statically, so both reach the same verdict.</figcaption>
 </figure>
 
-| Where | When | On a collision |
-|-------|------|----------------|
-| [`feature:refine`](/cli/feature/refine) | While you configure a refiner | A taken target is shown as taken, and a refiner is not offered as a base |
-| [`product:validate`](/cli/product/validate) | Before boot, and before `product:derive` and `product:build` | Phase 4 fails the product |
-| The boot | When the product starts | One `FeatureError` lists every collision, and the app does not start |
+---
+
+## Checking before boot
+{: #cli-validation }
+
+```bash
+splent product:validate --only refinement
+```
+
+```
+  4. Refinement  (refiners, splent product:validate --only refinement)
+     ✅ No collisions between the refiners of this product (1 refiner)
+```
+
+[Phase 4](/cli/product/validate#phase-4-refinement) reads the source and imports no feature. It also checks the whole SPL, and warns about each pair of colliding refiners the UVL allows together.
+
+```
+     ⚠️  The UVL model allows collections and sales in one product, and they collide. Add !(collections & sales) to its constraints.
+```
+
+[`feature:xray --validate`](/cli/feature/xray) runs the declaration rules without Flask, but not the collision rules.
+
+{: .note }
+> Reading the source assumes every branch of an `if` in a class body runs, and that an unknown decorator keeps the `@typing.override` mark. The boot still checks the live classes.
 
 ---
 
 ## What a declaration must respect
 {: #startup-validation }
 
-Each refiner may only touch what its base declares extensible in `[tool.splent.contract.extensible]`. If a rule fails, the app stops with `Refinement validation failed:` and every error.
+Each refiner may only touch what its base declares [extensible](/foundations/extensibility/extension-points). If a rule fails, the app stops with `Refinement validation failed:` and every error.
 
 | Rule | Error |
 |------|-------|
@@ -96,8 +104,6 @@ Each refiner may only touch what its base declares extensible in `[tool.splent.c
 
 ## Collisions between refiners
 {: #collisions-between-refiners }
-
-Once the declarations are valid, and before any feature loads, the framework compares what every refiner declares and brings.
 
 ```
 The refiners of this product collide, so it cannot start.
@@ -114,23 +120,7 @@ The refiners of this product collide, so it cannot start.
 | `missing-template` | A refiner declares a template override it does not ship | Add the file, or drop the declaration |
 | `duplicate-route` | An added route repeats a URL for the same method | Give the route another URL |
 
-The same checks run again as each piece is applied, so an undeclared `refine_service` or `replace_template_hook` call stops startup with the same wording.
-
----
-
-## Checking before boot
-{: #cli-validation }
-
-Phase 4 of [`product:validate`](/cli/product/validate#phase-4-refinement) runs every rule without importing any feature. It reads declarations from each `pyproject.toml`, mixin attributes from the source, and templates from `templates/`. It also checks the whole SPL, and warns about each pair of colliding refiners the UVL allows together.
-
-```
-     ⚠️  The UVL model allows collections and sales in one product, and they collide. Add !(collections & sales) to its constraints.
-```
-
-[`feature:xray --validate`](/cli/feature/xray) runs the declaration rules without Flask, but not the collision rules.
-
-{: .note }
-> Reading the source assumes every branch of an `if` in a class body runs, and that an unknown decorator keeps the `@typing.override` mark. The boot still checks the live classes.
+An undeclared `refine_service` or `replace_template_hook` call stops startup too, with the same wording.
 
 ---
 
@@ -149,11 +139,3 @@ splent feature:xray
 ```
 
 `--full` shows every extensible point, not only the ones in use.
-
----
-
-## See also
-
-- [Extension points](/foundations/extensibility/extension-points), declaring what can be overridden
-- [Refinement](/foundations/extensibility/refinement), the override mechanism
-- [`product:validate`](/cli/product/validate), the full product validation

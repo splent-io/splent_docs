@@ -10,9 +10,15 @@ nav_order: 4
 # feature:hook-remove
 {: .no_toc }
 
-## Introduction
+## Table of contents
+{: .no_toc .text-delta }
 
-`feature:hook-remove` removes a template hook from an editable feature. It deletes the `register_template_hook` call from `hooks.py` and the slot from the feature's contract. The callback stays unless you ask for it to go.
+1. TOC
+{:toc}
+
+---
+
+`feature:hook-remove` removes a template hook from an editable feature. It deletes the `register_template_hook` call from `hooks.py` and the slot from the feature's contract.
 
 ```bash
 splent feature:hook-remove splent_feature_notes layout.sidebar
@@ -24,15 +30,13 @@ Remove hook registration for slot 'layout.sidebar' from splent_feature_notes? [y
 ✅ Contract updated in pyproject.toml.
 ```
 
----
-
-## Removing the callback too
+The callback function stays. To remove it too, with its decorators, add `--with-function`.
 
 ```bash
-splent feature:hook-remove splent_feature_notes layout.sidebar --with-function
+splent feature:hook-remove splent_feature_notes layout.sidebar --with-function -y
 ```
 
-The function goes with its decorators. It is kept, with a warning, when `hooks.py` still uses it elsewhere, for example for another slot.
+If `hooks.py` still uses the function, for example for another slot, it is kept.
 
 ```
 ⚠  Function 'render_notes_sidebar()' kept: it is still used elsewhere in hooks.py.
@@ -40,17 +44,9 @@ The function goes with its decorators. It is kept, with a warning, when `hooks.p
 
 ---
 
-## Skipping the prompt
-
-```bash
-splent feature:hook-remove splent_feature_notes layout.sidebar --with-function -y
-```
-
----
-
 ## Reference
 
-### Arguments and options
+It needs a selected product (`SPLENT_APP`), and the feature at the workspace root or in `.splent_cache/features/<namespace>/<feature_name>/`.
 
 | Argument or option | Description |
 |--------------------|-------------|
@@ -59,22 +55,13 @@ splent feature:hook-remove splent_feature_notes layout.sidebar --with-function -
 | `--with-function` | Also remove the callback's definition |
 | `-y`, `--yes` | Skip the confirmation prompt |
 
-Only `[tool.splent.contract.provides].hooks` changes in `pyproject.toml`. `[tool.splent.contract.extensible].hooks`, comments and multi-line arrays stay as they were.
-
-### Errors
+In `pyproject.toml` only `[tool.splent.contract.provides].hooks` changes. `[tool.splent.contract.extensible].hooks` stays as it was.
 
 | Message | What to do |
 |---------|------------|
 | `Hook slot '<slot>' not found in hooks.py.` | Run `feature:hooks` to see the registered slots |
 | `Editable feature not found: <name>` | Create the feature, or run `feature:unlock` on a pinned one |
 | `feature:hook-remove only works on editable features.` | Drop the `@version` suffix |
-
----
-
-## Requirements
-
-- A selected product (`SPLENT_APP`).
-- An editable feature, at the workspace root or in `.splent_cache/features/<namespace>/<feature_name>/`.
 
 ---
 

@@ -7,8 +7,17 @@ nav_order: 7
 ---
 
 # SPLENT Marketplace
+{: .no_toc }
 
-The SPLENT Marketplace is where you find features and product lines. It is a public catalog at [marketplace.splent.io](https://marketplace.splent.io), with a configurator that turns a feature selection into the `splent` commands that build your product. The same index feeds [`marketplace:search`](/cli/marketplace/search) and [`feature:info`](/cli/feature/info) in the CLI.
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+The marketplace is the public catalog of features and product lines, at [marketplace.splent.io](https://marketplace.splent.io). Its configurator turns a feature selection into a product you download or into the `splent` commands that build it. The CLI searches the same index.
 
 ```bash
 splent marketplace:search --category content
@@ -84,32 +93,30 @@ splent marketplace:search --category content
   <text x="660" y="288" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg-strong)">UVLHub</text>
   <text x="660" y="308" text-anchor="middle" font-size="11.5" fill="var(--fg-muted)">mints the DOI</text>
 </svg>
-<figcaption>The index reads features at their released tags and product lines from the marketplace. A product installs features from the forge and fetches its model from UVLHub by DOI.</figcaption>
 </figure>
 
 ---
 
-## How the marketplace knows things
+## Where the data comes from
 {: #the-rule }
 
-The index is a cache you can rebuild, never a second source of truth.
+| What | Comes from | Published with |
+|------|------------|----------------|
+| A feature | Its generated [contract](/foundations/feature-anatomy/contract), at its latest released tag | [`feature:release`](/cli/feature/release), which pushes the tag and the package |
+| A product line | Its [UVL model](/foundations/sources-of-truth/uvl) | [`spl:publish`](/cli/spl/publish). The marketplace relays the model to UVLHub and returns the DOI. Sign in first with [`splent login`](/cli/marketplace/login) |
 
-- **Everything is derived.** A feature's entry comes from its generated [contract](/foundations/feature-anatomy/contract), read at its latest released tag. A line's entry comes from its [UVL model](/foundations/sources-of-truth/uvl). Nothing is typed in by hand.
-- **Releasing a feature publishes it.** [`feature:release`](/cli/feature/release) pushes the tag and the package. There is no upload form.
-- **Publishing a model goes through the marketplace.** [`spl:publish`](/cli/spl/publish) sends the model, and the marketplace relays it to UVLHub and returns the DOI. You sign in with [`splent login`](/cli/marketplace/login).
-- **A stale index is rebuilt**, never edited, with [`marketplace:index`](/cli/marketplace/index).
-- **No data server.** The index is a static `index.json` that CI builds in [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index). See [which copy each reader uses](/marketplace/architecture#local-first-resolution).
+Both end up in `index.json`, a static file that CI builds in [`splent-io/splent_index`](https://git.splent.io/splent-io/splent_index). Never edit it by hand. Rebuild it with [`marketplace:index`](/cli/marketplace/index). See [which copy each reader uses](/marketplace/architecture#local-first-resolution).
 
-[`spl:fetch`](/cli/spl/fetch) reads models from UVLHub by DOI, with no account, so a clone of a product resolves its model alone.
+[`spl:fetch`](/cli/spl/fetch) reads models from UVLHub by DOI, with no account.
 
 ## In this section
 
 | Page | What it covers |
 |------|----------------|
-| [Browsing the catalog](/marketplace/browsing) | Search, filters, feature sheets and product lines |
-| [The configurator](/marketplace/configurator) | Pick a line, select features with live UVL validation, copy the commands |
+| [Browsing the catalog](/marketplace/browsing) | Search, filters, feature sheets, products and product lines |
+| [The configurator](/marketplace/configurator) | Pick a line, select features, download the product or copy the commands |
 | [Installing features](/marketplace/installing) | Using the marketplace from the CLI |
 | [Publishing your feature](/marketplace/publishing) | Releasing, getting listed and publishing a UVL model |
 | [Architecture](/marketplace/architecture) | The index schema, the CI pipeline and the dependency kinds, for contributors |
 
-The commands are in the [Marketplace](/cli/marketplace) section of the CLI reference.
+The commands [`marketplace:search`](/cli/marketplace/search), [`feature:info`](/cli/feature/info) and the rest are in the [Marketplace](/cli/marketplace) section of the CLI reference.
