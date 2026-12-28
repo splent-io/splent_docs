@@ -1,22 +1,27 @@
-<!-- Brand-aligned top bar, shared with splent.io landing -->
-<header class="splent-topbar" role="banner">
+{%- comment -%}
+  The SPLENT bar, shared by splent.io, docs.splent.io and
+  marketplace.splent.io. Same brand, links, order and styles in the three
+  (assets/css/splent-topbar.css). Change them together.
+{%- endcomment -%}
+<header class="splent-topbar">
   <div class="splent-topbar__inner">
-    <nav class="splent-topbar__pill" aria-label="Primary">
+    <nav class="splent-topbar__pill" aria-label="Main">
       <a class="splent-topbar__brand" href="{{ '/' | relative_url }}" aria-label="SPLENT docs home">
-        <img src="{{ '/assets/images/docs.splent.io.svg' | relative_url }}" alt="SPLENT docs" height="22" />
+        <img src="{{ '/assets/images/splent_logo.svg' | relative_url }}" alt="SPLENT" width="86" height="28" draggable="false">
       </a>
 
-      <ul class="splent-topbar__links">
-        <li><a href="https://splent.io/#features">Features</a></li>
-        <li><a href="https://splent.io/#how">How it works</a></li>
-        <li><a href="https://splent.io/#delivery">Delivery</a></li>
-        <li><a href="https://splent.io/#built">Showcase</a></li>
-        <li><a href="https://splent.io/#pillars">Ecosystem</a></li>
+      <ul class="splent-topbar__links" id="splent-topbar-links">
+        <li><a href="https://splent.io/">Overview</a></li>
+        <li><a href="{{ '/' | relative_url }}" aria-current="page">Docs</a></li>
+        <li><a href="https://marketplace.splent.io/marketplace">Marketplace</a></li>
+        <li><a href="https://marketplace.splent.io/marketplace/spls">Product lines</a></li>
+        <li><a href="https://marketplace.splent.io/configurator">Configurator</a></li>
+        <li><a href="https://marketplace.splent.io/marketplace/publish">Publish</a></li>
       </ul>
 
       <div class="splent-topbar__actions">
         <button
-          id="splent-theme-toggle"
+          data-theme-toggle
           type="button"
           class="splent-topbar__toggle"
           aria-label="Toggle color theme"
@@ -29,7 +34,36 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7"/><path d="M18 10.5c0 4-6 3.5-10.5 6"/></svg>
           Source
         </a>
+        <button type="button" class="splent-topbar__menu" aria-label="Menu" aria-controls="splent-topbar-links" aria-expanded="false">
+          <svg class="icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
     </nav>
   </div>
 </header>
+<script>
+  /* Menu of the bar below 1024px. aria-expanded is the only state. */
+  (function () {
+    var bar = document.querySelector(".splent-topbar");
+    var button = bar.querySelector(".splent-topbar__menu");
+    function setOpen(open) {
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      bar.classList.toggle("is-open", open);
+    }
+    button.addEventListener("click", function () {
+      setOpen(button.getAttribute("aria-expanded") !== "true");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !bar.classList.contains("is-open")) return;
+      setOpen(false);
+      button.focus();
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (!bar.contains(event.target)) setOpen(false);
+    });
+    bar.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !bar.contains(event.relatedTarget)) setOpen(false);
+    });
+  })();
+</script>

@@ -14,6 +14,7 @@ The ecosystem is where the layers are published and found. Every piece of a prod
 | Place | What it holds |
 |---|---|
 | [git.splent.io](https://git.splent.io/splent-io) | The repositories of the framework, the CLI, every feature, product line and product, their tags and releases, and the products' container images |
+| [github.com/splent-io](https://github.com/splent-io) | Read-only copies of the public repositories, updated from git.splent.io automatically |
 | PyPI | The released packages of the framework, the CLI and the features |
 | UVLHub | The published versions of each product line, each with a DOI |
 | [The marketplace](https://marketplace.splent.io) | The catalog of features and lines, a configurator for each line, and the way to publish a model |

@@ -156,6 +156,6 @@ The framework, the CLI and the features of the catalog are free software under t
 
 ## Project
 
-SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville. The code lives in [splent_cli](https://git.splent.io/splent-io/splent_cli), [splent_framework](https://git.splent.io/splent-io/splent_framework) and [splent_docs](https://git.splent.io/splent-io/splent_docs).
+SPLENT is developed by [DiversoLab](https://diverso-lab.github.io) at the University of Seville. The code lives in [splent_cli](https://git.splent.io/splent-io/splent_cli), [splent_framework](https://git.splent.io/splent-io/splent_framework) and [splent_docs](https://git.splent.io/splent-io/splent_docs). The public repositories are also copied, read-only, to [github.com/splent-io](https://github.com/splent-io).
 
 [getting-started]: {% link getting-started.md %}

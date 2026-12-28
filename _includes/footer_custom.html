@@ -3,22 +3,10 @@
 {%- endif -%}
 
 <!-- ==========================================================================
-     Splent enhancements: theme toggle + copy-code-button takeover.
+     Splent enhancements: copy-code-button takeover.
      ========================================================================== -->
 <script>
   (function () {
-    // ----- Theme toggle (persists to localStorage) -------------------------
-    var toggle = document.getElementById('splent-theme-toggle');
-    if (toggle) {
-      toggle.addEventListener('click', function () {
-        var current = document.documentElement.getAttribute('data-theme') === 'dark'
-          ? 'dark' : 'light';
-        var next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('splent-theme', next); } catch (e) {}
-      });
-    }
-
     // ----- Copy-button takeover -------------------------------------------
     // just-the-docs creates an icon-only button and attaches its own click
     // handler that rewrites innerHTML. We replace the button with a clone

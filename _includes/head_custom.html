@@ -6,17 +6,11 @@
   rel="stylesheet"
 >
 
+<!-- The bar shared with splent.io and the marketplace -->
+<link rel="stylesheet" href="{{ '/assets/css/splent-topbar.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
+
 <!-- Theme color -->
 <meta name="theme-color" content="#105b99">
 
-<!-- Early theme resolution to prevent flash of wrong color -->
-<script>
-  (function () {
-    try {
-      var stored = localStorage.getItem('splent-theme');
-      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      var theme = stored || (prefersDark ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-theme', theme);
-    } catch (e) {}
-  })();
-</script>
+<!-- Light or dark, before the first paint -->
+<script src="{{ '/assets/js/splent-theme.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>

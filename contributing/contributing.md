@@ -14,6 +14,8 @@ These guides are for developers working on SPLENT itself. They cover how to test
 
 Every SPLENT repository lives in the `splent-io` organisation on [git.splent.io](https://git.splent.io/splent-io). Work on a branch and open a pull request there.
 
+[github.com/splent-io](https://github.com/splent-io) holds read-only copies of the public repositories. They are updated from git.splent.io automatically, so a change made on GitHub is overwritten.
+
 Before you open it, run the repository's tests and lint with Ruff.
 
 ```bash
