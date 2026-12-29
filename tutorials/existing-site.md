@@ -26,7 +26,7 @@ Fork a site that other people built, run it on your machine, change one of its p
 
 You have completed [Tutorial 5, Release and deploy](/tutorials/release-deploy). You are inside the CLI container.
 
-You also need an account on [git.splent.io](https://git.splent.io) and a token of it in the workspace's `.env`. `splent env:tokens` explains how to get one.
+You also need an account on [git.splent.io](https://git.splent.io), which you [ask for](/contributing#getting-access), and a token of it in the workspace's `.env`. `splent env:tokens` explains how to get one.
 
 The example is `innosoft_app`, the site of a student conference. Any SPLENT product works the same way.
 

@@ -3,7 +3,7 @@ layout: default
 title: Testing the Framework
 parent: Contributing
 permalink: /contributing/testing-the-framework
-nav_order: 2
+nav_order: 3
 ---
 
 # Testing the Framework

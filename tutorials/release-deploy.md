@@ -156,7 +156,7 @@ If a real release fails halfway, [`release:resume`](/cli/release/resume) finishe
 >
 > The next tutorials do not need it. **A PyPI release is permanent.**
 >
-> 1. Get an account on [git.splent.io](https://git.splent.io) from the SPLENT maintainers (registration is closed) and create the repository `<you>/splent_feature_notes`. Get a PyPI API token too. `splent env:tokens` says where each token goes, and `splent check:forge` and `splent check:pypi` check them.
+> 1. Get an account on [git.splent.io](https://git.splent.io) ([how to ask for it](/contributing#getting-access)) and create the repository `<you>/splent_feature_notes`. Get a PyPI API token too. `splent env:tokens` says where each token goes, and `splent check:forge` and `splent check:pypi` check them.
 > 2. In `splent_feature_notes/pyproject.toml`, set `[project].name` to a PyPI name nobody has, such as `splent-feature-notes-<you>`. The import package and the feature name in the product stay the same.
 > 3. Commit the feature and push it to your repository.
 >    ```bash

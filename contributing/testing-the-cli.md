@@ -3,7 +3,7 @@ layout: default
 title: Testing the CLI
 parent: Contributing
 permalink: /contributing/testing-the-cli
-nav_order: 1
+nav_order: 2
 ---
 
 # Testing the CLI

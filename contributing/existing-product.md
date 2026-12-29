@@ -1,9 +1,9 @@
 ---
 layout: default
 title: Working on an existing product
-parent: Foundations
+parent: Contributing
 permalink: /foundations/existing-product
-nav_order: 16
+nav_order: 1
 ---
 
 # Working on an existing product
@@ -28,11 +28,11 @@ Your team takes over a site that other people built and that is already running.
 
 | You | Work in |
 |-----|---------|
-| Look after the site from now on | The product's own repository. Ask its owner for write access, then use branches and pull requests |
+| Look after the site from now on | The product's own repository. [Ask for access](/contributing#getting-access), then use branches and pull requests |
 | Change it for a while, or have no access | A fork, with [`product:fork`](/cli/product/fork) |
 | Start a different site from the same line | A new product, with [`product:create`](/cli/product/create) |
 
-Agree on one repository before anybody writes code, and check that the server follows that one. Two teams releasing from two repositories to the same server replace each other's work.
+Agree on one repository on git.splent.io before anybody writes code, and check that the server follows that one. Two teams releasing from two repositories to the same server replace each other's work.
 
 ---
 

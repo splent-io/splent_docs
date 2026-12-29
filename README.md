@@ -47,7 +47,7 @@ splent_docs/
 ├── splent_cache/               # The .splent_cache directory
 ├── marketplace/                # The SPLENT marketplace
 ├── plugins/                    # The plugins, Claude Code for now
-├── contributing/               # Testing the CLI and the framework
+├── contributing/               # How to contribute, and testing the CLI and the framework
 ├── e2e/                        # Runner that walks Getting Started and the tutorials
 ├── tests/                      # pytest checks of links, navigation and the command index
 └── splent_cli/                 # CLI reference, one page per command

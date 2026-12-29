@@ -3,7 +3,7 @@ layout: default
 title: Before a release
 parent: Contributing
 permalink: /contributing/before-a-release
-nav_order: 3
+nav_order: 4
 ---
 
 # Before a release
