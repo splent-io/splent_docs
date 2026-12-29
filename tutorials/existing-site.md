@@ -140,7 +140,7 @@ splent product:validate
 
 ```
   9. Templates  (the product's own, splent product:validate --only templates)
-     ✅ The product's 6 templates can run on splent_framework 1.45.0
+     ✅ The product's 6 templates can run on splent_framework 1.46.0
 ```
 
 Your machine may have a newer framework than the site's image. This phase fails when a template needs something the pinned version does not have, which would be an error 500 on the server.
