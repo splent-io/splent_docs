@@ -47,8 +47,9 @@ Add `--verbose` to see the diff of each changed file.
 |---------|-------|
 | Without `frontend/` | `.gitignore` and `MANIFEST.in` at the root, and `src/<namespace>/<name>/assets/js/webpack.config.js` |
 | With `frontend/` | `.gitignore` and `MANIFEST.in` at the root, and `frontend/.npmrc` |
+| Both | [The CI file](/cli/feature/sync-template#ci) of the host the feature lives on |
 
-Nothing else is read. A file the feature does not have shows as up to date.
+Nothing else is read. A file the feature does not have shows as up to date, except the CI file, which shows as `missing`.
 
 ---
 

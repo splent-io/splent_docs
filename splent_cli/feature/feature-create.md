@@ -46,7 +46,7 @@ splent feature:create splent-io/splent_feature_sidebar --type light
 | `config` | Infrastructure, such as Redis | `config.py` with `inject_config()` |
 | `service` | Backend services without UI | Services, config, signals, commands |
 
-Every type also gets `pyproject.toml`, `README.md`, `MANIFEST.in`, `.gitignore`, the license files and unit tests. See [Feature archetypes](/foundations/feature-anatomy/archetypes) and [Feature anatomy](/foundations/feature-anatomy). [`feature:clean`](/cli/feature/clean) removes what you did not use.
+Every type also gets `pyproject.toml`, `README.md`, `MANIFEST.in`, `.gitignore`, the license files, unit tests and [the CI that runs them](/cli/feature/sync-template#ci). See [Feature archetypes](/foundations/feature-anatomy/archetypes) and [Feature anatomy](/foundations/feature-anatomy). [`feature:clean`](/cli/feature/clean) removes what you did not use.
 
 ---
 

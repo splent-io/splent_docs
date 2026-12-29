@@ -125,6 +125,20 @@ The answer of `git push` has the link that opens the pull request. In it, say wh
 
 4. Open a pull request to the original.
 
+### Running its tests on your host
+{: #feature-ci }
+
+With the feature at the workspace root, write the CI of the host your fork lives on.
+
+```bash
+splent feature:sync-template notes --ci
+```
+
+Commit the file and every push runs the tests, on GitHub, GitLab or Forgejo. They need no product and no secrets. See [The CI of a feature](/cli/feature/sync-template#ci).
+
+{: .note }
+> GitHub starts with the workflows of a fork turned off. Turn them on in its **Actions** tab. Leave the file out of the pull request to the original when that one lives on another host.
+
 ### Using your fork while you wait
 {: #using-your-fork }
 

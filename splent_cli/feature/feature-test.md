@@ -159,6 +159,8 @@ splent feature:test landing --neutral
     splent_feature_card_payments       working copy  under test
 ```
 
+In the [CI of a feature](/cli/feature/sync-template#ci) there is no product at all, and the command tests the feature this way.
+
 It is a new product in a temporary directory, removed after the run, so no template or setting of yours can make the tests pass or fail.
 
 | The app holds | Taken from |
@@ -193,10 +195,10 @@ A product cannot start or render without three things that features provide. The
 | Who is signed in | It sets up Flask-Login's `LoginManager` |
 | The shells | It ships `templates/public_base.html` |
 
-If no feature of the app provides one, it is taken from `.splent_cache`, the release that requires the fewest other features, then the first by name. If there is none, it stops.
+If no feature of the app provides one, it is taken from `.splent_cache`, the release that requires the fewest other features, then the first by name. If the cache has none, it comes from the [marketplace](https://marketplace.splent.io). If there is none there either, it stops.
 
 ```
-❌ The neutral app cannot be put together: no release in .splent_cache provides sessions (a feature that sets SESSION_TYPE), and the app does not start without one. Name one in [tool.splent.test] features, or give a working copy with --with.
+❌ The neutral app cannot be put together: no release in .splent_cache or in the marketplace provides sessions (a feature that sets SESSION_TYPE), and the app does not start without one. Name one in [tool.splent.test] features, or give a working copy with --with.
 ```
 
 ---
