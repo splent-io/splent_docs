@@ -249,15 +249,24 @@ The image goes to every registry in `registries`, `forge` by default, and to the
 
 | Name | Image | Tags | Login |
 |------|-------|------|-------|
-| `forge` | `<registry>/<org>/<product>`, lowercased. `<org>` is that of the product's repository on the default host: `origin`, or the one remote on that host when `origin` is elsewhere. The registry is the default host, or `ghcr.io` when that host is github.com | `<version>`, `stable` | The token of the default host, as its user or the token's account |
+| `forge` | In the registry of the host where the product's repository is, its `origin`. See the table below | `<version>`, `stable` | Your user and token of that host |
 | `dockerhub` | `<DOCKERHUB_USERNAME>/<product>` | `<version>`, `stable`, `latest` | `DOCKERHUB_USERNAME` and `DOCKERHUB_PASSWORD` |
+
+| `origin` is on | Image |
+|----------------|-------|
+| git.splent.io, or another Forgejo | `<host>/<org>/<product>` |
+| github.com | `ghcr.io/<org>/<product>` |
+| gitlab.com | `registry.gitlab.com/<org>/<repository>`, and `/<product>` after it when the two names differ |
+
+{: .note }
+> GitHub creates the image of a new product as private. Make the package public in its settings, or log the server into ghcr.io, so it can download it.
 
 | In | When it fails |
 |----|---------------|
 | `registries` | The [channel gate](/cli/release#the-channel-gate) blocks the release until it accepts the credentials and does not hold `<version>` yet |
 | `mirrors` | It is left out with a warning and the release goes on |
 
-The forge token needs the package write scope, `write:package` on Forgejo and `write:packages` on GitHub (see [the forge token](/cli/env/tokens#the-forge-token)).
+The token needs the package write scope, `write:package` on Forgejo, `write:packages` on GitHub and `write_registry` on GitLab (see [the forge token](/cli/env/tokens#the-forge-token)).
 
 ```
   docker   blocked, git.splent.io rejected the credentials (HTTP 401)
@@ -327,8 +336,8 @@ It needs a selected product (`SPLENT_APP`) or `--product`, and Docker unless `--
 |----------|--------|-------------|
 | `TWINE_USERNAME` or `PYPI_USERNAME` | Unless `--no-pypi` | PyPI user |
 | `TWINE_PASSWORD` or `PYPI_PASSWORD` | Unless `--no-pypi` | PyPI API token |
-| `SPLENT_FORGE_TOKEN` | Unless `--no-forge`, and for the image while `forge` is a registry | Forge token with the package write scope. `GITHUB_TOKEN` is read when it is unset |
-| `SPLENT_FORGE_USER` | No | The account of the forge registry login |
+| The token of the product's host | Unless `--no-forge`, and for the image while `forge` is a registry | `SPLENT_FORGE_TOKEN` on git.splent.io, `GITHUB_TOKEN` on github.com, `GITLAB_TOKEN` on gitlab.com. [Any other host](/foundations/feature-sources#tokens-for-each-host) has its own |
+| The user of that host | No | `SPLENT_FORGE_USER`, `GITHUB_USER` or `GITLAB_USER` |
 | `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | When `dockerhub` is a registry | Docker Hub login. A mirror without them is left out |
 
 Check them before you release with `splent check:forge` and `splent check:pypi`.
@@ -344,7 +353,7 @@ Check them before you release with `splent check:forge` and `splent check:pypi`.
 | `production Dockerfile not found` | Run `splent product:sync-template` |
 | `could not log into <registry>`, `the push to <registry> failed` | Fix its credentials, then run `release:resume` |
 | `mirror   blocked` | Follow what it says. Nothing has changed yet |
-| `origin is <url>, not the product's repository on <host>` | `origin` points elsewhere (the fork or host a clone was made from) while another remote is on the forge. Point `origin` at that one with the `git remote set-url` it prints. Nothing has changed yet |
+| `this product lives in <repository>, and its deploy/ runs <image>` | The repository is a copy that still deploys the original. Run the two commands it prints and release again. Nothing has changed yet |
 | `origin is the product's source mirror` | The checkout was cloned from the [official repository](#official-repository). Point `origin` at the product's repository on the forge |
 | `<tag> on <url>` and `DIVERGED` | Fix what it names, then run [`release:resume`](/cli/release/resume) |
 

@@ -192,7 +192,7 @@ The product's `docker-compose.prod.yml` (or `docker-compose.yml`) merged with ev
 | Project | `<product>_deploy`, on its own network |
 | Env file | `deploy/.env`, for every service |
 | Ports | `${SPLENT_WEB_PORT:-<port>}` and `${SPLENT_DB_PORT:-<port>}`. The database listens on loopback unless you set `SPLENT_DB_BIND_HOST` |
-| Web image | `${SPLENT_IMAGE:-<registry>/<org>/<product>:stable}` once a release publishes an image, otherwise a build from the repository. `<org>` is that of the product's repository on the default host, even when `origin` points elsewhere. See [Running a published image](/cli/product/deploy#running-a-published-image) |
+| Web image | `${SPLENT_IMAGE:-<image>:stable}` once a release publishes an image, otherwise a build from the repository. [The product's repository](/cli/product/release#image-registries) names the image |
 | Required settings | Under `x-required`, so `docker compose up` names the missing one and refuses to start |
 | Restart | `unless-stopped` for every service without a policy |
 | Health | The web asks `/readyz` after a 180 second start period, a MariaDB runs `SELECT 1` |
