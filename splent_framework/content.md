@@ -26,6 +26,7 @@ Helpers for features that publish things, such as posts, events or pages.
 | A list in numbered pages | [`page_of` and `pager`](#paging-a-list) |
 | Your pages in `/sitemap.xml` | [`register_sitemap`](#adding-pages-to-the-sitemap) |
 | A short plain-text summary | [`summary`](#writing-a-summary) |
+| Screens to add, edit and delete items | [`Panel`](/framework/admin-screens) |
 | A safe number from a form | [`form_int`](#reading-a-number-from-a-form) |
 
 ---

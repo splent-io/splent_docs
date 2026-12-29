@@ -120,6 +120,7 @@ The factory runs the same [steps](/framework/application-initialization#the-star
 | Serve an HTTP API | [HTTP APIs](/framework/http-apis) |
 | Limit how often a form is sent | [Rate limits and forms](/framework/rate-limits-and-forms) |
 | Read the site's name, time zone or address | [The site](/framework/site) |
+| Add, edit and delete items in the panel | [Admin screens](/framework/admin-screens) |
 | Give items a slug, preview drafts, page lists, fill the sitemap | [Content helpers](/framework/content) |
 | Keep a value that is slow to make | [Cache](/framework/cache) |
 | Keep two requests from taking the same thing | [Locks](/framework/locks) |

@@ -227,17 +227,38 @@ Stored HTML goes through the [`rich_text` filter](/framework/template-system#sto
 ## Adding admin screens of its own
 {: #admin-screens-of-its-own }
 
-Ship them under `/admin/<type>`, behind `@login_required`, with templates that extend `base_template.html`, the product's admin shell.
+Ship them under `/admin/<type>`, for the panel's roles only, with templates that extend `base_template.html`, the product's admin shell. A [`Panel`](/framework/admin-screens) lists, saves and deletes the items.
 
 ```python
-@shop_bp.route("/admin/shop", methods=["GET"])
-@login_required
+from splent_framework.admin import Panel
+from splent_framework.decorators.decorators import role_required
+from splent_framework.roles import PANEL_ROLES
+
+panel = Panel(shop_bp, Item)
+admin = shop_bp.group("/admin/shop", role_required(*PANEL_ROLES))
+
+
+@admin.get("")
 def admin_index():
-    items = Item.query.order_by(Item.order.asc()).all()
-    return render_template("shop/admin/list.html", items=items)
+    return panel.index()
+
+
+@admin.route("/new", methods=["GET", "POST"])
+def admin_new():
+    return panel.new()
+
+
+@admin.route("/<int:item_id>/edit", methods=["GET", "POST"])
+def admin_edit(item_id):
+    return panel.edit(item_id)
+
+
+@admin.post("/<int:item_id>/delete")
+def admin_delete(item_id):
+    return panel.delete(item_id)
 ```
 
-Add `new`, `edit` and `delete` the same way. Build the saved data from `Item.__table__.columns`, so a column a refiner adds is saved by the same route, as [collections](/foundations/extensibility/refinement#worked-example-of-collections-refining-shop) does.
+A column a refiner adds is saved by the same screens, as [collections](/foundations/extensibility/refinement#worked-example-of-collections-refining-shop) does.
 
 Link the screens from the admin sidebar through the [menu registry](/framework/menus-and-shells#menu-entries).
 
