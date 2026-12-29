@@ -37,7 +37,7 @@ It writes `.forgejo/workflows/splent-line.yml` in the working copy of the line. 
 | Every week, Mondays at 02:00 UTC | [`spl:release`](/cli/spl/release) puts the next release together and opens a pull request with it |
 | `splent.line.toml` reaches `main` | The release gets its tag |
 
-Your part is to review the pull request and merge it. At 06:00 the workflow of [each product](/cli/product/create#continuous-integration) that follows the line opens a pull request to move to the new release.
+Your part is to review the pull request and merge it. It is assigned to [the owner of the line](/foundations/line-scope#owner). At 06:00 the workflow of [each product](/cli/product/create#continuous-integration) that follows the line opens a pull request to move to the new release.
 
 When nothing is new, no pull request is opened. A failure opens an issue on the repository of the line.
 

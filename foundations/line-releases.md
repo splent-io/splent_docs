@@ -135,4 +135,4 @@ select = ["reports", "search"]
 features = ["splent_io/splent_feature_search@v0.6.0"]
 ```
 
-This product has `search` at `v0.6.0`, whatever the release says. `product:upgrade` drops the entry once the line reaches that version. An entry without a version is a working copy, as in [any product](/foundations/editable-and-pinned), and stays.
+This product has `search` at `v0.6.0`, whatever the release says. [Keep it for something urgent](/foundations/line-scope). `product:upgrade` drops the entry once the line reaches that version. An entry without a version is a working copy, as in [any product](/foundations/editable-and-pinned), and stays.

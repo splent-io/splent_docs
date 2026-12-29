@@ -81,6 +81,8 @@ When something breaks, it bisects the upgrades, as `git bisect` does with commit
 
 A test that already failed with the previous release does not hold an upgrade back while it looks. The release is written only when every configuration passes.
 
+It also lists the features no product has and the products that are not at the release of the line. [What belongs in a line](/foundations/line-scope#look) says what to do with each one.
+
 ---
 
 ## Options
