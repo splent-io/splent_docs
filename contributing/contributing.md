@@ -125,7 +125,23 @@ The answer of `git push` has the link that opens the pull request. In it, say wh
 
 4. Open a pull request to the original.
 
-A product cannot declare your fork yet. It looks for the code under the name of your organization, and the code keeps the name of the original. While you wait for the release, make the change [in the product](/foundations/existing-product#where-a-change-goes).
+### Using your fork while you wait
+{: #using-your-fork }
+
+Release it from your organization, and your product declares it like any other feature.
+
+```bash
+splent feature:release my-team/splent_feature_notes --bump patch --no-pypi --attach
+```
+
+```toml
+features = ["github.com/my-team/splent_feature_notes@v1.2.8"]
+```
+
+When the original publishes your change, put its reference back.
+
+{: .important }
+> Do not rename `src/splent_io/` in your fork. The code keeps the package of the original, so your pull request holds only your change.
 
 ---
 

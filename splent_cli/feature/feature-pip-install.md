@@ -49,6 +49,7 @@ splent feature:pip-install
 | Entry in `pyproject.toml` | What is installed |
 |---------------------------|-------------------|
 | `splent-io/splent_feature_notes@v1.3.0` | `splent_feature_notes==1.3.0`, or the git tag `v1.3.0` |
+| `github.com/my-team/splent_feature_notes@v1.2.8`, a [fork](/foundations/feature-sources#forks) | Its git tag. PyPI has the original under that name |
 | `splent-io/splent_feature_notes` | Whatever PyPI serves, never your workspace copy |
 | A name in `[tool.splent.distributions]` | That [PyPI name](/cli/feature/release#a-pypi-name-of-your-own), such as `splent-feature-notes-alice==1.3.0`. [`feature:attach`](/cli/feature/attach) records it |
 

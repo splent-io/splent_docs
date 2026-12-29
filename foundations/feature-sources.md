@@ -65,6 +65,25 @@ A workspace changes it with `SPLENT_FORGE_HOST` and the other variables in [env:
 
 ---
 
+## A fork of a feature
+{: #forks }
+
+A reference names the organization that keeps the repository. The code inside a fork keeps the package of the original.
+
+| | Original | Fork |
+|-|----------|------|
+| Reference | `splent-io/splent_feature_notes@v1.2.7` | `github.com/my-team/splent_feature_notes@v1.2.8` |
+| Code | `src/splent_io/splent_feature_notes/` | The same |
+| Import | `splent_io.splent_feature_notes` | The same |
+
+SPLENT reads the package from the code, so the features that import it do not change. A product declares the original or the fork, never both.
+
+PyPI has one package for each name, and it is the original's. A fork is installed from its git tag, unless it is published under [a PyPI name of its own](/cli/feature/release#a-pypi-name-of-your-own).
+
+It needs `splent_framework` 1.47.0 and `splent_cli` 1.90.0.
+
+---
+
 ## Hosts that need more detail
 
 The host name is enough for github.com, gitlab.com, and for a Gitea or Forgejo server with SSH on port 22. When a server needs more, describe its connection under `[tool.splent.forges]`, keyed by host.

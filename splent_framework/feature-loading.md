@@ -148,7 +148,7 @@ Create the blueprint with `create_blueprint(__name__)`. It turns `splent_io.sple
   <circle cx="228" cy="283" r="9" fill="var(--brand)"/>
   <text x="228" y="287" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">b</text>
   <text x="244" y="279" font-size="12" font-weight="600" fill="var(--fg-strong)">Check src/</text>
-  <text x="244" y="296" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">src/&lt;org&gt;/&lt;name&gt;/</text>
+  <text x="244" y="296" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-muted)">src/&lt;package&gt;/&lt;name&gt;/</text>
 
   <rect x="384" y="258" width="161" height="50" rx="8" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.35"/>
   <circle cx="402" cy="283" r="9" fill="var(--brand)"/>
@@ -188,7 +188,7 @@ Create the blueprint with `create_blueprint(__name__)`. It turns `splent_io.sple
 </svg>
 </figure>
 
-1. **Find and import.** The link is resolved, `src/<org>/<name>/` is checked and the package is imported, then its `routes`, `models`, `hooks` and `signals`.
+1. **Find and import.** The link is resolved, `src/<package>/<name>/` is checked and the package is imported, then its `routes`, `models`, `hooks` and `signals`.
 2. **`inject_config(app)`.** Then the keys the feature declares in [`[tool.splent.config_schema]`](/foundations/feature-settings#typed-parameters) are resolved and typed. A value weaker than your product's choice is put back.
 3. **Model mixins.** A refiner's mixins are applied to its base's models.
 4. **`init_feature(app)`.**
@@ -246,7 +246,7 @@ The entries are `features` plus `features_dev` or `features_prod` of `[tool.sple
 | `splent-io/splent_feature_notes` | `splent-io` | None, editable |
 | `splent_feature_notes` | `splent-io`, the default | None, editable |
 
-Each becomes a `FeatureRef` with `org`, `org_safe` (`-` and `.` turned into `_`, the folder name), `name` and `version`. `ref.import_name()` is `splent_io.splent_feature_notes`.
+Each becomes a `FeatureRef` with `org`, `org_safe` (`-` and `.` turned into `_`, the folder name), `name` and `version`. `ref.import_name()` is `splent_io.splent_feature_notes`. In a [fork](/foundations/feature-sources#forks) the package is the original's, and `ref.package` holds it.
 
 ### Loading another copy
 {: #feature-sources }
