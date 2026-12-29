@@ -106,6 +106,21 @@ The release also has the DOI of the model and the versions of the framework and 
 
 ---
 
+## Its history, as in git
+{: #history }
+
+A release is a tag in the repository of the line, so you read its history as you read any other.
+
+| To know | git | The line |
+|---------|-----|----------|
+| What each release changed | `git log` | [`splent spl:log my_spl`](/cli/spl/log) |
+| What changes from one to another | `git diff` | [`splent spl:diff my_spl 1.0.0 1.2.0`](/cli/spl/diff) |
+| Which release brought a version | `git blame` | [`splent spl:blame my_spl`](/cli/spl/blame) |
+| Which upgrade breaks something | `git bisect` | [`splent spl:release my_spl`](/cli/spl/release#tests) does it on its own |
+| Go to another release | `git checkout` | [`splent product:upgrade my_spl@1.1.0`](/cli/product/upgrade#line) |
+
+---
+
 ## When a product needs something else
 {: #own-choices }
 

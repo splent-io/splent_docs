@@ -66,10 +66,14 @@ When the products pin different versions of a feature, the newest one goes in. W
 
 The sample of [`spl:test`](/cli/spl/test), where every pair of choices appears at least once, plus the products of the workspace that belong to the line.
 
-When something breaks, it looks for the upgrade that does it. That feature stays at the version it had, and the others go in.
+When something breaks, it bisects the upgrades, as `git bisect` does with commits. The feature that breaks it stays at the version it had, and the others go in.
 
 ```
-  Something breaks. Looking for the upgrade that does it
+  Something breaks. Bisecting 2 upgrades
+  ...
+  good  notes v1.5.8
+  ...
+  bad   reports v0.6.1
   ...
   Left out
     reports v0.6.1, stays at v0.5.0
