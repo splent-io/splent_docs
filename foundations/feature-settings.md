@@ -103,7 +103,7 @@ Weakest first.
 | Product `[tool.splent.config]` | The product |
 | Product `.env.<env>.example` | The deployment |
 
-When two features declare the same key, the later one wins within each layer. Your product's env template has the last word. See [Merge flow](/foundations/sources-of-truth/env-files#merge-flow).
+When two features declare the same key, the one that [requires](/foundations/feature-anatomy/contract) the other wins within each layer. With no requirement between them, the later one in your product does. Your product's env template has the last word. See [Merge flow](/foundations/sources-of-truth/env-files#merge-flow).
 
 ### How values look in the environment
 {: #types }

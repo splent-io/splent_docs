@@ -126,7 +126,7 @@ Weakest first, four layers take part.
 3. Your product's `[tool.splent.config]`.
 4. Your product's own `.env.<env>.example`, which always wins.
 
-Between features, the later one wins within each layer. `product:env --merge --dev` writes `docker/.env`, and `product:build` writes `deploy/.env.example` from each feature's `.env.prod.example` (or `.env.example`). The [port offset](/foundations/port-offset) and the [placeholders](/foundations/env-placeholders) are applied on the way.
+Between features, within each layer, a feature wins over the ones it requires, and otherwise the later one does. `product:env --merge --dev` writes `docker/.env`, and `product:build` writes `deploy/.env.example` from each feature's `.env.prod.example` (or `.env.example`). The [port offset](/foundations/port-offset) and the [placeholders](/foundations/env-placeholders) are applied on the way.
 
 ---
 
