@@ -257,6 +257,7 @@ The image goes to every registry in `registries`, `forge` by default, and to the
 | git.splent.io, or another Forgejo | `<host>/<org>/<product>` |
 | github.com | `ghcr.io/<org>/<product>` |
 | gitlab.com | `registry.gitlab.com/<org>/<repository>`, and `/<product>` after it when the two names differ |
+| A GitLab of your own | The same on `registry.<host>`, or on the [`registry`](/foundations/feature-sources#hosts-that-need-more-detail) you set for it |
 
 {: .note }
 > GitHub creates the image of a new product as private. Make the package public in its settings, or log the server into ghcr.io, so it can download it.

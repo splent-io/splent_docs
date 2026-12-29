@@ -125,7 +125,7 @@ The answer of `git push` has the link that opens the pull request. In it, say wh
 
 4. Open a pull request to the original.
 
-Until it is released, your product can [use your fork](/foundations/feature-sources). When it is, go back to the original.
+A product cannot declare your fork yet. It looks for the code under the name of your organization, and the code keeps the name of the original. While you wait for the release, make the change [in the product](/foundations/existing-product#where-a-change-goes).
 
 ---
 

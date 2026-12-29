@@ -83,6 +83,7 @@ ssh_port = 2222
 | `api` | `https://api.github.com`, `https://<host>/api/v4` for GitLab, `https://<host>/api/v1` for Gitea and Forgejo |
 | `token_env` | `SPLENT_TOKEN_<host>` |
 | `user_env` | `SPLENT_USER_<host>` |
+| `registry` | Where the host keeps container images. `ghcr.io` for github.com, `registry.<host>` for GitLab, the host itself for Gitea and Forgejo |
 
 [`check:features`](/cli/check/features) reports a table it cannot use, a reference it cannot read, and a feature declared from two different hosts.
 

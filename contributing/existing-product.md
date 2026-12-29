@@ -56,7 +56,7 @@ You can change a feature. It is a repository like the product.
 splent feature:fork splent_feature_media --version v0.17.0
 ```
 
-If your fix is good for everybody, open a pull request to the original. Until it is released, your product can [declare your fork](/foundations/feature-sources).
+If your fix is good for everybody, open a pull request to the original. A product [cannot declare your fork yet](/contributing#changing-a-feature), so until it is released make the change in the product.
 
 {: .note }
 > Code in the product serves one site. When a second one wants it, [`feature:extract`](/cli/feature/extract) moves it into a feature.
