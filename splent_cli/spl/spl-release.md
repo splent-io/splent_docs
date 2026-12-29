@@ -57,14 +57,14 @@ Start from the versions your products already run.
 splent spl:release my_spl --from first_app --from second_app
 ```
 
-When the products pin different versions of a feature, the newest one goes in. Without `--from`, the line starts at the newest version of everything.
+The products have to pin the same version of the features they share. Without `--from`, the line starts at the newest version of everything.
 
 ---
 
 ## What it tests
 {: #tests }
 
-The sample of [`spl:test`](/cli/spl/test), where every pair of choices appears at least once, plus the products of the workspace that belong to the line.
+The sample of [`spl:test`](/cli/spl/test), where every pair of choices appears at least once, plus the products of the line, the published ones that follow its releases and the ones in the workspace.
 
 When something breaks, it bisects the upgrades, as `git bisect` does with commits. The feature that breaks it stays at the version it had, and the others go in.
 

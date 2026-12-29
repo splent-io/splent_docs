@@ -27,6 +27,8 @@ nav_order: 2
 | Upgrade some, and leave the rest at their pins | `splent feature:upgrade notes shop` |
 | Skip the prompt, as in CI | `splent feature:upgrade --yes` |
 
+A product that follows [a release of its line](/foundations/line-releases) goes to the newest release. To have a feature before the line does, name it.
+
 ```bash
 splent feature:upgrade
 ```

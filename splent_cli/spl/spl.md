@@ -36,6 +36,7 @@ An SPL is your product line. Its UVL model says which features exist and how the
 | [spl:log](/cli/spl/log) | Show the releases of a line and what each changed |
 | [spl:diff](/cli/spl/diff) | Compare two releases of a line |
 | [spl:blame](/cli/spl/blame) | Say which release brought each feature to its version |
+| [spl:ci](/cli/spl/ci) | Write the workflow that tests a line and prepares its releases |
 | [spl:fetch](/cli/spl/fetch) | Download a model from UVLHub by DOI |
 | [spl:publish](/cli/spl/publish) | Publish a model through the marketplace |
 | [spl:pin](/cli/spl/pin) | Record the model's DOI in the active product |
