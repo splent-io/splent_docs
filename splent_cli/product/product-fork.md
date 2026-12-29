@@ -18,20 +18,20 @@ nav_order: 10
 
 ---
 
-`product:fork` forks a product into your account on the forge and clones the fork into the workspace, with images of its own.
+`product:fork` forks a product into your account or your organization, and clones the fork into the workspace, with images of its own.
 
 ```bash
-splent product:fork innosoft_app
+splent product:fork github.com/splent-io/innosoft_app
 ```
 
 ```
-🔁 Forking splent-io/innosoft_app into alice on git.splent.io...
-🌐 Fork created: https://git.splent.io/alice/innosoft_app
+🔁 Forking splent-io/innosoft_app into alice on GitHub...
+🌐 Fork created: https://github.com/alice/innosoft_app
 ✅ Fork is ready.
 
 ✅ innosoft_app is your fork of splent-io/innosoft_app.
-   deploy/docker-compose.yml uses git.splent.io/alice/innosoft_app
-   deploy/.env.example uses git.splent.io/alice/innosoft_app
+   deploy/docker-compose.yml uses ghcr.io/alice/innosoft_app
+   deploy/.env.example uses ghcr.io/alice/innosoft_app
 
 Next steps
    splent product:select innosoft_app
@@ -39,7 +39,7 @@ Next steps
    splent product:derive --dev
 
 To bring in what changes in the original
-   git fetch upstream && git merge upstream/main
+   git fetch upstream && git merge upstream/master
 ```
 
 ---
@@ -67,8 +67,9 @@ The changes to files are not committed. Review them with `git diff`, then commit
 |--------------------|-------------|
 | `PRODUCT` | The repository to fork, `<product>`, `<namespace>/<product>` or `<host>/<namespace>/<product>`. Without a namespace it comes from `SPLENT_DEFAULT_ORG` (`splent-io`) |
 | `--as FOLDER` | The workspace folder to clone into. Defaults to the product's name |
+| `--org ORGANIZATION` | An organization of yours that receives the fork. Defaults to your account |
 
-It needs `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER`, as [`feature:fork`](/cli/feature/fork#requirements) does.
+It needs your user and a token of the host, as [`feature:fork`](/cli/feature/fork#requirements) does.
 
 | Exit code | When |
 |-----------|------|

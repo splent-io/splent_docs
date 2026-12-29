@@ -26,7 +26,7 @@ Fork a site that other people built, run it on your machine, change one of its p
 
 You have completed [Tutorial 5, Release and deploy](/tutorials/release-deploy). You are inside the CLI container.
 
-You also need an account on [git.splent.io](https://git.splent.io), which you [ask for](/contributing#getting-access), and a token of it in the workspace's `.env`. `splent env:tokens` explains how to get one.
+You also need a GitHub account, with your user and a token of it in the workspace's `.env`. [Forking on GitHub](/contributing#forking) shows the two lines.
 
 The example is `innosoft_app`, the site of a student conference. Any SPLENT product works the same way.
 
@@ -35,7 +35,7 @@ The example is `innosoft_app`, the site of a student conference. Any SPLENT prod
 ## Step 1. Fork the product
 
 ```bash
-splent product:fork innosoft_app
+splent product:fork github.com/splent-io/innosoft_app
 ```
 
 You get a clone in `/workspace/innosoft_app`. Its `origin` is your fork and its `upstream` is the original. See the changes the command made, and commit them.
@@ -165,7 +165,7 @@ git commit -m "feat: closing line in the page of an event"
 git push -u origin event-closing-line
 ```
 
-Open a pull request on the forge. Its CI validates the product and runs the tests.
+Open a pull request on GitHub, and say in it that `product:validate` passes.
 
 | The change is for | Open the pull request to |
 |-------------------|--------------------------|
@@ -178,7 +178,7 @@ Open a pull request on the forge. Its CI validates the product and runs the test
 
 ```bash
 git fetch upstream
-git merge upstream/main
+git merge upstream/master
 splent product:resolve
 splent product:validate
 ```

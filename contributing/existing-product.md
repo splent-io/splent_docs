@@ -28,11 +28,11 @@ Your team takes over a site that other people built and that is already running.
 
 | You | Work in |
 |-----|---------|
-| Look after the site from now on | The product's own repository. [Ask for access](/contributing#getting-access), then use branches and pull requests |
-| Change it for a while, or have no access | A fork, with [`product:fork`](/cli/product/fork) |
+| Look after the site from now on | The product's own repository. Ask its owner for write access, then use branches and pull requests |
+| Change it for a while, or have no access | [A fork](/contributing#forking) in your GitHub account or your organization, with [`product:fork`](/cli/product/fork) |
 | Start a different site from the same line | A new product, with [`product:create`](/cli/product/create) |
 
-Agree on one repository on git.splent.io before anybody writes code, and check that the server follows that one. Two teams releasing from two repositories to the same server replace each other's work.
+Agree on one repository before anybody writes code, and check that the server follows that one. Two teams releasing from two repositories to the same server replace each other's work.
 
 ---
 
@@ -120,7 +120,7 @@ Do not build on the server or edit files in its containers. The next release rem
 
 1. Make a release of your fork, so its image exists.
 2. Back up the database and the uploaded files.
-3. On the server, set `SPLENT_IMAGE` in `deploy/.env` to your fork's image, such as `git.splent.io/alice/innosoft_app:stable`.
+3. On the server, set `SPLENT_IMAGE` in `deploy/.env` to your fork's image, such as `ghcr.io/alice/innosoft_app:stable`.
 4. Run `docker compose up -d` in `deploy/`.
 
 To go back, restore the line and run it again.

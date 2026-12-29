@@ -75,7 +75,7 @@ Put the tokens in the workspace `.env`, then test them with [`check:forge`](/cli
 
 Every release and every clone of a private repository use it. Set `SPLENT_FORGE_USER` too, since `check:forge` compares it with the token's owner. git gets the token as a header, never in a URL, which needs git 2.31 or later.
 
-You need an account on git.splent.io. Registration is closed, and [Getting access](/contributing#getting-access) says how to ask for one.
+You need it to release to git.splent.io. To contribute you do not, since [you fork on GitHub](/contributing#forking).
 
 ### An SSH key
 {: #ssh-key }

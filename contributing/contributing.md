@@ -17,31 +17,35 @@ nav_order: 10
 
 ---
 
-Everything SPLENT is made of lives on [git.splent.io](https://git.splent.io/splent-io), and so does your contribution, whether it is one line in a page or a whole site.
+You contribute from your own GitHub account, or from your organization's. Fork, change, open a pull request. You ask nobody for permission.
 
 ---
 
-## Getting access
-{: #getting-access }
+## Forking on GitHub
+{: #forking }
 
-You can read and clone every public repository without an account. To push, open a pull request or report a bug you need one.
-
-Registration is closed, so ask for it at [drorganvidez@us.es](mailto:drorganvidez@us.es). Send these three things.
-
-| What | Example |
-|------|---------|
-| The username and email of each person | `alice`, `alice@example.org` |
-| What you are going to work on | The site of a conference, `conference_app` |
-| Until when, if it has an end | The conference, in November |
-
-Ask for the whole team at once, before you write code. With the account, [create your token](/cli/env/tokens#the-forge-token) and check it.
+Every public repository of SPLENT is on [github.com/splent-io](https://github.com/splent-io), its features, its product lines and its sites. Fork what you want to change with GitHub's button, or from the CLI, which also clones it into your workspace.
 
 ```bash
-splent check:forge
+splent product:fork github.com/splent-io/conference_app
+splent feature:fork github.com/splent-io/splent_feature_notes --version v1.2.7
 ```
 
-{: .important }
-> No answer, or in a hurry? Work on a local branch and write again. Do not move the project to another server. Your commits go to the forge as they are the day you get access.
+For a team, make a GitHub organization and fork into it. Everybody works in the same repository.
+
+```bash
+splent product:fork github.com/splent-io/conference_app --org my-team
+```
+
+The CLI needs your GitHub user and a token in the workspace's `.env`. [Tokens for each host](/foundations/feature-sources#tokens-for-each-host) has the details.
+
+```
+GITHUB_USER=alice
+GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+{: .note }
+> SPLENT is developed on [git.splent.io](https://git.splent.io/splent-io) and GitHub gets every change within minutes. An accepted pull request is merged there and comes back to GitHub. You need no account on git.splent.io.
 
 ---
 
@@ -66,7 +70,7 @@ SPLENT already has these. A copy of your own leaves your work where nobody else 
 
 | Instead of | Use |
 |------------|-----|
-| A git server of your own, or a repository on GitHub | A branch, or a fork with [`product:fork`](/cli/product/fork), on git.splent.io |
+| A git server of your own | [A fork on GitHub](#forking), in your account or your organization |
 | CI written by hand | The workflows the product brings, which validate and test every push |
 | A script that deploys | [`product:release`](/cli/product/release) and [automatic deployment](/foundations/continuous-delivery#automatic-deployment) |
 | Changing files on the server | A release |
@@ -79,7 +83,7 @@ If one of them does not do what you need, [say so](#reporting-a-bug). It is a fa
 ## Opening a pull request
 {: #pull-request }
 
-Without write access to the repository, fork it first, with the button on the forge, [`product:fork`](/cli/product/fork) or [`feature:fork`](/cli/feature/fork).
+Work on a branch of [your fork](#forking).
 
 ```bash
 git switch -c fix-event-dates
@@ -91,9 +95,7 @@ The answer of `git push` has the link that opens the pull request. In it, say wh
 
 - One change in each pull request. Three small ones are reviewed sooner than a big one.
 - Open it early. Put `WIP:` at the start of the title while you are not done, and ask in it.
-- The CI has to pass. Its log says what failed.
-
-[github.com/splent-io](https://github.com/splent-io) holds read-only copies. A change made there is overwritten.
+- Run `splent product:validate` or `splent feature:test` before you open it, and say so in it.
 
 ---
 
@@ -103,7 +105,7 @@ The answer of `git push` has the link that opens the pull request. In it, say wh
 1. Fork it. The clone is ready to edit in your workspace.
 
     ```bash
-    splent feature:fork splent_feature_notes --version v1.2.7
+    splent feature:fork github.com/splent-io/splent_feature_notes --version v1.2.7
     ```
 
 2. Make the change on a branch, with a test.
@@ -138,7 +140,7 @@ Use `ruff==0.11.8`, the version the CLI pins in its `dev` extra. The format chan
 ## Reporting a bug
 {: #reporting-a-bug }
 
-Open an issue in the repository it belongs to. If you do not know which one, use [splent_cli](https://git.splent.io/splent-io/splent_cli/issues). Without an account, send it to [drorganvidez@us.es](mailto:drorganvidez@us.es).
+Open an issue on GitHub, in the repository it belongs to. If you do not know which one, use [splent_cli](https://github.com/splent-io/splent_cli/issues). You can also write to [drorganvidez@us.es](mailto:drorganvidez@us.es).
 
 Say what you did, what you expected and what happened, with the whole error and these versions.
 
