@@ -339,6 +339,39 @@ A form that stores an address refuses a bad one with `is_safe_url(value)` from `
 
 ---
 
+## Drawing notices and delete buttons
+
+{% raw %}
+```html
+{{ flashes() }}
+
+{% for note in notes %}
+  {{ note.title }}
+  {{ delete_button(url_for('notes.delete', note_id=note.id), note.title) }}
+{% endfor %}
+```
+{% endraw %}
+
+`flashes()` draws each message a view sent with `flash()`, or nothing.
+
+| `flash(message, category)` | Notice |
+|----------------------------|--------|
+| `"success"`, `"info"`, `"warning"`, `"danger"` | Of that colour |
+| `"error"` | Red, as `"danger"` |
+| No category, or any other | Blue, as `"info"` |
+
+`delete_button(url, name="", question=None, label=None)` draws a form that asks before it is sent by `POST` to `url`, with its CSRF token.
+
+| Call | Question | Button |
+|------|----------|--------|
+| `delete_button(url, note.title)` | "Remove Groceries?" | A cross |
+| `delete_button(url)` | "Remove this?" | A cross |
+| `delete_button(url, question=_("Delete this note?"), label=_("Delete"))` | Yours | Your words |
+
+The framework's own words follow the page's language.
+
+---
+
 ## Using the page script
 
 Every page of every shell loads `splent-ui.js`, which the framework serves in the `layout.scripts` slot. It gives your templates these `data-` attributes and your scripts a `SPLENT` object.
@@ -364,12 +397,11 @@ Every page of every shell loads `splent-ui.js`, which the framework serves in th
 
 {% raw %}
 ```html
-<form method="post" action="{{ url_for('notes.delete', note_id=note.id) }}"
-      data-confirm="{{ _('Delete this note?') }}"
-      data-confirm-button="{{ _('Delete') }}"
-      data-confirm-tone="danger">
+<form method="post" action="{{ url_for('notes.publish', note_id=note.id) }}"
+      data-confirm="{{ _('Publish this note?') }}"
+      data-confirm-button="{{ _('Publish') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button type="submit" class="btn btn-outline-danger">{{ _('Delete') }}</button>
+  <button type="submit" class="btn btn-primary">{{ _('Publish') }}</button>
 </form>
 ```
 {% endraw %}
@@ -451,6 +483,7 @@ try {
 | `localized(raw, default="")` | A string your product supplied, in the active language |
 | `icon(name, size=None, class_="", label=None, set=None)` | An icon of a registered set, as inline SVG |
 | `empty_state(title, text="", icon=None, action=None, compact=False)` | The block that says a list has nothing to show yet |
+| `flashes()`, `delete_button(url, name="", question=None, label=None)` | What a view flashed, and a button that asks and removes. See [Drawing notices and delete buttons](#drawing-notices-and-delete-buttons) |
 | `pager(page)` | The pagination under a list paged with `page_of`, see [Content helpers](/framework/content#paging-a-list) |
 | `external_url_for(endpoint, **values)` | A link on the site's own address, see [The site](/framework/site#building-links-for-mails-and-documents) |
 | `html_lang`, `current_locale`, `supported_locales` | The active language and the product's languages |

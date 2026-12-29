@@ -236,6 +236,7 @@ splent_framework/
 │   └── schema.py                  text, keyword, nested..., register_search_facet, register_search_sort
 ├── ui/
 │   ├── __init__.py                the page script in layout.scripts
+│   ├── parts.py                   flashes, delete_button
 │   └── static/splent-ui.js        data-confirm, data-copy, data-reveal, data-busy, SPLENT.fetch/json/notify
 ├── site/
 │   └── __init__.py                site_name, site_timezone, local_now, local_today

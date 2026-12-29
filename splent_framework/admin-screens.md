@@ -91,15 +91,21 @@ Fill the fields from `submitted` when there is one, so nobody types a form twice
 ```html
 {% set values = submitted or project %}
 
-{% for category, message in get_flashed_messages(with_categories=true) %}
-  <div class="alert alert-{{ category }}">{{ message }}</div>
-{% endfor %}
+{{ flashes() }}
 
 <form method="POST">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input name="title" required value="{{ values.title if values else '' }}">
   <input name="starts_on" type="date" value="{{ values.starts_on or '' if values else '' }}">
 </form>
+```
+{% endraw %}
+
+In the list, [`delete_button`](/framework/template-system#drawing-notices-and-delete-buttons) draws the button that removes an item.
+
+{% raw %}
+```html
+{{ delete_button(url_for('projects.admin_delete', project_id=project.id), project.title) }}
 ```
 {% endraw %}
 
