@@ -74,3 +74,4 @@ If the fork takes more than 15 seconds, you read `Fork may still be processing.`
 
 - [`feature:clone`](/cli/feature/clone) copies a release into the cache without forking.
 - [`feature:release`](/cli/feature/release) publishes your version.
+- [`product:fork`](/cli/product/fork) forks a whole product.

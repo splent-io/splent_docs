@@ -16,6 +16,7 @@ The commands you use while you work on a feature.
 | [`feature:pull`](/cli/feature/pull) | Fast-forwards one or every editable feature |
 | [`feature:git`](/cli/feature/git) | Runs any git command in a feature's folder |
 | [`feature:rename`](/cli/feature/rename) | Renames a feature and updates the products that use it |
+| [`feature:extract`](/cli/feature/extract) | Moves code of the product into a new feature |
 | [`feature:compile`](/cli/feature/compile) | Builds a feature's JavaScript and CSS |
 | [`feature:npm`](/cli/feature/npm) | Runs npm in a feature's `frontend/` |
 | [`feature:frontend-init`](/cli/feature/frontend-init) | Gives a feature a `frontend/` of its own |

@@ -159,6 +159,8 @@ The declared path is served from the refiner, ahead of the base. Your product's 
 {: .warning }
 > Your copy must follow every change the base makes, and it hides every slot the base opens there. [Prefer a slot](/foundations/extensibility/refine-extend-or-compose#refine) when you can.
 
+For one product only, copy the template into it with [`product:override`](/cli/product/override), which records the version it came from.
+
 ---
 
 ## Replacing a hook

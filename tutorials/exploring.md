@@ -302,6 +302,9 @@ splent product:validate
   8. Security  (SQL and XSS sinks, splent product:validate --only security)
      ✅ No SQL or XSS sink in the features' code and templates (7 features)
 
+  9. Templates  (the product's own, splent product:validate --only templates)
+     ...
+
   ✅ Product is valid.
 ```
 {: .e2e-expect}

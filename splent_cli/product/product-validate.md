@@ -52,23 +52,26 @@ splent product:validate
   8. Security
      ✅ No SQL or XSS sink in the features' code and templates (9 features)
 
+  9. Templates
+     ✅ The product has no templates of its own
+
   ✅ Product is valid.
 ```
 
 It exits 0 when the product is valid and 2 when it is not.
 
-## The eight phases
+## The nine phases
 
 <figure class="splent-figure">
-<svg viewBox="0 0 850 168" role="img" aria-labelledby="pv-fig-title">
-  <title id="pv-fig-title">The eight phases of product:validate and its verdict</title>
+<svg viewBox="0 0 940 168" role="img" aria-labelledby="pv-fig-title">
+  <title id="pv-fig-title">The nine phases of product:validate and its verdict</title>
   <defs>
     <marker id="pv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-muted)"/>
     </marker>
   </defs>
 
-  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">EIGHT PHASES, ONE VERDICT</text>
+  <text x="20" y="24" font-size="11" letter-spacing="1.5" fill="var(--fg-muted)">NINE PHASES, ONE VERDICT</text>
   <g text-anchor="middle">
     <rect x="20" y="38" width="82" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
     <circle cx="61" cy="60" r="10" fill="var(--brand)"/>
@@ -118,14 +121,20 @@ It exits 0 when the product is valid and 2 when it is not.
     <text x="691" y="88" font-size="11" font-weight="600" fill="var(--fg-strong)">Security</text>
     <text x="691" y="108" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">security</text>
 
-    <rect x="748" y="38" width="82" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
-    <text x="789" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">Verdict</text>
-    <text x="789" y="90" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">exit 0</text>
-    <text x="789" y="108" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">or 2</text>
+    <rect x="740" y="38" width="82" height="84" rx="10" fill="var(--bg-panel)" stroke="var(--brand)" stroke-opacity="0.45"/>
+    <circle cx="781" cy="60" r="10" fill="var(--brand)"/>
+    <text x="781" y="64" font-size="11" font-weight="700" fill="#ffffff">9</text>
+    <text x="781" y="88" font-size="11" font-weight="600" fill="var(--fg-strong)">Templates</text>
+    <text x="781" y="108" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--brand-strong)">templates</text>
+
+    <rect x="838" y="38" width="82" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.7"/>
+    <text x="879" y="68" font-size="12" font-weight="600" fill="var(--fg-strong)">Verdict</text>
+    <text x="879" y="90" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">exit 0</text>
+    <text x="879" y="108" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="var(--fg-strong)">or 2</text>
 
     <text x="421" y="144" font-size="10.5" fill="var(--fg-muted)">warns, fails with --strict</text>
   </g>
-  <line x1="734" y1="80" x2="745" y2="80" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
+  <line x1="824" y1="80" x2="835" y2="80" stroke="var(--fg-muted)" stroke-width="2" marker-end="url(#pv-arrow)"/>
 </svg>
 </figure>
 
@@ -139,6 +148,7 @@ It exits 0 when the product is valid and 2 when it is not.
 | [6. Parameters](#phase-6-parameters) | `params` | Every value of `[tool.splent.config]` fits its feature's schema, and every scheduled job can run |
 | [7. Frontend](#phase-7-frontend) | `frontend` | Each feature's bundle finds on the page what it needs, and ships only what it may |
 | [8. Security](#phase-8-security) | `security` | No feature builds SQL or markup from a variable string, or has a template that runs inline code |
+| [9. Templates](#phase-9-templates) | `templates` | The product's own templates run on the framework it pins, and follow the originals they were copied from |
 
 Phase 5 only warns, unless you pass `--strict` or the app would refuse the menu table.
 
@@ -462,3 +472,16 @@ A module-level constant, a pick from a constant mapping and a local name only ev
 | `# splent: allow <rule>` | Any line of the Python statement |
 | `{# splent: allow <rule> #}` | The template line, or the line its tag starts on |
 {% endraw %}
+
+### Phase 9. Templates
+{: #phase-9-templates }
+
+It reads the templates under `src/<product>/templates/`.
+
+| Finding | Is |
+|---------|----|
+| A template calls a function that the `splent_framework` pinned in `[tool.splent.runtime]` does not have, such as `feature_style()` before 1.28.0 | An error. That page answers 500 on the server, even if it works in development |
+| A copy whose original [has changed since](/cli/product/override#when-the-original-changes) | A warning |
+| A copy that does not say which version it came from | A warning. Compare it with the original and run [`product:override --reviewed`](/cli/product/override) |
+
+A name the template sets itself, or tests with `is defined`, is not reported. A build or a deploy stops on the error too.
