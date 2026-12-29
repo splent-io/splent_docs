@@ -141,6 +141,17 @@ An entry with `@<tag>` is pinned and one without is editable. See [Editable and 
 
 `splent-io`, `splent_io` and `splent.io` are one org, and an entry without an org is `splent-io`. Declaring the same feature twice with different versions, or once pinned and once editable, is an error.
 
+### Following a release of the line
+{: #line }
+
+`line` and `select` take the place of `spl`, `[tool.splent.spl_model]` and the feature lists. The versions come from `splent.line.toml`, next to this file. See [Releases of a line](/foundations/line-releases).
+
+```toml
+[tool.splent]
+line = "my_spl@1.2.0"
+select = ["reports", "search"]
+```
+
 ### Pinning the SPL model
 {: #the-spl-model-pin }
 

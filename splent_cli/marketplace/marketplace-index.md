@@ -54,7 +54,7 @@ splent marketplace:index
 | Entry | Read from |
 |-------|-----------|
 | Feature | Each `splent_feature_*` repository, at its latest released tag |
-| SPL | Each line the marketplace publishes, at the DOI it publishes |
+| SPL | Each line the marketplace publishes, at the DOI it publishes. Its [releases](/foundations/line-releases) from the tags of `splent_spl_*` in the `splent-io` organisation |
 | Product | Each repository that declares `[tool.splent].features` and is not a feature. Version, features and line from its latest released tag, description and `README.md` from its default branch |
 
 Without `--local`, it also reads the features listed in the marketplace at `SPLENT_MARKETPLACE_URL`, from its public `/api/v1/features`. [`feature:release`](/cli/feature/release#listing-in-the-marketplace) adds them, and `sources.listed` in the index names them. One that cannot be indexed never stops the build.
@@ -123,8 +123,8 @@ The registry file names the sources the index always reads.
 | For each | It holds |
 |----------|----------|
 | Feature | The contract (provides, requires, extensible, docker), the archetype, description, category, tags, the settings of `[tool.splent.config]`, the latest tag, PyPI presence, `used_by` and the repository |
-| SPL | The DOI and the parsed UVL (mandatory and optional features, alternative groups, constraints) |
-| Product | Its line, its features, the latest tag, the description, the `README.md` and the repository |
+| SPL | The DOI, the parsed UVL (mandatory and optional features, alternative groups, constraints) and each release, with its features and what it changed |
+| Product | Its line, the release it follows, its features, the latest tag, the description, the `README.md` and the repository |
 | Index | The collisions, features that provide the same route, service or model |
 
 ### Errors

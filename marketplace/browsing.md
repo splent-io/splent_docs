@@ -68,3 +68,8 @@ The page of a line lists the products built from it, and the page of a feature t
 {: #product-lines }
 
 The **Product lines** page lists every line with its model, its mandatory and optional features and its `alternative` groups. *Configure this line* opens [the configurator](/marketplace/configurator), when the marketplace has it installed.
+
+### The releases of a line
+{: #releases }
+
+A line with [releases](/foundations/line-releases) shows the newest one, and the button opens the list. Each release says which features are new, which moved and from what version, which left, and the products that follow it. The page of a product says the release it follows, and the newest one when it is behind.

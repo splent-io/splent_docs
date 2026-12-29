@@ -59,6 +59,32 @@ To plan and pin without running the product, use [`feature:upgrade`](/cli/featur
 
 ---
 
+## A product that follows its line
+{: #line }
+
+A product can follow the [releases of its line](/foundations/line-releases) instead of choosing the version of each feature. Name the line the first time.
+
+```bash
+splent product:upgrade my_spl
+```
+
+`pyproject.toml` ends with the release and the features the product has, and `splent.line.toml` appears next to it. Commit both.
+
+```toml
+[tool.splent]
+line = "my_spl@1.2.0"
+select = ["reports", "search"]
+```
+
+| To go to | Run |
+|----------|-----|
+| The newest release | `splent product:upgrade` |
+| One release | `splent product:upgrade my_spl@1.1.0` |
+
+The release was tested as a set, so it is one upgrade. It is proven on the running product as below, and kept whole or not at all.
+
+---
+
 ## How it proves an upgrade
 {: #how }
 
@@ -121,7 +147,7 @@ Each step has its own log under `.splent_cache/upgrade/<product>/<time>/`, with 
 
 | Argument / Option | Description |
 |-------------------|-------------|
-| `FEATURE` | Optional, one or more. Upgrade only these, as in `splent product:upgrade admin reports` |
+| `FEATURE` | Optional, one or more. Upgrade only these, as in `splent product:upgrade admin reports`. Or [a line](#line), as in `my_spl` or `my_spl@1.2.0` |
 | `--dry-run` | Print the plan and change nothing |
 | `--yes` | Skip the confirmation prompt |
 | `--pypi-only` | Take only versions PyPI serves |
