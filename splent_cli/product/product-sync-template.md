@@ -45,7 +45,7 @@ splent product:sync-template myapp
 | The 10 numbered startup scripts of `scripts/` | `--scripts` |
 | `entrypoints/entrypoint.dev.sh` and `entrypoint.prod.sh` | `--entrypoints` |
 | `docker/`, with `Dockerfile.{name}.dev`, `Dockerfile.{name}.prod`, their `.dockerignore` files and `.env.*.example` | `--docker` |
-| `splent-validate.yml` and `splent-upgrade.yml` in `.forgejo/workflows/` | `--ci` |
+| The CI files of [the host the product lives on](/foundations/continuous-delivery#ci-on-each-host) | `--ci` |
 
 A file the product lacks is created and listed as `(new file)`. It never touches `src/{name}/`, `pyproject.toml` (except `cli_version`, below) or `docker-compose.*.yml`.
 
@@ -82,7 +82,7 @@ It also warns when the product has its own tests under `tests/` and `[tool.splen
 
 ### A feature that is not in the workspace
 
-The workflows need every feature's compose files. When one is missing, `--ci` writes nothing and exits 1. A full sync updates the other groups, leaves `.forgejo/workflows/` and `cli_version` alone, and exits 1 too.
+The workflows need every feature's compose files. When one is missing, `--ci` writes nothing and exits 1. A full sync updates the other groups, leaves the CI files and `cli_version` alone, and exits 1 too.
 
 ```
 Error: splent_feature_cache is not in the workspace, so the servers splent-validate.yml has to run for their tests are not known, and .forgejo/workflows/ was left as it is. Run splent product:resolve, then splent product:sync-template myapp --ci again.
@@ -100,7 +100,7 @@ For an editable feature the message names [`feature:install --editable`](/cli/fe
 | `--scripts` | Only `scripts/` |
 | `--entrypoints` | Only `entrypoints/` |
 | `--docker` | Only the files of `docker/` |
-| `--ci` | Only the workflows in `.forgejo/workflows/` |
+| `--ci` | Only the CI files |
 | `--dry-run` | Show what would change and write nothing |
 | `--yes` | Do not ask for confirmation |
 

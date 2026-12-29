@@ -162,7 +162,9 @@ The `.gitignore` leaves out every real env file. Commit what `product:build` wri
 ## Continuous integration
 {: #continuous-integration }
 
-`.forgejo/workflows/` holds two Forgejo Actions workflows. They run once the product's repository is on the forge. Neither releases nor deploys.
+`product:create` writes the CI files of your default host, two workflows in `.forgejo/workflows/` on git.splent.io. They run once the product's repository is there. Neither releases nor deploys.
+
+If you push the product to GitHub or GitLab, run `splent product:sync-template <product> --ci` after adding the remote. It writes the files [that host reads](/foundations/continuous-delivery#ci-on-each-host).
 
 | Workflow | Runs | What it does |
 |----------|------|--------------|

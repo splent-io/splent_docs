@@ -37,6 +37,7 @@ Next steps
    splent product:select innosoft_app
    splent product:resolve
    splent product:derive --dev
+   splent product:sync-template innosoft_app --ci
 
 To bring in what changes in the original
    git fetch upstream && git merge upstream/master
@@ -53,6 +54,8 @@ To bring in what changes in the original
 | History | Complete, so the original can be merged |
 | `deploy/` | Runs the image your releases publish, not the original's |
 | `[tool.splent.release.source_mirror]` | Removed. Your releases would publish to the original's other repository |
+
+The last step appears when the original has no CI for the host of your fork. It writes [the files that host reads](/foundations/continuous-delivery#ci-on-each-host).
 
 The changes to files are not committed. Review them with `git diff`, then commit them.
 

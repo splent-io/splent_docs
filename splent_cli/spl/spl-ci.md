@@ -24,7 +24,9 @@ nav_order: 19
 splent spl:ci my_spl
 ```
 
-It writes `.forgejo/workflows/splent-line.yml` in the working copy of the line. Commit it and push it.
+It writes `splent-line.yml` in the working copy of the line, in `.github/workflows/` when its `origin` is on GitHub and in `.forgejo/workflows/` otherwise. Commit it and push it.
+
+It does not write the CI of a line on GitLab yet.
 
 ---
 
@@ -46,7 +48,7 @@ When nothing is new, no pull request is opened. A failure opens an issue on the 
 ## The runner
 {: #runner }
 
-The configurations are put together in containers, so the job needs a runner that gives its jobs Docker. Register one with the label `lab`, or name yours.
+The configurations are put together in containers, so the job needs a runner that gives its jobs Docker. The ones of GitHub do. On Forgejo, register one with the label `lab`, or name yours.
 
 ```bash
 splent spl:ci my_spl --runner docker-jobs
@@ -69,7 +71,7 @@ container:
 | Argument / Option | Description |
 |-------------------|-------------|
 | `SPL_NAME` | The line |
-| `--runner LABEL` | Label of the runner. `lab` by default |
+| `--runner LABEL` | Label of the runner. By default `ubuntu-latest` on GitHub and `lab` elsewhere |
 | `-j`, `--jobs N` | Configurations at a time, 2 by default. Each one takes about 3 GB of memory |
 | `--schedule CRON` | When it looks for a new release, in UTC. `0 2 * * 1` by default |
 | `--force` | Write it over your own changes |

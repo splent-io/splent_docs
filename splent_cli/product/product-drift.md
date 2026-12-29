@@ -65,7 +65,7 @@ splent product:drift myapp --check
 | `scripts/` | The 10 numbered startup scripts |
 | `entrypoints/` | `entrypoint.dev.sh`, `entrypoint.prod.sh` |
 | `docker/` | `Dockerfile.{name}.dev`, `Dockerfile.{name}.prod`, their `.dockerignore` files, `.env.dev.example`, `.env.prod.example` |
-| `.forgejo/workflows/` | `splent-validate.yml`, `splent-upgrade.yml`, the [CI workflows](/cli/product/create#continuous-integration) |
+| CI | `splent-validate.yml` and `splent-upgrade.yml`, or `splent.yml` on GitLab, where [the host of the product](/foundations/continuous-delivery#ci-on-each-host) reads them |
 
 Never inspected, because they are yours: `src/{name}/`, `pyproject.toml` and `docker-compose.*.yml`.
 

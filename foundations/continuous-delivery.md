@@ -81,7 +81,7 @@ Every push to your product is checked against its line, a new feature release ar
 ## Continuous integration
 {: #continuous-integration }
 
-[`product:create`](/cli/product/create#continuous-integration) gives your product two Forgejo workflows in `.forgejo/workflows/`. Add them to a product that lacks them with [`product:sync-template --ci`](/cli/product/sync-template).
+[`product:create`](/cli/product/create#continuous-integration) gives your product the CI of the host its repository is on. Write it for a product that lacks it, or that has moved to another host, with [`product:sync-template --ci`](/cli/product/sync-template).
 
 ```bash
 splent product:sync-template my_product --ci
@@ -93,6 +93,22 @@ splent product:sync-template my_product --ci
 | `splent-upgrade.yml` | Mondays at 06:00 UTC, or `upgrade_schedule` under `[tool.splent.ci]` | Runs `feature:upgrade --yes` and opens a pull request on `splent/feature-upgrades` when the pins change |
 
 Neither workflow releases or deploys. The runner clones the public features over HTTPS.
+
+### On each host
+{: #ci-on-each-host }
+
+The host is the one of the remote `origin`. The checks are the same on all of them.
+
+| `origin` is on | Files | What you set up |
+|----------------|-------|-----------------|
+| git.splent.io, or another Forgejo | `.forgejo/workflows/` | A runner, if the host has none for you |
+| GitHub | `.github/workflows/` | In a fork, turn Actions on in its Actions tab. For the upgrades, let Actions create pull requests in Settings, Actions, General |
+| GitLab | `.gitlab/ci/splent.yml`, included from `.gitlab-ci.yml` | For the upgrades, a pipeline schedule and the variable `SPLENT_CI_TOKEN` |
+
+On GitLab the jobs are `splent-validate`, `splent-lint`, `splent-test` and `splent-upgrade`, and `upgrade_schedule` is not read. The upgrades run in the schedules of Build, Pipeline schedules. `SPLENT_CI_TOKEN` is a project access token with the scope `write_repository`, kept as a masked variable in Settings, CI/CD.
+
+`.gitlab-ci.yml` is yours. It is written when there is none, and never changed after that. If you have your own, add the line that the command prints.
+
 
 ### What the validate workflow checks
 {: #what-the-validate-workflow-checks }
@@ -116,7 +132,7 @@ Runs on `main` queue and each runs to the end. A newer push to a pull request ca
 
 When a run on `main` fails, the `alert` job opens an issue on the product's repository, for example "SPLENT validate is failing on main". Later failures comment on it, and the first run that passes closes it. Pull requests and cancelled runs change nothing.
 
-Watch the repository to be notified. The job uses [splent_ci_alert](https://git.splent.io/splent-io/splent_ci_alert) and the workflow's own token, so there is nothing to set up.
+Watch the repository to be notified. On GitLab there is no such job, because GitLab emails whoever pushed. The job uses [splent_ci_alert](https://git.splent.io/splent-io/splent_ci_alert) and the workflow's own token, so there is nothing to set up.
 
 ---
 

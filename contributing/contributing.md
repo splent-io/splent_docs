@@ -37,6 +37,14 @@ For a team, make a GitHub organization and fork into it. Everybody works in the 
 splent product:fork github.com/splent-io/conference_app --org my-team
 ```
 
+For a product, write the checks of the host of your fork and commit them. Your account then runs them on every push to `main` and every pull request, and says whether they pass.
+
+```bash
+splent product:sync-template conference_app --ci
+```
+
+In a fork on GitHub, turn them on first in its Actions tab. See [CI on each host](/foundations/continuous-delivery#ci-on-each-host).
+
 The CLI needs your GitHub user and a token in the workspace's `.env`. [Tokens for each host](/foundations/feature-sources#tokens-for-each-host) has the details.
 
 ```
