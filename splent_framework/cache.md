@@ -3,7 +3,7 @@ layout: default
 title: Cache
 parent: SPLENT Framework
 permalink: /framework/cache
-nav_order: 19
+nav_order: 20
 ---
 
 # Cache

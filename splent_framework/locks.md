@@ -3,7 +3,7 @@ layout: default
 title: Locks
 parent: SPLENT Framework
 permalink: /framework/locks
-nav_order: 23
+nav_order: 24
 ---
 
 # Locks

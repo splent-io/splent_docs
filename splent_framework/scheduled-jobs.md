@@ -3,7 +3,7 @@ layout: default
 title: Scheduled jobs
 parent: SPLENT Framework
 permalink: /framework/schedule
-nav_order: 22
+nav_order: 23
 ---
 
 # Scheduled jobs

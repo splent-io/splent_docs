@@ -3,7 +3,7 @@ layout: default
 title: Fetching URLs
 parent: SPLENT Framework
 permalink: /framework/fetch
-nav_order: 20
+nav_order: 21
 ---
 
 # Fetching URLs
