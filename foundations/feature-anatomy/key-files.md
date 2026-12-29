@@ -34,9 +34,6 @@ notes_bp = create_blueprint(__name__)
 
 def init_feature(app):
     register_service(app, "NotesService", NotesService)
-
-def inject_context_vars(app):
-    return {}
 ```
 
 ---

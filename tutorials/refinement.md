@@ -330,10 +330,6 @@ notes_tags_bp = create_blueprint(__name__)
 def init_feature(app):
     refine_model("Notes", NotesTagsMixin)
     refine_service(app, "NotesService", NotesServiceWithTags)
-
-
-def inject_context_vars(app):
-    return {}
 ```
 
 `refine_model` adds the mixin to the base model. `refine_service` makes the replacement inherit from the base service and registers it under the same name. You never import the base feature.

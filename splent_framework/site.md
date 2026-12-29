@@ -61,6 +61,16 @@ Use these instead of `datetime.now()`, which is the server's clock. The zone is 
 {: .warning }
 > The `date`, `datetime` and `time_tag` template filters read a datetime without a zone as UTC and show it in the site's zone. A column you fill with `local_now(naive=True)` shows shifted through them, so keep UTC in the columns a page shows that way.
 
+### Keeping a moment in a column
+
+`utcnow` is now in UTC and without the zone, as a `DateTime` column gives it back, so the two compare.
+
+```python
+from splent_framework.dates import utcnow
+
+created_at = db.Column(db.DateTime, default=utcnow)
+```
+
 ### Asking for a moment in a form
 
 A `datetime-local` field sends the time on the wall and no zone. Read it with `from_field`, which returns the UTC datetime your column keeps, and write it back with the `datetime_field` filter.
@@ -201,6 +211,7 @@ def admin_index():
 | `site_name(app=None)` | The site's name, never empty |
 | `site_timezone(app=None)` | The product's `ZoneInfo` |
 | `local_now(naive=False)`, `local_today()` | Now and today on the site's clock |
+| `utcnow()` | Now, as a `DateTime` column keeps it. In `splent_framework.dates` |
 | `from_field(text)`, `to_field(value)` | A `datetime-local` field to a UTC datetime, and back. In `splent_framework.dates` |
 | `site_root()` | The site's address, without a trailing slash |
 | `absolute_url(path)` | `path` on that address |

@@ -180,7 +180,7 @@ services = [{ target = "NotesService", replacement = "NotesServiceWithTags" }]
 |------|--------------|
 | `models.py` | The mixin classes, instead of the scaffold's `db.Model` |
 | `services.py` | The replacement classes. `repositories.py` becomes a comment |
-| `__init__.py` | The blueprint, `refine_model()` and `refine_service()` in `init_feature`, and `inject_context_vars` |
+| `__init__.py` | The blueprint, `refine_model()` and `refine_service()` in `init_feature` |
 | `hooks.py` | One `*args, **kwargs` stub per slot you fill (`register_template_hook`) or hook you override (`replace_template_hook`) |
 | `templates/hooks/<slot>.html` | One per stub, dots turned into underscores. Put the markup there |
 | `routes_<refiner>.py` | A sample view on the base blueprint. Import only that blueprint at module level |

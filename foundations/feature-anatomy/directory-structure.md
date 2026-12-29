@@ -38,7 +38,7 @@ splent_feature_notes/
 ├── src/
 │   └── splent_io/
 │       └── splent_feature_notes/
-│           ├── __init__.py     # Blueprint + init_feature() + inject_context_vars()
+│           ├── __init__.py     # Blueprint + init_feature()
 │           ├── config.py       # inject_config(app), env vars into app.config
 │           ├── commands.py     # CLI commands for `splent feature:<name>`
 │           ├── models.py       # SQLAlchemy models
