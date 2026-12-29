@@ -66,6 +66,15 @@ splent product:resolve --force
 
 ---
 
+## A feature with its own shell
+{: #own-shell }
+
+A feature that ships `templates/base_template.html`, such as `hub_shell`, draws the pages of the product. `product:resolve` then deletes what `product:create` wrote for that, which would hide it: `base_template.html`, `app.js`, `app.css` and the error pages the feature also has.
+
+If you have changed your `base_template.html`, everything stays and your page is the one in use.
+
+---
+
 ## Reference
 
 | Option | Description |
