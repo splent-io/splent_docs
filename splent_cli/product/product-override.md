@@ -70,7 +70,7 @@ splent product:override events/detail.html --reviewed
 | `--feature NAME` | The feature to copy from, when several ship that path |
 | `--reviewed` | Keep the product's copy and record the version the product uses now |
 
-It exits 1 when no feature of the product ships the template, when several do and none is named, or when the product already has a copy.
+It works on the active product, the one [`product:select`](/cli/product/select) chose. It exits 1 when no feature of the product ships the template, when several do and none is named, or when the product already has a copy.
 
 ---
 

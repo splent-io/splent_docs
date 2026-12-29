@@ -21,8 +21,7 @@ nav_order: 13
 `feature:extract` moves code of the selected product into a new feature, so other products can use it.
 
 ```bash
-splent feature:extract splent-io/splent_feature_stories \
-  stories.py templates/stories static/js/stories.js
+splent feature:extract splent-io/splent_feature_stories stories.py templates/stories static/js/stories.js
 ```
 
 ```
