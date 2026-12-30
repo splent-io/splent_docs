@@ -1,13 +1,13 @@
 ---
 layout: default
-title: release:features
-parent: Release
+title: ecosystem:release
+parent: Ecosystem
 grand_parent: SPLENT CLI
-permalink: /cli/release/features
-nav_order: 2.5
+permalink: /cli/ecosystem/release
+nav_order: 2
 ---
 
-# release:features
+# ecosystem:release
 {: .no_toc }
 
 ## Table of contents
@@ -18,14 +18,14 @@ nav_order: 2.5
 
 ---
 
-`release:features` brings the features at the workspace root to the newest framework and releases the ones that pass their tests.
+`ecosystem:release` brings the features at the workspace root to the newest framework and releases the ones that pass their tests.
 
 ```bash
-splent release:features
+splent ecosystem:release
 ```
 
 ```
-  release:features
+  ecosystem:release
   The newest framework is 1.47.0
 
   To release
@@ -51,7 +51,7 @@ That is only the plan. `--yes` carries it out, one feature after another.
 3. Its tests, in a [neutral app](/cli/feature/test#the-neutral-app).
 4. A [release](/cli/feature/release), if they pass. It is a minor when a commit since the last one starts with `feat`, and a patch otherwise.
 
-A feature that does not pass is left as it was, and the next one goes on. The products get the new releases through [their line](/cli/spl/ci), or with [`marketplace:upgrade`](/cli/marketplace/upgrade).
+A feature that does not pass is left as it was, and the next one goes on. The products get the new releases through [their line](/cli/spl/ci), or with [`ecosystem:upgrade`](/cli/ecosystem/upgrade).
 
 ---
 

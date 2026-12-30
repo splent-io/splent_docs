@@ -1,13 +1,13 @@
 ---
 layout: default
-title: marketplace:status
-parent: Marketplace
+title: ecosystem:status
+parent: Ecosystem
 grand_parent: SPLENT CLI
-permalink: /cli/marketplace/status
-nav_order: 1.7
+permalink: /cli/ecosystem/status
+nav_order: 1
 ---
 
-# marketplace:status
+# ecosystem:status
 {: .no_toc }
 
 ## Table of contents
@@ -18,14 +18,14 @@ nav_order: 1.7
 
 ---
 
-`marketplace:status` shows the framework and the CLI every published feature, line and product was proven with, and what is behind.
+`ecosystem:status` shows the framework and the CLI every published feature, line and product was proven with, and what is behind.
 
 ```bash
-splent marketplace:status
+splent ecosystem:status
 ```
 
 ```
-  marketplace:status
+  ecosystem:status
   The newest are framework 1.47.0 and CLI 1.95.2
 
   Lines, with the framework and the CLI of their release

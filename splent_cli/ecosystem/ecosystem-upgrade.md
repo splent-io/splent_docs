@@ -1,13 +1,13 @@
 ---
 layout: default
-title: marketplace:upgrade
-parent: Marketplace
+title: ecosystem:upgrade
+parent: Ecosystem
 grand_parent: SPLENT CLI
-permalink: /cli/marketplace/upgrade
-nav_order: 1.8
+permalink: /cli/ecosystem/upgrade
+nav_order: 3
 ---
 
-# marketplace:upgrade
+# ecosystem:upgrade
 {: .no_toc }
 
 ## Table of contents
@@ -18,14 +18,14 @@ nav_order: 1.8
 
 ---
 
-`marketplace:upgrade` has every line and product that is behind catch up now, without waiting for their schedules.
+`ecosystem:upgrade` has every line and product that is behind catch up now, without waiting for their schedules.
 
 ```bash
-splent marketplace:upgrade
+splent ecosystem:upgrade
 ```
 
 ```
-  marketplace:upgrade
+  ecosystem:upgrade
 
   Lines to test and publish
     wiki_spl  framework 1.46.0 -> 1.47.0, theme v0.19.0 -> v0.20.0

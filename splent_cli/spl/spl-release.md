@@ -101,7 +101,7 @@ It commits the release that passes, tags it and pushes both. [`spl:ci`](/cli/spl
 | Nothing passes, whatever stays out | There is no release, and the issue says so |
 | It is a major, or the branch does not take the push | The release is written and not committed, for a person to review |
 
-The issue closes when everything passes. [`marketplace:status`](/cli/marketplace/status) shows the reason too.
+The issue closes when everything passes. [`ecosystem:status`](/cli/ecosystem/status) shows the reason too.
 
 What was tested is kept in the branch `splent/tried`, so the same versions are not tested twice. They are tested again after seven days, or with `--retry`.
 

@@ -34,7 +34,7 @@ Started's own requirements apply too, `~/.gitconfig` being a file among them.
   start exits with 2. `logs/<section>.log` holds every command with its full
   output, written while it runs (`tail -f` it). The run stops at the first
   failing section; `--keep-going` carries on.
-- **Duration.** About 12 minutes for GS→T7 when the Docker images are
+- **Duration.** About 9 minutes for GS→T7 on the forge, and 12 on a laptop when the Docker images are
   cached. On a cold cache the image builds of Getting Started, T1 and T5
   add several minutes each. T8 adds about 5 minutes.
 - **Clean-up.** At the end the runner removes the containers and volumes the

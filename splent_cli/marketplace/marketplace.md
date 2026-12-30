@@ -24,8 +24,6 @@ These commands build and search the feature index, and log you in to publish SPL
 |---------|--------------|
 | [`marketplace:index`](/cli/marketplace/index) | Builds `index.json` from the forge, a registry file or your workspace |
 | [`marketplace:search`](/cli/marketplace/search) | Searches the index, or lists a forge organisation live |
-| [`marketplace:status`](/cli/marketplace/status) | Shows what everything published was proven with, and what is behind |
-| [`marketplace:upgrade`](/cli/marketplace/upgrade) | Has the lines and products that are behind catch up |
 | [`login`](/cli/marketplace/login) | Logs in to a marketplace and stores the token |
 | [`whoami`](/cli/marketplace/whoami) | Shows who you are and which token is in use |
 | [`logout`](/cli/marketplace/logout) | Revokes the token and removes it |
