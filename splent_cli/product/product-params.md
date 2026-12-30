@@ -56,6 +56,23 @@ Weakest first, as the framework resolves them at boot ([Configuration](/framewor
 | `default` | The feature's `[tool.splent.config]`, or the `default` of its schema |
 | `product` | Your product's `[tool.splent.config]` |
 | `environment` | `docker/.env` in development, `deploy/.env` in production |
+| `features` | [Worked out](#worked-out) from what the features ask of the server in front |
+
+### Values worked out from the features
+{: #worked-out }
+
+A setting of the [server in front](/foundations/feature-settings#server-in-front) that your product leaves out is worked out. Under the table is which feature asks for it, and with what.
+
+```
+  Worked out from what the features ask:
+    PROXY_MAX_BODY_SIZE
+      notes  NOTES_MAX_ATTACHMENT_SIZE = 20M
+    PROXY_LONG_REQUEST_PATHS
+      notes  /notes/<int:note_id>/export
+```
+
+### Values in the environment
+{: #in-the-environment }
 
 [`product:env --merge`](/cli/product/env) copies the defaults and the product's values into `docker/.env`. A value there counts as `environment` only when it differs from them.
 

@@ -265,6 +265,48 @@ Nodes are matched by their `param` and `value` attributes, never by name. A node
 
 [`product:validate`](/cli/product/validate#phase-1-configuration), `product:derive` and `product:build` select the nodes your values select before solving. [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure) tell you which value to set instead of offering such a node as a feature. Keep strings, numbers and sizes out of the model, since the solver drops arithmetic.
 
+### Asking the server in front
+{: #server-in-front }
+
+nginx cuts a request that is too large or takes too long. Your feature says what it needs, and never which server gives it.
+
+```python
+from splent_framework.front import guarded_form, long_request
+
+@notes_bp.route("/notes/<int:note_id>/export")
+@long_request
+def export(note_id):
+    ...
+
+@notes_bp.route("/notes/join", methods=["GET", "POST"])
+@guarded_form
+def join():
+    ...
+```
+
+```toml
+[tool.splent.config_schema]
+NOTES_MAX_ATTACHMENT_SIZE = { type = "size", bind = "deploy", front = "request_size" }
+```
+
+| You write | What you get |
+|-----------|--------------|
+| `@long_request` on a view | The server waits minutes for it, not seconds |
+| `@guarded_form` on a view | The server slows down a client that insists |
+| `front = "request_size"` on a size | The server accepts a request that large |
+
+[`feature:contract`](/cli/feature/contract) writes the addresses of the marked views in the contract. [`product:env`](/cli/product/env) and [`product:build`](/cli/product/build) add up what every feature of the product asks, and [`product:params`](/cli/product/params#worked-out) shows who asked for what.
+
+The feature that runs the server receives the answers in the settings it declares with the matching word.
+
+| `front` | Type | Filled with |
+|---------|------|-------------|
+| `request_limit` | `size` | The largest `request_size`, plus 1 MB for the form around it |
+| `long_request` | `list` | The paths of the views marked `@long_request` |
+| `guarded_form` | `list` | The paths of the views marked `@guarded_form` |
+
+Set one of them in your product to decide it yourself. A limit under what a feature accepts is refused, and paths you write are added to the ones found.
+
 ### Changing a schema
 {: #changing-a-schema }
 
@@ -365,6 +407,7 @@ A key whose unset value means something no default can say goes in the schema al
 | `bind` | When the value is decided. See [Bind](#bind) |
 | `items` | A `list`'s items or a `map`'s values, `str` (default), `int`, `float`, `bool` or `url` |
 | `uvl` | `true` when the value [selects features](#in-the-feature-model) |
+| `front` | What the setting has to do with the [server in front](#server-in-front) |
 | `label`, `help` | What the settings panel shows |
 
 An unknown field or type, `choices` on an `int`, or a default the type refuses stops the boot and fails `product:validate`, naming the key.

@@ -315,6 +315,7 @@ It needs a selected product (`SPLENT_APP`). A dry run, a write and an up-to-date
 | `requires.env_vars` | `os.getenv(...)` and `os.environ[...]` |
 | `requires.config_keys` | Keys read from `app.config` or with `param(...)` that no feature sets or declares |
 | `requires.signals` | `connect_signal()` in `signals.py` |
+| `front.*` | The addresses of the views marked [`@long_request` or `@guarded_form`](/foundations/feature-settings#server-in-front) |
 | `extensible.*` | Its services, models and templates, the slots it opens, and `routes = True` when it has a blueprint |
 
 A service, table, signal or slot becomes a dependency only when exactly one feature in reach provides it. Files under `tests/` are not scanned.
