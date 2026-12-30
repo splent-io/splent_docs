@@ -326,7 +326,7 @@ A feature is selected when your product lists it in `features`, or in `features_
 
 | Line under the verdict | When |
 |------------------------|------|
-| `the constraint <c> does not hold: ...` | A cross-tree constraint is broken |
+| `the constraint <c> does not hold: ...` | A cross-tree constraint is broken. When it compares numbers, their values are said |
 | `<child> is mandatory under <parent> and is not selected` | A mandatory feature is missing |
 | `<child> is selected and its parent <parent> is not` | A feature is listed without its parent |
 | `<group> (alternative group: ...) has ...` | None, or more than one, is selected |

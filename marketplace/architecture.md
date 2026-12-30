@@ -84,6 +84,8 @@ Indexes built before `host` existed called `source` `"github"` and the repositor
 
 The variables the code reads are in `requires.env_vars`.
 
+The [model a feature publishes](/foundations/feature-settings#feature-model) is in `uvl`, as text.
+
 ### `spls`
 
 One entry per product line, with the model already parsed, so a consumer needs no UVL parser.
@@ -96,7 +98,7 @@ One entry per product line, with the model already parsed, so a consumer needs n
 | `model.alternative_groups` | The groups. `required` is true when the group's owner is in every product |
 | `model.constraints` | The implications, as `[a, b]` pairs |
 | `model.parameters` | The default of every parameter node |
-| `model.uvl` | The UVL text, for a configurator with its own solver |
+| `model.uvl` | The UVL text, in one file with the models it imports, for a configurator with its own solver |
 
 When the solver cannot read a model, the entry keeps the structural reading and `marketplace:index` warns about it.
 

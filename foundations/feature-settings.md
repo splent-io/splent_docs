@@ -241,7 +241,7 @@ A key with `type = "secret"` is a credential, whatever its name. Its default is 
 ### Letting a value select features
 {: #in-the-feature-model }
 
-A value can require other features. A shop that sells subscriptions needs billing, for example. Mark such a `bool`, `enum` or `list` with `uvl = true`, and give the SPL's model nodes without a package that stand for its values.
+A value can require other features. A shop that sells subscriptions needs billing, for example. Mark such a setting with `uvl = true`, and give the model nodes without a package that stand for its values.
 
 ```uvl
 shop {org 'splent-io', package 'splent_feature_shop'}
@@ -262,8 +262,40 @@ Nodes are matched by their `param` and `value` attributes, never by name. A node
 | `enum` | An `alternative` with a node per choice | One choice |
 | `list` | An `or` or `optional` group | One item, or a non-empty list when it has no `choices` |
 | `bool` | An `optional` child | `true` |
+| `int`, `size` | An `Integer` child | The number, a size in megabytes |
 
-[`product:validate`](/cli/product/validate#phase-1-configuration), `product:derive` and `product:build` select the nodes your values select before solving. [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure) tell you which value to set instead of offering such a node as a feature. Keep strings, numbers and sizes out of the model, since the solver drops arithmetic.
+[`product:validate`](/cli/product/validate#phase-1-configuration), `product:derive` and `product:build` select the nodes your values select before solving. [`product:missing`](/cli/product/missing) and [`product:configure`](/cli/product/configure) tell you which value to set instead of offering such a node as a feature.
+
+Rules can compare numbers.
+
+```uvl
+features
+    shop
+        mandatory
+            Integer shop_max_items {param 'SHOP_MAX_ITEMS'}
+            Integer shop_page_size {param 'SHOP_PAGE_SIZE'}
+
+constraints
+    shop_max_items >= shop_page_size
+```
+
+A size without limit is not compared.
+
+### Publishing the model with the feature
+{: #feature-model }
+
+Put the nodes of your settings in `feature.uvl`, at the root of the repository, and every line gets them from you.
+
+```uvl
+features
+    shop {org 'splent-io', package 'splent_feature_shop'}
+        mandatory
+            Integer shop_max_items {param 'SHOP_MAX_ITEMS'}
+```
+
+The tree starts at the feature, and the name of every node starts with it. It names no other feature. [`feature:contract`](/cli/feature/contract) and [`feature:release`](/cli/feature/release) check it.
+
+[`spl:release`](/cli/spl/release#models) copies the model of the version it takes into the line.
 
 ### Asking the server in front
 {: #server-in-front }
