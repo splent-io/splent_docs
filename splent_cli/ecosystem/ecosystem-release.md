@@ -55,6 +55,13 @@ The other files of the template are left to [`feature:sync-template`](/cli/featu
 
 ---
 
+## Which features need a release
+{: #needed }
+
+One whose `pyproject.toml` accepts an older framework, or with commits since its last tag that change what it ships. The CI, `.gitignore` and `README.md` do not count.
+
+---
+
 ## Which features are left alone
 {: #left-alone }
 
