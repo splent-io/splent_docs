@@ -294,6 +294,8 @@ branches = ["main", "develop"]
 
 Before it pushes the image, the release moves those branches to the commit of its tag, pushes the tag and creates the release there. `branches` is `main` when you leave it out.
 
+The push goes over SSH. When that host does not take your machine's key, it goes over HTTPS with `SPLENT_SOURCE_MIRROR_TOKEN`, or with [the token you set for that host](/cli/env/tokens).
+
 A branch only moves forward. The [channel gate](/cli/release#the-channel-gate) blocks the release when a branch there has commits your repository lacks. Bring them in.
 
 ```bash
