@@ -58,7 +58,7 @@ A feature that does not pass is left as it was, and the next one goes on. The pr
 ## Which features are left alone
 {: #left-alone }
 
-One with changes without a commit, on another branch, behind its `origin`, or whose `origin` does not answer.
+One with changes without a commit, on another branch, with commits that its `origin` does not have while `origin` has others, or whose `origin` does not answer. A clean copy that is only behind is brought up to date first.
 
 ---
 
