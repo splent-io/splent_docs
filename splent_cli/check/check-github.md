@@ -45,7 +45,7 @@ github.com Credentials Check
 
 | Host | Missing token |
 |------|---------------|
-| The default one, [git.splent.io](https://git.splent.io) or `SPLENT_FORGE_HOST`, where you publish | Failure |
+| The default one, [git.splent.io](https://git.splent.io) | Failure |
 | Any other host a feature of the selected product comes from, which is only read | Warning. Public repositories need no token |
 
 Every failure exits 1. GitHub also reports a plan and a rate limit.
@@ -65,8 +65,9 @@ Every failure exits 1. GitHub also reports a plan and a rate limit.
 | `Token invalid or expired (401 Unauthorized)` | Create a new token |
 | `Token lacks required permissions (403 Forbidden)` | Give the token the scope the line names, see [Tokens setup](/cli/env/tokens) |
 | `Token belongs to '<login>', but <variable> is '<user>'` | A warning. Fix the user or use your own token |
-| `No usable answer from <api>, network error: <reason>` | The host could not be reached. Check your connection and `SPLENT_FORGE_HOST` |
-| `No usable answer from <api>, ...` with any other reason | `SPLENT_FORGE_HOST`, or `SPLENT_FORGE_API` when set, points at something that is not a forge |
+| `No usable answer from <api>, network error: <reason>` | The host could not be reached. Check your connection and the name of the host |
+| `No usable answer from <api>, ...` with any other reason | That address is not a forge. Check the name of the host, and its details in [`[tool.splent.forges]`](/foundations/feature-sources) |
+| `SPLENT_FORGE_HOST makes <host> the host of everything...` | A warning. Take that variable out of `.env`, [it is not needed](/foundations/feature-sources) |
 
 [`splent env:tokens`](/cli/env/tokens) explains how to get a token.
 

@@ -42,7 +42,9 @@ features = [
 
 With three parts, the first one is the host. A host has a dot or a port, or is `localhost`. A reference without `@version` is [editable](/foundations/editable-and-pinned).
 
-Every command that takes a feature takes the long form too, and writes it to `pyproject.toml` as you typed it. Upgrading or pinning a feature keeps its host.
+When you leave the host out of a command, SPLENT looks for the feature in the marketplace and writes its host in `pyproject.toml`. If two hosts have one with that name, it asks you to write the host.
+
+Every command that takes a feature takes the long form too. Upgrading or pinning a feature keeps its host.
 
 ```bash
 splent feature:add github.com/drorganvidez/splent_feature_notes@v0.2.0
@@ -61,7 +63,10 @@ forge = "github.com"
 features = ["acme/splent_feature_x@v1.0.0"]
 ```
 
-A workspace changes it with `SPLENT_FORGE_HOST` and the other variables in [env:tokens](/cli/env/tokens#the-forge-token). The product setting wins.
+There is no host for the whole workspace. Its products and features can live on different ones.
+
+{: .note }
+> `SPLENT_FORGE_HOST` did that before. It is still read, and [`check:forge`](/cli/check/github) says when a workspace has it. Take it out of `.env`, with `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API` and `SPLENT_FORGE_KIND`. The details of a host go in `[tool.splent.forges]`.
 
 ---
 
@@ -118,6 +123,6 @@ SPLENT_TOKEN_gitlab_com=glpat-xxxxxxxxxxxxxxxxxxxx
 SPLENT_TOKEN_git_lab_example=xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-`GITHUB_TOKEN` or `GH_TOKEN` work for github.com and `GITLAB_TOKEN` for gitlab.com. The default forge keeps reading `SPLENT_FORGE_TOKEN`.
+`GITHUB_TOKEN` or `GH_TOKEN` work for github.com and `GITLAB_TOKEN` for gitlab.com. git.splent.io reads `SPLENT_FORGE_TOKEN`.
 
 Each token goes to its own host and nowhere else. A host without a token falls back to your SSH key or to git's own credential helper.

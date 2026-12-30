@@ -142,7 +142,6 @@ It starts as a copy of the template.
 | `SPLENT_APP_DIR` | `splent product:select` | The folder of the selected product, when it is not its name |
 | `SPLENT_ENV` | `splent product:up`, `splent product:deploy` | `dev` or `prod`, `dev` when unset. Written into the product's `docker/.env`, which the CLI loads while the product is selected |
 | `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN` | you, or `splent env:set forge` | Your forge account, to clone and release over HTTPS. `GITHUB_USER` and `GITHUB_TOKEN` are read when they are unset |
-| `SPLENT_FORGE_HOST`, `SPLENT_FORGE_SSH_HOST`, `SPLENT_FORGE_SSH_PORT`, `SPLENT_FORGE_API` | you, optional | The forge that hosts the features. Empty means `git.splent.io`, SSH on port 443 |
 | `TWINE_USERNAME`, `TWINE_PASSWORD` | you, or `splent env:set pypi` | PyPI credentials for publishing |
 
 ### How the repairs write `.env`

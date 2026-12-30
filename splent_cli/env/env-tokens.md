@@ -88,47 +88,23 @@ cat ~/.ssh/id_ed25519.pub     # add it on git.splent.io → Settings → SSH / G
 ssh -T -p 443 git@git.splent.io
 ```
 
-### Another Forgejo or Gitea
+Set `SPLENT_CLONE_TRANSPORT=https` on a machine with no SSH key, to go straight to HTTPS.
 
-```
-SPLENT_FORGE_HOST=git.example.org
-SPLENT_FORGE_SSH_PORT=2222
-SPLENT_FORGE_USER=your-username
-SPLENT_FORGE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
+### Other hosts
+{: #other-hosts }
 
-| Variable | Default |
-|----------|---------|
-| `SPLENT_FORGE_HOST` | `git.splent.io` |
-| `SPLENT_FORGE_SSH_HOST` | `SPLENT_FORGE_HOST` |
-| `SPLENT_FORGE_SSH_PORT` | `443` on git.splent.io, else `22` |
-| `SPLENT_FORGE_API` | `https://<host>/api/v1` |
-| `SPLENT_FORGE_KIND` | `github` for github.com, else `forgejo` |
-| `SPLENT_CLONE_TRANSPORT` | SSH then HTTPS. Set `https` on a machine with no SSH key |
-
-### github.com
-
-```
-SPLENT_FORGE_HOST=github.com
-GITHUB_USER=your-username
-GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-Create a classic token with the `repo` and `write:packages` scopes. Product images go to ghcr.io.
-
-On any forge the CLI reads `SPLENT_FORGE_TOKEN` and `SPLENT_FORGE_USER` first, then `GITHUB_TOKEN` and `GITHUB_USER`. When the product also uses github.com, those two belong to GitHub only.
-
-### Features from several forges
-
-The variables above cover the default forge. Every other host a product takes [features from](/foundations/feature-sources) reads its own token, named after it.
+Each host has its own token, named after it with dots and dashes as underscores. It is sent to that host only.
 
 ```
 SPLENT_TOKEN_github_com=ghp_xxxxxxxxxxxxxxxxxxxxxxxx
 SPLENT_USER_github_com=your-username
 SPLENT_TOKEN_gitlab_com=glpat-xxxxxxxxxxxxxxxxxxxx
+SPLENT_TOKEN_git_example_org=xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-`GITHUB_TOKEN`, `GH_TOKEN` and `GITLAB_TOKEN` work for their hosts as well. Each token is sent to its own host only.
+`GITHUB_TOKEN`, `GH_TOKEN` and `GITLAB_TOKEN` work for their hosts as well. On GitHub, create a classic token with the `repo` and `write:packages` scopes. Product images go to ghcr.io.
+
+You do not choose a host for the workspace. [Each feature and product has its own](/foundations/feature-sources), and a host with another SSH port or API address is described in [`[tool.splent.forges]`](/foundations/feature-sources).
 
 ---
 
