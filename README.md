@@ -58,7 +58,7 @@ splent_docs/
     ├── cache/                  #   cache:* commands
     ├── check/                  #   check:* commands
     ├── release/                #   release:* commands
-    ├── marketplace/            #   login, logout, whoami, marketplace:index, marketplace:search
+    ├── marketplace/            #   login, logout, whoami, marketplace:index, marketplace:search, marketplace:status
     ├── export/                 #   export:* commands
     ├── env/                    #   env:* commands
     ├── clear/                  #   clear:* commands
