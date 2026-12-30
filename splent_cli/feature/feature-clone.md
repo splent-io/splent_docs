@@ -45,10 +45,10 @@ It tries SSH first, then HTTPS, for each repository.
 | Situation | Transport |
 |-----------|-----------|
 | SSH works | The forge's SSH URL, `ssh://git@git.splent.io:443/<org>/<repo>.git` on the default forge |
-| SSH fails, `SPLENT_FORGE_TOKEN` set | HTTPS with the token, sent as a header for the forge host, never written to the URL or `.git/config` |
+| SSH fails, the host has a token | HTTPS with the token, sent as a header for that host, never written to the URL or `.git/config` |
 | SSH fails, no token | Anonymous HTTPS, for public repositories |
 
-`GITHUB_TOKEN` is read when `SPLENT_FORGE_TOKEN` is unset.
+[Each host has its own token](/cli/env/tokens#other-hosts).
 
 On a machine with no SSH key, such as a CI runner, set `SPLENT_CLONE_TRANSPORT=https` to skip SSH. When a host refuses your key (`Permission denied (publickey)`) or cannot be reached over SSH, the command says so once and uses HTTPS for the rest of its repositories.
 

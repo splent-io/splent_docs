@@ -59,6 +59,6 @@ Filters combine with AND.
 
 The local index, `.splent_cache/marketplace/index.json`, is used whenever it exists. `SPLENT_INDEX_URL` is fetched only when there is no copy, or with `--refresh`. [`marketplace:index`](/cli/marketplace/index) builds an index yourself.
 
-With `--org` or `--all`, it lists the repositories on the forge with their latest release. The query then matches the repository name, and the other filters do not apply. With no index at all, it lists `splent-io` this way. Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to raise the forge's rate limit and see private repositories.
+With `--org` or `--all`, it lists the repositories on the forge with their latest release. The query then matches the repository name, and the other filters do not apply. With no index at all, it lists `splent-io` this way. Set [the token of its host](/cli/env/tokens#other-hosts) to raise the rate limit and see private repositories.
 
 `feature:search` is another command. It belongs to a feature called `search`, in the products that have it.

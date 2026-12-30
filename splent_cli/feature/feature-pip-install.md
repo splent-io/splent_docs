@@ -102,5 +102,5 @@ When the run fails, PyPI cannot be asked or a tag is not found, the features are
 | `Installed without a version, so pip chose what PyPI serves` | 0 | Pin the entries it lists |
 
 - It needs a selected product (`SPLENT_APP`), and features released with [`feature:release`](/cli/feature/release).
-- A private repository needs `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`). It reaches git through the environment, and any credential in pip's output is printed as `***`.
+- A private repository needs [the token of its host](/cli/env/tokens#other-hosts). It reaches git through the environment, and any credential in pip's output is printed as `***`.
 - The production image runs it in the builder stage of `docker/Dockerfile.<product>.prod` (see [`product:build`](/cli/product/build)). In development, `scripts/00_install_features.sh` installs the copies under `<product>/features/` as editable installs instead.

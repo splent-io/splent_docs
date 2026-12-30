@@ -189,7 +189,7 @@ It exits 1 when pip cannot resolve the set, applying fails, a feature was refuse
 | `pip could not resolve the set.` | Read pip's explanation |
 | `'<name>' is not declared in this product.` | Check the name |
 | `pip is not installed in the Python the CLI runs on ...` | Run `python -m ensurepip` |
-| `The forge rate limit stopped the check of <repo> (HTTP 403).` | Set `SPLENT_FORGE_TOKEN` (or `GITHUB_TOKEN`) |
+| `The forge rate limit stopped the check of <repo> (HTTP 403).` | Set [the token of its host](/cli/env/tokens#other-hosts) |
 | `Could not check 1 feature on PyPI (cache, HTTP 429).` | Run again later |
 | `Nothing in the product was changed.` | Fix what the line above says |
 

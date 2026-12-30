@@ -141,7 +141,7 @@ The DOI goes to the working copy's `metadata.toml`, created if missing, under `[
 {: .warning }
 > If the DOI cannot be recorded, it is still minted. The command prints the lines to add by hand under `[spl.uvl]` and exits 0.
 
-The last step asks the forge to rebuild the marketplace index (`build-index.yml` in `splent-io/splent_index`, overridden by `SPLENT_INDEX_WORKFLOW`, `SPLENT_INDEX_REPO` and `SPLENT_INDEX_REF`). It needs `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, with write access there. Without it, a yellow `index` line says the index catches up on its own, and the publication still succeeds.
+The last step asks the forge to rebuild the marketplace index (`build-index.yml` in `splent-io/splent_index`, overridden by `SPLENT_INDEX_WORKFLOW`, `SPLENT_INDEX_REPO` and `SPLENT_INDEX_REF`). It needs `SPLENT_FORGE_TOKEN` with write access there. Without it, a yellow `index` line says the index catches up on its own, and the publication still succeeds.
 
 ---
 

@@ -68,6 +68,6 @@ It runs [`feature:upgrade`](/cli/feature/upgrade) `--yes` once with every outdat
 
 - It reads `features`, plus `features_dev` or `features_prod` for the current `SPLENT_ENV`. Editable features are not checked.
 - With `--upgrade`, it exits 1 and prints `feature:upgrade did not upgrade every feature, see its plan above.` when not all of them moved.
-- It needs a selected product (`SPLENT_APP`). Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, to avoid the forge's anonymous rate limit.
+- It needs a selected product (`SPLENT_APP`). Set [the token of each host](/cli/env/tokens#other-hosts) to avoid the anonymous rate limit.
 
 [`feature:versions`](/cli/feature/versions) lists every version of one feature, and [`cache:prune`](/cli/cache/prune) removes the old ones after an upgrade.

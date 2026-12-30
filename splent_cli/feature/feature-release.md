@@ -178,7 +178,7 @@ It exits 0 when the version is released, 1 when it is refused or fails, and 2 on
 | The feature at the workspace root | An editable copy with an `origin` remote. Run [`feature:unlock`](/cli/feature/unlock) on a pinned one |
 | A selected product (`SPLENT_APP`), up with `splent product:up --dev` | Its web container runs the tests and the webpack bundles. `--dry-run` works without a product |
 | PyPI credentials | `TWINE_PASSWORD` or `PYPI_PASSWORD`. With an API token (`pypi-...`) the username is `__token__` and need not be set. With a password, set `TWINE_USERNAME` or `PYPI_USERNAME` too |
-| `SPLENT_FORGE_TOKEN` | To push, tag and create the release page. `GITHUB_TOKEN` is read when it is not set |
+| `SPLENT_FORGE_TOKEN` | To push, tag and create the release page. On another host, [the token of its host](/cli/env/tokens#other-hosts) |
 
 The copy is recognized by its `[tool.splent.contract]` and its package under `src/`, whatever its folder is called. If you have two copies of the feature, the release uses the one the active product links, and stops when it links neither.
 

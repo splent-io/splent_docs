@@ -40,13 +40,10 @@ Credentials for git.splent.io OK.
 github.com Credentials Check
 
 [⚠] GITHUB_TOKEN not set, github.com is read anonymously
-   Set it to read private repositories on GitHub.
+   Set it to release on GitHub or to read private repositories there.
 ```
 
-| Host | Missing token |
-|------|---------------|
-| The default one, [git.splent.io](https://git.splent.io) | Failure |
-| Any other host a feature of the selected product comes from, which is only read | Warning. Public repositories need no token |
+A host without a token is a warning. Public repositories need none. You need it to release there and to read private ones.
 
 Every failure exits 1. GitHub also reports a plan and a rate limit.
 
@@ -61,7 +58,7 @@ Every failure exits 1. GitHub also reports a plan and a rate limit.
 
 | Line | What to do |
 |------|------------|
-| `SPLENT_FORGE_USER not set in .env` or `SPLENT_FORGE_TOKEN not set in .env` | Set them with [`env:set forge`](/cli/env/set) |
+| `<variable> not set` | A warning. Set it with [`env:set forge`](/cli/env/set) if you release on that host |
 | `Token invalid or expired (401 Unauthorized)` | Create a new token |
 | `Token lacks required permissions (403 Forbidden)` | Give the token the scope the line names, see [Tokens setup](/cli/env/tokens) |
 | `Token belongs to '<login>', but <variable> is '<user>'` | A warning. Fix the user or use your own token |

@@ -141,7 +141,7 @@ It starts as a copy of the template.
 | `SPLENT_APP` | `splent product:select` | The selected product's name. Unset means detached mode. See [Another product for one command](/cli/product/select#another-product-for-one-command) |
 | `SPLENT_APP_DIR` | `splent product:select` | The folder of the selected product, when it is not its name |
 | `SPLENT_ENV` | `splent product:up`, `splent product:deploy` | `dev` or `prod`, `dev` when unset. Written into the product's `docker/.env`, which the CLI loads while the product is selected |
-| `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN` | you, or `splent env:set forge` | Your forge account, to clone and release over HTTPS. `GITHUB_USER` and `GITHUB_TOKEN` are read when they are unset |
+| `SPLENT_FORGE_USER`, `SPLENT_FORGE_TOKEN` | you, or `splent env:set forge` | Your git.splent.io account, to release there. [Every other host has its own](/cli/env/tokens#other-hosts) |
 | `TWINE_USERNAME`, `TWINE_PASSWORD` | you, or `splent env:set pypi` | PyPI credentials for publishing |
 
 ### How the repairs write `.env`

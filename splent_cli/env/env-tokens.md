@@ -102,6 +102,8 @@ SPLENT_TOKEN_gitlab_com=glpat-xxxxxxxxxxxxxxxxxxxx
 SPLENT_TOKEN_git_example_org=xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
+If you use `gh` or `glab`, [`make env-tokens`](/cli/manage/env-tokens) copies the sessions you have open, and you create no token.
+
 `GITHUB_TOKEN`, `GH_TOKEN` and `GITLAB_TOKEN` work for their hosts as well. On GitHub, create a classic token with the `repo` and `write:packages` scopes. Product images go to ghcr.io.
 
 You do not choose a host for the workspace. [Each feature and product has its own](/foundations/feature-sources), and a host with another SSH port or API address is described in [`[tool.splent.forges]`](/foundations/feature-sources).

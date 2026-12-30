@@ -116,7 +116,7 @@ The registry file names the sources the index always reads.
 | `--output PATH` | Where to write. Defaults to `.splent_cache/marketplace/index.json` |
 | `--no-pypi` | Skip the PyPI check |
 
-`SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN`, raises the forge's API rate limit and reaches private repositories. `--no-pypi` saves many network calls.
+[The token of each host](/cli/env/tokens#other-hosts) raises its rate limit and reaches private repositories. `--no-pypi` saves many network calls.
 
 ### What the index holds
 

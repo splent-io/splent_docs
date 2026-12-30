@@ -109,7 +109,7 @@ Use it after a release to check that the upload reached PyPI. An asterisk after 
 
 | Message | What to do |
 |---------|------------|
-| `... API rate limit or access denied (HTTP 403).` | Set `SPLENT_FORGE_TOKEN`, or `GITHUB_TOKEN` |
+| `... API rate limit or access denied (HTTP 403).` | Set [the token of its host](/cli/env/tokens#other-hosts) |
 | `Cannot pass a feature name with --all.` | Drop the name, or drop `--all` |
 | `No features found. Make sure a product is selected and pyproject.toml exists.` | Select a product with [`product:select`](/cli/product/select) |
 

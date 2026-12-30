@@ -23,6 +23,7 @@ SPLENT CLI host-side Make targets
   cli            Enter the CLI container (full pre-flight; day-to-day shortcut)
   docker-up      Ensure .env, then start the CLI container (host pre-flight)
   env-check      Validate ../.env (duplicate/overlapping/malformed keys, paths, app)
+  env-tokens     Copy to ../.env the sessions gh and glab have open
   env-prepare    Ensure ../.env exists and is correct (create from template + repair)
   fix-app        Clear a dangling SPLENT_APP in ../.env (back to detached mode)
   fix-env        Repair workdir + app, then re-validate ../.env
