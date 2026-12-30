@@ -66,7 +66,9 @@ The products have to pin the same version of the features they share. Without `-
 
 The sample of [`spl:test`](/cli/spl/test), where every pair of choices appears at least once, plus the products of the line, the published ones that follow its releases and the ones in the workspace.
 
-When something breaks, it bisects the upgrades, as `git bisect` does with commits. The feature that breaks it stays at the version it had, and the others go in.
+What fails is tested again first. A test that passes the second time keeps nothing out, and is listed under `Passed the second time`.
+
+When it fails twice, it bisects the upgrades, as `git bisect` does with commits. The feature that breaks it is tested once more on top of the others. If it fails again, it stays at the version it had, and the others go in.
 
 ```
   Something breaks. Bisecting 2 upgrades
@@ -99,6 +101,7 @@ It commits the release that passes, tags it and pushes both. [`spl:ci`](/cli/spl
 | Everything passes | The release is published |
 | Some upgrades break something | The release is published without them. An issue in the repository of the line has the tests each one breaks |
 | Nothing passes, whatever stays out | There is no release, and the issue says so |
+| The branch changes during the tests | Nothing is published. The next run starts from what the branch has |
 | It is a major, or the branch does not take the push | The release is written and not committed, for a person to review |
 
 The issue closes when everything passes. [`ecosystem:status`](/cli/ecosystem/status) shows the reason too.
