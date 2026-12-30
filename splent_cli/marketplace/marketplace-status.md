@@ -61,6 +61,7 @@ Every configuration in a [release of a line](/foundations/line-releases) was tes
 | It says | What to do |
 |---------|------------|
 | `N behind`, in a line | Something newer is published. The line takes it in its [next release](/cli/spl/ci) |
+| `does not pass`, next to a version | The line [tested it and left it out](/cli/spl/release#publish), and that is the first test it breaks |
 | `N not in a release`, in a line | The feature is in the model and the newest release does not have it yet |
 | `LINE is at X`, in a product | [`product:upgrade`](/cli/product/upgrade) moves it to that release |
 | `follows no release of its line` | The product pins its features one by one. [Move it to a release](/foundations/line-releases) |

@@ -18,7 +18,7 @@ nav_order: 19
 
 ---
 
-`spl:ci` writes the CI that tests a line and prepares its [releases](/foundations/line-releases).
+`spl:ci` writes the CI that tests a line and publishes its [releases](/foundations/line-releases).
 
 ```bash
 splent spl:ci my_spl
@@ -40,12 +40,17 @@ It writes the file of the host where the line's `origin` is, in its working copy
 | When | What happens |
 |------|--------------|
 | The model changes, in a push or a pull request | [`spl:test`](/cli/spl/test) tests a sample of the line |
-| Every week, Mondays at 02:00 UTC. On GitLab, [when you say](#gitlab) | [`spl:release`](/cli/spl/release) puts the next release together and opens a pull request with it |
-| `splent.line.toml` reaches `main` | The release gets its tag |
+| Every hour. On GitLab, [when you say](#gitlab) | [`spl:release --publish`](/cli/spl/release#publish) looks for newer versions of the features, the framework and the CLI, tests them and publishes the ones that pass |
+| You merge the pull request of a release | The release gets its tag |
 
-Your part is to review the pull request and merge it. It is assigned to [the owner of the line](/foundations/line-scope#owner). At 06:00 the workflow of [each product](/cli/product/create#continuous-integration) that follows the line opens a pull request to move to the new release.
+A version that breaks something stays out and the others go in. An issue in the repository of the line says which one and the tests it breaks, and closes when it passes. A run started by hand tests again what did not pass.
 
-When nothing is new, no pull request is opened. A failure opens an issue on the repository of the line. On GitLab, it sends the usual notification of a failed pipeline.
+Two kinds of release wait for you in a pull request, assigned to [the owner of the line](/foundations/line-scope#owner).
+
+- A major, because products may need something by hand.
+- Any release, when `main` is protected and does not take pushes from the CI. Protect it to review every release.
+
+The workflow of [each product](/cli/product/create#continuous-integration) that follows the line opens a pull request to move to the new release. Publishing the product is up to you.
 
 ---
 
@@ -84,8 +89,8 @@ A line on GitLab needs two settings in its project.
 
 | Where | What |
 |-------|------|
-| **Build, Pipeline schedules** | A schedule on `main`, `0 2 * * 1` for example. Without it no release is put together |
-| **Settings, CI/CD, Variables** | `SPLENT_CI_TOKEN`, a project access token with the scope `write_repository`. It opens the merge request of the release and pushes its tag |
+| **Build, Pipeline schedules** | A schedule on `main`, `37 * * * *` for example. Without it no release is put together |
+| **Settings, CI/CD, Variables** | `SPLENT_CI_TOKEN`, a project access token with the scopes `api` and `write_repository`, and a role that can push to `main`. It publishes the release and opens the issue or the merge request |
 
 ---
 
@@ -96,7 +101,7 @@ A line on GitLab needs two settings in its project.
 | `SPL_NAME` | The line |
 | `--runner LABEL` | Label of the runner. By default `ubuntu-latest` on GitHub and `lab` on Forgejo. On GitLab it is a tag, and any runner of the project without it |
 | `-j`, `--jobs N` | Configurations at a time, 2 by default. Each one takes about 3 GB of memory |
-| `--schedule CRON` | When it looks for a new release, in UTC. `0 2 * * 1` by default. On GitLab, set it in the project |
+| `--schedule CRON` | When it looks for a new release, in UTC. `37 * * * *` by default, every hour. On GitLab, set it in the project |
 | `--force` | Write it over your own changes |
 
 Run it again to update the file. One you have edited is left alone unless you add `--force`.

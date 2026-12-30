@@ -58,7 +58,7 @@ That is the whole list of features of the product. The ones every product of the
 
    From then on, `splent product:upgrade` goes to the next release.
 
-To have the forge do it every week, and leave you two pull requests to merge, use [`spl:ci`](/cli/spl/ci).
+[`spl:ci`](/cli/spl/ci) has the forge do the first two on its own, every time something new passes, and leaves you a pull request in each product.
 
 ---
 

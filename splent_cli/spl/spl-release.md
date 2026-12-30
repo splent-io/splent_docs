@@ -44,7 +44,7 @@ splent spl:release my_spl
     git tag v1.2.0
 ```
 
-It needs the working copy of the line in the workspace, and Docker running. It writes `splent.line.toml` there and publishes nothing.
+It needs the working copy of the line in the workspace, and Docker running. It writes `splent.line.toml` there and publishes nothing, unless you add [`--publish`](#publish).
 
 ---
 
@@ -85,6 +85,28 @@ It also lists the features no product has and the products that are not at the r
 
 ---
 
+## Publishing it
+{: #publish }
+
+```bash
+splent spl:release my_spl --publish
+```
+
+It commits the release that passes, tags it and pushes both. [`spl:ci`](/cli/spl/ci) runs it every hour.
+
+| When | What happens |
+|------|--------------|
+| Everything passes | The release is published |
+| Some upgrades break something | The release is published without them. An issue in the repository of the line has the tests each one breaks |
+| Nothing passes, whatever stays out | There is no release, and the issue says so |
+| It is a major, or the branch does not take the push | The release is written and not committed, for a person to review |
+
+The issue closes when everything passes. [`marketplace:status`](/cli/marketplace/status) shows the reason too.
+
+What was tested is kept in the branch `splent/tried`, so the same versions are not tested twice. They are tested again after seven days, or with `--retry`.
+
+---
+
 ## Options
 
 | Argument / Option | Description |
@@ -93,6 +115,8 @@ It also lists the features no product has and the products that are not at the r
 | `--from PRODUCT` | Start the line at the versions PRODUCT has. Repeatable, and only for the first release |
 | `--list` | Show what would go in and test nothing |
 | `-j`, `--jobs N` | Configurations at a time, as in [`spl:test`](/cli/spl/test) |
+| `--publish` | [Publish it](#publish) when it passes |
+| `--retry` | With `--publish`, test again what was tested already |
 
 ---
 
@@ -101,4 +125,4 @@ It also lists the features no product has and the products that are not at the r
 | Code | When |
 |------|------|
 | 0 | The release was written, or there is nothing new to release |
-| 1 | Configurations still fail, or one could not be tested. Nothing was written |
+| 1 | Configurations still fail, or one could not be tested. Nothing was written. With `--publish`, a line that fails gives 0 once the issue is open |
