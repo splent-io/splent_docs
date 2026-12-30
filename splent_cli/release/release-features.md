@@ -1,0 +1,86 @@
+---
+layout: default
+title: release:features
+parent: Release
+grand_parent: SPLENT CLI
+permalink: /cli/release/features
+nav_order: 2.5
+---
+
+# release:features
+{: .no_toc }
+
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+`release:features` brings the features at the workspace root to the newest framework and releases the ones that pass their tests.
+
+```bash
+splent release:features
+```
+
+```
+  release:features
+  The newest framework is 1.47.0
+
+  To release
+    mail   patch  framework 1.44.0 -> 1.47.0
+    notes  minor  framework 1.45.0 -> 1.47.0; 2 unreleased commit(s)
+
+  Left alone
+    tools  it has changes without a commit
+
+  1 of 4 are up to date
+
+  Nothing was changed. --yes releases them.
+```
+
+That is only the plan. `--yes` carries it out, one feature after another.
+
+---
+
+## What each feature gets
+
+1. The newest framework, as the lowest version its `pyproject.toml` accepts.
+2. The files of the current template, as [`feature:sync-template`](/cli/feature/sync-template) writes them.
+3. Its tests, in a [neutral app](/cli/feature/test#the-neutral-app).
+4. A [release](/cli/feature/release), if they pass. It is a minor when a commit since the last one starts with `feat`, and a patch otherwise.
+
+A feature that does not pass is left as it was, and the next one goes on. The products get the new releases through [their line](/cli/spl/ci), or with [`marketplace:upgrade`](/cli/marketplace/upgrade).
+
+---
+
+## Which features are left alone
+{: #left-alone }
+
+One with changes without a commit, on another branch, behind its `origin`, or whose `origin` does not answer.
+
+---
+
+## Before you start
+{: #before }
+
+You need the [tokens](/cli/env/tokens) of a release and a [product selected](/cli/product/select), as for `feature:release`.
+
+---
+
+## Options
+
+| Argument / Option | Description |
+|-------------------|-------------|
+| `FEATURE` | Only these features. Without any, every one at the workspace root |
+| `--yes` | Do it |
+
+---
+
+## Exit codes
+
+| Code | When |
+|------|------|
+| 0 | The plan was shown, or everything was released |
+| 1 | One was not released, or a `FEATURE` is not at the workspace root |

@@ -23,6 +23,7 @@ The release commands publish a SPLENT package to the git forge and to PyPI.
 | Command | Releases |
 |---------|----------|
 | [`feature:release`](/cli/feature/release) | One feature |
+| [`release:features`](/cli/release/features) | Every feature at the workspace root that is not up to date |
 | [`product:release`](/cli/product/release) | One product, Docker image included |
 | [`release:cli`](/cli/release/cli) | `splent_cli` |
 | [`release:framework`](/cli/release/framework) | `splent_framework` |
