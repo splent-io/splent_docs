@@ -106,6 +106,8 @@ If you use `gh` or `glab`, [`make env-tokens`](/cli/manage/env-tokens) copies th
 
 `GITHUB_TOKEN`, `GH_TOKEN` and `GITLAB_TOKEN` work for their hosts as well. On GitHub, create a classic token with the `repo` and `write:packages` scopes. Product images go to ghcr.io.
 
+Without a token, GitHub answers 60 requests an hour. After that SPLENT reads the versions with git, which has no such limit.
+
 You do not choose a host for the workspace. [Each feature and product has its own](/foundations/feature-sources), and a host with another SSH port or API address is described in [`[tool.splent.forges]`](/foundations/feature-sources).
 
 ---
