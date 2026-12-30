@@ -1,11 +1,15 @@
 name: Docs e2e
 
 # Getting Started and Tutorials 1 to 7 in a new workspace, the way a reader
-# runs them (e2e/run.py). The tutorials start containers with bind mounts of
-# the workspace, so the job needs a runner labelled e2e that runs jobs on a
-# host with Docker, not in a container. e2e/README.md says how to add one.
+# runs them (e2e/run.py), inside a container with its own Docker
+# (e2e/in_docker.sh). The runner labelled lab gives its jobs Docker.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "e2e/**"
+      - ".forgejo/workflows/e2e.yml"
   workflow_dispatch:
     inputs:
       cli:
@@ -15,25 +19,29 @@ on:
         description: splent_framework ref to test
         default: main
 
+concurrency:
+  group: tutorials
+  cancel-in-progress: false
+
 jobs:
   tutorials:
-    runs-on: e2e
+    runs-on: lab
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
       - name: Getting Started to Tutorial 7
-        run: >
-          python3 e2e/run.py --root "$RUNNER_TEMP/splent_e2e"
-          --cli "${{ inputs.cli }}" --framework "${{ inputs.framework }}"
-          --keep-going
+        env:
+          CLI: ${{ inputs.cli || 'main' }}
+          FRAMEWORK: ${{ inputs.framework || 'main' }}
+        run: e2e/in_docker.sh logs --cli "$CLI" --framework "$FRAMEWORK" --keep-going
 
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v3
         with:
           name: e2e-logs
-          path: ${{ runner.temp }}/splent_e2e/logs
+          path: logs
 
   alert:
     needs: [tutorials]
