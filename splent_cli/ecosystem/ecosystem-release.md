@@ -47,11 +47,11 @@ That is only the plan. `--yes` carries it out, one feature after another.
 ## What each feature gets
 
 1. The newest framework, as the lowest version its `pyproject.toml` accepts.
-2. The files of the current template, as [`feature:sync-template`](/cli/feature/sync-template) writes them.
+2. The current CI file, unless you edited it.
 3. Its tests, in a [neutral app](/cli/feature/test#the-neutral-app).
 4. A [release](/cli/feature/release), if they pass. It is a minor when a commit since the last one starts with `feat`, and a patch otherwise.
 
-A feature that does not pass is left as it was, and the next one goes on. The products get the new releases through [their line](/cli/spl/ci), or with [`ecosystem:upgrade`](/cli/ecosystem/upgrade).
+The other files of the template are left to [`feature:sync-template`](/cli/feature/sync-template). A feature that does not pass is left as it was, and the next one goes on. The products get the new releases through [their line](/cli/spl/ci), or with [`ecosystem:upgrade`](/cli/ecosystem/upgrade).
 
 ---
 

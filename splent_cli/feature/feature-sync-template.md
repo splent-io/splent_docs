@@ -41,7 +41,7 @@ splent feature:sync-template notes
 | With `frontend/` | `.gitignore`, `MANIFEST.in`, `frontend/.npmrc` |
 | Without `frontend/` | `.gitignore`, `MANIFEST.in`, `src/<namespace>/<feature>/assets/js/webpack.config.js` |
 
-Of these, only a file that exists and differs is rewritten. Your sources, templates, `scripts.js` and `pyproject.toml` are never touched. For the contract, use [`feature:contract`](/cli/feature/contract).
+Of these, only a file that exists and differs is rewritten. The rules you added to `MANIFEST.in` and `.gitignore` are kept, at the end of the file. Your sources, templates, `scripts.js` and `pyproject.toml` are never touched. For the contract, use [`feature:contract`](/cli/feature/contract).
 
 ---
 
