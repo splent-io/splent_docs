@@ -28,6 +28,8 @@ The release commands publish a SPLENT package to the git forge and to PyPI.
 | [`release:framework`](/cli/release/framework) | `splent_framework` |
 | [`release:resume`](/cli/release/resume) | Nothing new. It finishes a release that stopped halfway |
 
+[`pr:import`](/cli/pr/import) brings a pull request from a copy of the repository, such as its GitHub mirror, before you release.
+
 You need a forge token and a PyPI token ([`env:tokens`](/cli/env/tokens)), not [`splent login`](/cli/marketplace/login).
 
 ```bash

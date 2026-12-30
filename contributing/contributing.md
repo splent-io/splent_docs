@@ -53,7 +53,7 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 {: .note }
-> SPLENT is developed on [git.splent.io](https://git.splent.io/splent-io) and GitHub gets every change within minutes. An accepted pull request is merged there and comes back to GitHub. You need no account on git.splent.io.
+> SPLENT is developed on [git.splent.io](https://git.splent.io/splent-io) and GitHub gets every change within minutes. An accepted pull request is [taken there](/cli/pr/import) with your commits as they are, and yours on GitHub is marked as merged. You need no account on git.splent.io.
 
 ---
 
