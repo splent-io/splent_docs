@@ -32,7 +32,7 @@ jobs:
           # commands whose pages wait for the release.
           for repo in splent_cli splent_framework; do
             url=https://git.splent.io/splent-io/$repo.git
-            tag=$(git ls-remote --tags --refs --sort=-v:refname "$url" 'v*' | head -n 1 | sed 's#.*/##')
+            tag=$(git ls-remote --tags --refs --sort=-v:refname "$url" 'v*' | sed -n '1s#.*/##p')
             echo "$repo $tag"
             git clone --quiet --depth 1 --branch "$tag" "$url"
           done
