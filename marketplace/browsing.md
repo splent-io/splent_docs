@@ -51,7 +51,7 @@ The landing page lists every indexed feature, with a search box and two filters.
 
 [`feature:info`](/cli/feature/info) shows the same in the terminal.
 
-The address of a sheet is the full address of the feature, so `/marketplace/github.com/acme/splent_feature_newsletter` and `/marketplace/splent-io/splent_feature_newsletter` are two different features. When only one feature has a short name, `/marketplace/newsletter` opens it too.
+The address of a sheet is the full address of the feature, so `/features/github.com/acme/splent_feature_newsletter` and `/features/splent-io/splent_feature_newsletter` are two different features. When only one feature has a short name, `/features/newsletter` opens it too.
 
 ---
 
