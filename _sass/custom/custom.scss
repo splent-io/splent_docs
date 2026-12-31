@@ -1048,13 +1048,10 @@ html[data-theme="dark"] {
   padding: 1rem 1.25rem;
   background-color: transparent !important;
 
+  // Inside a sentence, so the underline is what tells it is a link.
   a {
     color: var(--brand);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
+    text-decoration: underline !important;
   }
 }
 
